@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-11-29 13:45:19 JST
-最終更新エージェント: kiro / セッション ID: sess_99d7c6d5-982e-4a6a-8329-a2bba4f14201
+最終更新日時: 2026-11-29 22:59:00 JST
+最終更新エージェント: grok / セッション ID: 01a22791-0695-71a3-aa8b-f75885b2898f
 稼働 OS: Linux (WSL)
 上流文書: `261127-process-orchestration-sample-overview.md` (全体管理文書)、`261127-process-orchestration-sample-design.md` (最終仕様)、`261127-process-orchestration-sample-discussion.md` (検討用 Markdown)、`261127-process-orchestration-sample-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
 下流文書: BL-003 〜 BL-019 の継続案件: `261128-process-orchestration-sample-review-fix-overview.md` (全体管理文書)、`261128-process-orchestration-sample-review-fix-discussion.md` (検討用 Markdown)、`261128-process-orchestration-sample-review-fix-lightadr.md` (簡易 ADR)、`261128-process-orchestration-sample-review-fix-design.md` (最終仕様)、`261128-process-orchestration-sample-review-fix-backlog.md` (残課題一覧)。未作成の場合や、削除されている場合があります。
@@ -27,24 +27,24 @@ Table: 残課題の一覧
 
 | 課題 ID | 題名 | 区分 | 優先度 / 影響度 | 状態 |
 | --- | --- | --- | --- | --- |
-| [BL-001](#bl-001-共通サービス空間-system-スコープの異ユーザー権限適用と実機検証) | 共通サービス空間 (`SYSTEM` スコープ) の異ユーザー権限適用と実機検証 | 検討時見送り | 中 | 未着手 |
-| [BL-002](#bl-002-windows-実機でのトランスポート性能比較と-cplat-への汎用-ipc-統合) | Windows 実機でのトランスポート性能比較と `cplat` への汎用 IPC 統合 | 検討時見送り | 中 | 未着手 |
+| [BL-001](#bl-001-共通サービス空間-system-スコープの異ユーザー権限適用と実機検証) | 共通サービス空間 (`SYSTEM` スコープ) の異ユーザー権限適用と実機検証 | 検討時見送り | 中 | 次フェーズへ転記 |
+| [BL-002](#bl-002-windows-実機でのトランスポート性能比較と-cplat-への汎用-ipc-統合) | Windows 実機でのトランスポート性能比較と `cplat` への汎用 IPC 統合 | 検討時見送り | 中 | 次フェーズへ転記 |
 | [BL-003](#bl-003-持続接続のタイムアウト後に要求と応答の対応がずれる) | 持続接続のタイムアウト後に要求と応答の対応がずれる | 完了後のレビューで摘出 | 高 | 対応済み |
-| [BL-004](#bl-004-windows-名前付きパイプのアイドル切断で解放済みの接続を参照する) | Windows 名前付きパイプのアイドル切断で解放済みの接続を参照する | 完了後のレビューで摘出 | 高 | 対応中 |
-| [BL-005](#bl-005-windows-の期限超過時に取り消した入出力の完了を待たない) | Windows の期限超過時に取り消した入出力の完了を待たない | 完了後のレビューで摘出 | 高 | 対応中 |
+| [BL-004](#bl-004-windows-名前付きパイプのアイドル切断で解放済みの接続を参照する) | Windows 名前付きパイプのアイドル切断で解放済みの接続を参照する | 完了後のレビューで摘出 | 高 | 対応済み |
+| [BL-005](#bl-005-windows-の期限超過時に取り消した入出力の完了を待たない) | Windows の期限超過時に取り消した入出力の完了を待たない | 完了後のレビューで摘出 | 高 | 対応済み |
 | [BL-006](#bl-006-子の起動中に停止要求を受けると親が子を見失う) | 子の起動中に停止要求を受けると親が子を見失う | 完了後のレビューで摘出 | 高 | 対応済み |
-| [BL-007](#bl-007-windows-でのビルドとテストが未実施) | Windows でのビルドとテストが未実施 | 完了後のレビューで摘出 | 高 | 対応中 |
+| [BL-007](#bl-007-windows-でのビルドとテストが未実施) | Windows でのビルドとテストが未実施 | 完了後のレビューで摘出 | 高 | 完了 |
 | [BL-008](#bl-008-linux-の代替配置先でディレクトリの所有者と権限を検証しない) | Linux の代替配置先でディレクトリの所有者と権限を検証しない | 完了後のレビューで摘出 | 中 | 対応済み |
-| [BL-009](#bl-009-windows-名前付きパイプのアクセス制御が作成ユーザー限定になっていない) | Windows 名前付きパイプのアクセス制御が作成ユーザー限定になっていない | 完了後のレビューで摘出 | 中 | 対応中 |
-| [BL-010](#bl-010-残骸ソケットの回収処理で同じ宛先のサーバーが二重に起動しうる) | 残骸ソケットの回収処理で同じ宛先のサーバーが二重に起動しうる | 完了後のレビューで摘出 | 中 | 対応中 |
+| [BL-009](#bl-009-windows-名前付きパイプのアクセス制御が作成ユーザー限定になっていない) | Windows 名前付きパイプのアクセス制御が作成ユーザー限定になっていない | 完了後のレビューで摘出 | 中 | 対応済み |
+| [BL-010](#bl-010-残骸ソケットの回収処理で同じ宛先のサーバーが二重に起動しうる) | 残骸ソケットの回収処理で同じ宛先のサーバーが二重に起動しうる | 完了後のレビューで摘出 | 中 | 対応済み |
 | [BL-011](#bl-011-タイムアウト指定が呼び出し全体の期限になっていない) | タイムアウト指定が呼び出し全体の期限になっていない | 完了後のレビューで摘出 | 中 | 対応済み |
 | [BL-012](#bl-012-サーバー停止がタイムアウト指定を使わない) | サーバー停止がタイムアウト指定を使わない | 完了後のレビューで摘出 | 中 | 対応済み |
 | [BL-013](#bl-013-リポジトリ規範との差の解消) | リポジトリ規範との差の解消 | 完了後のレビューで摘出 | 中 | 対応済み |
-| [BL-014](#bl-014-os-api-の直接利用による異常系の単体テスト不足) | OS API の直接利用による異常系の単体テスト不足 | 完了後のレビューで摘出 | 中 | 対応中 |
+| [BL-014](#bl-014-os-api-の直接利用による異常系の単体テスト不足) | OS API の直接利用による異常系の単体テスト不足 | 完了後のレビューで摘出 | 中 | 要確認 |
 | [BL-015](#bl-015-linux-の-accept-後に-close-on-exec-を設定するまでの競合) | Linux の accept 後に close-on-exec を設定するまでの競合 | 完了後のレビューで摘出 | 低 | 対応済み |
 | [BL-016](#bl-016-部分送信の接続がワーカー-スレッドを占有する) | 部分送信の接続がワーカー スレッドを占有する | 完了後のレビューで摘出 | 低 | 対応済み |
 | [BL-017](#bl-017-軽微な実装上の問題の整理) | 軽微な実装上の問題の整理 | 完了後のレビューで摘出 | 低 | 対応済み |
-| [BL-018](#bl-018-windows-でライブラリのビルドが失敗する) | Windows でライブラリのビルドが失敗する | 完了後のレビューで摘出 | 高 | 対応中 |
+| [BL-018](#bl-018-windows-でライブラリのビルドが失敗する) | Windows でライブラリのビルドが失敗する | 完了後のレビューで摘出 | 高 | 対応済み |
 | [BL-019](#bl-019-msvc-で-strncpy-の非推奨警告が出る) | MSVC で strncpy の非推奨警告が出る | 完了後のレビューで摘出 | 低 | 対応済み |
 
 ## BL-001 共通サービス空間 SYSTEM スコープの異ユーザー権限適用と実機検証
@@ -58,7 +58,7 @@ Table: 残課題の一覧
 
 - **摘出契機**: 前提検討時に見送り ([Q-005](261127-process-orchestration-sample-discussion.md#q-005-同一ユーザー空間と共通サービス空間の実装範囲)、[Q-015](261127-process-orchestration-sample-discussion.md#q-015-同一ユーザー空間と共通サービス空間の-poc-実装範囲の整理))。
 - **今回の見送り理由**: まずは同一ユーザー空間での PoC 検証に集中し、異ユーザー権限・サービス実行環境での確認は次フェーズへ切り出す方針としたため。
-- **継続作業での経緯と対処**: 未着手。
+- **継続作業での経緯と対処**: 2026-11-29 に、継続案件の最終仕様の「対象外」に従い、継続案件の残課題一覧 `261128-process-orchestration-sample-review-fix-backlog.md` の BL-008 へ転記しました (状態: 次フェーズへ転記)。今回の Windows の検証は、異ユーザー権限と実機検証を含みません。
 
 ### 影響範囲とリスク
 
@@ -81,7 +81,7 @@ Table: 残課題の一覧
 
 - **摘出契機**: 初期要件および前提検討時に見送り ([Q-003](261127-process-orchestration-sample-discussion.md#q-003-同期要求応答-ipc-のトランスポート方式)、[Q-012](261127-process-orchestration-sample-discussion.md#q-012-公開-c-api-のエラー-コードと待機規約)、[Q-014](261127-process-orchestration-sample-discussion.md#q-014-windows-側トランスポートの性能検証とバックエンド構成))。
 - **今回の見送り理由**: まず独立 app として PoC の技術実証を行い、`cplat` への拡張は検証完了後の別案件とする方針のため。
-- **継続作業での経緯と対処**: 未着手。
+- **継続作業での経緯と対処**: 2026-11-29 に、継続案件の最終仕様の「対象外」に従い、継続案件の残課題一覧 `261128-process-orchestration-sample-review-fix-backlog.md` の BL-009 へ転記しました (状態: 次フェーズへ転記)。今回の Windows の検証は、性能比較と cplat への統合を含みません。
 
 ### 影響範囲とリスク
 
@@ -104,7 +104,7 @@ Table: 残課題の一覧
 
 - **摘出契機**: 2026-11-27 に Claude Code (Opus) が実施した成果物のレビューで、コードを読んで発見しました。
 - **今回の見送り理由**: 案件の完了後に判明したため、本案件では対策していません。
-- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答 (版 1) を受け、ユーザーの指示により対処内容を理想の最終形の観点で見直しています。2026-11-29 の回答 (版 2) により、失敗した持続接続は閉じて次の呼び出しで接続し直す (LADR-015)、プロトコルの版 2 は 32 バイトのヘッダーと 64 ビットの要求番号にする (LADR-016)、検証に失敗した接続は閉じる (LADR-017)、IPC 層の結果と処理側の結果を `status_out` で区別する (LADR-018) 方針に決まりました。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装し、Linux で局所検証 (`make test` の全件合格、`.warn` なし) を完了しました (状態: 対応済み)。
+- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答 (版 1) を受け、ユーザーの指示により対処内容を理想の最終形の観点で見直しています。2026-11-29 の回答 (版 2) により、失敗した持続接続は閉じて次の呼び出しで接続し直す (LADR-015)、プロトコルの版 2 は 32 バイトのヘッダーと 64 ビットの要求番号にする (LADR-016)、検証に失敗した接続は閉じる (LADR-017)、IPC 層の結果と処理側の結果を `status_out` で区別する (LADR-018) 方針に決まりました。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装し、Linux で局所検証 (`make test` の全件合格、`.warn` なし) を完了しました (状態: 対応済み)。 2026-11-29 の Windows の検証で `ipcUnitTest` 23 件が合格し、パラメーター化 11 件は `AF_UNIX` と名前付きパイプの両方を含みます。再現テスト `PersistentCallAfterTimeoutGetsOwnResponse` はこの 11 件に含まれます (継続案件の全体管理文書「Windows での検証と CI」。LADR-015、LADR-016、LADR-017、LADR-018)。状態は対応済みのままです。
 
 ### 影響範囲とリスク
 
@@ -130,7 +130,7 @@ Table: 残課題の一覧
 
 - **摘出契機**: 2026-11-27 に Claude Code (Opus) が実施した成果物のレビューで、コードを読んで発見しました。Windows での再現は確認していません。
 - **今回の見送り理由**: 案件の完了後に判明したため、本案件では対策していません。
-- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答 (版 1) を受け、ユーザーの指示により対処内容を理想の最終形の観点で見直しています。2026-11-29 の回答により、Windows の既定のバックエンドは `AF_UNIX` のままとし (LADR-020)、名前付きパイプは明示的に選んだ場合のバックエンドとして、この課題を対策します。受信は I/O スレッドで組み立てる構造にします (LADR-013)。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装しました。Linux で確認できる範囲の局所検証は完了し、Windows での検証 (継続案件の作業 WBS 4.10) を待っています (状態: 対応中)。
+- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答 (版 1) を受け、ユーザーの指示により対処内容を理想の最終形の観点で見直しています。2026-11-29 の回答により、Windows の既定のバックエンドは `AF_UNIX` のままとし (LADR-020)、名前付きパイプは明示的に選んだ場合のバックエンドとして、この課題を対策します。受信は I/O スレッドで組み立てる構造にします (LADR-013)。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装しました。Linux で確認できる範囲の局所検証は完了し、Windows での検証 (継続案件の作業 WBS 4.10) を待っています (状態: 対応中)。 2026-11-29 の Windows の検証で、再現テスト `RepeatedIdleDisconnectsAreSafe` が `AF_UNIX` と名前付きパイプの両方で合格しました。アイドル切断での解放後の参照は、この合格をもって対処済みです。サーバー停止時に取り消した読み込みの完了通知を受け取らず、接続の領域が解放されない件は、別問題として継続案件の残課題一覧の BL-007 に記録されています (状態: 対応済み)。
 
 ### 影響範囲とリスク
 
@@ -153,7 +153,7 @@ Table: 残課題の一覧
 
 - **摘出契機**: 2026-11-27 に Claude Code (Opus) が実施した成果物のレビューで、コードを読んで発見しました。Windows での再現は確認していません。
 - **今回の見送り理由**: 案件の完了後に判明したため、本案件では対策していません。
-- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答 (版 1) を受け、ユーザーの指示により対処内容を理想の最終形の観点で見直しています。再現テストは両 OS の不具合に追加する方針に決まりました (LADR-010)。2026-11-29 の回答により、OS API の mock を整備し、BL-005 の再現テストは mock による確定的なテストにする方針に決まりました (LADR-014)。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装しました。Linux で確認できる範囲の局所検証は完了し、Windows での検証 (継続案件の作業 WBS 4.10) を待っています (状態: 対応中)。
+- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答 (版 1) を受け、ユーザーの指示により対処内容を理想の最終形の観点で見直しています。再現テストは両 OS の不具合に追加する方針に決まりました (LADR-010)。2026-11-29 の回答により、OS API の mock を整備し、BL-005 の再現テストは mock による確定的なテストにする方針に決まりました (LADR-014)。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装しました。Linux で確認できる範囲の局所検証は完了し、Windows での検証 (継続案件の作業 WBS 4.10) を待っています (状態: 対応中)。 2026-11-29 の Windows の検証で、再現テスト `TimedOutReadWaitsForCancelledIoBeforeReturning` (`ipcTransportTest` の Windows 向け 1 件) が合格しました。testfw のコミット `5778b41` の mock を使っています (LADR-014)。状態: 対応済み。
 
 ### 影響範囲とリスク
 
@@ -176,7 +176,7 @@ Table: 残課題の一覧
 
 - **摘出契機**: 2026-11-27 に Claude Code (Opus) が実施した成果物のレビューで、コードを読んで発見しました。
 - **今回の見送り理由**: 案件の完了後に判明したため、本案件では対策していません。
-- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答により、`child-start` と `child-stop` は `STARTING` と `STOPPING` の子に `CPLAT_ERR_BUSY` を返し、起動確認で子のプロセス ID を照合する方針に決まりました (継続案件の LADR-003)。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装し、Linux で局所検証 (`make test` の全件合格、`.warn` なし) を完了しました (状態: 対応済み)。 起動確認での子のプロセス ID の照合は、ユーザーの決定 (継続案件の LADR-029、LADR-030) により cplat に `cplat_process_get_child_pid` を追加して実装しました。
+- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答により、`child-start` と `child-stop` は `STARTING` と `STOPPING` の子に `CPLAT_ERR_BUSY` を返し、起動確認で子のプロセス ID を照合する方針に決まりました (継続案件の LADR-003)。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装し、Linux で局所検証 (`make test` の全件合格、`.warn` なし) を完了しました (状態: 対応済み)。 起動確認での子のプロセス ID の照合は、ユーザーの決定 (継続案件の LADR-029、LADR-030) により cplat に `cplat_process_get_child_pid` を追加して実装しました。 2026-11-29 の Windows の検証で `orchestrationE2ETest` 4 件が合格し、`ExitedStateAndTransitionRules` を含みます。起動中の子への停止が `CPLAT_ERR_BUSY` になることと、応答した子の PID の照合を確認しています (LADR-003、LADR-030)。`STARTING` と `STOPPING` の拒否は `orchestrator-parent/main.c` にあります (状態: 対応済み)。
 
 ### 影響範囲とリスク
 
@@ -199,7 +199,7 @@ Table: 残課題の一覧
 
 - **摘出契機**: 2026-11-27 に Claude Code (Opus) が実施した成果物のレビューで、テスト結果の範囲を確認して判明しました。
 - **今回の見送り理由**: 案件の完了後に判明したため、本案件では対策していません。Windows の実機での性能比較は [BL-002](#bl-002-windows-実機でのトランスポート性能比較と-cplat-への汎用-ipc-統合) が扱いますが、ビルドと機能テストは含んでいません。
-- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答 (版 1) を受け、ユーザーの指示により対処内容を理想の最終形の観点で見直しています。待機している Windows 側の Claude Code と調停して検証する方針の回答を受け、2026-11-29 の回答により、Windows 側が WSL のワーク ツリーから変更したソースを複製してビルドする方針に決まりました。複製の範囲 (Q-039) と調停の手段 (Q-040) を確認中です。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装しました。Linux で確認できる範囲の局所検証は完了し、Windows での検証 (継続案件の作業 WBS 4.10) を待っています (状態: 対応中)。
+- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答 (版 1) を受け、ユーザーの指示により対処内容を理想の最終形の観点で見直しています。待機している Windows 側の Claude Code と調停して検証する方針の回答を受け、2026-11-29 の回答により、Windows 側が WSL のワーク ツリーから変更したソースを複製してビルドする方針に決まりました。複製の範囲 (Q-039) と調停の手段 (Q-040) を確認中です。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装しました。Linux で確認できる範囲の局所検証は完了し、Windows での検証 (継続案件の作業 WBS 4.10) を待っています (状態: 対応中)。 2026-11-29 に Windows の Claude Code が検証し、`make` 7 本の成功、内容がある `.warn` なし、`ipcUnitTest` 23 件 (両バックエンド)、`orchestrationE2ETest` 4 件の合格を確認しました。CI run `46229065733` (ルート `e997deb2`) と `46245983300` (ルート `91104bff`) は、Windows を含む全ジョブが成功しています (継続案件の全体管理文書)。確認作業のため状態は完了です。
 
 ### 影響範囲とリスク
 
@@ -222,7 +222,7 @@ Table: 残課題の一覧
 
 - **摘出契機**: 2026-11-27 に Claude Code (Opus) が実施した成果物のレビューで、コードを読んで発見しました。
 - **今回の見送り理由**: 案件の完了後に判明したため、本案件では対策していません。
-- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答により、ディレクトリの検証に失敗した場合は `CPLAT_ERR_PERMISSION_DENIED` で失敗する方針に決まりました (継続案件の LADR-005)。Linux の配置方式を抽象名前空間に変更するか (Q-025) によっては、この課題の対象自体がなくなります。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装し、Linux で局所検証 (`make test` の全件合格、`.warn` なし) を完了しました (状態: 対応済み)。
+- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答により、ディレクトリの検証に失敗した場合は `CPLAT_ERR_PERMISSION_DENIED` で失敗する方針に決まりました (継続案件の LADR-005)。Linux の配置方式を抽象名前空間に変更するか (Q-025) によっては、この課題の対象自体がなくなります。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装し、Linux で局所検証 (`make test` の全件合格、`.warn` なし) を完了しました (状態: 対応済み)。 最終仕様と LADR-023 により、Linux の USER と CUSTOM は抽象名前空間となり、代替配置先のディレクトリは使いません。LADR-005 のディレクトリ検証の適用対象はありません。`ServerCreatesNoFilesOnLinux` が Linux の `ipcUnitTest` にあります (状態: 対応済み)。
 
 ### 影響範囲とリスク
 
@@ -248,7 +248,7 @@ Table: 残課題の一覧
 
 - **摘出契機**: 2026-11-27 に Claude Code (Opus) が実施した成果物のレビューで、コードを読んで発見しました。
 - **今回の見送り理由**: 案件の完了後に判明したため、本案件では対策していません。`SYSTEM` スコープの権限設計は [BL-001](#bl-001-共通サービス空間-system-スコープの異ユーザー権限適用と実機検証) の対象ですが、本課題は `USER` スコープの既定の権限の問題です。
-- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答により、作成ユーザーと LocalSystem に接続を許可する方針に決まりました (継続案件の LADR-006)。クライアントがサーバーの作成ユーザーを確かめるかを Q-030 で確認中です。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装しました。Linux で確認できる範囲の局所検証は完了し、Windows での検証 (継続案件の作業 WBS 4.10) を待っています (状態: 対応中)。
+- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答により、作成ユーザーと LocalSystem に接続を許可する方針に決まりました (継続案件の LADR-006)。クライアントがサーバーの作成ユーザーを確かめるかを Q-030 で確認中です。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装しました。Linux で確認できる範囲の局所検証は完了し、Windows での検証 (継続案件の作業 WBS 4.10) を待っています (状態: 対応中)。 実装は最終仕様の「Windows の名前付きパイプ」、LADR-006、LADR-021 に従っています (`ipc_transport_pipe_windows.c` の DACL と `PIPE_REJECT_REMOTE_CLIENTS`、`ipc_win_security.c` の作成ユーザーの SID 照合)。2026-11-29 の Windows の検証で、名前付きパイプの 11 件は実装経路を通って合格しています。DACL、リモート接続の拒否、作成ユーザーの確認を直接確かめるテストはなく、同日のユーザーの決定 (継続案件の LADR-033) によりテストは作らず、要否の評価を継続案件の残課題一覧の BL-010 へ記録しました。アクセス制御の実装としての状態は対応済みです。
 
 ### 影響範囲とリスク
 
@@ -273,7 +273,7 @@ Table: 残課題の一覧
 
 - **摘出契機**: 2026-11-27 に Claude Code (Opus) が実施した成果物のレビューで、コードを読んで発見しました。
 - **今回の見送り理由**: 案件の完了後に判明したため、本案件では対策していません。
-- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答 (版 1) を受け、ユーザーの指示により対処内容を理想の最終形の観点で見直しています。2026-11-29 の回答により、Linux は抽象名前空間と `SO_PEERCRED` (Q-025 の補足への回答と関連の確認 Q-033 〜 Q-035 が未了)、Windows の `AF_UNIX` は名前付きミューテックス (Q-027。名前の先取りへの対応を Q-038 で確認中) で排他する方針としています。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装しました。Linux で確認できる範囲の局所検証は完了し、Windows での検証 (継続案件の作業 WBS 4.10) を待っています (状態: 対応中)。
+- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答 (版 1) を受け、ユーザーの指示により対処内容を理想の最終形の観点で見直しています。2026-11-29 の回答により、Linux は抽象名前空間と `SO_PEERCRED` (Q-025 の補足への回答と関連の確認 Q-033 〜 Q-035 が未了)、Windows の `AF_UNIX` は名前付きミューテックス (Q-027。名前の先取りへの対応を Q-038 で確認中) で排他する方針としています。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装しました。Linux で確認できる範囲の局所検証は完了し、Windows での検証 (継続案件の作業 WBS 4.10) を待っています (状態: 対応中)。 最終仕様と LADR-025 により、Linux は `bind`、Windows の名前付きパイプは `FILE_FLAG_FIRST_PIPE_INSTANCE`、Windows の `AF_UNIX` は名前付きミューテックスで排他します。名前の先取りによる起動の妨害は、許容する決定です。再現テスト `ConcurrentServerStartAllowsOnlyOne` はパラメーター化 11 件に含まれ、2026-11-29 の Windows の両バックエンドの合格に含まれます。Linux では `SecondListenerWithSameNameIsBusy` もあります (状態: 対応済み)。
 
 ### 影響範囲とリスク
 
@@ -296,7 +296,7 @@ Table: 残課題の一覧
 
 - **摘出契機**: 2026-11-27 に Claude Code (Opus) が実施した成果物のレビューで、コードを読んで発見しました。
 - **今回の見送り理由**: 案件の完了後に判明したため、本案件では対策していません。
-- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答により、`timeout_ms` を呼び出し全体の期限とする方針に決まりました (継続案件の LADR-002)。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装し、Linux で局所検証 (`make test` の全件合格、`.warn` なし) を完了しました (状態: 対応済み)。
+- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答により、`timeout_ms` を呼び出し全体の期限とする方針に決まりました (継続案件の LADR-002)。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装し、Linux で局所検証 (`make test` の全件合格、`.warn` なし) を完了しました (状態: 対応済み)。 再現テスト `TimeoutCoversWholeCall` はパラメーター化 11 件に含まれ、2026-11-29 の Windows の両バックエンドの合格に含まれます (LADR-002)。状態は対応済みのままです。
 
 ### 影響範囲とリスク
 
@@ -319,7 +319,7 @@ Table: 残課題の一覧
 
 - **摘出契機**: 2026-11-27 に Claude Code (Opus) が実施した成果物のレビューで、コードを読んで発見しました。
 - **今回の見送り理由**: 案件の完了後に判明したため、本案件では対策していません。
-- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答 (版 1) を受け、ユーザーの指示により対処内容を理想の最終形の観点で見直しています。2026-11-29 の回答により、期限付きの停止 (`cplat_thread_timed_join`) を実装する方針に決まりました。期限後の扱いと終了処理の期限の値を Q-031 と Q-032 で確認中です。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装し、Linux で局所検証 (`make test` の全件合格、`.warn` なし) を完了しました (状態: 対応済み)。
+- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答 (版 1) を受け、ユーザーの指示により対処内容を理想の最終形の観点で見直しています。2026-11-29 の回答により、期限付きの停止 (`cplat_thread_timed_join`) を実装する方針に決まりました。期限後の扱いと終了処理の期限の値を Q-031 と Q-032 で確認中です。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装し、Linux で局所検証 (`make test` の全件合格、`.warn` なし) を完了しました (状態: 対応済み)。 再現テスト `ServerStopTimesOutWhileHandlerBlocks` はパラメーター化 11 件に含まれ、2026-11-29 の Windows の両バックエンドの合格に含まれます (LADR-022)。状態は対応済みのままです。
 
 ### 影響範囲とリスク
 
@@ -348,7 +348,7 @@ Table: 残課題の一覧
 
 - **摘出契機**: 2026-11-27 に Claude Code (Opus) が実施した成果物のレビューで、検査スクリプトの実行と既存 app との比較で判明しました。`clang-format --dry-run` の指摘はありませんでした。
 - **今回の見送り理由**: 案件の完了後に判明したため、本案件では対策していません。
-- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答により、空行は修正ツールで直してから残りを手作業で直し (LADR-007)、要件 ID の参照は今回追加または変更するテストに付ける方針に決まりました (LADR-008)。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装し、Linux で局所検証 (`make test` の全件合格、`.warn` なし) を完了しました (状態: 対応済み)。 static 関数の前方宣言の Doxygen コメントは、ユーザーの決定 (継続案件の LADR-032) により付けました。
+- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答により、空行は修正ツールで直してから残りを手作業で直し (LADR-007)、要件 ID の参照は今回追加または変更するテストに付ける方針に決まりました (LADR-008)。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装し、Linux で局所検証 (`make test` の全件合格、`.warn` なし) を完了しました (状態: 対応済み)。 static 関数の前方宣言の Doxygen コメントは、ユーザーの決定 (継続案件の LADR-032) により付けました。 空行は LADR-007、要件 ID の参照は今回追加または変更するテストに限る LADR-008、static 関数の前方宣言の Doxygen は LADR-032 です。作業 WBS 4.7 は完了です。コミット後の `check_c_topdown.py` は対象 16 ファイル、エラー 0 件、警告 0 件です。2026-11-29 の Windows の `.warn` に内容はありません。要件 ID の全件付与は最終仕様の対象外であり、LADR-008 の範囲として容認しています (状態: 対応済み)。
 
 ### 影響範囲とリスク
 
@@ -371,7 +371,7 @@ Table: 残課題の一覧
 
 - **摘出契機**: 2026-11-27 に Claude Code (Opus) が実施した成果物のレビューで判明しました。
 - **今回の見送り理由**: 案件の完了後に判明したため、本案件では対策していません。`cplat` への統合 ([BL-002](#bl-002-windows-実機でのトランスポート性能比較と-cplat-への汎用-ipc-統合)) の際に、OS API の呼び出し方と合わせて整理するのが効率的です。
-- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答 (版 1) を受け、ユーザーの指示により対処内容を理想の最終形の観点で見直しています。2026-11-29 の回答により、今回の案件で対策します。版 2 で決めたトランスポートが使う OS API の mock を `framework/testfw` に追加します (LADR-014)。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装しました。Linux で確認できる範囲の局所検証は完了し、Windows での検証 (継続案件の作業 WBS 4.10) を待っています (状態: 対応中)。
+- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答 (版 1) を受け、ユーザーの指示により対処内容を理想の最終形の観点で見直しています。2026-11-29 の回答により、今回の案件で対策します。版 2 で決めたトランスポートが使う OS API の mock を `framework/testfw` に追加します (LADR-014)。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装しました。Linux で確認できる範囲の局所検証は完了し、Windows での検証 (継続案件の作業 WBS 4.10) を待っています (状態: 対応中)。 2026-11-29 の Windows の検証で、BL-005 の mock テスト `TimedOutReadWaitsForCancelledIoBeforeReturning` は合格しています。testfw のコミットは `5778b41` です (LADR-014。作業 WBS 4.5 は完了)。Linux の `ipcTransportTest` には、`accept4` の失敗、`EINTR` と部分読み込み、部分送信、`SO_PEERCRED` の不一致 (`ClientRejectsServerWithDifferentUid`、`ServerRejectsClientWithDifferentUid`) のテストがあります。最終仕様と LADR-014 が挙げる「メモリ確保の失敗」の単体テストは、`test/` に見当たりません。この経路を対処済み、見送り、残課題のどれにするかは、文書とテストの照合だけでは判断できません (状態: 要確認)。
 
 ### 影響範囲とリスク
 
@@ -394,7 +394,7 @@ Table: 残課題の一覧
 
 - **摘出契機**: 2026-11-27 に Claude Code (Opus) が実施した成果物のレビューで、コードを読んで発見しました。
 - **今回の見送り理由**: 案件の完了後に判明したため、本案件では対策していません。
-- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答 (版 1) を受け、ユーザーの指示により対処内容を理想の最終形の観点で見直しています。`accept4` への置き換えは、Linux の配置方式の決定 (Q-025) とあわせて対策します。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装し、Linux で局所検証 (`make test` の全件合格、`.warn` なし) を完了しました (状態: 対応済み)。
+- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答 (版 1) を受け、ユーザーの指示により対処内容を理想の最終形の観点で見直しています。`accept4` への置き換えは、Linux の配置方式の決定 (Q-025) とあわせて対策します。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装し、Linux で局所検証 (`make test` の全件合格、`.warn` なし) を完了しました (状態: 対応済み)。 `accept4` (`SOCK_NONBLOCK | SOCK_CLOEXEC`) への置き換えを実装し、Linux の `AcceptFailureProducesNoEvent` が `accept4` の呼び出しを確認しています。Windows の `AF_UNIX` は、`ipc_transport_unix_windows.c` で `SetHandleInformation` により `HANDLE_FLAG_INHERIT` を落としています。最終仕様は、BL-015 に再現テストを追加しないとしています (状態: 対応済み)。
 
 ### 影響範囲とリスク
 
@@ -417,7 +417,7 @@ Table: 残課題の一覧
 
 - **摘出契機**: 2026-11-27 に Claude Code (Opus) が実施した成果物のレビューで、コードを読んで発見しました。
 - **今回の見送り理由**: 案件の完了後に判明したため、本案件では対策していません。接続は同じユーザーに限られるため、優先度を低としています。
-- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答 (版 1) を受け、ユーザーの指示により対処内容を理想の最終形の観点で見直しています。2026-11-29 の回答により、今回の案件で対策します。I/O スレッドでフレームを組み立て、そろったフレームだけをワーカーへ渡します (LADR-013)。受信バッファーのメモリ上限を Q-041 で確認中です。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装し、Linux で局所検証 (`make test` の全件合格、`.warn` なし) を完了しました (状態: 対応済み)。
+- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答 (版 1) を受け、ユーザーの指示により対処内容を理想の最終形の観点で見直しています。2026-11-29 の回答により、今回の案件で対策します。I/O スレッドでフレームを組み立て、そろったフレームだけをワーカーへ渡します (LADR-013)。受信バッファーのメモリ上限を Q-041 で確認中です。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装し、Linux で局所検証 (`make test` の全件合格、`.warn` なし) を完了しました (状態: 対応済み)。 LADR-013 のとおり、I/O スレッドでフレームを組み立てています。`ManyIdlePersistentConnectionsDoNotStarveWorkers` はパラメーター化 11 件に含まれ、2026-11-29 の Windows の両バックエンドの合格に含まれます。受信途中のフレームでワーカーを止めないことは、Linux の `StalledPartialFramesDoNotStarveWorkers` でも確認しています。受信バッファーの合計上限を設けない決定は LADR-027 で、SYSTEM スコープの上限は継続案件の残課題一覧の BL-002 です (状態: 対応済み)。
 
 ### 影響範囲とリスク
 
@@ -444,7 +444,7 @@ Table: 残課題の一覧
 
 - **摘出契機**: 2026-11-27 に Claude Code (Opus) が実施した成果物のレビューで、コードを読んで発見しました。
 - **今回の見送り理由**: 案件の完了後に判明したため、本案件では対策していません。
-- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答により、親が要求していない終了コード 0 の終了を新しい状態 `EXITED` で記録する方針に決まりました (継続案件の LADR-004)。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装し、Linux で局所検証 (`make test` の全件合格、`.warn` なし) を完了しました (状態: 対応済み)。
+- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答により、親が要求していない終了コード 0 の終了を新しい状態 `EXITED` で記録する方針に決まりました (継続案件の LADR-004)。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装し、Linux で局所検証 (`make test` の全件合格、`.warn` なし) を完了しました (状態: 対応済み)。 `EXITED` は LADR-004 です。`ExitedStateAndTransitionRules` と、`CRASHED` を確認する `FullLifecycleAndCrashRecovery` は `orchestrationE2ETest` の 4 件に含まれ、2026-11-29 の Windows で合格しています。ワーカーのバッファーは `pos_ipc_server_start` で確保し、失敗時は `CPLAT_ERR_OUT_OF_MEMORY` を返します (`ipc_server.c`)。`g_parent_for_signal` はソースにありません。`parse_scope_arg` と `parse_backend_arg` の重複は、`pos_orch_parse_scope` と `pos_orch_parse_backend` にまとまっています (状態: 対応済み)。
 
 ### 影響範囲とリスク
 
@@ -469,7 +469,7 @@ Table: 残課題の一覧
 
 - **摘出契機**: 2026-11-27 に Claude Code (Opus) が、CI の Windows のジョブで失敗しうるかを調べる中で、コードと cplat の公開ヘッダーを照合して発見しました。Windows での実際のビルドは行っていません。
 - **今回の見送り理由**: 案件の完了後に判明したため、本案件では対策していません。Linux では該当箇所が `#if defined(PLATFORM_WINDOWS)` の中にあるため、ビルドとテストに影響せず、検出されませんでした。
-- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答 (版 1) を受け、ユーザーの指示により対処内容を理想の最終形の観点で見直しています。2026-11-29 の回答により、cplat の既存の `cplat_makedirs` と `CreateFileU` を使い、cplat は変更しない方針に決まりました (LADR-019)。ディレクトリの権限の扱いを Q-037 で確認中です。`g_wsa_once` は `cplat_once_flag` に変更します。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装しました。Linux で確認できる範囲の局所検証は完了し、Windows での検証 (継続案件の作業 WBS 4.10) を待っています (状態: 対応中)。
+- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答 (版 1) を受け、ユーザーの指示により対処内容を理想の最終形の観点で見直しています。2026-11-29 の回答により、cplat の既存の `cplat_makedirs` と `CreateFileU` を使い、cplat は変更しない方針に決まりました (LADR-019)。ディレクトリの権限の扱いを Q-037 で確認中です。`g_wsa_once` は `cplat_once_flag` に変更します。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装しました。Linux で確認できる範囲の局所検証は完了し、Windows での検証 (継続案件の作業 WBS 4.10) を待っています (状態: 対応中)。 LADR-019 のとおり、`g_wsa_once` は `cplat_once_flag`、ファイル操作は `cplat_makedirs` と `CreateFileU` です。cplat のファイル操作 API は変更していません。cplat 本体の変更は LADR-029 の 2 点です。2026-11-29 の Windows の検証で `make` 7 本が成功し、内容がある `.warn` はありません (C4013 と LNK2019 を含む警告がないこと)。CI の Windows を含む全ジョブも成功しています (状態: 対応済み)。
 
 ### 影響範囲とリスク
 
@@ -498,7 +498,7 @@ Table: 残課題の一覧
 
 - **摘出契機**: 2026-11-27 に Claude Code (Opus) が、CI の Windows のジョブで失敗しうるかを調べる中で、コードを読んで発見しました。
 - **今回の見送り理由**: 案件の完了後に判明したため、本案件では対策していません。
-- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答により、`cplat_strcpy` に置き換えて収まらない場合はエラーにする方針に決まりました (継続案件の LADR-009)。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装し、Linux で局所検証 (`make test` の全件合格、`.warn` なし) を完了しました (状態: 対応済み)。
+- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答により、`cplat_strcpy` に置き換えて収まらない場合はエラーにする方針に決まりました (継続案件の LADR-009)。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装し、Linux で局所検証 (`make test` の全件合格、`.warn` なし) を完了しました (状態: 対応済み)。 LADR-009 のとおり `cplat_strcpy` に置き換え、収まらない場合はエラーにします。2026-11-29 の Windows の `.warn` に内容はなく、C4996 を含む警告はありません。`ParentRejectsTooLongArguments` は `orchestrationE2ETest` の 4 件に含まれ、合格しています (状態: 対応済み)。
 
 ### 影響範囲とリスク
 
