@@ -1,3 +1,19 @@
+/**
+ *******************************************************************************
+ *  @file           ipc_transport_unix_linux.c
+ *  @brief          Linux の抽象名前空間の AF_UNIX ソケットによる、汎用 IPC 層のトランスポートを実装します。
+ *  @author         Tetsuo Honda
+ *  @date           2026/11/27
+ *
+ *  @copyright      Copyright (C) Tetsuo Honda. 2026. All rights reserved.
+ *
+ *******************************************************************************
+ */
+
+#ifndef _GNU_SOURCE
+    #define _GNU_SOURCE
+#endif /* _GNU_SOURCE */
+
 #include <process_orchestration/ipc_transport.h>
 
 #include <cplat/base/platform.h>
@@ -15,7 +31,6 @@
     #include <string.h>
     #include <sys/eventfd.h>
     #include <sys/socket.h>
-    #include <sys/stat.h>
     #include <sys/un.h>
     #include <unistd.h>
 
@@ -26,7 +41,6 @@ struct pos_ipc_transport_conn
 
 struct pos_ipc_transport_listener
 {
-    char address[POS_IPC_RESOLVED_ADDR_MAX];
     int fd;
     int pad;
 };
@@ -50,55 +64,204 @@ struct pos_ipc_transport_reactor
     int wakeup_fd;
 };
 
-static int unix_linux_client_connect(const pos_ipc_resolved_endpoint *resolved, int timeout_ms,
+/**
+ *  @brief          接続先へ期限まで接続を試み、接続ハンドルを返します。
+ *  @param[in]      resolved    解決済みのエンドポイント。
+ *  @param[in]      deadline_ms 期限の時刻 [ms] (`POS_IPC_DEADLINE_NONE` は期限なし)。
+ *  @param[out]     conn_out    接続したハンドルの格納先。
+ *  @param[out]     detail_out  詳細エラーの格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
+static int unix_linux_client_connect(const pos_ipc_resolved_endpoint *resolved, uint64_t deadline_ms,
                                      pos_ipc_transport_conn **conn_out, cplat_error *detail_out);
-static int unix_linux_conn_send_all(pos_ipc_transport_conn *conn, const void *buf, size_t len, int timeout_ms,
+
+/**
+ *  @brief          期限までに、指定した長さをすべて送信します。
+ *  @param[in]      conn        対象の接続。
+ *  @param[in]      buf         送信するデータ。
+ *  @param[in]      len         長さ [byte]。
+ *  @param[in]      deadline_ms 期限の時刻 [ms] (`POS_IPC_DEADLINE_NONE` は期限なし)。
+ *  @param[out]     detail_out  詳細エラーの格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
+static int unix_linux_conn_send_all(pos_ipc_transport_conn *conn, const void *buf, size_t len, uint64_t deadline_ms,
                                     cplat_error *detail_out);
-static int unix_linux_conn_recv_all(pos_ipc_transport_conn *conn, void *buf, size_t len, int timeout_ms,
+
+/**
+ *  @brief          期限までに、指定した長さをすべて受信します。
+ *  @param[in]      conn        対象の接続。
+ *  @param[out]     buf         受信したデータの格納先。
+ *  @param[in]      len         長さ [byte]。
+ *  @param[in]      deadline_ms 期限の時刻 [ms] (`POS_IPC_DEADLINE_NONE` は期限なし)。
+ *  @param[out]     detail_out  詳細エラーの格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
+static int unix_linux_conn_recv_all(pos_ipc_transport_conn *conn, void *buf, size_t len, uint64_t deadline_ms,
                                     cplat_error *detail_out);
+
+/**
+ *  @brief          待たずに、受信できる分だけを受信します。
+ *  @param[in]      conn         対象の接続。
+ *  @param[out]     buf          受信したデータの格納先。
+ *  @param[in]      capacity     バッファーの容量 [byte]。
+ *  @param[out]     received_out 受信したバイト数の格納先。
+ *  @param[out]     detail_out   詳細エラーの格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
+static int unix_linux_conn_recv_some(pos_ipc_transport_conn *conn, void *buf, size_t capacity, size_t *received_out,
+                                     cplat_error *detail_out);
+
+/**
+ *  @brief          送信の前に、相手が切断していないかを確かめます。
+ *  @param[in]      conn 対象の接続。
+ *  @return         再利用できる場合は 1、相手が切断したか想定外のデータがある場合は 0 を返します。
+ */
+static int unix_linux_conn_peer_alive(pos_ipc_transport_conn *conn);
+
+/**
+ *  @brief          接続を閉じ、ハンドルを解放します。
+ *  @param[in]      conn 対象の接続。
+ */
 static void unix_linux_conn_close(pos_ipc_transport_conn *conn);
+
+/**
+ *  @brief          待ち受けを開き、同じ宛先の二重起動を排他します。
+ *  @param[in]      resolved     解決済みのエンドポイント。
+ *  @param[in]      policy       アクセス権ポリシー。NULL 可。
+ *  @param[out]     listener_out 開いたリスナーの格納先。
+ *  @param[out]     detail_out   詳細エラーの格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
 static int unix_linux_listener_open(const pos_ipc_resolved_endpoint *resolved, const pos_ipc_access_policy *policy,
                                     pos_ipc_transport_listener **listener_out, cplat_error *detail_out);
+
+/**
+ *  @brief          待ち受けを閉じます。
+ *  @param[in]      listener 対象のリスナー。
+ */
 static void unix_linux_listener_close(pos_ipc_transport_listener *listener);
+
+/**
+ *  @brief          接続の監視 (リアクター) を作ります。
+ *  @param[in]      listener        対象のリスナー。
+ *  @param[in]      max_connections 最大同時接続数。
+ *  @param[out]     reactor_out     作成したリアクターの格納先。
+ *  @param[out]     detail_out      詳細エラーの格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
 static int unix_linux_reactor_create(pos_ipc_transport_listener *listener, uint32_t max_connections,
                                      pos_ipc_transport_reactor **reactor_out, cplat_error *detail_out);
+
+/**
+ *  @brief          接続を監視対象に加えます。
+ *  @param[in]      reactor    対象のリアクター。
+ *  @param[in]      conn       対象の接続。
+ *  @param[in]      user_data  登録時に渡した任意ポインター。
+ *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
 static int unix_linux_reactor_add_conn(pos_ipc_transport_reactor *reactor, pos_ipc_transport_conn *conn,
                                        void *user_data, cplat_error *detail_out);
+
+/**
+ *  @brief          接続を監視対象から外します。
+ *  @param[in]      reactor 対象のリアクター。
+ *  @param[in]      conn    対象の接続。
+ */
 static void unix_linux_reactor_remove_conn(pos_ipc_transport_reactor *reactor, pos_ipc_transport_conn *conn);
+
+/**
+ *  @brief          受け付けと読み取り可能のイベントを待ちます。
+ *  @param[in]      reactor         対象のリアクター。
+ *  @param[in]      timeout_ms      タイムアウト [ms]。
+ *  @param[out]     events_out      イベントの格納先。
+ *  @param[in]      max_events      @p events_out の要素数。
+ *  @param[out]     event_count_out 返したイベントの件数の格納先。
+ *  @param[out]     detail_out      詳細エラーの格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
 static int unix_linux_reactor_wait(pos_ipc_transport_reactor *reactor, int timeout_ms,
                                    pos_ipc_reactor_event *events_out, size_t max_events, size_t *event_count_out,
                                    cplat_error *detail_out);
+
+/**
+ *  @brief          待機中のリアクターを起こします。
+ *  @param[in]      reactor 対象のリアクター。
+ */
 static void unix_linux_reactor_wakeup(pos_ipc_transport_reactor *reactor);
+
+/**
+ *  @brief          リアクターを破棄します。
+ *  @param[in]      reactor 対象のリアクター。
+ */
 static void unix_linux_reactor_destroy(pos_ipc_transport_reactor *reactor);
 
-static int build_sockaddr_un(const char *path, struct sockaddr_un *addr_out, socklen_t *len_out);
-static int probe_existing_socket(const char *path, cplat_error *detail_out);
-static int wait_fd_ready(int fd, short events, int timeout_ms, uint64_t deadline_ms, cplat_error *detail_out);
+/**
+ *  @brief          抽象名前空間のアドレスを組み立て、アドレス長を名前の長さちょうどにそろえます。
+ *  @param[in]      name     抽象名前空間の名前。
+ *  @param[out]     addr_out 組み立てたアドレスの格納先。
+ *  @param[out]     len_out  アドレス長の格納先。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
+static int build_abstract_sockaddr(const char *name, struct sockaddr_un *addr_out, socklen_t *len_out);
+
+/**
+ *  @brief          `SO_PEERCRED` で、相手の実効 uid が自身と同じであることを確かめます。
+ *  @param[in]      fd 対象のファイル記述子。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
+static int verify_peer_uid(int fd);
+
+/**
+ *  @brief          接続を 1 件受け付け、相手の実効 uid を確かめます。
+ *  @param[in]      listener_fd 待ち受けのファイル記述子。
+ *  @param[out]     conn_out    接続したハンドルの格納先。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
+static int accept_peer(int listener_fd, pos_ipc_transport_conn **conn_out);
+
+/**
+ *  @brief          ファイル記述子が送受信可能になるまで、期限まで待ちます。
+ *  @param[in]      fd          対象のファイル記述子。
+ *  @param[in]      events      待つイベント。
+ *  @param[in]      deadline_ms 期限の時刻 [ms] (`POS_IPC_DEADLINE_NONE` は期限なし)。
+ *  @param[out]     detail_out  詳細エラーの格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
+static int wait_fd_ready(int fd, short events, uint64_t deadline_ms, cplat_error *detail_out);
+
+/**
+ *  @brief          `errno` の値を cplat の結果コードへ変換します。
+ *  @param[in]      err        `errno` の値。
+ *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
+ *  @return         対応する cplat の結果コードを返します。
+ */
 static int map_errno_result(int err, cplat_error *detail_out);
-static uint64_t now_monotonic_ms(void);
 
 static const pos_ipc_transport_ops g_unix_linux_ops = {
-    unix_linux_client_connect,      unix_linux_conn_send_all,  unix_linux_conn_recv_all,  unix_linux_conn_close,
-    unix_linux_listener_open,       unix_linux_listener_close, unix_linux_reactor_create, unix_linux_reactor_add_conn,
-    unix_linux_reactor_remove_conn, unix_linux_reactor_wait,   unix_linux_reactor_wakeup, unix_linux_reactor_destroy};
+    unix_linux_client_connect,  unix_linux_conn_send_all,    unix_linux_conn_recv_all,       unix_linux_conn_recv_some,
+    unix_linux_conn_peer_alive, unix_linux_conn_close,       unix_linux_listener_open,       unix_linux_listener_close,
+    unix_linux_reactor_create,  unix_linux_reactor_add_conn, unix_linux_reactor_remove_conn, unix_linux_reactor_wait,
+    unix_linux_reactor_wakeup,  unix_linux_reactor_destroy};
+
+/* Doxygen コメントは、ヘッダーに記載 */
 
 const pos_ipc_transport_ops *pos_ipc_transport_unix_linux_ops(void)
 {
     return &g_unix_linux_ops;
 }
 
-static int unix_linux_client_connect(const pos_ipc_resolved_endpoint *resolved, int timeout_ms,
+static int unix_linux_client_connect(const pos_ipc_resolved_endpoint *resolved, uint64_t deadline_ms,
                                      pos_ipc_transport_conn **conn_out, cplat_error *detail_out)
 {
     struct sockaddr_un addr;
     socklen_t addr_len = 0;
     pos_ipc_transport_conn *conn = NULL;
-    uint64_t deadline_ms = 0U;
     int fd = -1;
     int rc;
 
     *conn_out = NULL;
-    rc = build_sockaddr_un(resolved->address, &addr, &addr_len);
+    rc = build_abstract_sockaddr(resolved->address, &addr, &addr_len);
     if (rc != CPLAT_OK)
     {
         return rc;
@@ -114,11 +277,6 @@ static int unix_linux_client_connect(const pos_ipc_resolved_endpoint *resolved, 
         return map_errno_result(errno, detail_out);
     }
 
-    if (timeout_ms >= 0)
-    {
-        deadline_ms = now_monotonic_ms() + (uint64_t)timeout_ms;
-    }
-
     if (connect(fd, (const struct sockaddr *)&addr, addr_len) < 0)
     {
         int err = errno;
@@ -127,18 +285,20 @@ static int unix_linux_client_connect(const pos_ipc_resolved_endpoint *resolved, 
             int so_err = 0;
             socklen_t so_len = (socklen_t)sizeof(so_err);
 
-            rc = wait_fd_ready(fd, POLLOUT, timeout_ms, deadline_ms, detail_out);
+            rc = wait_fd_ready(fd, POLLOUT, deadline_ms, detail_out);
             if (rc != CPLAT_OK)
             {
                 close(fd);
                 return rc;
             }
+
             if (getsockopt(fd, SOL_SOCKET, SO_ERROR, &so_err, &so_len) < 0)
             {
                 int get_err = errno;
                 close(fd);
                 return map_errno_result(get_err, detail_out);
             }
+
             if (so_err != 0)
             {
                 close(fd);
@@ -152,28 +312,32 @@ static int unix_linux_client_connect(const pos_ipc_resolved_endpoint *resolved, 
         }
     }
 
+    /* 接続先のサーバーが、自身と同じ実効ユーザーのプロセスであることを確かめる。 */
+    rc = verify_peer_uid(fd);
+    if (rc != CPLAT_OK)
+    {
+        close(fd);
+        return rc;
+    }
+
     conn = (pos_ipc_transport_conn *)calloc(1U, sizeof(*conn));
     if (conn == NULL)
     {
         close(fd);
         return CPLAT_ERR_OUT_OF_MEMORY;
     }
+
     conn->fd = fd;
     *conn_out = conn;
+
     return CPLAT_OK;
 }
 
-static int unix_linux_conn_send_all(pos_ipc_transport_conn *conn, const void *buf, size_t len, int timeout_ms,
+static int unix_linux_conn_send_all(pos_ipc_transport_conn *conn, const void *buf, size_t len, uint64_t deadline_ms,
                                     cplat_error *detail_out)
 {
     const uint8_t *ptr = (const uint8_t *)buf;
     size_t sent = 0U;
-    uint64_t deadline_ms = 0U;
-
-    if (timeout_ms >= 0)
-    {
-        deadline_ms = now_monotonic_ms() + (uint64_t)timeout_ms;
-    }
 
     while (sent < len)
     {
@@ -187,6 +351,7 @@ static int unix_linux_conn_send_all(pos_ipc_transport_conn *conn, const void *bu
             sent += (size_t)n;
             continue;
         }
+
         if (n < 0)
         {
             int err = errno;
@@ -194,39 +359,38 @@ static int unix_linux_conn_send_all(pos_ipc_transport_conn *conn, const void *bu
             {
                 continue;
             }
+
             if ((err == EAGAIN) || (err == EWOULDBLOCK))
             {
-                int rc = wait_fd_ready(conn->fd, POLLOUT, timeout_ms, deadline_ms, detail_out);
+                int rc = wait_fd_ready(conn->fd, POLLOUT, deadline_ms, detail_out);
                 if (rc != CPLAT_OK)
                 {
                     return rc;
                 }
+
                 continue;
             }
+
             if ((err == EPIPE) || (err == ECONNRESET))
             {
                 cplat_error_capture_errno(detail_out, err);
                 return CPLAT_ERR_EOF;
             }
+
             return map_errno_result(err, detail_out);
         }
+
         return CPLAT_ERR_EOF;
     }
 
     return CPLAT_OK;
 }
 
-static int unix_linux_conn_recv_all(pos_ipc_transport_conn *conn, void *buf, size_t len, int timeout_ms,
+static int unix_linux_conn_recv_all(pos_ipc_transport_conn *conn, void *buf, size_t len, uint64_t deadline_ms,
                                     cplat_error *detail_out)
 {
     uint8_t *ptr = (uint8_t *)buf;
     size_t received = 0U;
-    uint64_t deadline_ms = 0U;
-
-    if (timeout_ms >= 0)
-    {
-        deadline_ms = now_monotonic_ms() + (uint64_t)timeout_ms;
-    }
 
     while (received < len)
     {
@@ -236,35 +400,102 @@ static int unix_linux_conn_recv_all(pos_ipc_transport_conn *conn, void *buf, siz
             received += (size_t)n;
             continue;
         }
+
         if (n == 0)
         {
             return CPLAT_ERR_EOF;
         }
+
         {
             int err = errno;
             if (err == EINTR)
             {
                 continue;
             }
+
             if ((err == EAGAIN) || (err == EWOULDBLOCK))
             {
-                int rc = wait_fd_ready(conn->fd, POLLIN, timeout_ms, deadline_ms, detail_out);
+                int rc = wait_fd_ready(conn->fd, POLLIN, deadline_ms, detail_out);
                 if (rc != CPLAT_OK)
                 {
                     return rc;
                 }
+
                 continue;
             }
+
             if (err == ECONNRESET)
             {
                 cplat_error_capture_errno(detail_out, err);
                 return CPLAT_ERR_EOF;
             }
+
             return map_errno_result(err, detail_out);
         }
     }
 
     return CPLAT_OK;
+}
+
+static int unix_linux_conn_recv_some(pos_ipc_transport_conn *conn, void *buf, size_t capacity, size_t *received_out,
+                                     cplat_error *detail_out)
+{
+    *received_out = 0U;
+
+    for (;;)
+    {
+        ssize_t n = recv(conn->fd, buf, capacity, 0);
+        if (n > 0)
+        {
+            *received_out = (size_t)n;
+            return CPLAT_OK;
+        }
+
+        if (n == 0)
+        {
+            return CPLAT_ERR_EOF;
+        }
+
+        {
+            int err = errno;
+            if (err == EINTR)
+            {
+                continue;
+            }
+
+            if ((err == EAGAIN) || (err == EWOULDBLOCK))
+            {
+                return CPLAT_OK;
+            }
+
+            if (err == ECONNRESET)
+            {
+                cplat_error_capture_errno(detail_out, err);
+                return CPLAT_ERR_EOF;
+            }
+
+            return map_errno_result(err, detail_out);
+        }
+    }
+}
+
+static int unix_linux_conn_peer_alive(pos_ipc_transport_conn *conn)
+{
+    uint8_t probe = 0U;
+    ssize_t n;
+
+    /* 受信できる EOF、または想定外の受信済みデータがあれば、接続を再利用できないと判断する。 */
+    do
+    {
+        n = recv(conn->fd, &probe, sizeof(probe), MSG_PEEK | MSG_DONTWAIT);
+    } while ((n < 0) && (errno == EINTR));
+
+    if (n < 0)
+    {
+        return ((errno == EAGAIN) || (errno == EWOULDBLOCK)) ? 1 : 0;
+    }
+
+    return 0;
 }
 
 static void unix_linux_conn_close(pos_ipc_transport_conn *conn)
@@ -273,11 +504,13 @@ static void unix_linux_conn_close(pos_ipc_transport_conn *conn)
     {
         return;
     }
+
     if (conn->fd >= 0)
     {
         close(conn->fd);
         conn->fd = -1;
     }
+
     free(conn);
 }
 
@@ -291,24 +524,13 @@ static int unix_linux_listener_open(const pos_ipc_resolved_endpoint *resolved, c
     int rc;
 
     *listener_out = NULL;
+
     if ((policy != NULL) && (policy->mode != POS_IPC_ACCESS_CURRENT_USER))
     {
         return CPLAT_ERR_UNSUPPORTED;
     }
 
-    rc = build_sockaddr_un(resolved->address, &addr, &addr_len);
-    if (rc != CPLAT_OK)
-    {
-        return rc;
-    }
-
-    rc = pos_ipc_endpoint_ensure_dir(resolved->parent_dir, detail_out);
-    if (rc != CPLAT_OK)
-    {
-        return rc;
-    }
-
-    rc = probe_existing_socket(resolved->address, detail_out);
+    rc = build_abstract_sockaddr(resolved->address, &addr, &addr_len);
     if (rc != CPLAT_OK)
     {
         return rc;
@@ -320,6 +542,7 @@ static int unix_linux_listener_open(const pos_ipc_resolved_endpoint *resolved, c
         return map_errno_result(errno, detail_out);
     }
 
+    /* 抽象名前空間では、同じ名前の bind が EADDRINUSE で失敗することが、二重起動の排他になる。 */
     if (bind(fd, (const struct sockaddr *)&addr, addr_len) < 0)
     {
         int err = errno;
@@ -327,23 +550,10 @@ static int unix_linux_listener_open(const pos_ipc_resolved_endpoint *resolved, c
         return map_errno_result(err, detail_out);
     }
 
-    /*
-     * 同一ユーザー空間のソケット ファイルは所有者のみアクセス可能 (0600) に制限する。
-     * see: https://man7.org/linux/man-pages/man7/unix.7.html
-     */
-    if (chmod(resolved->address, (mode_t)0600) < 0)
-    {
-        int err = errno;
-        close(fd);
-        (void)unlink(resolved->address);
-        return map_errno_result(err, detail_out);
-    }
-
     if (listen(fd, SOMAXCONN) < 0)
     {
         int err = errno;
         close(fd);
-        (void)unlink(resolved->address);
         return map_errno_result(err, detail_out);
     }
 
@@ -351,14 +561,13 @@ static int unix_linux_listener_open(const pos_ipc_resolved_endpoint *resolved, c
     if (listener == NULL)
     {
         close(fd);
-        (void)unlink(resolved->address);
         return CPLAT_ERR_OUT_OF_MEMORY;
     }
+
     listener->fd = fd;
-    strncpy(listener->address, resolved->address, sizeof(listener->address) - 1U);
-    listener->address[sizeof(listener->address) - 1U] = '\0';
 
     *listener_out = listener;
+
     return CPLAT_OK;
 }
 
@@ -368,16 +577,13 @@ static void unix_linux_listener_close(pos_ipc_transport_listener *listener)
     {
         return;
     }
+
     if (listener->fd >= 0)
     {
         close(listener->fd);
         listener->fd = -1;
     }
-    if (listener->address[0] != '\0')
-    {
-        (void)unlink(listener->address);
-        listener->address[0] = '\0';
-    }
+
     free(listener);
 }
 
@@ -393,6 +599,7 @@ static int unix_linux_reactor_create(pos_ipc_transport_listener *listener, uint3
     {
         return CPLAT_ERR_OUT_OF_MEMORY;
     }
+
     reactor->listener = listener;
     reactor->max_connections = max_connections;
     reactor->wakeup_fd = eventfd(0U, EFD_NONBLOCK | EFD_CLOEXEC);
@@ -421,6 +628,7 @@ static int unix_linux_reactor_create(pos_ipc_transport_listener *listener, uint3
     }
 
     *reactor_out = reactor;
+
     return CPLAT_OK;
 }
 
@@ -431,6 +639,7 @@ static int unix_linux_reactor_add_conn(pos_ipc_transport_reactor *reactor, pos_i
 
     (void)detail_out;
     cplat_local_lock_lock(reactor->lock);
+
     for (i = 0U; i < reactor->max_connections; ++i)
     {
         if (reactor->entries[i].active == 0)
@@ -442,7 +651,9 @@ static int unix_linux_reactor_add_conn(pos_ipc_transport_reactor *reactor, pos_i
             return CPLAT_OK;
         }
     }
+
     cplat_local_lock_unlock(reactor->lock);
+
     return CPLAT_ERR_LIMIT_EXCEEDED;
 }
 
@@ -451,6 +662,7 @@ static void unix_linux_reactor_remove_conn(pos_ipc_transport_reactor *reactor, p
     uint32_t i;
 
     cplat_local_lock_lock(reactor->lock);
+
     for (i = 0U; i < reactor->max_connections; ++i)
     {
         if ((reactor->entries[i].active != 0) && (reactor->entries[i].conn == conn))
@@ -461,6 +673,7 @@ static void unix_linux_reactor_remove_conn(pos_ipc_transport_reactor *reactor, p
             break;
         }
     }
+
     cplat_local_lock_unlock(reactor->lock);
 }
 
@@ -488,6 +701,7 @@ static int unix_linux_reactor_wait(pos_ipc_transport_reactor *reactor, int timeo
     nfds++;
 
     cplat_local_lock_lock(reactor->lock);
+
     for (i = 0U; i < reactor->max_connections; ++i)
     {
         if (reactor->entries[i].active != 0)
@@ -499,6 +713,7 @@ static int unix_linux_reactor_wait(pos_ipc_transport_reactor *reactor, int timeo
             nfds++;
         }
     }
+
     cplat_local_lock_unlock(reactor->lock);
 
     ready = poll(reactor->poll_fds, nfds, timeout_ms);
@@ -509,8 +724,10 @@ static int unix_linux_reactor_wait(pos_ipc_transport_reactor *reactor, int timeo
         {
             return CPLAT_OK;
         }
+
         return map_errno_result(err, detail_out);
     }
+
     if (ready == 0)
     {
         return CPLAT_OK;
@@ -528,36 +745,24 @@ static int unix_linux_reactor_wait(pos_ipc_transport_reactor *reactor, int timeo
     {
         while (count < max_events)
         {
-            int client_fd = accept(reactor->listener->fd, NULL, NULL);
-            if (client_fd < 0)
+            pos_ipc_transport_conn *accepted = NULL;
+            int accept_rc = accept_peer(reactor->listener->fd, &accepted);
+
+            if (accept_rc == CPLAT_ERR_NOT_FOUND)
             {
-                if ((errno == EAGAIN) || (errno == EWOULDBLOCK) || (errno == EINTR))
-                {
-                    break;
-                }
                 break;
             }
+
+            if (accept_rc != CPLAT_OK)
             {
-                int fl = fcntl(client_fd, F_GETFL, 0);
-                if (fl >= 0)
-                {
-                    (void)fcntl(client_fd, F_SETFL, fl | O_NONBLOCK);
-                }
-                (void)fcntl(client_fd, F_SETFD, FD_CLOEXEC);
+                /* 実効ユーザーが異なる相手の接続は閉じて捨て、残りの接続の受け付けを続ける。 */
+                continue;
             }
-            {
-                pos_ipc_transport_conn *accepted = (pos_ipc_transport_conn *)calloc(1U, sizeof(*accepted));
-                if (accepted == NULL)
-                {
-                    close(client_fd);
-                    break;
-                }
-                accepted->fd = client_fd;
-                memset(&events_out[count], 0, sizeof(events_out[count]));
-                events_out[count].kind = POS_IPC_REACTOR_EVENT_ACCEPT;
-                events_out[count].accepted_conn = accepted;
-                count++;
-            }
+
+            memset(&events_out[count], 0, sizeof(events_out[count]));
+            events_out[count].kind = POS_IPC_REACTOR_EVENT_ACCEPT;
+            events_out[count].accepted_conn = accepted;
+            count++;
         }
     }
 
@@ -574,6 +779,7 @@ static int unix_linux_reactor_wait(pos_ipc_transport_reactor *reactor, int timeo
         }
 
         cplat_local_lock_lock(reactor->lock);
+
         if (entry->active != 0)
         {
             user_data = entry->user_data;
@@ -582,6 +788,7 @@ static int unix_linux_reactor_wait(pos_ipc_transport_reactor *reactor, int timeo
             entry->active = 0;
             still_active = 1;
         }
+
         cplat_local_lock_unlock(reactor->lock);
 
         if (still_active == 0)
@@ -591,6 +798,7 @@ static int unix_linux_reactor_wait(pos_ipc_transport_reactor *reactor, int timeo
 
         memset(&events_out[count], 0, sizeof(events_out[count]));
         events_out[count].user_data = user_data;
+
         if (((revents & (POLLERR | POLLNVAL)) != 0) || (((revents & POLLHUP) != 0) && ((revents & POLLIN) == 0)))
         {
             events_out[count].kind = POS_IPC_REACTOR_EVENT_CLOSED;
@@ -599,16 +807,19 @@ static int unix_linux_reactor_wait(pos_ipc_transport_reactor *reactor, int timeo
         {
             events_out[count].kind = POS_IPC_REACTOR_EVENT_READABLE;
         }
+
         count++;
     }
 
     *event_count_out = count;
+
     return CPLAT_OK;
 }
 
 static void unix_linux_reactor_wakeup(pos_ipc_transport_reactor *reactor)
 {
     uint64_t one = 1U;
+
     if ((reactor != NULL) && (reactor->wakeup_fd >= 0))
     {
         ssize_t ignored = write(reactor->wakeup_fd, &one, sizeof(one));
@@ -622,147 +833,134 @@ static void unix_linux_reactor_destroy(pos_ipc_transport_reactor *reactor)
     {
         return;
     }
+
     free(reactor->poll_map);
     free(reactor->poll_fds);
     free(reactor->entries);
+
     if (reactor->lock != NULL)
     {
         cplat_local_lock_dispose(reactor->lock);
     }
+
     if (reactor->wakeup_fd >= 0)
     {
         close(reactor->wakeup_fd);
     }
+
     free(reactor);
 }
 
-static int build_sockaddr_un(const char *path, struct sockaddr_un *addr_out, socklen_t *len_out)
+/*
+ * 抽象名前空間のアドレスを組み立てる。sun_path[0] を NUL にし、addrlen を名前の長さちょうどにそろえる。
+ * addrlen が名前より長いと、末尾の NUL も名前の一部になり、サーバーとクライアントの名前が一致しなくなる。
+ * see: https://man7.org/linux/man-pages/man7/unix.7.html
+ */
+static int build_abstract_sockaddr(const char *name, struct sockaddr_un *addr_out, socklen_t *len_out)
 {
-    size_t path_len = strlen(path);
-    if ((path_len == 0U) || (path_len >= sizeof(addr_out->sun_path)))
+    size_t name_len = strlen(name);
+    if ((name_len == 0U) || (name_len > POS_IPC_ABSTRACT_NAME_MAX))
     {
-        return CPLAT_ERR_LIMIT_EXCEEDED;
+        return CPLAT_ERR_INVALID_ARGUMENT;
     }
 
     memset(addr_out, 0, sizeof(*addr_out));
     addr_out->sun_family = AF_UNIX;
-    memcpy(addr_out->sun_path, path, path_len + 1U);
-    *len_out = (socklen_t)(offsetof(struct sockaddr_un, sun_path) + path_len + 1U);
+    memcpy(&addr_out->sun_path[1], name, name_len);
+    *len_out = (socklen_t)(offsetof(struct sockaddr_un, sun_path) + 1U + name_len);
+
     return CPLAT_OK;
 }
 
-static int probe_existing_socket(const char *path, cplat_error *detail_out)
+/*
+ * SO_PEERCRED で相手の実効 uid を取得し、自身の実効 uid と一致することを確かめる。
+ * see: https://man7.org/linux/man-pages/man7/unix.7.html
+ */
+static int verify_peer_uid(int fd)
 {
-    struct stat st;
-    struct sockaddr_un addr;
-    socklen_t addr_len = 0;
-    int probe_fd;
+    struct ucred cred;
+    socklen_t cred_len = (socklen_t)sizeof(cred);
+
+    memset(&cred, 0, sizeof(cred));
+
+    if (getsockopt(fd, SOL_SOCKET, SO_PEERCRED, &cred, &cred_len) < 0)
+    {
+        return map_errno_result(errno, NULL);
+    }
+
+    return (cred.uid == geteuid()) ? CPLAT_OK : CPLAT_ERR_PERMISSION_DENIED;
+}
+
+/*
+ * 接続を 1 件受け付ける。accept4 で非ブロッキングと close-on-exec を受け付けと同時に設定する。
+ * 受け付ける接続がなければ CPLAT_ERR_NOT_FOUND、実効 uid が異なる相手の接続は閉じて CPLAT_ERR_PERMISSION_DENIED を返す。
+ * see: https://man7.org/linux/man-pages/man2/accept.2.html
+ */
+static int accept_peer(int listener_fd, pos_ipc_transport_conn **conn_out)
+{
+    pos_ipc_transport_conn *accepted = NULL;
+    int client_fd;
     int rc;
 
-    if (lstat(path, &st) < 0)
+    *conn_out = NULL;
+
+    do
     {
-        if (errno == ENOENT)
-        {
-            return CPLAT_OK;
-        }
-        return map_errno_result(errno, detail_out);
+        client_fd = accept4(listener_fd, NULL, NULL, SOCK_NONBLOCK | SOCK_CLOEXEC);
+    } while ((client_fd < 0) && (errno == EINTR));
+
+    if (client_fd < 0)
+    {
+        return CPLAT_ERR_NOT_FOUND;
     }
 
-    if (!S_ISSOCK(st.st_mode))
-    {
-        return CPLAT_ERR_BUSY;
-    }
-
-    rc = build_sockaddr_un(path, &addr, &addr_len);
+    rc = verify_peer_uid(client_fd);
     if (rc != CPLAT_OK)
     {
+        close(client_fd);
         return rc;
     }
 
-    probe_fd = socket(AF_UNIX, SOCK_STREAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
-    if (probe_fd < 0)
+    accepted = (pos_ipc_transport_conn *)calloc(1U, sizeof(*accepted));
+    if (accepted == NULL)
     {
-        return map_errno_result(errno, detail_out);
+        close(client_fd);
+        return CPLAT_ERR_OUT_OF_MEMORY;
     }
 
-    if (connect(probe_fd, (const struct sockaddr *)&addr, addr_len) == 0)
-    {
-        close(probe_fd);
-        return CPLAT_ERR_BUSY;
-    }
+    accepted->fd = client_fd;
+    *conn_out = accepted;
 
-    {
-        int err = errno;
-        close(probe_fd);
-        if ((err == EINPROGRESS) || (err == EAGAIN) || (err == EWOULDBLOCK))
-        {
-            return CPLAT_ERR_BUSY;
-        }
-        if (err == ECONNREFUSED)
-        {
-            if (unlink(path) < 0)
-            {
-                if (errno != ENOENT)
-                {
-                    return map_errno_result(errno, detail_out);
-                }
-            }
-            return CPLAT_OK;
-        }
-        if (err == ENOENT)
-        {
-            return CPLAT_OK;
-        }
-        return map_errno_result(err, detail_out);
-    }
+    return CPLAT_OK;
 }
 
-static int wait_fd_ready(int fd, short events, int timeout_ms, uint64_t deadline_ms, cplat_error *detail_out)
+static int wait_fd_ready(int fd, short events, uint64_t deadline_ms, cplat_error *detail_out)
 {
     for (;;)
     {
         struct pollfd pfd;
-        int wait_ms;
         int rc;
-
-        if (timeout_ms == CPLAT_WAIT_FOREVER)
-        {
-            wait_ms = -1;
-        }
-        else if (timeout_ms == CPLAT_NO_WAIT)
-        {
-            wait_ms = 0;
-        }
-        else
-        {
-            uint64_t now = now_monotonic_ms();
-            if (now >= deadline_ms)
-            {
-                return CPLAT_ERR_TIMEOUT;
-            }
-            {
-                uint64_t rem = deadline_ms - now;
-                wait_ms = (rem > (uint64_t)INT32_MAX) ? INT32_MAX : (int)rem;
-            }
-        }
 
         pfd.fd = fd;
         pfd.events = events;
         pfd.revents = 0;
 
-        rc = poll(&pfd, 1U, wait_ms);
+        rc = poll(&pfd, 1U, pos_ipc_deadline_remaining_ms(deadline_ms));
         if (rc > 0)
         {
             return CPLAT_OK;
         }
+
         if (rc == 0)
         {
             return CPLAT_ERR_TIMEOUT;
         }
+
         if (errno == EINTR)
         {
             continue;
         }
+
         return map_errno_result(errno, detail_out);
     }
 }
@@ -770,34 +968,33 @@ static int wait_fd_ready(int fd, short events, int timeout_ms, uint64_t deadline
 static int map_errno_result(int err, cplat_error *detail_out)
 {
     cplat_error_capture_errno(detail_out, err);
+
     if ((err == ENOENT) || (err == ECONNREFUSED))
     {
         return CPLAT_ERR_NOT_FOUND;
     }
+
     if ((err == EACCES) || (err == EPERM))
     {
         return CPLAT_ERR_PERMISSION_DENIED;
     }
+
     if (err == ETIMEDOUT)
     {
         return CPLAT_ERR_TIMEOUT;
     }
+
     if ((err == EADDRINUSE) || (err == EBUSY))
     {
         return CPLAT_ERR_BUSY;
     }
+
     if (err == ENOMEM)
     {
         return CPLAT_ERR_OUT_OF_MEMORY;
     }
-    return cplat_error_to_result(detail_out);
-}
 
-static uint64_t now_monotonic_ms(void)
-{
-    uint64_t ms = 0U;
-    (void)cplat_clock_get_monotonic_ms(&ms);
-    return ms;
+    return cplat_error_to_result(detail_out);
 }
 
 #else

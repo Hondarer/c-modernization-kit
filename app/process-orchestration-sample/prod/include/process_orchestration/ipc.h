@@ -12,7 +12,25 @@
  *  呼び出し元は用途に応じて単発接続 (@ref pos_ipc_call) と持続接続 (@ref pos_ipc_client_open /
  *  @ref pos_ipc_client_call / @ref pos_ipc_client_close) を選択できます。\n
  *  サーバー側は I/O 多重化 (`poll` / `WSAPoll` / Windows 名前付きパイプ IOCP) と固定数ワーカー スレッド プールにより、
- *  待機中の持続接続がスレッドを占有しない構成とします。
+ *  待機中の持続接続と受信途中の接続がワーカー スレッドを占有しない構成とします。\n
+ *  I/O スレッドが、接続ごとのバッファーへ非ブロッキングでフレームを受信し、フレームがそろった接続だけをワーカーへ渡します。
+ *
+ *  Table: スコープごとの保護
+ *
+ *  | OS / バックエンド           | 対象と保護                                                                              |
+ *  | --------------------------- | --------------------------------------------------------------------------------------- |
+ *  | Linux の AF_UNIX            | 同じ実効 uid のプロセスだけが接続できます。接続の両側が `SO_PEERCRED` で相手を確認します。 |
+ *  | Windows の名前付きパイプ    | 作成ユーザーと LocalSystem だけが接続できます。クライアントはサーバーのユーザーを確認します。 |
+ *  | Windows の AF_UNIX          | ソケット ファイルを置くディレクトリの ACL に依存します。サーバーのユーザーは確認しません。 |
+ *
+ *  Linux は同じ実効 uid だけを許可します (root も例外ではありません)。\n
+ *  Windows は OS の仕様上、Linux より広い範囲 (LocalSystem の接続) を利用できます。\n
+ *  USER スコープの Windows のパイプ名は、呼び出し側のユーザーの一時ディレクトリから決まるため、LocalSystem は別の名前を
+ *  計算します。CUSTOM スコープでは、同じ `custom_dir` を指定すれば、LocalSystem も同じ名前を計算できます。\n
+ *  両プラットフォームで同一の仕様範囲を使うか、Windows の広い権限の部分を使うかは、アプリケーション開発者の判断とします。\n
+ *  Windows の AF_UNIX で USER スコープの保護は、作成ユーザーの一時ディレクトリの ACL に依存します。
+ *  CUSTOM スコープでは、`custom_dir` に適切な場所を指定する責任を呼び出し側が持ちます。\n
+ *  Linux の抽象名前空間は、ネットワーク名前空間ごとに分かれます。ネットワーク名前空間が異なる環境とは通信できません。
  *
  *  @copyright      Copyright (C) Tetsuo Honda. 2026. All rights reserved.
  *
@@ -45,6 +63,9 @@
 
 /** @brief サーバー側 1 要求あたりの既定 I/O タイムアウト [ms]。 */
 #define POS_IPC_DEFAULT_IO_TIMEOUT_MS 5000
+
+/** @brief サーバー停止 (@ref pos_ipc_server_stop) に、終了処理で渡す既定の待機タイムアウト [ms]。 */
+#define POS_IPC_DEFAULT_STOP_TIMEOUT_MS 10000
 
 /** @brief サーバーへ登録できる最大メソッド ハンドラー数。 */
 #define POS_IPC_MAX_HANDLERS 64U
@@ -90,7 +111,10 @@ extern "C"
      *  @brief          IPC 接続先エンドポイントの論理指定。
      *
      *  `namespace_name`、`instance_name`、`target_name` には `[A-Za-z0-9_-]` のみ使用できます。\n
-     *  `AF_UNIX` では解決後の UTF-8 パス長が 107 バイト以下である必要があります (`UNIX_PATH_MAX` = 108 バイト制約)。
+     *  Linux の `AF_UNIX` では、抽象名前空間の名前 (USER は `pos-u<euid>-<namespace>-<instance>-<target>`) が 107 バイト以下
+     *  である必要があります。超える場合は `CPLAT_ERR_INVALID_ARGUMENT` を返します。\n
+     *  Windows の `AF_UNIX` では解決後の UTF-8 パス長が 107 バイト以下である必要があります (`UNIX_PATH_MAX` = 108 バイト制約)。
+     *  超える場合は、Linux と同じく `CPLAT_ERR_INVALID_ARGUMENT` を返します。
      */
     typedef struct pos_ipc_endpoint
     {
@@ -99,7 +123,8 @@ extern "C"
         const char *namespace_name; /**< 名前空間 (NULL または空文字列時は既定 "pos")。 */
         const char *instance_name;  /**< インスタンス識別子 (NULL または空文字列時は既定 "default")。 */
         const char *target_name;    /**< 宛先プロセス識別名 (NULL・空文字列不可)。 */
-        const char *custom_dir;     /**< POS_IPC_SCOPE_CUSTOM 時のベース ディレクトリ (UTF-8)。 */
+        const char
+            *custom_dir; /**< POS_IPC_SCOPE_CUSTOM 時のベース ディレクトリ (UTF-8)。Linux では名前の算出にだけ使う。 */
     } pos_ipc_endpoint;
 
     /** @brief 持続接続クライアント ハンドル (不透明型)。 */
@@ -117,7 +142,11 @@ extern "C"
      *  @param[in]      response_capacity @p response_buffer の容量 [byte]。
      *  @param[out]     response_size_out 書き込んだ応答ペイロード長 [byte] の格納先。
      *  @param[in]      user_context      登録時に渡した任意コンテキスト。
-     *  @return         処理結果コード (`CPLAT_OK` または `CPLAT_ERR_*`)。クライアントへ応答ステータスとして返却されます。
+     *  @return         処理結果コード (`CPLAT_OK` または `CPLAT_ERR_*`)。クライアントの `status_out` へ返却されます。
+     *                  任意の `CPLAT_ERR_*` を返してよく、IPC 層の判断には影響しません。
+     *
+     *  ハンドラーは、有限の時間で戻る必要があります。戻らないハンドラーは、サーバーの停止 (@ref pos_ipc_server_stop) を
+     *  `CPLAT_ERR_TIMEOUT` にします。
      *
      *  @par            スレッド セーフ
      *  ハンドラーは複数のワーカー スレッドから同時に呼び出されるため、共有状態は呼び出し側で同期してください。
@@ -126,7 +155,13 @@ extern "C"
                                       void *response_buffer, size_t response_capacity, size_t *response_size_out,
                                       void *user_context);
 
-    /** @brief サーバー生成オプション。0 指定の各フィールドには既定値が適用されます。 */
+    /**
+     *  @brief          サーバー生成オプション。0 指定の各フィールドには既定値が適用されます。
+     *
+     *  受信中の接続の数だけ、ペイロードの領域が必要です。合計の受信バイト数の上限は設けません。
+     *  メモリの最悪値は `max_connections` × `max_payload_size` です (既定で 128 MiB)。
+     *  必要に応じて、これらのオプションで調整してください。
+     */
     typedef struct pos_ipc_server_options
     {
         pos_ipc_access_policy access_policy; /**< アクセス権ポリシー。 */
@@ -148,16 +183,24 @@ extern "C"
      *  @param[in]      response_capacity @p response_buffer の容量 [byte]。
      *  @param[out]     response_size_out 応答ペイロード長 [byte] の格納先。NULL 可。
      *                                    `CPLAT_ERR_BUFFER_TOO_SMALL` 時には必要なバイト数を格納します。
-     *  @param[in]      timeout_ms        タイムアウト [ms] (`CPLAT_WAIT_FOREVER`、`CPLAT_NO_WAIT`、または 0 以上)。
+     *  @param[out]     status_out        サーバーの処理側の関数が返した結果コードの格納先。NULL 可。
+     *                                    戻り値が `CPLAT_OK` の場合だけ書き込みます。
+     *  @param[in]      timeout_ms        呼び出し全体のタイムアウト [ms] (`CPLAT_WAIT_FOREVER`、`CPLAT_NO_WAIT`、
+     *                                    または 0 以上)。接続から応答の受信までの合計の期限です。
      *  @param[out]     detail_out        詳細エラーの格納先。NULL 可。
-     *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+     *  @return         IPC 層の結果 (`CPLAT_OK` または `CPLAT_ERR_*`) を返します。
+     *
+     *  正しい応答を受け取った場合は、処理側の関数が返した結果にかかわらず `CPLAT_OK` を返し、処理側の結果を
+     *  @p status_out へ格納します。サーバーの IPC 層が処理側を呼ばずに返した結果 (未登録のメソッドの
+     *  `CPLAT_ERR_NOT_FOUND`、応答が大きすぎる場合の `CPLAT_ERR_LIMIT_EXCEEDED`) は、戻り値として返します。
      *
      *  @par            スレッド セーフ
      *  本関数はスレッド セーフです。
      */
     POS_EXPORT int POS_API pos_ipc_call(const pos_ipc_endpoint *endpoint, uint32_t method_id, const void *request_data,
                                         size_t request_size, void *response_buffer, size_t response_capacity,
-                                        size_t *response_size_out, int timeout_ms, cplat_error *detail_out);
+                                        size_t *response_size_out, int *status_out, int timeout_ms,
+                                        cplat_error *detail_out);
 
     /**
      *  @brief          持続接続クライアントを開きます。
@@ -183,12 +226,20 @@ extern "C"
      *  @param[in]      response_capacity @p response_buffer の容量 [byte]。
      *  @param[out]     response_size_out 応答ペイロード長 [byte] の格納先。NULL 可。
      *                                    `CPLAT_ERR_BUFFER_TOO_SMALL` 時には必要なバイト数を格納します。
-     *  @param[in]      timeout_ms        送受信タイムアウト [ms]。
+     *  @param[out]     status_out        サーバーの処理側の関数が返した結果コードの格納先。NULL 可。
+     *                                    戻り値が `CPLAT_OK` の場合だけ書き込みます。
+     *  @param[in]      timeout_ms        呼び出し全体のタイムアウト [ms]。必要な場合の接続し直しを含みます。
      *  @param[out]     detail_out        詳細エラーの格納先。NULL 可。
-     *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+     *  @return         IPC 層の結果 (`CPLAT_OK` または `CPLAT_ERR_*`) を返します。
      *
-     *  相手側による切断 (アイドル タイムアウトやプロセス終了) を検出した場合は暗黙の再接続を行わず、
-     *  `CPLAT_ERR_EOF` 等のエラーを返します。
+     *  呼び出しが IPC 層の失敗 (期限切れ、接続の切断、不正なフレーム、版の不一致) で終わった場合は、
+     *  その失敗の結果コードを返し、接続を閉じます。次の呼び出しは、送信の前に接続し直します。\n
+     *  接続が生きているように見えても、送信の前に相手の切断を確かめ、切断されていれば接続し直します。\n
+     *  失敗した要求は再送しません。\n
+     *  送信の直後に相手が切断した場合は、要求が処理されたかを判断できないため `CPLAT_ERR_EOF` を返し、再送しません。
+     *  サーバーのアイドル切断の境界では、まれに 1 回この結果になる場合があります。\n
+     *  `CPLAT_ERR_BUFFER_TOO_SMALL`、サーバーの IPC 層の判定 (`CPLAT_ERR_NOT_FOUND` など)、および処理側の結果は、
+     *  接続を閉じません。
      *
      *  @par            スレッド セーフ
      *  本関数はスレッド セーフです。同一 @p client に対する複数スレッドからの呼び出しは内部ロックで直列化します。
@@ -196,7 +247,8 @@ extern "C"
      */
     POS_EXPORT int POS_API pos_ipc_client_call(pos_ipc_client *client, uint32_t method_id, const void *request_data,
                                                size_t request_size, void *response_buffer, size_t response_capacity,
-                                               size_t *response_size_out, int timeout_ms, cplat_error *detail_out);
+                                               size_t *response_size_out, int *status_out, int timeout_ms,
+                                               cplat_error *detail_out);
 
     /**
      *  @brief          持続接続クライアントを閉じて破棄します。
@@ -250,11 +302,20 @@ extern "C"
     POS_EXPORT int POS_API pos_ipc_server_start(pos_ipc_server *server, cplat_error *detail_out);
 
     /**
-     *  @brief          サーバーを停止し、稼働中ワーカーの完了を待機します。
+     *  @brief          サーバーを停止し、稼働中のスレッドの終了を期限付きで待機します。
      *  @param[in]      server     対象のサーバー。NULL 不可。
-     *  @param[in]      timeout_ms 停止待機タイムアウト [ms]。
+     *  @param[in]      timeout_ms 停止待機タイムアウト [ms]。終了処理では @ref POS_IPC_DEFAULT_STOP_TIMEOUT_MS を渡します。
      *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
      *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。未起動または停止済みなら `CPLAT_OK` を返します。
+     *                  期限までにスレッドが終了しなかった場合は `CPLAT_ERR_TIMEOUT` を返します。
+     *
+     *  待ち受けとすべての接続を閉じ、スレッドの終了を待ちます。\n
+     *  `CPLAT_ERR_TIMEOUT` の場合、サーバーは「停止が未完了」の状態で残り、再度この関数を呼べます。
+     *  スレッドがサーバーを参照し続けるため、呼び出し側は資源を解放できません。
+     *  期限なしで待つ @ref pos_ipc_server_dispose も、呼ばないでください。
+     *  終了処理では、ログを残して、@ref pos_ipc_server_dispose を呼ばずにプロセスを終了してください
+     *  (資源のリークより、終了処理が停止しないことを優先します)。\n
+     *  ハンドラーが戻らない場合が、期限切れの主な原因です。
      *
      *  @par            スレッド セーフ
      *  同一サーバーに対する操作は呼び出し側で直列化してください。
@@ -262,7 +323,7 @@ extern "C"
     POS_EXPORT int POS_API pos_ipc_server_stop(pos_ipc_server *server, int timeout_ms, cplat_error *detail_out);
 
     /**
-     *  @brief          サーバー ハンドルを破棄します。稼働中の場合は停止してから解放します。
+     *  @brief          サーバー ハンドルを破棄します。稼働中の場合は、期限なしで停止を待ってから解放します。
      *  @param[in]      server 破棄するサーバー。NULL 可。
      *
      *  @par            スレッド セーフ

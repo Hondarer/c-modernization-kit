@@ -1,3 +1,15 @@
+/**
+ *******************************************************************************
+ *  @file           ipc_transport_pipe_windows.c
+ *  @brief          Windows の名前付きパイプ (IOCP) による、汎用 IPC 層のトランスポートを実装します。
+ *  @author         Tetsuo Honda
+ *  @date           2026/11/27
+ *
+ *  @copyright      Copyright (C) Tetsuo Honda. 2026. All rights reserved.
+ *
+ *******************************************************************************
+ */
+
 #include <process_orchestration/ipc_transport.h>
 
 #include <cplat/base/platform.h>
@@ -9,9 +21,10 @@
     #endif
     #include <windows.h>
 
-    #include <cplat/clock/clock.h>
+    #include <cplat/crt/string.h>
     #include <cplat/sync/sync.h>
     #include <cplat/win32/win32.h>
+    #include <process_orchestration/ipc_win_security.h>
     #include <stddef.h>
     #include <stdint.h>
     #include <stdlib.h>
@@ -21,11 +34,20 @@
     #define POS_IPC_IOCP_KEY_ACCEPT ((ULONG_PTR)1U)
     #define POS_IPC_IOCP_KEY_WAKEUP ((ULONG_PTR)2U)
 
+    /*
+     * conn の寿命の状態 (ビット)。IOCP に投入した読み込みの完了通知が届くまで、conn を解放しない。
+     * 取り消した読み込みの完了通知は、conn を完了キーとして後から届くため、完了通知を受け取った側 (リアクター) と
+     * 閉じた側 (conn_close) のうち、後に動いた側が解放する。
+     */
+    #define POS_IPC_PIPE_STATE_READ_PENDING 0x1L
+    #define POS_IPC_PIPE_STATE_CLOSING      0x2L
+
 struct pos_ipc_transport_conn
 {
     OVERLAPPED read_ov;
     HANDLE handle;
     void *user_data;
+    volatile LONG state;
     int iocp_bound;
     int read_armed;
     int has_peek_byte;
@@ -50,85 +72,258 @@ struct pos_ipc_transport_reactor
     int pad;
 };
 
-static int pipe_win_client_connect(const pos_ipc_resolved_endpoint *resolved, int timeout_ms,
+/**
+ *  @brief          接続先へ期限まで接続を試み、接続ハンドルを返します。
+ *  @param[in]      resolved    解決済みのエンドポイント。
+ *  @param[in]      deadline_ms 期限の時刻 [ms] (`POS_IPC_DEADLINE_NONE` は期限なし)。
+ *  @param[out]     conn_out    接続したハンドルの格納先。
+ *  @param[out]     detail_out  詳細エラーの格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
+static int pipe_win_client_connect(const pos_ipc_resolved_endpoint *resolved, uint64_t deadline_ms,
                                    pos_ipc_transport_conn **conn_out, cplat_error *detail_out);
-static int pipe_win_conn_send_all(pos_ipc_transport_conn *conn, const void *buf, size_t len, int timeout_ms,
+
+/**
+ *  @brief          期限までに、指定した長さをすべて送信します。
+ *  @param[in]      conn        対象の接続。
+ *  @param[in]      buf         送信するデータ。
+ *  @param[in]      len         長さ [byte]。
+ *  @param[in]      deadline_ms 期限の時刻 [ms] (`POS_IPC_DEADLINE_NONE` は期限なし)。
+ *  @param[out]     detail_out  詳細エラーの格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
+static int pipe_win_conn_send_all(pos_ipc_transport_conn *conn, const void *buf, size_t len, uint64_t deadline_ms,
                                   cplat_error *detail_out);
-static int pipe_win_conn_recv_all(pos_ipc_transport_conn *conn, void *buf, size_t len, int timeout_ms,
+
+/**
+ *  @brief          期限までに、指定した長さをすべて受信します。
+ *  @param[in]      conn        対象の接続。
+ *  @param[out]     buf         受信したデータの格納先。
+ *  @param[in]      len         長さ [byte]。
+ *  @param[in]      deadline_ms 期限の時刻 [ms] (`POS_IPC_DEADLINE_NONE` は期限なし)。
+ *  @param[out]     detail_out  詳細エラーの格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
+static int pipe_win_conn_recv_all(pos_ipc_transport_conn *conn, void *buf, size_t len, uint64_t deadline_ms,
                                   cplat_error *detail_out);
+
+/**
+ *  @brief          待たずに、受信できる分だけを受信します。
+ *  @param[in]      conn         対象の接続。
+ *  @param[out]     buf          受信したデータの格納先。
+ *  @param[in]      capacity     バッファーの容量 [byte]。
+ *  @param[out]     received_out 受信したバイト数の格納先。
+ *  @param[out]     detail_out   詳細エラーの格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
+static int pipe_win_conn_recv_some(pos_ipc_transport_conn *conn, void *buf, size_t capacity, size_t *received_out,
+                                   cplat_error *detail_out);
+
+/**
+ *  @brief          送信の前に、相手が切断していないかを確かめます。
+ *  @param[in]      conn 対象の接続。
+ *  @return         再利用できる場合は 1、相手が切断したか想定外のデータがある場合は 0 を返します。
+ */
+static int pipe_win_conn_peer_alive(pos_ipc_transport_conn *conn);
+
+/**
+ *  @brief          接続を閉じ、ハンドルを解放します。
+ *  @param[in]      conn 対象の接続。
+ */
 static void pipe_win_conn_close(pos_ipc_transport_conn *conn);
+
+/**
+ *  @brief          待ち受けを開き、同じ宛先の二重起動を排他します。
+ *  @param[in]      resolved     解決済みのエンドポイント。
+ *  @param[in]      policy       アクセス権ポリシー。NULL 可。
+ *  @param[out]     listener_out 開いたリスナーの格納先。
+ *  @param[out]     detail_out   詳細エラーの格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
 static int pipe_win_listener_open(const pos_ipc_resolved_endpoint *resolved, const pos_ipc_access_policy *policy,
                                   pos_ipc_transport_listener **listener_out, cplat_error *detail_out);
+
+/**
+ *  @brief          待ち受けを閉じます。
+ *  @param[in]      listener 対象のリスナー。
+ */
 static void pipe_win_listener_close(pos_ipc_transport_listener *listener);
+
+/**
+ *  @brief          接続の監視 (リアクター) を作ります。
+ *  @param[in]      listener        対象のリスナー。
+ *  @param[in]      max_connections 最大同時接続数。
+ *  @param[out]     reactor_out     作成したリアクターの格納先。
+ *  @param[out]     detail_out      詳細エラーの格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
 static int pipe_win_reactor_create(pos_ipc_transport_listener *listener, uint32_t max_connections,
                                    pos_ipc_transport_reactor **reactor_out, cplat_error *detail_out);
+
+/**
+ *  @brief          接続を監視対象に加えます。
+ *  @param[in]      reactor    対象のリアクター。
+ *  @param[in]      conn       対象の接続。
+ *  @param[in]      user_data  登録時に渡した任意ポインター。
+ *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
 static int pipe_win_reactor_add_conn(pos_ipc_transport_reactor *reactor, pos_ipc_transport_conn *conn, void *user_data,
                                      cplat_error *detail_out);
+
+/**
+ *  @brief          接続を監視対象から外します。
+ *  @param[in]      reactor 対象のリアクター。
+ *  @param[in]      conn    対象の接続。
+ */
 static void pipe_win_reactor_remove_conn(pos_ipc_transport_reactor *reactor, pos_ipc_transport_conn *conn);
+
+/**
+ *  @brief          受け付けと読み取り可能のイベントを待ちます。
+ *  @param[in]      reactor         対象のリアクター。
+ *  @param[in]      timeout_ms      タイムアウト [ms]。
+ *  @param[out]     events_out      イベントの格納先。
+ *  @param[in]      max_events      @p events_out の要素数。
+ *  @param[out]     event_count_out 返したイベントの件数の格納先。
+ *  @param[out]     detail_out      詳細エラーの格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
 static int pipe_win_reactor_wait(pos_ipc_transport_reactor *reactor, int timeout_ms, pos_ipc_reactor_event *events_out,
                                  size_t max_events, size_t *event_count_out, cplat_error *detail_out);
+
+/**
+ *  @brief          待機中のリアクターを起こします。
+ *  @param[in]      reactor 対象のリアクター。
+ */
 static void pipe_win_reactor_wakeup(pos_ipc_transport_reactor *reactor);
+
+/**
+ *  @brief          リアクターを破棄します。
+ *  @param[in]      reactor 対象のリアクター。
+ */
 static void pipe_win_reactor_destroy(pos_ipc_transport_reactor *reactor);
 
+/**
+ *  @brief          作成ユーザーと LocalSystem だけに接続を許可する、名前付きパイプのインスタンスを作ります。
+ *  @param[in]      address        解決済みのアドレス (UTF-8)。
+ *  @param[in]      first_instance 0 以外なら最初のインスタンスとして作る。
+ *  @param[out]     detail_out     詳細エラーの格納先。NULL 可。
+ *  @return         作成したパイプのハンドルを返します。失敗した場合は `INVALID_HANDLE_VALUE` を返します。
+ */
 static HANDLE create_pipe_instance(const char *address, int first_instance, cplat_error *detail_out);
+
+/**
+ *  @brief          次の接続の受け付けを、IOCP で非同期に開始します。
+ *  @param[in]      reactor       対象のリアクター。
+ *  @param[in]      existing_pipe 受け付けに使う既存のパイプ。INVALID_HANDLE_VALUE の場合は新しく作る。
+ *  @param[out]     detail_out    詳細エラーの格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
 static int start_async_accept(pos_ipc_transport_reactor *reactor, HANDLE existing_pipe, cplat_error *detail_out);
-static int wait_overlapped_io(HANDLE handle, OVERLAPPED *ov, DWORD *transferred_out, int timeout_ms,
-                              uint64_t deadline_ms, cplat_error *detail_out);
+
+/**
+ *  @brief          1 回の重ね合わせ読み込みまたは書き込みを行い、完了まで待ちます。
+ *  @param[in]      handle          対象のハンドル。
+ *  @param[in]      is_write        0 以外なら書き込み、0 なら読み込み。
+ *  @param[in,out]  buf             送受信するデータ。
+ *  @param[in]      len             長さ [byte]。
+ *  @param[out]     transferred_out 転送したバイト数の格納先。
+ *  @param[in]      deadline_ms     期限の時刻 [ms] (`POS_IPC_DEADLINE_NONE` は期限なし)。
+ *  @param[out]     detail_out      詳細エラーの格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
+static int run_overlapped(HANDLE handle, int is_write, void *buf, DWORD len, DWORD *transferred_out,
+                          uint64_t deadline_ms, cplat_error *detail_out);
+
+/**
+ *  @brief          重ね合わせ入出力の完了を期限まで待ち、期限切れでは取り消して完了を待ってから戻ります。
+ *  @param[in]      handle          対象のハンドル。
+ *  @param[in]      ov              対象の OVERLAPPED 構造体。
+ *  @param[out]     transferred_out 転送したバイト数の格納先。
+ *  @param[in]      deadline_ms     期限の時刻 [ms] (`POS_IPC_DEADLINE_NONE` は期限なし)。
+ *  @param[out]     detail_out      詳細エラーの格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
+static int wait_overlapped_io(HANDLE handle, OVERLAPPED *ov, DWORD *transferred_out, uint64_t deadline_ms,
+                              cplat_error *detail_out);
+
+/**
+ *  @brief          Win32 のエラーを cplat の結果コードへ変換します。
+ *  @param[in]      err        Win32 のエラー値。
+ *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
+ *  @return         対応する cplat の結果コードを返します。
+ */
 static int map_win32_result(DWORD err, cplat_error *detail_out);
-static uint64_t now_monotonic_ms(void);
 
 static const pos_ipc_transport_ops g_pipe_win_ops = {
-    pipe_win_client_connect,      pipe_win_conn_send_all,  pipe_win_conn_recv_all,  pipe_win_conn_close,
-    pipe_win_listener_open,       pipe_win_listener_close, pipe_win_reactor_create, pipe_win_reactor_add_conn,
-    pipe_win_reactor_remove_conn, pipe_win_reactor_wait,   pipe_win_reactor_wakeup, pipe_win_reactor_destroy};
+    pipe_win_client_connect,  pipe_win_conn_send_all,    pipe_win_conn_recv_all,       pipe_win_conn_recv_some,
+    pipe_win_conn_peer_alive, pipe_win_conn_close,       pipe_win_listener_open,       pipe_win_listener_close,
+    pipe_win_reactor_create,  pipe_win_reactor_add_conn, pipe_win_reactor_remove_conn, pipe_win_reactor_wait,
+    pipe_win_reactor_wakeup,  pipe_win_reactor_destroy};
+
+/* Doxygen コメントは、ヘッダーに記載 */
 
 const pos_ipc_transport_ops *pos_ipc_transport_pipe_windows_ops(void)
 {
     return &g_pipe_win_ops;
 }
 
-static int pipe_win_client_connect(const pos_ipc_resolved_endpoint *resolved, int timeout_ms,
+static int pipe_win_client_connect(const pos_ipc_resolved_endpoint *resolved, uint64_t deadline_ms,
                                    pos_ipc_transport_conn **conn_out, cplat_error *detail_out)
 {
-    uint64_t deadline_ms = 0U;
     HANDLE handle = INVALID_HANDLE_VALUE;
     pos_ipc_transport_conn *conn = NULL;
+    ULONG server_pid = 0U;
+    int rc;
 
     *conn_out = NULL;
-    if (timeout_ms >= 0)
-    {
-        deadline_ms = now_monotonic_ms() + (uint64_t)timeout_ms;
-    }
 
     for (;;)
     {
+        /*
+         * 偽装レベルを識別に制限し、パイプ名を先に取得した偽のサーバーが、クライアントの権限で処理できないようにする。
+         * see: https://learn.microsoft.com/en-us/windows/win32/ipc/impersonating-a-named-pipe-client
+         */
         handle = CreateFileU(resolved->address, GENERIC_READ | GENERIC_WRITE, 0U, NULL, OPEN_EXISTING,
-                             FILE_FLAG_OVERLAPPED, NULL);
+                             FILE_FLAG_OVERLAPPED | SECURITY_SQOS_PRESENT | SECURITY_IDENTIFICATION, NULL);
         if (handle != INVALID_HANDLE_VALUE)
         {
             break;
         }
+
         {
             DWORD err = GetLastError();
             if (err == ERROR_PIPE_BUSY)
             {
-                if (timeout_ms == CPLAT_NO_WAIT)
+                if (pos_ipc_deadline_remaining_ms(deadline_ms) == 0)
                 {
                     return CPLAT_ERR_TIMEOUT;
                 }
-                if (timeout_ms >= 0)
-                {
-                    uint64_t now = now_monotonic_ms();
-                    if (now >= deadline_ms)
-                    {
-                        return CPLAT_ERR_TIMEOUT;
-                    }
-                }
+
                 Sleep(5U);
                 continue;
             }
+
             return map_win32_result(err, detail_out);
         }
+    }
+
+    /*
+     * 接続先のサーバーが、自身と同じユーザーのプロセスであることを確かめる。
+     * see: https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-getnamedpipeserverprocessid
+     */
+    if (!GetNamedPipeServerProcessId(handle, &server_pid))
+    {
+        cplat_error_capture_current_windows_error(detail_out);
+        CloseHandle(handle);
+        return CPLAT_ERR_PERMISSION_DENIED;
+    }
+
+    rc = pos_ipc_win_verify_process_user((DWORD)server_pid, detail_out);
+    if (rc != CPLAT_OK)
+    {
+        CloseHandle(handle);
+        return rc;
     }
 
     conn = (pos_ipc_transport_conn *)calloc(1U, sizeof(*conn));
@@ -137,75 +332,42 @@ static int pipe_win_client_connect(const pos_ipc_resolved_endpoint *resolved, in
         CloseHandle(handle);
         return CPLAT_ERR_OUT_OF_MEMORY;
     }
+
     conn->handle = handle;
     *conn_out = conn;
+
     return CPLAT_OK;
 }
 
-static int pipe_win_conn_send_all(pos_ipc_transport_conn *conn, const void *buf, size_t len, int timeout_ms,
+static int pipe_win_conn_send_all(pos_ipc_transport_conn *conn, const void *buf, size_t len, uint64_t deadline_ms,
                                   cplat_error *detail_out)
 {
     const uint8_t *ptr = (const uint8_t *)buf;
     size_t sent = 0U;
-    uint64_t deadline_ms = 0U;
-    HANDLE evt = NULL;
-
-    if (timeout_ms >= 0)
-    {
-        deadline_ms = now_monotonic_ms() + (uint64_t)timeout_ms;
-    }
-
-    evt = CreateEventW(NULL, TRUE, FALSE, NULL);
-    if (evt == NULL)
-    {
-        return map_win32_result(GetLastError(), detail_out);
-    }
 
     while (sent < len)
     {
-        OVERLAPPED ov;
         DWORD written = 0U;
         size_t chunk = len - sent;
         DWORD write_len = (chunk > (size_t)INT32_MAX) ? (DWORD)INT32_MAX : (DWORD)chunk;
-
-        memset(&ov, 0, sizeof(ov));
-        /* IOCP 関連付け済みハンドルでも同期待機へ完了を閉じ込めるため下位ビット 1 を立てる。 */
-        /* see: https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-getqueuedcompletionstatus */
-        ov.hEvent = (HANDLE)((uintptr_t)evt | (uintptr_t)1U);
-        (void)ResetEvent(evt);
-
-        if (!WriteFile(conn->handle, ptr + sent, write_len, &written, &ov))
+        int rc = run_overlapped(conn->handle, 1, (void *)(uintptr_t)(ptr + sent), write_len, &written, deadline_ms,
+                                detail_out);
+        if (rc != CPLAT_OK)
         {
-            DWORD err = GetLastError();
-            if (err == ERROR_IO_PENDING)
-            {
-                int rc = wait_overlapped_io(conn->handle, &ov, &written, timeout_ms, deadline_ms, detail_out);
-                if (rc != CPLAT_OK)
-                {
-                    CloseHandle(evt);
-                    return rc;
-                }
-            }
-            else
-            {
-                CloseHandle(evt);
-                return map_win32_result(err, detail_out);
-            }
+            return rc;
         }
+
         sent += (size_t)written;
     }
 
-    CloseHandle(evt);
     return CPLAT_OK;
 }
 
-static int pipe_win_conn_recv_all(pos_ipc_transport_conn *conn, void *buf, size_t len, int timeout_ms,
+static int pipe_win_conn_recv_all(pos_ipc_transport_conn *conn, void *buf, size_t len, uint64_t deadline_ms,
                                   cplat_error *detail_out)
 {
     uint8_t *ptr = (uint8_t *)buf;
     size_t received = 0U;
-    uint64_t deadline_ms = 0U;
-    HANDLE evt = NULL;
 
     if ((len > 0U) && (conn->has_peek_byte != 0))
     {
@@ -213,81 +375,133 @@ static int pipe_win_conn_recv_all(pos_ipc_transport_conn *conn, void *buf, size_
         conn->has_peek_byte = 0;
         received = 1U;
     }
-    if (received >= len)
+
+    while (received < len)
+    {
+        DWORD nread = 0U;
+        size_t chunk = len - received;
+        DWORD read_len = (chunk > (size_t)INT32_MAX) ? (DWORD)INT32_MAX : (DWORD)chunk;
+        int rc = run_overlapped(conn->handle, 0, ptr + received, read_len, &nread, deadline_ms, detail_out);
+        if (rc != CPLAT_OK)
+        {
+            return rc;
+        }
+
+        if (nread == 0U)
+        {
+            return CPLAT_ERR_EOF;
+        }
+
+        received += (size_t)nread;
+    }
+
+    return CPLAT_OK;
+}
+
+/*
+ * 読み取れる分だけを、待たずに受信する。リアクターが先読みした 1 バイトを、先頭に返す。
+ * PeekNamedPipe で読み取れるバイト数を確かめてから読むため、読み込みは待たずに完了する。
+ */
+static int pipe_win_conn_recv_some(pos_ipc_transport_conn *conn, void *buf, size_t capacity, size_t *received_out,
+                                   cplat_error *detail_out)
+{
+    uint8_t *ptr = (uint8_t *)buf;
+    size_t got = 0U;
+    DWORD available = 0U;
+
+    *received_out = 0U;
+
+    if (capacity == 0U)
     {
         return CPLAT_OK;
     }
 
-    if (timeout_ms >= 0)
+    if (conn->has_peek_byte != 0)
     {
-        deadline_ms = now_monotonic_ms() + (uint64_t)timeout_ms;
+        ptr[0] = conn->peek_byte;
+        conn->has_peek_byte = 0;
+        got = 1U;
     }
 
-    evt = CreateEventW(NULL, TRUE, FALSE, NULL);
-    if (evt == NULL)
+    if (got < capacity)
     {
-        return map_win32_result(GetLastError(), detail_out);
-    }
-
-    while (received < len)
-    {
-        OVERLAPPED ov;
-        DWORD nread = 0U;
-        size_t chunk = len - received;
-        DWORD read_len = (chunk > (size_t)INT32_MAX) ? (DWORD)INT32_MAX : (DWORD)chunk;
-
-        memset(&ov, 0, sizeof(ov));
-        ov.hEvent = (HANDLE)((uintptr_t)evt | (uintptr_t)1U);
-        (void)ResetEvent(evt);
-
-        if (!ReadFile(conn->handle, ptr + received, read_len, &nread, &ov))
+        if (!PeekNamedPipe(conn->handle, NULL, 0U, NULL, &available, NULL))
         {
             DWORD err = GetLastError();
-            if (err == ERROR_IO_PENDING)
+
+            if (got > 0U)
             {
-                int rc = wait_overlapped_io(conn->handle, &ov, &nread, timeout_ms, deadline_ms, detail_out);
-                if (rc != CPLAT_OK)
-                {
-                    CloseHandle(evt);
-                    return rc;
-                }
+                *received_out = got;
+                return CPLAT_OK;
             }
-            else if ((err == ERROR_BROKEN_PIPE) || (err == ERROR_PIPE_NOT_CONNECTED))
+
+            if ((err == ERROR_BROKEN_PIPE) || (err == ERROR_PIPE_NOT_CONNECTED))
             {
-                CloseHandle(evt);
                 return CPLAT_ERR_EOF;
             }
-            else
-            {
-                CloseHandle(evt);
-                return map_win32_result(err, detail_out);
-            }
+
+            return map_win32_result(err, detail_out);
         }
-        if (nread == 0U)
+
+        if (available > 0U)
         {
-            CloseHandle(evt);
-            return CPLAT_ERR_EOF;
+            DWORD nread = 0U;
+            size_t want = capacity - got;
+            DWORD read_len = (want > (size_t)available) ? available : (DWORD)want;
+            int rc = run_overlapped(conn->handle, 0, ptr + got, read_len, &nread, POS_IPC_DEADLINE_NONE, detail_out);
+            if (rc != CPLAT_OK)
+            {
+                return rc;
+            }
+
+            got += (size_t)nread;
         }
-        received += (size_t)nread;
     }
 
-    CloseHandle(evt);
+    *received_out = got;
+
     return CPLAT_OK;
 }
 
+/* 切断されているか、想定外の受信済みデータがあれば、接続を再利用できないと判断する。 */
+static int pipe_win_conn_peer_alive(pos_ipc_transport_conn *conn)
+{
+    DWORD available = 0U;
+
+    if (!PeekNamedPipe(conn->handle, NULL, 0U, NULL, &available, NULL))
+    {
+        return 0;
+    }
+
+    return (available == 0U) ? 1 : 0;
+}
+
+/*
+ * 接続を閉じる。IOCP に投入した読み込みの完了通知が届いていない場合は、解放をリアクターへ任せる。
+ * 取り消した読み込みの完了通知が、解放済みの conn を完了キーとして後から届くことを防ぐ。
+ */
 static void pipe_win_conn_close(pos_ipc_transport_conn *conn)
 {
+    LONG previous;
+
     if (conn == NULL)
     {
         return;
     }
+
+    previous = InterlockedOr(&conn->state, POS_IPC_PIPE_STATE_CLOSING);
+
     if (conn->handle != INVALID_HANDLE_VALUE)
     {
         (void)CancelIoEx(conn->handle, NULL);
         CloseHandle(conn->handle);
         conn->handle = INVALID_HANDLE_VALUE;
     }
-    free(conn);
+
+    if ((previous & POS_IPC_PIPE_STATE_READ_PENDING) == 0)
+    {
+        free(conn);
+    }
 }
 
 static int pipe_win_listener_open(const pos_ipc_resolved_endpoint *resolved, const pos_ipc_access_policy *policy,
@@ -295,8 +509,10 @@ static int pipe_win_listener_open(const pos_ipc_resolved_endpoint *resolved, con
 {
     pos_ipc_transport_listener *listener = NULL;
     HANDLE first_pipe;
+    int rc;
 
     *listener_out = NULL;
+
     if ((policy != NULL) && (policy->mode != POS_IPC_ACCESS_CURRENT_USER))
     {
         return CPLAT_ERR_UNSUPPORTED;
@@ -305,7 +521,8 @@ static int pipe_win_listener_open(const pos_ipc_resolved_endpoint *resolved, con
     first_pipe = create_pipe_instance(resolved->address, 1, detail_out);
     if (first_pipe == INVALID_HANDLE_VALUE)
     {
-        return (GetLastError() == ERROR_ACCESS_DENIED) ? CPLAT_ERR_BUSY : map_win32_result(GetLastError(), detail_out);
+        DWORD err = GetLastError();
+        return (err == ERROR_ACCESS_DENIED) ? CPLAT_ERR_BUSY : map_win32_result(err, detail_out);
     }
 
     listener = (pos_ipc_transport_listener *)calloc(1U, sizeof(*listener));
@@ -314,11 +531,18 @@ static int pipe_win_listener_open(const pos_ipc_resolved_endpoint *resolved, con
         CloseHandle(first_pipe);
         return CPLAT_ERR_OUT_OF_MEMORY;
     }
+
     listener->first_pipe = first_pipe;
-    strncpy(listener->address, resolved->address, sizeof(listener->address) - 1U);
-    listener->address[sizeof(listener->address) - 1U] = '\0';
+    rc = cplat_strcpy(listener->address, sizeof(listener->address), resolved->address);
+    if (rc != CPLAT_OK)
+    {
+        CloseHandle(first_pipe);
+        free(listener);
+        return rc;
+    }
 
     *listener_out = listener;
+
     return CPLAT_OK;
 }
 
@@ -328,11 +552,13 @@ static void pipe_win_listener_close(pos_ipc_transport_listener *listener)
     {
         return;
     }
+
     if (listener->first_pipe != INVALID_HANDLE_VALUE)
     {
         CloseHandle(listener->first_pipe);
         listener->first_pipe = INVALID_HANDLE_VALUE;
     }
+
     free(listener);
 }
 
@@ -351,6 +577,7 @@ static int pipe_win_reactor_create(pos_ipc_transport_listener *listener, uint32_
     {
         return CPLAT_ERR_OUT_OF_MEMORY;
     }
+
     reactor->listener = listener;
     reactor->accept_pipe = INVALID_HANDLE_VALUE;
     reactor->iocp = CreateIoCompletionPort(INVALID_HANDLE_VALUE, NULL, 0U, 1U);
@@ -380,6 +607,7 @@ static int pipe_win_reactor_create(pos_ipc_transport_listener *listener, uint32_
     }
 
     *reactor_out = reactor;
+
     return CPLAT_OK;
 }
 
@@ -390,6 +618,7 @@ static int pipe_win_reactor_add_conn(pos_ipc_transport_reactor *reactor, pos_ipc
 
     cplat_local_lock_lock(reactor->lock);
     conn->user_data = user_data;
+
     if (conn->iocp_bound == 0)
     {
         if (CreateIoCompletionPort(conn->handle, reactor->iocp, (ULONG_PTR)conn, 0U) == NULL)
@@ -398,33 +627,44 @@ static int pipe_win_reactor_add_conn(pos_ipc_transport_reactor *reactor, pos_ipc
             cplat_local_lock_unlock(reactor->lock);
             return map_win32_result(err, detail_out);
         }
+
         conn->iocp_bound = 1;
     }
 
     memset(&conn->read_ov, 0, sizeof(conn->read_ov));
     conn->read_armed = 1;
+
+    /* 完了通知が届くまで conn を解放できないことを、読み込みを投入する前に記録する。 */
+    (void)InterlockedOr(&conn->state, POS_IPC_PIPE_STATE_READ_PENDING);
+
     if (!ReadFile(conn->handle, &conn->peek_byte, 1U, &nread, &conn->read_ov))
     {
         DWORD err = GetLastError();
         if (err != ERROR_IO_PENDING)
         {
+            /* 同期的に失敗した読み込みには、完了通知が届かない。 */
+            (void)InterlockedAnd(&conn->state, ~POS_IPC_PIPE_STATE_READ_PENDING);
             conn->read_armed = 0;
             cplat_local_lock_unlock(reactor->lock);
             return map_win32_result(err, detail_out);
         }
     }
+
     cplat_local_lock_unlock(reactor->lock);
+
     return CPLAT_OK;
 }
 
 static void pipe_win_reactor_remove_conn(pos_ipc_transport_reactor *reactor, pos_ipc_transport_conn *conn)
 {
     cplat_local_lock_lock(reactor->lock);
+
     if ((conn != NULL) && (conn->read_armed != 0))
     {
         (void)CancelIoEx(conn->handle, &conn->read_ov);
         conn->read_armed = 0;
     }
+
     cplat_local_lock_unlock(reactor->lock);
 }
 
@@ -439,6 +679,7 @@ static int pipe_win_reactor_wait(pos_ipc_transport_reactor *reactor, int timeout
 
     (void)detail_out;
     *event_count_out = 0U;
+
     if (max_events == 0U)
     {
         return CPLAT_OK;
@@ -450,12 +691,17 @@ static int pipe_win_reactor_wait(pos_ipc_transport_reactor *reactor, int timeout
         return CPLAT_OK;
     }
 
-    if (key == POS_IPC_IOCP_KEY_WAKEUP)
+    if ((key == POS_IPC_IOCP_KEY_WAKEUP) || (ov == NULL))
     {
         return CPLAT_OK;
     }
 
-    if (key == POS_IPC_IOCP_KEY_ACCEPT)
+    /*
+     * 受け付けたパイプは、受け付け時の完了キーのまま IOCP に関連付けられており、関連付けは変更できない。
+     * このため、完了キーではなく OVERLAPPED のアドレスで、受け付けと接続の読み込みを見分ける。
+     * see: https://learn.microsoft.com/en-us/windows/win32/fileio/createiocompletionport
+     */
+    if (ov == &reactor->accept_ov)
     {
         HANDLE accepted_handle = reactor->accept_pipe;
         reactor->accept_pipe = INVALID_HANDLE_VALUE;
@@ -467,6 +713,7 @@ static int pipe_win_reactor_wait(pos_ipc_transport_reactor *reactor, int timeout
             if (conn != NULL)
             {
                 conn->handle = accepted_handle;
+                conn->iocp_bound = 1;
                 memset(&events_out[0], 0, sizeof(events_out[0]));
                 events_out[0].kind = POS_IPC_REACTOR_EVENT_ACCEPT;
                 events_out[0].accepted_conn = conn;
@@ -487,23 +734,33 @@ static int pipe_win_reactor_wait(pos_ipc_transport_reactor *reactor, int timeout
     }
 
     {
-        pos_ipc_transport_conn *conn = (pos_ipc_transport_conn *)key;
+        pos_ipc_transport_conn *conn = CONTAINING_RECORD(ov, pos_ipc_transport_conn, read_ov);
         int emit = 0;
         void *user_data = NULL;
 
+        /* 取り消した読み込みを含め、完了通知を受け取った時点で、閉じられた接続を解放する。 */
+        if ((InterlockedAnd(&conn->state, ~POS_IPC_PIPE_STATE_READ_PENDING) & POS_IPC_PIPE_STATE_CLOSING) != 0)
+        {
+            free(conn);
+            return CPLAT_OK;
+        }
+
         cplat_local_lock_lock(reactor->lock);
-        if ((conn != NULL) && (conn->read_armed != 0))
+
+        if (conn->read_armed != 0)
         {
             conn->read_armed = 0;
             user_data = conn->user_data;
             emit = 1;
         }
+
         cplat_local_lock_unlock(reactor->lock);
 
         if (emit != 0)
         {
             memset(&events_out[0], 0, sizeof(events_out[0]));
             events_out[0].user_data = user_data;
+
             if (ok && (bytes == 1U))
             {
                 conn->has_peek_byte = 1;
@@ -513,6 +770,7 @@ static int pipe_win_reactor_wait(pos_ipc_transport_reactor *reactor, int timeout
             {
                 events_out[0].kind = POS_IPC_REACTOR_EVENT_CLOSED;
             }
+
             *event_count_out = 1U;
         }
     }
@@ -534,28 +792,35 @@ static void pipe_win_reactor_destroy(pos_ipc_transport_reactor *reactor)
     {
         return;
     }
+
     if (reactor->accept_pipe != INVALID_HANDLE_VALUE)
     {
         (void)CancelIoEx(reactor->accept_pipe, &reactor->accept_ov);
         CloseHandle(reactor->accept_pipe);
         reactor->accept_pipe = INVALID_HANDLE_VALUE;
     }
+
     if (reactor->iocp != NULL)
     {
         CloseHandle(reactor->iocp);
         reactor->iocp = NULL;
     }
+
     if (reactor->lock != NULL)
     {
         cplat_local_lock_dispose(reactor->lock);
     }
+
     free(reactor);
 }
 
 static HANDLE create_pipe_instance(const char *address, int first_instance, cplat_error *detail_out)
 {
     DWORD open_mode = PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED;
+    SECURITY_ATTRIBUTES attributes;
+    PSECURITY_DESCRIPTOR descriptor = NULL;
     HANDLE pipe;
+    DWORD err;
 
     /*
      * 初回インスタンスに FILE_FLAG_FIRST_PIPE_INSTANCE を付与し、同一エンドポイントの二重起動を即時検出する。
@@ -566,12 +831,27 @@ static HANDLE create_pipe_instance(const char *address, int first_instance, cpla
         open_mode |= FILE_FLAG_FIRST_PIPE_INSTANCE;
     }
 
-    pipe = CreateNamedPipeU(address, open_mode, PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT,
-                            PIPE_UNLIMITED_INSTANCES, POS_IPC_PIPE_BUF_SIZE, POS_IPC_PIPE_BUF_SIZE, 0U, NULL);
+    /* 作成ユーザーと LocalSystem だけに接続を許可する。既定の権限は Everyone に読み取りを許可するため使わない。 */
+    if (pos_ipc_win_make_owner_security(1, &attributes, &descriptor, detail_out) != CPLAT_OK)
+    {
+        SetLastError(ERROR_INVALID_SECURITY_DESCR);
+        return INVALID_HANDLE_VALUE;
+    }
+
+    /* PIPE_REJECT_REMOTE_CLIENTS で、リモートからの接続を拒否する。 */
+    pipe = CreateNamedPipeU(address, open_mode,
+                            PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT | PIPE_REJECT_REMOTE_CLIENTS,
+                            PIPE_UNLIMITED_INSTANCES, POS_IPC_PIPE_BUF_SIZE, POS_IPC_PIPE_BUF_SIZE, 0U, &attributes);
+    err = GetLastError();
+    LocalFree(descriptor);
+
     if (pipe == INVALID_HANDLE_VALUE)
     {
-        cplat_error_capture_current_windows_error(detail_out);
+        cplat_error_capture_windows_error(detail_out, (unsigned long)err);
     }
+
+    SetLastError(err);
+
     return pipe;
 }
 
@@ -606,11 +886,13 @@ static int start_async_accept(pos_ipc_transport_reactor *reactor, HANDLE existin
         {
             return CPLAT_OK;
         }
+
         if (err == ERROR_PIPE_CONNECTED)
         {
             (void)PostQueuedCompletionStatus(reactor->iocp, 0U, POS_IPC_IOCP_KEY_ACCEPT, &reactor->accept_ov);
             return CPLAT_OK;
         }
+
         CloseHandle(pipe);
         reactor->accept_pipe = INVALID_HANDLE_VALUE;
         reactor->accept_pending = 0;
@@ -620,45 +902,84 @@ static int start_async_accept(pos_ipc_transport_reactor *reactor, HANDLE existin
     return CPLAT_OK;
 }
 
-static int wait_overlapped_io(HANDLE handle, OVERLAPPED *ov, DWORD *transferred_out, int timeout_ms,
-                              uint64_t deadline_ms, cplat_error *detail_out)
+/*
+ * 1 回の重ね合わせ読み込みまたは書き込みを行い、完了まで待つ。
+ * IOCP 関連付け済みハンドルでも同期待機へ完了を閉じ込めるため、イベントの下位ビット 1 を立てる。
+ * see: https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-getqueuedcompletionstatus
+ */
+static int run_overlapped(HANDLE handle, int is_write, void *buf, DWORD len, DWORD *transferred_out,
+                          uint64_t deadline_ms, cplat_error *detail_out)
 {
-    HANDLE evt = (HANDLE)((uintptr_t)ov->hEvent & ~(uintptr_t)1U);
-    DWORD wait_ms;
-    DWORD wait_rc;
+    OVERLAPPED ov;
+    HANDLE evt;
+    BOOL ok;
+    int rc = CPLAT_OK;
 
-    if (timeout_ms == CPLAT_WAIT_FOREVER)
-    {
-        wait_ms = INFINITE;
-    }
-    else if (timeout_ms == CPLAT_NO_WAIT)
-    {
-        wait_ms = 0U;
-    }
-    else
-    {
-        uint64_t now = now_monotonic_ms();
-        if (now >= deadline_ms)
-        {
-            (void)CancelIoEx(handle, ov);
-            return CPLAT_ERR_TIMEOUT;
-        }
-        {
-            uint64_t rem = deadline_ms - now;
-            wait_ms = (rem > (uint64_t)INT32_MAX) ? (DWORD)INT32_MAX : (DWORD)rem;
-        }
-    }
-
-    wait_rc = WaitForSingleObject(evt, wait_ms);
-    if (wait_rc == WAIT_TIMEOUT)
-    {
-        (void)CancelIoEx(handle, ov);
-        (void)GetOverlappedResult(handle, ov, transferred_out, TRUE);
-        return CPLAT_ERR_TIMEOUT;
-    }
-    if (wait_rc != WAIT_OBJECT_0)
+    *transferred_out = 0U;
+    evt = CreateEventW(NULL, TRUE, FALSE, NULL);
+    if (evt == NULL)
     {
         return map_win32_result(GetLastError(), detail_out);
+    }
+
+    memset(&ov, 0, sizeof(ov));
+    ov.hEvent = (HANDLE)((uintptr_t)evt | (uintptr_t)1U);
+
+    ok = (is_write != 0) ? WriteFile(handle, buf, len, transferred_out, &ov)
+                         : ReadFile(handle, buf, len, transferred_out, &ov);
+    if (!ok)
+    {
+        DWORD err = GetLastError();
+        if (err == ERROR_IO_PENDING)
+        {
+            rc = wait_overlapped_io(handle, &ov, transferred_out, deadline_ms, detail_out);
+        }
+        else if ((err == ERROR_BROKEN_PIPE) || (err == ERROR_PIPE_NOT_CONNECTED) || (err == ERROR_NO_DATA))
+        {
+            rc = CPLAT_ERR_EOF;
+        }
+        else
+        {
+            rc = map_win32_result(err, detail_out);
+        }
+    }
+
+    CloseHandle(evt);
+
+    return rc;
+}
+
+/*
+ * 重ね合わせ入出力の完了を、期限まで待つ。期限を過ぎた場合と待機に失敗した場合は、入出力を取り消し、完了を待ってから戻る。
+ * OVERLAPPED 構造体とバッファーは呼び出し元のスタック上にあるため、取り消した入出力の完了前に戻ってはならない。
+ * 取り消しより先に入出力が完了していた場合は、その転送量を *transferred_out へ反映して成功を返す。
+ * see: https://learn.microsoft.com/en-us/windows/win32/fileio/canceling-pending-i-o-operations
+ */
+static int wait_overlapped_io(HANDLE handle, OVERLAPPED *ov, DWORD *transferred_out, uint64_t deadline_ms,
+                              cplat_error *detail_out)
+{
+    HANDLE evt = (HANDLE)((uintptr_t)ov->hEvent & ~(uintptr_t)1U);
+    int remaining_ms = pos_ipc_deadline_remaining_ms(deadline_ms);
+    DWORD wait_rc = WaitForSingleObject(evt, (remaining_ms < 0) ? INFINITE : (DWORD)remaining_ms);
+
+    if (wait_rc != WAIT_OBJECT_0)
+    {
+        DWORD wait_err = (wait_rc == WAIT_FAILED) ? GetLastError() : 0U;
+
+        (void)CancelIoEx(handle, ov);
+
+        if (GetOverlappedResult(handle, ov, transferred_out, TRUE))
+        {
+            /* 取り消しより先に完了していた。転送した分を、そのまま結果として扱う。 */
+            return CPLAT_OK;
+        }
+
+        if (wait_rc == WAIT_FAILED)
+        {
+            return map_win32_result(wait_err, detail_out);
+        }
+
+        return CPLAT_ERR_TIMEOUT;
     }
 
     if (!GetOverlappedResult(handle, ov, transferred_out, FALSE))
@@ -668,6 +989,7 @@ static int wait_overlapped_io(HANDLE handle, OVERLAPPED *ov, DWORD *transferred_
         {
             return CPLAT_ERR_EOF;
         }
+
         return map_win32_result(err, detail_out);
     }
 
@@ -677,36 +999,34 @@ static int wait_overlapped_io(HANDLE handle, OVERLAPPED *ov, DWORD *transferred_
 static int map_win32_result(DWORD err, cplat_error *detail_out)
 {
     cplat_error_capture_windows_error(detail_out, (unsigned long)err);
+
     if ((err == ERROR_FILE_NOT_FOUND) || (err == ERROR_PATH_NOT_FOUND))
     {
         return CPLAT_ERR_NOT_FOUND;
     }
+
     if (err == ERROR_ACCESS_DENIED)
     {
         return CPLAT_ERR_PERMISSION_DENIED;
     }
+
     if ((err == ERROR_TIMEOUT) || (err == WAIT_TIMEOUT))
     {
         return CPLAT_ERR_TIMEOUT;
     }
+
     if (err == ERROR_PIPE_BUSY)
     {
         return CPLAT_ERR_BUSY;
     }
+
     if ((err == ERROR_BROKEN_PIPE) || (err == ERROR_PIPE_NOT_CONNECTED))
     {
         return CPLAT_ERR_EOF;
     }
+
     return cplat_error_to_result(detail_out);
 }
-
-static uint64_t now_monotonic_ms(void)
-{
-    uint64_t ms = 0U;
-    (void)cplat_clock_get_monotonic_ms(&ms);
-    return ms;
-}
-
 #else
 
 typedef int pos_ipc_transport_pipe_windows_unused_t;

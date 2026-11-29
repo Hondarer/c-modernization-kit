@@ -1,32 +1,85 @@
+/**
+ *******************************************************************************
+ *  @file           ipc_endpoint.c
+ *  @brief          論理エンドポイントを検証し、バックエンドごとの物理アドレスへ解決します。
+ *  @author         Tetsuo Honda
+ *  @date           2026/11/27
+ *
+ *  @copyright      Copyright (C) Tetsuo Honda. 2026. All rights reserved.
+ *
+ *******************************************************************************
+ */
+
 #include <process_orchestration/ipc_transport.h>
 
 #include <cplat/base/platform.h>
 #include <cplat/crt/path.h>
 #include <cplat/crt/stdio.h>
-#include <cplat/crt/stdlib.h>
 #include <cplat/crt/string.h>
-#include <errno.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
 #if defined(PLATFORM_LINUX)
-    #include <sys/stat.h>
     #include <sys/types.h>
     #include <unistd.h>
-#elif defined(PLATFORM_WINDOWS)
-    #include <cplat/win32/win32.h>
-#endif /* PLATFORM_ */
+#endif /* PLATFORM_LINUX */
 
 #define POS_IPC_DEFAULT_NAMESPACE "pos"
 #define POS_IPC_DEFAULT_INSTANCE  "default"
 
+/**
+ *  @brief          識別子が空でなく、`[A-Za-z0-9_-]` だけで構成されているかを判定します。
+ *  @param[in]      value 検証する識別子。
+ *  @return         有効な識別子なら 1、そうでなければ 0 を返します。
+ */
 static int is_valid_token(const char *value);
+
+/**
+ *  @brief          文字列の 64 ビット FNV-1a ハッシュを計算します。
+ *  @param[in]      text ハッシュに加える文字列。
+ *  @return         64 ビット FNV-1a ハッシュ値を返します。
+ */
 static uint64_t fnv1a_64(const char *text);
+#if defined(PLATFORM_LINUX)
+/**
+ *  @brief          Linux の抽象名前空間の名前を解決します。長すぎる場合は CPLAT_ERR_INVALID_ARGUMENT を返します。
+ *  @param[in]      endpoint     論理エンドポイント。
+ *  @param[in]      ns           名前空間。
+ *  @param[in]      inst         インスタンス名。
+ *  @param[out]     resolved_out 解決したエンドポイントの格納先。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
+static int resolve_abstract_name(const pos_ipc_endpoint *endpoint, const char *ns, const char *inst,
+                                 pos_ipc_resolved_endpoint *resolved_out);
+#else  /* !PLATFORM_LINUX */
+/**
+ *  @brief          Windows の AF_UNIX のソケット ファイルのパスを解決します。長すぎる場合は CPLAT_ERR_INVALID_ARGUMENT を返します。
+ *  @param[in]      endpoint     論理エンドポイント。
+ *  @param[in]      ns           名前空間。
+ *  @param[in]      inst         インスタンス名。
+ *  @param[out]     resolved_out 解決したエンドポイントの格納先。
+ *  @param[out]     detail_out   詳細エラーの格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
+static int resolve_unix_socket_path(const pos_ipc_endpoint *endpoint, const char *ns, const char *inst,
+                                    pos_ipc_resolved_endpoint *resolved_out, cplat_error *detail_out);
+
+/**
+ *  @brief          USER スコープの、Windows の AF_UNIX のソケット ファイルを置くディレクトリを解決します。
+ *  @param[in]      ns         名前空間。
+ *  @param[in]      inst       インスタンス名。
+ *  @param[out]     dir_out    解決したディレクトリの格納先。
+ *  @param[in]      dir_size   @p dir_out のサイズ [byte]。
+ *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
 static int resolve_af_unix_user_dir(const char *ns, const char *inst, char *dir_out, size_t dir_size,
                                     cplat_error *detail_out);
-static int create_single_dir(const char *path, cplat_error *detail_out);
+#endif /* PLATFORM_LINUX */
+
+/* Doxygen コメントは、ヘッダーに記載 */
 
 int pos_ipc_endpoint_resolve(const pos_ipc_endpoint *endpoint, pos_ipc_resolved_endpoint *resolved_out,
                              cplat_error *detail_out)
@@ -37,6 +90,7 @@ int pos_ipc_endpoint_resolve(const pos_ipc_endpoint *endpoint, pos_ipc_resolved_
     int rc;
 
     cplat_error_clear(detail_out);
+
     if ((endpoint == NULL) || (resolved_out == NULL))
     {
         return CPLAT_ERR_INVALID_ARGUMENT;
@@ -49,6 +103,7 @@ int pos_ipc_endpoint_resolve(const pos_ipc_endpoint *endpoint, pos_ipc_resolved_
         /* 共通サービス空間の異ユーザー権限実装は次フェーズ対象のため未サポートとする。 */
         return CPLAT_ERR_UNSUPPORTED;
     }
+
     if ((endpoint->scope != POS_IPC_SCOPE_USER) && (endpoint->scope != POS_IPC_SCOPE_CUSTOM))
     {
         return CPLAT_ERR_INVALID_ARGUMENT;
@@ -86,58 +141,11 @@ int pos_ipc_endpoint_resolve(const pos_ipc_endpoint *endpoint, pos_ipc_resolved_
 
     if (backend == POS_IPC_BACKEND_AF_UNIX)
     {
-        char base_dir[POS_IPC_RESOLVED_ADDR_MAX];
-        size_t addr_len;
-
-        if (endpoint->scope == POS_IPC_SCOPE_CUSTOM)
-        {
-            if ((endpoint->custom_dir == NULL) || (endpoint->custom_dir[0] == '\0'))
-            {
-                return CPLAT_ERR_INVALID_ARGUMENT;
-            }
-            if (strlen(endpoint->custom_dir) >= sizeof(base_dir))
-            {
-                return CPLAT_ERR_BUFFER_TOO_SMALL;
-            }
-            (void)cplat_snprintf(base_dir, sizeof(base_dir), "%s", endpoint->custom_dir);
-            (void)cplat_path_normalize_sep(base_dir);
-        }
-        else
-        {
-            rc = resolve_af_unix_user_dir(ns, inst, base_dir, sizeof(base_dir), detail_out);
-            if (rc != CPLAT_OK)
-            {
-                return rc;
-            }
-        }
-
-        if (strlen(base_dir) >= sizeof(resolved_out->parent_dir))
-        {
-            return CPLAT_ERR_BUFFER_TOO_SMALL;
-        }
-        (void)cplat_snprintf(resolved_out->parent_dir, sizeof(resolved_out->parent_dir), "%s", base_dir);
-
-        {
-            int written = cplat_snprintf(resolved_out->address, sizeof(resolved_out->address), "%s/%s.sock", base_dir,
-                                         endpoint->target_name);
-            if ((written < 0) || ((size_t)written >= sizeof(resolved_out->address)))
-            {
-                return CPLAT_ERR_BUFFER_TOO_SMALL;
-            }
-            addr_len = (size_t)written;
-        }
-
-        /*
-         * Linux・Windows ともに sockaddr_un.sun_path は 108 バイト上限 (終端 NUL 含む)。
-         * see: https://man7.org/linux/man-pages/man7/unix.7.html
-         * see: https://learn.microsoft.com/en-us/windows/win32/winsock/af-unix-comes-to-windows
-         */
-        if (addr_len >= POS_IPC_UNIX_PATH_MAX)
-        {
-            return CPLAT_ERR_BUFFER_TOO_SMALL;
-        }
-
-        return CPLAT_OK;
+#if defined(PLATFORM_LINUX)
+        return resolve_abstract_name(endpoint, ns, inst, resolved_out);
+#else  /* !PLATFORM_LINUX */
+        return resolve_unix_socket_path(endpoint, ns, inst, resolved_out, detail_out);
+#endif /* PLATFORM_LINUX */
     }
 
     /* Windows 名前付きパイプ用のアドレス解決。 */
@@ -150,6 +158,7 @@ int pos_ipc_endpoint_resolve(const pos_ipc_endpoint *endpoint, pos_ipc_resolved_
         {
             return CPLAT_ERR_INVALID_ARGUMENT;
         }
+
         hash = fnv1a_64(endpoint->custom_dir);
         written = cplat_snprintf(resolved_out->address, sizeof(resolved_out->address), "\\\\.\\pipe\\%s-c-%016llx-%s",
                                  ns, (unsigned long long)hash, endpoint->target_name);
@@ -169,6 +178,7 @@ int pos_ipc_endpoint_resolve(const pos_ipc_endpoint *endpoint, pos_ipc_resolved_
         {
             return rc;
         }
+
         user_hash = fnv1a_64(temp_dir);
         written =
             cplat_snprintf(resolved_out->address, sizeof(resolved_out->address), "\\\\.\\pipe\\%s-u-%016llx-%s-%s", ns,
@@ -182,66 +192,17 @@ int pos_ipc_endpoint_resolve(const pos_ipc_endpoint *endpoint, pos_ipc_resolved_
     return CPLAT_OK;
 }
 
-int pos_ipc_endpoint_ensure_dir(const char *dir_path, cplat_error *detail_out)
-{
-    char buf[POS_IPC_RESOLVED_ADDR_MAX];
-    size_t len;
-    size_t i;
-
-    cplat_error_clear(detail_out);
-    if ((dir_path == NULL) || (dir_path[0] == '\0'))
-    {
-        return CPLAT_ERR_INVALID_ARGUMENT;
-    }
-
-    len = strlen(dir_path);
-    if (len >= sizeof(buf))
-    {
-        return CPLAT_ERR_BUFFER_TOO_SMALL;
-    }
-    memcpy(buf, dir_path, len + 1U);
-    (void)cplat_path_normalize_sep(buf);
-
-    while ((len > 1U) && (buf[len - 1U] == '/'))
-    {
-        buf[len - 1U] = '\0';
-        len--;
-    }
-
-    i = 1U;
-#if defined(PLATFORM_WINDOWS)
-    if ((len >= 2U) && (buf[1] == ':'))
-    {
-        i = 3U;
-    }
-#endif /* PLATFORM_WINDOWS */
-
-    for (; i < len; ++i)
-    {
-        if (buf[i] == '/')
-        {
-            int rc;
-
-            buf[i] = '\0';
-            rc = create_single_dir(buf, detail_out);
-            buf[i] = '/';
-            if (rc != CPLAT_OK)
-            {
-                return rc;
-            }
-        }
-    }
-
-    return create_single_dir(buf, detail_out);
-}
+/* Doxygen コメントは、ヘッダーに記載 */
 
 int pos_ipc_transport_get_ops(pos_ipc_backend backend, const pos_ipc_transport_ops **ops_out, cplat_error *detail_out)
 {
     cplat_error_clear(detail_out);
+
     if (ops_out == NULL)
     {
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
+
     *ops_out = NULL;
 
     switch (backend)
@@ -310,49 +271,119 @@ static uint64_t fnv1a_64(const char *text)
     return hash;
 }
 
-/* 同一ユーザー空間 (USER スコープ) 向けの AF_UNIX 親ディレクトリ パスを解決する。 */
+#if defined(PLATFORM_LINUX)
+
+/*
+ * Linux の AF_UNIX は抽象名前空間を使い、ディレクトリとファイルを作らない。
+ * USER: pos-u<euid>-<ns>-<inst>-<target>、CUSTOM: pos-c-<hash>-<ns>-<target>。
+ * 名前が上限 (先頭の NUL を除く 107 バイト) を超える場合は CPLAT_ERR_INVALID_ARGUMENT で失敗する。
+ * see: https://man7.org/linux/man-pages/man7/unix.7.html
+ */
+static int resolve_abstract_name(const pos_ipc_endpoint *endpoint, const char *ns, const char *inst,
+                                 pos_ipc_resolved_endpoint *resolved_out)
+{
+    int written;
+
+    if (endpoint->scope == POS_IPC_SCOPE_CUSTOM)
+    {
+        if ((endpoint->custom_dir == NULL) || (endpoint->custom_dir[0] == '\0'))
+        {
+            return CPLAT_ERR_INVALID_ARGUMENT;
+        }
+
+        written = cplat_snprintf(resolved_out->address, sizeof(resolved_out->address), "pos-c-%016llx-%s-%s",
+                                 (unsigned long long)fnv1a_64(endpoint->custom_dir), ns, endpoint->target_name);
+    }
+    else
+    {
+        written = cplat_snprintf(resolved_out->address, sizeof(resolved_out->address), "pos-u%lu-%s-%s-%s",
+                                 (unsigned long)geteuid(), ns, inst, endpoint->target_name);
+    }
+
+    if ((written < 0) || ((size_t)written > POS_IPC_ABSTRACT_NAME_MAX))
+    {
+        resolved_out->address[0] = '\0';
+        return CPLAT_ERR_INVALID_ARGUMENT;
+    }
+
+    return CPLAT_OK;
+}
+
+#else /* !PLATFORM_LINUX */
+
+/* Windows の AF_UNIX は、ベース ディレクトリ配下のソケット ファイルのパスを解決する。 */
+static int resolve_unix_socket_path(const pos_ipc_endpoint *endpoint, const char *ns, const char *inst,
+                                    pos_ipc_resolved_endpoint *resolved_out, cplat_error *detail_out)
+{
+    char base_dir[POS_IPC_RESOLVED_ADDR_MAX];
+    size_t addr_len;
+    int written;
+    int rc;
+
+    if (endpoint->scope == POS_IPC_SCOPE_CUSTOM)
+    {
+        if ((endpoint->custom_dir == NULL) || (endpoint->custom_dir[0] == '\0'))
+        {
+            return CPLAT_ERR_INVALID_ARGUMENT;
+        }
+
+        if (strlen(endpoint->custom_dir) >= sizeof(base_dir))
+        {
+            return CPLAT_ERR_INVALID_ARGUMENT;
+        }
+
+        (void)cplat_snprintf(base_dir, sizeof(base_dir), "%s", endpoint->custom_dir);
+        (void)cplat_path_normalize_sep(base_dir);
+    }
+    else
+    {
+        rc = resolve_af_unix_user_dir(ns, inst, base_dir, sizeof(base_dir), detail_out);
+        if (rc != CPLAT_OK)
+        {
+            return rc;
+        }
+    }
+
+    if (strlen(base_dir) >= sizeof(resolved_out->parent_dir))
+    {
+        return CPLAT_ERR_INVALID_ARGUMENT;
+    }
+
+    (void)cplat_snprintf(resolved_out->parent_dir, sizeof(resolved_out->parent_dir), "%s", base_dir);
+
+    written = cplat_snprintf(resolved_out->address, sizeof(resolved_out->address), "%s/%s.sock", base_dir,
+                             endpoint->target_name);
+    if ((written < 0) || ((size_t)written >= sizeof(resolved_out->address)))
+    {
+        return CPLAT_ERR_INVALID_ARGUMENT;
+    }
+
+    addr_len = (size_t)written;
+
+    /*
+     * Windows の sockaddr_un.sun_path は 108 バイト上限 (終端 NUL 含む)。
+     * 長すぎるパスは、Linux の抽象名と同じく引数不正とする。
+     * see: https://learn.microsoft.com/en-us/windows/win32/winsock/af-unix-comes-to-windows
+     */
+    if (addr_len >= POS_IPC_UNIX_PATH_MAX)
+    {
+        return CPLAT_ERR_INVALID_ARGUMENT;
+    }
+
+    return CPLAT_OK;
+}
+
+/* 同一ユーザー空間 (USER スコープ) 向けの Windows の AF_UNIX 親ディレクトリ パスを解決する。 */
 static int resolve_af_unix_user_dir(const char *ns, const char *inst, char *dir_out, size_t dir_size,
                                     cplat_error *detail_out)
 {
     char temp_dir[POS_IPC_RESOLVED_ADDR_MAX];
     int written;
+    int rc = cplat_path_get_temp_dir(temp_dir, sizeof(temp_dir), detail_out);
 
-#if defined(PLATFORM_LINUX)
-    char xdg_dir[POS_IPC_RESOLVED_ADDR_MAX];
-    int xdg_exists = 0;
-    int xdg_rc = cplat_getenv("XDG_RUNTIME_DIR", xdg_dir, sizeof(xdg_dir), &xdg_exists, NULL);
-
-    if ((xdg_rc == CPLAT_OK) && (xdg_exists != 0) && (xdg_dir[0] != '\0'))
+    if (rc != CPLAT_OK)
     {
-        written = cplat_snprintf(dir_out, dir_size, "%s/%s/%s", xdg_dir, ns, inst);
-        if ((written < 0) || ((size_t)written >= dir_size))
-        {
-            return CPLAT_ERR_BUFFER_TOO_SMALL;
-        }
-        return CPLAT_OK;
-    }
-
-    {
-        int rc = cplat_path_get_temp_dir(temp_dir, sizeof(temp_dir), detail_out);
-        if (rc != CPLAT_OK)
-        {
-            return rc;
-        }
-    }
-
-    written = cplat_snprintf(dir_out, dir_size, "%s/pos-u%lu/%s/%s", temp_dir, (unsigned long)geteuid(), ns, inst);
-    if ((written < 0) || ((size_t)written >= dir_size))
-    {
-        return CPLAT_ERR_BUFFER_TOO_SMALL;
-    }
-    return CPLAT_OK;
-#elif defined(PLATFORM_WINDOWS)
-    {
-        int rc = cplat_path_get_temp_dir(temp_dir, sizeof(temp_dir), detail_out);
-        if (rc != CPLAT_OK)
-        {
-            return rc;
-        }
+        return rc;
     }
 
     written = cplat_snprintf(dir_out, dir_size, "%s/%s/%s", temp_dir, ns, inst);
@@ -360,66 +391,8 @@ static int resolve_af_unix_user_dir(const char *ns, const char *inst, char *dir_
     {
         return CPLAT_ERR_BUFFER_TOO_SMALL;
     }
+
     return CPLAT_OK;
-#else  /* !PLATFORM_LINUX && !PLATFORM_WINDOWS */
-    (void)ns;
-    (void)inst;
-    (void)dir_out;
-    (void)dir_size;
-    (void)detail_out;
-    (void)temp_dir;
-    (void)written;
-    return CPLAT_ERR_UNSUPPORTED;
-#endif /* PLATFORM_ */
 }
 
-/* 単一ディレクトリを作成する (すでに存在する場合は成功とする)。 */
-static int create_single_dir(const char *path, cplat_error *detail_out)
-{
-#if defined(PLATFORM_LINUX)
-    if (mkdir(path, 0700) == 0)
-    {
-        return CPLAT_OK;
-    }
-    if (errno == EEXIST)
-    {
-        struct stat st;
-        if ((stat(path, &st) == 0) && S_ISDIR(st.st_mode))
-        {
-            return CPLAT_OK;
-        }
-    }
-    cplat_error_capture_current_errno(detail_out);
-    if (errno == EACCES || errno == EPERM)
-    {
-        return CPLAT_ERR_PERMISSION_DENIED;
-    }
-    return CPLAT_ERR_UNKNOWN;
-#elif defined(PLATFORM_WINDOWS)
-    if (CreateDirectoryU(path, NULL) != 0)
-    {
-        return CPLAT_OK;
-    }
-    {
-        DWORD err = GetLastError();
-        if (err == ERROR_ALREADY_EXISTS)
-        {
-            DWORD attrs = GetFileAttributesU(path);
-            if ((attrs != INVALID_FILE_ATTRIBUTES) && ((attrs & FILE_ATTRIBUTE_DIRECTORY) != 0U))
-            {
-                return CPLAT_OK;
-            }
-        }
-        cplat_error_capture_windows_error(detail_out, err);
-        if (err == ERROR_ACCESS_DENIED)
-        {
-            return CPLAT_ERR_PERMISSION_DENIED;
-        }
-        return CPLAT_ERR_UNKNOWN;
-    }
-#else  /* !PLATFORM_LINUX && !PLATFORM_WINDOWS */
-    (void)path;
-    (void)detail_out;
-    return CPLAT_ERR_UNSUPPORTED;
-#endif /* PLATFORM_ */
-}
+#endif /* PLATFORM_LINUX */

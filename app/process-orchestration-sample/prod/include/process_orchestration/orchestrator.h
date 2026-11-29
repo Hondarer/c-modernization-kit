@@ -8,8 +8,11 @@
  *
  *  第三者プロセスから親プロセスへの 4 操作 (親終了、子起動、子終了、子状態取得) と、
  *  稼働中の子プロセス (1〜3) へ親を経由せず直接送信するエコー バック操作を提供します。\n
- *  親プロセスは子が意図せず終了した場合に自動再起動せず、`POS_CHILD_STATE_CRASHED` 状態と
- *  終了コードを保持します。復帰は外部からの @ref pos_orch_child_start で明示的に指示します。
+ *  親プロセスは、子が親の要求なしに終了した場合に自動再起動しません。終了コードが 0 の場合は
+ *  `POS_CHILD_STATE_EXITED`、それ以外の終了コードと異常終了の場合は `POS_CHILD_STATE_CRASHED` の状態と
+ *  終了コードを保持します。復帰は外部からの @ref pos_orch_child_start で明示的に指示します。\n
+ *  起動中 (`POS_CHILD_STATE_STARTING`) と停止中 (`POS_CHILD_STATE_STOPPING`) の子に対する起動と停止の指示は、
+ *  `CPLAT_ERR_BUSY` で拒否されます。呼び出し側が再試行してください。
  *
  *  @copyright      Copyright (C) Tetsuo Honda. 2026. All rights reserved.
  *
@@ -49,7 +52,10 @@ extern "C"
         POS_CHILD_STATE_STARTING = 1, /**< 起動処理中 (子 IPC 疎通確認待ちを含む)。 */
         POS_CHILD_STATE_RUNNING = 2,  /**< 稼働中 (子 IPC 受付可能)。 */
         POS_CHILD_STATE_STOPPING = 3, /**< 停止処理中。 */
-        POS_CHILD_STATE_CRASHED = 4   /**< 意図的停止以外で予期せず終了した状態 (自動再起動なし)。 */
+        POS_CHILD_STATE_CRASHED =
+            4, /**< 親が要求していない終了のうち、終了コードが 0 以外または異常終了の状態 (自動再起動なし)。 */
+        POS_CHILD_STATE_EXITED =
+            5 /**< 親が要求していない終了のうち、終了コードが 0 の正常終了の状態 (自動再起動なし)。 */
     } pos_child_state;
 
     /** @brief 親プロセスが保持する子プロセスの状態情報。 */
@@ -212,6 +218,28 @@ extern "C"
      *  本関数はスレッド セーフです。
      */
     POS_EXPORT const char *POS_API pos_orch_child_state_name(pos_child_state state);
+
+    /**
+     *  @brief          空間スコープを表す引数の文字列を、@ref pos_ipc_scope へ変換します。
+     *  @param[in]      value     `"user"` または `"custom"`。NULL 不可。
+     *  @param[out]     scope_out 変換結果の格納先。NULL 不可。
+     *  @return         `CPLAT_OK` または `CPLAT_ERR_INVALID_ARGUMENT` を返します。
+     *
+     *  @par            スレッド セーフ
+     *  本関数はスレッド セーフです。
+     */
+    POS_EXPORT int POS_API pos_orch_parse_scope(const char *value, pos_ipc_scope *scope_out);
+
+    /**
+     *  @brief          バックエンドを表す引数の文字列を、@ref pos_ipc_backend へ変換します。
+     *  @param[in]      value       `"default"`、`"af_unix"`、または `"named_pipe"`。NULL 不可。
+     *  @param[out]     backend_out 変換結果の格納先。NULL 不可。
+     *  @return         `CPLAT_OK` または `CPLAT_ERR_INVALID_ARGUMENT` を返します。
+     *
+     *  @par            スレッド セーフ
+     *  本関数はスレッド セーフです。
+     */
+    POS_EXPORT int POS_API pos_orch_parse_backend(const char *value, pos_ipc_backend *backend_out);
 
 #ifdef __cplusplus
 }

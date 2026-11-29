@@ -1,3 +1,15 @@
+/**
+ *******************************************************************************
+ *  @file           orchestrator_client.c
+ *  @brief          親プロセスと子プロセスを制御する C API のクライアント側を実装します。
+ *  @author         Tetsuo Honda
+ *  @date           2026/11/27
+ *
+ *  @copyright      Copyright (C) Tetsuo Honda. 2026. All rights reserved.
+ *
+ *******************************************************************************
+ */
+
 #include <process_orchestration/orchestrator.h>
 #include <process_orchestration/orchestrator_protocol.h>
 
@@ -8,10 +20,32 @@
 
 #define POS_ORCH_STACK_ECHO_BUF_SIZE 4096U
 
+/**
+ *  @brief          親へ子 ID を指定した操作を要求し、応答の子の状態を復号します。
+ *  @param[in]      config     親・子の空間設定。
+ *  @param[in]      method_id  メソッド ID。
+ *  @param[in]      child_id   子 ID (1〜3)。
+ *  @param[out]     status_out 子の状態の格納先。NULL 可。
+ *  @param[in]      timeout_ms タイムアウト [ms]。
+ *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
 static int call_parent_child_op(const pos_orch_config *config, uint32_t method_id, uint32_t child_id,
                                 pos_child_status *status_out, int timeout_ms, cplat_error *detail_out);
+
+/**
+ *  @brief          エコー バックの応答から、子の ID、PID、文字列を取り出します。
+ *  @param[in]      raw_resp         応答のペイロード。
+ *  @param[in]      raw_len          応答の長さ [byte]。
+ *  @param[out]     echo_buffer      返却文字列の格納先。NULL 可。
+ *  @param[in]      echo_buffer_size @p echo_buffer のサイズ [byte]。
+ *  @param[out]     result_out       応答のメタ情報の格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
 static int parse_echo_response(const uint8_t *raw_resp, size_t raw_len, char *echo_buffer, size_t echo_buffer_size,
                                pos_child_echo_result *result_out);
+
+/* Doxygen コメントは、ヘッダーに記載 */
 
 int POS_API pos_orch_make_parent_endpoint(const pos_orch_config *config, pos_ipc_endpoint *endpoint_out)
 {
@@ -27,8 +61,11 @@ int POS_API pos_orch_make_parent_endpoint(const pos_orch_config *config, pos_ipc
     endpoint_out->instance_name = config->instance_name;
     endpoint_out->target_name = "parent";
     endpoint_out->custom_dir = config->custom_dir;
+
     return CPLAT_OK;
 }
+
+/* Doxygen コメントは、ヘッダーに記載 */
 
 int POS_API pos_orch_make_child_endpoint(const pos_orch_config *config, uint32_t child_id,
                                          pos_ipc_endpoint *endpoint_out)
@@ -39,6 +76,7 @@ int POS_API pos_orch_make_child_endpoint(const pos_orch_config *config, uint32_t
     {
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
+
     if ((child_id < POS_ORCH_CHILD_ID_MIN) || (child_id > POS_ORCH_CHILD_ID_MAX))
     {
         return CPLAT_ERR_INVALID_ARGUMENT;
@@ -51,13 +89,17 @@ int POS_API pos_orch_make_child_endpoint(const pos_orch_config *config, uint32_t
     endpoint_out->instance_name = config->instance_name;
     endpoint_out->target_name = k_child_names[child_id - POS_ORCH_CHILD_ID_MIN];
     endpoint_out->custom_dir = config->custom_dir;
+
     return CPLAT_OK;
 }
+
+/* Doxygen コメントは、ヘッダーに記載 */
 
 int POS_API pos_orch_parent_stop(const pos_orch_config *config, int timeout_ms, cplat_error *detail_out)
 {
     pos_ipc_endpoint ep;
     size_t resp_size = 0U;
+    int status = CPLAT_OK;
     int rc;
 
     cplat_error_clear(detail_out);
@@ -67,8 +109,13 @@ int POS_API pos_orch_parent_stop(const pos_orch_config *config, int timeout_ms, 
         return rc;
     }
 
-    return pos_ipc_call(&ep, POS_ORCH_METHOD_PARENT_STOP, NULL, 0U, NULL, 0U, &resp_size, timeout_ms, detail_out);
+    rc =
+        pos_ipc_call(&ep, POS_ORCH_METHOD_PARENT_STOP, NULL, 0U, NULL, 0U, &resp_size, &status, timeout_ms, detail_out);
+
+    return (rc != CPLAT_OK) ? rc : status;
 }
+
+/* Doxygen コメントは、ヘッダーに記載 */
 
 int POS_API pos_orch_child_start(const pos_orch_config *config, uint32_t child_id, pos_child_status *status_out,
                                  int timeout_ms, cplat_error *detail_out)
@@ -76,11 +123,15 @@ int POS_API pos_orch_child_start(const pos_orch_config *config, uint32_t child_i
     return call_parent_child_op(config, POS_ORCH_METHOD_CHILD_START, child_id, status_out, timeout_ms, detail_out);
 }
 
+/* Doxygen コメントは、ヘッダーに記載 */
+
 int POS_API pos_orch_child_stop(const pos_orch_config *config, uint32_t child_id, pos_child_status *status_out,
                                 int timeout_ms, cplat_error *detail_out)
 {
     return call_parent_child_op(config, POS_ORCH_METHOD_CHILD_STOP, child_id, status_out, timeout_ms, detail_out);
 }
+
+/* Doxygen コメントは、ヘッダーに記載 */
 
 int POS_API pos_orch_child_status(const pos_orch_config *config, uint32_t child_id, pos_child_status *status_out,
                                   int timeout_ms, cplat_error *detail_out)
@@ -90,8 +141,11 @@ int POS_API pos_orch_child_status(const pos_orch_config *config, uint32_t child_
         cplat_error_clear(detail_out);
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
+
     return call_parent_child_op(config, POS_ORCH_METHOD_CHILD_STATUS, child_id, status_out, timeout_ms, detail_out);
 }
+
+/* Doxygen コメントは、ヘッダーに記載 */
 
 int POS_API pos_orch_child_echo(const pos_orch_config *config, uint32_t child_id, const char *message,
                                 char *echo_buffer, size_t echo_buffer_size, pos_child_echo_result *result_out,
@@ -117,8 +171,11 @@ int POS_API pos_orch_child_echo(const pos_orch_config *config, uint32_t child_id
     rc = pos_orch_child_echo_with_client(client, message, echo_buffer, echo_buffer_size, result_out, timeout_ms,
                                          detail_out);
     pos_ipc_client_close(client);
+
     return rc;
 }
+
+/* Doxygen コメントは、ヘッダーに記載 */
 
 int POS_API pos_orch_child_echo_with_client(pos_ipc_client *client, const char *message, char *echo_buffer,
                                             size_t echo_buffer_size, pos_child_echo_result *result_out, int timeout_ms,
@@ -130,17 +187,21 @@ int POS_API pos_orch_child_echo_with_client(pos_ipc_client *client, const char *
     uint8_t *heap_buf = NULL;
     uint8_t *recv_buf = stack_buf;
     size_t recv_len = 0U;
+    int status = CPLAT_OK;
     int rc;
 
     cplat_error_clear(detail_out);
+
     if (result_out != NULL)
     {
         memset(result_out, 0, sizeof(*result_out));
     }
+
     if ((client == NULL) || (message == NULL))
     {
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
+
     if ((echo_buffer_size > 0U) && (echo_buffer == NULL))
     {
         return CPLAT_ERR_INVALID_ARGUMENT;
@@ -151,6 +212,7 @@ int POS_API pos_orch_child_echo_with_client(pos_ipc_client *client, const char *
     {
         return CPLAT_ERR_LIMIT_EXCEEDED;
     }
+
     need_raw_cap = msg_len + POS_ORCH_IDENTITY_PAYLOAD_SIZE;
 
     if (need_raw_cap > sizeof(stack_buf))
@@ -160,19 +222,28 @@ int POS_API pos_orch_child_echo_with_client(pos_ipc_client *client, const char *
         {
             return CPLAT_ERR_OUT_OF_MEMORY;
         }
+
         recv_buf = heap_buf;
     }
 
     rc = pos_ipc_client_call(client, POS_ORCH_METHOD_CHILD_ECHO, (msg_len > 0U) ? message : NULL, msg_len, recv_buf,
-                             need_raw_cap, &recv_len, timeout_ms, detail_out);
+                             need_raw_cap, &recv_len, &status, timeout_ms, detail_out);
+    if ((rc == CPLAT_OK) && (status != CPLAT_OK))
+    {
+        rc = status;
+    }
+
     if (rc == CPLAT_OK)
     {
         rc = parse_echo_response(recv_buf, recv_len, echo_buffer, echo_buffer_size, result_out);
     }
 
     free(heap_buf);
+
     return rc;
 }
+
+/* Doxygen コメントは、ヘッダーに記載 */
 
 const char *POS_API pos_orch_child_state_name(pos_child_state state)
 {
@@ -188,9 +259,65 @@ const char *POS_API pos_orch_child_state_name(pos_child_state state)
         return "STOPPING";
     case POS_CHILD_STATE_CRASHED:
         return "CRASHED";
+    case POS_CHILD_STATE_EXITED:
+        return "EXITED";
     default:
         return "UNKNOWN";
     }
+}
+
+/* Doxygen コメントは、ヘッダーに記載 */
+
+int POS_API pos_orch_parse_scope(const char *value, pos_ipc_scope *scope_out)
+{
+    if ((value == NULL) || (scope_out == NULL))
+    {
+        return CPLAT_ERR_INVALID_ARGUMENT;
+    }
+
+    if (strcmp(value, "user") == 0)
+    {
+        *scope_out = POS_IPC_SCOPE_USER;
+        return CPLAT_OK;
+    }
+
+    if (strcmp(value, "custom") == 0)
+    {
+        *scope_out = POS_IPC_SCOPE_CUSTOM;
+        return CPLAT_OK;
+    }
+
+    return CPLAT_ERR_INVALID_ARGUMENT;
+}
+
+/* Doxygen コメントは、ヘッダーに記載 */
+
+int POS_API pos_orch_parse_backend(const char *value, pos_ipc_backend *backend_out)
+{
+    if ((value == NULL) || (backend_out == NULL))
+    {
+        return CPLAT_ERR_INVALID_ARGUMENT;
+    }
+
+    if (strcmp(value, "default") == 0)
+    {
+        *backend_out = POS_IPC_BACKEND_DEFAULT;
+        return CPLAT_OK;
+    }
+
+    if (strcmp(value, "af_unix") == 0)
+    {
+        *backend_out = POS_IPC_BACKEND_AF_UNIX;
+        return CPLAT_OK;
+    }
+
+    if (strcmp(value, "named_pipe") == 0)
+    {
+        *backend_out = POS_IPC_BACKEND_NAMED_PIPE;
+        return CPLAT_OK;
+    }
+
+    return CPLAT_ERR_INVALID_ARGUMENT;
 }
 
 static int call_parent_child_op(const pos_orch_config *config, uint32_t method_id, uint32_t child_id,
@@ -200,9 +327,11 @@ static int call_parent_child_op(const pos_orch_config *config, uint32_t method_i
     uint8_t req_buf[POS_ORCH_CHILD_ID_PAYLOAD_SIZE];
     uint8_t resp_buf[POS_ORCH_STATUS_PAYLOAD_SIZE];
     size_t resp_len = 0U;
+    int status = CPLAT_OK;
     int rc;
 
     cplat_error_clear(detail_out);
+
     if ((child_id < POS_ORCH_CHILD_ID_MIN) || (child_id > POS_ORCH_CHILD_ID_MAX))
     {
         return CPLAT_ERR_INVALID_ARGUMENT;
@@ -215,11 +344,16 @@ static int call_parent_child_op(const pos_orch_config *config, uint32_t method_i
     }
 
     pos_orch_encode_u32(child_id, req_buf);
-    rc = pos_ipc_call(&ep, method_id, req_buf, sizeof(req_buf), resp_buf, sizeof(resp_buf), &resp_len, timeout_ms,
-                      detail_out);
+    rc = pos_ipc_call(&ep, method_id, req_buf, sizeof(req_buf), resp_buf, sizeof(resp_buf), &resp_len, &status,
+                      timeout_ms, detail_out);
     if (rc != CPLAT_OK)
     {
         return rc;
+    }
+
+    if (status != CPLAT_OK)
+    {
+        return status;
     }
 
     if (status_out != NULL)
@@ -249,6 +383,7 @@ static int parse_echo_response(const uint8_t *raw_resp, size_t raw_len, char *ec
     }
 
     msg_len = raw_len - POS_ORCH_IDENTITY_PAYLOAD_SIZE;
+
     if (result_out != NULL)
     {
         result_out->child_id = child_id;
@@ -262,10 +397,12 @@ static int parse_echo_response(const uint8_t *raw_resp, size_t raw_len, char *ec
         {
             return CPLAT_ERR_BUFFER_TOO_SMALL;
         }
+
         if (msg_len > 0U)
         {
             memcpy(echo_buffer, raw_resp + POS_ORCH_IDENTITY_PAYLOAD_SIZE, msg_len);
         }
+
         echo_buffer[msg_len] = '\0';
     }
 

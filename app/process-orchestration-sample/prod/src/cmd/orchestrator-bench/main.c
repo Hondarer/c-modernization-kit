@@ -1,4 +1,17 @@
+/**
+ *******************************************************************************
+ *  @file           main.c
+ *  @brief          単発接続と持続接続の要求応答のレイテンシーとスループットを計測するベンチマーク コマンドです。
+ *  @author         Tetsuo Honda
+ *  @date           2026/11/27
+ *
+ *  @copyright      Copyright (C) Tetsuo Honda. 2026. All rights reserved.
+ *
+ *******************************************************************************
+ */
+
 #include <process_orchestration/ipc.h>
+#include <process_orchestration/orchestrator.h>
 
 #include <cplat/argparser/argparser.h>
 #include <cplat/clock/clock.h>
@@ -29,13 +42,51 @@ typedef struct pos_bench_worker_arg
     int rc;
 } pos_bench_worker_arg;
 
-static int parse_backend_arg(const char *value, pos_ipc_backend *backend_out);
+/**
+ *  @brief          計測用に、要求のペイロードをそのまま応答へ写します。
+ *  @param[in]      method_id         呼び出されたメソッド ID。
+ *  @param[in]      request_data      要求ペイロード。
+ *  @param[in]      request_size      要求ペイロード長 [byte]。
+ *  @param[out]     response_buffer   応答ペイロードの格納先。
+ *  @param[in]      response_capacity @p response_buffer の容量 [byte]。
+ *  @param[out]     response_size_out 書き込んだ応答ペイロード長 [byte] の格納先。
+ *  @param[in]      user_context      登録時に渡した状態。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
 static int bench_echo_handler(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
                               size_t response_capacity, size_t *response_size_out, void *user_context);
+
+/**
+ *  @brief          1 つの接続モードで計測を実行し、統計を標準出力へ出力します。
+ *  @param[in]      endpoint     論理エンドポイント。
+ *  @param[in]      mode_label   出力する接続モードの名前。
+ *  @param[in]      persistent   0 以外なら持続接続で計測する。
+ *  @param[in]      iterations   総反復回数。
+ *  @param[in]      payload_size ペイロード長 [byte]。
+ *  @param[in]      connections  並列接続数。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
 static int run_bench_mode(const pos_ipc_endpoint *endpoint, const char *mode_label, int persistent, size_t iterations,
                           size_t payload_size, size_t connections);
+
+/**
+ *  @brief          1 本の計測スレッドとして、指定回数の要求を送り、レイテンシーを記録します。
+ *  @param[in]      arg スレッドの引数。
+ */
 static void bench_worker_main(void *arg);
+
+/**
+ *  @brief          `qsort` 用に 2 つの 64 ビット符号なし整数を比較します。
+ *  @param[in]      a 比較する 1 つ目の値へのポインター。
+ *  @param[in]      b 比較する 2 つ目の値へのポインター。
+ *  @return         @p a が小さければ -1、等しければ 0、大きければ 1 を返します。
+ */
 static int compare_u64(const void *a, const void *b);
+
+/**
+ *  @brief          単調時計の現在時刻 [ns] を返します。
+ *  @return         単調時計の現在時刻 [ns] を返します。取得に失敗した場合は 0 を返します。
+ */
 static uint64_t now_monotonic_ns(void);
 
 int main(int argc, char *argv[])
@@ -86,11 +137,13 @@ int main(int argc, char *argv[])
     }
 
     rc = cplat_argparser_parse();
+
     if (need_help != 0)
     {
         cplat_argparser_print_usage(stdout);
         return 0;
     }
+
     if (rc != CPLAT_OK)
     {
         cplat_argparser_print_error_messages(stderr);
@@ -98,12 +151,13 @@ int main(int argc, char *argv[])
         return 2;
     }
 
-    if ((parse_backend_arg(backend_str, &backend) != CPLAT_OK) || (iterations <= 0) || (payload_size < 0) ||
+    if ((pos_orch_parse_backend(backend_str, &backend) != CPLAT_OK) || (iterations <= 0) || (payload_size < 0) ||
         ((uint32_t)payload_size > POS_IPC_DEFAULT_MAX_PAYLOAD_SIZE) || (connections <= 0))
     {
         (void)cplat_fprintf(stderr, "オプション値が不正です。\n");
         return 2;
     }
+
     if ((strcmp(mode_str, "oneshot") != 0) && (strcmp(mode_str, "persistent") != 0) && (strcmp(mode_str, "both") != 0))
     {
         (void)cplat_fprintf(stderr, "--mode は oneshot|persistent|both を指定してください。\n");
@@ -129,6 +183,7 @@ int main(int argc, char *argv[])
         (void)cplat_fprintf(stderr, "ベンチマーク サーバーの生成に失敗しました (rc=%d)。\n", rc);
         return 1;
     }
+
     (void)pos_ipc_server_register_handler(server, POS_BENCH_METHOD_ECHO, bench_echo_handler, NULL);
 
     rc = pos_ipc_server_start(server, &detail);
@@ -146,34 +201,25 @@ int main(int argc, char *argv[])
     {
         rc = run_bench_mode(&endpoint, "oneshot", 0, (size_t)iterations, (size_t)payload_size, (size_t)connections);
     }
+
     if ((rc == CPLAT_OK) && ((strcmp(mode_str, "persistent") == 0) || (strcmp(mode_str, "both") == 0)))
     {
         rc = run_bench_mode(&endpoint, "persistent", 1, (size_t)iterations, (size_t)payload_size, (size_t)connections);
     }
 
-    (void)pos_ipc_server_stop(server, CPLAT_WAIT_FOREVER, NULL);
-    pos_ipc_server_dispose(server);
-    return (rc == CPLAT_OK) ? 0 : 1;
-}
+    /*
+     * 停止が期限内に終わらない場合は、ログを残し、dispose を呼ばずにプロセスを終了する (意図的なリーク)。
+     * 資源のリークより、終了処理が停止しないことを優先する。
+     */
+    if (pos_ipc_server_stop(server, POS_IPC_DEFAULT_STOP_TIMEOUT_MS, NULL) == CPLAT_ERR_TIMEOUT)
+    {
+        (void)cplat_fprintf(stderr, "サーバーの停止が期限内に終わりませんでした。資源を解放せずに終了します。\n");
+        return 1;
+    }
 
-static int parse_backend_arg(const char *value, pos_ipc_backend *backend_out)
-{
-    if (strcmp(value, "default") == 0)
-    {
-        *backend_out = POS_IPC_BACKEND_DEFAULT;
-        return CPLAT_OK;
-    }
-    if (strcmp(value, "af_unix") == 0)
-    {
-        *backend_out = POS_IPC_BACKEND_AF_UNIX;
-        return CPLAT_OK;
-    }
-    if (strcmp(value, "named_pipe") == 0)
-    {
-        *backend_out = POS_IPC_BACKEND_NAMED_PIPE;
-        return CPLAT_OK;
-    }
-    return CPLAT_ERR_INVALID_ARGUMENT;
+    pos_ipc_server_dispose(server);
+
+    return (rc == CPLAT_OK) ? 0 : 1;
 }
 
 static int bench_echo_handler(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
@@ -181,16 +227,20 @@ static int bench_echo_handler(uint32_t method_id, const void *request_data, size
 {
     (void)method_id;
     (void)user_context;
+
     if (request_size > response_capacity)
     {
         *response_size_out = 0U;
         return CPLAT_ERR_BUFFER_TOO_SMALL;
     }
+
     if ((request_size > 0U) && (request_data != NULL))
     {
         memcpy(response_buffer, request_data, request_size);
     }
+
     *response_size_out = request_size;
+
     return CPLAT_OK;
 }
 
@@ -259,6 +309,7 @@ static int run_bench_mode(const pos_ipc_endpoint *endpoint, const char *mode_lab
         if (threads[i] != NULL)
         {
             cplat_thread_join(threads[i]);
+
             if (args[i].rc != CPLAT_OK)
             {
                 rc = args[i].rc;
@@ -267,6 +318,7 @@ static int run_bench_mode(const pos_ipc_endpoint *endpoint, const char *mode_lab
     }
 
     elapsed_ns = now_monotonic_ns() - start_ns;
+
     if (rc == CPLAT_OK)
     {
         double avg_us;
@@ -276,6 +328,7 @@ static int run_bench_mode(const pos_ipc_endpoint *endpoint, const char *mode_lab
         double throughput;
 
         qsort(latencies, iterations, sizeof(*latencies), compare_u64);
+
         for (i = 0U; i < iterations; ++i)
         {
             sum_ns += latencies[i];
@@ -301,6 +354,7 @@ static int run_bench_mode(const pos_ipc_endpoint *endpoint, const char *mode_lab
     free(args);
     free(latencies);
     free(payload);
+
     return rc;
 }
 
@@ -331,23 +385,27 @@ static void bench_worker_main(void *arg)
     {
         size_t resp_len = 0U;
         uint64_t t0 = now_monotonic_ns();
+        int status = CPLAT_OK;
         int rc;
 
         if (w->persistent != 0)
         {
             rc = pos_ipc_client_call(client, POS_BENCH_METHOD_ECHO, (w->payload_size > 0U) ? w->payload : NULL,
-                                     w->payload_size, resp_buf, w->payload_size, &resp_len, POS_BENCH_TIMEOUT_MS, NULL);
+                                     w->payload_size, resp_buf, w->payload_size, &resp_len, &status,
+                                     POS_BENCH_TIMEOUT_MS, NULL);
         }
         else
         {
             rc = pos_ipc_call(w->endpoint, POS_BENCH_METHOD_ECHO, (w->payload_size > 0U) ? w->payload : NULL,
-                              w->payload_size, resp_buf, w->payload_size, &resp_len, POS_BENCH_TIMEOUT_MS, NULL);
+                              w->payload_size, resp_buf, w->payload_size, &resp_len, &status, POS_BENCH_TIMEOUT_MS,
+                              NULL);
         }
 
         w->latencies_ns[i] = now_monotonic_ns() - t0;
-        if ((rc != CPLAT_OK) || (resp_len != w->payload_size))
+
+        if ((rc != CPLAT_OK) || (status != CPLAT_OK) || (resp_len != w->payload_size))
         {
-            w->rc = (rc != CPLAT_OK) ? rc : CPLAT_ERR_CORRUPT_DATA;
+            w->rc = (rc != CPLAT_OK) ? rc : ((status != CPLAT_OK) ? status : CPLAT_ERR_CORRUPT_DATA);
             break;
         }
     }
@@ -356,6 +414,7 @@ static void bench_worker_main(void *arg)
     {
         pos_ipc_client_close(client);
     }
+
     free(resp_buf);
 }
 
@@ -367,10 +426,12 @@ static int compare_u64(const void *a, const void *b)
     {
         return -1;
     }
+
     if (va > vb)
     {
         return 1;
     }
+
     return 0;
 }
 
@@ -378,9 +439,11 @@ static uint64_t now_monotonic_ns(void)
 {
     cplat_timespec ts;
     memset(&ts, 0, sizeof(ts));
+
     if (cplat_clock_get_monotonic(&ts) != CPLAT_OK)
     {
         return 0U;
     }
+
     return ((uint64_t)ts.tv_sec * 1000000000ULL) + (uint64_t)ts.tv_nsec;
 }

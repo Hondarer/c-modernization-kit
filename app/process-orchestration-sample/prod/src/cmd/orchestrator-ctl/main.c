@@ -1,3 +1,15 @@
+/**
+ *******************************************************************************
+ *  @file           main.c
+ *  @brief          第三者プロセスとして、親プロセスと子プロセスへ制御要求とエコー バックを送るコマンドです。
+ *  @author         Tetsuo Honda
+ *  @date           2026/11/27
+ *
+ *  @copyright      Copyright (C) Tetsuo Honda. 2026. All rights reserved.
+ *
+ *******************************************************************************
+ */
+
 #include <process_orchestration/ipc.h>
 #include <process_orchestration/orchestrator.h>
 
@@ -13,10 +25,29 @@
 #define POS_CTL_DEFAULT_TIMEOUT_MS 5000
 #define POS_CTL_ECHO_BUF_SIZE      65536U
 
-static int parse_scope_arg(const char *value, pos_ipc_scope *scope_out);
-static int parse_backend_arg(const char *value, pos_ipc_backend *backend_out);
+/**
+ *  @brief          子 ID の文字列を検証し、1〜3 の整数へ変換します。
+ *  @param[in]      value        書き込む値。
+ *  @param[out]     child_id_out 変換した子 ID の格納先。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
 static int parse_child_id_str(const char *value, uint32_t *child_id_out);
+
+/**
+ *  @brief          子の状態を 1 行のキー値形式で標準出力へ出力します。
+ *  @param[in]      status 出力する子の状態。
+ */
 static void print_child_status(const pos_child_status *status);
+
+/**
+ *  @brief          子へ直接エコー バックを送り、結果を出力します (単発接続または持続接続)。
+ *  @param[in]      config           親・子の空間設定。
+ *  @param[in]      child_id         子 ID (1〜3)。
+ *  @param[in]      message          送る文字列 (UTF-8)。
+ *  @param[in]      persistent_count 持続接続で送る回数。0 なら単発接続。
+ *  @param[in]      timeout_ms       タイムアウト [ms]。
+ *  @return         成功した場合は 0、失敗した場合は 1 (コマンドの終了コード) を返します。
+ */
 static int run_child_echo(const pos_orch_config *config, uint32_t child_id, const char *message, int persistent_count,
                           int timeout_ms);
 
@@ -73,11 +104,13 @@ int main(int argc, char *argv[])
     }
 
     rc = cplat_argparser_parse();
+
     if (need_help != 0)
     {
         cplat_argparser_print_usage(stdout);
         return 0;
     }
+
     if (rc != CPLAT_OK)
     {
         cplat_argparser_print_error_messages(stderr);
@@ -85,12 +118,14 @@ int main(int argc, char *argv[])
         return 2;
     }
 
-    if ((parse_scope_arg(scope_str, &config.scope) != CPLAT_OK) ||
-        (parse_backend_arg(backend_str, &config.backend) != CPLAT_OK) || (timeout_ms < 0) || (persistent_count < 0))
+    if ((pos_orch_parse_scope(scope_str, &config.scope) != CPLAT_OK) ||
+        (pos_orch_parse_backend(backend_str, &config.backend) != CPLAT_OK) || (timeout_ms < 0) ||
+        (persistent_count < 0))
     {
         (void)cplat_fprintf(stderr, "オプション値が不正です。\n");
         return 2;
     }
+
     if ((config.scope == POS_IPC_SCOPE_CUSTOM) && ((base_dir == NULL) || (base_dir[0] == '\0')))
     {
         (void)cplat_fprintf(stderr, "--scope custom 指定時は --base-dir が必須です。\n");
@@ -109,6 +144,7 @@ int main(int argc, char *argv[])
             (void)cplat_fprintf(stderr, "parent-stop に失敗しました (rc=%d)。\n", rc);
             return 1;
         }
+
         printf("parent-stop: OK\n");
         return 0;
     }
@@ -157,46 +193,13 @@ int main(int argc, char *argv[])
             (void)cplat_fprintf(stderr, "child-echo には子 ID (1-3) とメッセージを指定してください。\n");
             return 2;
         }
+
         return run_child_echo(&config, child_id, arg2, persistent_count, timeout_ms);
     }
 
     (void)cplat_fprintf(stderr, "未知のサブコマンドです: %s\n", command);
+
     return 2;
-}
-
-static int parse_scope_arg(const char *value, pos_ipc_scope *scope_out)
-{
-    if (strcmp(value, "user") == 0)
-    {
-        *scope_out = POS_IPC_SCOPE_USER;
-        return CPLAT_OK;
-    }
-    if (strcmp(value, "custom") == 0)
-    {
-        *scope_out = POS_IPC_SCOPE_CUSTOM;
-        return CPLAT_OK;
-    }
-    return CPLAT_ERR_INVALID_ARGUMENT;
-}
-
-static int parse_backend_arg(const char *value, pos_ipc_backend *backend_out)
-{
-    if (strcmp(value, "default") == 0)
-    {
-        *backend_out = POS_IPC_BACKEND_DEFAULT;
-        return CPLAT_OK;
-    }
-    if (strcmp(value, "af_unix") == 0)
-    {
-        *backend_out = POS_IPC_BACKEND_AF_UNIX;
-        return CPLAT_OK;
-    }
-    if (strcmp(value, "named_pipe") == 0)
-    {
-        *backend_out = POS_IPC_BACKEND_NAMED_PIPE;
-        return CPLAT_OK;
-    }
-    return CPLAT_ERR_INVALID_ARGUMENT;
 }
 
 static int parse_child_id_str(const char *value, uint32_t *child_id_out)
@@ -208,12 +211,15 @@ static int parse_child_id_str(const char *value, uint32_t *child_id_out)
     {
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
+
     parsed = strtoul(value, &endptr, 10);
     if ((endptr == NULL) || (*endptr != '\0') || (parsed < POS_ORCH_CHILD_ID_MIN) || (parsed > POS_ORCH_CHILD_ID_MAX))
     {
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
+
     *child_id_out = (uint32_t)parsed;
+
     return CPLAT_OK;
 }
 
@@ -261,6 +267,7 @@ static int run_child_echo(const pos_orch_config *config, uint32_t child_id, cons
         {
             rc = pos_ipc_client_open(&child_ep, timeout_ms, &client, &detail);
         }
+
         if (rc == CPLAT_OK)
         {
             for (i = 0; i < persistent_count; ++i)
@@ -272,8 +279,10 @@ static int run_child_echo(const pos_orch_config *config, uint32_t child_id, cons
                     break;
                 }
             }
+
             pos_ipc_client_close(client);
         }
+
         if (rc == CPLAT_OK)
         {
             printf("child_id=%u child_pid=%u count=%d message=%s\n", (unsigned int)res.child_id,
@@ -282,10 +291,12 @@ static int run_child_echo(const pos_orch_config *config, uint32_t child_id, cons
     }
 
     free(echo_buf);
+
     if (rc != CPLAT_OK)
     {
         (void)cplat_fprintf(stderr, "child-echo に失敗しました (rc=%d)。\n", rc);
         return 1;
     }
+
     return 0;
 }

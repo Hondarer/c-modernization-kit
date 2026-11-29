@@ -1,3 +1,15 @@
+/**
+ *******************************************************************************
+ *  @file           main.c
+ *  @brief          親プロセスとして、子プロセス 1〜3 を起動・監視し、第三者からの制御要求に応答します。
+ *  @author         Tetsuo Honda
+ *  @date           2026/11/27
+ *
+ *  @copyright      Copyright (C) Tetsuo Honda. 2026. All rights reserved.
+ *
+ *******************************************************************************
+ */
+
 #include <process_orchestration/ipc.h>
 #include <process_orchestration/orchestrator.h>
 #include <process_orchestration/orchestrator_protocol.h>
@@ -8,6 +20,7 @@
 #include <cplat/console/console.h>
 #include <cplat/crt/path.h>
 #include <cplat/crt/stdio.h>
+#include <cplat/crt/string.h>
 #include <cplat/runtime/process.h>
 #include <cplat/runtime/shutdown.h>
 #include <cplat/sync/sync.h>
@@ -46,27 +59,128 @@ typedef struct pos_parent_state
     int pad;
 } pos_parent_state;
 
-static pos_parent_state *g_parent_for_signal = NULL;
-
-static int parse_scope_arg(const char *value, pos_ipc_scope *scope_out);
-static int parse_backend_arg(const char *value, pos_ipc_backend *backend_out);
+/**
+ *  @brief          親の実行ファイルと同じ場所にある子の実行ファイルのパスを求めます。
+ *  @param[out]     path_out  パスの格納先。
+ *  @param[in]      path_size @p path_out のサイズ [byte]。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
 static int resolve_child_executable_path(char *path_out, size_t path_size);
+
+/**
+ *  @brief          終了要求を受け取り、親の終了をメイン スレッドへ通知します。
+ *  @param[in]      event   終了要求のイベント。
+ *  @param[in]      context 登録時に渡したプロセスの状態。
+ */
 static void on_shutdown_request(const cplat_shutdown_event *event, void *context);
+
+/**
+ *  @brief          「親の終了」の要求を処理し、全子を停止してから親の終了を通知します。
+ *  @param[in]      method_id         呼び出されたメソッド ID。
+ *  @param[in]      request_data      要求ペイロード。
+ *  @param[in]      request_size      要求ペイロード長 [byte]。
+ *  @param[out]     response_buffer   応答ペイロードの格納先。
+ *  @param[in]      response_capacity @p response_buffer の容量 [byte]。
+ *  @param[out]     response_size_out 書き込んだ応答ペイロード長 [byte] の格納先。
+ *  @param[in]      user_context      登録時に渡した状態。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
 static int handle_parent_stop(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
                               size_t response_capacity, size_t *response_size_out, void *user_context);
+
+/**
+ *  @brief          「子の起動」の要求を処理し、起動後の子の状態を返します。
+ *  @param[in]      method_id         呼び出されたメソッド ID。
+ *  @param[in]      request_data      要求ペイロード。
+ *  @param[in]      request_size      要求ペイロード長 [byte]。
+ *  @param[out]     response_buffer   応答ペイロードの格納先。
+ *  @param[in]      response_capacity @p response_buffer の容量 [byte]。
+ *  @param[out]     response_size_out 書き込んだ応答ペイロード長 [byte] の格納先。
+ *  @param[in]      user_context      登録時に渡した状態。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
 static int handle_child_start(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
                               size_t response_capacity, size_t *response_size_out, void *user_context);
+
+/**
+ *  @brief          「子の終了」の要求を処理し、停止後の子の状態を返します。
+ *  @param[in]      method_id         呼び出されたメソッド ID。
+ *  @param[in]      request_data      要求ペイロード。
+ *  @param[in]      request_size      要求ペイロード長 [byte]。
+ *  @param[out]     response_buffer   応答ペイロードの格納先。
+ *  @param[in]      response_capacity @p response_buffer の容量 [byte]。
+ *  @param[out]     response_size_out 書き込んだ応答ペイロード長 [byte] の格納先。
+ *  @param[in]      user_context      登録時に渡した状態。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
 static int handle_child_stop(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
                              size_t response_capacity, size_t *response_size_out, void *user_context);
+
+/**
+ *  @brief          「子の状態取得」の要求を処理し、子の状態を返します。
+ *  @param[in]      method_id         呼び出されたメソッド ID。
+ *  @param[in]      request_data      要求ペイロード。
+ *  @param[in]      request_size      要求ペイロード長 [byte]。
+ *  @param[out]     response_buffer   応答ペイロードの格納先。
+ *  @param[in]      response_capacity @p response_buffer の容量 [byte]。
+ *  @param[out]     response_size_out 書き込んだ応答ペイロード長 [byte] の格納先。
+ *  @param[in]      user_context      登録時に渡した状態。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
 static int handle_child_status(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
                                size_t response_capacity, size_t *response_size_out, void *user_context);
+
+/**
+ *  @brief          一定間隔で、親が要求していない子の終了を検知して記録します。
+ *  @param[in]      arg スレッドの引数。
+ */
 static void monitor_thread_main(void *arg);
+
+/**
+ *  @brief          子プロセスを起動し、起動確認が取れたら稼働状態にします。起動中と停止中の子は CPLAT_ERR_BUSY で拒否します。
+ *  @param[in,out]  state      親プロセスの状態。
+ *  @param[in]      child_id   子 ID (1〜3)。
+ *  @param[out]     status_out 子の状態の格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
 static int start_child(pos_parent_state *state, uint32_t child_id, pos_child_status *status_out);
+
+/**
+ *  @brief          子へ停止を要求し、停止要求と終了待ちを合わせた 1 つの期限で終了を待ちます。起動中と停止中の子は CPLAT_ERR_BUSY で拒否します。
+ *  @param[in,out]  state      親プロセスの状態。
+ *  @param[in]      child_id   子 ID (1〜3)。
+ *  @param[out]     status_out 子の状態の格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
 static int stop_child(pos_parent_state *state, uint32_t child_id, pos_child_status *status_out);
+
+/**
+ *  @brief          全子を停止します。遷移中の子は、遷移が終わるまで再試行します。
+ *  @param[in,out]  state 親プロセスの状態。
+ */
 static void stop_all_children(pos_parent_state *state);
+
+/**
+ *  @brief          終了した稼働中の子を回収し、終了コードに応じて EXITED または CRASHED と記録します (ロック保持中に呼びます)。
+ *  @param[in,out]  state 親プロセスの状態。
+ */
 static void reap_exited_children_locked(pos_parent_state *state);
+
+/**
+ *  @brief          起動した子が応答するまで待ち、応答した子の ID と PID を起動したプロセスと照合します。
+ *  @param[in]      config   親・子の空間設定。
+ *  @param[in]      child_id 子 ID (1〜3)。
+ *  @param[in]      proc     起動したプロセス。
+ *  @param[out]     pid_out  応答した子の PID の格納先。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
 static int wait_for_child_ping(const pos_orch_config *config, uint32_t child_id, cplat_process *proc,
                                uint32_t *pid_out);
+
+/**
+ *  @brief          単調時計の現在時刻 [ms] を返します。
+ *  @return         単調時計の現在時刻 [ms] を返します。
+ */
 static uint64_t now_monotonic_ms(void);
 
 int main(int argc, char *argv[])
@@ -112,11 +226,13 @@ int main(int argc, char *argv[])
     }
 
     rc = cplat_argparser_parse();
+
     if (need_help != 0)
     {
         cplat_argparser_print_usage(stdout);
         return 0;
     }
+
     if (rc != CPLAT_OK)
     {
         cplat_argparser_print_error_messages(stderr);
@@ -124,12 +240,13 @@ int main(int argc, char *argv[])
         return 2;
     }
 
-    if ((parse_scope_arg(scope_str, &state.config.scope) != CPLAT_OK) ||
-        (parse_backend_arg(backend_str, &state.config.backend) != CPLAT_OK) || (child_stop_timeout_ms <= 0))
+    if ((pos_orch_parse_scope(scope_str, &state.config.scope) != CPLAT_OK) ||
+        (pos_orch_parse_backend(backend_str, &state.config.backend) != CPLAT_OK) || (child_stop_timeout_ms <= 0))
     {
         (void)cplat_fprintf(stderr, "オプション値が不正です。\n");
         return 2;
     }
+
     if ((state.config.scope == POS_IPC_SCOPE_CUSTOM) && ((base_dir == NULL) || (base_dir[0] == '\0')))
     {
         (void)cplat_fprintf(stderr, "--scope custom 指定時は --base-dir が必須です。\n");
@@ -140,12 +257,15 @@ int main(int argc, char *argv[])
     state.config.instance_name = instance_str;
     state.config.custom_dir = base_dir;
     state.child_stop_timeout_ms = child_stop_timeout_ms;
-    strncpy(state.scope_arg, scope_str, sizeof(state.scope_arg) - 1U);
-    strncpy(state.backend_arg, backend_str, sizeof(state.backend_arg) - 1U);
-    strncpy(state.instance_arg, instance_str, sizeof(state.instance_arg) - 1U);
-    if (base_dir != NULL)
+
+    /* 子プロセスへ渡す引数は、収まらない場合に切り詰めず、エラーにする。 */
+    if ((cplat_strcpy(state.scope_arg, sizeof(state.scope_arg), scope_str) != CPLAT_OK) ||
+        (cplat_strcpy(state.backend_arg, sizeof(state.backend_arg), backend_str) != CPLAT_OK) ||
+        (cplat_strcpy(state.instance_arg, sizeof(state.instance_arg), instance_str) != CPLAT_OK) ||
+        ((base_dir != NULL) && (cplat_strcpy(state.base_dir_arg, sizeof(state.base_dir_arg), base_dir) != CPLAT_OK)))
     {
-        strncpy(state.base_dir_arg, base_dir, sizeof(state.base_dir_arg) - 1U);
+        (void)cplat_fprintf(stderr, "引数が長すぎます (--scope、--backend、--instance、--base-dir)。\n");
+        return 2;
     }
 
     for (i = 0U; i < POS_ORCH_CHILD_COUNT; ++i)
@@ -172,6 +292,7 @@ int main(int argc, char *argv[])
     {
         rc = pos_ipc_server_create(&parent_ep, NULL, &server, &detail);
     }
+
     if (rc != CPLAT_OK)
     {
         (void)cplat_fprintf(stderr, "親 IPC サーバーの生成に失敗しました (rc=%d)。\n", rc);
@@ -195,7 +316,6 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    g_parent_for_signal = &state;
     (void)cplat_shutdown_request_register(on_shutdown_request, &state);
 
     for (i = POS_ORCH_CHILD_ID_MIN; i <= POS_ORCH_CHILD_ID_MAX; ++i)
@@ -206,10 +326,12 @@ int main(int argc, char *argv[])
     (void)cplat_thread_create(&state.monitor_thread, monitor_thread_main, &state);
 
     cplat_local_lock_lock(state.lock);
+
     while (state.stop_requested == 0)
     {
         cplat_condvar_wait(state.stop_cv, state.lock);
     }
+
     state.monitor_stopping = 1;
     cplat_condvar_broadcast(state.stop_cv);
     cplat_local_lock_unlock(state.lock);
@@ -221,47 +343,22 @@ int main(int argc, char *argv[])
     }
 
     stop_all_children(&state);
-    (void)pos_ipc_server_stop(server, CPLAT_WAIT_FOREVER, NULL);
+
+    /*
+     * 停止が期限内に終わらない場合は、ログを残し、dispose を呼ばずにプロセスを終了する (意図的なリーク)。
+     * 資源のリークより、終了処理が停止しないことを優先する。
+     */
+    if (pos_ipc_server_stop(server, POS_IPC_DEFAULT_STOP_TIMEOUT_MS, NULL) == CPLAT_ERR_TIMEOUT)
+    {
+        (void)cplat_fprintf(stderr, "サーバーの停止が期限内に終わりませんでした。資源を解放せずに終了します。\n");
+        return 1;
+    }
+
     pos_ipc_server_dispose(server);
-    g_parent_for_signal = NULL;
     cplat_condvar_dispose(state.stop_cv);
     cplat_local_lock_dispose(state.lock);
+
     return 0;
-}
-
-static int parse_scope_arg(const char *value, pos_ipc_scope *scope_out)
-{
-    if (strcmp(value, "user") == 0)
-    {
-        *scope_out = POS_IPC_SCOPE_USER;
-        return CPLAT_OK;
-    }
-    if (strcmp(value, "custom") == 0)
-    {
-        *scope_out = POS_IPC_SCOPE_CUSTOM;
-        return CPLAT_OK;
-    }
-    return CPLAT_ERR_INVALID_ARGUMENT;
-}
-
-static int parse_backend_arg(const char *value, pos_ipc_backend *backend_out)
-{
-    if (strcmp(value, "default") == 0)
-    {
-        *backend_out = POS_IPC_BACKEND_DEFAULT;
-        return CPLAT_OK;
-    }
-    if (strcmp(value, "af_unix") == 0)
-    {
-        *backend_out = POS_IPC_BACKEND_AF_UNIX;
-        return CPLAT_OK;
-    }
-    if (strcmp(value, "named_pipe") == 0)
-    {
-        *backend_out = POS_IPC_BACKEND_NAMED_PIPE;
-        return CPLAT_OK;
-    }
-    return CPLAT_ERR_INVALID_ARGUMENT;
 }
 
 static int resolve_child_executable_path(char *path_out, size_t path_size)
@@ -275,6 +372,7 @@ static int resolve_child_executable_path(char *path_out, size_t path_size)
     {
         return rc;
     }
+
     rc = cplat_path_dirname(dir_path, sizeof(dir_path), NULL, self_path);
     if (rc != CPLAT_OK)
     {
@@ -292,6 +390,7 @@ static void on_shutdown_request(const cplat_shutdown_event *event, void *context
 {
     pos_parent_state *state = (pos_parent_state *)context;
     (void)event;
+
     if (state != NULL)
     {
         cplat_local_lock_lock(state->lock);
@@ -319,6 +418,7 @@ static int handle_parent_stop(uint32_t method_id, const void *request_data, size
     state->stop_requested = 1;
     cplat_condvar_broadcast(state->stop_cv);
     cplat_local_lock_unlock(state->lock);
+
     return CPLAT_OK;
 }
 
@@ -332,10 +432,12 @@ static int handle_child_start(uint32_t method_id, const void *request_data, size
 
     (void)method_id;
     *response_size_out = 0U;
+
     if ((request_data == NULL) || (request_size != POS_ORCH_CHILD_ID_PAYLOAD_SIZE))
     {
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
+
     if (response_capacity < POS_ORCH_STATUS_PAYLOAD_SIZE)
     {
         return CPLAT_ERR_BUFFER_TOO_SMALL;
@@ -350,6 +452,7 @@ static int handle_child_start(uint32_t method_id, const void *request_data, size
 
     pos_orch_encode_status(&status, (uint8_t *)response_buffer);
     *response_size_out = POS_ORCH_STATUS_PAYLOAD_SIZE;
+
     return CPLAT_OK;
 }
 
@@ -363,10 +466,12 @@ static int handle_child_stop(uint32_t method_id, const void *request_data, size_
 
     (void)method_id;
     *response_size_out = 0U;
+
     if ((request_data == NULL) || (request_size != POS_ORCH_CHILD_ID_PAYLOAD_SIZE))
     {
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
+
     if (response_capacity < POS_ORCH_STATUS_PAYLOAD_SIZE)
     {
         return CPLAT_ERR_BUFFER_TOO_SMALL;
@@ -381,6 +486,7 @@ static int handle_child_stop(uint32_t method_id, const void *request_data, size_
 
     pos_orch_encode_status(&status, (uint8_t *)response_buffer);
     *response_size_out = POS_ORCH_STATUS_PAYLOAD_SIZE;
+
     return CPLAT_OK;
 }
 
@@ -393,10 +499,12 @@ static int handle_child_status(uint32_t method_id, const void *request_data, siz
 
     (void)method_id;
     *response_size_out = 0U;
+
     if ((request_data == NULL) || (request_size != POS_ORCH_CHILD_ID_PAYLOAD_SIZE))
     {
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
+
     if (response_capacity < POS_ORCH_STATUS_PAYLOAD_SIZE)
     {
         return CPLAT_ERR_BUFFER_TOO_SMALL;
@@ -415,6 +523,7 @@ static int handle_child_status(uint32_t method_id, const void *request_data, siz
 
     pos_orch_encode_status(&status, (uint8_t *)response_buffer);
     *response_size_out = POS_ORCH_STATUS_PAYLOAD_SIZE;
+
     return CPLAT_OK;
 }
 
@@ -423,11 +532,13 @@ static void monitor_thread_main(void *arg)
     pos_parent_state *state = (pos_parent_state *)arg;
 
     cplat_local_lock_lock(state->lock);
+
     while (state->monitor_stopping == 0)
     {
         reap_exited_children_locked(state);
         (void)cplat_condvar_timed_wait(state->stop_cv, state->lock, POS_PARENT_MONITOR_INTERVAL_MS);
     }
+
     cplat_local_lock_unlock(state->lock);
 }
 
@@ -479,11 +590,13 @@ static int start_child(pos_parent_state *state, uint32_t child_id, pos_child_sta
         argv_buf[argc_idx++] = state->instance_arg;
         argv_buf[argc_idx++] = opt_backend;
         argv_buf[argc_idx++] = state->backend_arg;
+
         if (state->base_dir_arg[0] != '\0')
         {
             argv_buf[argc_idx++] = opt_base_dir;
             argv_buf[argc_idx++] = state->base_dir_arg;
         }
+
         argv_buf[argc_idx] = NULL;
 
         memset(&proc_opts, 0, sizeof(proc_opts));
@@ -494,15 +607,18 @@ static int start_child(pos_parent_state *state, uint32_t child_id, pos_child_sta
 
         rc = cplat_process_start(&proc_opts, &proc);
     }
+
     if (rc != CPLAT_OK)
     {
         cplat_local_lock_lock(state->lock);
         slot->status.state = POS_CHILD_STATE_CRASHED;
         slot->status.pid = 0U;
+
         if (status_out != NULL)
         {
             *status_out = slot->status;
         }
+
         cplat_local_lock_unlock(state->lock);
         return rc;
     }
@@ -512,29 +628,35 @@ static int start_child(pos_parent_state *state, uint32_t child_id, pos_child_sta
     {
         int exit_code = 0;
         int has_code = 0;
+
         if (cplat_process_timed_wait(proc, CPLAT_NO_WAIT) != CPLAT_OK)
         {
             (void)cplat_process_terminate(proc);
             (void)cplat_process_timed_wait(proc, CPLAT_PROCESS_TERMINATE_WAIT_MS);
         }
+
         if (cplat_process_get_exit_code(proc, &exit_code) == CPLAT_OK)
         {
             has_code = 1;
         }
+
         cplat_process_dispose(proc);
 
         cplat_local_lock_lock(state->lock);
         slot->status.state = POS_CHILD_STATE_CRASHED;
         slot->status.pid = 0U;
+
         if (has_code != 0)
         {
             slot->status.last_exit_code = (int32_t)exit_code;
             slot->status.has_last_exit_code = 1U;
         }
+
         if (status_out != NULL)
         {
             *status_out = slot->status;
         }
+
         cplat_local_lock_unlock(state->lock);
         return rc;
     }
@@ -543,11 +665,14 @@ static int start_child(pos_parent_state *state, uint32_t child_id, pos_child_sta
     slot->proc = proc;
     slot->status.state = POS_CHILD_STATE_RUNNING;
     slot->status.pid = child_pid;
+
     if (status_out != NULL)
     {
         *status_out = slot->status;
     }
+
     cplat_local_lock_unlock(state->lock);
+
     return CPLAT_OK;
 }
 
@@ -556,6 +681,7 @@ static int stop_child(pos_parent_state *state, uint32_t child_id, pos_child_stat
     pos_managed_child *slot;
     cplat_process *proc = NULL;
     pos_ipc_endpoint child_ep;
+    uint64_t deadline_ms;
     int exit_code = 0;
     int has_code = 0;
     int wait_rc;
@@ -568,14 +694,24 @@ static int stop_child(pos_parent_state *state, uint32_t child_id, pos_child_stat
     cplat_local_lock_lock(state->lock);
     reap_exited_children_locked(state);
     slot = &state->children[child_id - POS_ORCH_CHILD_ID_MIN];
+
+    /* 起動中は slot->proc がなく、停止済みとみなすと稼働する子を見失う。遷移中の子への操作は拒否する。 */
+    if ((slot->status.state == POS_CHILD_STATE_STARTING) || (slot->status.state == POS_CHILD_STATE_STOPPING))
+    {
+        cplat_local_lock_unlock(state->lock);
+        return CPLAT_ERR_BUSY;
+    }
+
     if (slot->proc == NULL)
     {
         slot->status.state = POS_CHILD_STATE_STOPPED;
         slot->status.pid = 0U;
+
         if (status_out != NULL)
         {
             *status_out = slot->status;
         }
+
         cplat_local_lock_unlock(state->lock);
         return CPLAT_OK;
     }
@@ -585,14 +721,22 @@ static int stop_child(pos_parent_state *state, uint32_t child_id, pos_child_stat
     slot->proc = NULL;
     cplat_local_lock_unlock(state->lock);
 
+    /* 停止要求の送信と終了待ちを合わせて、1 つの期限 (child_stop_timeout_ms) に収める。 */
+    deadline_ms = now_monotonic_ms() + (uint64_t)state->child_stop_timeout_ms;
+
     if (pos_orch_make_child_endpoint(&state->config, child_id, &child_ep) == CPLAT_OK)
     {
         size_t resp_len = 0U;
-        (void)pos_ipc_call(&child_ep, POS_ORCH_METHOD_CHILD_SELF_STOP, NULL, 0U, NULL, 0U, &resp_len,
+        (void)pos_ipc_call(&child_ep, POS_ORCH_METHOD_CHILD_SELF_STOP, NULL, 0U, NULL, 0U, &resp_len, NULL,
                            state->child_stop_timeout_ms, NULL);
     }
 
-    wait_rc = cplat_process_timed_wait(proc, state->child_stop_timeout_ms);
+    {
+        uint64_t now = now_monotonic_ms();
+        int remaining_ms = (now >= deadline_ms) ? 0 : (int)(deadline_ms - now);
+        wait_rc = cplat_process_timed_wait(proc, remaining_ms);
+    }
+
     if (wait_rc != CPLAT_OK)
     {
         (void)cplat_process_terminate(proc);
@@ -603,30 +747,49 @@ static int stop_child(pos_parent_state *state, uint32_t child_id, pos_child_stat
     {
         has_code = 1;
     }
+
     cplat_process_dispose(proc);
 
     cplat_local_lock_lock(state->lock);
     slot->status.state = POS_CHILD_STATE_STOPPED;
     slot->status.pid = 0U;
+
     if (has_code != 0)
     {
         slot->status.last_exit_code = (int32_t)exit_code;
         slot->status.has_last_exit_code = 1U;
     }
+
     if (status_out != NULL)
     {
         *status_out = slot->status;
     }
+
     cplat_local_lock_unlock(state->lock);
+
     return CPLAT_OK;
 }
 
 static void stop_all_children(pos_parent_state *state)
 {
     uint32_t id;
+    int max_attempts =
+        ((POS_PARENT_CHILD_START_TIMEOUT_MS + state->child_stop_timeout_ms) / POS_PARENT_PING_INTERVAL_MS) + 1;
+
     for (id = POS_ORCH_CHILD_ID_MIN; id <= POS_ORCH_CHILD_ID_MAX; ++id)
     {
-        (void)stop_child(state, id, NULL);
+        int attempt;
+
+        /* 起動中または停止中の子は CPLAT_ERR_BUSY になるため、遷移が終わるまで再試行する。 */
+        for (attempt = 0; attempt < max_attempts; ++attempt)
+        {
+            if (stop_child(state, id, NULL) != CPLAT_ERR_BUSY)
+            {
+                break;
+            }
+
+            cplat_sleep_ms(POS_PARENT_PING_INTERVAL_MS);
+        }
     }
 }
 
@@ -642,16 +805,25 @@ static void reap_exited_children_locked(pos_parent_state *state)
             if (cplat_process_timed_wait(slot->proc, CPLAT_NO_WAIT) == CPLAT_OK)
             {
                 int exit_code = 0;
+                int normal_exit = 0;
+
                 if (cplat_process_get_exit_code(slot->proc, &exit_code) == CPLAT_OK)
                 {
                     slot->status.last_exit_code = (int32_t)exit_code;
                     slot->status.has_last_exit_code = 1U;
+                    normal_exit = (exit_code == 0) ? 1 : 0;
                 }
+                else
+                {
+                    slot->status.has_last_exit_code = 0U;
+                }
+
                 cplat_process_dispose(slot->proc);
                 slot->proc = NULL;
                 slot->status.pid = 0U;
-                /* 意図せぬ終了では自動再起動せず CRASHED 状態を保持する。 */
-                slot->status.state = POS_CHILD_STATE_CRASHED;
+
+                /* 親が要求していない終了では自動再起動しない。終了コード 0 は EXITED、それ以外は CRASHED。 */
+                slot->status.state = (normal_exit != 0) ? POS_CHILD_STATE_EXITED : POS_CHILD_STATE_CRASHED;
             }
         }
     }
@@ -661,9 +833,17 @@ static int wait_for_child_ping(const pos_orch_config *config, uint32_t child_id,
 {
     pos_ipc_endpoint child_ep;
     uint64_t deadline_ms = now_monotonic_ms() + (uint64_t)POS_PARENT_CHILD_START_TIMEOUT_MS;
+    uint32_t expected_pid = 0U;
     int rc;
 
     rc = pos_orch_make_child_endpoint(config, child_id, &child_ep);
+    if (rc != CPLAT_OK)
+    {
+        return rc;
+    }
+
+    /* 起動したプロセスの PID と照合し、別のプロセスの応答を起動の確認として扱わない。 */
+    rc = cplat_process_get_child_pid(proc, &expected_pid);
     if (rc != CPLAT_OK)
     {
         return rc;
@@ -673,6 +853,7 @@ static int wait_for_child_ping(const pos_orch_config *config, uint32_t child_id,
     {
         uint8_t resp[POS_ORCH_IDENTITY_PAYLOAD_SIZE];
         size_t resp_len = 0U;
+        int status = CPLAT_OK;
         uint32_t resp_id = 0U;
         uint32_t resp_pid = 0U;
 
@@ -681,10 +862,12 @@ static int wait_for_child_ping(const pos_orch_config *config, uint32_t child_id,
             return CPLAT_ERR_EOF;
         }
 
-        rc = pos_ipc_call(&child_ep, POS_ORCH_METHOD_CHILD_PING, NULL, 0U, resp, sizeof(resp), &resp_len, 200, NULL);
-        if (rc == CPLAT_OK)
+        rc = pos_ipc_call(&child_ep, POS_ORCH_METHOD_CHILD_PING, NULL, 0U, resp, sizeof(resp), &resp_len, &status, 200,
+                          NULL);
+        if ((rc == CPLAT_OK) && (status == CPLAT_OK))
         {
-            if ((pos_orch_decode_identity(resp, resp_len, &resp_id, &resp_pid) == CPLAT_OK) && (resp_id == child_id))
+            if ((pos_orch_decode_identity(resp, resp_len, &resp_id, &resp_pid) == CPLAT_OK) && (resp_id == child_id) &&
+                (resp_pid == expected_pid))
             {
                 *pid_out = resp_pid;
                 return CPLAT_OK;
@@ -695,6 +878,7 @@ static int wait_for_child_ping(const pos_orch_config *config, uint32_t child_id,
         {
             return CPLAT_ERR_TIMEOUT;
         }
+
         (void)cplat_process_timed_wait(proc, POS_PARENT_PING_INTERVAL_MS);
     }
 }
@@ -703,5 +887,6 @@ static uint64_t now_monotonic_ms(void)
 {
     uint64_t ms = 0U;
     (void)cplat_clock_get_monotonic_ms(&ms);
+
     return ms;
 }

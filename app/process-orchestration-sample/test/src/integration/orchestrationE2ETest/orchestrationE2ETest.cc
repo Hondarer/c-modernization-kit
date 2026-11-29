@@ -4,6 +4,7 @@
 #include <cplat/runtime/process.h>
 #include <process_orchestration/ipc.h>
 #include <process_orchestration/orchestrator.h>
+#include <process_orchestration/orchestrator_protocol.h>
 
 #if defined(PLATFORM_WINDOWS)
     #define _HAS_STD_BYTE 0
@@ -16,6 +17,7 @@
 #endif
 #include <testfw.h>
 
+#include <atomic>
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
@@ -31,10 +33,12 @@ namespace
 std::string resolve_cbin_path(const char *exe_name)
 {
     char self_path[PLATFORM_PATH_UTF8_MAX] = {};
+
     if (cplat_process_get_executable_path(self_path, sizeof(self_path)) != CPLAT_OK)
     {
         return {};
     }
+
     std::filesystem::path p(self_path);
     std::string filename(exe_name);
 #if defined(PLATFORM_WINDOWS)
@@ -49,6 +53,7 @@ std::string resolve_cbin_path(const char *exe_name)
             return candidate.string();
         }
     }
+
     return {};
 }
 
@@ -73,6 +78,7 @@ bool wait_child_state(const pos_orch_config *config, uint32_t child_id, pos_chil
     while (std::chrono::steady_clock::now() < deadline)
     {
         pos_child_status st{};
+
         if (pos_orch_child_status(config, child_id, &st, 500, nullptr) == CPLAT_OK)
         {
             if (st.state == expected)
@@ -81,11 +87,14 @@ bool wait_child_state(const pos_orch_config *config, uint32_t child_id, pos_chil
                 {
                     *out_status = st;
                 }
+
                 return true;
             }
         }
+
         std::this_thread::sleep_for(std::chrono::milliseconds(30));
     }
+
     return false;
 }
 
@@ -93,10 +102,12 @@ int run_cli_sync(const std::vector<std::string> &args)
 {
     std::vector<char *> argv;
     argv.reserve(args.size() + 1U);
+
     for (const std::string &s : args)
     {
         argv.push_back(const_cast<char *>(s.c_str()));
     }
+
     argv.push_back(nullptr);
 
     cplat_process_options opts{};
@@ -110,6 +121,7 @@ int run_cli_sync(const std::vector<std::string> &args)
     {
         return -1;
     }
+
     if (cplat_process_timed_wait(proc, 10000) != CPLAT_OK)
     {
         (void)cplat_process_terminate(proc);
@@ -117,9 +129,11 @@ int run_cli_sync(const std::vector<std::string> &args)
         cplat_process_dispose(proc);
         return -2;
     }
+
     int exit_code = -3;
     (void)cplat_process_get_exit_code(proc, &exit_code);
     cplat_process_dispose(proc);
+
     return exit_code;
 }
 
@@ -143,10 +157,12 @@ TEST(orchestrationE2ETest, FullLifecycleAndCrashRecovery)
     std::vector<std::string> parent_args = {parent_exe, "--scope",    "custom", "--instance",
                                             "e2e",      "--base-dir", temp_dir};
     std::vector<char *> parent_argv;
+
     for (std::string &s : parent_args)
     {
         parent_argv.push_back(s.data());
     }
+
     parent_argv.push_back(nullptr);
 
     cplat_process_options opts{};
@@ -167,6 +183,7 @@ TEST(orchestrationE2ETest, FullLifecycleAndCrashRecovery)
 
     // Act & Assert 1: 子 1-3 の初期起動完了を確認
     pos_child_status st[POS_ORCH_CHILD_COUNT] = {};
+
     for (uint32_t id = POS_ORCH_CHILD_ID_MIN; id <= POS_ORCH_CHILD_ID_MAX; ++id)
     {
         ASSERT_TRUE(wait_child_state(&cfg, id, POS_CHILD_STATE_RUNNING, &st[id - 1U], 8000));
@@ -174,12 +191,14 @@ TEST(orchestrationE2ETest, FullLifecycleAndCrashRecovery)
         EXPECT_GT(st[id - 1U].pid, 0U);         // [確認_正常系] - 各子の PID が有効であること。
         EXPECT_EQ(1U, st[id - 1U].start_count); // [確認_正常系] - 初期起動回数が 1 であること。
     }
+
     EXPECT_NE(st[0].pid, st[1].pid);
     EXPECT_NE(st[1].pid, st[2].pid);
     EXPECT_NE(st[0].pid, st[2].pid);
 
     // Act & Assert 2: 子 1-3 への直接エコー バック (ASCII・UTF-8 日本語・空文字列・持続接続・CLI)
     const char *messages[3] = {"hello-child-1", "こんにちは子2", ""};
+
     for (uint32_t id = POS_ORCH_CHILD_ID_MIN; id <= POS_ORCH_CHILD_ID_MAX; ++id)
     {
         char echo_buf[128] = {};
@@ -197,6 +216,7 @@ TEST(orchestrationE2ETest, FullLifecycleAndCrashRecovery)
     ASSERT_EQ(CPLAT_OK, pos_orch_make_child_endpoint(&cfg, 1U, &child1_ep));
     pos_ipc_client *child1_client = nullptr;
     ASSERT_EQ(CPLAT_OK, pos_ipc_client_open(&child1_ep, 2000, &child1_client, nullptr));
+
     for (int i = 0; i < 5; ++i)
     {
         const std::string m = "keepalive-" + std::to_string(i);
@@ -207,6 +227,7 @@ TEST(orchestrationE2ETest, FullLifecycleAndCrashRecovery)
         // [確認_正常系] - 持続接続経由の連続エコー バックが成功すること。
         EXPECT_EQ(m, std::string(echo_buf));
     }
+
     pos_ipc_client_close(child1_client);
 
     // CLI 経由の child-echo
@@ -269,6 +290,141 @@ TEST(orchestrationE2ETest, FullLifecycleAndCrashRecovery)
     // [確認_正常系] - 親ソケット ファイルがクリーン アップされていること。
 
     std::filesystem::remove_all(temp_dir, ec);
+}
+
+// 親が要求していない終了コード 0 の終了が EXITED と記録され、起動中の子への停止が CPLAT_ERR_BUSY になることを確認する
+// (BL-017、BL-006)。
+// pos-req: id=POS-ORCHESTRATION-FUNC-004; uuid=6b107b30-64d8-451d-a8fb-8940ab037081
+TEST(orchestrationE2ETest, ExitedStateAndTransitionRules)
+{
+    // Arrange
+    const uint32_t self_pid = cplat_process_get_pid();
+    const std::string temp_dir =
+        (std::filesystem::temp_directory_path() / ("pos_e2e_tr_" + std::to_string(self_pid))).string();
+    std::error_code ec;
+    std::filesystem::remove_all(temp_dir, ec);
+    std::filesystem::create_directories(temp_dir, ec);
+
+    const std::string parent_exe = resolve_cbin_path("orchestrator-parent");
+    ASSERT_TRUE(std::filesystem::exists(parent_exe)); // [状態確認] - orchestrator-parent 実行ファイルが存在すること。
+
+    std::vector<std::string> parent_args = {parent_exe, "--scope",    "custom", "--instance",
+                                            "e2etr",    "--base-dir", temp_dir};
+    std::vector<char *> parent_argv;
+
+    for (std::string &arg : parent_args)
+    {
+        parent_argv.push_back(arg.data());
+    }
+
+    parent_argv.push_back(nullptr);
+
+    cplat_process_options opts{};
+    opts.argv = parent_argv.data();
+    opts.stdin_spec.mode = CPLAT_PROCESS_STDIO_NULL_DEVICE;
+    opts.stdout_spec.mode = CPLAT_PROCESS_STDIO_NULL_DEVICE;
+    opts.stderr_spec.mode = CPLAT_PROCESS_STDIO_INHERIT;
+    cplat_process *parent_proc = nullptr;
+    ASSERT_EQ(CPLAT_OK, cplat_process_start(&opts, &parent_proc)); // [手順] - 親プロセスを起動する。
+
+    pos_orch_config cfg{};
+    cfg.scope = POS_IPC_SCOPE_CUSTOM;
+    cfg.backend = POS_IPC_BACKEND_DEFAULT;
+    cfg.namespace_name = "pos";
+    cfg.instance_name = "e2etr";
+    cfg.custom_dir = temp_dir.c_str();
+    ASSERT_TRUE(wait_child_state(&cfg, 3U, POS_CHILD_STATE_RUNNING, nullptr, 8000));
+    // [状態確認] - 子 3 が RUNNING になること。
+
+    // Act 1: 親を経由せず、子 3 へ直接停止を要求する
+    pos_ipc_endpoint child3_ep{};
+    ASSERT_EQ(CPLAT_OK, pos_orch_make_child_endpoint(&cfg, 3U, &child3_ep));
+    (void)pos_ipc_call(&child3_ep, POS_ORCH_METHOD_CHILD_SELF_STOP, nullptr, 0U, nullptr, 0U, nullptr, nullptr, 2000,
+                       nullptr); // [手順] - 子 3 へ直接停止を要求する。
+    pos_child_status exited_st{};
+    const bool exited = wait_child_state(&cfg, 3U, POS_CHILD_STATE_EXITED, &exited_st, 5000);
+
+    // Assert 1
+    EXPECT_TRUE(exited); // [確認_正常系] - 親が要求していない正常終了が EXITED と記録されること。
+    EXPECT_EQ(1U, exited_st.has_last_exit_code); // [確認_正常系] - 終了コードが記録されていること。
+    EXPECT_EQ(0, exited_st.last_exit_code);      // [確認_正常系] - 終了コードが 0 であること。
+    EXPECT_STREQ("EXITED",
+                 pos_orch_child_state_name(POS_CHILD_STATE_EXITED)); // [確認_正常系] - 表示名が EXITED であること。
+
+    // Act 2: 子 3 の起動中に、停止を繰り返し要求する
+    std::atomic<bool> start_done{false};
+    int start_rc = CPLAT_ERR_UNKNOWN;
+    pos_child_status start_st{};
+    std::thread starter(
+        [&cfg, &start_done, &start_rc, &start_st]()
+        {
+            start_rc = pos_orch_child_start(&cfg, 3U, &start_st, 8000, nullptr);
+            start_done.store(true);
+        });
+    int busy_count = 0;
+    int unexpected_count = 0;
+
+    // 最初の CPLAT_ERR_BUSY を確認したら、停止の要求をやめる (起動完了後の正当な停止で子を止めないため)。
+    while (!start_done.load() && (busy_count == 0))
+    {
+        pos_child_status st{};
+        const int rc = pos_orch_child_stop(&cfg, 3U, &st, 2000, nullptr);
+        if (rc == CPLAT_ERR_BUSY)
+        {
+            busy_count++;
+        }
+        else if (rc == CPLAT_OK)
+        {
+            // 起動の要求が届く前の停止 (子が停止済み) は成功してよい。起動中の子を STOPPED と偽ってはならない。
+            if (st.state != POS_CHILD_STATE_STOPPED)
+            {
+                unexpected_count++;
+            }
+        }
+        else
+        {
+            unexpected_count++;
+        }
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(2));
+    }
+
+    starter.join();
+    pos_child_status final_st{};
+    ASSERT_EQ(CPLAT_OK, pos_orch_child_status(&cfg, 3U, &final_st, 2000, nullptr));
+    char echo_buf[32] = {};
+    pos_child_echo_result echo_res{};
+    const int echo_rc = pos_orch_child_echo(&cfg, 3U, "after", echo_buf, sizeof(echo_buf), &echo_res, 2000, nullptr);
+
+    // Assert 2
+    EXPECT_EQ(CPLAT_OK, start_rc);  // [確認_正常系] - 起動の要求が成功すること。
+    EXPECT_GE(busy_count, 1);       // [確認_異常系] - 起動中の子への停止が CPLAT_ERR_BUSY になること。
+    EXPECT_EQ(0, unexpected_count); // [確認_異常系] - 起動中の子を停止済みと偽る応答がないこと。
+    EXPECT_EQ(POS_CHILD_STATE_RUNNING, final_st.state); // [確認_正常系] - 起動の後、子 3 が RUNNING であること。
+    EXPECT_EQ(CPLAT_OK, echo_rc);                       // [確認_正常系] - 子 3 が応答すること。
+    EXPECT_EQ(final_st.pid, echo_res.child_pid);        // [確認_正常系] - 親が管理する PID の子が応答すること。
+
+    // Cleanup
+    ASSERT_EQ(CPLAT_OK, pos_orch_parent_stop(&cfg, 8000, nullptr));
+    ASSERT_EQ(CPLAT_OK, cplat_process_timed_wait(parent_proc, 8000));
+    cplat_process_dispose(parent_proc);
+    std::filesystem::remove_all(temp_dir, ec);
+}
+
+// 子へ渡す引数が長すぎる場合に、切り詰めずに終了コード 2 で終了することを確認する (BL-019)。
+// pos-req: id=POS-ORCHESTRATION-FUNC-001; uuid=a0ccd2c6-f57a-471d-b16f-94013c818a9c
+TEST(orchestrationE2ETest, ParentRejectsTooLongArguments)
+{
+    // Arrange
+    const std::string parent_exe = resolve_cbin_path("orchestrator-parent");
+    ASSERT_TRUE(std::filesystem::exists(parent_exe)); // [状態確認] - orchestrator-parent 実行ファイルが存在すること。
+    const std::string long_instance(200U, 'i');
+
+    // Act
+    const int exit_code = run_cli_sync({parent_exe, "--scope", "user", "--instance", long_instance});
+
+    // Assert
+    EXPECT_EQ(2, exit_code); // [確認_異常系] - 長すぎる --instance で、終了コード 2 で終了すること。
 }
 
 // ベンチマーク CLI が小回数設定で正常終了することを確認する。

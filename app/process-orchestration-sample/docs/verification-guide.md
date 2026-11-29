@@ -40,8 +40,15 @@ cd app/process-orchestration-sample
 make test
 ```
 
-- `ipcUnitTest` は Windows 環境でパラメーター化テストとして `POS_IPC_BACKEND_AF_UNIX` と `POS_IPC_BACKEND_NAMED_PIPE` の双方に対して同一のテスト ケース群を実行します。
-- `orchestrationE2ETest` は実バイナリ (`orchestrator-parent.exe`、`orchestrator-child.exe`、`orchestrator-ctl.exe`、`orchestrator-bench.exe`) を起動し、親・子ライフサイクルと異常終了時の非自動再起動 (`CRASHED` 状態保持)・再起動復帰を検証します。
+- `ipcUnitTest` は Windows 環境でパラメーター化テストとして `POS_IPC_BACKEND_AF_UNIX` と `POS_IPC_BACKEND_NAMED_PIPE` の双方に対して同一のテスト ケース群を実行します。アイドル切断の繰り返し (`RepeatedIdleDisconnectsAreSafe`) は、名前付きパイプで取り消した入出力の完了を待ってから接続を解放することを確かめます。
+- `ipcTransportTest` は、トランスポートのソースを testfw の OS API の mock と合わせてビルドし、失敗と遅延を注入します。Windows では、期限を過ぎた受信が入出力を取り消し、完了を待ってから戻ること (`TimedOutReadWaitsForCancelledIoBeforeReturning`) を確かめます。
+- `orchestrationE2ETest` は実バイナリ (`orchestrator-parent.exe`、`orchestrator-child.exe`、`orchestrator-ctl.exe`、`orchestrator-bench.exe`) を起動し、親・子ライフサイクル、親が要求していない終了の記録 (`CRASHED` と `EXITED`)、起動中の子への停止の拒否、再起動復帰を検証します。
+
+Windows でだけ確認できる項目は、次のとおりです。
+
+- 名前付きパイプのアクセス制御 (作成ユーザーと LocalSystem だけに接続を許可し、リモートからの接続を拒否する) と、クライアントによるサーバーのユーザーの確認
+- `AF_UNIX` の二重起動の防止 (名前付きミューテックス) と、残ったソケット ファイルを種類を確かめてから削除すること
+- 受け付けたソケットが子プロセスへ継承されないこと
 
 ## Windows でのトランスポート性能比較ベンチマーク
 
@@ -88,7 +95,8 @@ Table: Windows トランスポート性能比較結果の記録欄
 
 ### Linux (systemd daemon + 一般ユーザー クライアント)
 
-- **配置パス**: `/run/<namespace>/<instance>/<target>.sock` (`RuntimeDirectory` で事前作成)
+- **アドレス方式**: 同一ユーザー空間と隔離ディレクトリ空間は抽象名前空間の `AF_UNIX` ですが、共通サービス空間は、一般ユーザーによる名前の先取り (起動の妨害) に耐える必要があります。`/run/<namespace>/<instance>/<target>.sock` (`RuntimeDirectory` で事前作成) のファイルのソケットと、抽象名前空間の `SO_PEERCRED` による判定を比較して決めます。
+- **受信領域の上限**: 異なるユーザーが接続できるため、受信領域の合計の上限を設けるかを決めます。
 - **権限検証**:
     - `POS_IPC_ACCESS_GROUP` 指定時に親ディレクトリが `0750`、ソケット ファイルが `0660` + 指定グループ所有となり、所属グループ ユーザーから接続可能、非所属ユーザーから `CPLAT_ERR_PERMISSION_DENIED` で拒否されること。
     - `POS_IPC_ACCESS_AUTHENTICATED_USERS` 指定時に一般ローカル ユーザーから接続可能であり、`SO_PEERCRED` でクライアントの UID / GID / PID をサーバー側で取得できること。
