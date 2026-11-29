@@ -40,7 +40,7 @@ Table: 残課題の一覧
 | [BL-011](#bl-011-タイムアウト指定が呼び出し全体の期限になっていない) | タイムアウト指定が呼び出し全体の期限になっていない | 完了後のレビューで摘出 | 中 | 対応済み |
 | [BL-012](#bl-012-サーバー停止がタイムアウト指定を使わない) | サーバー停止がタイムアウト指定を使わない | 完了後のレビューで摘出 | 中 | 対応済み |
 | [BL-013](#bl-013-リポジトリ規範との差の解消) | リポジトリ規範との差の解消 | 完了後のレビューで摘出 | 中 | 対応済み |
-| [BL-014](#bl-014-os-api-の直接利用による異常系の単体テスト不足) | OS API の直接利用による異常系の単体テスト不足 | 完了後のレビューで摘出 | 中 | 要確認 |
+| [BL-014](#bl-014-os-api-の直接利用による異常系の単体テスト不足) | OS API の直接利用による異常系の単体テスト不足 | 完了後のレビューで摘出 | 中 | 移管済 |
 | [BL-015](#bl-015-linux-の-accept-後に-close-on-exec-を設定するまでの競合) | Linux の accept 後に close-on-exec を設定するまでの競合 | 完了後のレビューで摘出 | 低 | 対応済み |
 | [BL-016](#bl-016-部分送信の接続がワーカー-スレッドを占有する) | 部分送信の接続がワーカー スレッドを占有する | 完了後のレビューで摘出 | 低 | 対応済み |
 | [BL-017](#bl-017-軽微な実装上の問題の整理) | 軽微な実装上の問題の整理 | 完了後のレビューで摘出 | 低 | 対応済み |
@@ -371,7 +371,7 @@ Table: 残課題の一覧
 
 - **摘出契機**: 2026-11-27 に Claude Code (Opus) が実施した成果物のレビューで判明しました。
 - **今回の見送り理由**: 案件の完了後に判明したため、本案件では対策していません。`cplat` への統合 ([BL-002](#bl-002-windows-実機でのトランスポート性能比較と-cplat-への汎用-ipc-統合)) の際に、OS API の呼び出し方と合わせて整理するのが効率的です。
-- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答 (版 1) を受け、ユーザーの指示により対処内容を理想の最終形の観点で見直しています。2026-11-29 の回答により、今回の案件で対策します。版 2 で決めたトランスポートが使う OS API の mock を `framework/testfw` に追加します (LADR-014)。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装しました。Linux で確認できる範囲の局所検証は完了し、Windows での検証 (継続案件の作業 WBS 4.10) を待っています (状態: 対応中)。 2026-11-29 の Windows の検証で、BL-005 の mock テスト `TimedOutReadWaitsForCancelledIoBeforeReturning` は合格しています。testfw のコミットは `5778b41` です (LADR-014。作業 WBS 4.5 は完了)。Linux の `ipcTransportTest` には、`accept4` の失敗、`EINTR` と部分読み込み、部分送信、`SO_PEERCRED` の不一致 (`ClientRejectsServerWithDifferentUid`、`ServerRejectsClientWithDifferentUid`) のテストがあります。最終仕様と LADR-014 が挙げる「メモリ確保の失敗」の単体テストは、`test/` に見当たりません。この経路を対処済み、見送り、残課題のどれにするかは、文書とテストの照合だけでは判断できません (状態: 要確認)。
+- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-process-orchestration-sample-review-fix` (`261128-process-orchestration-sample-review-fix-overview.md`) で検討を開始しました。2026-11-28 08:42 の回答 (版 1) を受け、ユーザーの指示により対処内容を理想の最終形の観点で見直しています。2026-11-29 の回答により、今回の案件で対策します。版 2 で決めたトランスポートが使う OS API の mock を `framework/testfw` に追加します (LADR-014)。 2026-11-29 に最終仕様 `261128-process-orchestration-sample-review-fix-design.md` を作成し、対策方針が確定しました (状態: 対応中)。承認後に実装します。 2026-11-29 に最終仕様に従って実装しました。Linux で確認できる範囲の局所検証は完了し、Windows での検証 (継続案件の作業 WBS 4.10) を待っています (状態: 対応中)。 2026-11-29 の Windows の検証で、BL-005 の mock テスト `TimedOutReadWaitsForCancelledIoBeforeReturning` は合格しています。testfw のコミットは `5778b41` です (LADR-014。作業 WBS 4.5 は完了)。Linux の `ipcTransportTest` には、`accept4` の失敗、`EINTR` と部分読み込み、部分送信、`SO_PEERCRED` の不一致 (`ClientRejectsServerWithDifferentUid`、`ServerRejectsClientWithDifferentUid`) のテストがあります。最終仕様と LADR-014 が挙げる「メモリ確保の失敗」の単体テストは、`test/` に見当たりません。この経路を対処済み、見送り、残課題のどれにするかは、文書とテストの照合だけでは判断できません (状態: 要確認)。2026-11-30 の対話で、ユーザー (Tetsuo Honda) は、選択肢 B (残課題にして、まず要否を評価する) を選び、メモリ確保の失敗を注入する単体テストを `current/` の残課題一覧へ書き出すと決定しました。移管先は [BL-001](../current/261130-process-orchestration-sample-backlog.md#bl-001-ipc-層のメモリ確保の失敗を注入する単体テストの要否の評価) です (状態: 移管済)。
 
 ### 影響範囲とリスク
 

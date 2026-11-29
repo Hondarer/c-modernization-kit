@@ -23,7 +23,7 @@
 
 整理時に除外した項目 (欠番): 旧 BL-004 (起動確認で子の PID を照合できない。LADR-029 と LADR-030 で対処)、旧 BL-005 (static 関数の前方宣言の Doxygen。LADR-032 で対処)、旧 BL-006 (Windows の AF_UNIX のパス長超過の結果コード。LADR-031 で対処)。
 
-対策元 `261127-process-orchestration-sample-backlog.md` の BL-001 と BL-002 は、この文書の BL-008 と BL-009 へ転記しました。対策元の状態は「次フェーズへ転記」です。2026-11-29 に、名前付きパイプの保護を直接確かめるテストの要否の評価を BL-010 として追記しました。対策元の BL-003 〜 BL-019 の状態は、同日に更新しました。BL-014 の最終状態は要確認です。
+対策元 `261127-process-orchestration-sample-backlog.md` の BL-001 と BL-002 は、この文書の BL-008 と BL-009 へ転記しました。対策元の状態は「次フェーズへ転記」です。2026-11-29 に、名前付きパイプの保護を直接確かめるテストの要否の評価を BL-010 として追記しました。対策元の BL-003 〜 BL-019 の状態は、同日に更新しました。BL-014 のうち、メモリ確保の失敗を注入する単体テストの要否の評価は、2026-11-30 に [`261130-process-orchestration-sample-backlog.md` の BL-001](../current/261130-process-orchestration-sample-backlog.md) へ移管しました。
 
 ## 残課題一覧
 
