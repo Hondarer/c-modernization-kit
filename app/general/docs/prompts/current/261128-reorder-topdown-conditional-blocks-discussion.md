@@ -1,15 +1,15 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 検討用 Markdown (discussion)
-最終更新日時: 2026-11-28 08:38:00 JST
-最終更新エージェント: agy (セッション ID: 34911232-f261-4dd8-bdce-4b9a89670d15)
+最終更新日時: 2026-11-30 07:16:00 JST
+最終更新エージェント: agy (セッション ID: 2eff9267-6758-4ea4-a08a-f60aa72a44e2)
 稼働 OS: Linux (WSL)
 上流文書: `261128-reorder-topdown-conditional-blocks-overview.md` (全体管理文書)。削除されている場合があります。
 下流文書: `261128-reorder-topdown-conditional-blocks-lightadr.md` (簡易 ADR)、`261128-reorder-topdown-conditional-blocks-design.md` (最終仕様)、`261128-reorder-topdown-conditional-blocks-backlog.md` (残課題一覧)。未作成の場合や、削除されている場合があります。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。ユーザーが編集した最新版を読み直し、上流文書の全体管理文書が存在する場合は、その再開手順に従って作業 WBS の `← **CURRENT**` の項目から再開します。存在しない場合は、各 Q の **Status** から未回答と未解決の Q を特定し、扱いをユーザーに確認してください。この文書には Q&A の本文だけを置き、新しい Q は末尾へ追記します。作業 WBS、質問一覧、観点別の確認などの管理情報をこの文書へ追加しないでください。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
 -->
 
-# reorder_c_topdown.py の条件付きコンパイル分岐の扱い修正 事前検討
+# 261128 トップ ダウン条件分岐の扱い修正 検討
 
 ファイル名: `261128-reorder-topdown-conditional-blocks-discussion.md`
 
@@ -19,7 +19,7 @@
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -138,13 +138,20 @@ static unsigned long get_current_uid(const platform_state *state) { ... }
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) 部分的な条件付きコンパイル分岐に関数定義と非関数要素が混在している場合は、自動で書き換えずに理由と行番号を表示して停止 (`Unsupported`、終了コード 1) し、手作業での分離を求める。
+- [x] A: (推奨) 部分的な条件付きコンパイル分岐に関数定義と非関数要素が混在している場合は、自動で書き換えずに理由と行番号を表示して停止 (`Unsupported`、終了コード 1) し、手作業での分離を求める。
 - [ ] B: 部分的な条件付きコンパイル分岐の要素を「非関数要素 (型・マクロ・`#include` 等の前置き)」「前方宣言」「変数」「非 `static` 関数」「`static` 関数」へ同条件の分岐として自動分割し、関数定義だけを並べ替える。
 - [ ] C: 単純な混在 (`#include`・`#define`・型定義・変数と関数の混在で入れ子や非可動指令を含まないもの) は自動分割し、入れ子分岐・`#pragma`・`#undef`・既存プロトタイプ混在・関数参照変数などは `Unsupported` で停止するハイブリッド方式とする。
 - [ ] D: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-11-30 07:13:27 JST
+
+**Assessment**
+
+案 A (部分的な条件付きコンパイル分岐に関数定義と非関数要素が混在している場合は、自動で書き換えずに理由と行番号を表示して `Unsupported`・終了コード 1 で停止し、手作業での分離を求める) の選択を確認しました。[Q-002](#q-002-混在と判定する非関数要素と入れ子分岐の境界) (案 A)・[Q-003](#q-003---verify-への順序検査の追加と書き換え後コンパイル確認の役割分担) (案 A) とも整合しており、未解決事項はありません。
 
 **Recommendation**
 
@@ -161,7 +168,7 @@ static unsigned long get_current_uid(const platform_state *state) { ... }
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -179,13 +186,20 @@ static unsigned long get_current_uid(const platform_state *state) { ... }
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) 関数定義を含む部分的な条件付きコンパイル分岐内に、関数定義以外のファイル スコープ要素 (`#include`、`#define`、`#undef`、`#pragma`、型定義、静的表明、変数、プロトタイプ宣言) が 1 つでも含まれる場合 (入れ子分岐内を含む) は、例外を設けずすべて混在と判定する。
+- [x] A: (推奨) 関数定義を含む部分的な条件付きコンパイル分岐内に、関数定義以外のファイル スコープ要素 (`#include`、`#define`、`#undef`、`#pragma`、型定義、静的表明、変数、プロトタイプ宣言) が 1 つでも含まれる場合 (入れ子分岐内を含む) は、例外を設けずすべて混在と判定する。
 - [ ] B: 上記のうち、関数間に置かれた `#ifndef ... #define ... #endif` などの `#define` だけは例外として許容し、それ以外の非関数要素を混在と判定する。
 - [ ] C: 既存の `static` プロトタイプ宣言の混在はツール側で重複しないよう吸収し、それ以外の非関数要素 (`#include`、マクロ、型定義、静的表明、変数、`#pragma`、`#undef`) を混在と判定する。
 - [ ] D: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-11-30 07:13:27 JST
+
+**Assessment**
+
+案 A (関数定義を含む部分的な条件付きコンパイル分岐内に、関数定義以外のファイル スコープ要素が 1 つでも含まれる場合は入れ子分岐内を含めて一律に混在と判定する) の選択を確認しました。[Q-001](#q-001-混在する条件付きコンパイル分岐を検出したときの-reorder_c_topdownpy-の基本動作) (案 A) と合わせて部分分岐内の既存 `static` プロトタイプ宣言の混在による重複生成リスクも解消され、未解決事項はありません。
 
 **Recommendation**
 
@@ -202,7 +216,7 @@ static unsigned long get_current_uid(const platform_state *state) { ... }
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -226,13 +240,20 @@ static unsigned long get_current_uid(const platform_state *state) { ... }
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) `--verify` (および `--in-place` 書き込み前検証) に「改修前に先頭側にあった非関数要素が関数定義・前方プロトタイプ宣言の後ろへ後退していないこと、および非関数要素同士の相対順序が崩れていないこと」の検査を追加し、ヘッダー由来シンボルや各プラットフォームでの完全な検証は書き換え後のコンパイル確認 (`make`・CI) で担保する。
+- [x] A: (推奨) `--verify` (および `--in-place` 書き込み前検証) に「改修前に先頭側にあった非関数要素が関数定義・前方プロトタイプ宣言の後ろへ後退していないこと、および非関数要素同士の相対順序が崩れていないこと」の検査を追加し、ヘッダー由来シンボルや各プラットフォームでの完全な検証は書き換え後のコンパイル確認 (`make`・CI) で担保する。
 - [ ] B: 案 A の順序検査に加え、`--verify` にファイル内で定義されたマクロ・型・変数名のトークン照合による前方使用検査も追加する。
 - [ ] C: `--verify` は現行のトークン集合・条件一致のまま変更せず、前後関係の検証は書き換え後のコンパイル確認 (`make`・CI) のみで担保する。
 - [ ] D: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-11-30 07:13:27 JST
+
+**Assessment**
+
+案 A (`--verify` および `--in-place` 書き込み前検証に非関数要素の後退禁止と相対順序保存の検査を追加し、ヘッダー由来シンボルや各プラットフォームでの完全な検証はコンパイル確認で担保する) の選択を確認しました。[Q-001](#q-001-混在する条件付きコンパイル分岐を検出したときの-reorder_c_topdownpy-の基本動作)・[Q-006](#q-006-単体テストの追加範囲とコンパイル確認の扱い) とも整合しており、未解決事項はありません。
 
 **Recommendation**
 
@@ -249,7 +270,7 @@ static unsigned long get_current_uid(const platform_state *state) { ... }
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -276,13 +297,20 @@ static unsigned long get_current_uid(const platform_state *state) { ... }
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) BL-004 も本案件に含め、`check_c_topdown.py` において関数定義をすべて含む 1 つの前処理分岐の各分岐を独立した並びとして評価するよう改修する (分岐木ロジックを `reorder_c_topdown.py` と共有し、`app/cplat` のファイル分割は行わない)。
+- [x] A: (推奨) BL-004 も本案件に含め、`check_c_topdown.py` において関数定義をすべて含む 1 つの前処理分岐の各分岐を独立した並びとして評価するよう改修する (分岐木ロジックを `reorder_c_topdown.py` と共有し、`app/cplat` のファイル分割は行わない)。
 - [ ] B: BL-004 も本案件に含め、`check_c_topdown.py` は変更せず `app/cplat` の `console.c` と `etw-viewer.c` を OS 別ファイルへ分割する。
 - [ ] C: 本案件は BL-006 のみとし、BL-004 は対象外として別案件へ見送る。
 - [ ] D: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-11-30 07:13:27 JST
+
+**Assessment**
+
+案 A (BL-004 を本案件に含め、`check_c_topdown.py` で関数定義をすべて含む 1 つの前処理分岐の各分岐を独立した並びとして評価するよう改修し、分岐木ロジックを `reorder_c_topdown.py` と共有する) の選択を確認しました。`app/cplat` のファイル分割は不要であり、全対象 259 ファイルに対する `check_c_topdown.py` のエラー 0 件化と整合します。未解決事項はありません。
 
 **Recommendation**
 
@@ -300,7 +328,7 @@ static unsigned long get_current_uid(const platform_state *state) { ... }
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -322,12 +350,19 @@ static unsigned long get_current_uid(const platform_state *state) { ... }
 選択方式: 単一選択
 
 - [ ] A: (推奨) `app/general/docs/coding-guideline.md` の「検証」節 (および必要な周辺記述) を新仕様に合わせて更新する。すでに規則適合済みの `app/cplat` の 2 ファイル (`process.c`、`sym_loader_resolve.c`) は本案件では変更しない。
-- [ ] B: `app/general/docs/coding-guideline.md` を更新するとともに、`app/cplat` の `process.c` と `sym_loader_resolve.c` の混在分岐も分離して整える。
+- [x] B: `app/general/docs/coding-guideline.md` を更新するとともに、`app/cplat` の `process.c` と `sym_loader_resolve.c` の混在分岐も分離して整える。
 - [ ] C: ツールと単体テストのみ変更し、`app/general/docs/coding-guideline.md` と `app/cplat` は変更しない。
 - [ ] D: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-11-30 07:13:27 JST
+
+**Assessment**
+
+案 B (`app/general/docs/coding-guideline.md` の更新に加え、`app/cplat` の `process.c` と `sym_loader_resolve.c` の混在分岐も分離して整える) の選択を確認しました。なお、2026-11-30 時点で `app/cplat` では別セッションの案件 `261129-clock-time-types` (`app/cplat/docs/prompts/current/261129-clock-time-types-*`) が `process.c` と `sym_loader_resolve.c` の双方を変更中であるため、競合を避けて先に `app/general` の改修・検証を完了させ、`app/cplat` の 2 ファイルは先方案件の完了後に着手する 2 段階手順と、`app/cplat` 変更時の Linux 側ビルド・単体テストおよび CI 検証を最終仕様へ明記します。判断の矛盾や未解決事項はありません。
 
 **Recommendation**
 
@@ -345,7 +380,7 @@ static unsigned long get_current_uid(const platform_state *state) { ... }
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -370,13 +405,20 @@ static unsigned long get_current_uid(const platform_state *state) { ... }
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) 上記 1〜6 の全パターンを Python の単体テスト (`test_reorder_c_topdown.py`、および BL-004 対応時は `test_check_c_topdown.py`) に追加し、外部コンパイラには依存させない。実コンパイラによる構文確認は実装後の局所検証で実施する。
+- [x] A: (推奨) 上記 1〜6 の全パターンを Python の単体テスト (`test_reorder_c_topdown.py`、および BL-004 対応時は `test_check_c_topdown.py`) に追加し、外部コンパイラには依存させない。実コンパイラによる構文確認は実装後の局所検証で実施する。
 - [ ] B: 上記 1〜6 の Python 単体テストに加え、単体テスト内で C コンパイラを呼び出して並べ替え結果の構文チェックも自動実行する。
 - [ ] C: BL-006 の直接の再現ケース (パターン 1 と 5) のみを最小限追加する。
 - [ ] D: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-11-30 07:13:27 JST
+
+**Assessment**
+
+案 A (6 パターンすべてを外部コンパイラ非依存の Python 単体テストとして `test_reorder_c_topdown.py`・`test_check_c_topdown.py` へ追加し、実コンパイラによる構文確認は実装後の局所検証で実施する) の選択を確認しました。[Q-003](#q-003---verify-への順序検査の追加と書き換え後コンパイル確認の役割分担)・[Q-004](#q-004-bl-004-を本案件で同時に扱うか) と整合しており、未解決事項はありません。
 
 **Recommendation**
 
@@ -393,7 +435,7 @@ static unsigned long get_current_uid(const platform_state *state) { ... }
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -412,13 +454,20 @@ static unsigned long get_current_uid(const platform_state *state) { ... }
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) Linux (WSL) で `PYTHONSAFEPATH=1` 付きの `make bin-test BIN_TEST_ARGS=app/general`・`check-python-import-path.py`・全対象 `check_c_topdown.py` を確認し、Windows 側の検証は push 後の GitHub Actions CI (`build-and-test-windows`) の成功を完了条件とする。
+- [x] A: (推奨) Linux (WSL) で `PYTHONSAFEPATH=1` 付きの `make bin-test BIN_TEST_ARGS=app/general`・`check-python-import-path.py`・全対象 `check_c_topdown.py` を確認し、Windows 側の検証は push 後の GitHub Actions CI (`build-and-test-windows`) の成功を完了条件とする。
 - [ ] B: push 前に Windows ローカル環境 (または WSL から Windows 側 Python 経由) で `bin-test` を実行して確認し、さらに push 後の CI でも確認する。
 - [ ] C: 変更が `app/general` のみに閉じる場合は Linux (WSL) での `PYTHONSAFEPATH=1` 付きの局所検証のみを完了条件とし、Windows 側の個別確認は省略する。
 - [ ] D: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-11-30 07:13:27 JST
+
+**Assessment**
+
+案 A (Linux (WSL) での局所検証を確認し、Windows 側の検証は push 後の GitHub Actions CI `build-and-test-windows` の成功を完了条件とする) の選択を確認しました。[Q-005](#q-005-コーディング規範の更新範囲と現行-appcplat-残存-2-ファイルの扱い) で案 B (`app/cplat` の 2 ファイル変更) が選ばれたため、Linux 側検証には `app/cplat` のビルド・単体テストを追加し、Windows 側では `build-and-test-windows` の `app/cplat` ビルド・単体テストおよび `make bin-test` の成功を完了条件とします。未解決事項はありません。
 
 **Recommendation**
 
