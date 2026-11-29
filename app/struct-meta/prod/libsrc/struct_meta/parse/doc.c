@@ -32,7 +32,7 @@ static int parse_attributes(const char *text, const int line, struct_meta_intern
                             struct_meta_diagnostic *diagnostic);
 static char *copy_without_meta_cmds(const char *text);
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_internal_parse_doc_has_file_tag(const char *raw)
 {
@@ -64,7 +64,7 @@ int struct_meta_internal_parse_doc_has_file_tag(const char *raw)
     return found;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 char *struct_meta_internal_parse_brief_from_doc(const char *raw, int is_postfix)
 {
@@ -102,7 +102,7 @@ char *struct_meta_internal_parse_brief_from_doc(const char *raw, int is_postfix)
     return brief;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 struct_meta_internal_parse_doc_attrs struct_meta_internal_parse_doc_attrs_from_raw(const char *raw,
                                                                                    const int is_postfix, const int line,
@@ -133,7 +133,7 @@ struct_meta_internal_parse_doc_attrs struct_meta_internal_parse_doc_attrs_from_r
     return attrs;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 struct_meta_internal_parse_doc_attrs
 struct_meta_internal_parse_doc_attrs_choose(struct_meta_internal_parse_doc_attrs prefix,
@@ -182,7 +182,7 @@ struct_meta_internal_parse_doc_attrs_choose(struct_meta_internal_parse_doc_attrs
     return out;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 char *struct_meta_internal_parse_brief_choose(char *prefix_brief, char *postfix_brief)
 {
@@ -195,7 +195,7 @@ char *struct_meta_internal_parse_brief_choose(char *prefix_brief, char *postfix_
     return prefix_brief;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 char *struct_meta_internal_parse_doc_concat(char *first, char *second)
 {

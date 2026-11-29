@@ -1,6 +1,6 @@
 #include <merge.h>
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 /**
  *  @details
@@ -21,7 +21,7 @@ int merge_in_group(int value)
     return value;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 /**
  *  @details

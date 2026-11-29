@@ -14,7 +14,7 @@
 #include <calcbase/calcbase_spec.h>
 #include <stddef.h>
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int calcbase_multiply(const int a, const int b, int *result)
 {

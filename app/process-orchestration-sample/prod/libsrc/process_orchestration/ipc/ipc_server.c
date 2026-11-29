@@ -107,6 +107,9 @@ static void handle_accept_event(pos_ipc_server *server, pos_ipc_transport_conn *
  *  @brief          読み取り可能な接続からフレームを組み立て、そろったらワーカーへ渡します。
  *  @param[in,out]  server 対象のサーバー。
  *  @param[in,out]  slot   対象の接続のスロット。
+ *
+ *  @details        I/O スレッドが、非ブロッキングでフレームを組み立てます。
+ *                  フレームがそろわない場合は、監視対象へ戻します。
  */
 static void handle_readable_event(pos_ipc_server *server, pos_ipc_conn_slot *slot);
 
@@ -116,6 +119,8 @@ static void handle_readable_event(pos_ipc_server *server, pos_ipc_conn_slot *slo
  *  @param[in,out]  slot         対象の接続のスロット。
  *  @param[out]     complete_out フレームがそろった場合に 1 を格納する先。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ *
+ *  @details        失敗した接続は、呼び出し側が閉じます。
  */
 static int receive_frame_step(pos_ipc_server *server, pos_ipc_conn_slot *slot, int *complete_out);
 
@@ -124,6 +129,8 @@ static int receive_frame_step(pos_ipc_server *server, pos_ipc_conn_slot *slot, i
  *  @param[in,out]  server 対象のサーバー。
  *  @param[in,out]  slot   対象の接続のスロット。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ *
+ *  @details        確保する領域は、検証済みのペイロード長だけです。
  */
 static int finish_header(pos_ipc_server *server, pos_ipc_conn_slot *slot);
 
@@ -134,6 +141,9 @@ static int finish_header(pos_ipc_server *server, pos_ipc_conn_slot *slot);
  *  @param[in]      request_id  要求番号。
  *  @param[in]      method_id   メソッド ID。
  *  @param[in]      status_code 返す結果コード。
+ *
+ *  @details        期限なしで送ります。
+ *                  送れない場合は、何もしません。
  */
 static void send_ipc_result(pos_ipc_server *server, pos_ipc_conn_slot *slot, uint64_t request_id, uint32_t method_id,
                             int status_code);
@@ -151,6 +161,8 @@ static void process_request(pos_ipc_server *server, pos_ipc_worker_ctx *ctx, pos
  *  @param[in,out]  server     対象のサーバー。
  *  @param[in,out]  slot       対象の接続のスロット。
  *  @param[in]      keep_alive 0 以外なら接続を使い続ける。
+ *
+ *  @details        失敗した接続と、停止中は閉じます。
  */
 static void finish_request_locked(pos_ipc_server *server, pos_ipc_conn_slot *slot, int keep_alive);
 
@@ -177,6 +189,9 @@ static void release_slot_locked(pos_ipc_server *server, pos_ipc_conn_slot *slot)
 /**
  *  @brief          アイドル期限と送受信期限を過ぎた接続を閉じます。
  *  @param[in,out]  server 対象のサーバー。
+ *
+ *  @details        受信中でない接続は `idle_timeout_ms`、受信が始まったのにフレームがそろわない接続は `io_timeout_ms` で、I/O スレッドが閉じます。
+ *                  ワーカーが処理中の接続は対象外です。
  */
 static void sweep_idle_connections(pos_ipc_server *server);
 
@@ -185,6 +200,8 @@ static void sweep_idle_connections(pos_ipc_server *server);
  *  @param[in,out]  thread      待つスレッドのハンドル。終了した場合は NULL にする。
  *  @param[in]      deadline_ms 期限の時刻 [ms] (`POS_IPC_DEADLINE_NONE` は期限なし)。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ *
+ *  @details        期限を過ぎた場合は、`CPLAT_ERR_TIMEOUT` を返します。
  */
 static int join_thread_until(cplat_thread **thread, uint64_t deadline_ms);
 
@@ -217,7 +234,7 @@ static int find_handler_locked(const pos_ipc_server *server, uint32_t method_id,
  */
 static uint64_t now_monotonic_ms(void);
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int POS_API pos_ipc_server_create(const pos_ipc_endpoint *endpoint, const pos_ipc_server_options *options,
                                   pos_ipc_server **server_out, cplat_error *detail_out)
@@ -333,7 +350,7 @@ int POS_API pos_ipc_server_create(const pos_ipc_endpoint *endpoint, const pos_ip
     return CPLAT_OK;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int POS_API pos_ipc_server_register_handler(pos_ipc_server *server, uint32_t method_id, pos_ipc_handler_fn handler,
                                             void *user_context)
@@ -377,7 +394,7 @@ int POS_API pos_ipc_server_register_handler(pos_ipc_server *server, uint32_t met
     return CPLAT_OK;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int POS_API pos_ipc_server_start(pos_ipc_server *server, cplat_error *detail_out)
 {
@@ -454,7 +471,7 @@ int POS_API pos_ipc_server_start(pos_ipc_server *server, cplat_error *detail_out
     return CPLAT_OK;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int POS_API pos_ipc_server_stop(pos_ipc_server *server, int timeout_ms, cplat_error *detail_out)
 {
@@ -528,7 +545,7 @@ int POS_API pos_ipc_server_stop(pos_ipc_server *server, int timeout_ms, cplat_er
     return CPLAT_OK;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 void POS_API pos_ipc_server_dispose(pos_ipc_server *server)
 {
@@ -559,6 +576,8 @@ void POS_API pos_ipc_server_dispose(pos_ipc_server *server)
 
     free(server);
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static void io_loop_thread(void *arg)
 {
@@ -614,6 +633,8 @@ static void io_loop_thread(void *arg)
     }
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static void worker_thread(void *arg)
 {
     pos_ipc_worker_ctx *ctx = (pos_ipc_worker_ctx *)arg;
@@ -644,6 +665,8 @@ static void worker_thread(void *arg)
         process_request(server, ctx, slot);
     }
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static void handle_accept_event(pos_ipc_server *server, pos_ipc_transport_conn *accepted_conn)
 {
@@ -695,10 +718,8 @@ static void handle_accept_event(pos_ipc_server *server, pos_ipc_transport_conn *
     cplat_local_lock_unlock(server->lock);
 }
 
-/*
- * 読み取り可能になった接続から、I/O スレッドがフレームを非ブロッキングで組み立てる。
- * フレームがそろった接続だけをワーカーへ渡し、そろわない場合は監視対象へ戻す。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void handle_readable_event(pos_ipc_server *server, pos_ipc_conn_slot *slot)
 {
     int complete = 0;
@@ -735,7 +756,8 @@ static void handle_readable_event(pos_ipc_server *server, pos_ipc_conn_slot *slo
     cplat_local_lock_unlock(server->lock);
 }
 
-/* 受信できる分だけ受信する。フレームがそろった場合は *complete_out を 1 にする。失敗した接続は呼び出し側が閉じる。 */
+/* Doxygen コメントは、宣言に記載 */
+
 static int receive_frame_step(pos_ipc_server *server, pos_ipc_conn_slot *slot, int *complete_out)
 {
     *complete_out = 0;
@@ -819,7 +841,8 @@ static int receive_frame_step(pos_ipc_server *server, pos_ipc_conn_slot *slot, i
     }
 }
 
-/* ヘッダーがそろったら検証し、検証済みのペイロード長だけ領域を確保する。 */
+/* Doxygen コメントは、宣言に記載 */
+
 static int finish_header(pos_ipc_server *server, pos_ipc_conn_slot *slot)
 {
     int rc;
@@ -847,7 +870,8 @@ static int finish_header(pos_ipc_server *server, pos_ipc_conn_slot *slot)
     return CPLAT_OK;
 }
 
-/* サーバーの IPC 層の判定の応答 (ペイロードなし) を、期限なしで待たずに送る。送れない場合は何もしない。 */
+/* Doxygen コメントは、宣言に記載 */
+
 static void send_ipc_result(pos_ipc_server *server, pos_ipc_conn_slot *slot, uint64_t request_id, uint32_t method_id,
                             int status_code)
 {
@@ -864,7 +888,8 @@ static void send_ipc_result(pos_ipc_server *server, pos_ipc_conn_slot *slot, uin
     (void)pos_ipc_frame_send(server->ops, slot->conn, &hdr, NULL, pos_ipc_deadline_from_timeout(CPLAT_NO_WAIT), NULL);
 }
 
-/* ワーカーが、そろったフレームの要求を処理し、応答を送信する。 */
+/* Doxygen コメントは、宣言に記載 */
+
 static void process_request(pos_ipc_server *server, pos_ipc_worker_ctx *ctx, pos_ipc_conn_slot *slot)
 {
     pos_ipc_frame_header resp_hdr;
@@ -919,7 +944,8 @@ static void process_request(pos_ipc_server *server, pos_ipc_worker_ctx *ctx, pos
     cplat_local_lock_unlock(server->lock);
 }
 
-/* 要求の処理が終わった接続を、I/O スレッドの監視対象へ戻す。失敗した接続と停止中は閉じる。 */
+/* Doxygen コメントは、宣言に記載 */
+
 static void finish_request_locked(pos_ipc_server *server, pos_ipc_conn_slot *slot, int keep_alive)
 {
     if ((keep_alive != 0) && (server->stopping == 0))
@@ -943,6 +969,8 @@ static void finish_request_locked(pos_ipc_server *server, pos_ipc_conn_slot *slo
     }
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static void reset_rx_state(pos_ipc_conn_slot *slot)
 {
     free(slot->payload);
@@ -955,6 +983,8 @@ static void reset_rx_state(pos_ipc_conn_slot *slot)
     memset(&slot->header, 0, sizeof(slot->header));
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static void enqueue_slot_locked(pos_ipc_server *server, pos_ipc_conn_slot *slot)
 {
     server->work_queue[server->queue_tail] = slot;
@@ -962,6 +992,8 @@ static void enqueue_slot_locked(pos_ipc_server *server, pos_ipc_conn_slot *slot)
     server->queue_count++;
     cplat_condvar_signal(server->queue_cv);
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static void release_slot_locked(pos_ipc_server *server, pos_ipc_conn_slot *slot)
 {
@@ -981,10 +1013,8 @@ static void release_slot_locked(pos_ipc_server *server, pos_ipc_conn_slot *slot)
     }
 }
 
-/*
- * 受信中でない接続は idle_timeout_ms、受信が始まったのにフレームがそろわない接続は io_timeout_ms で、
- * I/O スレッドが閉じる。ワーカーが処理中の接続は対象外とする。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void sweep_idle_connections(pos_ipc_server *server)
 {
     uint64_t now_ms = now_monotonic_ms();
@@ -1024,7 +1054,8 @@ static void sweep_idle_connections(pos_ipc_server *server)
     cplat_local_lock_unlock(server->lock);
 }
 
-/* スレッドの終了を期限まで待つ。終了した場合はハンドルを NULL にし、期限を過ぎた場合は CPLAT_ERR_TIMEOUT を返す。 */
+/* Doxygen コメントは、宣言に記載 */
+
 static int join_thread_until(cplat_thread **thread, uint64_t deadline_ms)
 {
     int remaining_ms;
@@ -1045,7 +1076,8 @@ static int join_thread_until(cplat_thread **thread, uint64_t deadline_ms)
     return rc;
 }
 
-/* すべてのスレッドが終了した後に、残った接続を閉じてサーバーを停止済みにする。 */
+/* Doxygen コメントは、宣言に記載 */
+
 static void close_all_connections(pos_ipc_server *server)
 {
     uint32_t i;
@@ -1073,6 +1105,8 @@ static void close_all_connections(pos_ipc_server *server)
     cplat_local_lock_unlock(server->lock);
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static void free_worker_buffers(pos_ipc_server *server)
 {
     uint32_t i;
@@ -1083,6 +1117,8 @@ static void free_worker_buffers(pos_ipc_server *server)
         server->worker_ctxs[i].response_buffer = NULL;
     }
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int find_handler_locked(const pos_ipc_server *server, uint32_t method_id, pos_ipc_handler_fn *handler_out,
                                void **context_out)
@@ -1101,6 +1137,8 @@ static int find_handler_locked(const pos_ipc_server *server, uint32_t method_id,
 
     return CPLAT_ERR_NOT_FOUND;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static uint64_t now_monotonic_ms(void)
 {

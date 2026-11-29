@@ -15,15 +15,11 @@
 #include <cplat/net/byteorder.h>
 #include <string.h>
 
-/* Doxygen コメントは、ヘッダーに記載 */
-
 void pos_orch_encode_u32(uint32_t value, uint8_t out[4])
 {
     uint32_t be = cplat_hton32(value);
     memcpy(out, &be, sizeof(be));
 }
-
-/* Doxygen コメントは、ヘッダーに記載 */
 
 uint32_t pos_orch_decode_u32(const uint8_t in[4])
 {
@@ -32,8 +28,6 @@ uint32_t pos_orch_decode_u32(const uint8_t in[4])
 
     return cplat_ntoh32(be);
 }
-
-/* Doxygen コメントは、ヘッダーに記載 */
 
 void pos_orch_encode_status(const pos_child_status *status, uint8_t out[POS_ORCH_STATUS_PAYLOAD_SIZE])
 {
@@ -44,8 +38,6 @@ void pos_orch_encode_status(const pos_child_status *status, uint8_t out[POS_ORCH
     pos_orch_encode_u32((uint32_t)status->last_exit_code, out + 16U);
     pos_orch_encode_u32(status->has_last_exit_code, out + 20U);
 }
-
-/* Doxygen コメントは、ヘッダーに記載 */
 
 int pos_orch_decode_status(const uint8_t *in, size_t len, pos_child_status *status_out)
 {
@@ -72,15 +64,11 @@ int pos_orch_decode_status(const uint8_t *in, size_t len, pos_child_status *stat
     return CPLAT_OK;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
-
 void pos_orch_encode_identity(uint32_t child_id, uint32_t child_pid, uint8_t out[POS_ORCH_IDENTITY_PAYLOAD_SIZE])
 {
     pos_orch_encode_u32(child_id, out + 0U);
     pos_orch_encode_u32(child_pid, out + 4U);
 }
-
-/* Doxygen コメントは、ヘッダーに記載 */
 
 int pos_orch_decode_identity(const uint8_t *in, size_t len, uint32_t *child_id_out, uint32_t *child_pid_out)
 {

@@ -33,7 +33,7 @@
  */
 static int read_token_user(HANDLE token, PTOKEN_USER *user_out, cplat_error *detail_out);
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int pos_ipc_win_get_current_user_sid_string(wchar_t *sid_out, size_t sid_chars, cplat_error *detail_out)
 {
@@ -85,7 +85,7 @@ int pos_ipc_win_get_current_user_sid_string(wchar_t *sid_out, size_t sid_chars, 
     return CPLAT_OK;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int pos_ipc_win_make_owner_security(int include_system, SECURITY_ATTRIBUTES *attributes_out,
                                     PSECURITY_DESCRIPTOR *descriptor_out, cplat_error *detail_out)
@@ -138,7 +138,7 @@ int pos_ipc_win_make_owner_security(int include_system, SECURITY_ATTRIBUTES *att
     return CPLAT_OK;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int pos_ipc_win_verify_process_user(DWORD process_id, cplat_error *detail_out)
 {
@@ -186,7 +186,8 @@ int pos_ipc_win_verify_process_user(DWORD process_id, cplat_error *detail_out)
     return rc;
 }
 
-/* トークンのユーザー情報を、呼び出し側が free するバッファーへ取得する。 */
+/* Doxygen コメントは、宣言に記載 */
+
 static int read_token_user(HANDLE token, PTOKEN_USER *user_out, cplat_error *detail_out)
 {
     DWORD needed = 0U;

@@ -8,6 +8,8 @@
 
 #include <cplat/base/result.h>
 
+/* Doxygen コメントは、宣言に記載 */
+
 int struct_meta_internal_build_descriptors(const struct_meta_internal_parse_struct_list *structs,
                                            struct_meta_internal_arena *arena,
                                            const struct_meta_descriptor *const **descriptors_out, size_t *count_out,
@@ -21,6 +23,8 @@ int struct_meta_internal_build_descriptors(const struct_meta_internal_parse_stru
     return CPLAT_ERR_NOT_FOUND;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 int struct_meta_internal_parse_header_file(const char *path, struct_meta_internal_parse_struct_list **structs_out,
                                            struct_meta_diagnostic *diagnostic_out)
 {
@@ -29,6 +33,8 @@ int struct_meta_internal_parse_header_file(const char *path, struct_meta_interna
     (void)diagnostic_out;
     return CPLAT_ERR_NOT_FOUND;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_internal_parse_header_text(const char *text, size_t length,
                                            struct_meta_internal_parse_struct_list **structs_out,

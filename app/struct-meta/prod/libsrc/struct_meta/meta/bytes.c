@@ -22,6 +22,8 @@ static const struct_meta_attribute *find_attribute(const struct_meta_field *fiel
 static int hex_value(const char ch, unsigned char *value_out);
 static int validate_hex_text(const char *text, const size_t byte_count);
 
+/* Doxygen コメントは、宣言に記載 */
+
 int struct_meta_internal_field_is_byte_array(const struct_meta_field *field)
 {
     if (field == NULL)
@@ -37,6 +39,8 @@ int struct_meta_internal_field_is_byte_array(const struct_meta_field *field)
 
     return 0;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_internal_field_byte_format(const struct_meta_field *field, struct_meta_internal_byte_format *format_out)
 {
@@ -73,6 +77,8 @@ int struct_meta_internal_field_byte_format(const struct_meta_field *field, struc
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 int struct_meta_internal_bytes_hex_text_size(const size_t byte_count, size_t *text_size_out)
 {
     if (text_size_out == NULL)
@@ -90,6 +96,8 @@ int struct_meta_internal_bytes_hex_text_size(const size_t byte_count, size_t *te
 
     return CPLAT_OK;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_internal_bytes_to_hex(const unsigned char *bytes, const size_t byte_count, char *dest,
                                       const size_t dest_size)
@@ -133,6 +141,8 @@ int struct_meta_internal_bytes_to_hex(const unsigned char *bytes, const size_t b
 
     return CPLAT_OK;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_internal_bytes_from_hex(unsigned char *bytes, const size_t byte_count, const char *text)
 {

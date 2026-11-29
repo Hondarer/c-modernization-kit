@@ -1,11 +1,11 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-11-28 08:38:00 JST
-最終更新エージェント: agy (セッション ID: 34911232-f261-4dd8-bdce-4b9a89670d15)
-稼働 OS: Linux (WSL)
+最終更新日時: 2026-11-29 23:59:00 JST
+最終更新エージェント: kiro (セッション ID: sess_f6684beb-1254-416c-aa91-acf5155b501e)
+稼働 OS: Windows
 上流文書: `261125-topdown-function-order-overview.md` (全体管理文書)、`261125-topdown-function-order-design.md` (最終仕様)、`261125-topdown-function-order-discussion.md` (検討用 Markdown)、`261125-topdown-function-order-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
-下流文書: BL-006 (および関連 BL-004 の扱い検討) の継続作業として、`261128-reorder-topdown-conditional-blocks-overview.md` (全体管理文書)、`261128-reorder-topdown-conditional-blocks-discussion.md` (検討用 Markdown)、`261128-reorder-topdown-conditional-blocks-lightadr.md` (簡易 ADR)、`261128-reorder-topdown-conditional-blocks-backlog.md` (残課題一覧) を作成済み。最終仕様は未作成です。いずれも削除されている場合があります。
+下流文書: BL-005 の継続作業として `261129-doxygen-marker-audit-backlog.md` (残課題一覧) を作成済みです。BL-006 (および関連 BL-004 の扱い検討) の継続作業として、`261128-reorder-topdown-conditional-blocks-overview.md` (全体管理文書)、`261128-reorder-topdown-conditional-blocks-discussion.md` (検討用 Markdown)、`261128-reorder-topdown-conditional-blocks-lightadr.md` (簡易 ADR)、`261128-reorder-topdown-conditional-blocks-backlog.md` (残課題一覧) を作成済み。最終仕様は未作成です。BL-005 の継続作業として、`261129-doxygen-marker-audit-overview.md` (全体管理文書)、`261129-doxygen-marker-audit-discussion.md` (検討用 Markdown)、`261129-doxygen-marker-audit-lightadr.md` (簡易 ADR)、`261129-doxygen-marker-audit-design.md` (最終仕様) を作成済みです。いずれも削除されている場合があります。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。「整理状態」が「随時追記中」であれば、案件の作業中です。気付いた事項を追記し、第 3 ゲートの前に文書を再構築して整理します。上流文書が存在する場合は、各課題の背景と見送りの判断を上流文書で確認します。存在しない場合は、この文書を単体の残課題一覧として扱います。このファイルの残課題を参照して新たな成果物の作成または更新を始めるときは、元案件の再開とは別の作業として扱います。その開始には agree-before-implement を原則として使い、新しい全体管理文書と検討用 Markdown から開始してください。継続作業によってこのファイルの残課題を対策する場合は、このファイルや各項目の記載を削除することなく、継続作業の開始時 (全体管理文書と検討用 Markdown の作成時) から検討・設計・実装・整理の各段階において、このファイルのメタ情報、各項目の状態、および経緯と対処を随時更新することを原則とします。また、フェーズ分けした対策で対処できていない項目がある場合は、当該継続作業の backlog にも必ず転記し、最新作業の backlog を見れば残件が把握できるようにしてください。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
 -->
 
@@ -29,7 +29,7 @@
 | BL-002 | 並行案件の変更へのトップ ダウン規則の適用 | 検討時見送り | 中 | 未着手 |
 | BL-003 | エージェントに編集時のチェッカー実行を発火させる手段 | 検討時見送り | 中 | 未着手 |
 | BL-004 | 複数の分岐にそれぞれ完全な実装を持つファイルとチェッカーの判定 | 作業中判明 | 中 | 検討中 (同時対応要否を確認中) |
-| BL-005 | Doxygen の誘導マーカーと定義側のコメントの全件の精査、static 関数の前方宣言への Doxygen コメントの付与 | 作業中判明 | 中 | 未着手 |
+| BL-005 | Doxygen の誘導マーカーと定義側のコメントの全件の精査、static 関数の前方宣言への Doxygen コメントの付与 | 作業中判明 | 中 | 対応済み (継続案件 261129-doxygen-marker-audit。第 3 ゲートの承認待ち。残件は 261129-doxygen-marker-audit-backlog.md の BL-001〜BL-004) |
 | BL-006 | reorder_c_topdown.py が、条件付きコンパイルの分岐の中の #include、マクロ、型の定義を主たる関数の後ろへ移す | 作業中判明 | 高 | 検討中 |
 
 ## BL-001 移行前のファイルを部分的に編集する場合のチェッカーの扱い
@@ -153,7 +153,7 @@
     - 第 2 段の書き換え (`cplat`、`porter`) と同じファイルを触る。
     - 数えた 2 つの型のほかにも逸脱がある見込みがある。
     - 8 か所のコメントは、定義側の補足にするか宣言側へ移すかを 1 件ずつ判断する必要がある。
-- **継続作業での経緯と対処**: なし (第 2 段は親 `3c9e0c08`・CI 45964310605 で main へ統合完了しており、新規案件として着手可能な状態)
+- **継続作業での経緯と対処**: 2026-11-29 に継続案件 `261129-doxygen-marker-audit` (`app/general/docs/prompts/current/261129-doxygen-marker-audit-overview.md`、`261129-doxygen-marker-audit-discussion.md`、`261129-doxygen-marker-audit-lightadr.md`) を開始した。対象ファイルの実測、検討用 Markdown (版 1、Q-001 〜 Q-009) の作成を終え、全質問が解決済み。最終仕様 `261129-doxygen-marker-audit-design.md` を作成し、第 2 ゲートを通過し、全 app の移行を完了した (2026-11-29)。確定した方針: 第一者管理の全 app を対象、static 関数は前方宣言へ Doxygen コメントを置き定義側にマーカー、マーカーの文言を「宣言に記載」へ統一、前方宣言のない static 関数へ前方宣言を新設、検出は新スクリプト `check_c_doxygen_marker.py`、修正は grok (high) をエージェントが起動して実施。第 2 段は親 `3c9e0c08`・CI 45964310605 で main へ統合完了している。
 
 ### 影響範囲とリスク
 

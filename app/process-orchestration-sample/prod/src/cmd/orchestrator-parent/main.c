@@ -361,6 +361,8 @@ int main(int argc, char *argv[])
     return 0;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static int resolve_child_executable_path(char *path_out, size_t path_size)
 {
     char self_path[PLATFORM_PATH_UTF8_MAX];
@@ -386,6 +388,8 @@ static int resolve_child_executable_path(char *path_out, size_t path_size)
 #endif /* PLATFORM_ */
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static void on_shutdown_request(const cplat_shutdown_event *event, void *context)
 {
     pos_parent_state *state = (pos_parent_state *)context;
@@ -399,6 +403,8 @@ static void on_shutdown_request(const cplat_shutdown_event *event, void *context
         cplat_local_lock_unlock(state->lock);
     }
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int handle_parent_stop(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
                               size_t response_capacity, size_t *response_size_out, void *user_context)
@@ -421,6 +427,8 @@ static int handle_parent_stop(uint32_t method_id, const void *request_data, size
 
     return CPLAT_OK;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int handle_child_start(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
                               size_t response_capacity, size_t *response_size_out, void *user_context)
@@ -456,6 +464,8 @@ static int handle_child_start(uint32_t method_id, const void *request_data, size
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static int handle_child_stop(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
                              size_t response_capacity, size_t *response_size_out, void *user_context)
 {
@@ -489,6 +499,8 @@ static int handle_child_stop(uint32_t method_id, const void *request_data, size_
 
     return CPLAT_OK;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int handle_child_status(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
                                size_t response_capacity, size_t *response_size_out, void *user_context)
@@ -527,6 +539,8 @@ static int handle_child_status(uint32_t method_id, const void *request_data, siz
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static void monitor_thread_main(void *arg)
 {
     pos_parent_state *state = (pos_parent_state *)arg;
@@ -541,6 +555,8 @@ static void monitor_thread_main(void *arg)
 
     cplat_local_lock_unlock(state->lock);
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int start_child(pos_parent_state *state, uint32_t child_id, pos_child_status *status_out)
 {
@@ -676,6 +692,8 @@ static int start_child(pos_parent_state *state, uint32_t child_id, pos_child_sta
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static int stop_child(pos_parent_state *state, uint32_t child_id, pos_child_status *status_out)
 {
     pos_managed_child *slot;
@@ -770,6 +788,8 @@ static int stop_child(pos_parent_state *state, uint32_t child_id, pos_child_stat
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static void stop_all_children(pos_parent_state *state)
 {
     uint32_t id;
@@ -792,6 +812,8 @@ static void stop_all_children(pos_parent_state *state)
         }
     }
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static void reap_exited_children_locked(pos_parent_state *state)
 {
@@ -828,6 +850,8 @@ static void reap_exited_children_locked(pos_parent_state *state)
         }
     }
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int wait_for_child_ping(const pos_orch_config *config, uint32_t child_id, cplat_process *proc, uint32_t *pid_out)
 {
@@ -882,6 +906,8 @@ static int wait_for_child_ping(const pos_orch_config *config, uint32_t child_id,
         (void)cplat_process_timed_wait(proc, POS_PARENT_PING_INTERVAL_MS);
     }
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static uint64_t now_monotonic_ms(void)
 {

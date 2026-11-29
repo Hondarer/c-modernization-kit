@@ -37,7 +37,7 @@ static int print_element(const struct_meta_field *field, const unsigned char *el
 static int print_field(const struct_meta_field *field, const unsigned char *base, FILE *out, int indent);
 static int print_struct(const struct_meta_descriptor *desc, const unsigned char *base, FILE *out, int indent);
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_print_write(const struct_meta_descriptor *desc, const void *instance, FILE *out)
 {

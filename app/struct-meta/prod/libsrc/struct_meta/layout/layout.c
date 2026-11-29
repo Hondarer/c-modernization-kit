@@ -15,6 +15,13 @@
 #include <stdint.h>
 #include <string.h>
 
+/**
+ *  @brief          2 の冪かどうかを返します。
+ *  @param[in]      value  判定する値。
+ *  @return         2 の冪なら 0 以外、そうでなければ 0 を返します。
+ *
+ *  0 は 2 の冪ではないため 0 を返します。
+ */
 static int is_power_of_two(size_t value);
 
 /**
@@ -50,7 +57,7 @@ static const struct_meta_internal_layout_type g_layout_types[] = {
     {"double", "double", STRUCT_META_FIELD_DOUBLE, 0, 8, 8},
 };
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 const struct_meta_internal_layout_type *struct_meta_internal_layout_find_type(const char *spelling)
 {
@@ -70,6 +77,8 @@ const struct_meta_internal_layout_type *struct_meta_internal_layout_find_type(co
     return NULL;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 void struct_meta_internal_layout_begin(struct_meta_internal_layout_builder *builder)
 {
     if (builder == NULL)
@@ -80,6 +89,8 @@ void struct_meta_internal_layout_begin(struct_meta_internal_layout_builder *buil
     builder->offset = 0U;
     builder->alignment = 1U;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_internal_layout_add(struct_meta_internal_layout_builder *builder, size_t element_size,
                                     size_t element_count, size_t alignment, size_t *offset_out)
@@ -133,6 +144,8 @@ int struct_meta_internal_layout_add(struct_meta_internal_layout_builder *builder
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 int struct_meta_internal_layout_end(const struct_meta_internal_layout_builder *builder, size_t *size_out,
                                     size_t *alignment_out)
 {
@@ -175,13 +188,8 @@ int struct_meta_internal_layout_end(const struct_meta_internal_layout_builder *b
     return CPLAT_OK;
 }
 
-/**
- *  @brief          2 の冪かどうかを返します。
- *  @param[in]      value  判定する値。
- *  @return         2 の冪なら 0 以外、そうでなければ 0 を返します。
- *
- *  0 は 2 の冪ではないため 0 を返します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int is_power_of_two(size_t value)
 {
     if ((value != 0U) && ((value & (value - 1U)) == 0U))

@@ -115,6 +115,9 @@ static int pipe_win_conn_recv_all(pos_ipc_transport_conn *conn, void *buf, size_
  *  @param[out]     received_out 受信したバイト数の格納先。
  *  @param[out]     detail_out   詳細エラーの格納先。NULL 可。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ *
+ *  @details        リアクターが先読みした 1 [byte] を、先頭に返します。
+ *                  `PeekNamedPipe` で読み取れるバイト数を確かめてから読むため、読み込みは待たずに完了します。
  */
 static int pipe_win_conn_recv_some(pos_ipc_transport_conn *conn, void *buf, size_t capacity, size_t *received_out,
                                    cplat_error *detail_out);
@@ -123,12 +126,17 @@ static int pipe_win_conn_recv_some(pos_ipc_transport_conn *conn, void *buf, size
  *  @brief          送信の前に、相手が切断していないかを確かめます。
  *  @param[in]      conn 対象の接続。
  *  @return         再利用できる場合は 1、相手が切断したか想定外のデータがある場合は 0 を返します。
+ *
+ *  @details        切断されているか、想定外の受信済みデータがある場合は、接続を再利用できないと判断します。
  */
 static int pipe_win_conn_peer_alive(pos_ipc_transport_conn *conn);
 
 /**
  *  @brief          接続を閉じ、ハンドルを解放します。
  *  @param[in]      conn 対象の接続。
+ *
+ *  @details        IOCP に投入した読み込みの完了通知が届いていない場合は、解放をリアクターへ任せます。
+ *                  取り消した読み込みの完了通知が、解放済みの @p conn を完了キーとして後から届くことを防ぎます。
  */
 static void pipe_win_conn_close(pos_ipc_transport_conn *conn);
 
@@ -231,6 +239,9 @@ static int start_async_accept(pos_ipc_transport_reactor *reactor, HANDLE existin
  *  @param[in]      deadline_ms     期限の時刻 [ms] (`POS_IPC_DEADLINE_NONE` は期限なし)。
  *  @param[out]     detail_out      詳細エラーの格納先。NULL 可。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ *
+ *  @details        IOCP に関連付け済みのハンドルでも、同期待ちへ完了を閉じ込めるため、イベントの下位ビット 1 を立てます。
+ *  @see            https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-getqueuedcompletionstatus
  */
 static int run_overlapped(HANDLE handle, int is_write, void *buf, DWORD len, DWORD *transferred_out,
                           uint64_t deadline_ms, cplat_error *detail_out);
@@ -243,6 +254,10 @@ static int run_overlapped(HANDLE handle, int is_write, void *buf, DWORD len, DWO
  *  @param[in]      deadline_ms     期限の時刻 [ms] (`POS_IPC_DEADLINE_NONE` は期限なし)。
  *  @param[out]     detail_out      詳細エラーの格納先。NULL 可。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ *
+ *  @details        `OVERLAPPED` 構造体とバッファーは呼び出し元のスタック上にあるため、取り消した入出力の完了前には戻りません。
+ *                  取り消しより先に入出力が完了していた場合は、その転送量を @p transferred_out へ反映して成功を返します。
+ *  @see            https://learn.microsoft.com/en-us/windows/win32/fileio/canceling-pending-i-o-operations
  */
 static int wait_overlapped_io(HANDLE handle, OVERLAPPED *ov, DWORD *transferred_out, uint64_t deadline_ms,
                               cplat_error *detail_out);
@@ -261,12 +276,14 @@ static const pos_ipc_transport_ops g_pipe_win_ops = {
     pipe_win_reactor_create,  pipe_win_reactor_add_conn, pipe_win_reactor_remove_conn, pipe_win_reactor_wait,
     pipe_win_reactor_wakeup,  pipe_win_reactor_destroy};
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 const pos_ipc_transport_ops *pos_ipc_transport_pipe_windows_ops(void)
 {
     return &g_pipe_win_ops;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int pipe_win_client_connect(const pos_ipc_resolved_endpoint *resolved, uint64_t deadline_ms,
                                    pos_ipc_transport_conn **conn_out, cplat_error *detail_out)
@@ -339,6 +356,8 @@ static int pipe_win_client_connect(const pos_ipc_resolved_endpoint *resolved, ui
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static int pipe_win_conn_send_all(pos_ipc_transport_conn *conn, const void *buf, size_t len, uint64_t deadline_ms,
                                   cplat_error *detail_out)
 {
@@ -362,6 +381,8 @@ static int pipe_win_conn_send_all(pos_ipc_transport_conn *conn, const void *buf,
 
     return CPLAT_OK;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int pipe_win_conn_recv_all(pos_ipc_transport_conn *conn, void *buf, size_t len, uint64_t deadline_ms,
                                   cplat_error *detail_out)
@@ -398,10 +419,8 @@ static int pipe_win_conn_recv_all(pos_ipc_transport_conn *conn, void *buf, size_
     return CPLAT_OK;
 }
 
-/*
- * 読み取れる分だけを、待たずに受信する。リアクターが先読みした 1 バイトを、先頭に返す。
- * PeekNamedPipe で読み取れるバイト数を確かめてから読むため、読み込みは待たずに完了する。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int pipe_win_conn_recv_some(pos_ipc_transport_conn *conn, void *buf, size_t capacity, size_t *received_out,
                                    cplat_error *detail_out)
 {
@@ -463,7 +482,8 @@ static int pipe_win_conn_recv_some(pos_ipc_transport_conn *conn, void *buf, size
     return CPLAT_OK;
 }
 
-/* 切断されているか、想定外の受信済みデータがあれば、接続を再利用できないと判断する。 */
+/* Doxygen コメントは、宣言に記載 */
+
 static int pipe_win_conn_peer_alive(pos_ipc_transport_conn *conn)
 {
     DWORD available = 0U;
@@ -476,10 +496,8 @@ static int pipe_win_conn_peer_alive(pos_ipc_transport_conn *conn)
     return (available == 0U) ? 1 : 0;
 }
 
-/*
- * 接続を閉じる。IOCP に投入した読み込みの完了通知が届いていない場合は、解放をリアクターへ任せる。
- * 取り消した読み込みの完了通知が、解放済みの conn を完了キーとして後から届くことを防ぐ。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void pipe_win_conn_close(pos_ipc_transport_conn *conn)
 {
     LONG previous;
@@ -503,6 +521,8 @@ static void pipe_win_conn_close(pos_ipc_transport_conn *conn)
         free(conn);
     }
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int pipe_win_listener_open(const pos_ipc_resolved_endpoint *resolved, const pos_ipc_access_policy *policy,
                                   pos_ipc_transport_listener **listener_out, cplat_error *detail_out)
@@ -546,6 +566,8 @@ static int pipe_win_listener_open(const pos_ipc_resolved_endpoint *resolved, con
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static void pipe_win_listener_close(pos_ipc_transport_listener *listener)
 {
     if (listener == NULL)
@@ -561,6 +583,8 @@ static void pipe_win_listener_close(pos_ipc_transport_listener *listener)
 
     free(listener);
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int pipe_win_reactor_create(pos_ipc_transport_listener *listener, uint32_t max_connections,
                                    pos_ipc_transport_reactor **reactor_out, cplat_error *detail_out)
@@ -611,6 +635,8 @@ static int pipe_win_reactor_create(pos_ipc_transport_listener *listener, uint32_
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static int pipe_win_reactor_add_conn(pos_ipc_transport_reactor *reactor, pos_ipc_transport_conn *conn, void *user_data,
                                      cplat_error *detail_out)
 {
@@ -655,6 +681,8 @@ static int pipe_win_reactor_add_conn(pos_ipc_transport_reactor *reactor, pos_ipc
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static void pipe_win_reactor_remove_conn(pos_ipc_transport_reactor *reactor, pos_ipc_transport_conn *conn)
 {
     cplat_local_lock_lock(reactor->lock);
@@ -667,6 +695,8 @@ static void pipe_win_reactor_remove_conn(pos_ipc_transport_reactor *reactor, pos
 
     cplat_local_lock_unlock(reactor->lock);
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int pipe_win_reactor_wait(pos_ipc_transport_reactor *reactor, int timeout_ms, pos_ipc_reactor_event *events_out,
                                  size_t max_events, size_t *event_count_out, cplat_error *detail_out)
@@ -778,6 +808,8 @@ static int pipe_win_reactor_wait(pos_ipc_transport_reactor *reactor, int timeout
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static void pipe_win_reactor_wakeup(pos_ipc_transport_reactor *reactor)
 {
     if ((reactor != NULL) && (reactor->iocp != NULL))
@@ -785,6 +817,8 @@ static void pipe_win_reactor_wakeup(pos_ipc_transport_reactor *reactor)
         (void)PostQueuedCompletionStatus(reactor->iocp, 0U, POS_IPC_IOCP_KEY_WAKEUP, NULL);
     }
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static void pipe_win_reactor_destroy(pos_ipc_transport_reactor *reactor)
 {
@@ -813,6 +847,8 @@ static void pipe_win_reactor_destroy(pos_ipc_transport_reactor *reactor)
 
     free(reactor);
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static HANDLE create_pipe_instance(const char *address, int first_instance, cplat_error *detail_out)
 {
@@ -854,6 +890,8 @@ static HANDLE create_pipe_instance(const char *address, int first_instance, cpla
 
     return pipe;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int start_async_accept(pos_ipc_transport_reactor *reactor, HANDLE existing_pipe, cplat_error *detail_out)
 {
@@ -902,11 +940,8 @@ static int start_async_accept(pos_ipc_transport_reactor *reactor, HANDLE existin
     return CPLAT_OK;
 }
 
-/*
- * 1 回の重ね合わせ読み込みまたは書き込みを行い、完了まで待つ。
- * IOCP 関連付け済みハンドルでも同期待機へ完了を閉じ込めるため、イベントの下位ビット 1 を立てる。
- * see: https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-getqueuedcompletionstatus
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int run_overlapped(HANDLE handle, int is_write, void *buf, DWORD len, DWORD *transferred_out,
                           uint64_t deadline_ms, cplat_error *detail_out)
 {
@@ -949,12 +984,8 @@ static int run_overlapped(HANDLE handle, int is_write, void *buf, DWORD len, DWO
     return rc;
 }
 
-/*
- * 重ね合わせ入出力の完了を、期限まで待つ。期限を過ぎた場合と待機に失敗した場合は、入出力を取り消し、完了を待ってから戻る。
- * OVERLAPPED 構造体とバッファーは呼び出し元のスタック上にあるため、取り消した入出力の完了前に戻ってはならない。
- * 取り消しより先に入出力が完了していた場合は、その転送量を *transferred_out へ反映して成功を返す。
- * see: https://learn.microsoft.com/en-us/windows/win32/fileio/canceling-pending-i-o-operations
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int wait_overlapped_io(HANDLE handle, OVERLAPPED *ov, DWORD *transferred_out, uint64_t deadline_ms,
                               cplat_error *detail_out)
 {
@@ -995,6 +1026,8 @@ static int wait_overlapped_io(HANDLE handle, OVERLAPPED *ov, DWORD *transferred_
 
     return CPLAT_OK;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int map_win32_result(DWORD err, cplat_error *detail_out)
 {

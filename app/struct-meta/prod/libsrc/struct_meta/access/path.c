@@ -24,7 +24,7 @@ static int parse_index(const char **cursor_in_out, size_t *index_out);
 static int resolve_path(const struct_meta_descriptor *descriptor, uintptr_t instance_address, const char *path,
                         const struct_meta_field **field_out, uintptr_t *value_address_out);
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_path_resolve_const(const struct_meta_descriptor *descriptor, const void *instance, const char *path,
                                    const struct_meta_field **field_out, const void **value_out)
@@ -60,7 +60,7 @@ int struct_meta_path_resolve_const(const struct_meta_descriptor *descriptor, con
     return ret;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_path_resolve(const struct_meta_descriptor *descriptor, void *instance, const char *path,
                              const struct_meta_field **field_out, void **value_out)

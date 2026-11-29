@@ -45,32 +45,166 @@
 
 static_assert(PATCH_HEX_LINE_FACTOR >= 1U, "hex line factor must be at least 1");
 
+/**
+ *  @brief          現在位置へ区切り文字と末尾文字列を追加したパスを確保します。
+ *  @param[in]      path       現在位置のパスです。
+ *  @param[in]      separator  追加する区切り文字です。
+ *  @param[in]      suffix     追加する末尾文字列です。
+ *  @param[out]     path_out   確保したパスの格納先です。
+ *  @return         確保できた場合は @c CPLAT_OK を返します。長さが範囲を超える場合は
+ *                  @c CPLAT_ERR_OUT_OF_RANGE 、確保できない場合は @c CPLAT_ERR_OUT_OF_MEMORY を返します。
+ */
 static int append_path(const char *path, const char *separator, const char *suffix, char **path_out);
+
+/**
+ *  @brief          現在位置へフィールド名を追加したパスを確保します。
+ *  @param[in]      path        現在位置のパスです。
+ *  @param[in]      field_name  追加するフィールド名です。
+ *  @param[out]     path_out    確保したパスの格納先です。
+ *  @return         `append_path` の結果コードを返します。
+ */
 static int append_field_path(const char *path, const char *field_name, char **path_out);
+
+/**
+ *  @brief          現在位置へ配列インデックスを追加したパスを確保します。
+ *  @param[in]      path      現在位置のパスです。
+ *  @param[in]      index     追加する配列インデックスです。
+ *  @param[out]     path_out  確保したパスの格納先です。
+ *  @return         添字の文字列が収まらない場合は @c CPLAT_ERR_OUT_OF_RANGE 、それ以外は
+ *                  `append_path` の結果コードを返します。
+ */
 static int append_index_path(const char *path, size_t index, char **path_out);
+
+/**
+ *  @brief          フィールド 1 個分の現在値を、一覧表示用に短く整形します。
+ *  @param[in]      kind              フィールドの種別です。
+ *  @param[in]      field_ptr         フィールドの値です。
+ *  @param[in]      element_size      整数として読むときの幅 [byte] です。
+ *  @param[in]      char_buffer_size  文字配列で NUL を探す範囲の大きさ [byte] です。
+ *  @param[out]     dest              整形した文字列の格納先です。
+ *  @param[in]      dest_size         @p dest の大きさ [byte] です。
+ */
 static void format_scalar_value(struct_meta_field_kind kind, const unsigned char *field_ptr, size_t element_size,
                                 size_t char_buffer_size, char *dest, size_t dest_size);
+
+/**
+ *  @brief          入力行を int へ変換します。空行は「変更なし」を表す @c CPLAT_ERR_EOF を返します。
+ *  @param[in]      text       変換する入力行です。
+ *  @param[out]     value_out  変換した値の格納先です。
+ *  @return         変換できた場合は @c CPLAT_OK 、空行の場合は @c CPLAT_ERR_EOF 、
+ *                  数値として解釈できない場合は @c CPLAT_ERR_INVALID_INTEGER を返します。
+ */
 static int parse_int(const char *text, int *value_out);
+
+/**
+ *  @brief          現在位置のメンバー名からフィールドを検索します。
+ *  @param[in]      descriptor  検索する構造体の記述子です。
+ *  @param[in]      name        現在位置のメンバー名です。
+ *  @param[out]     field_out   見つかったフィールドの格納先です。
+ *  @return         見つかった場合は @c CPLAT_OK 、見つからない場合は @c CPLAT_ERR_NOT_FOUND 、
+ *                  引数が不正な場合は @c CPLAT_ERR_INVALID_ARGUMENT を返します。
+ *
+ *  最初に一致したフィールドを返します。同名のフィールドは
+ *  @ref struct_meta_descriptor_validate が拒否するため、公開の入口からは届きません。
+ */
 static int find_field_by_name(const struct_meta_descriptor *descriptor, const char *name,
                               const struct_meta_field **field_out);
+
+/**
+ *  @brief          符号付き整数フィールド用に、入力行を @c int64_t として解釈します。
+ *  @param[in]      text       解釈する入力行です。
+ *  @param[out]     value_out  解釈した値の格納先です。
+ *  @return         解釈できた場合は @c CPLAT_OK 、空行の場合は @c CPLAT_ERR_EOF 、
+ *                  解釈できない場合は @c CPLAT_ERR_INVALID_INTEGER を返します。
+ *
+ *  幅ごとの範囲検査は @ref struct_meta_internal_integer_store_signed が行うため、
+ *  ここでは @c int64_t に収まるかだけを判定します。
+ */
 static int parse_signed_integer(const char *text, int64_t *value_out);
+
+/**
+ *  @brief          符号なし整数フィールド用に、入力行を @c uint64_t として解釈します。
+ *  @param[in]      text       解釈する入力行です。
+ *  @param[out]     value_out  解釈した値の格納先です。
+ *  @return         解釈できた場合は @c CPLAT_OK 、空行の場合は @c CPLAT_ERR_EOF 、
+ *                  解釈できない場合は @c CPLAT_ERR_INVALID_INTEGER を返します。
+ *
+ *  幅ごとの範囲検査は @ref struct_meta_internal_integer_store_unsigned が行うため、
+ *  ここでは @c uint64_t に収まるかだけを判定します。
+ */
 static int parse_unsigned_integer(const char *text, uint64_t *value_out);
 static int parse_double(const char *text, double *value_out);
+
+/**
+ *  @brief          スカラー フィールド 1 個分の値を対話入力で書き換えます。
+ *  @param[in]      prompt     対話入力に使うプロンプトです。
+ *  @param[in]      field      書き換えるフィールドです。
+ *  @param[in,out]  field_ptr  フィールドの値です。入力に応じて書き換えます。
+ *  @param[in]      path       表示する現在位置のパスです。
+ *  @return         @c CPLAT_OK (書き換えた)、@c CPLAT_ERR_EOF (空行、変更なしで戻る)、
+ *                  それ以外は @p prompt からのエラー。
+ */
 static int patch_scalar(cplat_prompt *prompt, const struct_meta_field *field, unsigned char *field_ptr,
                         const char *path);
 static int patch_hex_array(cplat_prompt *prompt, const struct_meta_field *field, unsigned char *field_ptr,
                            const char *path);
+
+/**
+ *  @brief          フィールド 1 要素分 (配列要素、またはネスト構造体) を編集します。
+ *  @param[in]      prompt    対話入力に使うプロンプトです。
+ *  @param[in]      field     編集するフィールドです。
+ *  @param[in,out]  elem_ptr  要素の値です。入力に応じて書き換えます。
+ *  @param[in]      path      表示する現在位置のパスです。
+ *  @return         編集できた場合、または変更せずに戻った場合は @c CPLAT_OK 、失敗した場合は対応する結果コードを返します。
+ */
 static int patch_element(cplat_prompt *prompt, const struct_meta_field *field, unsigned char *elem_ptr,
                          const char *path);
+
+/**
+ *  @brief          配列フィールドの要素インデックスをメニュー形式で選択させ、選択した要素を編集します。
+ *  @param[in]      prompt     対話入力に使うプロンプトです。
+ *  @param[in]      field      編集する配列フィールドです。
+ *  @param[in,out]  field_ptr  配列の値です。入力に応じて書き換えます。
+ *  @param[in]      path       表示する現在位置のパスです。
+ *  @return         要素の選択を終えて戻る場合は @c CPLAT_OK 、失敗した場合は対応する結果コードを返します。
+ */
 static int patch_array_field(cplat_prompt *prompt, const struct_meta_field *field, unsigned char *field_ptr,
                              const char *path);
+
+/**
+ *  @brief          構造体インスタンス 1 個分のフィールド一覧をメニュー形式で辿ります。
+ *  @param[in]      prompt  対話入力に使うプロンプトです。
+ *  @param[in]      desc    辿る構造体の記述子です。
+ *  @param[in,out]  base    構造体インスタンスの先頭です。入力に応じて書き換えます。
+ *  @param[in]      path    表示する現在位置のパスです。
+ *  @return         フィールドの選択を終えて戻る場合は @c CPLAT_OK 、失敗した場合は対応する結果コードを返します。
+ *
+ *  フィールドは番号または現在位置のメンバー名の完全一致で選択できます。
+ */
 static int patch_struct(cplat_prompt *prompt, const struct_meta_descriptor *desc, unsigned char *base,
                         const char *path);
+
+/**
+ *  @brief          検査済みのパスで、終端フィールドの配列インデックスが指定されているかを返します。
+ *  @param[in]      path  検査するパスです。
+ *  @return         指定されている場合は 1、指定されていない場合は 0 を返します。
+ */
 static int path_has_terminal_index(const char *path);
+
+/**
+ *  @brief          プロンプトを作成し、指定されたフィールドまたは配列を編集します。
+ *  @param[in]      field       編集するフィールドです。
+ *  @param[in,out]  value       編集する値です。入力に応じて書き換えます。
+ *  @param[in]      path        表示する現在位置のパスです。
+ *  @param[in]      edit_array  配列の要素を選ばせる場合は 0 以外です。
+ *  @param[in]      edit_hex    バイト列を 16 進で編集する場合は 0 以外です。
+ *  @return         編集できた場合、または空行で戻った場合は @c CPLAT_OK 、プロンプトを作成できない場合は
+ *                  @c CPLAT_ERR_OUT_OF_MEMORY 、それ以外は編集処理の結果コードを返します。
+ */
 static int patch_target(const struct_meta_field *field, unsigned char *value, const char *path, int edit_array,
                         int edit_hex);
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_patch_interactive(const struct_meta_descriptor *desc, void *instance)
 {
@@ -102,7 +236,7 @@ int struct_meta_patch_interactive(const struct_meta_descriptor *desc, void *inst
     return ret;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_patch_path_interactive(const struct_meta_descriptor *desc, void *instance, const char *path)
 {
@@ -134,9 +268,8 @@ int struct_meta_patch_path_interactive(const struct_meta_descriptor *desc, void 
     return ret;
 }
 
-/**
- *  @brief          現在位置へ区切り文字と末尾文字列を追加したパスを確保します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int append_path(const char *path, const char *separator, const char *suffix, char **path_out)
 {
     size_t path_length = strlen(path);
@@ -165,9 +298,8 @@ static int append_path(const char *path, const char *separator, const char *suff
     return CPLAT_OK;
 }
 
-/**
- *  @brief          現在位置へフィールド名を追加したパスを確保します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int append_field_path(const char *path, const char *field_name, char **path_out)
 {
     const char *separator;
@@ -184,9 +316,8 @@ static int append_field_path(const char *path, const char *field_name, char **pa
     return append_path(path, separator, field_name, path_out);
 }
 
-/**
- *  @brief          現在位置へ配列インデックスを追加したパスを確保します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int append_index_path(const char *path, size_t index, char **path_out)
 {
     char suffix[(sizeof(size_t) * 3U) + 3U];
@@ -199,9 +330,8 @@ static int append_index_path(const char *path, size_t index, char **path_out)
     return append_path(path, "", suffix, path_out);
 }
 
-/**
- *  @brief          フィールド 1 個分の現在値を、一覧表示用に短く整形します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void format_scalar_value(struct_meta_field_kind kind, const unsigned char *field_ptr, size_t element_size,
                                 size_t char_buffer_size, char *dest, size_t dest_size)
 {
@@ -269,9 +399,8 @@ static void format_scalar_value(struct_meta_field_kind kind, const unsigned char
     }
 }
 
-/**
- *  @brief          入力行を int へ変換します。空行は「変更なし」を表す @c CPLAT_ERR_EOF を返します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int parse_int(const char *text, int *value_out)
 {
     if (text[0] == '\0')
@@ -292,12 +421,8 @@ static int parse_int(const char *text, int *value_out)
     return CPLAT_OK;
 }
 
-/**
- *  @brief          現在位置のメンバー名からフィールドを検索します。
- *
- *  最初に一致したフィールドを返します。同名のフィールドは
- *  @ref struct_meta_descriptor_validate が拒否するため、公開の入口からは届きません。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int find_field_by_name(const struct_meta_descriptor *descriptor, const char *name,
                               const struct_meta_field **field_out)
 {
@@ -320,12 +445,8 @@ static int find_field_by_name(const struct_meta_descriptor *descriptor, const ch
     return CPLAT_ERR_NOT_FOUND;
 }
 
-/**
- *  @brief          符号付き整数フィールド用に、入力行を @c int64_t として解釈します。
- *
- *  幅ごとの範囲検査は @ref struct_meta_internal_integer_store_signed が行うため、
- *  ここでは @c int64_t に収まるかだけを判定します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int parse_signed_integer(const char *text, int64_t *value_out)
 {
     if (text[0] == '\0')
@@ -347,12 +468,8 @@ static int parse_signed_integer(const char *text, int64_t *value_out)
     return CPLAT_OK;
 }
 
-/**
- *  @brief          符号なし整数フィールド用に、入力行を @c uint64_t として解釈します。
- *
- *  幅ごとの範囲検査は @ref struct_meta_internal_integer_store_unsigned が行うため、
- *  ここでは @c uint64_t に収まるかだけを判定します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int parse_unsigned_integer(const char *text, uint64_t *value_out)
 {
     if (text[0] == '\0')
@@ -404,11 +521,8 @@ static int parse_double(const char *text, double *value_out)
     return CPLAT_OK;
 }
 
-/**
- *  @brief          スカラー フィールド 1 個分の値を対話入力で書き換えます。
- *  @return         @c CPLAT_OK (書き換えた)、@c CPLAT_ERR_EOF (空行、変更なしで戻る)、
- *                  それ以外は @p prompt からのエラー。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int patch_scalar(cplat_prompt *prompt, const struct_meta_field *field, unsigned char *field_ptr,
                         const char *path)
 {
@@ -577,9 +691,8 @@ static int patch_hex_array(cplat_prompt *prompt, const struct_meta_field *field,
     return ret;
 }
 
-/**
- *  @brief          フィールド 1 要素分 (配列要素、またはネスト構造体) を編集します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int patch_element(cplat_prompt *prompt, const struct_meta_field *field, unsigned char *elem_ptr,
                          const char *path)
 {
@@ -598,9 +711,8 @@ static int patch_element(cplat_prompt *prompt, const struct_meta_field *field, u
     return ret;
 }
 
-/**
- *  @brief          配列フィールドの要素インデックスをメニュー形式で選択させ、選択した要素を編集します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int patch_array_field(cplat_prompt *prompt, const struct_meta_field *field, unsigned char *field_ptr,
                              const char *path)
 {
@@ -662,11 +774,8 @@ static int patch_array_field(cplat_prompt *prompt, const struct_meta_field *fiel
     }
 }
 
-/**
- *  @brief          構造体インスタンス 1 個分のフィールド一覧をメニュー形式で辿ります。
- *
- *  フィールドは番号または現在位置のメンバー名の完全一致で選択できます。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int patch_struct(cplat_prompt *prompt, const struct_meta_descriptor *desc, unsigned char *base, const char *path)
 {
     char line[STRUCT_META_PATCH_LINE_BYTES];
@@ -885,9 +994,8 @@ static int patch_struct(cplat_prompt *prompt, const struct_meta_descriptor *desc
     }
 }
 
-/**
- *  @brief          検査済みのパスで、終端フィールドの配列インデックスが指定されているかを返します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int path_has_terminal_index(const char *path)
 {
     const char *terminal = strrchr(path, '.');
@@ -903,9 +1011,8 @@ static int path_has_terminal_index(const char *path)
     return strchr(terminal, '[') != NULL;
 }
 
-/**
- *  @brief          プロンプトを作成し、指定されたフィールドまたは配列を編集します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int patch_target(const struct_meta_field *field, unsigned char *value, const char *path, int edit_array,
                         int edit_hex)
 {

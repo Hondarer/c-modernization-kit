@@ -33,10 +33,68 @@
 /** サンプルで使用するファイル パスです。 */
 #define SAMPLE_PATH "config.json"
 
+/**
+ *  @brief          文字列の分類値を、トレース レベルとして読み取ります。
+ *  @param[in]      catalog   参照するカタログ識別オブジェクト。NULL は指定できません。
+ *  @param[in]      string_key 参照する文字列のキー。
+ *  @return         トレース レベルを返します。
+ *
+ *  分類値はライブラリが解釈しない `int` であり、範囲の保証がありません。\n
+ *  範囲外の値やカタログに存在しない文字列キーの 0 を
+ *  @c CPLAT_TRACE_LEVEL_NONE へフォールバックし、表示名のインデックスとして安全に使用できるようにします。
+ *
+ *  分類値の意味付けは本 app の規約であるため、範囲制限処理もこの階層で行います。
+ */
 static cplat_trace_level trace_level_of(const cplat_string_catalog *const catalog, const int string_key);
+
+/**
+ *  @brief          1 件の文字列を組み立てて標準出力へ表示します。
+ *  @param[in]      catalog   参照するカタログ識別オブジェクト。NULL は指定できません。
+ *  @param[in]      string_key 表示する文字列のキー。
+ *  @param[in]      ...        文字列キーの引数スキーマが定義する順序と型の値。
+ *  @return         成功時は @c CPLAT_OK 、失敗時はライブラリの結果コードを返します。
+ *
+ *  可変長引数をそのまま中継するため、@c cplat_string_catalog_vformat を使用します。
+ */
 static int print_string(const cplat_string_catalog *const catalog, const int string_key, ...);
+
+/**
+ *  @brief          カタログのすべての文字列を表示します。
+ *  @return         成功時は @c CPLAT_OK 、失敗時は最初に検出した結果コードを返します。
+ *
+ *  引数の値はサンプルとして固定しています。
+ */
 static int print_all_strings(void);
+
+/**
+ *  @brief          トレース種別のカタログから、トレースへ出力します。
+ *  @return         成功時は @c CPLAT_OK 、失敗時は最初に検出した結果コードを返します。
+ *
+ *  トレース種別の生成物は、呼び出し位置を付与して出力する関数形式マクロを提供します。\n
+ *  出力先はカタログが保持するため、出力の前に @c sample_trace_set_tracer で設定します。\n
+ *  未設定のまま出力を要求した場合は、何も出力せずに失敗を返します。
+ *
+ *  トレーサーの出力先は既定でいずれも無効です。\n
+ *  本サンプルは画面で結果を確認するため、標準エラー出力のみを有効にします。
+ *
+ *  トレーサーの破棄は行いません。cplat がプロセスの終了時に自動で破棄するためです。\n
+ *  破棄したあとに出力を要求する場合に限り、破棄の前に出力先へ NULL を設定します。
+ *
+ *  呼び出し位置と実行コンテキストは引数として渡されます。書式が位置指定を持たない項目では、
+ *  組み立てた文字列に現れません。\n
+ *  SAMPLE_TRACE_KEY_STATE_DUMP は 40 番からの位置指定を書式へ持つため、これらの値が出力へ現れます。
+ *
+ *  引数の値はサンプルの表示例として固定しています。
+ */
 static int write_traces(void);
+
+/**
+ *  @brief          カタログの整合を確認し、結果を表示します。
+ *  @param[in]      catalog_name 結果の表示に使うカタログの名前。
+ *  @param[in]      catalog      確認するカタログ識別オブジェクト。
+ *  @return         整合している場合は @c CPLAT_OK 、
+ *                  不正がある場合は @c CPLAT_ERR_MALFORMED_DEFINITION を返します。
+ */
 static int verify_catalog(const char *const catalog_name, const cplat_string_catalog *const catalog);
 
 /** ポインター引数の実例として、アドレスを表示する対象です。 */
@@ -152,18 +210,8 @@ int main(int argc, char *argv[])
     return EXIT_SUCCESS;
 }
 
-/**
- *  @brief          文字列の分類値を、トレース レベルとして読み取ります。
- *  @param[in]      catalog   参照するカタログ識別オブジェクト。NULL は指定できません。
- *  @param[in]      string_key 参照する文字列のキー。
- *  @return         トレース レベルを返します。
- *
- *  分類値はライブラリが解釈しない `int` であり、範囲の保証がありません。\n
- *  範囲外の値やカタログに存在しない文字列キーの 0 を
- *  @c CPLAT_TRACE_LEVEL_NONE へフォールバックし、表示名のインデックスとして安全に使用できるようにします。
- *
- *  分類値の意味付けは本 app の規約であるため、範囲制限処理もこの階層で行います。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static cplat_trace_level trace_level_of(const cplat_string_catalog *const catalog, const int string_key)
 {
     const int category = cplat_string_catalog_get_category(catalog, string_key);
@@ -176,15 +224,8 @@ static cplat_trace_level trace_level_of(const cplat_string_catalog *const catalo
     return (cplat_trace_level)category;
 }
 
-/**
- *  @brief          1 件の文字列を組み立てて標準出力へ表示します。
- *  @param[in]      catalog   参照するカタログ識別オブジェクト。NULL は指定できません。
- *  @param[in]      string_key 表示する文字列のキー。
- *  @param[in]      ...        文字列キーの引数スキーマが定義する順序と型の値。
- *  @return         成功時は @c CPLAT_OK 、失敗時はライブラリの結果コードを返します。
- *
- *  可変長引数をそのまま中継するため、@c cplat_string_catalog_vformat を使用します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int print_string(const cplat_string_catalog *const catalog, const int string_key, ...)
 {
     char text[CPLAT_STRING_CATALOG_TEXT_MAX];
@@ -221,12 +262,8 @@ static int print_string(const cplat_string_catalog *const catalog, const int str
     return CPLAT_OK;
 }
 
-/**
- *  @brief          カタログのすべての文字列を表示します。
- *  @return         成功時は @c CPLAT_OK 、失敗時は最初に検出した結果コードを返します。
- *
- *  引数の値はサンプルとして固定しています。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int print_all_strings(void)
 {
     int result = CPLAT_OK;
@@ -279,26 +316,8 @@ static int print_all_strings(void)
     return result;
 }
 
-/**
- *  @brief          トレース種別のカタログから、トレースへ出力します。
- *  @return         成功時は @c CPLAT_OK 、失敗時は最初に検出した結果コードを返します。
- *
- *  トレース種別の生成物は、呼び出し位置を付与して出力する関数形式マクロを提供します。\n
- *  出力先はカタログが保持するため、出力の前に @c sample_trace_set_tracer で設定します。\n
- *  未設定のまま出力を要求した場合は、何も出力せずに失敗を返します。
- *
- *  トレーサーの出力先は既定でいずれも無効です。\n
- *  本サンプルは画面で結果を確認するため、標準エラー出力のみを有効にします。
- *
- *  トレーサーの破棄は行いません。cplat がプロセスの終了時に自動で破棄するためです。\n
- *  破棄したあとに出力を要求する場合に限り、破棄の前に出力先へ NULL を設定します。
- *
- *  呼び出し位置と実行コンテキストは引数として渡されます。書式が位置指定を持たない項目では、
- *  組み立てた文字列に現れません。\n
- *  SAMPLE_TRACE_KEY_STATE_DUMP は 40 番からの位置指定を書式へ持つため、これらの値が出力へ現れます。
- *
- *  引数の値はサンプルの表示例として固定しています。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int write_traces(void)
 {
     cplat_tracer *tracer;
@@ -365,11 +384,8 @@ static int write_traces(void)
     return result;
 }
 
-/**
- *  @brief          カタログの整合を確認し、結果を表示します。
- *  @return         整合している場合は @c CPLAT_OK 、
- *                  不正がある場合は @c CPLAT_ERR_MALFORMED_DEFINITION を返します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int verify_catalog(const char *const catalog_name, const cplat_string_catalog *const catalog)
 {
     int string_key = 0;

@@ -13,8 +13,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* Doxygen コメントは、ヘッダーに記載 */
-
 struct_meta_internal_parse_field *
 struct_meta_internal_parse_field_create(char *name, char *type_name, int is_struct_type, long array_count, int line,
                                         char *brief, struct_meta_internal_parse_attribute *attributes)
@@ -128,6 +126,8 @@ struct_meta_internal_parse_struct_list_find(const struct_meta_internal_parse_str
     return NULL;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 void struct_meta_internal_parse_attribute_list_destroy(struct_meta_internal_parse_attribute *attributes)
 {
     struct_meta_internal_parse_attribute *current = attributes;
@@ -140,6 +140,8 @@ void struct_meta_internal_parse_attribute_list_destroy(struct_meta_internal_pars
         current = next;
     }
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 void struct_meta_internal_parse_field_destroy(struct_meta_internal_parse_field *fields)
 {
@@ -156,6 +158,8 @@ void struct_meta_internal_parse_field_destroy(struct_meta_internal_parse_field *
     }
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 void struct_meta_internal_parse_field_list_destroy(struct_meta_internal_parse_field_list *list)
 {
     if (list == NULL)
@@ -166,6 +170,8 @@ void struct_meta_internal_parse_field_list_destroy(struct_meta_internal_parse_fi
     struct_meta_internal_parse_field_destroy(list->head);
     free(list);
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 void struct_meta_internal_parse_struct_destroy(struct_meta_internal_parse_struct *items)
 {
@@ -181,6 +187,8 @@ void struct_meta_internal_parse_struct_destroy(struct_meta_internal_parse_struct
         current = next;
     }
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 void struct_meta_internal_parse_struct_list_destroy(struct_meta_internal_parse_struct_list *list)
 {

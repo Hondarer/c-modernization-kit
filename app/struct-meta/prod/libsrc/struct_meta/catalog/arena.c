@@ -33,15 +33,30 @@ struct struct_meta_internal_arena
     arena_chunk *chunks; /**< 塊の連結リストです。先頭が最も新しい塊です。 */
 };
 
+/**
+ *  @brief          指定した容量の塊を確保し、アリーナの先頭へつなぎます。
+ *  @param[in,out]  arena     確保元。
+ *  @param[in]      capacity  塊のバイト数。
+ *  @return         つないだ塊です。確保できない場合は NULL を返します。
+ */
 static arena_chunk *add_chunk(struct_meta_internal_arena *arena, size_t capacity);
+
+/**
+ *  @brief          塊の中で、アラインメントを満たす次の位置を求めます。
+ *  @param[in]      chunk      対象の塊。
+ *  @param[in]      alignment  必要なアラインメント。
+ *  @return         塊の先頭からの位置を返します。
+ */
 static size_t aligned_offset(const arena_chunk *chunk, size_t alignment);
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 struct_meta_internal_arena *struct_meta_internal_arena_create(void)
 {
     return (struct_meta_internal_arena *)calloc(1, sizeof(struct_meta_internal_arena));
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 void *struct_meta_internal_arena_allocate(struct_meta_internal_arena *arena, size_t size, size_t alignment)
 {
@@ -93,6 +108,8 @@ void *struct_meta_internal_arena_allocate(struct_meta_internal_arena *arena, siz
     return result;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 char *struct_meta_internal_arena_copy_string(struct_meta_internal_arena *arena, const char *text)
 {
     if (text == NULL)
@@ -111,6 +128,8 @@ char *struct_meta_internal_arena_copy_string(struct_meta_internal_arena *arena, 
 
     return copy;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 void struct_meta_internal_arena_destroy(struct_meta_internal_arena *arena)
 {
@@ -131,12 +150,8 @@ void struct_meta_internal_arena_destroy(struct_meta_internal_arena *arena)
     free(arena);
 }
 
-/**
- *  @brief          指定した容量の塊を確保し、アリーナの先頭へつなぎます。
- *  @param[in,out]  arena     確保元。
- *  @param[in]      capacity  塊のバイト数。
- *  @return         つないだ塊です。確保できない場合は NULL を返します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static arena_chunk *add_chunk(struct_meta_internal_arena *arena, size_t capacity)
 {
     arena_chunk *chunk = (arena_chunk *)calloc(1, sizeof(*chunk));
@@ -160,12 +175,8 @@ static arena_chunk *add_chunk(struct_meta_internal_arena *arena, size_t capacity
     return chunk;
 }
 
-/**
- *  @brief          塊の中で、アラインメントを満たす次の位置を求めます。
- *  @param[in]      chunk      対象の塊。
- *  @param[in]      alignment  必要なアラインメント。
- *  @return         塊の先頭からの位置を返します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static size_t aligned_offset(const arena_chunk *chunk, size_t alignment)
 {
     const uintptr_t base = (uintptr_t)chunk->bytes + (uintptr_t)chunk->used;

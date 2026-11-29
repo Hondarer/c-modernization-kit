@@ -26,8 +26,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* Doxygen コメントは、ヘッダーに記載 */
-
 int struct_meta_json_file_save(const struct_meta_descriptor *desc, const void *instance, const char *path)
 {
     if ((desc == NULL) || (instance == NULL) || (path == NULL))
@@ -99,8 +97,6 @@ int struct_meta_json_file_save(const struct_meta_descriptor *desc, const void *i
 
     return CPLAT_OK;
 }
-
-/* Doxygen コメントは、ヘッダーに記載 */
 
 int struct_meta_json_file_load(const struct_meta_descriptor *desc, const char *path, void *instance)
 {

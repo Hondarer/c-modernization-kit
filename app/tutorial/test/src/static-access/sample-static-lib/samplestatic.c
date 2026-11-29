@@ -23,7 +23,7 @@
  */
 static int static_int;
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int samplestatic(void)
 {

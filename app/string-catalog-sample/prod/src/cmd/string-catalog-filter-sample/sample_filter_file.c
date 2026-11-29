@@ -36,9 +36,20 @@ static const unsigned char s_utf8_bom[] = {0xEFU, 0xBBU, 0xBFU};
 #define DECOMPILE_BUFFER_SIZE ((size_t)CPLAT_STRING_CATALOG_FILTER_LINE_WIDTH_MAX * 2U)
 
 static void trim_newline(char *line);
+
+/**
+ *  @brief          ファイルの行を、行幅ごとの条件式リストの配列へ読み込みます。
+ *  @param[in]      stream          読み込むストリーム。
+ *  @param[in]      line_width      行幅。
+ *  @param[out]     rows            条件式リストの配列。@ref SAMPLE_FILTER_FILE_LINE_MAX 行分を 0 で埋めておきます。
+ *  @param[out]     too_long        行幅を超えた行の印。@ref SAMPLE_FILTER_FILE_LINE_MAX 要素。
+ *  @param[out]     line_count_out  読み込んだ行数。
+ *  @return         成功時は `CPLAT_OK`、行数の上限を超えた場合は `CPLAT_ERR_LIMIT_EXCEEDED`、
+ *                  読み取りに失敗した場合は `CPLAT_ERR_UNKNOWN` を返します。
+ */
 static int read_rows(FILE *stream, const size_t line_width, char *rows, bool *too_long, size_t *line_count_out);
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int sample_filter_file_load(const char *path, const size_t line_capacity, const size_t line_width, void *image,
                             const size_t image_size, cplat_string_catalog_filter_diagnostic *diagnostics,
@@ -150,7 +161,7 @@ int sample_filter_file_load(const char *path, const size_t line_capacity, const 
     return ret;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int sample_filter_file_save(const char *path, const void *image, const size_t image_size)
 {
@@ -205,16 +216,8 @@ static void trim_newline(char *line)
     }
 }
 
-/**
- *  @brief          ファイルの行を、行幅ごとの条件式リストの配列へ読み込みます。
- *  @param[in]      stream          読み込むストリーム。
- *  @param[in]      line_width      行幅。
- *  @param[out]     rows            条件式リストの配列。@ref SAMPLE_FILTER_FILE_LINE_MAX 行分を 0 で埋めておきます。
- *  @param[out]     too_long        行幅を超えた行の印。@ref SAMPLE_FILTER_FILE_LINE_MAX 要素。
- *  @param[out]     line_count_out  読み込んだ行数。
- *  @return         成功時は `CPLAT_OK`、行数の上限を超えた場合は `CPLAT_ERR_LIMIT_EXCEEDED`、
- *                  読み取りに失敗した場合は `CPLAT_ERR_UNKNOWN` を返します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int read_rows(FILE *stream, const size_t line_width, char *rows, bool *too_long, size_t *line_count_out)
 {
     /* 行幅いっぱいの行に、BOM (3 [byte])、改行 (最大 2 [byte])、NUL を加えても収まる大きさ */

@@ -67,15 +67,73 @@ typedef struct added_descriptor_log
     size_t capacity;                      /**< @c items の要素数です。 */
 } added_descriptor_log;
 
+/**
+ *  @brief          登録簿を必要に応じて構築します。
+ *  @return         @c CPLAT_OK 、または @c CPLAT_ERR_OUT_OF_MEMORY を返します。
+ */
 static int ensure_registry(void);
+
+/**
+ *  @brief          登録簿から記述子の索引レコードを引き当てます。
+ *  @param[in]      descriptor  引き当てる記述子です。
+ *  @return         見つかれば索引レコード、無ければ NULL を返します。
+ */
 static const index_record *find_record(const struct_meta_descriptor *descriptor);
+
+/**
+ *  @brief          フィールド名の表を構築します。
+ *  @param[in]      descriptor  対象の記述子。検査に成功した記述子であること。
+ *  @param[out]     table_out   構築した表の格納先。表を作らない場合は NULL を格納します。
+ *  @return         @c CPLAT_OK (表を作った場合と、意図して作らない場合)、
+ *                  @c CPLAT_ERR_OUT_OF_MEMORY 、または @c CPLAT_ERR_UNKNOWN を返します。
+ *
+ *  フィールドが 0 個の場合と、名前が長すぎるフィールドを含む場合は、表を作らず、成功を返します。
+ *  表の作成が @c CPLAT_ERR_OUT_OF_MEMORY のときは、そのまま返します。
+ *  それ以外の作成の失敗と、追加の失敗は @c CPLAT_ERR_UNKNOWN です。
+ *  失敗した場合は、作りかけの表を解放します。
+ */
 static int build_field_names(const struct_meta_descriptor *descriptor, cplat_hashtable **table_out);
+
+/**
+ *  @brief          取り消しの記録へ、1 要素分の空きを用意します。
+ *  @param[in,out]  log  取り消しの記録です。
+ *  @return         @c CPLAT_OK 、または @c CPLAT_ERR_OUT_OF_MEMORY を返します。
+ *
+ *  登録簿へ追加する前に呼びます。確保に失敗した場合は登録簿へ追加しないため、
+ *  記録と登録簿の内容がずれません。
+ *  失敗した cplat_realloc() は元の領域を解放しないため、成功したときだけ代入します。
+ */
 static int reserve_added_descriptor(added_descriptor_log *log);
+
+/**
+ *  @brief          この呼び出しで追加した記録を、末尾から取り消します。
+ *  @param[in]      log  取り消す記録です。
+ *
+ *  取り消しは、やり直しがネスト先へ届かないことを避けるために行います。
+ *  親だけが残ると、次の登録は親を登録済みと見てネスト先へ進みません。
+ *  記録に載せた記述子だけを対象にし、再帰では解除しません。
+ *  呼び出しの前から登録されていた記述子と、共有されたネスト先には触れません。
+ *  ensure_registry() が構築した登録簿は、空のまま残します。
+ */
 static void rollback_added_descriptors(const added_descriptor_log *log);
+
+/**
+ *  @brief          記述子 1 個と、そのネスト先を再帰的に登録します。
+ *  @param[in]      descriptor  登録する記述子です。
+ *  @param[in,out]  log         この呼び出しで追加した記述子の記録です。
+ *  @return         @c CPLAT_OK 、@c CPLAT_ERR_OUT_OF_MEMORY 、または
+ *                  @c CPLAT_ERR_UNKNOWN を返します。
+ */
 static int register_descriptor(const struct_meta_descriptor *descriptor, added_descriptor_log *log);
+
+/**
+ *  @brief          記述子 1 個と、そのネスト先を再帰的に登録解除します。
+ *  @param[in]      descriptor  登録解除する記述子です。
+ *  @return         @c CPLAT_OK 、または @c CPLAT_ERR_NOT_FOUND を返します。
+ */
 static int unregister_descriptor(const struct_meta_descriptor *descriptor);
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_index_register(const struct_meta_descriptor *descriptor)
 {
@@ -102,7 +160,7 @@ int struct_meta_index_register(const struct_meta_descriptor *descriptor)
     return ret;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_index_unregister(const struct_meta_descriptor *descriptor)
 {
@@ -114,7 +172,7 @@ int struct_meta_index_unregister(const struct_meta_descriptor *descriptor)
     return unregister_descriptor(descriptor);
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_internal_index_find_validation(const struct_meta_descriptor *descriptor, int *result_out)
 {
@@ -134,7 +192,7 @@ int struct_meta_internal_index_find_validation(const struct_meta_descriptor *des
     return CPLAT_OK;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_internal_index_find_field(const struct_meta_descriptor *descriptor, const char *name,
                                           size_t name_length, size_t *index_out)
@@ -173,10 +231,8 @@ int struct_meta_internal_index_find_field(const struct_meta_descriptor *descript
     return CPLAT_OK;
 }
 
-/**
- *  @brief          登録簿を必要に応じて構築します。
- *  @return         @c CPLAT_OK 、または @c CPLAT_ERR_OUT_OF_MEMORY を返します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int ensure_registry(void)
 {
     if (s_registry != NULL)
@@ -208,10 +264,8 @@ static int ensure_registry(void)
     return CPLAT_OK;
 }
 
-/**
- *  @brief          登録簿から記述子の索引レコードを引き当てます。
- *  @return         見つかれば索引レコード、無ければ NULL を返します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static const index_record *find_record(const struct_meta_descriptor *descriptor)
 {
     if (s_registry == NULL)
@@ -229,18 +283,8 @@ static const index_record *find_record(const struct_meta_descriptor *descriptor)
     return (const index_record *)value;
 }
 
-/**
- *  @brief          フィールド名の表を構築します。
- *  @param[in]      descriptor  対象の記述子。検査に成功した記述子であること。
- *  @param[out]     table_out   構築した表の格納先。表を作らない場合は NULL を格納します。
- *  @return         @c CPLAT_OK (表を作った場合と、意図して作らない場合)、
- *                  @c CPLAT_ERR_OUT_OF_MEMORY 、または @c CPLAT_ERR_UNKNOWN を返します。
- *
- *  フィールドが 0 個の場合と、名前が長すぎるフィールドを含む場合は、表を作らず、成功を返します。
- *  表の作成が @c CPLAT_ERR_OUT_OF_MEMORY のときは、そのまま返します。
- *  それ以外の作成の失敗と、追加の失敗は @c CPLAT_ERR_UNKNOWN です。
- *  失敗した場合は、作りかけの表を解放します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int build_field_names(const struct_meta_descriptor *descriptor, cplat_hashtable **table_out)
 {
     *table_out = NULL;
@@ -304,14 +348,8 @@ static int build_field_names(const struct_meta_descriptor *descriptor, cplat_has
     return CPLAT_OK;
 }
 
-/**
- *  @brief          取り消しの記録へ、1 要素分の空きを用意します。
- *  @return         @c CPLAT_OK 、または @c CPLAT_ERR_OUT_OF_MEMORY を返します。
- *
- *  登録簿へ追加する前に呼びます。確保に失敗した場合は登録簿へ追加しないため、
- *  記録と登録簿の内容がずれません。
- *  失敗した cplat_realloc() は元の領域を解放しないため、成功したときだけ代入します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int reserve_added_descriptor(added_descriptor_log *log)
 {
     if (log->count < log->capacity)
@@ -333,15 +371,8 @@ static int reserve_added_descriptor(added_descriptor_log *log)
     return CPLAT_OK;
 }
 
-/**
- *  @brief          この呼び出しで追加した記録を、末尾から取り消します。
- *
- *  取り消しは、やり直しがネスト先へ届かないことを避けるために行います。
- *  親だけが残ると、次の登録は親を登録済みと見てネスト先へ進みません。
- *  記録に載せた記述子だけを対象にし、再帰では解除しません。
- *  呼び出しの前から登録されていた記述子と、共有されたネスト先には触れません。
- *  ensure_registry() が構築した登録簿は、空のまま残します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void rollback_added_descriptors(const added_descriptor_log *log)
 {
     for (size_t i = log->count; i > 0U; i--)
@@ -362,13 +393,8 @@ static void rollback_added_descriptors(const added_descriptor_log *log)
     }
 }
 
-/**
- *  @brief          記述子 1 個と、そのネスト先を再帰的に登録します。
- *  @param[in]      descriptor  登録する記述子です。
- *  @param[in,out]  log         この呼び出しで追加した記述子の記録です。
- *  @return         @c CPLAT_OK 、@c CPLAT_ERR_OUT_OF_MEMORY 、または
- *                  @c CPLAT_ERR_UNKNOWN を返します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int register_descriptor(const struct_meta_descriptor *descriptor, added_descriptor_log *log)
 {
     if (find_record(descriptor) != NULL)
@@ -429,10 +455,8 @@ static int register_descriptor(const struct_meta_descriptor *descriptor, added_d
     return CPLAT_OK;
 }
 
-/**
- *  @brief          記述子 1 個と、そのネスト先を再帰的に登録解除します。
- *  @return         @c CPLAT_OK 、または @c CPLAT_ERR_NOT_FOUND を返します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int unregister_descriptor(const struct_meta_descriptor *descriptor)
 {
     const index_record *record = find_record(descriptor);

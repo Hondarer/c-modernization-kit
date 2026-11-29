@@ -22,7 +22,7 @@
  */
 static uint64_t now_monotonic_ms(void);
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 uint64_t pos_ipc_deadline_from_timeout(int timeout_ms)
 {
@@ -39,7 +39,7 @@ uint64_t pos_ipc_deadline_from_timeout(int timeout_ms)
     return now_monotonic_ms() + (uint64_t)timeout_ms;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int pos_ipc_deadline_remaining_ms(uint64_t deadline_ms)
 {
@@ -61,6 +61,8 @@ int pos_ipc_deadline_remaining_ms(uint64_t deadline_ms)
 
     return (remaining > (uint64_t)INT32_MAX) ? INT32_MAX : (int)remaining;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static uint64_t now_monotonic_ms(void)
 {

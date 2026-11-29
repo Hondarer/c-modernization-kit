@@ -202,6 +202,8 @@ int main(int argc, char *argv[])
     return 2;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static int parse_child_id_str(const char *value, uint32_t *child_id_out)
 {
     char *endptr = NULL;
@@ -223,12 +225,16 @@ static int parse_child_id_str(const char *value, uint32_t *child_id_out)
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static void print_child_status(const pos_child_status *status)
 {
     printf("child_id=%u state=%s pid=%u start_count=%u has_last_exit_code=%u last_exit_code=%d\n",
            (unsigned int)status->child_id, pos_orch_child_state_name(status->state), (unsigned int)status->pid,
            (unsigned int)status->start_count, (unsigned int)status->has_last_exit_code, (int)status->last_exit_code);
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int run_child_echo(const pos_orch_config *config, uint32_t child_id, const char *message, int persistent_count,
                           int timeout_ms)

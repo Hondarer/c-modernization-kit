@@ -381,49 +381,204 @@ static void emit_buffer_allocated(const void *buffer, const size_t byte_count);
 static void emit_job_failed(const uint64_t job_id, const int error_code);
 static void emit_command_received(const int command, const int status, const int64_t delta);
 static void emit_worker_wait_failed(const uint32_t worker_index, const int32_t result);
+
+/**
+ *  @brief          1 ティック分のジョブ系 5 種類のトレースを、カタログの定義順に出力します。
+ *  @param[in]      worker_index ワーカー番号。
+ *  @param[in]      tick         ティック番号。
+ *
+ *  値はワーカー番号とティック番号から変化させます。\n
+ *  WORKER_STARTED と WORKER_STOPPED は、スレッドの開始時と終了時に 1 回ずつ出力します。
+ *  8 種類すべてを 1 回ずつ出力する確認には emit コマンドを使います。
+ */
 static void emit_worker_cycle(const unsigned int worker_index, const uint64_t tick);
+
 static void filter_sample_worker_thread_proc(void *arg);
 static int ensure_worker_sync(void);
 static void stop_all_workers(void);
 static void dispose_worker_sync(void);
+
+/**
+ *  @brief          表示のしきい値で選別し、通過したトレースだけを pinned-prompt の STDOUT へ表示します。
+ *  @param[in]      prev      次のフックへ渡す前エントリ。
+ *  @param[in]      handle    トレースを出力したトレーサー。次のフックへ渡します。
+ *  @param[in]      level     表示のしきい値と比較するトレース レベル。
+ *  @param[in]      timestamp 次のフックへ渡すトレースの時刻。
+ *  @param[in]      message   表示するメッセージ。
+ *  @param[in,out]  context   表示先の画面 (`cplat_pinned_prompt *`)。
+ *
+ *  強制出力のレベルは負の値のため `level <= threshold` を常に満たし、必ず通過します。\n
+ *  その場合は、元のレベルを添えて `[FORCE:<レベル>]` の形式で表示します。
+ */
 static void filter_sample_trace_hook(cplat_tracer_hook_entry *prev, cplat_tracer *handle, const cplat_trace_level level,
                                      const cplat_timespec *timestamp, const char *message, void *context);
+
+/**
+ *  @brief          コマンドの表示区間を開始し、区間の始まりの空行を表示します。
+ *  @param[in,out]  screen 表示先の画面。
+ *
+ *  以降、他スレッドのトレースの表示を保留します。\n
+ *  直前の区間の終わりの空行のあとに表示がなければ、始まりの空行は省きます。\n
+ *  判定と区間の開始を同じロックの下で行うため、判定から空行の表示までに他スレッドの表示は割り込みません。
+ */
 static void begin_command_section(cplat_pinned_prompt *screen);
+
+/**
+ *  @brief          コマンドの表示区間を終了します。
+ *  @param[in,out]  screen 表示先の画面。
+ *
+ *  区間の終わりの空行を表示し、保留した表示をまとめて表示します。\n
+ *  保留の表示と区間の終了を同じロックの下で行い、保留の表示の途中へ新しい表示が割り込まないようにします。
+ */
 static void end_command_section(cplat_pinned_prompt *screen);
+
 static void print_column_marker(cplat_pinned_prompt *screen, const size_t column);
 static void print_diagnostic(cplat_pinned_prompt *screen, const char *expression,
                              const cplat_string_catalog_filter_diagnostic *diagnostic);
+
+/**
+ *  @brief          フィルター オブジェクトの条件式を 1 行ずつ表示します。
+ *  @param[in,out]  screen          表示先の画面。
+ *  @param[in]      image           フィルター オブジェクト。
+ *  @param[in]      image_size      @p image のバイト数。
+ *  @param[in]      describing_slot @p image を適用したスロット。行の有効、無効と説明文をこのスロットから得ます。
+ *                                  編集中イメージのように適用前の場合は NULL を指定し、条件式だけを表示します。
+ */
 static void print_filter_lines(cplat_pinned_prompt *screen, const unsigned char *image, const size_t image_size,
                                cplat_string_catalog_filter_slot *describing_slot);
+
 static void print_help(cplat_pinned_prompt *screen);
 static const char *argument_kind_label(const cplat_string_catalog_argument_kind kind);
+
+/**
+ *  @brief          条件式から参照できるコンテキスト引数の一覧を表示します。
+ *  @param[in,out]  screen 表示先の画面。
+ *
+ *  カタログの引数定義から作ります。生成器が全項目に同じコンテキスト引数を付けるため、先頭の項目の定義を使います。\n
+ *  利用者の引数は項目ごとに異なり、定義ファイルで確認できるため、ここではコンテキスト引数だけを表示します。
+ */
 static void print_context_table(cplat_pinned_prompt *screen);
+
+/**
+ *  @brief          分類値として指定できるレベルの名前と列挙値の対応を表示します。
+ *  @param[in,out]  screen 表示先の画面。
+ *
+ *  説明文と入力の確認に使う `s_category_names` から作ります。レベルの名前と値の対応を 1 か所だけで定めるためです。
+ */
 static void print_level_table(cplat_pinned_prompt *screen);
+
 static void print_usage(cplat_pinned_prompt *screen);
+
+/**
+ *  @brief          スロットに適用されている条件式を、説明文とともに表示します。
+ *  @param[in,out]  screen 表示先の画面。
+ *  @param[in]      slot   表示するスロット。
+ *
+ *  list と draft が共有します。無効な行には [無効: 原因] を付け、有効な行には説明文を添えます。
+ */
 static void print_slot_lines(cplat_pinned_prompt *screen, cplat_string_catalog_filter_slot *slot);
+
 static void command_list(cplat_pinned_prompt *screen);
+
+/**
+ *  @brief          編集中イメージを下見用のスロットで確かめ、型が合わない比較要素の警告を表示します。
+ *  @param[in,out]  screen     表示先の画面。
+ *  @param[in]      line_index 警告を表示する行 (0 起点)。すべての行は FILTER_SAMPLE_ALL_LINES。
+ *
+ *  警告は条件を無効にせず、そのまま公開できます。
+ *  型の合わない項目では比較が偽になるため、意図と違う判定にならないかを利用者が確かめられるようにします。\n
+ *  確認は下見用のスロットの判定に使う内容を変えないため、draft や apply の前後どちらでも呼び出せます。
+ */
 static void print_type_warnings(cplat_pinned_prompt *screen, const size_t line_index);
+
+/**
+ *  @brief          編集中の条件式を、説明文とともに表示します。
+ *  @param[in,out]  screen 表示先の画面。
+ *
+ *  編集中イメージを下見用のスロットへ適用し、list と同じ手順で表示します。\n
+ *  適用前に、名前を解決できない行を [無効: 原因] として確認できます。
+ */
 static void command_draft(cplat_pinned_prompt *screen);
+
+/**
+ *  @brief          編集した行を下見用のスロットで確かめ、レベルの指定に誤りがあれば編集を取り消します。
+ *  @param[in,out]  screen     表示先の画面。
+ *  @param[in]      expression 編集した条件式。
+ *  @param[in]      line_index 編集した行 (0 起点)。
+ *  @return         編集を取り消した場合は 1、受け付けた場合は 0 を返します。
+ *
+ *  レベルの名前と範囲は、分類値の名前を設定したスロットへ適用して初めて確かめられます。
+ *  コンパイルはカタログ定義にも分類値の意味にも依存しないためです。\n
+ *  このコマンドは分類値をトレース レベルとして扱うため、レベルの誤りは入力の時点で拒否します。
+ *  呼び出し側は、編集の前に編集中イメージを `s_draft_backup` へ退避しておきます。
+ */
 static int reject_invalid_level(cplat_pinned_prompt *screen, const char *expression, const size_t line_index);
+
 static void command_add(cplat_pinned_prompt *screen, const char *expression);
 static void command_insert(cplat_pinned_prompt *screen, char *arg);
 static void command_edit(cplat_pinned_prompt *screen, char *arg);
 static void command_delete(cplat_pinned_prompt *screen, char *arg);
 static void command_clear(cplat_pinned_prompt *screen);
+
+/**
+ *  @brief          条件式リストのファイルを編集中イメージへ読み込みます。
+ *  @param[in,out]  screen 表示先の画面。
+ *  @param[in]      path   読み込む条件式リストのファイルのパス。NULL の場合は読み込まず、エラーを表示します。
+ *
+ *  ファイルの行番号で、無効にした行と原因を表示します。名前の解決などは、draft と apply の時点で確かめます。
+ */
 static void command_load(cplat_pinned_prompt *screen, const char *path);
+
 static void command_save(cplat_pinned_prompt *screen, const char *path);
 static void command_revert(cplat_pinned_prompt *screen);
 static void command_image(cplat_pinned_prompt *screen);
+
+/**
+ *  @brief          編集中イメージを共有メモリへ公開します。
+ *  @param[in,out]  screen 表示先の画面。
+ *
+ *  公開するだけで、このプロセスのフィルター スロットには何もしません。
+ *  各プロセスは、次のトレース出力で公開内容の変化に気付いて取り込みます。\n
+ *  名前を解決できない行は、公開の前に下見用のスロットで確かめて表示します。
+ */
 static void command_apply(cplat_pinned_prompt *screen);
+
 static void command_state(cplat_pinned_prompt *screen);
 static void command_display(cplat_pinned_prompt *screen, const char *arg);
 static void command_emit(cplat_pinned_prompt *screen);
 static void command_start(cplat_pinned_prompt *screen, char *arg);
 static void command_stop(cplat_pinned_prompt *screen);
+
+/**
+ *  @brief          出力言語を取得または設定します。
+ *  @param[in,out]  screen 表示先の画面。
+ *  @param[in]      arg    設定する言語。NULL または空文字列の場合は、現在の言語を表示します。
+ *
+ *  トレースの文字列と、list の説明文の文型が切り替わります。\n
+ *  説明文の文型は日本語とニュートラル言語だけを持ち、英語ではニュートラル言語の文型を使います。
+ */
 static void command_language(cplat_pinned_prompt *screen, const char *arg);
+
+/**
+ *  @brief          一時ディレクトリの共有メモリを、書き込み側と読み取り側の 2 つのハンドルで開きます。
+ *  @return         成功時は `CPLAT_OK`、失敗時はその結果コードを返します。
+ *
+ *  共有メモリは一時ディレクトリの固定の名前のファイルです。同じ名前を開いたほかのプロセスと内容を共有します。\n
+ *  2 つのハンドルは同じ排他を共有します。書き込み側は apply の公開に、読み取り側はトレース出力の取り込みに使います。
+ */
 static int open_share(void);
+
 static void close_share(void);
+
+/**
+ *  @brief          配布の状態を表示します。
+ *  @param[in,out]  screen 表示先の画面。
+ *
+ *  共有メモリの版番号と、このプロセスのフィルター スロットが取り込んだ版番号を並べて表示します。
+ *  取り込みは次のトレース出力で行われるため、公開の直後は 2 つの版番号が一致しません。
+ */
 static void command_status(cplat_pinned_prompt *screen);
+
 static void process_line(cplat_pinned_prompt *screen, char *line, int *exit_requested_out);
 
 /** 引数種別の表示名です。cplat_string_catalog_argument_kind の値をインデックスとして参照します。 */
@@ -827,13 +982,8 @@ static void emit_worker_wait_failed(const uint32_t worker_index, const int32_t r
     (void)sample_worker_trace_key_worker_wait_failed(worker_index, result);
 }
 
-/**
- *  @brief          1 ティック分のジョブ系 5 種類のトレースを、カタログの定義順に出力します。
- *
- *  値はワーカー番号とティック番号から変化させます。\n
- *  WORKER_STARTED と WORKER_STOPPED は、スレッドの開始時と終了時に 1 回ずつ出力します。
- *  8 種類すべてを 1 回ずつ出力する確認には emit コマンドを使います。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void emit_worker_cycle(const unsigned int worker_index, const uint64_t tick)
 {
     char job_name[FILTER_SAMPLE_JOB_NAME_SIZE];
@@ -1040,12 +1190,8 @@ static void dispose_worker_sync(void)
  * この節の関数の cplat_pinned_prompt_printf の戻り値は明示的に破棄する。
  */
 
-/**
- *  @brief          表示のしきい値で選別し、通過したトレースだけを pinned-prompt の STDOUT へ表示します。
- *
- *  強制出力のレベルは負の値のため `level <= threshold` を常に満たし、必ず通過します。\n
- *  その場合は、元のレベルを添えて `[FORCE:<レベル>]` の形式で表示します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void filter_sample_trace_hook(cplat_tracer_hook_entry *prev, cplat_tracer *handle, const cplat_trace_level level,
                                      const cplat_timespec *timestamp, const char *message, void *context)
 {
@@ -1102,13 +1248,8 @@ static void filter_sample_trace_hook(cplat_tracer_hook_entry *prev, cplat_tracer
     cplat_tracer_call_next_hook(prev, handle, level, timestamp, message);
 }
 
-/**
- *  @brief          コマンドの表示区間を開始し、区間の始まりの空行を表示します。
- *
- *  以降、他スレッドのトレースの表示を保留します。\n
- *  直前の区間の終わりの空行のあとに表示がなければ、始まりの空行は省きます。\n
- *  判定と区間の開始を同じロックの下で行うため、判定から空行の表示までに他スレッドの表示は割り込みません。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void begin_command_section(cplat_pinned_prompt *screen)
 {
     int needs_blank;
@@ -1126,12 +1267,8 @@ static void begin_command_section(cplat_pinned_prompt *screen)
     }
 }
 
-/**
- *  @brief          コマンドの表示区間を終了します。
- *
- *  区間の終わりの空行を表示し、保留した表示をまとめて表示します。\n
- *  保留の表示と区間の終了を同じロックの下で行い、保留の表示の途中へ新しい表示が割り込まないようにします。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void end_command_section(cplat_pinned_prompt *screen)
 {
     cplat_local_lock_lock(s_output_lock);
@@ -1201,14 +1338,8 @@ static void print_diagnostic(cplat_pinned_prompt *screen, const char *expression
  * 診断の出力先がほかにないため、この節の関数の cplat_pinned_prompt_printf の戻り値は明示的に破棄する。
  */
 
-/**
- *  @brief          フィルター オブジェクトの条件式を 1 行ずつ表示します。
- *  @param[in,out]  screen          表示先の画面。
- *  @param[in]      image           フィルター オブジェクト。
- *  @param[in]      image_size      @p image のバイト数。
- *  @param[in]      describing_slot @p image を適用したスロット。行の有効、無効と説明文をこのスロットから得ます。
- *                                  編集中イメージのように適用前の場合は NULL を指定し、条件式だけを表示します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void print_filter_lines(cplat_pinned_prompt *screen, const unsigned char *image, const size_t image_size,
                                cplat_string_catalog_filter_slot *describing_slot)
 {
@@ -1332,12 +1463,8 @@ static const char *argument_kind_label(const cplat_string_catalog_argument_kind 
     return s_argument_kind_labels[(unsigned int)kind];
 }
 
-/**
- *  @brief          条件式から参照できるコンテキスト引数の一覧を表示します。
- *
- *  カタログの引数定義から作ります。生成器が全項目に同じコンテキスト引数を付けるため、先頭の項目の定義を使います。\n
- *  利用者の引数は項目ごとに異なり、定義ファイルで確認できるため、ここではコンテキスト引数だけを表示します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void print_context_table(cplat_pinned_prompt *screen)
 {
     const cplat_string_catalog *catalog = sample_worker_trace_catalog();
@@ -1369,11 +1496,8 @@ static void print_context_table(cplat_pinned_prompt *screen)
     }
 }
 
-/**
- *  @brief          分類値として指定できるレベルの名前と列挙値の対応を表示します。
- *
- *  説明文と入力の確認に使う s_category_names から作ります。レベルの名前と値の対応を 1 か所だけで定めるためです。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void print_level_table(cplat_pinned_prompt *screen)
 {
     (void)cplat_pinned_prompt_printf(screen, CPLAT_PINNED_PROMPT_CHANNEL_STDOUT,
@@ -1418,11 +1542,8 @@ static void print_usage(cplat_pinned_prompt *screen)
     }
 }
 
-/**
- *  @brief          スロットに適用されている条件式を、説明文とともに表示します。
- *
- *  list と draft が共有します。無効な行には [無効: 原因] を付け、有効な行には説明文を添えます。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void print_slot_lines(cplat_pinned_prompt *screen, cplat_string_catalog_filter_slot *slot)
 {
     static unsigned char snapshot_image[FILTER_SAMPLE_IMAGE_SIZE];
@@ -1460,15 +1581,8 @@ static void command_list(cplat_pinned_prompt *screen)
     print_slot_lines(screen, s_slot);
 }
 
-/**
- *  @brief          編集中イメージを下見用のスロットで確かめ、型が合わない比較要素の警告を表示します。
- *  @param[in,out]  screen     表示先の画面。
- *  @param[in]      line_index 警告を表示する行 (0 起点)。すべての行は FILTER_SAMPLE_ALL_LINES。
- *
- *  警告は条件を無効にせず、そのまま公開できます。
- *  型の合わない項目では比較が偽になるため、意図と違う判定にならないかを利用者が確かめられるようにします。\n
- *  確認は下見用のスロットの判定に使う内容を変えないため、draft や apply の前後どちらでも呼び出せます。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void print_type_warnings(cplat_pinned_prompt *screen, const size_t line_index)
 {
     cplat_string_catalog_filter_warning warnings[FILTER_SAMPLE_WARNING_CAPACITY];
@@ -1505,12 +1619,8 @@ static void print_type_warnings(cplat_pinned_prompt *screen, const size_t line_i
     }
 }
 
-/**
- *  @brief          編集中の条件式を、説明文とともに表示します。
- *
- *  編集中イメージを下見用のスロットへ適用し、list と同じ手順で表示します。\n
- *  適用前に、名前を解決できない行を [無効: 原因] として確認できます。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void command_draft(cplat_pinned_prompt *screen)
 {
     int ret;
@@ -1529,18 +1639,8 @@ static void command_draft(cplat_pinned_prompt *screen)
     print_type_warnings(screen, FILTER_SAMPLE_ALL_LINES);
 }
 
-/**
- *  @brief          編集した行を下見用のスロットで確かめ、レベルの指定に誤りがあれば編集を取り消します。
- *  @param[in,out]  screen     表示先の画面。
- *  @param[in]      expression 編集した条件式。
- *  @param[in]      line_index 編集した行 (0 起点)。
- *  @return         編集を取り消した場合は 1、受け付けた場合は 0 を返します。
- *
- *  レベルの名前と範囲は、分類値の名前を設定したスロットへ適用して初めて確かめられます。
- *  コンパイルはカタログ定義にも分類値の意味にも依存しないためです。\n
- *  このコマンドは分類値をトレース レベルとして扱うため、レベルの誤りは入力の時点で拒否します。
- *  呼び出し側は、編集の前に編集中イメージを s_draft_backup へ退避しておきます。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int reject_invalid_level(cplat_pinned_prompt *screen, const char *expression, const size_t line_index)
 {
     cplat_string_catalog_filter_diagnostic diagnostics[FILTER_SAMPLE_LINE_CAPACITY];
@@ -1819,11 +1919,8 @@ static void command_clear(cplat_pinned_prompt *screen)
     (void)cplat_pinned_prompt_printf(screen, CPLAT_PINNED_PROMPT_CHANNEL_STDOUT, "編集中イメージを空にしました。\n");
 }
 
-/**
- *  @brief          条件式リストのファイルを編集中イメージへ読み込みます。
- *
- *  ファイルの行番号で、無効にした行と原因を表示します。名前の解決などは、draft と apply の時点で確かめます。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void command_load(cplat_pinned_prompt *screen, const char *path)
 {
     cplat_string_catalog_filter_diagnostic diagnostics[FILTER_SAMPLE_DIAGNOSTIC_CAPACITY];
@@ -1975,13 +2072,8 @@ static void command_image(cplat_pinned_prompt *screen)
     }
 }
 
-/**
- *  @brief          編集中イメージを共有メモリへ公開します。
- *
- *  公開するだけで、このプロセスのフィルター スロットには何もしません。
- *  各プロセスは、次のトレース出力で公開内容の変化に気付いて取り込みます。\n
- *  名前を解決できない行は、公開の前に下見用のスロットで確かめて表示します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void command_apply(cplat_pinned_prompt *screen)
 {
     cplat_string_catalog_filter_diagnostic diagnostics[FILTER_SAMPLE_DIAGNOSTIC_CAPACITY];
@@ -2220,12 +2312,8 @@ static void command_stop(cplat_pinned_prompt *screen)
     (void)cplat_pinned_prompt_printf(screen, CPLAT_PINNED_PROMPT_CHANNEL_STDOUT, "ワーカーを停止しました。\n");
 }
 
-/**
- *  @brief          出力言語を取得または設定します。
- *
- *  トレースの文字列と、list の説明文の文型が切り替わります。\n
- *  説明文の文型は日本語とニュートラル言語だけを持ち、英語ではニュートラル言語の文型を使います。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void command_language(cplat_pinned_prompt *screen, const char *arg)
 {
     cplat_string_catalog_language language = CPLAT_STRING_CATALOG_LANGUAGE_NEUTRAL;
@@ -2264,13 +2352,8 @@ static void command_language(cplat_pinned_prompt *screen, const char *arg)
                                      s_language_labels[(unsigned int)language]);
 }
 
-/**
- *  @brief          一時ディレクトリの共有メモリを、書き込み側と読み取り側の 2 つのハンドルで開きます。
- *  @return         成功時は `CPLAT_OK`、失敗時はその結果コードを返します。
- *
- *  共有メモリは一時ディレクトリの固定の名前のファイルです。同じ名前を開いたほかのプロセスと内容を共有します。\n
- *  2 つのハンドルは同じ排他を共有します。書き込み側は apply の公開に、読み取り側はトレース出力の取り込みに使います。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int open_share(void)
 {
     char temp_dir[PLATFORM_PATH_MAX];
@@ -2312,12 +2395,8 @@ static void close_share(void)
     sample_filter_share_lock_dispose(&s_share_lock);
 }
 
-/**
- *  @brief          配布の状態を表示します。
- *
- *  共有メモリの版番号と、このプロセスのフィルター スロットが取り込んだ版番号を並べて表示します。
- *  取り込みは次のトレース出力で行われるため、公開の直後は 2 つの版番号が一致しません。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void command_status(cplat_pinned_prompt *screen)
 {
     cplat_string_catalog_filter_source_status status = {0};

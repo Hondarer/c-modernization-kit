@@ -23,7 +23,12 @@
 #endif
 #include "struct_meta_sample.inject.h"
 
-// 入出力だけを試すため、組み込みカタログの取得は使用しない。
+/* Doxygen コメントは、宣言に記載 */
+
+/**
+ *  @details
+ *  入出力だけを試すため、組み込みカタログの取得は使用しない。
+ */
 extern "C" const struct_meta_catalog *sample_types_meta_catalog(void)
 {
     return nullptr;

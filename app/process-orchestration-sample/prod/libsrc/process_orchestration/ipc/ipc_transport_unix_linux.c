@@ -202,6 +202,10 @@ static void unix_linux_reactor_destroy(pos_ipc_transport_reactor *reactor);
  *  @param[out]     addr_out 組み立てたアドレスの格納先。
  *  @param[out]     len_out  アドレス長の格納先。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ *
+ *  @details        `sun_path[0]` を NUL にします。
+ *                  アドレス長が名前より長いと、末尾の NUL も名前の一部になり、サーバーとクライアントの名前が一致しなくなります。
+ *  @see            https://man7.org/linux/man-pages/man7/unix.7.html
  */
 static int build_abstract_sockaddr(const char *name, struct sockaddr_un *addr_out, socklen_t *len_out);
 
@@ -209,6 +213,8 @@ static int build_abstract_sockaddr(const char *name, struct sockaddr_un *addr_ou
  *  @brief          `SO_PEERCRED` で、相手の実効 uid が自身と同じであることを確かめます。
  *  @param[in]      fd 対象のファイル記述子。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ *
+ *  @see            https://man7.org/linux/man-pages/man7/unix.7.html
  */
 static int verify_peer_uid(int fd);
 
@@ -217,6 +223,11 @@ static int verify_peer_uid(int fd);
  *  @param[in]      listener_fd 待ち受けのファイル記述子。
  *  @param[out]     conn_out    接続したハンドルの格納先。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ *
+ *  @details        `accept4` で、非ブロッキングと close-on-exec を、受け付けと同時に設定します。
+ *                  受け付ける接続がなければ、`CPLAT_ERR_NOT_FOUND` を返します。
+ *                  実効 uid が異なる相手の接続は閉じて、`CPLAT_ERR_PERMISSION_DENIED` を返します。
+ *  @see            https://man7.org/linux/man-pages/man2/accept.2.html
  */
 static int accept_peer(int listener_fd, pos_ipc_transport_conn **conn_out);
 
@@ -244,12 +255,14 @@ static const pos_ipc_transport_ops g_unix_linux_ops = {
     unix_linux_reactor_create,  unix_linux_reactor_add_conn, unix_linux_reactor_remove_conn, unix_linux_reactor_wait,
     unix_linux_reactor_wakeup,  unix_linux_reactor_destroy};
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 const pos_ipc_transport_ops *pos_ipc_transport_unix_linux_ops(void)
 {
     return &g_unix_linux_ops;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int unix_linux_client_connect(const pos_ipc_resolved_endpoint *resolved, uint64_t deadline_ms,
                                      pos_ipc_transport_conn **conn_out, cplat_error *detail_out)
@@ -333,6 +346,8 @@ static int unix_linux_client_connect(const pos_ipc_resolved_endpoint *resolved, 
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static int unix_linux_conn_send_all(pos_ipc_transport_conn *conn, const void *buf, size_t len, uint64_t deadline_ms,
                                     cplat_error *detail_out)
 {
@@ -386,6 +401,8 @@ static int unix_linux_conn_send_all(pos_ipc_transport_conn *conn, const void *bu
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static int unix_linux_conn_recv_all(pos_ipc_transport_conn *conn, void *buf, size_t len, uint64_t deadline_ms,
                                     cplat_error *detail_out)
 {
@@ -437,6 +454,8 @@ static int unix_linux_conn_recv_all(pos_ipc_transport_conn *conn, void *buf, siz
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static int unix_linux_conn_recv_some(pos_ipc_transport_conn *conn, void *buf, size_t capacity, size_t *received_out,
                                      cplat_error *detail_out)
 {
@@ -479,6 +498,8 @@ static int unix_linux_conn_recv_some(pos_ipc_transport_conn *conn, void *buf, si
     }
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static int unix_linux_conn_peer_alive(pos_ipc_transport_conn *conn)
 {
     uint8_t probe = 0U;
@@ -498,6 +519,8 @@ static int unix_linux_conn_peer_alive(pos_ipc_transport_conn *conn)
     return 0;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static void unix_linux_conn_close(pos_ipc_transport_conn *conn)
 {
     if (conn == NULL)
@@ -513,6 +536,8 @@ static void unix_linux_conn_close(pos_ipc_transport_conn *conn)
 
     free(conn);
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int unix_linux_listener_open(const pos_ipc_resolved_endpoint *resolved, const pos_ipc_access_policy *policy,
                                     pos_ipc_transport_listener **listener_out, cplat_error *detail_out)
@@ -571,6 +596,8 @@ static int unix_linux_listener_open(const pos_ipc_resolved_endpoint *resolved, c
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static void unix_linux_listener_close(pos_ipc_transport_listener *listener)
 {
     if (listener == NULL)
@@ -586,6 +613,8 @@ static void unix_linux_listener_close(pos_ipc_transport_listener *listener)
 
     free(listener);
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int unix_linux_reactor_create(pos_ipc_transport_listener *listener, uint32_t max_connections,
                                      pos_ipc_transport_reactor **reactor_out, cplat_error *detail_out)
@@ -632,6 +661,8 @@ static int unix_linux_reactor_create(pos_ipc_transport_listener *listener, uint3
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static int unix_linux_reactor_add_conn(pos_ipc_transport_reactor *reactor, pos_ipc_transport_conn *conn,
                                        void *user_data, cplat_error *detail_out)
 {
@@ -657,6 +688,8 @@ static int unix_linux_reactor_add_conn(pos_ipc_transport_reactor *reactor, pos_i
     return CPLAT_ERR_LIMIT_EXCEEDED;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static void unix_linux_reactor_remove_conn(pos_ipc_transport_reactor *reactor, pos_ipc_transport_conn *conn)
 {
     uint32_t i;
@@ -676,6 +709,8 @@ static void unix_linux_reactor_remove_conn(pos_ipc_transport_reactor *reactor, p
 
     cplat_local_lock_unlock(reactor->lock);
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int unix_linux_reactor_wait(pos_ipc_transport_reactor *reactor, int timeout_ms,
                                    pos_ipc_reactor_event *events_out, size_t max_events, size_t *event_count_out,
@@ -816,6 +851,8 @@ static int unix_linux_reactor_wait(pos_ipc_transport_reactor *reactor, int timeo
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static void unix_linux_reactor_wakeup(pos_ipc_transport_reactor *reactor)
 {
     uint64_t one = 1U;
@@ -826,6 +863,8 @@ static void unix_linux_reactor_wakeup(pos_ipc_transport_reactor *reactor)
         (void)ignored;
     }
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static void unix_linux_reactor_destroy(pos_ipc_transport_reactor *reactor)
 {
@@ -851,11 +890,8 @@ static void unix_linux_reactor_destroy(pos_ipc_transport_reactor *reactor)
     free(reactor);
 }
 
-/*
- * 抽象名前空間のアドレスを組み立てる。sun_path[0] を NUL にし、addrlen を名前の長さちょうどにそろえる。
- * addrlen が名前より長いと、末尾の NUL も名前の一部になり、サーバーとクライアントの名前が一致しなくなる。
- * see: https://man7.org/linux/man-pages/man7/unix.7.html
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int build_abstract_sockaddr(const char *name, struct sockaddr_un *addr_out, socklen_t *len_out)
 {
     size_t name_len = strlen(name);
@@ -872,10 +908,8 @@ static int build_abstract_sockaddr(const char *name, struct sockaddr_un *addr_ou
     return CPLAT_OK;
 }
 
-/*
- * SO_PEERCRED で相手の実効 uid を取得し、自身の実効 uid と一致することを確かめる。
- * see: https://man7.org/linux/man-pages/man7/unix.7.html
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int verify_peer_uid(int fd)
 {
     struct ucred cred;
@@ -891,11 +925,8 @@ static int verify_peer_uid(int fd)
     return (cred.uid == geteuid()) ? CPLAT_OK : CPLAT_ERR_PERMISSION_DENIED;
 }
 
-/*
- * 接続を 1 件受け付ける。accept4 で非ブロッキングと close-on-exec を受け付けと同時に設定する。
- * 受け付ける接続がなければ CPLAT_ERR_NOT_FOUND、実効 uid が異なる相手の接続は閉じて CPLAT_ERR_PERMISSION_DENIED を返す。
- * see: https://man7.org/linux/man-pages/man2/accept.2.html
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int accept_peer(int listener_fd, pos_ipc_transport_conn **conn_out)
 {
     pos_ipc_transport_conn *accepted = NULL;
@@ -934,6 +965,8 @@ static int accept_peer(int listener_fd, pos_ipc_transport_conn **conn_out)
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static int wait_fd_ready(int fd, short events, uint64_t deadline_ms, cplat_error *detail_out)
 {
     for (;;)
@@ -964,6 +997,8 @@ static int wait_fd_ready(int fd, short events, uint64_t deadline_ms, cplat_error
         return map_errno_result(errno, detail_out);
     }
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int map_errno_result(int err, cplat_error *detail_out)
 {

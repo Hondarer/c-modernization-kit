@@ -22,14 +22,45 @@
 
 #include <string.h>
 
+/**
+ *  @brief          cJSON アイテム 1 個分をスカラー値としてメモリへ書き戻します。
+ *  @param[in]      kind              フィールドの種別です。
+ *  @param[in]      item              読み出す cJSON アイテムです。
+ *  @param[out]     field_ptr         書き戻すメモリです。
+ *  @param[in]      element_size      要素 1 個の大きさ [byte] です。
+ *  @param[in]      char_buffer_size  文字配列のバッファーの大きさ [byte] です。
+ *  @return         結果コードを返します。
+ */
 static int scalar_from_json(struct_meta_field_kind kind, const cJSON *item, unsigned char *field_ptr,
                             size_t element_size, size_t char_buffer_size);
+
+/**
+ *  @brief          cJSON アイテム 1 個分 (配列要素、またはネスト構造体 1 個) をメモリへ書き戻します。
+ *  @param[in]      field     フィールド記述子です。
+ *  @param[in]      item      読み出す cJSON アイテムです。
+ *  @param[out]     elem_ptr  書き戻すメモリです。
+ *  @return         結果コードを返します。
+ */
 static int element_from_json(const struct_meta_field *field, const cJSON *item, unsigned char *elem_ptr);
 static const char *json_key(const struct_meta_field *field);
-static int field_from_json(const struct_meta_field *field, const cJSON *json, unsigned char *base);
-static int struct_from_json(const struct_meta_descriptor *desc, const cJSON *json, unsigned char *base);
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/**
+ *  @brief          フィールド記述子 1 個分 (スカラー、char 配列、固定長配列のいずれか) を cJSON から書き戻します。
+ *  @param[in]      field  フィールド記述子です。
+ *  @param[in]      json   読み出す JSON オブジェクトです。
+ *  @param[in,out]  base   書き戻す構造体の先頭です。
+ *  @return         結果コードを返します。
+ */
+static int field_from_json(const struct_meta_field *field, const cJSON *json, unsigned char *base);
+
+/**
+ *  @brief          cJSON オブジェクト 1 個分を構造体インスタンスへ書き戻します。
+ *  @param[in]      desc  構造体記述子です。
+ *  @param[in]      json  読み出す JSON オブジェクトです。
+ *  @param[in,out]  base  書き戻す構造体の先頭です。
+ *  @return         結果コードを返します。
+ */
+static int struct_from_json(const struct_meta_descriptor *desc, const cJSON *json, unsigned char *base);
 
 int struct_meta_json_decode(const struct_meta_descriptor *desc, const cJSON *json, void *instance)
 {
@@ -47,9 +78,8 @@ int struct_meta_json_decode(const struct_meta_descriptor *desc, const cJSON *jso
     return struct_from_json(desc, json, (unsigned char *)instance);
 }
 
-/**
- *  @brief          cJSON アイテム 1 個分をスカラー値としてメモリへ書き戻します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int scalar_from_json(struct_meta_field_kind kind, const cJSON *item, unsigned char *field_ptr,
                             size_t element_size, size_t char_buffer_size)
 {
@@ -141,9 +171,8 @@ static int scalar_from_json(struct_meta_field_kind kind, const cJSON *item, unsi
     return CPLAT_OK;
 }
 
-/**
- *  @brief          cJSON アイテム 1 個分 (配列要素、またはネスト構造体 1 個) をメモリへ書き戻します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int element_from_json(const struct_meta_field *field, const cJSON *item, unsigned char *elem_ptr)
 {
     if (field->kind == STRUCT_META_FIELD_STRUCT)
@@ -166,12 +195,8 @@ static const char *json_key(const struct_meta_field *field)
     return field->name;
 }
 
-/**
- *  @brief          フィールド記述子 1 個分 (スカラー、char 配列、固定長配列のいずれか) を cJSON から書き戻します。
- *  @param[in]      field フィールド記述子です。
- *  @param[in]      json 読み出す JSON オブジェクトです。
- *  @param[in,out]  base 書き戻す構造体の先頭です。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int field_from_json(const struct_meta_field *field, const cJSON *json, unsigned char *base)
 {
     const cJSON *item;
@@ -263,9 +288,8 @@ static int field_from_json(const struct_meta_field *field, const cJSON *json, un
     return CPLAT_OK;
 }
 
-/**
- *  @brief          cJSON オブジェクト 1 個分を構造体インスタンスへ書き戻します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int struct_from_json(const struct_meta_descriptor *desc, const cJSON *json, unsigned char *base)
 {
     if (!cjson_app_cJSON_IsObject(json))

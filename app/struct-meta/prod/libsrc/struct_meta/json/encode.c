@@ -23,15 +23,46 @@
 #include <string.h>
 #include <stdlib.h>
 
+/**
+ *  @brief          スカラー値 1 個分のメモリ内容から cJSON アイテムを作成します。
+ *  @param[in]      kind              フィールドの種別です。
+ *  @param[in]      field_ptr         読み出すメモリです。
+ *  @param[in]      element_size      要素 1 個の大きさ [byte] です。
+ *  @param[in]      char_buffer_size  文字配列のバッファーの大きさ [byte] です。
+ *  @param[out]     item_out          作成した cJSON アイテムの格納先です。
+ *  @return         結果コードを返します。
+ */
 static int scalar_to_json(struct_meta_field_kind kind, const unsigned char *field_ptr, size_t element_size,
                           size_t char_buffer_size, cJSON **item_out);
+
+/**
+ *  @brief          フィールド 1 要素分 (配列要素、またはネスト構造体 1 個) を cJSON アイテムへ変換します。
+ *  @param[in]      field     フィールド記述子です。
+ *  @param[in]      elem_ptr  読み出すメモリです。
+ *  @param[out]     item_out  作成した cJSON アイテムの格納先です。
+ *  @return         結果コードを返します。
+ */
 static int element_to_json(const struct_meta_field *field, const unsigned char *elem_ptr, cJSON **item_out);
 static int byte_array_to_json(const struct_meta_field *field, const unsigned char *base, cJSON **item_out);
+
+/**
+ *  @brief          フィールド記述子 1 個分 (スカラー、char 配列、固定長配列のいずれか) を cJSON アイテムへ変換します。
+ *  @param[in]      field     フィールド記述子です。
+ *  @param[in]      base      構造体インスタンスの先頭です。
+ *  @param[out]     item_out  作成した cJSON アイテムの格納先です。
+ *  @return         結果コードを返します。
+ */
 static int field_to_json(const struct_meta_field *field, const unsigned char *base, cJSON **item_out);
 static const char *json_key(const struct_meta_field *field);
-static int struct_to_json(const struct_meta_descriptor *desc, const unsigned char *base, cJSON **json_out);
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/**
+ *  @brief          構造体インスタンス 1 個分を cJSON オブジェクトへ変換します。
+ *  @param[in]      desc      構造体記述子です。
+ *  @param[in]      base      構造体インスタンスの先頭です。
+ *  @param[out]     json_out  生成した JSON オブジェクトの格納先です。
+ *  @return         結果コードを返します。
+ */
+static int struct_to_json(const struct_meta_descriptor *desc, const unsigned char *base, cJSON **json_out);
 
 int struct_meta_json_encode(const struct_meta_descriptor *desc, const void *instance, cJSON **json_out)
 {
@@ -50,9 +81,8 @@ int struct_meta_json_encode(const struct_meta_descriptor *desc, const void *inst
     return struct_to_json(desc, (const unsigned char *)instance, json_out);
 }
 
-/**
- *  @brief          スカラー値 1 個分のメモリ内容から cJSON アイテムを作成します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int scalar_to_json(struct_meta_field_kind kind, const unsigned char *field_ptr, size_t element_size,
                           size_t char_buffer_size, cJSON **item_out)
 {
@@ -137,9 +167,8 @@ static int scalar_to_json(struct_meta_field_kind kind, const unsigned char *fiel
     return CPLAT_OK;
 }
 
-/**
- *  @brief          フィールド 1 要素分 (配列要素、またはネスト構造体 1 個) を cJSON アイテムへ変換します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int element_to_json(const struct_meta_field *field, const unsigned char *elem_ptr, cJSON **item_out)
 {
     if (field->kind == STRUCT_META_FIELD_STRUCT)
@@ -192,9 +221,8 @@ static int byte_array_to_json(const struct_meta_field *field, const unsigned cha
     return ret;
 }
 
-/**
- *  @brief          フィールド記述子 1 個分 (スカラー、char 配列、固定長配列のいずれか) を cJSON アイテムへ変換します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int field_to_json(const struct_meta_field *field, const unsigned char *base, cJSON **item_out)
 {
     struct_meta_internal_byte_format byte_format;
@@ -270,12 +298,8 @@ static const char *json_key(const struct_meta_field *field)
     return field->name;
 }
 
-/**
- *  @brief          構造体インスタンス 1 個分を cJSON オブジェクトへ変換します。
- *  @param[in]      desc 構造体記述子です。
- *  @param[in]      base 構造体インスタンスの先頭です。
- *  @param[out]     json_out 生成した JSON オブジェクトの格納先です。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int struct_to_json(const struct_meta_descriptor *desc, const unsigned char *base, cJSON **json_out)
 {
     cJSON *obj = cjson_app_cJSON_CreateObject();

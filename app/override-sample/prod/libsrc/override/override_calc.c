@@ -17,7 +17,7 @@
 #include <override/override_spec.h>
 #include <stddef.h>
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int override_calc(const int a, const int b, int *result)
 {

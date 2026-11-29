@@ -52,26 +52,179 @@ typedef struct emitted_name
 } emitted_name;
 
 static int is_emitted(const emitted_name *list, const char *name);
+
+/**
+ *  @brief          パスの末尾ファイル名を返します (`/` と `\\` を区切りとします)。
+ *  @param[in]      path  取り出すパスです。
+ *  @return         末尾のファイル名を返します。区切りがない場合は @p path を返します。
+ */
 static const char *path_basename(const char *path);
+
+/**
+ *  @brief          ヘッダー パスから識別子用 stem を取り出します (`sample_types.h` → `sample_types`)。
+ *  @param[in]      header_path  解析元ヘッダーのパスです。
+ *  @param[out]     dest         取り出した stem の格納先です。
+ *  @param[in]      dest_size    @p dest の大きさ [byte] です。
+ *  @return         取り出せた場合は 0、取り出せない場合や格納先に収まらない場合は 1 を返します。
+ *
+ *  英数字と `_` 以外は `_` に置換します。先頭が数字のときは先頭に `x` を付けます。
+ */
 static int header_stem(const char *header_path, char *dest, size_t dest_size);
+
+/**
+ *  @brief          stem を全大文字にした接頭辞を作ります (`sample_types` → `SAMPLE_TYPES`)。
+ *  @param[in]      stem       変換する stem です。
+ *  @param[out]     dest       接頭辞の格納先です。
+ *  @param[in]      dest_size  @p dest の大きさ [byte] です。
+ *  @return         書き出せた場合は 0、格納先に収まらない場合は 1 を返します。
+ */
 static int stem_prefix(const char *stem, char *dest, size_t dest_size);
+
+/**
+ *  @brief          `--out` の `.c` から同名の `.h` パスを導出します。
+ *  @param[in]      c_path            生成する C ソースのパスです。
+ *  @param[out]     header_path_out   導出したヘッダー パスの格納先です。
+ *  @param[in]      header_path_size  @p header_path_out の大きさ [byte] です。
+ *  @return         導出できた場合は 0、末尾が `.c` でない場合や格納先に収まらない場合は 1 を返します。
+ */
 static int header_out_path(const char *c_path, char *header_path_out, size_t header_path_size);
+
+/**
+ *  @brief          生成ヘッダーのファイル名だけを返します (`gen/foo.h` → `foo.h`)。
+ *  @param[in]      header_out  生成ヘッダーのパスです。
+ *  @return         ファイル名を返します。区切りがない場合は @p header_out を返します。
+ */
 static const char *generated_header_include(const char *header_out);
 static void fprint_c_string(FILE *out, const char *text);
+
+/**
+ *  @brief          フィールド種別から、生成コードへ出力する列挙定数名を求めます。
+ *  @param[in]      kind  フィールドの種別です。
+ *  @return         生成コードへ出力する列挙定数名を返します。
+ */
 static const char *field_kind_name(struct_meta_field_kind kind);
+
+/**
+ *  @brief          フィールドが配列として宣言されていたかどうかを返します。
+ *  @param[in]      field  調べるフィールドです。
+ *  @return         配列として宣言されていた場合は 1、そうでない場合は 0 を返します。
+ *
+ *  `char` 配列は要素数 1 の NUL 終端文字列として記述子に入るため、種別で判定します。
+ *  要素数 1 の配列はインデックスの有無で `sizeof` の値が変わらないため、区別しません。
+ */
 static int field_is_declared_array(const struct_meta_field *field);
+
+/**
+ *  @brief          属性の配列を生成コードへ書き出します。
+ *  @param[in]      out         書き出し先です。
+ *  @param[in]      symbol      生成する配列名に使う識別子です。
+ *  @param[in]      attributes  書き出す属性です。
+ *  @param[in]      count       @p attributes の要素数です。
+ */
 static void emit_attributes(FILE *out, const char *symbol, const struct_meta_attribute *attributes, size_t count);
+
+/**
+ *  @brief          レイアウト エンジンの計算値と、コンパイラの実レイアウトを照合します。
+ *  @param[in]      out         書き出し先です。
+ *  @param[in]      descriptor  照合する構造体の記述子です。
+ *
+ *  記述子の初期化子は `offsetof` と `sizeof` を使うため、この検査が通る限り、
+ *  事前組み込み型と事後解析型は同じレイアウトを表します。破れた場合は、生成コードの
+ *  コンパイル時に落ちます。
+ *  see: app/struct-meta/docs/architecture.md
+ */
 static void emit_layout_assertions(FILE *out, const struct_meta_descriptor *descriptor);
+
+/**
+ *  @brief          snprintf() の結果が、失敗も切り詰めもなくバッファーへ収まったかを判定します。
+ *  @param[in]      written      snprintf() の戻り値です。
+ *  @param[in]      buffer_size  格納先の大きさ [byte] です。
+ *  @return         収まった場合は 1、失敗または切り詰めの場合は 0 を返します。
+ */
 static int formatted_fits(int written, size_t buffer_size);
+
+/**
+ *  @brief          生成コードの名前が長すぎることを標準エラー出力へ出します。
+ *  @param[in]      descriptor  対象の構造体です。
+ *  @param[in]      field       対象のフィールドです。
+ */
 static void report_name_too_long(const struct_meta_descriptor *descriptor, const struct_meta_field *field);
+
+/**
+ *  @brief          記述子 1 個分の C ソースを書き出します。
+ *  @param[in]      out         書き出し先です。
+ *  @param[in]      descriptor  書き出す記述子です。
+ *  @param[in,out]  emitted     出力済みの構造体名です。この関数が追記します。
+ *  @return         成功時は 0、生成コードの名前が作業バッファーに収まらない場合は 1 を返します。
+ *
+ *  ネスト先を先に出力してから自分を出力します。出力済みの構造体は飛ばします。\n
+ *  名前が長すぎる場合は、標準エラー出力へ構造体名とフィールド名を出して 1 を返します。
+ *  その時点までの出力は out に残ります。
+ */
 static int emit_struct(FILE *out, const struct_meta_descriptor *descriptor, emitted_name **emitted);
+
+/**
+ *  @brief          生成ファイルへの書き込みの失敗を検査してから閉じます。
+ *  @param[in]      out   閉じる出力ストリームです。
+ *  @param[in]      path  診断に出す出力ファイルのパスです。
+ *  @return         書き込みと閉じる処理が成功した場合は 0、失敗した場合は 1 を返します。
+ *
+ *  途中の書き込みの失敗はストリームに残るため、閉じる直前に fflush() と ferror() でまとめて検査します。\n
+ *  失敗した場合は、標準エラー出力へ書き込めなかった出力ファイルを出します。
+ */
 static int close_generated_file(FILE *out, const char *path);
+
+/**
+ *  @brief          型一覧 enum と取得関数の宣言をヘッダーへ書き出します。
+ *  @param[in]      header_out  書き出すヘッダーのパスです。
+ *  @param[in]      stem        識別子に使う stem です。
+ *  @param[in]      prefix      列挙子に使う接頭辞です。
+ *  @param[in]      catalog     書き出すカタログです。
+ *  @return         書き出せた場合は 0、失敗した場合は 1 を返します。
+ */
 static int emit_catalog_header(const char *header_out, const char *stem, const char *prefix,
                                const struct_meta_catalog *catalog);
+
+/**
+ *  @brief          構造体名のうち、終端を含む最長のバイト数を求めます。
+ *  @param[in]      catalog  対象のカタログです。
+ *  @param[in]      count    調べる構造体の数です。
+ *  @return         終端を含む最長のバイト数を返します。
+ */
 static size_t max_struct_name_bytes(const struct_meta_catalog *catalog, size_t count);
+
+/**
+ *  @brief          構造体名からインデックスを引き当てるハッシュ表を構築し、永続化イメージを書き出します。
+ *  @param[in]      out      書き出し先です。
+ *  @param[in]      prefix   生成する識別子に使う接頭辞です。
+ *  @param[in]      catalog  索引を作るカタログです。
+ *  @param[in]      count    索引に入れる構造体の数です。
+ *  @return         成功なら 0、失敗なら 1 です。
+ *
+ *  レコード数もキーの最大長も生成時に確定するため、実行時に構築せず、ここで構築した
+ *  テーブルの永続化イメージを生成コードへ埋め込みます。実行時は接続するだけになります。
+ */
 static int emit_catalog_index_image(FILE *out, const char *prefix, const struct_meta_catalog *catalog, size_t count);
+
+/**
+ *  @brief          型一覧テーブルと取得関数を C ソースへ書き出します。
+ *  @param[in]      out      書き出し先です。
+ *  @param[in]      stem     識別子に使う stem です。
+ *  @param[in]      prefix   列挙子に使う接頭辞です。
+ *  @param[in]      catalog  書き出すカタログです。
+ *  @param[in]      count    書き出す構造体の数です。
+ *  @return         成功なら 0、失敗なら 1 です。
+ *
+ *  テーブルの並びはヘッダーの宣言順 (enum と同じ) です。記述子の出力順
+ *  (依存順) とは独立です。\n
+ *  索引への接続とカタログの組み立ては `libstruct_meta` の
+ *  @c struct_meta_catalog_attach_static が行います。実行時に解析して作った
+ *  カタログと同じハンドルになるため、利用側は経路を意識しません。
+ */
 static int emit_catalog_source(FILE *out, const char *stem, const char *prefix, const struct_meta_catalog *catalog,
                                size_t count);
+
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_gen_emit(const struct_meta_catalog *catalog, const char *header_path, const char *out_path)
 {
@@ -201,9 +354,8 @@ static int is_emitted(const emitted_name *list, const char *name)
     return 0;
 }
 
-/**
- *  @brief          パスの末尾ファイル名を返します (`/` と `\\` を区切りとします)。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static const char *path_basename(const char *path)
 {
     const char *base = path;
@@ -219,11 +371,8 @@ static const char *path_basename(const char *path)
     return base;
 }
 
-/**
- *  @brief          ヘッダー パスから識別子用 stem を取り出します (`sample_types.h` → `sample_types`)。
- *
- *  英数字と `_` 以外は `_` に置換します。先頭が数字のときは先頭に `x` を付けます。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int header_stem(const char *header_path, char *dest, size_t dest_size)
 {
     const char *base = path_basename(header_path);
@@ -287,9 +436,8 @@ static int header_stem(const char *header_path, char *dest, size_t dest_size)
     return 0;
 }
 
-/**
- *  @brief          stem を全大文字にした接頭辞を作ります (`sample_types` → `SAMPLE_TYPES`)。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int stem_prefix(const char *stem, char *dest, size_t dest_size)
 {
     size_t i;
@@ -314,9 +462,8 @@ static int stem_prefix(const char *stem, char *dest, size_t dest_size)
     return 0;
 }
 
-/**
- *  @brief          `--out` の `.c` から同名の `.h` パスを導出します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int header_out_path(const char *c_path, char *header_path_out, size_t header_path_size)
 {
     static const char ext[] = ".c";
@@ -339,9 +486,8 @@ static int header_out_path(const char *c_path, char *header_path_out, size_t hea
     return 0;
 }
 
-/**
- *  @brief          生成ヘッダーのファイル名だけを返します (`gen/foo.h` → `foo.h`)。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static const char *generated_header_include(const char *header_out)
 {
     return path_basename(header_out);
@@ -386,9 +532,8 @@ static void fprint_c_string(FILE *out, const char *text)
     (void)fputc('"', out);
 }
 
-/**
- *  @brief          フィールド種別から、生成コードへ出力する列挙定数名を求めます。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static const char *field_kind_name(struct_meta_field_kind kind)
 {
     switch (kind)
@@ -414,12 +559,8 @@ static const char *field_kind_name(struct_meta_field_kind kind)
     }
 }
 
-/**
- *  @brief          フィールドが配列として宣言されていたかどうかを返します。
- *
- *  `char` 配列は要素数 1 の NUL 終端文字列として記述子に入るため、種別で判定します。
- *  要素数 1 の配列はインデックスの有無で `sizeof` の値が変わらないため、区別しません。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int field_is_declared_array(const struct_meta_field *field)
 {
     if ((field->kind == STRUCT_META_FIELD_CHAR_ARRAY) || (field->element_count > 1U))
@@ -432,9 +573,8 @@ static int field_is_declared_array(const struct_meta_field *field)
     }
 }
 
-/**
- *  @brief          属性の配列を生成コードへ書き出します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void emit_attributes(FILE *out, const char *symbol, const struct_meta_attribute *attributes, size_t count)
 {
     if (count == 0U)
@@ -460,14 +600,8 @@ static void emit_attributes(FILE *out, const char *symbol, const struct_meta_att
     (void)fprintf(out, "};\n\n");
 }
 
-/**
- *  @brief          レイアウト エンジンの計算値と、コンパイラの実レイアウトを照合します。
- *
- *  記述子の初期化子は `offsetof` と `sizeof` を使うため、この検査が通る限り、
- *  事前組み込み型と事後解析型は同じレイアウトを表します。破れた場合は、生成コードの
- *  コンパイル時に落ちます。
- *  see: app/struct-meta/docs/architecture.md
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void emit_layout_assertions(FILE *out, const struct_meta_descriptor *descriptor)
 {
     /*
@@ -489,10 +623,8 @@ static void emit_layout_assertions(FILE *out, const struct_meta_descriptor *desc
     (void)fprintf(out, "\n");
 }
 
-/**
- *  @brief          snprintf() の結果が、失敗も切り詰めもなくバッファーへ収まったかを判定します。
- *  @return         収まった場合は 1、失敗または切り詰めの場合は 0 を返します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int formatted_fits(int written, size_t buffer_size)
 {
     if ((written < 0) || ((size_t)written >= buffer_size))
@@ -503,23 +635,16 @@ static int formatted_fits(int written, size_t buffer_size)
     return 1;
 }
 
-/**
- *  @brief          生成コードの名前が長すぎることを標準エラー出力へ出します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void report_name_too_long(const struct_meta_descriptor *descriptor, const struct_meta_field *field)
 {
     /* 診断の出力先がほかにないため、戻り値は明示的に破棄する。 */
     (void)fprintf(stderr, "struct-meta-gen: 生成コードの名前が長すぎます: %s.%s\n", descriptor->name, field->name);
 }
 
-/**
- *  @brief          記述子 1 個分の C ソースを書き出します。
- *  @return         成功時は 0、生成コードの名前が作業バッファーに収まらない場合は 1 を返します。
- *
- *  ネスト先を先に出力してから自分を出力します。出力済みの構造体は飛ばします。\n
- *  名前が長すぎる場合は、標準エラー出力へ構造体名とフィールド名を出して 1 を返します。
- *  その時点までの出力は out に残ります。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int emit_struct(FILE *out, const struct_meta_descriptor *descriptor, emitted_name **emitted)
 {
     if (is_emitted(*emitted, descriptor->name))
@@ -674,15 +799,8 @@ static int emit_struct(FILE *out, const struct_meta_descriptor *descriptor, emit
     return 0;
 }
 
-/**
- *  @brief          生成ファイルへの書き込みの失敗を検査してから閉じます。
- *  @param[in]      out   閉じる出力ストリームです。
- *  @param[in]      path  診断に出す出力ファイルのパスです。
- *  @return         書き込みと閉じる処理が成功した場合は 0、失敗した場合は 1 を返します。
- *
- *  途中の書き込みの失敗はストリームに残るため、閉じる直前に fflush() と ferror() でまとめて検査します。\n
- *  失敗した場合は、標準エラー出力へ書き込めなかった出力ファイルを出します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int close_generated_file(FILE *out, const char *path)
 {
     if ((fflush(out) != 0) || (ferror(out) != 0))
@@ -705,9 +823,8 @@ static int close_generated_file(FILE *out, const char *path)
     return 0;
 }
 
-/**
- *  @brief          型一覧 enum と取得関数の宣言をヘッダーへ書き出します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int emit_catalog_header(const char *header_out, const char *stem, const char *prefix,
                                const struct_meta_catalog *catalog)
 {
@@ -832,9 +949,8 @@ static int emit_catalog_header(const char *header_out, const char *stem, const c
     return close_generated_file(out, header_out);
 }
 
-/**
- *  @brief          構造体名のうち、終端を含む最長のバイト数を求めます。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static size_t max_struct_name_bytes(const struct_meta_catalog *catalog, size_t count)
 {
     size_t longest = 0U;
@@ -855,13 +971,8 @@ static size_t max_struct_name_bytes(const struct_meta_catalog *catalog, size_t c
     return longest + 1U;
 }
 
-/**
- *  @brief          構造体名からインデックスを引き当てるハッシュ表を構築し、永続化イメージを書き出します。
- *  @return         成功なら 0、失敗なら 1 です。
- *
- *  レコード数もキーの最大長も生成時に確定するため、実行時に構築せず、ここで構築した
- *  テーブルの永続化イメージを生成コードへ埋め込みます。実行時は接続するだけになります。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int emit_catalog_index_image(FILE *out, const char *prefix, const struct_meta_catalog *catalog, size_t count)
 {
     /* 診断の出力先がほかにないため、この関数の stderr への fprintf の戻り値は明示的に破棄する。 */
@@ -957,16 +1068,8 @@ static int emit_catalog_index_image(FILE *out, const char *prefix, const struct_
     return 0;
 }
 
-/**
- *  @brief          型一覧テーブルと取得関数を C ソースへ書き出します。
- *  @return         成功なら 0、失敗なら 1 です。
- *
- *  テーブルの並びはヘッダーの宣言順 (enum と同じ) です。記述子の出力順
- *  (依存順) とは独立です。\n
- *  索引への接続とカタログの組み立ては `libstruct_meta` の
- *  @c struct_meta_catalog_attach_static が行います。実行時に解析して作った
- *  カタログと同じハンドルになるため、利用側は経路を意識しません。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int emit_catalog_source(FILE *out, const char *stem, const char *prefix, const struct_meta_catalog *catalog,
                                size_t count)
 {

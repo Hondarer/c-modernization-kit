@@ -15,7 +15,7 @@
 #include <stddef.h>
 #include <limits.h>
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int calcbase_subtract(const int a, const int b, int *result)
 {

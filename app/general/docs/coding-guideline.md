@@ -211,7 +211,7 @@ memset(nonce + 10, 0, 2);
 - 後置コメントを 2 行以上に続けません。1 行に収まらない場合は前置コメントにします。
 - 閉じ波括弧と `else` の間にはコメントを置きません。`else` 側の説明は、`if` の連鎖の前の前置コメントか、`else` のブロックの中に書きます。
 - 後置コメントの桁は `clang-format` の整形結果に従い、手作業で揃えません。
-- 定義群や節の見出しなど、文ではない体言止めのラベル (`/* 分類不能 */`、罫線付きの節見出しなど) と、定型の誘導マーカー `/* Doxygen コメントは、ヘッダーに記載 */` は句点を付けません。
+- 定義群や節の見出しなど、文ではない体言止めのラベル (`/* 分類不能 */`、罫線付きの節見出しなど) と、定型の誘導マーカー `/* Doxygen コメントは、宣言に記載 */` は句点を付けません。
 
 > [!WARNING]
 > 後置コメントの説明を次の行へ続けると、`clang-format` がその行を直前の文の字下げ位置へ移し、別の行の前置コメントのように見えます ([ソース スタイル維持ガイドライン](source-style-guideline.md) の「整形結果の確定と手作業修正の禁止」)。
@@ -437,6 +437,13 @@ python3 app/general/bin/check_c_blank_lines.py --fix <対象のファイルま�
 ```
 
 対象には、外部 OSS とビルド生成物 (bison と flex の出力、`gen/` 配下) を含めません。
+
+誘導マーカーの文言、欠落、不要なマーカー、宣言側と定義側の説明の重複、`static` 関数の前方宣言の Doxygen コメントは、`app/general/bin/check_c_doxygen_marker.py` で検出します。
+
+```bash
+# 0 件であること。検出があれば終了コード 1
+python3 app/general/bin/check_c_doxygen_marker.py <対象 app>
+```
 
 ## 関数の記載順と前方宣言
 
@@ -4829,7 +4836,7 @@ EXAMPLE_EXPORT extern int EXAMPLE_API example_handler(int kind, int a, int b, in
 定義 (`.c`):
 
 ```c
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int example_handler(const int kind, const int a, const int b, int *result_out)
 {

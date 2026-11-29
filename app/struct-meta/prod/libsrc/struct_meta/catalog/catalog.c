@@ -32,11 +32,47 @@ struct struct_meta_catalog
     struct_meta_internal_arena *arena;                /**< 記述子の記憶域です。静的カタログでは NULL です。 */
 };
 
+/**
+ *  @brief          構造体名のうち、終端を含む最長のバイト数を求めます。
+ *  @param[in]      descriptors  対象の記述子です。
+ *  @param[in]      count        記述子の数です。
+ *  @return         終端を含む最長のバイト数を返します。
+ */
 static size_t max_name_bytes(const struct_meta_descriptor *const *descriptors, size_t count);
+
+/**
+ *  @brief          構造体名からインデックスを引き当てる索引を構築します。
+ *  @param[in,out]  catalog     索引を持たせるカタログです。
+ *  @param[in,out]  diagnostic  診断の書き込み先です。
+ *  @return         @c CPLAT_OK 、@c CPLAT_ERR_OUT_OF_MEMORY 、または
+ *                  @c CPLAT_ERR_DUPLICATE_KEY を返します。
+ *
+ *  件数もキーの最大長も、構文解析を終えた時点で確定します。自動拡張版ではなく、
+ *  必要量を求めてから 1 回だけ構築します。
+ *  see: app/struct-meta/docs/architecture.md
+ */
 static int create_index(struct_meta_catalog *catalog, struct_meta_diagnostic *diagnostic);
+
+/**
+ *  @brief          カタログの記述子を索引へ登録します。
+ *  @param[in]      catalog  登録するカタログです。
+ *
+ *  登録は検索を速くするだけで、失敗しても、その呼び出しで追加した登録は取り消され、
+ *  未登録の記述子として正しく動作します。そのため戻り値を持たず、失敗を握りつぶします。
+ */
 static void register_descriptors(const struct_meta_catalog *catalog);
+
+/**
+ *  @brief          構文解析結果からカタログを組み立てます。
+ *  @param[in]      structs      構文解析結果です。
+ *  @param[out]     catalog_out  組み立てたカタログの格納先です。
+ *  @param[in,out]  diagnostic   診断の書き込み先です。
+ *  @return         結果コードを返します。
+ */
 static int create_from_structs(struct_meta_internal_parse_struct_list *structs, struct_meta_catalog **catalog_out,
                                struct_meta_diagnostic *diagnostic);
+
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_catalog_create_from_header_file(const char *path, struct_meta_catalog **catalog_out,
                                                 struct_meta_diagnostic *diagnostic_out)
@@ -56,6 +92,8 @@ int struct_meta_catalog_create_from_header_file(const char *path, struct_meta_ca
     return create_from_structs(structs, catalog_out, diagnostic_out);
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 int struct_meta_catalog_create_from_header_text(const char *text, size_t length, struct_meta_catalog **catalog_out,
                                                 struct_meta_diagnostic *diagnostic_out)
 {
@@ -73,6 +111,8 @@ int struct_meta_catalog_create_from_header_text(const char *text, size_t length,
 
     return create_from_structs(structs, catalog_out, diagnostic_out);
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_catalog_attach_static(const struct_meta_descriptor *const *descriptors, size_t descriptor_count,
                                       const void *index_image_mgmt, size_t index_image_mgmt_size,
@@ -125,6 +165,8 @@ int struct_meta_catalog_attach_static(const struct_meta_descriptor *const *descr
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 void struct_meta_catalog_destroy(struct_meta_catalog *catalog)
 {
     if (catalog == NULL)
@@ -152,6 +194,8 @@ void struct_meta_catalog_destroy(struct_meta_catalog *catalog)
     free(catalog);
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 int struct_meta_catalog_get_count(const struct_meta_catalog *catalog, size_t *count_out)
 {
     if ((catalog == NULL) || (count_out == NULL))
@@ -163,6 +207,8 @@ int struct_meta_catalog_get_count(const struct_meta_catalog *catalog, size_t *co
 
     return CPLAT_OK;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_catalog_get(const struct_meta_catalog *catalog, size_t index,
                             const struct_meta_descriptor **descriptor_out)
@@ -181,6 +227,8 @@ int struct_meta_catalog_get(const struct_meta_catalog *catalog, size_t index,
 
     return CPLAT_OK;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_catalog_find(const struct_meta_catalog *catalog, const char *name,
                              const struct_meta_descriptor **descriptor_out)
@@ -208,9 +256,8 @@ int struct_meta_catalog_find(const struct_meta_catalog *catalog, const char *nam
     return CPLAT_OK;
 }
 
-/**
- *  @brief          構造体名のうち、終端を含む最長のバイト数を求めます。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static size_t max_name_bytes(const struct_meta_descriptor *const *descriptors, size_t count)
 {
     size_t longest = 0U;
@@ -227,15 +274,8 @@ static size_t max_name_bytes(const struct_meta_descriptor *const *descriptors, s
     return longest + 1U;
 }
 
-/**
- *  @brief          構造体名からインデックスを引き当てる索引を構築します。
- *  @return         @c CPLAT_OK 、@c CPLAT_ERR_OUT_OF_MEMORY 、または
- *                  @c CPLAT_ERR_DUPLICATE_KEY を返します。
- *
- *  件数もキーの最大長も、構文解析を終えた時点で確定します。自動拡張版ではなく、
- *  必要量を求めてから 1 回だけ構築します。
- *  see: app/struct-meta/docs/architecture.md
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int create_index(struct_meta_catalog *catalog, struct_meta_diagnostic *diagnostic)
 {
     cplat_hashtable_config config = {0};
@@ -272,12 +312,8 @@ static int create_index(struct_meta_catalog *catalog, struct_meta_diagnostic *di
     return CPLAT_OK;
 }
 
-/**
- *  @brief          カタログの記述子を索引へ登録します。
- *
- *  登録は検索を速くするだけで、失敗しても、その呼び出しで追加した登録は取り消され、
- *  未登録の記述子として正しく動作します。そのため戻り値を持たず、失敗を握りつぶします。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void register_descriptors(const struct_meta_catalog *catalog)
 {
     for (size_t i = 0; i < catalog->descriptor_count; i++)
@@ -290,10 +326,8 @@ static void register_descriptors(const struct_meta_catalog *catalog)
     }
 }
 
-/**
- *  @brief          構文解析結果からカタログを組み立てます。
- *  @return         結果コードを返します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int create_from_structs(struct_meta_internal_parse_struct_list *structs, struct_meta_catalog **catalog_out,
                                struct_meta_diagnostic *diagnostic)
 {

@@ -222,6 +222,8 @@ int main(int argc, char *argv[])
     return (rc == CPLAT_OK) ? 0 : 1;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static int bench_echo_handler(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
                               size_t response_capacity, size_t *response_size_out, void *user_context)
 {
@@ -243,6 +245,8 @@ static int bench_echo_handler(uint32_t method_id, const void *request_data, size
 
     return CPLAT_OK;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int run_bench_mode(const pos_ipc_endpoint *endpoint, const char *mode_label, int persistent, size_t iterations,
                           size_t payload_size, size_t connections)
@@ -358,6 +362,8 @@ static int run_bench_mode(const pos_ipc_endpoint *endpoint, const char *mode_lab
     return rc;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static void bench_worker_main(void *arg)
 {
     pos_bench_worker_arg *w = (pos_bench_worker_arg *)arg;
@@ -418,6 +424,8 @@ static void bench_worker_main(void *arg)
     free(resp_buf);
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static int compare_u64(const void *a, const void *b)
 {
     uint64_t va = *(const uint64_t *)a;
@@ -434,6 +442,8 @@ static int compare_u64(const void *a, const void *b)
 
     return 0;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static uint64_t now_monotonic_ns(void)
 {

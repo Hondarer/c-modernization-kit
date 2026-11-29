@@ -45,7 +45,7 @@ static int call_parent_child_op(const pos_orch_config *config, uint32_t method_i
 static int parse_echo_response(const uint8_t *raw_resp, size_t raw_len, char *echo_buffer, size_t echo_buffer_size,
                                pos_child_echo_result *result_out);
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int POS_API pos_orch_make_parent_endpoint(const pos_orch_config *config, pos_ipc_endpoint *endpoint_out)
 {
@@ -65,7 +65,7 @@ int POS_API pos_orch_make_parent_endpoint(const pos_orch_config *config, pos_ipc
     return CPLAT_OK;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int POS_API pos_orch_make_child_endpoint(const pos_orch_config *config, uint32_t child_id,
                                          pos_ipc_endpoint *endpoint_out)
@@ -93,7 +93,7 @@ int POS_API pos_orch_make_child_endpoint(const pos_orch_config *config, uint32_t
     return CPLAT_OK;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int POS_API pos_orch_parent_stop(const pos_orch_config *config, int timeout_ms, cplat_error *detail_out)
 {
@@ -115,7 +115,7 @@ int POS_API pos_orch_parent_stop(const pos_orch_config *config, int timeout_ms, 
     return (rc != CPLAT_OK) ? rc : status;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int POS_API pos_orch_child_start(const pos_orch_config *config, uint32_t child_id, pos_child_status *status_out,
                                  int timeout_ms, cplat_error *detail_out)
@@ -123,7 +123,7 @@ int POS_API pos_orch_child_start(const pos_orch_config *config, uint32_t child_i
     return call_parent_child_op(config, POS_ORCH_METHOD_CHILD_START, child_id, status_out, timeout_ms, detail_out);
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int POS_API pos_orch_child_stop(const pos_orch_config *config, uint32_t child_id, pos_child_status *status_out,
                                 int timeout_ms, cplat_error *detail_out)
@@ -131,7 +131,7 @@ int POS_API pos_orch_child_stop(const pos_orch_config *config, uint32_t child_id
     return call_parent_child_op(config, POS_ORCH_METHOD_CHILD_STOP, child_id, status_out, timeout_ms, detail_out);
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int POS_API pos_orch_child_status(const pos_orch_config *config, uint32_t child_id, pos_child_status *status_out,
                                   int timeout_ms, cplat_error *detail_out)
@@ -145,7 +145,7 @@ int POS_API pos_orch_child_status(const pos_orch_config *config, uint32_t child_
     return call_parent_child_op(config, POS_ORCH_METHOD_CHILD_STATUS, child_id, status_out, timeout_ms, detail_out);
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int POS_API pos_orch_child_echo(const pos_orch_config *config, uint32_t child_id, const char *message,
                                 char *echo_buffer, size_t echo_buffer_size, pos_child_echo_result *result_out,
@@ -175,7 +175,7 @@ int POS_API pos_orch_child_echo(const pos_orch_config *config, uint32_t child_id
     return rc;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int POS_API pos_orch_child_echo_with_client(pos_ipc_client *client, const char *message, char *echo_buffer,
                                             size_t echo_buffer_size, pos_child_echo_result *result_out, int timeout_ms,
@@ -243,7 +243,7 @@ int POS_API pos_orch_child_echo_with_client(pos_ipc_client *client, const char *
     return rc;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 const char *POS_API pos_orch_child_state_name(pos_child_state state)
 {
@@ -266,7 +266,7 @@ const char *POS_API pos_orch_child_state_name(pos_child_state state)
     }
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int POS_API pos_orch_parse_scope(const char *value, pos_ipc_scope *scope_out)
 {
@@ -290,7 +290,7 @@ int POS_API pos_orch_parse_scope(const char *value, pos_ipc_scope *scope_out)
     return CPLAT_ERR_INVALID_ARGUMENT;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int POS_API pos_orch_parse_backend(const char *value, pos_ipc_backend *backend_out)
 {
@@ -319,6 +319,8 @@ int POS_API pos_orch_parse_backend(const char *value, pos_ipc_backend *backend_o
 
     return CPLAT_ERR_INVALID_ARGUMENT;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int call_parent_child_op(const pos_orch_config *config, uint32_t method_id, uint32_t child_id,
                                 pos_child_status *status_out, int timeout_ms, cplat_error *detail_out)
@@ -367,6 +369,8 @@ static int call_parent_child_op(const pos_orch_config *config, uint32_t method_i
 
     return CPLAT_OK;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int parse_echo_response(const uint8_t *raw_resp, size_t raw_len, char *echo_buffer, size_t echo_buffer_size,
                                pos_child_echo_result *result_out)

@@ -20,7 +20,7 @@
 /** 配列リテラルを出力する 1 行あたりのワード数です。 */
 #define STRUCT_META_GEN_EMIT_ARRAY_WORDS_PER_LINE 4U
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 void struct_meta_gen_emit_uint64_array(FILE *out, const char *array_name, const void *data, size_t data_size)
 {

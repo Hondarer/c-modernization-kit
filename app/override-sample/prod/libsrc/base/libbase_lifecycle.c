@@ -110,7 +110,7 @@ void onUnload(int process_terminating)
 #endif /* PLATFORM_WINDOWS */
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int base_sym_loader_shutdown(void)
 {

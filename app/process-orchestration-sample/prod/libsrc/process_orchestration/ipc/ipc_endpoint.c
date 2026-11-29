@@ -50,6 +50,11 @@ static uint64_t fnv1a_64(const char *text);
  *  @param[in]      inst         インスタンス名。
  *  @param[out]     resolved_out 解決したエンドポイントの格納先。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ *
+ *  @details        Linux の AF_UNIX は抽象名前空間を使い、ディレクトリとファイルを作りません。
+ *                  USER: pos-u\<euid\>-\<ns\>-\<inst\>-\<target\>、CUSTOM: pos-c-\<hash\>-\<ns\>-\<target\> です。
+ *                  名前が上限 (先頭の NUL を除く 107 [byte]) を超える場合は、`CPLAT_ERR_INVALID_ARGUMENT` で失敗します。
+ *  @see            https://man7.org/linux/man-pages/man7/unix.7.html
  */
 static int resolve_abstract_name(const pos_ipc_endpoint *endpoint, const char *ns, const char *inst,
                                  pos_ipc_resolved_endpoint *resolved_out);
@@ -62,6 +67,8 @@ static int resolve_abstract_name(const pos_ipc_endpoint *endpoint, const char *n
  *  @param[out]     resolved_out 解決したエンドポイントの格納先。
  *  @param[out]     detail_out   詳細エラーの格納先。NULL 可。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ *
+ *  @details        解決するパスは、ベース ディレクトリの配下です。
  */
 static int resolve_unix_socket_path(const pos_ipc_endpoint *endpoint, const char *ns, const char *inst,
                                     pos_ipc_resolved_endpoint *resolved_out, cplat_error *detail_out);
@@ -79,7 +86,7 @@ static int resolve_af_unix_user_dir(const char *ns, const char *inst, char *dir_
                                     cplat_error *detail_out);
 #endif /* PLATFORM_LINUX */
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int pos_ipc_endpoint_resolve(const pos_ipc_endpoint *endpoint, pos_ipc_resolved_endpoint *resolved_out,
                              cplat_error *detail_out)
@@ -192,7 +199,7 @@ int pos_ipc_endpoint_resolve(const pos_ipc_endpoint *endpoint, pos_ipc_resolved_
     return CPLAT_OK;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int pos_ipc_transport_get_ops(pos_ipc_backend backend, const pos_ipc_transport_ops **ops_out, cplat_error *detail_out)
 {
@@ -230,7 +237,8 @@ int pos_ipc_transport_get_ops(pos_ipc_backend backend, const pos_ipc_transport_o
     }
 }
 
-/* 識別子に [A-Za-z0-9_-] 以外の文字や空文字列が含まれないかを検証する。 */
+/* Doxygen コメントは、宣言に記載 */
+
 static int is_valid_token(const char *value)
 {
     size_t i;
@@ -256,7 +264,8 @@ static int is_valid_token(const char *value)
     return 1;
 }
 
-/* パス文字列から 64 ビット FNV-1a ハッシュを計算する。 */
+/* Doxygen コメントは、宣言に記載 */
+
 static uint64_t fnv1a_64(const char *text)
 {
     uint64_t hash = 14695981039346656037ULL;
@@ -273,12 +282,8 @@ static uint64_t fnv1a_64(const char *text)
 
 #if defined(PLATFORM_LINUX)
 
-/*
- * Linux の AF_UNIX は抽象名前空間を使い、ディレクトリとファイルを作らない。
- * USER: pos-u<euid>-<ns>-<inst>-<target>、CUSTOM: pos-c-<hash>-<ns>-<target>。
- * 名前が上限 (先頭の NUL を除く 107 バイト) を超える場合は CPLAT_ERR_INVALID_ARGUMENT で失敗する。
- * see: https://man7.org/linux/man-pages/man7/unix.7.html
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int resolve_abstract_name(const pos_ipc_endpoint *endpoint, const char *ns, const char *inst,
                                  pos_ipc_resolved_endpoint *resolved_out)
 {
@@ -311,7 +316,8 @@ static int resolve_abstract_name(const pos_ipc_endpoint *endpoint, const char *n
 
 #else /* !PLATFORM_LINUX */
 
-/* Windows の AF_UNIX は、ベース ディレクトリ配下のソケット ファイルのパスを解決する。 */
+/* Doxygen コメントは、宣言に記載 */
+
 static int resolve_unix_socket_path(const pos_ipc_endpoint *endpoint, const char *ns, const char *inst,
                                     pos_ipc_resolved_endpoint *resolved_out, cplat_error *detail_out)
 {
@@ -373,7 +379,8 @@ static int resolve_unix_socket_path(const pos_ipc_endpoint *endpoint, const char
     return CPLAT_OK;
 }
 
-/* 同一ユーザー空間 (USER スコープ) 向けの Windows の AF_UNIX 親ディレクトリ パスを解決する。 */
+/* Doxygen コメントは、宣言に記載 */
+
 static int resolve_af_unix_user_dir(const char *ns, const char *inst, char *dir_out, size_t dir_size,
                                     cplat_error *detail_out)
 {

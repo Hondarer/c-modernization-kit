@@ -15,7 +15,7 @@
 #include <calcbase/calcbase_spec.h>
 #include <stddef.h>
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int calc_handler(const int kind, const int a, const int b, int *result)
 {

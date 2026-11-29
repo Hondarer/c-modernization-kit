@@ -41,7 +41,7 @@ static const char *const s_items[] = {"alpha", "beta", "gamma"};
 /** `s_items` の要素数です。 */
 #define SAMPLECATALOG_ITEM_COUNT ((size_t)(sizeof(s_items) / sizeof(s_items[0])))
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int samplecatalog_initialize(cplat_tracer *const tracer)
 {
@@ -72,7 +72,7 @@ int samplecatalog_initialize(cplat_tracer *const tracer)
     return CPLAT_OK;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int samplecatalog_find_item(const char *const item_name, char *const dest, const size_t dest_size)
 {

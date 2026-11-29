@@ -28,7 +28,7 @@ static_assert((SAMPLECATALOG_SEQUENCE_NUMBER_MAX >= 1) && (SAMPLECATALOG_SEQUENC
  */
 static cplat_atomic_u32 s_sequence_number = CPLAT_ATOMIC_INIT(0U);
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int32_t samplecatalog_next_sequence_number(void)
 {

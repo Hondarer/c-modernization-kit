@@ -18,7 +18,7 @@
 #include <cplat/base/result.h>
 #include <stdio.h>
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 char sym_loader_configpath[SYM_LOADER_CONFIG_PATH_MAX] = {0};
 
@@ -32,7 +32,7 @@ char sym_loader_configpath[SYM_LOADER_CONFIG_PATH_MAX] = {0};
 /** base_calc 用の sym_loader エントリ実体です。差し替えキーは公開関数名と同じにします。 */
 static cplat_sym_loader_entry sfo_base_calc = CPLAT_SYM_LOADER_ENTRY_INIT("base_calc");
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 cplat_sym_loader_entry *const pfo_base_calc = &sfo_base_calc;
 
@@ -41,17 +41,17 @@ cplat_sym_loader_entry *const pfo_base_calc = &sfo_base_calc;
  * --- 対応関数を追加した場合、次への追加が必要である。 ---
  */
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 cplat_sym_loader_entry *const fobj_array_libbase[] = {
     &sfo_base_calc,
 };
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 const size_t fobj_length_libbase = sizeof(fobj_array_libbase) / sizeof(fobj_array_libbase[0]);
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int base_sym_loader_info(void)
 {

@@ -37,8 +37,19 @@ YY_BUFFER_STATE yy_scan_bytes(const char *bytes, int len, yyscan_t scanner);
 void yy_delete_buffer(YY_BUFFER_STATE buffer, yyscan_t scanner);
 int yyparse(yyscan_t scanner, struct_meta_internal_parse_context *context);
 
+/**
+ *  @brief          構文解析の結果を受け取り、AST か診断のどちらかを確定させます。
+ *  @param[in]      parse_result  yyparse の戻り値。
+ *  @param[in,out]  context       構文解析の状態。
+ *  @param[out]     structs_out   AST の格納先。
+ *  @return         結果コードを返します。
+ *
+ *  失敗したときは、ここまでに作った AST を解放し、@p structs_out を触りません。
+ */
 static int finish(int parse_result, struct_meta_internal_parse_context *context,
                   struct_meta_internal_parse_struct_list **structs_out);
+
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_internal_parse_header_file(const char *path, struct_meta_internal_parse_struct_list **structs_out,
                                            struct_meta_diagnostic *diagnostic_out)
@@ -84,6 +95,8 @@ int struct_meta_internal_parse_header_file(const char *path, struct_meta_interna
 
     return finish(parse_result, &context, structs_out);
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_internal_parse_header_text(const char *text, size_t length,
                                            struct_meta_internal_parse_struct_list **structs_out,
@@ -132,15 +145,8 @@ int struct_meta_internal_parse_header_text(const char *text, size_t length,
     return finish(parse_result, &context, structs_out);
 }
 
-/**
- *  @brief          構文解析の結果を受け取り、AST か診断のどちらかを確定させます。
- *  @param[in]      parse_result  yyparse の戻り値。
- *  @param[in,out]  context       構文解析の状態。
- *  @param[out]     structs_out   AST の格納先。
- *  @return         結果コードを返します。
- *
- *  失敗したときは、ここまでに作った AST を解放し、@p structs_out を触りません。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int finish(int parse_result, struct_meta_internal_parse_context *context,
                   struct_meta_internal_parse_struct_list **structs_out)
 {

@@ -63,13 +63,15 @@ static int validate_call_args(const void *request_data, size_t request_size, voi
  *  @param[out]     reusable_out      接続を再利用できる場合に 1 を格納する先。
  *  @param[out]     detail_out        詳細エラーの格納先。NULL 可。
  *  @return         IPC 層の結果 (`CPLAT_OK` または `CPLAT_ERR_*`) を返します。処理側の結果は @p status_out へ格納します。
+ *
+ *  @details        接続を再利用できるのは、正しいフレームの応答を受け取った場合だけです。
  */
 static int exchange(const pos_ipc_transport_ops *ops, pos_ipc_transport_conn *conn, uint64_t request_id,
                     uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
                     size_t response_capacity, size_t *response_size_out, int *status_out, uint64_t deadline_ms,
                     int *reusable_out, cplat_error *detail_out);
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int POS_API pos_ipc_call(const pos_ipc_endpoint *endpoint, uint32_t method_id, const void *request_data,
                          size_t request_size, void *response_buffer, size_t response_capacity,
@@ -128,7 +130,7 @@ int POS_API pos_ipc_call(const pos_ipc_endpoint *endpoint, uint32_t method_id, c
     return rc;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int POS_API pos_ipc_client_open(const pos_ipc_endpoint *endpoint, int timeout_ms, pos_ipc_client **client_out,
                                 cplat_error *detail_out)
@@ -192,7 +194,7 @@ int POS_API pos_ipc_client_open(const pos_ipc_endpoint *endpoint, int timeout_ms
     return CPLAT_OK;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int POS_API pos_ipc_client_call(pos_ipc_client *client, uint32_t method_id, const void *request_data,
                                 size_t request_size, void *response_buffer, size_t response_capacity,
@@ -260,7 +262,7 @@ int POS_API pos_ipc_client_call(pos_ipc_client *client, uint32_t method_id, cons
     return rc;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 void POS_API pos_ipc_client_close(pos_ipc_client *client)
 {
@@ -282,6 +284,8 @@ void POS_API pos_ipc_client_close(pos_ipc_client *client)
     free(client);
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static int validate_timeout(int timeout_ms)
 {
     if ((timeout_ms == CPLAT_WAIT_FOREVER) || (timeout_ms == CPLAT_NO_WAIT) || (timeout_ms >= 0))
@@ -291,6 +295,8 @@ static int validate_timeout(int timeout_ms)
 
     return CPLAT_ERR_INVALID_ARGUMENT;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int validate_call_args(const void *request_data, size_t request_size, void *response_buffer,
                               size_t response_capacity)
@@ -313,10 +319,8 @@ static int validate_call_args(const void *request_data, size_t request_size, voi
     return CPLAT_OK;
 }
 
-/*
- * 1 回の要求と応答を行う。戻り値は IPC 層の結果で、処理側の結果は status_out へ格納する。
- * 接続を再利用できる場合 (正しいフレームの応答を受け取った場合) だけ、reusable_out へ 1 を格納する。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int exchange(const pos_ipc_transport_ops *ops, pos_ipc_transport_conn *conn, uint64_t request_id,
                     uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
                     size_t response_capacity, size_t *response_size_out, int *status_out, uint64_t deadline_ms,

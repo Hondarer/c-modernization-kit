@@ -35,6 +35,14 @@
 #include <string.h>
 
 static void print_usage(const char *prog);
+
+/**
+ *  @brief          診断を標準エラーへ書き出します。
+ *  @param[in]      header_path  解析対象ヘッダーのパスです。
+ *  @param[in]      diagnostic   書き出す診断です。
+ *
+ *  行が定まらない診断では、行番号を付けません。
+ */
 static void print_diagnostic(const char *header_path, const struct_meta_diagnostic *diagnostic);
 
 int main(int argc, char **argv)
@@ -92,11 +100,8 @@ static void print_usage(const char *prog)
     (void)fprintf(stderr, "usage: %s --header <header> --out <out.c>\n", prog);
 }
 
-/**
- *  @brief          診断を標準エラーへ書き出します。
- *
- *  行が定まらない診断では、行番号を付けません。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void print_diagnostic(const char *header_path, const struct_meta_diagnostic *diagnostic)
 {
     /* 診断の出力先がほかにないため、この関数の fprintf の戻り値は明示的に破棄する。 */

@@ -41,7 +41,7 @@ struct sample_filter_share
 static int acquire_source_lock(void *context);
 static void release_source_lock(void *context);
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int sample_filter_share_to_result(const sample_filter_share_region_result result)
 {
@@ -61,7 +61,7 @@ int sample_filter_share_to_result(const sample_filter_share_region_result result
     }
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int sample_filter_share_open(const char *path, sample_filter_share_lock *lock, const size_t line_capacity,
                              const size_t line_width, sample_filter_share **share_out)
@@ -124,7 +124,7 @@ int sample_filter_share_open(const char *path, sample_filter_share_lock *lock, c
     return CPLAT_OK;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 void sample_filter_share_close(sample_filter_share **share)
 {
@@ -140,7 +140,7 @@ void sample_filter_share_close(sample_filter_share **share)
     *share = NULL;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int sample_filter_share_publish(sample_filter_share *share, const void *image, const size_t image_size,
                                 const uint64_t catalog_id, uint64_t *revision_out)
@@ -170,7 +170,7 @@ int sample_filter_share_publish(sample_filter_share *share, const void *image, c
                                                       &lock, revision_out);
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 const void *sample_filter_share_get_source(const sample_filter_share *share, size_t *size_out)
 {
@@ -184,7 +184,7 @@ const void *sample_filter_share_get_source(const sample_filter_share *share, siz
     return share->source;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int sample_filter_share_get_source_lock(sample_filter_share *share, cplat_string_catalog_filter_source_lock *lock_out)
 {

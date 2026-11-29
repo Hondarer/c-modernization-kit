@@ -50,19 +50,100 @@ typedef struct build_context
     struct_meta_diagnostic *diagnostic; /**< 診断の書き込み先です。 */
 } build_context;
 
+/**
+ *  @brief          属性の連結リストの要素数を返します。
+ *  @param[in]      attributes  数える属性の連結リストです。
+ *  @return         要素数を返します。
+ */
 static size_t count_attributes(const struct_meta_internal_parse_attribute *attributes);
+
+/**
+ *  @brief          フィールドの連結リストの要素数を返します。
+ *  @param[in]      fields  数えるフィールドの連結リストです。
+ *  @return         要素数を返します。
+ */
 static size_t count_fields(const struct_meta_internal_parse_field *fields);
+
+/**
+ *  @brief          属性名で属性を探します。
+ *  @param[in]      attributes  探す属性の連結リストです。
+ *  @param[in]      key         探す属性名です。
+ *  @return         見つかった属性です。無ければ NULL を返します。
+ */
 static const struct_meta_internal_parse_attribute *
 find_attribute(const struct_meta_internal_parse_attribute *attributes, const char *key);
+
+/**
+ *  @brief          宣言型そのものがバイト配列を表すかどうかを返します。
+ *  @param[in]      type_name  判定する型名です。
+ *  @return         バイト配列を表す型なら 0 以外、そうでなければ 0 を返します。
+ *
+ *  `signed char`、`unsigned char`、`int8_t`、`uint8_t` は、配列にしたときバイト配列です。
+ *  see: app/struct-meta/docs/architecture.md の「文字列とバイト配列」
+ */
 static int is_explicit_byte_type(const char *type_name);
+
+/**
+ *  @brief          フィールドがバイト配列かどうかを返します。
+ *  @param[in]      field  判定するフィールドです。
+ *  @return         バイト配列なら 0 以外、そうでなければ 0 を返します。
+ *
+ *  `char[N]` は既定で NUL 終端文字列であり、`meta.kind=bytes` を付けたときだけ
+ *  符号付きバイト配列として扱います。
+ */
 static int field_is_byte_array(const struct_meta_internal_parse_field *field);
+
+/**
+ *  @brief          `meta.kind` と `meta.format` の指定が妥当かを検査します。
+ *  @param[in]      field       検査するフィールドです。
+ *  @param[in,out]  diagnostic  診断の書き込み先です。
+ *  @return         @c CPLAT_OK または @c CPLAT_ERR_CORRUPT_DESCRIPTOR を返します。
+ *
+ *  意味を解釈する属性はこの 2 個だけです。その他の属性名は解釈しません。
+ */
 static int validate_meta_attributes(const struct_meta_internal_parse_field *field, struct_meta_diagnostic *diagnostic);
+
+/**
+ *  @brief          属性の連結リストを記述子用の配列へ複写します。
+ *  @param[in,out]  context         組み立て全体の状態です。
+ *  @param[in]      source          複写元の属性です。
+ *  @param[out]     attributes_out  複写した配列の格納先です。
+ *  @param[out]     count_out       複写した要素数の格納先です。
+ *  @return         @c CPLAT_OK または @c CPLAT_ERR_OUT_OF_MEMORY を返します。
+ */
 static int copy_attributes(build_context *context, const struct_meta_internal_parse_attribute *source,
                            const struct_meta_attribute **attributes_out, size_t *count_out);
+
+/**
+ *  @brief          構造体名から組み立て状態を探します。
+ *  @param[in]      context  組み立て全体の状態です。
+ *  @param[in]      name     探す構造体名です。
+ *  @return         見つかった状態です。無ければ NULL を返します。
+ */
 static build_entry *find_entry(build_context *context, const char *name);
+
+/**
+ *  @brief          フィールド 1 個分の記述子を埋め、レイアウトへ登録します。
+ *  @param[in,out]  context  組み立て全体の状態です。
+ *  @param[in]      source   複写元のフィールドです。
+ *  @param[out]     target   埋めるフィールド記述子です。
+ *  @param[in,out]  layout   登録先のレイアウトです。
+ *  @return         結果コードを返します。
+ */
 static int build_field(build_context *context, const struct_meta_internal_parse_field *source,
                        struct_meta_field *target, struct_meta_internal_layout_builder *layout);
+
+/**
+ *  @brief          構造体 1 個分の記述子を組み立てます。
+ *  @param[in,out]  context  組み立て全体の状態です。
+ *  @param[in,out]  entry    組み立てる構造体の状態です。
+ *  @return         結果コードを返します。
+ *
+ *  ネストした構造体を先に組み立てます。組み立て済みなら何もしません。
+ */
 static int build_one(build_context *context, build_entry *entry);
+
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_internal_build_descriptors(const struct_meta_internal_parse_struct_list *structs,
                                            struct_meta_internal_arena *arena,
@@ -130,9 +211,8 @@ int struct_meta_internal_build_descriptors(const struct_meta_internal_parse_stru
     return CPLAT_OK;
 }
 
-/**
- *  @brief          属性の連結リストの要素数を返します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static size_t count_attributes(const struct_meta_internal_parse_attribute *attributes)
 {
     size_t count = 0U;
@@ -145,9 +225,8 @@ static size_t count_attributes(const struct_meta_internal_parse_attribute *attri
     return count;
 }
 
-/**
- *  @brief          フィールドの連結リストの要素数を返します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static size_t count_fields(const struct_meta_internal_parse_field *fields)
 {
     size_t count = 0U;
@@ -160,10 +239,8 @@ static size_t count_fields(const struct_meta_internal_parse_field *fields)
     return count;
 }
 
-/**
- *  @brief          属性名で属性を探します。
- *  @return         見つかった属性です。無ければ NULL を返します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static const struct_meta_internal_parse_attribute *
 find_attribute(const struct_meta_internal_parse_attribute *attributes, const char *key)
 {
@@ -178,12 +255,8 @@ find_attribute(const struct_meta_internal_parse_attribute *attributes, const cha
     return NULL;
 }
 
-/**
- *  @brief          宣言型そのものがバイト配列を表すかどうかを返します。
- *
- *  `signed char`、`unsigned char`、`int8_t`、`uint8_t` は、配列にしたときバイト配列です。
- *  see: app/struct-meta/docs/architecture.md の「文字列とバイト配列」
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int is_explicit_byte_type(const char *type_name)
 {
     if ((strcmp(type_name, "signed char") == 0) || (strcmp(type_name, "unsigned char") == 0) ||
@@ -197,12 +270,8 @@ static int is_explicit_byte_type(const char *type_name)
     }
 }
 
-/**
- *  @brief          フィールドがバイト配列かどうかを返します。
- *
- *  `char[N]` は既定で NUL 終端文字列であり、`meta.kind=bytes` を付けたときだけ
- *  符号付きバイト配列として扱います。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int field_is_byte_array(const struct_meta_internal_parse_field *field)
 {
     if (field->array_count <= 0)
@@ -227,12 +296,8 @@ static int field_is_byte_array(const struct_meta_internal_parse_field *field)
     }
 }
 
-/**
- *  @brief          `meta.kind` と `meta.format` の指定が妥当かを検査します。
- *  @return         @c CPLAT_OK または @c CPLAT_ERR_CORRUPT_DESCRIPTOR を返します。
- *
- *  意味を解釈する属性はこの 2 個だけです。その他の属性名は解釈しません。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int validate_meta_attributes(const struct_meta_internal_parse_field *field, struct_meta_diagnostic *diagnostic)
 {
     const struct_meta_internal_parse_attribute *kind = find_attribute(field->attributes, "meta.kind");
@@ -256,10 +321,8 @@ static int validate_meta_attributes(const struct_meta_internal_parse_field *fiel
     return CPLAT_OK;
 }
 
-/**
- *  @brief          属性の連結リストを記述子用の配列へ複写します。
- *  @return         @c CPLAT_OK または @c CPLAT_ERR_OUT_OF_MEMORY を返します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int copy_attributes(build_context *context, const struct_meta_internal_parse_attribute *source,
                            const struct_meta_attribute **attributes_out, size_t *count_out)
 {
@@ -307,10 +370,8 @@ static int copy_attributes(build_context *context, const struct_meta_internal_pa
     return CPLAT_OK;
 }
 
-/**
- *  @brief          構造体名から組み立て状態を探します。
- *  @return         見つかった状態です。無ければ NULL を返します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static build_entry *find_entry(build_context *context, const char *name)
 {
     for (size_t i = 0; i < context->entry_count; i++)
@@ -324,10 +385,8 @@ static build_entry *find_entry(build_context *context, const char *name)
     return NULL;
 }
 
-/**
- *  @brief          フィールド 1 個分の記述子を埋め、レイアウトへ登録します。
- *  @return         結果コードを返します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int build_field(build_context *context, const struct_meta_internal_parse_field *source,
                        struct_meta_field *target, struct_meta_internal_layout_builder *layout)
 {
@@ -457,12 +516,8 @@ static int build_field(build_context *context, const struct_meta_internal_parse_
     return copy_attributes(context, source->attributes, &target->attributes, &target->attribute_count);
 }
 
-/**
- *  @brief          構造体 1 個分の記述子を組み立てます。
- *  @return         結果コードを返します。
- *
- *  ネストした構造体を先に組み立てます。組み立て済みなら何もしません。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int build_one(build_context *context, build_entry *entry)
 {
     if (entry->state == BUILD_STATE_DONE)

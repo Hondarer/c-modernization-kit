@@ -26,7 +26,7 @@ import sys
 
 
 SOURCE_SUFFIXES = (".c", ".h", ".cc")
-DOXYGEN_MARKER = "/* Doxygen コメントは、ヘッダーに記載 */"
+DOXYGEN_MARKER = "/* Doxygen コメントは、宣言に記載 */"
 NO_FIX_KINDS = frozenset({"comment-before-else", "comment-before-marker"})
 CONTROL_KEYWORDS = ("if", "else", "for", "while", "switch", "do")
 CONTROL_RE = re.compile(r"^(if|for|while|switch|do)\b")

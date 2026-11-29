@@ -35,8 +35,31 @@ static const char *const s_lookup_names[] = {"beta", "delta"};
 /** `s_lookup_names` の要素数です。 */
 #define LOOKUP_COUNT ((int)(sizeof(s_lookup_names) / sizeof(s_lookup_names[0])))
 
+/**
+ *  @brief          ライブラリのトレース出力先となるトレーサーを生成します。
+ *  @return         生成したトレーサーを返します。失敗した場合は NULL を返します。
+ *
+ *  出力先は既定でいずれも無効のため、使用する出力先のみを設定します。\n
+ *  本コマンドは標準エラー出力のみへ出力し、ファイルなど他の経路へは出力しません。
+ */
 static cplat_tracer *create_stderr_tracer(void);
+
+/**
+ *  @brief          ライブラリの API を通して、項目の検索結果を表示します。
+ *  @return         成功時は @c CPLAT_OK、失敗時は検索または文字列の生成で発生した結果コードを返します。
+ *
+ *  項目が存在しない場合、ライブラリは自身のカタログから理由の文字列を組み立てて返却します。\n
+ *  利用側はその文字列を受け取るだけで、カタログの構造を参照しません。
+ */
 static int print_lookup_results(void);
+
+/**
+ *  @brief          利用側がライブラリのカタログから直接文字列を組み立てて表示します。
+ *  @return         成功時は @c CPLAT_OK、失敗時は検索または文字列の生成で発生した結果コードを返します。
+ *
+ *  ライブラリの公開ヘッダーが提供する型付きラッパーを、利用側がそのまま呼び出します。\n
+ *  引数の個数と型の検査はラッパーのプロトタイプが行います。
+ */
 static int print_library_messages(void);
 
 /**
@@ -120,13 +143,8 @@ int main(int argc, char *argv[])
     return EXIT_SUCCESS;
 }
 
-/**
- *  @brief          ライブラリのトレース出力先となるトレーサーを生成します。
- *  @return         生成したトレーサーを返します。失敗した場合は NULL を返します。
- *
- *  出力先は既定でいずれも無効のため、使用する出力先のみを設定します。\n
- *  本コマンドは標準エラー出力のみへ出力し、ファイルなど他の経路へは出力しません。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static cplat_tracer *create_stderr_tracer(void)
 {
     cplat_tracer *tracer;
@@ -157,13 +175,8 @@ static cplat_tracer *create_stderr_tracer(void)
     return tracer;
 }
 
-/**
- *  @brief          ライブラリの API を通して、項目の検索結果を表示します。
- *  @return         成功時は @c CPLAT_OK、失敗時は検索または文字列の生成で発生した結果コードを返します。
- *
- *  項目が存在しない場合、ライブラリは自身のカタログから理由の文字列を組み立てて返却します。\n
- *  利用側はその文字列を受け取るだけで、カタログの構造を参照しません。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int print_lookup_results(void)
 {
     char text[TEXT_MAX];
@@ -201,13 +214,8 @@ static int print_lookup_results(void)
     return CPLAT_OK;
 }
 
-/**
- *  @brief          利用側がライブラリのカタログから直接文字列を組み立てて表示します。
- *  @return         成功時は @c CPLAT_OK、失敗時は検索または文字列の生成で発生した結果コードを返します。
- *
- *  ライブラリの公開ヘッダーが提供する型付きラッパーを、利用側がそのまま呼び出します。\n
- *  引数の個数と型の検査はラッパーのプロトタイプが行います。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int print_library_messages(void)
 {
     char text[TEXT_MAX];

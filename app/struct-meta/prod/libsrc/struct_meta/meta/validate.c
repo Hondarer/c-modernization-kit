@@ -37,7 +37,7 @@ static int push_descriptor(validation_context *context, const struct_meta_descri
 static int validate_attributes(const struct_meta_attribute *attributes, const size_t attribute_count);
 static int validate_descriptor(validation_context *context, const struct_meta_descriptor *descriptor);
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_descriptor_validate(const struct_meta_descriptor *descriptor)
 {

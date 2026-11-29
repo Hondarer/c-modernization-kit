@@ -227,6 +227,8 @@ int main(int argc, char *argv[])
     return 0;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static void on_shutdown_request(const cplat_shutdown_event *event, void *context)
 {
     pos_child_state_ctx *ctx = (pos_child_state_ctx *)context;
@@ -240,6 +242,8 @@ static void on_shutdown_request(const cplat_shutdown_event *event, void *context
         cplat_local_lock_unlock(ctx->lock);
     }
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int handle_child_echo(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
                              size_t response_capacity, size_t *response_size_out, void *user_context)
@@ -268,6 +272,8 @@ static int handle_child_echo(uint32_t method_id, const void *request_data, size_
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static int handle_child_ping(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
                              size_t response_capacity, size_t *response_size_out, void *user_context)
 {
@@ -288,6 +294,8 @@ static int handle_child_ping(uint32_t method_id, const void *request_data, size_
 
     return CPLAT_OK;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int handle_child_self_stop(uint32_t method_id, const void *request_data, size_t request_size,
                                   void *response_buffer, size_t response_capacity, size_t *response_size_out,

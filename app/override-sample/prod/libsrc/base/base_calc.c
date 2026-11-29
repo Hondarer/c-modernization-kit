@@ -14,7 +14,7 @@
 #include "sym_loader_libbase.h"
 #include <base/base_spec.h>
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int base_calc(const int a, const int b, int *result)
 {

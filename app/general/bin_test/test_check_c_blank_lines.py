@@ -367,14 +367,14 @@ class GapDetectionTest(unittest.TestCase):
         text = """
             /* ファイルの見出し */
 
-            /* Doxygen コメントは、ヘッダーに記載 */
+            /* Doxygen コメントは、宣言に記載 */
 
             int f(void)
             {
                 return 0;
             }
 
-            /* Doxygen コメントは、ヘッダーに記載 */
+            /* Doxygen コメントは、宣言に記載 */
 
             /**
              * @details 実装に固有の補足です。
@@ -386,16 +386,33 @@ class GapDetectionTest(unittest.TestCase):
             """
         self.assertEqual(kinds(text), [])
 
+    def test_doxygen_marker_current_text(self) -> None:
+        text = """
+            /* Doxygen コメントは、宣言に記載 */
+
+            static int f(void)
+            {
+                return 0;
+            }
+
+            /* Doxygen コメントは、宣言に記載 */
+            static int g(void)
+            {
+                return 0;
+            }
+            """
+        self.assertEqual(kinds(text), [(9, "doxygen-marker-blank")])
+
     def test_doxygen_marker_blank_detection_and_fix(self) -> None:
         text = source(
             """
-            /* Doxygen コメントは、ヘッダーに記載 */
+            /* Doxygen コメントは、宣言に記載 */
             int f(void)
             {
                 return 0;
             }
 
-              /* Doxygen コメントは、ヘッダーに記載 */
+              /* Doxygen コメントは、宣言に記載 */
             /**
              * @details 実装に固有の補足です。
              */
@@ -412,14 +429,14 @@ class GapDetectionTest(unittest.TestCase):
         fixed = CHECKER.insert_gaps(text, CHECKER.find_gaps(text))
         expected = source(
             """
-            /* Doxygen コメントは、ヘッダーに記載 */
+            /* Doxygen コメントは、宣言に記載 */
 
             int f(void)
             {
                 return 0;
             }
 
-              /* Doxygen コメントは、ヘッダーに記載 */
+              /* Doxygen コメントは、宣言に記載 */
 
             /**
              * @details 実装に固有の補足です。
@@ -437,7 +454,7 @@ class GapDetectionTest(unittest.TestCase):
         text = source(
             """
             /* 1 行の説明。 */
-            /* Doxygen コメントは、ヘッダーに記載 */
+            /* Doxygen コメントは、宣言に記載 */
 
             int f(void)
             {
@@ -447,7 +464,7 @@ class GapDetectionTest(unittest.TestCase):
             /*
              * 複数行の説明。
              */
-            /* Doxygen コメントは、ヘッダーに記載 */
+            /* Doxygen コメントは、宣言に記載 */
 
             int g(void)
             {
@@ -465,7 +482,7 @@ class GapDetectionTest(unittest.TestCase):
         text = source(
             """
             /* 関数の説明。 */
-            /* Doxygen コメントは、ヘッダーに記載 */
+            /* Doxygen コメントは、宣言に記載 */
             int f(void)
             {
                 return 0;
@@ -481,7 +498,7 @@ class GapDetectionTest(unittest.TestCase):
         expected = source(
             """
             /* 関数の説明。 */
-            /* Doxygen コメントは、ヘッダーに記載 */
+            /* Doxygen コメントは、宣言に記載 */
 
             int f(void)
             {
@@ -498,7 +515,7 @@ class GapDetectionTest(unittest.TestCase):
     def test_doxygen_comment_before_marker_is_exempt(self) -> None:
         text = """
             /** @brief 1 行の Doxygen コメントです。 */
-            /* Doxygen コメントは、ヘッダーに記載 */
+            /* Doxygen コメントは、宣言に記載 */
 
             int f(void)
             {
@@ -508,7 +525,7 @@ class GapDetectionTest(unittest.TestCase):
             /**
              * @brief 複数行の Doxygen コメントです。
              */
-            /* Doxygen コメントは、ヘッダーに記載 */
+            /* Doxygen コメントは、宣言に記載 */
 
             int g(void)
             {
@@ -520,13 +537,13 @@ class GapDetectionTest(unittest.TestCase):
     def test_marker_text_inside_comment_or_string_is_ignored(self) -> None:
         text = """
             /*
-            /* Doxygen コメントは、ヘッダーに記載 */
+            /* Doxygen コメントは、宣言に記載 */
              * コメントの中の文字列はマーカーではない。
              */
             int f(void)
             {
                 const char *s =
-                    "/* Doxygen コメントは、ヘッダーに記載 */";
+                    "/* Doxygen コメントは、宣言に記載 */";
                 return s != NULL;
             }
             """
@@ -609,7 +626,7 @@ class MainTest(unittest.TestCase):
             original = source(
                 """
                 /* 関数の説明。 */
-                /* Doxygen コメントは、ヘッダーに記載 */
+                /* Doxygen コメントは、宣言に記載 */
 
                 int f(void)
                 {
@@ -623,7 +640,7 @@ class MainTest(unittest.TestCase):
             with contextlib.redirect_stdout(output):
                 self.assertEqual(CHECKER.main([str(path)]), 1)
             self.assertIn(
-                "marker.c:2: comment-before-marker: /* Doxygen コメントは、ヘッダーに記載 */",
+                "marker.c:2: comment-before-marker: /* Doxygen コメントは、宣言に記載 */",
                 output.getvalue(),
             )
 

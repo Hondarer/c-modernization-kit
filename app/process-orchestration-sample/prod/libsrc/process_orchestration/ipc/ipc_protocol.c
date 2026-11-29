@@ -71,7 +71,7 @@ static uint64_t read_u64_be(const uint8_t *src);
 static int drain_bytes(const pos_ipc_transport_ops *ops, pos_ipc_transport_conn *conn, size_t remaining,
                        uint64_t deadline_ms, cplat_error *detail_out);
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 void pos_ipc_frame_encode_header(const pos_ipc_frame_header *header, uint8_t out_bytes[POS_IPC_FRAME_HEADER_SIZE])
 {
@@ -85,7 +85,7 @@ void pos_ipc_frame_encode_header(const pos_ipc_frame_header *header, uint8_t out
     write_u32_be(&out_bytes[28], header->reserved);
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 void pos_ipc_frame_decode_header(const uint8_t in_bytes[POS_IPC_FRAME_HEADER_SIZE], pos_ipc_frame_header *header_out)
 {
@@ -99,7 +99,7 @@ void pos_ipc_frame_decode_header(const uint8_t in_bytes[POS_IPC_FRAME_HEADER_SIZ
     header_out->reserved = read_u32_be(&in_bytes[28]);
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int pos_ipc_frame_check_prefix(const uint8_t prefix_bytes[POS_IPC_FRAME_PREFIX_SIZE])
 {
@@ -116,7 +116,7 @@ int pos_ipc_frame_check_prefix(const uint8_t prefix_bytes[POS_IPC_FRAME_PREFIX_S
     return CPLAT_OK;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int pos_ipc_frame_validate_header(const pos_ipc_frame_header *header, pos_ipc_frame_kind kind,
                                   uint32_t max_payload_size)
@@ -157,7 +157,7 @@ int pos_ipc_frame_validate_header(const pos_ipc_frame_header *header, pos_ipc_fr
     return CPLAT_OK;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int pos_ipc_frame_send(const pos_ipc_transport_ops *ops, pos_ipc_transport_conn *conn,
                        const pos_ipc_frame_header *header, const void *payload, uint64_t deadline_ms,
@@ -198,7 +198,7 @@ int pos_ipc_frame_send(const pos_ipc_transport_ops *ops, pos_ipc_transport_conn 
     return CPLAT_OK;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int pos_ipc_frame_recv_response(const pos_ipc_transport_ops *ops, pos_ipc_transport_conn *conn,
                                 uint64_t expected_request_id, uint32_t expected_method_id, uint32_t max_payload_size,
@@ -269,11 +269,15 @@ int pos_ipc_frame_recv_response(const pos_ipc_transport_ops *ops, pos_ipc_transp
     return ops->conn_recv_all(conn, payload_buffer, (size_t)hdr.payload_size, deadline_ms, detail_out);
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static void write_u16_be(uint8_t *dst, uint16_t value)
 {
     uint16_t net_val = cplat_hton16(value);
     memcpy(dst, &net_val, sizeof(net_val));
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static void write_u32_be(uint8_t *dst, uint32_t value)
 {
@@ -281,11 +285,15 @@ static void write_u32_be(uint8_t *dst, uint32_t value)
     memcpy(dst, &net_val, sizeof(net_val));
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static void write_u64_be(uint8_t *dst, uint64_t value)
 {
     write_u32_be(&dst[0], (uint32_t)(value >> 32U));
     write_u32_be(&dst[4], (uint32_t)(value & 0xFFFFFFFFU));
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static uint16_t read_u16_be(const uint8_t *src)
 {
@@ -295,6 +303,8 @@ static uint16_t read_u16_be(const uint8_t *src)
     return cplat_ntoh16(net_val);
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static uint32_t read_u32_be(const uint8_t *src)
 {
     uint32_t net_val = 0U;
@@ -303,10 +313,14 @@ static uint32_t read_u32_be(const uint8_t *src)
     return cplat_ntoh32(net_val);
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static uint64_t read_u64_be(const uint8_t *src)
 {
     return ((uint64_t)read_u32_be(&src[0]) << 32U) | (uint64_t)read_u32_be(&src[4]);
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int drain_bytes(const pos_ipc_transport_ops *ops, pos_ipc_transport_conn *conn, size_t remaining,
                        uint64_t deadline_ms, cplat_error *detail_out)

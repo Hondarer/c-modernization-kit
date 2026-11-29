@@ -141,7 +141,7 @@ int main(int argc, char *argv[])
     return rc;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 cplat_tracer *service_sample_get_tracer(void)
 {

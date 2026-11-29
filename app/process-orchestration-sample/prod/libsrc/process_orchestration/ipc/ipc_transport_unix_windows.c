@@ -128,6 +128,8 @@ static int unix_win_conn_recv_some(pos_ipc_transport_conn *conn, void *buf, size
  *  @brief          送信の前に、相手が切断していないかを確かめます。
  *  @param[in]      conn 対象の接続。
  *  @return         再利用できる場合は 1、相手が切断したか想定外のデータがある場合は 0 を返します。
+ *
+ *  @details        受信できる EOF、または想定外の受信済みデータがあれば、接続を再利用できないと判断します。
  */
 static int unix_win_conn_peer_alive(pos_ipc_transport_conn *conn);
 
@@ -242,12 +244,19 @@ static int build_sockaddr_un(const char *path, SOCKADDR_UN *addr_out, int *len_o
  *  @param[out]     exists_out       ファイルが存在した場合に 1 を格納する先。
  *  @param[out]     detail_out       詳細エラーの格納先。NULL 可。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ *
+ *  @details        確認と削除の間に別のファイルへ置き換わることを防ぐため、開いたハンドルに対して処理します。
+ *                  ソケット以外のファイルは削除せず、`CPLAT_ERR_BUSY` を返します。
+ *  @see            https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-getfileinformationbyhandleex
+ *  @see            https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-setfileinformationbyhandle
  */
 static int inspect_socket_file(const char *path, int remove_if_socket, int *exists_out, cplat_error *detail_out);
 
 /**
  *  @brief          後始末として、ソケット ファイルである場合だけ削除します。
  *  @param[in]      path 対象のパス (UTF-8)。
+ *
+ *  @details        失敗は無視します。
  */
 static void remove_socket_file(const char *path);
 
@@ -273,6 +282,8 @@ static int wait_socket_ready(SOCKET sock, SHORT events, uint64_t deadline_ms, cp
 /**
  *  @brief          子プロセスへ継承されない AF_UNIX のソケットを作ります。
  *  @return         作成したソケットを返します。失敗した場合は `INVALID_SOCKET` を返します。
+ *
+ *  @see            https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-wsasocketw
  */
 static SOCKET create_socket(void);
 
@@ -282,6 +293,11 @@ static SOCKET create_socket(void);
  *  @param[out]     mutex_out  作成したミューテックスの格納先。
  *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ *
+ *  @details        ハンドルの存在で二重起動を排他します (所有は使いません)。
+ *                  名前は、作成ユーザーの SID と解決したアドレスのハッシュから決め、DACL は作成ユーザーだけに許可します。
+ *                  他のユーザーが同じ名前を先に作った場合は、`CPLAT_ERR_PERMISSION_DENIED` になります (起動の妨害は許容します)。
+ *  @see            https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-createmutexw
  */
 static int acquire_instance_mutex(const char *address, HANDLE *mutex_out, cplat_error *detail_out);
 
@@ -315,12 +331,14 @@ static const pos_ipc_transport_ops g_unix_win_ops = {
     unix_win_reactor_create,  unix_win_reactor_add_conn, unix_win_reactor_remove_conn, unix_win_reactor_wait,
     unix_win_reactor_wakeup,  unix_win_reactor_destroy};
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 const pos_ipc_transport_ops *pos_ipc_transport_unix_windows_ops(void)
 {
     return &g_unix_win_ops;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int unix_win_client_connect(const pos_ipc_resolved_endpoint *resolved, uint64_t deadline_ms,
                                    pos_ipc_transport_conn **conn_out, cplat_error *detail_out)
@@ -409,6 +427,8 @@ static int unix_win_client_connect(const pos_ipc_resolved_endpoint *resolved, ui
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static int unix_win_conn_send_all(pos_ipc_transport_conn *conn, const void *buf, size_t len, uint64_t deadline_ms,
                                   cplat_error *detail_out)
 {
@@ -454,6 +474,8 @@ static int unix_win_conn_send_all(pos_ipc_transport_conn *conn, const void *buf,
 
     return CPLAT_OK;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int unix_win_conn_recv_all(pos_ipc_transport_conn *conn, void *buf, size_t len, uint64_t deadline_ms,
                                   cplat_error *detail_out)
@@ -503,6 +525,8 @@ static int unix_win_conn_recv_all(pos_ipc_transport_conn *conn, void *buf, size_
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static int unix_win_conn_recv_some(pos_ipc_transport_conn *conn, void *buf, size_t capacity, size_t *received_out,
                                    cplat_error *detail_out)
 {
@@ -539,7 +563,8 @@ static int unix_win_conn_recv_some(pos_ipc_transport_conn *conn, void *buf, size
     }
 }
 
-/* 受信できる EOF、または想定外の受信済みデータがあれば、接続を再利用できないと判断する。 */
+/* Doxygen コメントは、宣言に記載 */
+
 static int unix_win_conn_peer_alive(pos_ipc_transport_conn *conn)
 {
     char probe = 0;
@@ -552,6 +577,8 @@ static int unix_win_conn_peer_alive(pos_ipc_transport_conn *conn)
 
     return 0;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static void unix_win_conn_close(pos_ipc_transport_conn *conn)
 {
@@ -568,6 +595,8 @@ static void unix_win_conn_close(pos_ipc_transport_conn *conn)
 
     free(conn);
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int unix_win_listener_open(const pos_ipc_resolved_endpoint *resolved, const pos_ipc_access_policy *policy,
                                   pos_ipc_transport_listener **listener_out, cplat_error *detail_out)
@@ -669,6 +698,8 @@ static int unix_win_listener_open(const pos_ipc_resolved_endpoint *resolved, con
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static void unix_win_listener_close(pos_ipc_transport_listener *listener)
 {
     if (listener == NULL)
@@ -697,6 +728,8 @@ static void unix_win_listener_close(pos_ipc_transport_listener *listener)
 
     free(listener);
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int unix_win_reactor_create(pos_ipc_transport_listener *listener, uint32_t max_connections,
                                    pos_ipc_transport_reactor **reactor_out, cplat_error *detail_out)
@@ -744,6 +777,8 @@ static int unix_win_reactor_create(pos_ipc_transport_listener *listener, uint32_
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static int unix_win_reactor_add_conn(pos_ipc_transport_reactor *reactor, pos_ipc_transport_conn *conn, void *user_data,
                                      cplat_error *detail_out)
 {
@@ -769,6 +804,8 @@ static int unix_win_reactor_add_conn(pos_ipc_transport_reactor *reactor, pos_ipc
     return CPLAT_ERR_LIMIT_EXCEEDED;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static void unix_win_reactor_remove_conn(pos_ipc_transport_reactor *reactor, pos_ipc_transport_conn *conn)
 {
     uint32_t i;
@@ -788,6 +825,8 @@ static void unix_win_reactor_remove_conn(pos_ipc_transport_reactor *reactor, pos
 
     cplat_local_lock_unlock(reactor->lock);
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int unix_win_reactor_wait(pos_ipc_transport_reactor *reactor, int timeout_ms, pos_ipc_reactor_event *events_out,
                                  size_t max_events, size_t *event_count_out, cplat_error *detail_out)
@@ -933,6 +972,8 @@ static int unix_win_reactor_wait(pos_ipc_transport_reactor *reactor, int timeout
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static void unix_win_reactor_wakeup(pos_ipc_transport_reactor *reactor)
 {
     char byte = 1;
@@ -942,6 +983,8 @@ static void unix_win_reactor_wakeup(pos_ipc_transport_reactor *reactor)
         (void)send(reactor->wakeup_write, &byte, 1, 0);
     }
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static void unix_win_reactor_destroy(pos_ipc_transport_reactor *reactor)
 {
@@ -972,6 +1015,8 @@ static void unix_win_reactor_destroy(pos_ipc_transport_reactor *reactor)
     free(reactor);
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static void init_winsock_once(void)
 {
     WSADATA wsa_data;
@@ -986,11 +1031,15 @@ static void init_winsock_once(void)
     }
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static int ensure_winsock_ready(void)
 {
     cplat_call_once(&g_wsa_once, init_winsock_once);
     return g_wsa_init_rc;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int set_nonblocking(SOCKET sock)
 {
@@ -1002,6 +1051,8 @@ static int set_nonblocking(SOCKET sock)
 
     return CPLAT_OK;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int build_sockaddr_un(const char *path, SOCKADDR_UN *addr_out, int *len_out)
 {
@@ -1019,13 +1070,8 @@ static int build_sockaddr_un(const char *path, SOCKADDR_UN *addr_out, int *len_o
     return CPLAT_OK;
 }
 
-/*
- * ソケット ファイル (AF_UNIX のリパース ポイント) の存在と種類を確認し、必要なら同じハンドルで削除する。
- * 確認と削除の間に別のファイルへ置き換わることを防ぐため、開いたハンドルに対して処理する。
- * ソケット以外のファイルは削除せず CPLAT_ERR_BUSY を返す。
- * see: https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-getfileinformationbyhandleex
- * see: https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-setfileinformationbyhandle
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int inspect_socket_file(const char *path, int remove_if_socket, int *exists_out, cplat_error *detail_out)
 {
     HANDLE handle;
@@ -1092,12 +1138,15 @@ static int inspect_socket_file(const char *path, int remove_if_socket, int *exis
     return CPLAT_OK;
 }
 
-/* 後始末用に、ソケット ファイルである場合だけ削除する。失敗は無視する。 */
+/* Doxygen コメントは、宣言に記載 */
+
 static void remove_socket_file(const char *path)
 {
     int exists = 0;
     (void)inspect_socket_file(path, 1, &exists, NULL);
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int create_wakeup_pair(SOCKET *read_out, SOCKET *write_out, cplat_error *detail_out)
 {
@@ -1161,6 +1210,8 @@ static int create_wakeup_pair(SOCKET *read_out, SOCKET *write_out, cplat_error *
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static int wait_socket_ready(SOCKET sock, SHORT events, uint64_t deadline_ms, cplat_error *detail_out)
 {
     WSAPOLLFD pfd;
@@ -1184,21 +1235,15 @@ static int wait_socket_ready(SOCKET sock, SHORT events, uint64_t deadline_ms, cp
     return map_wsa_result(WSAGetLastError(), detail_out);
 }
 
-/*
- * AF_UNIX のソケットを、子プロセスへ継承されない形で作る。
- * see: https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-wsasocketw
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static SOCKET create_socket(void)
 {
     return WSASocketW(AF_UNIX, SOCK_STREAM, 0, NULL, 0U, WSA_FLAG_NO_HANDLE_INHERIT);
 }
 
-/*
- * 宛先ごとの名前付きミューテックスを作り、ハンドルの存在で二重起動を排他する (所有は使わない)。
- * 名前は、作成ユーザーの SID と解決したアドレスのハッシュから決め、DACL は作成ユーザーだけに許可する。
- * 他のユーザーが同じ名前を先に作った場合は CPLAT_ERR_PERMISSION_DENIED になる (起動の妨害は許容する)。
- * see: https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-createmutexw
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int acquire_instance_mutex(const char *address, HANDLE *mutex_out, cplat_error *detail_out)
 {
     wchar_t sid_text[POS_IPC_WIN_SID_STRING_MAX];
@@ -1249,6 +1294,8 @@ static int acquire_instance_mutex(const char *address, HANDLE *mutex_out, cplat_
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static uint64_t fnv1a_64_wide(const wchar_t *text, uint64_t seed)
 {
     uint64_t hash = seed;
@@ -1263,6 +1310,8 @@ static uint64_t fnv1a_64_wide(const wchar_t *text, uint64_t seed)
     return hash;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 static uint64_t fnv1a_64_bytes(const char *text, uint64_t seed)
 {
     uint64_t hash = seed;
@@ -1276,6 +1325,8 @@ static uint64_t fnv1a_64_bytes(const char *text, uint64_t seed)
 
     return hash;
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 static int map_wsa_result(int wsa_err, cplat_error *detail_out)
 {

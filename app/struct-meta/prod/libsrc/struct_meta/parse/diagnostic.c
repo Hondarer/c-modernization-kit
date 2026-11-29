@@ -13,7 +13,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 void struct_meta_internal_diagnostic_clear(struct_meta_diagnostic *diagnostic)
 {
@@ -25,6 +25,8 @@ void struct_meta_internal_diagnostic_clear(struct_meta_diagnostic *diagnostic)
     diagnostic->line = 0;
     diagnostic->message[0] = '\0';
 }
+
+/* Doxygen コメントは、宣言に記載 */
 
 void struct_meta_internal_diagnose(struct_meta_diagnostic *diagnostic, int line, const char *format, ...)
 {

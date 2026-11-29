@@ -30,7 +30,7 @@ static const char *const s_argument_kind_labels[] = {
     "UINT64", "HEX8",   "HEX16", "HEX32", "HEX64", "SIZE",  "SSIZE",  "POINTER", "DOUBLE", "ERROR_CODE",
 };
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int sample_filter_warning_format(const cplat_string_catalog *catalog,
                                  const cplat_string_catalog_filter_warning *warning, char *dest, const size_t dest_size)

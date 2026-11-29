@@ -121,27 +121,142 @@ typedef struct sample_target
     char catalog_name[SAMPLE_CMD_LINE_BYTES]; /**< init へ渡したカタログ名またはヘッダー パスです。 */
 } sample_target;
 
+/**
+ *  @brief          組み込みカタログの名前を `a|b|c` の形で並べます。
+ *  @param[in]      stream  名前を書き出す出力先です。
+ */
 static void print_builtin_catalog_names(FILE *stream);
 static void print_commands(void);
+
+/**
+ *  @brief          init の使い方と、選択できる組み込みカタログ名を表示します。
+ */
 static void print_init_usage(void);
+
+/**
+ *  @brief          カタログから操作対象の構造体を選択します。
+ *
+ *  一覧はカタログの並び順 (解析対象ヘッダーの宣言順) で表示します。
+ *  番号または構造体名の完全一致で選択できます。
+ *  事前組み込み型と事後解析型のどちらのカタログでも同じ手順で扱えます。
+ *
+ *  @param[in]      prompt          入力に使用するプロンプトです。NULL は指定しません。
+ *  @param[in]      catalog         対象のカタログです。NULL は指定しません。
+ *  @param[out]     descriptor_out  選択した記述子の格納先です。NULL は指定しません。
+ *  @return         選択成功時は @c CPLAT_OK 、EOF、キャンセル、その他の入力エラー時は
+ *                  対応する結果コードを返します。
+ */
 static int select_descriptor(cplat_prompt *prompt, const struct_meta_catalog *catalog,
                              const struct_meta_descriptor **descriptor_out);
+
+/**
+ *  @brief          行先頭がコマンド名と一致するかを判定し、残りの引数を返します。
+ *
+ *  @param[in]      line        入力行です。
+ *  @param[in]      cmd         コマンド名です。
+ *  @param[out]     args_out    コマンド名の後の引数 (先行空白は除く) です。
+ *  @return         一致すれば 1、しなければ 0 です。
+ */
 static int match_command(const char *line, const char *cmd, const char **args_out);
 static const char *require_path(const char *args);
+
+/**
+ *  @brief          操作対象が選択済みかを確かめます。
+ *  @param[in]      target  調べる操作対象です。
+ *  @return         選択済みなら 1、未選択なら 0 を返します。
+ *
+ *  `init` が対象の選択と同時にゼロ初期化するため、記述子があれば値も必ず有効です。
+ */
 static int ensure_selected(const sample_target *target);
 static void cmd_loadjson(const sample_target *target, const char *path);
 static void cmd_savejson(const sample_target *target, const char *path);
 static void flush_command_output(const char *command);
+
+/**
+ *  @brief          構造体の内容を整形 JSON として標準出力へ表示します。
+ *  @param[in]      target  表示する操作対象です。
+ *
+ *  ファイルを作成せず、`savejson` で保存した内容を `catjson` で表示した場合と同じ内容を
+ *  出力します。
+ */
 static void cmd_dumpjson(const sample_target *target);
+
+/**
+ *  @brief          構造体の内容を、記述子が表すバイト列としてファイルへ書き出します。
+ *  @param[in]      target  書き出す操作対象です。
+ *  @param[in]      path    書き出し先のパスです。
+ *
+ *  JSON と異なり、書き出すのはメモリ上の像そのものです。パディングもそのまま含みます。
+ *  `init` が構造体全体をゼロ初期化するため、パディングの内容は決まります。\n
+ *  読み戻せるのは、同じレイアウトを持つ環境だけです。x86_64 の Linux と Windows の間で
+ *  バイト互換であることは、記述子の契約が保証します。
+ *  see: app/struct-meta/docs/architecture.md の「プラットフォーム間互換性の契約」
+ */
 static void cmd_savebin(const sample_target *target, const char *path);
+
+/**
+ *  @brief          記述子が表すバイト列をファイルから読み込みます。
+ *  @param[in,out]  target  読み込み先の操作対象です。値の領域を書き換えます。
+ *  @param[in]      path    読み込むファイルのパスです。
+ *
+ *  大きさが記述子と一致しないファイルは受け付けません。足りなければ未初期化の領域が残り、
+ *  余っていれば別のレイアウトのファイルである可能性が高く、どちらも黙って進めると
+ *  誤った値を正しい値として扱ってしまうためです。
+ */
 static void cmd_loadbin(const sample_target *target, const char *path);
+
+/**
+ *  @brief          指定ファイルの内容を解釈せず、テキストとして標準出力へ表示します。
+ *  @param[in]      path  表示するファイルのパスです。
+ */
 static void cmd_catjson(const char *path);
 static void print_hexdump(const unsigned char *buffer, size_t size, size_t offset);
+
+/**
+ *  @brief          構造体の内容を 16 進ダンプとして標準出力へ表示します。
+ *  @param[in]      target  表示する操作対象です。
+ *
+ *  ファイルを作成せず、`savebin` で保存した内容を `catbin` で表示した場合と同じ内容を
+ *  出力します。
+ */
 static void cmd_dumpbin(const sample_target *target);
+
+/**
+ *  @brief          指定ファイルの内容を 16 進ダンプとして標準出力へ表示します。
+ *  @param[in]      path  表示するファイルのパスです。
+ *
+ *  1 行は、先頭からのオフセット、@ref SAMPLE_HEXDUMP_BYTES_PER_LINE バイト分の 16 進、
+ *  および印字可能文字だけを並べた欄で構成します。16 進は、記述子の `meta.format=hex` と
+ *  同じく小文字 2 桁を半角空白 1 個で区切ります。\n
+ *  印字できないバイトは `.` で表します。バイト列の内容は解釈しません。\n
+ *  最終行が 1 行分に満たない場合も、16 進と印字可能文字の両方を空白で埋め、
+ *  行の幅と閉じる縦棒の位置を揃えます。
+ */
 static void cmd_catbin(const char *path);
 static void cmd_patch(const sample_target *target, const char *path);
 static void cmd_dump(const sample_target *target);
+
+/**
+ *  @brief          解析対象ヘッダーを実行時に構文解析してカタログを作ります。
+ *  @param[in]      header_path  解析対象ヘッダーのパスです。NULL は指定しません。
+ *  @param[out]     catalog_out  カタログの格納先です。NULL は指定しません。
+ *  @return         成功時は @c CPLAT_OK 、失敗時は対応する結果コードを返します。
+ *
+ *  コンパイラを使いません。失敗した場合は、原因と行番号を標準エラーへ出します。
+ */
 static int open_parsed_catalog(const char *header_path, struct_meta_catalog **catalog_out);
+
+/**
+ *  @brief          操作対象を選び直し、値をゼロ初期化します。
+ *  @param[in]      prompt  構造体の選択に使うプロンプトです。
+ *  @param[in,out]  target  選び直す操作対象です。
+ *  @param[in]      args    組み込みカタログの名前、または実行時に構文解析する C ヘッダーのパスです。
+ *
+ *  引数は、組み込みカタログの名前か、実行時に構文解析する C ヘッダーのパスです。
+ *  カタログを用意してから構造体を選ばせ、記述子のサイズで領域を確保します。\n
+ *  途中で失敗または中断した場合は、それまでの対象をそのまま残します。そのため、
+ *  成功が確定するまで古いカタログと古い領域を解放しません。
+ */
 static void cmd_init(cplat_prompt *prompt, sample_target *target, const char *args);
 
 int main(int argc, char **argv)
@@ -389,9 +504,8 @@ int main(int argc, char **argv)
     return exit_code;
 }
 
-/**
- *  @brief          組み込みカタログの名前を `a|b|c` の形で並べます。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void print_builtin_catalog_names(FILE *stream)
 {
     for (size_t i = 0; i < (sizeof(g_builtin_catalogs) / sizeof(g_builtin_catalogs[0])); i++)
@@ -423,9 +537,8 @@ static void print_commands(void)
     (void)fprintf(stderr, "          (空行は help、終了は exit)\n");
 }
 
-/**
- *  @brief          init の使い方と、選択できる組み込みカタログ名を表示します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void print_init_usage(void)
 {
     /* init の使い方の案内は、利用者が画面で確認する表示のため、この関数の fprintf の戻り値は明示的に破棄する。 */
@@ -438,19 +551,8 @@ static void print_init_usage(void)
     (void)fprintf(stderr, "  上記以外は、実行時に構文解析する C ヘッダーのパスとして扱います。\n");
 }
 
-/**
- *  @brief          カタログから操作対象の構造体を選択します。
- *
- *  一覧はカタログの並び順 (解析対象ヘッダーの宣言順) で表示します。
- *  番号または構造体名の完全一致で選択できます。
- *  事前組み込み型と事後解析型のどちらのカタログでも同じ手順で扱えます。
- *
- *  @param[in]      prompt          入力に使用するプロンプトです。NULL は指定しません。
- *  @param[in]      catalog         対象のカタログです。NULL は指定しません。
- *  @param[out]     descriptor_out  選択した記述子の格納先です。NULL は指定しません。
- *  @return         選択成功時は @c CPLAT_OK 、EOF、キャンセル、その他の入力エラー時は
- *                  対応する結果コードを返します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int select_descriptor(cplat_prompt *prompt, const struct_meta_catalog *catalog,
                              const struct_meta_descriptor **descriptor_out)
 {
@@ -534,14 +636,8 @@ static int select_descriptor(cplat_prompt *prompt, const struct_meta_catalog *ca
     }
 }
 
-/**
- *  @brief          行先頭がコマンド名と一致するかを判定し、残りの引数を返します。
- *
- *  @param[in]      line        入力行です。
- *  @param[in]      cmd         コマンド名です。
- *  @param[out]     args_out    コマンド名の後の引数 (先行空白は除く) です。
- *  @return         一致すれば 1、しなければ 0 です。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int match_command(const char *line, const char *cmd, const char **args_out)
 {
     size_t cmd_len = strlen(cmd);
@@ -589,12 +685,8 @@ static const char *require_path(const char *args)
     return args;
 }
 
-/**
- *  @brief          操作対象が選択済みかを確かめます。
- *  @return         選択済みなら 1、未選択なら 0 を返します。
- *
- *  `init` が対象の選択と同時にゼロ初期化するため、記述子があれば値も必ず有効です。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int ensure_selected(const sample_target *target)
 {
     if (target->descriptor == NULL)
@@ -656,12 +748,8 @@ static void flush_command_output(const char *command)
     clearerr(stdout);
 }
 
-/**
- *  @brief          構造体の内容を整形 JSON として標準出力へ表示します。
- *
- *  ファイルを作成せず、`savejson` で保存した内容を `catjson` で表示した場合と同じ内容を
- *  出力します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void cmd_dumpjson(const sample_target *target)
 {
     /* 診断の出力先がほかにないため、この関数の stderr への fprintf の戻り値は明示的に破棄する。 */
@@ -711,15 +799,8 @@ static void cmd_dumpjson(const sample_target *target)
     cjson_app_cJSON_free(text);
 }
 
-/**
- *  @brief          構造体の内容を、記述子が表すバイト列としてファイルへ書き出します。
- *
- *  JSON と異なり、書き出すのはメモリ上の像そのものです。パディングもそのまま含みます。
- *  `init` が構造体全体をゼロ初期化するため、パディングの内容は決まります。\n
- *  読み戻せるのは、同じレイアウトを持つ環境だけです。x86_64 の Linux と Windows の間で
- *  バイト互換であることは、記述子の契約が保証します。
- *  see: app/struct-meta/docs/architecture.md の「プラットフォーム間互換性の契約」
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void cmd_savebin(const sample_target *target, const char *path)
 {
     /* 診断の出力先がほかにないため、この関数の stderr への fprintf の戻り値は明示的に破棄する。 */
@@ -752,13 +833,8 @@ static void cmd_savebin(const sample_target *target, const char *path)
     }
 }
 
-/**
- *  @brief          記述子が表すバイト列をファイルから読み込みます。
- *
- *  大きさが記述子と一致しないファイルは受け付けません。足りなければ未初期化の領域が残り、
- *  余っていれば別のレイアウトのファイルである可能性が高く、どちらも黙って進めると
- *  誤った値を正しい値として扱ってしまうためです。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void cmd_loadbin(const sample_target *target, const char *path)
 {
     /* 診断の出力先がほかにないため、この関数の stderr への fprintf の戻り値は明示的に破棄する。 */
@@ -807,9 +883,8 @@ static void cmd_loadbin(const sample_target *target, const char *path)
     }
 }
 
-/**
- *  @brief          指定ファイルの内容を解釈せず、テキストとして標準出力へ表示します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void cmd_catjson(const char *path)
 {
     /* 診断の出力先がほかにないため、この関数の stderr への fprintf の戻り値は明示的に破棄する。 */
@@ -961,28 +1036,16 @@ static void print_hexdump(const unsigned char *buffer, size_t size, size_t offse
     }
 }
 
-/**
- *  @brief          構造体の内容を 16 進ダンプとして標準出力へ表示します。
- *
- *  ファイルを作成せず、`savebin` で保存した内容を `catbin` で表示した場合と同じ内容を
- *  出力します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void cmd_dumpbin(const sample_target *target)
 {
     print_hexdump((const unsigned char *)target->instance, target->descriptor->size, 0U);
     flush_command_output("dumpbin");
 }
 
-/**
- *  @brief          指定ファイルの内容を 16 進ダンプとして標準出力へ表示します。
- *
- *  1 行は、先頭からのオフセット、@ref SAMPLE_HEXDUMP_BYTES_PER_LINE バイト分の 16 進、
- *  および印字可能文字だけを並べた欄で構成します。16 進は、記述子の `meta.format=hex` と
- *  同じく小文字 2 桁を半角空白 1 個で区切ります。\n
- *  印字できないバイトは `.` で表します。バイト列の内容は解釈しません。\n
- *  最終行が 1 行分に満たない場合も、16 進と印字可能文字の両方を空白で埋め、
- *  行の幅と閉じる縦棒の位置を揃えます。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void cmd_catbin(const char *path)
 {
     /* 診断の出力先がほかにないため、この関数の stderr への fprintf の戻り値は明示的に破棄する。 */
@@ -1082,14 +1145,8 @@ static void cmd_dump(const sample_target *target)
     }
 }
 
-/**
- *  @brief          解析対象ヘッダーを実行時に構文解析してカタログを作ります。
- *  @param[in]      header_path  解析対象ヘッダーのパスです。NULL は指定しません。
- *  @param[out]     catalog_out  カタログの格納先です。NULL は指定しません。
- *  @return         成功時は @c CPLAT_OK 、失敗時は対応する結果コードを返します。
- *
- *  コンパイラを使いません。失敗した場合は、原因と行番号を標準エラーへ出します。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static int open_parsed_catalog(const char *header_path, struct_meta_catalog **catalog_out)
 {
     /* 診断の出力先がほかにないため、この関数の stderr への fprintf の戻り値は明示的に破棄する。 */
@@ -1118,14 +1175,8 @@ static int open_parsed_catalog(const char *header_path, struct_meta_catalog **ca
     return ret;
 }
 
-/**
- *  @brief          操作対象を選び直し、値をゼロ初期化します。
- *
- *  引数は、組み込みカタログの名前か、実行時に構文解析する C ヘッダーのパスです。
- *  カタログを用意してから構造体を選ばせ、記述子のサイズで領域を確保します。\n
- *  途中で失敗または中断した場合は、それまでの対象をそのまま残します。そのため、
- *  成功が確定するまで古いカタログと古い領域を解放しません。
- */
+/* Doxygen コメントは、宣言に記載 */
+
 static void cmd_init(cplat_prompt *prompt, sample_target *target, const char *args)
 {
     /* 診断の出力先がほかにないため、この関数の stderr への fprintf の戻り値は明示的に破棄する。 */

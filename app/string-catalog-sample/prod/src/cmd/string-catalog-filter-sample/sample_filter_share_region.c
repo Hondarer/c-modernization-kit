@@ -50,7 +50,7 @@ static sample_filter_share_region_result result_of(const int cplat_result);
 
 /* ===== 受け渡し用のメモリ領域 ===== */
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 sample_filter_share_region_result sample_filter_share_region_open(const char *path, const size_t size,
                                                                   sample_filter_share_region **region_out)
@@ -91,7 +91,7 @@ sample_filter_share_region_result sample_filter_share_region_open(const char *pa
     return SAMPLE_FILTER_SHARE_REGION_OK;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 void sample_filter_share_region_close(sample_filter_share_region **region)
 {
@@ -110,7 +110,7 @@ void sample_filter_share_region_close(sample_filter_share_region **region)
     *region = NULL;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 void *sample_filter_share_region_get_address(const sample_filter_share_region *region)
 {
@@ -125,7 +125,7 @@ void *sample_filter_share_region_get_address(const sample_filter_share_region *r
 
 /* ===== 受け渡しの排他 ===== */
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 sample_filter_share_region_result sample_filter_share_lock_create(const char *path, sample_filter_share_lock **lock_out)
 {
@@ -173,7 +173,7 @@ sample_filter_share_region_result sample_filter_share_lock_create(const char *pa
     return SAMPLE_FILTER_SHARE_REGION_OK;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 void sample_filter_share_lock_dispose(sample_filter_share_lock **lock)
 {
@@ -196,7 +196,7 @@ void sample_filter_share_lock_dispose(sample_filter_share_lock **lock)
     *lock = NULL;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 sample_filter_share_region_result sample_filter_share_lock_acquire(sample_filter_share_lock *lock, const int timeout_ms)
 {
@@ -253,7 +253,7 @@ sample_filter_share_region_result sample_filter_share_lock_acquire(sample_filter
     return SAMPLE_FILTER_SHARE_REGION_OK;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 sample_filter_share_region_result sample_filter_share_lock_release(sample_filter_share_lock *lock)
 {

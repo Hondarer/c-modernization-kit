@@ -16,7 +16,7 @@
 
 #include <string.h>
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_descriptor_get_field(const struct_meta_descriptor *descriptor, size_t index,
                                      const struct_meta_field **field_out)
@@ -44,7 +44,7 @@ int struct_meta_descriptor_get_field(const struct_meta_descriptor *descriptor, s
     return CPLAT_OK;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_descriptor_find_field(const struct_meta_descriptor *descriptor, const char *name,
                                       const struct_meta_field **field_out)
@@ -88,7 +88,7 @@ int struct_meta_descriptor_find_field(const struct_meta_descriptor *descriptor, 
     return CPLAT_ERR_NOT_FOUND;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_descriptor_find_attribute(const struct_meta_descriptor *descriptor, const char *key,
                                           const struct_meta_attribute **attribute_out)
@@ -118,7 +118,7 @@ int struct_meta_descriptor_find_attribute(const struct_meta_descriptor *descript
     return CPLAT_ERR_NOT_FOUND;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_field_find_attribute(const struct_meta_field *field, const char *key,
                                      const struct_meta_attribute **attribute_out)
@@ -142,7 +142,7 @@ int struct_meta_field_find_attribute(const struct_meta_field *field, const char 
     return CPLAT_ERR_NOT_FOUND;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_field_get_element(const struct_meta_field *field, void *instance, size_t index, void **element_out)
 {
@@ -163,7 +163,7 @@ int struct_meta_field_get_element(const struct_meta_field *field, void *instance
     return CPLAT_OK;
 }
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_field_get_const_element(const struct_meta_field *field, const void *instance, size_t index,
                                         const void **element_out)

@@ -5,7 +5,7 @@
 
 #include "../sample-app.h"
 
-/* Doxygen コメントは、ヘッダーに記載 */
+/* Doxygen コメントは、宣言に記載 */
 
 int helper_b(int value)
 {
