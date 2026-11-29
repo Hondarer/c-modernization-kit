@@ -13,9 +13,9 @@ short-title: service-sample
 
 詳細なイベント仕様・watchdog 契約・自動再起動・OOM killer 対策については、`app/cplat` の正本ドキュメントを参照してください。
 
-- [サービス イベントのタイミング](../../../../../cplat/docs/service-events.md)
-- [Linux systemd OOM killer 対策アドバイザリ](../../../../../cplat/docs/systemd-oomkiller-advisory.md)
-- [cplat サービス機能仕様](../../../../../cplat/docs/functional-spec/service.md)
+- [サービス イベントのタイミング](https://github.com/Hondarer/c-modernization-kit/blob/main/app/cplat/docs/service-events.md)
+- [Linux systemd OOM killer 対策アドバイザリ](https://github.com/Hondarer/c-modernization-kit/blob/main/app/cplat/docs/systemd-oomkiller-advisory.md)
+- [cplat サービス機能仕様](https://github.com/Hondarer/c-modernization-kit/blob/main/app/cplat/docs/functional-spec/service.md)
 
 ### コマンド ライン
 
