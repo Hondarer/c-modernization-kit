@@ -1,4 +1,4 @@
-# test-quick の最終仕様
+# 261011 test-quick 導入 最終仕様
 
 検討 ID: test-quick-20261011  
 仕様版: 1  

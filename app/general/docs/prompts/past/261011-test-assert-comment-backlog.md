@@ -1,4 +1,4 @@
-# 残課題一覧 (バックログ)
+# 261011 テスト確認コメントの直接説明化 残課題一覧
 
 ファイル名: `prompt/test-assert-comment-backlog.md`
 

@@ -1,4 +1,4 @@
-# テストの確認コメントを判定の直接説明にする 検討
+# 261011 テスト確認コメントの直接説明化 検討
 
 ファイル名: `prompt/test-assert-comment-discussion.md`
 
@@ -327,7 +327,7 @@ EXPECT_EQ(0u, pos);   // [確認_正常系] - cplat_internal_prompt_edit_utf8_pr
 
 ### 参考: 文書の例
 
-[about-test-phase.md:546-550](../../../../../framework/testfw/docs/about-test-phase.md#L546-L550) と [587 行目](../../../../../framework/testfw/docs/about-test-phase.md#L587)
+[about-test-phase.md](../../../../../framework/testfw/docs/about-test-phase.md) (546〜550 行目、587 行目)
 
 ```cpp
 // 現状

@@ -9,7 +9,7 @@
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。ユーザーが編集した最新版を読み直し、作業 WBS の `← **CURRENT**` の項目から再開します。最終更新エージェントのセッション情報が参照可能であれば再開時のコンテキストとして利用し、別エージェントからの引き継ぎや担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。`← **CURRENT**` の項目は処理が中止された項目である場合があり、どこまで進んでいたかは文書だけでは分かりません。対象成果物の内容を確認して実施済みの範囲を特定してから、作業を再開してください。`← **CURRENT**` がなく、作業 WBS がすべて完了 (✅) であれば、この案件の合意フローは完了しています。
 -->
 
-# Windows 実機検証残課題 (BL-002〜BL-004) 対策の検討
+# 261114 makefw Windows 実機残課題対策 検討
 
 ファイル名: `261114-makefw-windows-backlog-discussion.md`
 
@@ -156,7 +156,7 @@ Table: 質問一覧
 
 **Context**
 
-- **経緯と背景**: [../past/261114-windows-real-machine-verification-backlog.md](../past/261114-windows-real-machine-verification-backlog.md#L26-L32) には、前案件の作業中に摘出された `framework/makefw` の残課題 3 件が記録されています。
+- **経緯と背景**: [261114-windows-real-machine-verification-backlog.md](261114-windows-real-machine-verification-backlog.md) (26〜32 行目) には、前案件の作業中に摘出された `framework/makefw` の残課題 3 件が記録されています。
     1. **BL-002**: `makepart.mk` の `LIBS` 変更時に生成済み実行体が再リンクされない (優先度: 中)。
     2. **BL-003**: MSVC `/MP` バッチ コンパイルで別ソース名へ割り当てられた `.warn` が元コード修正後も残存する (優先度: 中)。
     3. **BL-004**: Windows で `certificateTest` を直接 `make` した際にシェルの引用符不一致メッセージが出力される (優先度: 低。ただし後述する [Q-004](#q-004-bl-004-の外部ソース判定におけるコマンド-ライン長制限の解消方式) の調査により、2 回目以降のビルドで `CP_SRCS` の一部が脱落する不具合を伴うことが判明しました)。

@@ -6,7 +6,7 @@
 再開手順: agree-before-implement スキルを読み、ユーザーが編集した最新版と作業 WBS の CURRENT を確認してください。前回の残課題一覧は `../current/261108-source-comment-residual-backlog.md` です。
 -->
 
-# ソース コメント残課題の次期対処範囲を決める
+# 261109 コメント残課題 3 件の対処 検討
 
 検討 ID: `source-comment-backlog-followup-20261109`  
 版: 3  

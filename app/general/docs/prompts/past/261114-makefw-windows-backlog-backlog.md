@@ -9,7 +9,7 @@
 再開手順: agree-before-implement スキルを読み込み、存在する上流文書と作業 WBS を確認してください。この残課題を対策する場合は別案件の検討から開始します。過去の記載は削除せず、対処と経緯を更新してください。
 -->
 
-# makefw の残課題一覧
+# 261114 makefw Windows 実機残課題対策 残課題一覧
 
 ファイル名: `261114-makefw-windows-backlog-backlog.md`
 

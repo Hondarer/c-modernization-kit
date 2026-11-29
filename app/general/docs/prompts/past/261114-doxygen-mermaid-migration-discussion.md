@@ -6,7 +6,7 @@
 再開手順: agree-before-implement スキルを読み、本書の最新版と作業 WBS の `← **CURRENT**` から再開してください。
 -->
 
-# Doxygen 由来の PlantUML 図を Mermaid へ移行する検討
+# 261114 Doxygen 図の Mermaid 移行 検討
 
 Doxygen と Doxybook2 を経由して Markdown へ出力している PlantUML 図を Mermaid へ移行するため、対象範囲、互換方針、検証基準の合意を得ます。
 

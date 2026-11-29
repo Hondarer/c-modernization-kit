@@ -1,4 +1,4 @@
-# test-quick の要件案と実施計画
+# 261011 test-quick 導入 検討
 
 ## 作業 WBS と進捗管理
 
