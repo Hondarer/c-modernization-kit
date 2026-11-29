@@ -25,6 +25,7 @@ Table: ワークスペースを構成する各 app の役割
 | `empty-lib` | ソースが空のライブラリを扱う例 |
 | `string-catalog-sample` | cplat の文字列カタログ機能を利用し、カタログ定義から生成物を作って文字列を組み立てる例 |
 | `override-sample` | ライブラリ関数を差し替える例 |
+| `process-orchestration-sample` | 汎用の同期要求応答 IPC 層と、その上で親プロセスが子プロセス 1〜3 を起動・監視・制御する PoC |
 | `service-sample` | Linux のデーモンと Windows サービスの実装例 |
 | `subfolder-sample` | サブディレクトリを再帰的にコンパイルする例 |
 | `tutorial` | 小さなコマンドを段階的に追加する例 |
@@ -34,7 +35,7 @@ Table: ワークスペースを構成する各 app の役割
 各 app の `appdeps.mk` がビルド順序の正本です。  
 現在の依存関係は次のとおりです。
 
-- `calc`、`porter`、`empty-lib`、`override-sample`、`service-sample`、`string-catalog-sample`、`subfolder-sample`、`tutorial` は `cplat` に依存します。
+- `calc`、`porter`、`empty-lib`、`override-sample`、`process-orchestration-sample`、`service-sample`、`string-catalog-sample`、`subfolder-sample`、`tutorial` は `cplat` に依存します。
 - `cplat` は JSON 設定解析に `cjson`、圧縮・展開に `zlib` を利用します。
 - `calc.net` は `calc` に依存し、推移的に `cplat` も利用します。
 - `cjson`、`lua`、`sqlite`、`zlib`、`doxygen-sample` は、ほかの app に依存しません。
