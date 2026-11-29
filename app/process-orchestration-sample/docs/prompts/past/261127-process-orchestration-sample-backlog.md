@@ -1,11 +1,11 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-11-29 22:59:00 JST
-最終更新エージェント: grok / セッション ID: 01a22791-0695-71a3-aa8b-f75885b2898f
+最終更新日時: 2026-11-30 08:05:00 JST
+最終更新エージェント: kiro / セッション ID: sess_99d7c6d5-982e-4a6a-8329-a2bba4f14201
 稼働 OS: Linux (WSL)
 上流文書: `261127-process-orchestration-sample-overview.md` (全体管理文書)、`261127-process-orchestration-sample-design.md` (最終仕様)、`261127-process-orchestration-sample-discussion.md` (検討用 Markdown)、`261127-process-orchestration-sample-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
-下流文書: BL-003 〜 BL-019 の継続案件: `261128-process-orchestration-sample-review-fix-overview.md` (全体管理文書)、`261128-process-orchestration-sample-review-fix-discussion.md` (検討用 Markdown)、`261128-process-orchestration-sample-review-fix-lightadr.md` (簡易 ADR)、`261128-process-orchestration-sample-review-fix-design.md` (最終仕様)、`261128-process-orchestration-sample-review-fix-backlog.md` (残課題一覧)。未作成の場合や、削除されている場合があります。
+下流文書: BL-003 〜 BL-019 の継続案件: `261128-process-orchestration-sample-review-fix-overview.md` (全体管理文書)、`261128-process-orchestration-sample-review-fix-discussion.md` (検討用 Markdown)、`261128-process-orchestration-sample-review-fix-lightadr.md` (簡易 ADR)、`261128-process-orchestration-sample-review-fix-design.md` (最終仕様)、`261128-process-orchestration-sample-review-fix-backlog.md` (残課題一覧)。BL-001 と BL-002 (転記先の review-fix の BL-008 と BL-009) の継続案件 `261130-process-orchestration-sample-remaining-backlog`: `../current/261130-process-orchestration-sample-remaining-backlog-overview.md` (全体管理文書)、`../current/261130-process-orchestration-sample-remaining-backlog-discussion.md` (検討用 Markdown)、`../current/261130-process-orchestration-sample-remaining-backlog-lightadr.md` (簡易 ADR)、`../current/261130-process-orchestration-sample-remaining-backlog-backlog.md` (残課題一覧)。未作成の場合や、削除されている場合があります。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。「整理状態」が「随時追記中」であれば、案件の作業中です。気付いた事項を追記し、第 3 ゲートの前に文書を再構築して整理します。上流文書が存在する場合は、各課題の背景と見送りの判断を上流文書で確認します。存在しない場合は、この文書を単体の残課題一覧として扱います。このファイルの残課題を参照して新たな成果物の作成または更新を始めるときは、元案件の再開とは別の作業として扱います。その開始には agree-before-implement を原則として使い、新しい全体管理文書と検討用 Markdown から開始してください。継続作業によってこのファイルの残課題を対策する場合は、このファイルや各項目の記載を削除することなく、継続作業の開始時 (全体管理文書と検討用 Markdown の作成時) から検討・設計・実装・整理の各段階において、このファイルのメタ情報、各項目の状態、および経緯と対処を随時更新することを原則とします。また、フェーズ分けした対策で対処できていない項目がある場合は、当該継続作業の backlog にも必ず転記し、最新作業の backlog を見れば残件が把握できるようにしてください。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
 -->
 
@@ -58,7 +58,7 @@ Table: 残課題の一覧
 
 - **摘出契機**: 前提検討時に見送り ([Q-005](261127-process-orchestration-sample-discussion.md#q-005-同一ユーザー空間と共通サービス空間の実装範囲)、[Q-015](261127-process-orchestration-sample-discussion.md#q-015-同一ユーザー空間と共通サービス空間の-poc-実装範囲の整理))。
 - **今回の見送り理由**: まずは同一ユーザー空間での PoC 検証に集中し、異ユーザー権限・サービス実行環境での確認は次フェーズへ切り出す方針としたため。
-- **継続作業での経緯と対処**: 2026-11-29 に、継続案件の最終仕様の「対象外」に従い、継続案件の残課題一覧 `261128-process-orchestration-sample-review-fix-backlog.md` の BL-008 へ転記しました (状態: 次フェーズへ転記)。今回の Windows の検証は、異ユーザー権限と実機検証を含みません。
+- **継続作業での経緯と対処**: 2026-11-29 に、継続案件の最終仕様の「対象外」に従い、継続案件の残課題一覧 `261128-process-orchestration-sample-review-fix-backlog.md` の BL-008 へ転記しました (状態: 次フェーズへ転記)。今回の Windows の検証は、異ユーザー権限と実機検証を含みません。2026-11-30 に、転記先の `261128-process-orchestration-sample-review-fix-backlog.md` の BL-008 を対象に、継続案件 `261130-process-orchestration-sample-remaining-backlog` (全体管理文書 `../current/261130-process-orchestration-sample-remaining-backlog-overview.md`) で検討を始めました。この文書の状態は「次フェーズへ転記」のままとし、継続作業の状況は転記先で管理します。
 
 ### 影響範囲とリスク
 
@@ -81,7 +81,7 @@ Table: 残課題の一覧
 
 - **摘出契機**: 初期要件および前提検討時に見送り ([Q-003](261127-process-orchestration-sample-discussion.md#q-003-同期要求応答-ipc-のトランスポート方式)、[Q-012](261127-process-orchestration-sample-discussion.md#q-012-公開-c-api-のエラー-コードと待機規約)、[Q-014](261127-process-orchestration-sample-discussion.md#q-014-windows-側トランスポートの性能検証とバックエンド構成))。
 - **今回の見送り理由**: まず独立 app として PoC の技術実証を行い、`cplat` への拡張は検証完了後の別案件とする方針のため。
-- **継続作業での経緯と対処**: 2026-11-29 に、継続案件の最終仕様の「対象外」に従い、継続案件の残課題一覧 `261128-process-orchestration-sample-review-fix-backlog.md` の BL-009 へ転記しました (状態: 次フェーズへ転記)。今回の Windows の検証は、性能比較と cplat への統合を含みません。
+- **継続作業での経緯と対処**: 2026-11-29 に、継続案件の最終仕様の「対象外」に従い、継続案件の残課題一覧 `261128-process-orchestration-sample-review-fix-backlog.md` の BL-009 へ転記しました (状態: 次フェーズへ転記)。今回の Windows の検証は、性能比較と cplat への統合を含みません。2026-11-30 に、転記先の `261128-process-orchestration-sample-review-fix-backlog.md` の BL-009 を対象に、継続案件 `261130-process-orchestration-sample-remaining-backlog` (全体管理文書 `../current/261130-process-orchestration-sample-remaining-backlog-overview.md`) で検討を始めました。この文書の状態は「次フェーズへ転記」のままとし、継続作業の状況は転記先で管理します。
 
 ### 影響範囲とリスク
 

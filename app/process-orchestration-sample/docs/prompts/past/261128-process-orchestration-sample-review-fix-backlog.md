@@ -1,11 +1,11 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-11-29 22:59:00 JST
-最終更新エージェント: grok / セッション ID: 01a22791-0695-71a3-aa8b-f75885b2898f
+最終更新日時: 2026-11-30 08:05:00 JST
+最終更新エージェント: kiro / セッション ID: sess_99d7c6d5-982e-4a6a-8329-a2bba4f14201
 稼働 OS: Linux (WSL)
 上流文書: `261128-process-orchestration-sample-review-fix-overview.md` (全体管理文書)、`261128-process-orchestration-sample-review-fix-design.md` (最終仕様)、`261128-process-orchestration-sample-review-fix-discussion.md` (検討用 Markdown)、`261128-process-orchestration-sample-review-fix-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
-下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。
+下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。BL-001、BL-002、BL-003、BL-007、BL-008、BL-009、BL-010 の継続案件 `261130-process-orchestration-sample-remaining-backlog`: `../current/261130-process-orchestration-sample-remaining-backlog-overview.md` (全体管理文書)、`../current/261130-process-orchestration-sample-remaining-backlog-discussion.md` (検討用 Markdown)、`../current/261130-process-orchestration-sample-remaining-backlog-lightadr.md` (簡易 ADR)、`../current/261130-process-orchestration-sample-remaining-backlog-backlog.md` (残課題一覧)。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。「整理状態」が「随時追記中」であれば、案件の作業中です。気付いた事項を追記し、第 3 ゲートの前に文書を再構築して整理します。上流文書が存在する場合は、各課題の背景と見送りの判断を上流文書で確認します。存在しない場合は、この文書を単体の残課題一覧として扱います。対策元 `261127-process-orchestration-sample-backlog.md` の BL-001 と BL-002 は、この文書の BL-008 と BL-009 へ転記済みです。名前付きパイプの保護を直接確かめるテストの要否は、この文書の BL-010 です。
 -->
 
@@ -29,13 +29,13 @@
 
 | 課題 ID | 題名 | 区分 | 優先度 / 影響度 | 状態 |
 | --- | --- | --- | --- | --- |
-| [BL-001](#bl-001-linux-の-system-スコープのアドレス方式の決定) | Linux の SYSTEM スコープのアドレス方式の決定 | 検討時見送り | 中 | 未着手 |
-| [BL-002](#bl-002-system-スコープでの受信バッファーの合計上限) | SYSTEM スコープでの受信バッファーの合計上限 | 検討時見送り | 低 | 未着手 |
-| [BL-003](#bl-003-windows-の-af_unix-で接続相手を確かめる手段の調査) | Windows の AF_UNIX で接続相手を確かめる手段の調査 | 検討時見送り | 低 | 未着手 |
-| [BL-007](#bl-007-サーバー停止時に名前付きパイプの取り消し待ちの接続が解放されない) | サーバー停止時に名前付きパイプの取り消し待ちの接続が解放されない | 作業中摘出 | 低 | 未着手 |
-| [BL-008](#bl-008-共通サービス空間の異ユーザー権限と実機検証) | 共通サービス空間の異ユーザー権限と実機検証 | 過去 backlog からの転記 | 中 | 未着手 |
-| [BL-009](#bl-009-windows-の性能比較と-cplat-への-ipc-統合) | Windows の性能比較と cplat への IPC 統合 | 過去 backlog からの転記 | 中 | 未着手 |
-| [BL-010](#bl-010-名前付きパイプの保護-daclリモート接続の拒否作成ユーザーの確認-を直接確かめるテストの要否の評価) | 名前付きパイプの保護 (DACL、リモート接続の拒否、作成ユーザーの確認) を直接確かめるテストの要否の評価 | 検討時見送り | 中 | 未着手 |
+| [BL-001](#bl-001-linux-の-system-スコープのアドレス方式の決定) | Linux の SYSTEM スコープのアドレス方式の決定 | 検討時見送り | 中 | 検討中 |
+| [BL-002](#bl-002-system-スコープでの受信バッファーの合計上限) | SYSTEM スコープでの受信バッファーの合計上限 | 検討時見送り | 低 | 検討中 |
+| [BL-003](#bl-003-windows-の-af_unix-で接続相手を確かめる手段の調査) | Windows の AF_UNIX で接続相手を確かめる手段の調査 | 検討時見送り | 低 | 検討中 |
+| [BL-007](#bl-007-サーバー停止時に名前付きパイプの取り消し待ちの接続が解放されない) | サーバー停止時に名前付きパイプの取り消し待ちの接続が解放されない | 作業中摘出 | 低 | 検討中 |
+| [BL-008](#bl-008-共通サービス空間の異ユーザー権限と実機検証) | 共通サービス空間の異ユーザー権限と実機検証 | 過去 backlog からの転記 | 中 | 検討中 |
+| [BL-009](#bl-009-windows-の性能比較と-cplat-への-ipc-統合) | Windows の性能比較と cplat への IPC 統合 | 過去 backlog からの転記 | 中 | 検討中 |
+| [BL-010](#bl-010-名前付きパイプの保護-daclリモート接続の拒否作成ユーザーの確認-を直接確かめるテストの要否の評価) | 名前付きパイプの保護 (DACL、リモート接続の拒否、作成ユーザーの確認) を直接確かめるテストの要否の評価 | 検討時見送り | 中 | 検討中 |
 
 ## BL-001 Linux の SYSTEM スコープのアドレス方式の決定
 
@@ -48,7 +48,7 @@
 
 - **摘出契機**: 簡易 ADR の LADR-023 の検討 (Q-025、Q-033)。
 - **今回の見送り理由**: SYSTEM スコープの実装は、対策元の BL-001 (異ユーザー権限の適用。この文書の [BL-008](#bl-008-共通サービス空間の異ユーザー権限と実機検証)) の範囲で、今回の対象外です。
-- **継続作業での経緯と対処**: 未着手。
+- **継続作業での経緯と対処**: 2026-11-30 に、継続案件 `261130-process-orchestration-sample-remaining-backlog` (全体管理文書 `../current/261130-process-orchestration-sample-remaining-backlog-overview.md`) で検討を始めました (状態: 検討中)。
 
 ### 影響範囲とリスク
 
@@ -71,7 +71,7 @@
 
 - **摘出契機**: LADR-027 の検討 (Q-041)。
 - **今回の見送り理由**: USER スコープでは同じユーザーのプロセスだけが接続でき、影響が本人に限られるため。
-- **継続作業での経緯と対処**: 未着手。
+- **継続作業での経緯と対処**: 2026-11-30 に、継続案件 `261130-process-orchestration-sample-remaining-backlog` (全体管理文書 `../current/261130-process-orchestration-sample-remaining-backlog-overview.md`) で検討を始めました (状態: 検討中)。
 
 ### 影響範囲とリスク
 
@@ -94,7 +94,7 @@
 
 - **摘出契機**: LADR-024 の検討 (Q-036)。
 - **今回の見送り理由**: 実機で未確認の API を既定の経路へ入れると、検証の往復が増えるため。ディレクトリの ACL で名前の先取りは防げます。
-- **継続作業での経緯と対処**: 未着手。
+- **継続作業での経緯と対処**: 2026-11-30 に、継続案件 `261130-process-orchestration-sample-remaining-backlog` (全体管理文書 `../current/261130-process-orchestration-sample-remaining-backlog-overview.md`) で検討を始めました (状態: 検討中)。
 
 ### 影響範囲とリスク
 
@@ -117,7 +117,7 @@
 
 - **摘出契機**: 実装作業中 (WBS 4.3.6、対策元 BL-004 の対処)。
 - **今回の見送り理由**: 停止 1 回あたりの接続の数だけの小さなリークで、解放後の参照は起きないため。Windows で検証できない状態で、停止の手順を複雑にしないため。
-- **継続作業での経緯と対処**: 未着手。2026-11-29 の Windows の検証では、このリークを直す変更は入っていません。
+- **継続作業での経緯と対処**: 2026-11-29 の Windows の検証では、このリークを直す変更は入っていません。2026-11-30 に、継続案件 `261130-process-orchestration-sample-remaining-backlog` (全体管理文書 `../current/261130-process-orchestration-sample-remaining-backlog-overview.md`) で検討を始めました (状態: 検討中)。
 
 ### 影響範囲とリスク
 
@@ -140,7 +140,7 @@
 
 - **摘出契機**: 対策元 `261127-process-orchestration-sample-backlog.md` の BL-001。前提検討時の見送り (対策元の Q-005、Q-015)。
 - **今回の見送り理由**: 元の案件で次フェーズとした課題であり、今回の案件の対象外です (最終仕様の「対象外」)。アドレス方式の細部はこの文書の [BL-001](#bl-001-linux-の-system-スコープのアドレス方式の決定)、受信バッファーの合計上限は [BL-002](#bl-002-system-スコープでの受信バッファーの合計上限) に分けて記録しています。
-- **継続作業での経緯と対処**: この案件では検討の対象にせず、整理時にこの文書へ転記しました。対策元の状態は「次フェーズへ転記」で、転記先はこの文書の BL-008 です。
+- **継続作業での経緯と対処**: この案件では検討の対象にせず、整理時にこの文書へ転記しました。対策元の状態は「次フェーズへ転記」で、転記先はこの文書の BL-008 です。2026-11-30 に、継続案件 `261130-process-orchestration-sample-remaining-backlog` (全体管理文書 `../current/261130-process-orchestration-sample-remaining-backlog-overview.md`) で検討を始めました (状態: 検討中)。
 
 ### 影響範囲とリスク
 
@@ -163,7 +163,7 @@
 
 - **摘出契機**: 対策元 `261127-process-orchestration-sample-backlog.md` の BL-002。前提検討時の見送り (対策元の Q-003、Q-012、Q-014)。
 - **今回の見送り理由**: 元の案件で、まず独立 app として技術実証し、`cplat` への統合は検証完了後の別案件とする方針にしたためです。今回の案件の対象外です (最終仕様の「対象外」)。
-- **継続作業での経緯と対処**: 今回の Windows の検証は、レビュー指摘の対処のビルドとテストであり、性能比較と `cplat` への統合は行っていません。整理時にこの文書へ転記しました。対策元の状態は「次フェーズへ転記」で、転記先はこの文書の BL-009 です。
+- **継続作業での経緯と対処**: 今回の Windows の検証は、レビュー指摘の対処のビルドとテストであり、性能比較と `cplat` への統合は行っていません。整理時にこの文書へ転記しました。対策元の状態は「次フェーズへ転記」で、転記先はこの文書の BL-009 です。2026-11-30 に、継続案件 `261130-process-orchestration-sample-remaining-backlog` (全体管理文書 `../current/261130-process-orchestration-sample-remaining-backlog-overview.md`) で検討を始めました (状態: 検討中)。
 
 ### 影響範囲とリスク
 
@@ -186,7 +186,7 @@
 
 - **摘出契機**: 作業 WBS 4.6 の要注意 (2026-11-29)。最終仕様の再現テストの表は、対策元 BL-009 について、DACL、リモート接続の拒否、サーバーの作成ユーザーの確認を Windows で確かめるとしています。
 - **今回の見送り理由**: 2026-11-29 の対話で、ユーザー (Tetsuo Honda) が、評価を行い、不要であれば削除する認識であり、一旦 backlog にして、テストをすぐには作らないと決めたためです (LADR-033)。
-- **継続作業での経緯と対処**: 未着手。
+- **継続作業での経緯と対処**: 2026-11-30 に、継続案件 `261130-process-orchestration-sample-remaining-backlog` (全体管理文書 `../current/261130-process-orchestration-sample-remaining-backlog-overview.md`) で検討を始めました (状態: 検討中)。
 
 ### 影響範囲とリスク
 
