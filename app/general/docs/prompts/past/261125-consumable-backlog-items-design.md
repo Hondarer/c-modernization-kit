@@ -8,7 +8,7 @@
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。上流文書の全体管理文書が存在する場合は、その再開手順に従って進行位置を確認し、決定事項を簡易 ADR で、判断の経緯を検討用 Markdown の Q&A で確認します。存在しない場合は、この文書を単体の最終仕様として扱います。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
 -->
 
-# 消化できる残課題の対策 最終仕様
+# 261125 消化可能な残課題 最終仕様
 
 ファイル名: `261125-consumable-backlog-items-design.md`
 
@@ -16,7 +16,7 @@
 
 ### 目的
 
-残課題一覧 `app/general/docs/prompts/current/261123-remaining-backlog-items-backlog.md` のうち、Linux 側の実装と Windows 側の検証の連携で消化できる 14 件を対策します。課題 ID (BL-xxx) は、この残課題一覧の課題 ID です。
+残課題一覧 `app/general/docs/prompts/past/261123-remaining-backlog-items-backlog.md` のうち、Linux 側の実装と Windows 側の検証の連携で消化できる 14 件を対策します。課題 ID (BL-xxx) は、この残課題一覧の課題 ID です。
 
 ### 対象の課題
 

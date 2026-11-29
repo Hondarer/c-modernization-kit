@@ -28,7 +28,7 @@
 
 ### 背景と課題
 
-`261125-topdown-function-order-backlog.md` の BL-006 (優先度 高) として記録された、`app/general/bin/reorder_c_topdown.py` による条件付きコンパイル分岐の誤移動と `--verify` の検出漏れを解消する必要があります。あわせて、関連する BL-004 (複数分岐に完全な実装を持つ 2 ファイルと `check_c_topdown.py` の判定) の扱いも含め、実装前に設計方針を合意する進め方を確定します。
+`../past/261125-topdown-function-order-backlog.md` の BL-006 (優先度 高) として記録された、`app/general/bin/reorder_c_topdown.py` による条件付きコンパイル分岐の誤移動と `--verify` の検出漏れを解消する必要があります。あわせて、関連する BL-004 (複数分岐に完全な実装を持つ 2 ファイルと `check_c_topdown.py` の判定) の扱いも含め、実装前に設計方針を合意する進め方を確定します。
 
 ### 得られた事実
 
@@ -42,7 +42,7 @@
 
 ### 決定
 
-`261125-topdown-function-order-backlog.md` の BL-006 (および関連する BL-004 の扱い確認) について、案件名 `261128-reorder-topdown-conditional-blocks` として `app/general/docs/prompts/current/` に検討文書一式を作成し、`agree-before-implement` スキルの手順で進める。フェーズ 1 ではソース コード、ツール、既存文書 (対策元 backlog の BL-006・BL-004 への継続作業開始の追記を除く) を変更せず、`make` および Git の書き込み操作も行わず、Q&A の提示後にユーザー回答の受付で停止する。
+`../past/261125-topdown-function-order-backlog.md` の BL-006 (および関連する BL-004 の扱い確認) について、案件名 `261128-reorder-topdown-conditional-blocks` として `app/general/docs/prompts/current/` に検討文書一式を作成し、`agree-before-implement` スキルの手順で進める。フェーズ 1 ではソース コード、ツール、既存文書 (対策元 backlog の BL-006・BL-004 への継続作業開始の追記を除く) を変更せず、`make` および Git の書き込み操作も行わず、Q&A の提示後にユーザー回答の受付で停止する。
 
 ### 経緯
 

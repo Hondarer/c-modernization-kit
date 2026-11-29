@@ -27,7 +27,7 @@
 
 **Context**
 
-- **経緯と背景**: `261125-topdown-function-order-backlog.md` の BL-006 (優先度 高) で、第 2 段の `app/cplat` 書き換え時に `reorder_c_topdown.py --in-place` が条件付きコンパイル分岐内の `#include`・マクロ・型定義・ファイル内変数を主たる関数の後ろへ移し、`elevated_process.c`、`process.c`、`eventlog-register.c` でコンパイル エラーが発生しました。
+- **経緯と背景**: `../past/261125-topdown-function-order-backlog.md` の BL-006 (優先度 高) で、第 2 段の `app/cplat` 書き換え時に `reorder_c_topdown.py --in-place` が条件付きコンパイル分岐内の `#include`・マクロ・型定義・ファイル内変数を主たる関数の後ろへ移し、`elevated_process.c`、`process.c`、`eventlog-register.c` でコンパイル エラーが発生しました。
 - **現行実装における原因箇所の特定**:
     - `app/general/bin/reorder_c_topdown.py` の `find_regions` (139〜154 行目) は、関数定義を含むトップレベル要素が 1 つの `Group` (`#if` 〜 `#endif`) だけであれば分岐の内側へ降りて各分岐を独立した範囲として並べ替えます。一方、分岐の外にも関数定義がある場合 (`len(holders) >= 2`) はファイル全体を 1 つの範囲として `reorder_region` (190〜249 行目) へ渡します。
     - `make_units` (251〜266 行目) と `classify` (313〜332 行目) では、関数定義を含む部分的な `Group` に対し、非関数要素の混在を検査せずに次のとおり分類します。
@@ -253,7 +253,7 @@ static unsigned long get_current_uid(const platform_state *state) { ... }
 
 **Question**
 
-対策元の残課題一覧 (`261125-topdown-function-order-backlog.md`) の BL-004 (複数の分岐にそれぞれ完全な実装を持つ 2 ファイルと `check_c_topdown.py` の判定) を、本案件で同時に解消しますか。
+対策元の残課題一覧 (`../past/261125-topdown-function-order-backlog.md`) の BL-004 (複数の分岐にそれぞれ完全な実装を持つ 2 ファイルと `check_c_topdown.py` の判定) を、本案件で同時に解消しますか。
 
 **Context**
 

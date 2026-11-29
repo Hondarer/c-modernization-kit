@@ -5,11 +5,11 @@
 最終更新エージェント: agy (gemini-4-hydrogen-medium、主セッション session_01KJc53RTnwmpzd7VMLf1qR9)
 稼働 OS: Linux (WSL)
 上流文書: `261123-remaining-backlog-items-backlog.md` (対策元の残課題一覧)。削除されている場合があります。
-下流文書: `261125-consumable-backlog-items-discussion.md` (検討用 Markdown)、`261125-consumable-backlog-items-lightadr.md` (簡易 ADR)。`261125-consumable-backlog-items-design.md` (最終仕様)。残課題一覧 (`261125-consumable-backlog-items-backlog.md`) は整理済みです (BL-001 から BL-011)。U3 で摘出した 1 件は、ユーザーの指示で `../../../../cjson/docs/prompts/current/261126-cjson-patch-check-backlog.md` に記録しています。未作成の場合や、削除されている場合があります。
+下流文書: `261125-consumable-backlog-items-discussion.md` (検討用 Markdown)、`261125-consumable-backlog-items-lightadr.md` (簡易 ADR)。`261125-consumable-backlog-items-design.md` (最終仕様)。残課題一覧 (`261125-consumable-backlog-items-backlog.md`) は整理済みです (BL-001 から BL-011)。U3 で摘出した 1 件は、ユーザーの指示で `../../../../cjson/docs/prompts/past/261126-cjson-patch-check-backlog.md` に記録しています。未作成の場合や、削除されている場合があります。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。この文書と、ユーザーが編集した最新の検討用 Markdown を読み直し、作業 WBS の `← **CURRENT**` の項目から再開します。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。`← **CURRENT**` の項目は処理が中止された項目である場合があり、どこまで進んでいたかは文書だけでは分かりません。対象成果物の内容を確認して実施済みの範囲を特定してから、作業を再開してください。`← **CURRENT**` がなく、作業 WBS がすべて完了 (✅) であれば、この案件の合意フローは完了しています。
 -->
 
-# 消化できる残課題の対策 全体管理
+# 261125 消化可能な残課題 全体管理
 
 ファイル名: `261125-consumable-backlog-items-overview.md`
 
@@ -119,7 +119,7 @@
     - ✅ 4.16. 残課題一覧 (`261125-consumable-backlog-items-backlog.md`) の再構築と整理、対策元 `261123-remaining-backlog-items-backlog.md` の最終状態の確定 (残課題一覧は整理済み。対策元の 14 件 (BL-001、BL-003、BL-028 を含む) はすべて「対策済み」。「反映と検証の記録」の「残課題一覧の整理」)
 - ✅ 5. 成果物の承認の受付 (第 3 ゲート)
     - ✅ 5.1. 成果物・検証結果・残課題の提示 (全単位の統合と CI の結果を含む)
-    - ✅ 5.2. 対話セッションにおける成果物の承認の受付 (「承認」または「完了」の受領によるスキル完了。指摘は作業ブランチで直して同じ手順で統合) (2026-11-26 23:34 JST の対話で、ユーザーが「第3ゲート待ちの全案件を承認します。」と発言し承認)
+    - ✅ 5.2. 対話セッションにおける成果物の承認の受付 (「承認」または「完了」の受領によるスキル完了。指摘は作業ブランチで直して同じ手順で統合) (2026-11-26 23:34 JST の対話で、ユーザーが「第 3 ゲート待ちの全案件を承認します。」と発言し承認)
     - ✅ 5.3. 作業ブランチの削除 (リモートとローカル) (親リポジトリ、app/cplat、app/porter、app/cjson、framework/testfw の work/261125-consumable-backlog-items を、main への統合を確かめてからローカルとリモートで削除)
 
 ## 対象と参照資料
@@ -132,7 +132,7 @@
 
 > どれも書きました。最終仕様策定は Opus で行ってください。その際、Sonnet の掘り下げが浅いものは、書き直したり再質問をユーザーに行ってもよいです。
 
-> app/general/docs/prompts/current/261125-consumable-backlog-items-discussion.md も、Opus で design を生成できるか？
+> app/general/docs/prompts/past/261125-consumable-backlog-items-discussion.md も、Opus で design を生成できるか?
 
 対象成果物: `app/cplat`、`app/porter`、`app/cjson`、`framework/testfw` (いずれもサブモジュール)、親リポジトリの `app/struct-meta` と、`cplat_argparser_init` の呼び出し元の app (`app/calc`、`app/override-sample`、`app/service-sample`、`app/subfolder-sample`、`app/tutorial`) の製品のソース、テスト、文書です。
 
@@ -279,7 +279,7 @@ Table: 質問の一覧
 | 2026-11-26 14:55 | 知見の反映の確認の完了 (作業 WBS 4.13) | opus サブエージェントが、最終仕様の「知見の反映計画」の 11 行を、各リポジトリの作業ブランチの現在の内容と照合しました。すべて反映済みで、正本ドキュメントとコード コメントの追加の変更はありません (「反映と検証の記録」の「知見の反映の確認」)。 |
 | 2026-11-26 16:53 | U8 から U11 の main への統合の記録、受入条件の照合、簡易 ADR の最終確認、残課題一覧の整理 (作業 WBS 4.14 から 4.16) | opus サブエージェントが、U8 から U11 の親 main e1afe99b への統合を作業 WBS 4.9.4、4.10.2、4.11.4、4.12.5 に記録しました (CI 45777368591 は実行中)。受入条件 1 から 11 と 13 は適合、12 は CI の結果待ちで、4.14 を要注意にしました。簡易 ADR は全決定が実装と一致し、LADR-008 と LADR-009 を補足しました。残課題一覧を整理済みにし、対策元の 11 件を「対策済み」、BL-001、BL-003、BL-028 を CI の結果待ちの「対応中」としました。CI の結果待ちのため、現在の項目は 4.14 のままです (「反映と検証の記録」)。 |
 | 2026-11-26 21:17 | CI 45777368591 の結果の記録と第 3 ゲートへの移行 | CI 45777368591 はビルドとテストのジョブがすべて成功し、失敗したのは公開の段階の deploy-pages だけであることを確認しました (`.github/workflows/ci.yml` の deploy-pages に 120 秒待って 1 回だけ再試行する処理を追加済み)。作業 WBS 4.9 から 4.12、4.14、4.16 と 4 章を完了にし、対策元 `261123-remaining-backlog-items-backlog.md` の BL-001、BL-003、BL-028 を「対策済み」にしました。現在の項目を 5.1 へ移しました (「反映と検証の記録」)。 |
-| 2026-11-26 23:34 | 第 3 ゲートの通過と作業ブランチの削除 | 2026-11-26 23:34 JST の対話で、ユーザーが「第3ゲート待ちの全案件を承認します。」と発言し承認しました。親リポジトリ、`app/cplat`、`app/porter`、`app/cjson`、`framework/testfw` の `work/261125-consumable-backlog-items` を、`main` への統合を確かめてからローカルとリモートで削除し、作業 WBS 5.1 から 5.3 と 5 章を完了にしました。 |
+| 2026-11-26 23:34 | 第 3 ゲートの通過と作業ブランチの削除 | 2026-11-26 23:34 JST の対話で、ユーザーが「第 3 ゲート待ちの全案件を承認します。」と発言し承認しました。親リポジトリ、`app/cplat`、`app/porter`、`app/cjson`、`framework/testfw` の `work/261125-consumable-backlog-items` を、`main` への統合を確かめてからローカルとリモートで削除し、作業 WBS 5.1 から 5.3 と 5 章を完了にしました。 |
 
 ## 反映と検証の記録
 
@@ -413,5 +413,5 @@ Table: 簡易 ADR の決定ごとの確認結果
 残課題一覧の整理 (2026-11-26、作業 WBS 4.16):
 
 - 案件の残課題一覧 `261125-consumable-backlog-items-backlog.md`: 11 件 (BL-001 から BL-011) は、どれもこの案件で解消しておらず、仕様として容認したものもないため、すべて残しました。重複はありません。各項目の現状の事象、本来あるべき姿、見送り理由、影響範囲、恒久対応案と、記載した行番号を main の内容で確かめました。BL-001 は、同じ固定長の配列を持つ関数を具体化しました (`cplat_fopen()`、`cplat_freopen()`、`cplat_rename()`)。課題 ID は振り直していません。整理状態を「整理済み」にしました。優先度の内訳は、中が 2 件 (BL-001、BL-010)、低が 9 件です。
-- U3 で摘出したパッチ 0003 の検査の残課題は、ユーザーの指示で `app/cjson/docs/prompts/current/261126-cjson-patch-check-backlog.md` の BL-001 に記録済みのため、案件の残課題一覧には注記だけを置き、重複して記載していません。
+- U3 で摘出したパッチ 0003 の検査の残課題は、ユーザーの指示で `app/cjson/docs/prompts/past/261126-cjson-patch-check-backlog.md` の BL-001 に記録済みのため、案件の残課題一覧には注記だけを置き、重複して記載していません。
 - 対策元 `261123-remaining-backlog-items-backlog.md`: 対象 14 件の「継続作業での経緯と対処」に、Windows の検証、main への統合、CI の結果の記録を追記し、14 件 (BL-001、BL-003、BL-028 を含む) すべてを「対策済み」にしました。メタ情報の下流文書に、継続作業の完了の状況と残課題の記録先を追記しました。次フェーズへ転記する項目はありません。

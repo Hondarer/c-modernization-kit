@@ -9,7 +9,7 @@
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。上流文書の全体管理文書が存在する場合は、その再開手順に従います。Q を解決済みにしたら、その回答が既存の決定の対象に該当するかを確認し、該当する決定の「決定」を書き換えて「経緯」に追記するか、新しい決定を追加します。
 -->
 
-# process-orchestration-sample のレビュー指摘の対処 簡易 ADR
+# 261128 プロセス サンプル レビュー修正 簡易 ADR
 
 ファイル名: `261128-process-orchestration-sample-review-fix-lightadr.md`
 
