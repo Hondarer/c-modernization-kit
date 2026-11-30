@@ -38,7 +38,10 @@ struct sample_filter_share
     uint32_t line_width;                /**< 行幅。 */
 };
 
+/** cplat が公開と取り込みの間に、排他を取得するために呼び出します。 */
 static int acquire_source_lock(void *context);
+
+/** cplat が公開と取り込みの間に、排他を解放するために呼び出します。 */
 static void release_source_lock(void *context);
 
 /* Doxygen コメントは、宣言に記載 */
@@ -200,7 +203,8 @@ int sample_filter_share_get_source_lock(sample_filter_share *share, cplat_string
     return CPLAT_OK;
 }
 
-/** cplat が公開と取り込みの間に、排他を取得するために呼び出します。 */
+/* Doxygen コメントは、宣言に記載 */
+
 static int acquire_source_lock(void *context)
 {
     const source_lock_context *lock_context = (const source_lock_context *)context;
@@ -209,7 +213,8 @@ static int acquire_source_lock(void *context)
         sample_filter_share_lock_acquire(lock_context->lock, lock_context->timeout_ms));
 }
 
-/** cplat が公開と取り込みの間に、排他を解放するために呼び出します。 */
+/* Doxygen コメントは、宣言に記載 */
+
 static void release_source_lock(void *context)
 {
     if (sample_filter_share_lock_release(((const source_lock_context *)context)->lock) != SAMPLE_FILTER_SHARE_REGION_OK)

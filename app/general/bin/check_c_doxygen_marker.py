@@ -8,14 +8,17 @@
     old-marker-text          従来の文言 (ヘッダーに記載) のマーカーが残っている
     marker-missing           宣言側に Doxygen コメントがあるのに、定義側にマーカーがない
     marker-unnecessary       宣言側に Doxygen コメントがないのに、定義側にマーカーがある
-    doc-duplicate            宣言側に Doxygen コメントがあり、定義側にも @brief などを持つ Doxygen コメントがある
+    doc-duplicate            宣言側が存在し、定義側の Doxygen コメントが @details で始まらない (公開関数と内部共有関数)
     static-no-forward-decl   static 関数に、定義より前の前方宣言がない (app/<name>/prod/ 配下の .c に限る)
-    static-doc-on-definition 前方宣言を持つ static 関数の定義側に、@brief などを持つ Doxygen コメントがある
+    static-doc-on-definition 前方宣言が存在し、定義側の Doxygen コメントが @details で始まらない (static 関数)
 
 宣言側は、同じファイル内で定義より前にある宣言と、同じ app の prod/ 配下のヘッダー、およびソースと同じディレクトリのヘッダーの宣言である。
 前処理の条件は評価せず、すべての分岐を 1 つの並びとして扱う。
 
 ディレクトリを指定した場合は、Git で追跡されている .c / .cc / .cpp だけを対象にする。
+app/<name>/ からの相対パスの先頭が test のファイルは、ディレクトリ指定でもファイルの直接指定でも検査しない。
+宣言側がある関数では、定義側の Doxygen コメントが @details で始まらないとき
+(タグなしの 1 行コメント、@copydoc、@brief など) に、doc-duplicate または static-doc-on-definition とする。
 検出結果があれば終了コード 1 を返す。
 """
 
@@ -34,7 +37,6 @@ SOURCE_SUFFIXES = (".c", ".cc", ".cpp")
 HEADER_SUFFIXES = (".h", ".hpp")
 MARKER = "/* Doxygen コメントは、宣言に記載 */"
 LEGACY_MARKER = "/* Doxygen コメントは、ヘッダーに記載 */"
-DOC_TAG_RE = re.compile(r"[@\\](brief|param|return|retval|returns)\b")
 TRANSPARENT_RE = re.compile(r'^(extern\s+"[^"]*"|namespace\b[^;{}]*)$')
 ATTRIBUTE_TAIL_RE = re.compile(r"\s*(__attribute__|__declspec|_Pragma)\s*\(\((?:[^()]|\([^()]*\))*\)\)\s*$")
 KEYWORDS = frozenset({"if", "for", "while", "switch", "return", "sizeof", "defined", "typeof", "alignof"})
@@ -333,6 +335,19 @@ def find_app_root(path: Path) -> Path | None:
     return None
 
 
+def is_app_test_tree(path: Path) -> bool:
+    """app/<name>/ からの相対パスの先頭が test なら True。"""
+    resolved = path.resolve()
+    app_root = find_app_root(resolved)
+    if app_root is None:
+        return False
+    try:
+        relative = resolved.relative_to(app_root)
+    except ValueError:
+        return False
+    return bool(relative.parts) and relative.parts[0] == "test"
+
+
 _HEADER_CACHE: dict[Path, dict[str, bool]] = {}
 
 
@@ -380,8 +395,25 @@ def header_docs(app_root: Path | None) -> dict[str, bool]:
     return docs
 
 
-def has_doc_tags(comment: Comment) -> bool:
-    return DOC_TAG_RE.search(comment.text) is not None
+def starts_with_details(comment: Comment) -> bool:
+    """Doxygen コメントの最初の本文が @details または \\details なら True。"""
+    text = comment.text.strip()
+    if text.startswith(("/**", "/*!")):
+        text = text[3:]
+        if text.endswith("*/"):
+            text = text[:-2]
+    elif text.startswith(("///", "//!")):
+        text = text[3:]
+    else:
+        return False
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if line.startswith("*"):
+            line = line[1:].strip()
+        if not line:
+            continue
+        return re.match(r"[@\\]details\b", line) is not None
+    return False
 
 
 def check_text(
@@ -413,13 +445,14 @@ def check_text(
         if decl_has_doc:
             if marker is None:
                 results.append((item.line, "marker-missing", item.name))
-            if doc is not None and has_doc_tags(doc):
+            if doc is not None and not starts_with_details(doc):
                 kind = "static-doc-on-definition" if item.is_static else "doc-duplicate"
                 results.append((doc.start_line, kind, item.name))
         else:
             if marker is not None:
                 results.append((marker.start_line, "marker-unnecessary", item.name))
-            if item.is_static and doc is not None and has_doc_tags(doc) and seen_decl.get(item.name) is not None:
+            forward = seen_decl.get(item.name)
+            if item.is_static and doc is not None and not starts_with_details(doc) and forward is not None:
                 results.append((doc.start_line, "static-doc-on-definition", item.name))
     results.sort(key=lambda r: (r[0], r[1]))
     return results
@@ -457,7 +490,8 @@ def iter_sources(paths: list[Path]) -> list[Path]:
     found: list[Path] = []
     for path in paths:
         if path.is_file():
-            found.append(path)
+            if not is_app_test_tree(path):
+                found.append(path)
             continue
         cache: dict[Path, set[Path] | None] = {}
         for current, dirs, files in os.walk(path):
@@ -468,6 +502,8 @@ def iter_sources(paths: list[Path]) -> list[Path]:
                     continue
                 candidate = current_path / name
                 if candidate.is_symlink():
+                    continue
+                if is_app_test_tree(candidate):
                     continue
                 if current_path not in cache:
                     cache[current_path] = tracked_files(current_path)

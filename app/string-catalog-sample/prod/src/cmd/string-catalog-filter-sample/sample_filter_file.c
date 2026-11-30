@@ -35,6 +35,7 @@ static const unsigned char s_utf8_bom[] = {0xEFU, 0xBBU, 0xBFU};
 /** 復元した 1 行を格納する大きさ [byte] (終端 NUL を含む) です。括弧を補うため、行幅の上限より大きく取ります。 */
 #define DECOMPILE_BUFFER_SIZE ((size_t)CPLAT_STRING_CATALOG_FILTER_LINE_WIDTH_MAX * 2U)
 
+/** 行末の改行 (LF または CRLF) を取り除きます。 */
 static void trim_newline(char *line);
 
 /**
@@ -204,7 +205,8 @@ int sample_filter_file_save(const char *path, const void *image, const size_t im
     return ret;
 }
 
-/** 行末の改行 (LF または CRLF) を取り除きます。 */
+/* Doxygen コメントは、宣言に記載 */
+
 static void trim_newline(char *line)
 {
     size_t length = strlen(line);

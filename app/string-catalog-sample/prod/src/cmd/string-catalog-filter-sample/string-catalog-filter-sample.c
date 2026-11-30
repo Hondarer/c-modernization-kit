@@ -371,6 +371,8 @@ static const filter_sample_expression_example s_expression_examples[] = {
 static const char *line_error_label(const cplat_string_catalog_filter_line_error error);
 static const char *filter_state_label(const cplat_string_catalog_filter_state state);
 static char *skip_spaces(char *s);
+
+/** 先頭の空白を読み飛ばし、最初のトークンとそれ以降を分離します。 */
 static void split_first_token(char *text, char **token_out, char **rest_out);
 static void emit_worker_started(const uint32_t worker_index);
 static void emit_worker_stopped(const uint32_t worker_index, const uint64_t processed_count);
@@ -395,6 +397,8 @@ static void emit_worker_cycle(const unsigned int worker_index, const uint64_t ti
 
 static void filter_sample_worker_thread_proc(void *arg);
 static int ensure_worker_sync(void);
+
+/** 稼働中のワーカーへ停止を要求し、終了を待機します。メッセージは表示しません。 */
 static void stop_all_workers(void);
 static void dispose_worker_sync(void);
 
@@ -467,6 +471,7 @@ static void print_context_table(cplat_pinned_prompt *screen);
  */
 static void print_level_table(cplat_pinned_prompt *screen);
 
+/** 条件式の例を表示します。例は add や edit へそのまま指定できます。 */
 static void print_usage(cplat_pinned_prompt *screen);
 
 /**
@@ -529,6 +534,7 @@ static void command_clear(cplat_pinned_prompt *screen);
  */
 static void command_load(cplat_pinned_prompt *screen, const char *path);
 
+/** 編集中イメージの条件式を、条件式リストのファイルへ書き出します。 */
 static void command_save(cplat_pinned_prompt *screen, const char *path);
 static void command_revert(cplat_pinned_prompt *screen);
 static void command_image(cplat_pinned_prompt *screen);
@@ -568,6 +574,7 @@ static void command_language(cplat_pinned_prompt *screen, const char *arg);
  */
 static int open_share(void);
 
+/** 共有メモリのハンドルと排他を閉じます。開いていないものは無視します。 */
 static void close_share(void);
 
 /**
@@ -897,7 +904,8 @@ static char *skip_spaces(char *s)
     return s;
 }
 
-/** 先頭の空白を読み飛ばし、最初のトークンとそれ以降を分離します。 */
+/* Doxygen コメントは、宣言に記載 */
+
 static void split_first_token(char *text, char **token_out, char **rest_out)
 {
     char *cursor;
@@ -1147,7 +1155,8 @@ static int ensure_worker_sync(void)
     return CPLAT_OK;
 }
 
-/** 稼働中のワーカーへ停止を要求し、終了を待機します。メッセージは表示しません。 */
+/* Doxygen コメントは、宣言に記載 */
+
 static void stop_all_workers(void)
 {
     unsigned int i;
@@ -1510,7 +1519,8 @@ static void print_level_table(cplat_pinned_prompt *screen)
     }
 }
 
-/** 条件式の例を表示します。例は add や edit へそのまま指定できます。 */
+/* Doxygen コメントは、宣言に記載 */
+
 static void print_usage(cplat_pinned_prompt *screen)
 {
     (void)cplat_pinned_prompt_printf(screen, CPLAT_PINNED_PROMPT_CHANNEL_STDOUT,
@@ -1968,7 +1978,8 @@ static void command_load(cplat_pinned_prompt *screen, const char *path)
                                      "draft で確かめ、apply で公開します。\n");
 }
 
-/** 編集中イメージの条件式を、条件式リストのファイルへ書き出します。 */
+/* Doxygen コメントは、宣言に記載 */
+
 static void command_save(cplat_pinned_prompt *screen, const char *path)
 {
     int ret;
@@ -2387,7 +2398,8 @@ static int open_share(void)
     return ret;
 }
 
-/** 共有メモリのハンドルと排他を閉じます。開いていないものは無視します。 */
+/* Doxygen コメントは、宣言に記載 */
+
 static void close_share(void)
 {
     sample_filter_share_close(&s_reader_share);

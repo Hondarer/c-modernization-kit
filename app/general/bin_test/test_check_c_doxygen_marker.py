@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import importlib.util
+import io
+from contextlib import redirect_stdout
 from pathlib import Path
 import sys
 import tempfile
@@ -82,6 +84,30 @@ class PublicFunctionTest(unittest.TestCase):
             /**
              * @brief 説明です。
              */
+            int f(void)
+            {{
+                return 0;
+            }}
+            """
+        self.assertEqual(kinds(text, {"f": True}), [("doc-duplicate", "f")])
+
+    def test_tagless_one_line_is_duplicate(self) -> None:
+        text = f"""
+            {MARKER}
+
+            /** 説明です。 */
+            int f(void)
+            {{
+                return 0;
+            }}
+            """
+        self.assertEqual(kinds(text, {"f": True}), [("doc-duplicate", "f")])
+
+    def test_copydoc_is_duplicate(self) -> None:
+        text = f"""
+            {MARKER}
+
+            /** @copydoc f */
             int f(void)
             {{
                 return 0;
@@ -208,6 +234,44 @@ class StaticFunctionTest(unittest.TestCase):
             """
         self.assertEqual(kinds(text), [("static-doc-on-definition", "helper")])
 
+    def test_tagless_one_line_on_definition(self) -> None:
+        text = """
+            static int helper(int a);
+
+            /** 説明です。 */
+            static int helper(int a)
+            {
+                return a;
+            }
+            """
+        self.assertEqual(kinds(text), [("static-doc-on-definition", "helper")])
+
+    def test_copydoc_on_definition(self) -> None:
+        text = """
+            static int helper(int a);
+
+            /** @copydoc helper */
+            static int helper(int a)
+            {
+                return a;
+            }
+            """
+        self.assertEqual(kinds(text), [("static-doc-on-definition", "helper")])
+
+    def test_details_on_static_definition_is_valid(self) -> None:
+        text = """
+            static int helper(int a);
+
+            /**
+             * @details 実装の補足です。
+             */
+            static int helper(int a)
+            {
+                return a;
+            }
+            """
+        self.assertEqual(kinds(text), [])
+
 
 class ParserTest(unittest.TestCase):
     def test_extern_c_block_and_struct(self) -> None:
@@ -297,6 +361,52 @@ class ParserTest(unittest.TestCase):
             dirty = Path(tmp) / "dirty.c"
             dirty.write_text(f"{LEGACY}\n\nint f(void)\n{{\n    return 0;\n}}\n", encoding="utf-8", newline="\n")
             self.assertEqual(CHECKER.main([str(dirty)]), 1)
+
+
+class AppTestTreeExclusionTest(unittest.TestCase):
+    def _write(self, path: Path, text: str) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8", newline="\n")
+
+    def test_direct_file_and_directory_skip_app_test_tree(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "app" / "sample"
+            header = root / "prod" / "include" / "sample.h"
+            prod = root / "prod" / "libsrc" / "lib.c"
+            nested = root / "prod" / "libsrc" / "mod" / "test" / "syslog_test.c"
+            fake = root / "test" / "src" / "fake.c"
+            body = "int {name}(void)\n{{\n    return 0;\n}}\n"
+            self._write(
+                header,
+                "/** @brief 説明です。 */\nint f(void);\n"
+                "/** @brief 説明です。 */\nint g(void);\n"
+                "/** @brief 説明です。 */\nint h(void);\n",
+            )
+            self._write(prod, body.format(name="f"))
+            self._write(nested, body.format(name="g"))
+            self._write(fake, body.format(name="h"))
+            CHECKER._HEADER_CACHE.clear()
+            original = CHECKER.tracked_files
+            CHECKER.tracked_files = lambda directory: None
+            try:
+                self.assertEqual(CHECKER.iter_sources([fake]), [])
+                self.assertEqual(CHECKER.main([str(fake)]), 0)
+                self.assertEqual(CHECKER.main([str(root / "test")]), 0)
+                found = {path.resolve() for path in CHECKER.iter_sources([root])}
+                self.assertIn(prod.resolve(), found)
+                self.assertIn(nested.resolve(), found)
+                self.assertNotIn(fake.resolve(), found)
+                output = io.StringIO()
+                with redirect_stdout(output):
+                    code = CHECKER.main([str(root)])
+                text = output.getvalue()
+                self.assertEqual(code, 1)
+                self.assertIn(str(prod), text)
+                self.assertIn(str(nested), text)
+                self.assertNotIn(str(fake), text)
+            finally:
+                CHECKER.tracked_files = original
+                CHECKER._HEADER_CACHE.clear()
 
 
 if __name__ == "__main__":

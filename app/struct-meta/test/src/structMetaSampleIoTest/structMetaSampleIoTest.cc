@@ -23,12 +23,7 @@
 #endif
 #include "struct_meta_sample.inject.h"
 
-/* Doxygen コメントは、宣言に記載 */
-
-/**
- *  @details
- *  入出力だけを試すため、組み込みカタログの取得は使用しない。
- */
+// 入出力だけを試すため、組み込みカタログの取得は使用しない。
 extern "C" const struct_meta_catalog *sample_types_meta_catalog(void)
 {
     return nullptr;
@@ -421,7 +416,7 @@ TEST(structMetaSampleIoTest, dumpjson_reports_stream_error_per_command)
     // Assert
     EXPECT_NE(std::string::npos, first_errors.find("dumpjson の標準出力へ書き込めません"));
     // [確認_異常系] - ストリームのエラーを診断出力すること。
-    EXPECT_TRUE(second_errors.empty()); // [確認_異常系] - 続くコマンドでは診断を出さないこと。
+    EXPECT_TRUE(second_errors.empty());              // [確認_異常系] - 続くコマンドでは診断を出さないこと。
     EXPECT_NE(std::string::npos, output.find("42")); // [確認_異常系] - 2 回とも JSON を出力していること。
 
     // Cleanup

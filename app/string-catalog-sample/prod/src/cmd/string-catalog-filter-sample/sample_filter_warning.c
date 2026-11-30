@@ -16,9 +16,13 @@
 #include <cplat/crt/stdio.h>
 
 static const char *argument_kind_label(const cplat_string_catalog_argument_kind kind);
+
+/** 文字列キーと引数の位置から、カタログの引数定義を求めます。見つからない場合は NULL です。 */
 static const cplat_string_catalog_argument *find_argument(const cplat_string_catalog *catalog, const int string_key,
                                                           const int argument_index,
                                                           const cplat_string_catalog_entry **entry_out);
+
+/** 項目を表す名前です。ID を省略した項目は brief で表します。 */
 static const char *entry_label(const cplat_string_catalog_entry *entry);
 
 /** 文字列以外の引数をまとめて表す語です。cplat は文字列と文字列以外の 2 区分で混在を判断します。 */
@@ -91,7 +95,8 @@ static const char *argument_kind_label(const cplat_string_catalog_argument_kind 
     return s_argument_kind_labels[(unsigned int)kind];
 }
 
-/** 文字列キーと引数の位置から、カタログの引数定義を求めます。見つからない場合は NULL です。 */
+/* Doxygen コメントは、宣言に記載 */
+
 static const cplat_string_catalog_argument *find_argument(const cplat_string_catalog *catalog, const int string_key,
                                                           const int argument_index,
                                                           const cplat_string_catalog_entry **entry_out)
@@ -108,7 +113,8 @@ static const cplat_string_catalog_argument *find_argument(const cplat_string_cat
     return &entry->arguments[argument_index];
 }
 
-/** 項目を表す名前です。ID を省略した項目は brief で表します。 */
+/* Doxygen コメントは、宣言に記載 */
+
 static const char *entry_label(const cplat_string_catalog_entry *entry)
 {
     if (entry->id != NULL)
