@@ -64,12 +64,12 @@ static uint64_t read_u64_be(const uint8_t *src);
  *  @param[in]      ops         トランスポートの操作テーブル。
  *  @param[in]      conn        対象の接続。
  *  @param[in]      remaining   読み捨てるバイト数。
- *  @param[in]      deadline_ms 期限の時刻 [ms] (`POS_IPC_DEADLINE_NONE` は期限なし)。
+ *  @param[in]      deadline    単調時計の期限。期限なしの場合は `deadline.infinite` が 1。
  *  @param[out]     detail_out  詳細エラーの格納先。NULL 可。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
 static int drain_bytes(const pos_ipc_transport_ops *ops, pos_ipc_transport_conn *conn, size_t remaining,
-                       uint64_t deadline_ms, cplat_error *detail_out);
+                       pos_ipc_deadline deadline, cplat_error *detail_out);
 
 /* Doxygen コメントは、宣言に記載 */
 
@@ -160,7 +160,7 @@ int pos_ipc_frame_validate_header(const pos_ipc_frame_header *header, pos_ipc_fr
 /* Doxygen コメントは、宣言に記載 */
 
 int pos_ipc_frame_send(const pos_ipc_transport_ops *ops, pos_ipc_transport_conn *conn,
-                       const pos_ipc_frame_header *header, const void *payload, uint64_t deadline_ms,
+                       const pos_ipc_frame_header *header, const void *payload, pos_ipc_deadline deadline,
                        cplat_error *detail_out)
 {
     uint8_t raw_header[POS_IPC_FRAME_HEADER_SIZE];
@@ -180,7 +180,7 @@ int pos_ipc_frame_send(const pos_ipc_transport_ops *ops, pos_ipc_transport_conn 
 
     pos_ipc_frame_encode_header(header, raw_header);
 
-    rc = ops->conn_send_all(conn, raw_header, sizeof(raw_header), deadline_ms, detail_out);
+    rc = ops->conn_send_all(conn, raw_header, sizeof(raw_header), deadline, detail_out);
     if (rc != CPLAT_OK)
     {
         return rc;
@@ -188,7 +188,7 @@ int pos_ipc_frame_send(const pos_ipc_transport_ops *ops, pos_ipc_transport_conn 
 
     if (header->payload_size > 0U)
     {
-        rc = ops->conn_send_all(conn, payload, (size_t)header->payload_size, deadline_ms, detail_out);
+        rc = ops->conn_send_all(conn, payload, (size_t)header->payload_size, deadline, detail_out);
         if (rc != CPLAT_OK)
         {
             return rc;
@@ -203,7 +203,7 @@ int pos_ipc_frame_send(const pos_ipc_transport_ops *ops, pos_ipc_transport_conn 
 int pos_ipc_frame_recv_response(const pos_ipc_transport_ops *ops, pos_ipc_transport_conn *conn,
                                 uint64_t expected_request_id, uint32_t expected_method_id, uint32_t max_payload_size,
                                 pos_ipc_frame_header *header_out, void *payload_buffer, size_t buffer_capacity,
-                                uint64_t deadline_ms, cplat_error *detail_out)
+                                pos_ipc_deadline deadline, cplat_error *detail_out)
 {
     uint8_t raw_header[POS_IPC_FRAME_HEADER_SIZE];
     pos_ipc_frame_header hdr;
@@ -216,7 +216,7 @@ int pos_ipc_frame_recv_response(const pos_ipc_transport_ops *ops, pos_ipc_transp
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
 
-    rc = ops->conn_recv_all(conn, raw_header, sizeof(raw_header), deadline_ms, detail_out);
+    rc = ops->conn_recv_all(conn, raw_header, sizeof(raw_header), deadline, detail_out);
     if (rc != CPLAT_OK)
     {
         return rc;
@@ -257,7 +257,7 @@ int pos_ipc_frame_recv_response(const pos_ipc_transport_ops *ops, pos_ipc_transp
     if ((payload_buffer == NULL) || ((size_t)hdr.payload_size > buffer_capacity))
     {
         /* 持続接続のストリーム境界を保つため、上限内の残余ペイロードを読み捨ててから通知する。 */
-        int drain_rc = drain_bytes(ops, conn, (size_t)hdr.payload_size, deadline_ms, detail_out);
+        int drain_rc = drain_bytes(ops, conn, (size_t)hdr.payload_size, deadline, detail_out);
         if (drain_rc != CPLAT_OK)
         {
             return drain_rc;
@@ -266,7 +266,7 @@ int pos_ipc_frame_recv_response(const pos_ipc_transport_ops *ops, pos_ipc_transp
         return CPLAT_ERR_BUFFER_TOO_SMALL;
     }
 
-    return ops->conn_recv_all(conn, payload_buffer, (size_t)hdr.payload_size, deadline_ms, detail_out);
+    return ops->conn_recv_all(conn, payload_buffer, (size_t)hdr.payload_size, deadline, detail_out);
 }
 
 /* Doxygen コメントは、宣言に記載 */
@@ -323,14 +323,14 @@ static uint64_t read_u64_be(const uint8_t *src)
 /* Doxygen コメントは、宣言に記載 */
 
 static int drain_bytes(const pos_ipc_transport_ops *ops, pos_ipc_transport_conn *conn, size_t remaining,
-                       uint64_t deadline_ms, cplat_error *detail_out)
+                       pos_ipc_deadline deadline, cplat_error *detail_out)
 {
     uint8_t scratch[4096];
 
     while (remaining > 0U)
     {
         size_t chunk = (remaining < sizeof(scratch)) ? remaining : sizeof(scratch);
-        int rc = ops->conn_recv_all(conn, scratch, chunk, deadline_ms, detail_out);
+        int rc = ops->conn_recv_all(conn, scratch, chunk, deadline, detail_out);
         if (rc != CPLAT_OK)
         {
             return rc;

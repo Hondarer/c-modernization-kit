@@ -307,12 +307,12 @@ _Static_assert(offsetof(address, zip) == 32, "address.zip: レイアウト エ�
 
 x86_64 では LP64 と LLP64 の差は `long` だけです。  
 `size_t` も `time_t` も 8 バイト、列挙型も 4 バイトで、どちらもリトル エンディアンであり、整列規則も同じです。  
-`cplat` の永続化レイアウトは `uint32_t`、`uint64_t`、`size_t`、列挙型、`unsigned char`、`cplat_timespec` だけで構成され、`long` を使いません。
+`cplat` の永続化レイアウトは `uint32_t`、`uint64_t`、`size_t`、列挙型、`unsigned char`、`cplat_utc_time` だけで構成され、`long` を使いません。`cplat_utc_time` は `int64_t` の秒部とナノ秒部で構成され、`time_t` の幅に依存しません。
 
 契約が成り立たなくなるのは次の場合です。
 
 - 32 ビット対象、ビッグ エンディアン、整列規則の異なる ABI。
-- MSVC で `_USE_32BIT_TIME_T` を定義した場合。`time_t` が 4 バイトになり `cplat_timespec` が崩れます。
+- MSVC で `_USE_32BIT_TIME_T` を定義した場合。`cplat_utc_time` のレイアウトには影響しませんが、生成コードが前提とする `time_t` の幅と一致せず、埋め込み索引の互換性検査に失敗します。
 - 解析対象ヘッダーが `long` または `unsigned long` のメンバーを含む場合。
 
 守りは 3 層です。

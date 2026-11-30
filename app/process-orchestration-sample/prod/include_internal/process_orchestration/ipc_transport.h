@@ -16,6 +16,8 @@
 
 #include <cplat/base/error.h>
 #include <cplat/base/result.h>
+#include <cplat/clock/monotonic_time.h>
+#include <cplat/clock/timespan.h>
 #include <process_orchestration/ipc.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -26,8 +28,13 @@
 /** @brief 抽象名前空間の AF_UNIX アドレス名の最大バイト数 (先頭の NUL を除く)。 */
 #define POS_IPC_ABSTRACT_NAME_MAX (POS_IPC_UNIX_PATH_MAX - 1U)
 
-/** @brief 期限なしを表す期限の時刻。 */
-#define POS_IPC_DEADLINE_NONE UINT64_MAX
+/** @brief IPC 操作で共有する単調時計基準の期限。 */
+typedef struct pos_ipc_deadline
+{
+    int infinite;               /**< 1 の場合は期限なしです。 */
+    uint32_t _pad;              /**< パディング。 */
+    cplat_monotonic_time value; /**< 有限期限です。 */
+} pos_ipc_deadline;
 
 /** @brief 解決済みアドレス文字列の格納バッファー サイズ [byte]。 */
 #define POS_IPC_RESOLVED_ADDR_MAX 512U
@@ -76,16 +83,16 @@ extern "C"
     /**
      *  @brief          バックエンド別のトランスポート操作テーブル。
      *
-     *  送受信と接続の各操作は、期限 (単調時計の時刻 [ms]。@ref POS_IPC_DEADLINE_NONE は期限なし) を受け取ります。
+     *  送受信と接続の各操作は、単調時計から計算した同じ期限を受け取ります。
      *  呼び出し全体の期限を 1 回だけ計算し、各段階へ渡すためです。
      */
     typedef struct pos_ipc_transport_ops
     {
-        int (*client_connect)(const pos_ipc_resolved_endpoint *resolved, uint64_t deadline_ms,
+        int (*client_connect)(const pos_ipc_resolved_endpoint *resolved, pos_ipc_deadline deadline,
                               pos_ipc_transport_conn **conn_out, cplat_error *detail_out);
-        int (*conn_send_all)(pos_ipc_transport_conn *conn, const void *buf, size_t len, uint64_t deadline_ms,
+        int (*conn_send_all)(pos_ipc_transport_conn *conn, const void *buf, size_t len, pos_ipc_deadline deadline,
                              cplat_error *detail_out);
-        int (*conn_recv_all)(pos_ipc_transport_conn *conn, void *buf, size_t len, uint64_t deadline_ms,
+        int (*conn_recv_all)(pos_ipc_transport_conn *conn, void *buf, size_t len, pos_ipc_deadline deadline,
                              cplat_error *detail_out);
         int (*conn_recv_some)(pos_ipc_transport_conn *conn, void *buf, size_t capacity, size_t *received_out,
                               cplat_error *detail_out);
@@ -101,26 +108,55 @@ extern "C"
         int (*reactor_add_conn)(pos_ipc_transport_reactor *reactor, pos_ipc_transport_conn *conn, void *user_data,
                                 cplat_error *detail_out);
         void (*reactor_remove_conn)(pos_ipc_transport_reactor *reactor, pos_ipc_transport_conn *conn);
-        int (*reactor_wait)(pos_ipc_transport_reactor *reactor, int timeout_ms, pos_ipc_reactor_event *events_out,
-                            size_t max_events, size_t *event_count_out, cplat_error *detail_out);
+        int (*reactor_wait)(pos_ipc_transport_reactor *reactor, cplat_timespan timeout,
+                            pos_ipc_reactor_event *events_out, size_t max_events, size_t *event_count_out,
+                            cplat_error *detail_out);
         void (*reactor_wakeup)(pos_ipc_transport_reactor *reactor);
         void (*reactor_destroy)(pos_ipc_transport_reactor *reactor);
     } pos_ipc_transport_ops;
 
     /**
-     *  @brief          タイムアウト指定 [ms] から、期限の時刻 (単調時計 [ms]) を計算します。
-     *  @param[in]      timeout_ms `CPLAT_WAIT_FOREVER`、`CPLAT_NO_WAIT`、または 0 以上のタイムアウト [ms]。
-     *  @return         期限の時刻 [ms]。`CPLAT_WAIT_FOREVER` の場合は @ref POS_IPC_DEADLINE_NONE です。
-     *                  `CPLAT_NO_WAIT` の場合は現在時刻です。
+     *  @brief          待機時間から単調時計の期限を計算します。
+     *  @param[in]      timeout       正規形の非負時間または無期限。
+     *  @param[out]     deadline_out  期限の格納先。NULL 不可。
+     *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。失敗時は @p deadline_out を変更しません。
      */
-    uint64_t pos_ipc_deadline_from_timeout(int timeout_ms);
+    int pos_ipc_deadline_from_timeout(cplat_timespan timeout, pos_ipc_deadline *deadline_out);
 
     /**
-     *  @brief          期限までの残り時間を、待機関数へ渡せる形式で返します。
-     *  @param[in]      deadline_ms 期限の時刻 [ms] または @ref POS_IPC_DEADLINE_NONE です。
-     *  @return         残り時間 [ms]。期限なしの場合は -1、期限を過ぎている場合は 0 です。
+     *  @brief          期限までの残り時間を返します。
+     *  @param[in]      deadline      期限。
+     *  @param[out]     remaining_out 残り時間の格納先。期限なしの場合は無期限。
+     *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。失敗時は @p remaining_out を変更しません。
      */
-    int pos_ipc_deadline_remaining_ms(uint64_t deadline_ms);
+    int pos_ipc_deadline_remaining(pos_ipc_deadline deadline, cplat_timespan *remaining_out);
+
+    /**
+     *  @brief          タイムアウトとして使える正規形の非負時間、または無期限かを判定します。
+     *  @param[in]      timeout 判定する時間幅。
+     *  @return         有効なら 1、無効なら 0 を返します。
+     */
+    int pos_ipc_timespan_is_valid_timeout(cplat_timespan timeout);
+
+    /**
+     *  @brief          OS のミリ秒待機 API へ渡すため、時間幅を切り上げて整数ミリ秒へ変換します。
+     *  @param[in]      timeout 正規形の非負時間または無期限。
+     *  @return         ミリ秒。無期限は -1、表現範囲を超える場合は INT_MAX、不正値は 0 です。
+     *
+     *  @par            スレッド セーフ
+     *  内部共有状態を使いません。
+     */
+    int pos_ipc_timespan_to_wait_ms(cplat_timespan timeout);
+
+    /**
+     *  @brief          OS のミリ秒待機 API へ渡すため、期限までの残り時間を切り上げて整数ミリ秒へ変換します。
+     *  @param[in]      deadline 期限。
+     *  @return         ミリ秒。期限なしは -1、期限切れまたは時計取得失敗は 0 です。
+     *
+     *  @par            スレッド セーフ
+     *  内部共有状態を使いません。
+     */
+    int pos_ipc_deadline_remaining_ms(pos_ipc_deadline deadline);
 
     /** @brief 論理エンドポイントを検証し、バックエンド別の物理アドレスへ解決します。 */
     int pos_ipc_endpoint_resolve(const pos_ipc_endpoint *endpoint, pos_ipc_resolved_endpoint *resolved_out,

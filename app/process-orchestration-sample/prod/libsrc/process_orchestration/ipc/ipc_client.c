@@ -31,10 +31,10 @@ struct pos_ipc_client
 
 /**
  *  @brief          タイムアウト指定が、待機規約で許される値かを検証します。
- *  @param[in]      timeout_ms タイムアウト [ms]。
+ *  @param[in]      timeout 待機時間。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
-static int validate_timeout(int timeout_ms);
+static int validate_timeout(cplat_timespan timeout);
 
 /**
  *  @brief          要求と応答のバッファーの指定を検証します。
@@ -59,7 +59,7 @@ static int validate_call_args(const void *request_data, size_t request_size, voi
  *  @param[in]      response_capacity @p response_buffer の容量 [byte]。
  *  @param[out]     response_size_out 応答ペイロード長 [byte] の格納先。
  *  @param[out]     status_out        処理側の結果コードの格納先。NULL 可。
- *  @param[in]      deadline_ms       期限の時刻 [ms] (`POS_IPC_DEADLINE_NONE` は期限なし)。
+ *  @param[in]      deadline          単調時計の期限。期限なしの場合は `deadline.infinite` が 1。
  *  @param[out]     reusable_out      接続を再利用できる場合に 1 を格納する先。
  *  @param[out]     detail_out        詳細エラーの格納先。NULL 可。
  *  @return         IPC 層の結果 (`CPLAT_OK` または `CPLAT_ERR_*`) を返します。処理側の結果は @p status_out へ格納します。
@@ -68,19 +68,19 @@ static int validate_call_args(const void *request_data, size_t request_size, voi
  */
 static int exchange(const pos_ipc_transport_ops *ops, pos_ipc_transport_conn *conn, uint64_t request_id,
                     uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
-                    size_t response_capacity, size_t *response_size_out, int *status_out, uint64_t deadline_ms,
+                    size_t response_capacity, size_t *response_size_out, int *status_out, pos_ipc_deadline deadline,
                     int *reusable_out, cplat_error *detail_out);
 
 /* Doxygen コメントは、宣言に記載 */
 
 int POS_API pos_ipc_call(const pos_ipc_endpoint *endpoint, uint32_t method_id, const void *request_data,
                          size_t request_size, void *response_buffer, size_t response_capacity,
-                         size_t *response_size_out, int *status_out, int timeout_ms, cplat_error *detail_out)
+                         size_t *response_size_out, int *status_out, cplat_timespan timeout, cplat_error *detail_out)
 {
     pos_ipc_resolved_endpoint resolved;
     const pos_ipc_transport_ops *ops = NULL;
     pos_ipc_transport_conn *conn = NULL;
-    uint64_t deadline_ms;
+    pos_ipc_deadline deadline;
     int reusable = 0;
     int rc;
 
@@ -91,7 +91,7 @@ int POS_API pos_ipc_call(const pos_ipc_endpoint *endpoint, uint32_t method_id, c
         *response_size_out = 0U;
     }
 
-    if ((endpoint == NULL) || (validate_timeout(timeout_ms) != CPLAT_OK))
+    if ((endpoint == NULL) || (validate_timeout(timeout) != CPLAT_OK))
     {
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
@@ -103,7 +103,11 @@ int POS_API pos_ipc_call(const pos_ipc_endpoint *endpoint, uint32_t method_id, c
     }
 
     /* 呼び出し全体の期限を 1 回だけ計算し、接続、送信、受信の各段階へ渡す。 */
-    deadline_ms = pos_ipc_deadline_from_timeout(timeout_ms);
+    rc = pos_ipc_deadline_from_timeout(timeout, &deadline);
+    if (rc != CPLAT_OK)
+    {
+        return rc;
+    }
 
     rc = pos_ipc_endpoint_resolve(endpoint, &resolved, detail_out);
     if (rc != CPLAT_OK)
@@ -117,14 +121,14 @@ int POS_API pos_ipc_call(const pos_ipc_endpoint *endpoint, uint32_t method_id, c
         return rc;
     }
 
-    rc = ops->client_connect(&resolved, deadline_ms, &conn, detail_out);
+    rc = ops->client_connect(&resolved, deadline, &conn, detail_out);
     if (rc != CPLAT_OK)
     {
         return rc;
     }
 
     rc = exchange(ops, conn, 1U, method_id, request_data, request_size, response_buffer, response_capacity,
-                  response_size_out, status_out, deadline_ms, &reusable, detail_out);
+                  response_size_out, status_out, deadline, &reusable, detail_out);
     ops->conn_close(conn);
 
     return rc;
@@ -132,11 +136,11 @@ int POS_API pos_ipc_call(const pos_ipc_endpoint *endpoint, uint32_t method_id, c
 
 /* Doxygen コメントは、宣言に記載 */
 
-int POS_API pos_ipc_client_open(const pos_ipc_endpoint *endpoint, int timeout_ms, pos_ipc_client **client_out,
+int POS_API pos_ipc_client_open(const pos_ipc_endpoint *endpoint, cplat_timespan timeout, pos_ipc_client **client_out,
                                 cplat_error *detail_out)
 {
     pos_ipc_client *client = NULL;
-    uint64_t deadline_ms;
+    pos_ipc_deadline deadline;
     int rc;
 
     cplat_error_clear(detail_out);
@@ -148,12 +152,16 @@ int POS_API pos_ipc_client_open(const pos_ipc_endpoint *endpoint, int timeout_ms
 
     *client_out = NULL;
 
-    if ((endpoint == NULL) || (validate_timeout(timeout_ms) != CPLAT_OK))
+    if ((endpoint == NULL) || (validate_timeout(timeout) != CPLAT_OK))
     {
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
 
-    deadline_ms = pos_ipc_deadline_from_timeout(timeout_ms);
+    rc = pos_ipc_deadline_from_timeout(timeout, &deadline);
+    if (rc != CPLAT_OK)
+    {
+        return rc;
+    }
 
     client = (pos_ipc_client *)calloc(1U, sizeof(*client));
     if (client == NULL)
@@ -180,7 +188,7 @@ int POS_API pos_ipc_client_open(const pos_ipc_endpoint *endpoint, int timeout_ms
         return rc;
     }
 
-    rc = client->ops->client_connect(&client->resolved, deadline_ms, &client->conn, detail_out);
+    rc = client->ops->client_connect(&client->resolved, deadline, &client->conn, detail_out);
     if (rc != CPLAT_OK)
     {
         cplat_local_lock_dispose(client->lock);
@@ -198,9 +206,10 @@ int POS_API pos_ipc_client_open(const pos_ipc_endpoint *endpoint, int timeout_ms
 
 int POS_API pos_ipc_client_call(pos_ipc_client *client, uint32_t method_id, const void *request_data,
                                 size_t request_size, void *response_buffer, size_t response_capacity,
-                                size_t *response_size_out, int *status_out, int timeout_ms, cplat_error *detail_out)
+                                size_t *response_size_out, int *status_out, cplat_timespan timeout,
+                                cplat_error *detail_out)
 {
-    uint64_t deadline_ms;
+    pos_ipc_deadline deadline;
     int reusable = 0;
     int rc;
 
@@ -211,7 +220,7 @@ int POS_API pos_ipc_client_call(pos_ipc_client *client, uint32_t method_id, cons
         *response_size_out = 0U;
     }
 
-    if ((client == NULL) || (validate_timeout(timeout_ms) != CPLAT_OK))
+    if ((client == NULL) || (validate_timeout(timeout) != CPLAT_OK))
     {
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
@@ -222,9 +231,13 @@ int POS_API pos_ipc_client_call(pos_ipc_client *client, uint32_t method_id, cons
         return rc;
     }
 
-    deadline_ms = pos_ipc_deadline_from_timeout(timeout_ms);
+    rc = pos_ipc_deadline_from_timeout(timeout, &deadline);
+    if (rc != CPLAT_OK)
+    {
+        return rc;
+    }
 
-    cplat_local_lock_lock(client->lock);
+    cplat_local_lock_lock(client->lock, cplat_timespan_infinity());
 
     /* 接続が生きているように見えても、送信の前に相手の切断を確かめ、切断されていれば接続し直す。 */
     if ((client->conn != NULL) && (client->ops->conn_peer_alive(client->conn) == 0))
@@ -235,7 +248,7 @@ int POS_API pos_ipc_client_call(pos_ipc_client *client, uint32_t method_id, cons
 
     if (client->conn == NULL)
     {
-        rc = client->ops->client_connect(&client->resolved, deadline_ms, &client->conn, detail_out);
+        rc = client->ops->client_connect(&client->resolved, deadline, &client->conn, detail_out);
         if (rc != CPLAT_OK)
         {
             cplat_local_lock_unlock(client->lock);
@@ -245,9 +258,8 @@ int POS_API pos_ipc_client_call(pos_ipc_client *client, uint32_t method_id, cons
         client->next_request_id = 1U;
     }
 
-    rc =
-        exchange(client->ops, client->conn, client->next_request_id, method_id, request_data, request_size,
-                 response_buffer, response_capacity, response_size_out, status_out, deadline_ms, &reusable, detail_out);
+    rc = exchange(client->ops, client->conn, client->next_request_id, method_id, request_data, request_size,
+                  response_buffer, response_capacity, response_size_out, status_out, deadline, &reusable, detail_out);
     client->next_request_id++;
 
     /* IPC 層の失敗で終わった接続は、要求と応答がずれる原因になるため閉じる。失敗した要求は再送しない。 */
@@ -286,9 +298,9 @@ void POS_API pos_ipc_client_close(pos_ipc_client *client)
 
 /* Doxygen コメントは、宣言に記載 */
 
-static int validate_timeout(int timeout_ms)
+static int validate_timeout(cplat_timespan timeout)
 {
-    if ((timeout_ms == CPLAT_WAIT_FOREVER) || (timeout_ms == CPLAT_NO_WAIT) || (timeout_ms >= 0))
+    if (pos_ipc_timespan_is_valid_timeout(timeout) != 0)
     {
         return CPLAT_OK;
     }
@@ -323,7 +335,7 @@ static int validate_call_args(const void *request_data, size_t request_size, voi
 
 static int exchange(const pos_ipc_transport_ops *ops, pos_ipc_transport_conn *conn, uint64_t request_id,
                     uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
-                    size_t response_capacity, size_t *response_size_out, int *status_out, uint64_t deadline_ms,
+                    size_t response_capacity, size_t *response_size_out, int *status_out, pos_ipc_deadline deadline,
                     int *reusable_out, cplat_error *detail_out)
 {
     pos_ipc_frame_header req_hdr;
@@ -341,7 +353,7 @@ static int exchange(const pos_ipc_transport_ops *ops, pos_ipc_transport_conn *co
     req_hdr.payload_size = (uint32_t)request_size;
     req_hdr.reserved = 0U;
 
-    rc = pos_ipc_frame_send(ops, conn, &req_hdr, request_data, deadline_ms, detail_out);
+    rc = pos_ipc_frame_send(ops, conn, &req_hdr, request_data, deadline, detail_out);
     if (rc != CPLAT_OK)
     {
         return rc;
@@ -349,7 +361,7 @@ static int exchange(const pos_ipc_transport_ops *ops, pos_ipc_transport_conn *co
 
     memset(&resp_hdr, 0, sizeof(resp_hdr));
     rc = pos_ipc_frame_recv_response(ops, conn, request_id, method_id, POS_IPC_DEFAULT_MAX_PAYLOAD_SIZE, &resp_hdr,
-                                     response_buffer, response_capacity, deadline_ms, detail_out);
+                                     response_buffer, response_capacity, deadline, detail_out);
     if (rc == CPLAT_ERR_BUFFER_TOO_SMALL)
     {
         *reusable_out = 1;

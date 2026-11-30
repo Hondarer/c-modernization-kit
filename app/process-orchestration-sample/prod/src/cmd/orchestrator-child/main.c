@@ -15,6 +15,7 @@
 #include <process_orchestration/orchestrator_protocol.h>
 
 #include <cplat/argparser/argparser.h>
+#include <cplat/clock/timespan.h>
 #include <cplat/console/console.h>
 #include <cplat/crt/stdio.h>
 #include <cplat/runtime/process.h>
@@ -97,6 +98,7 @@ int main(int argc, char *argv[])
     pos_ipc_endpoint child_ep;
     pos_child_state_ctx ctx;
     pos_ipc_server *server = NULL;
+    const cplat_timespan server_stop_timeout = {POS_IPC_DEFAULT_STOP_TIMEOUT_SECONDS, 0};
     cplat_error detail;
     int rc;
 
@@ -201,11 +203,11 @@ int main(int argc, char *argv[])
 
     (void)cplat_shutdown_request_register(on_shutdown_request, &ctx);
 
-    cplat_local_lock_lock(ctx.lock);
+    cplat_local_lock_lock(ctx.lock, cplat_timespan_infinity());
 
     while (ctx.stop_requested == 0)
     {
-        cplat_condvar_wait(ctx.stop_cv, ctx.lock);
+        cplat_condvar_wait(ctx.stop_cv, ctx.lock, cplat_timespan_infinity());
     }
 
     cplat_local_lock_unlock(ctx.lock);
@@ -214,7 +216,7 @@ int main(int argc, char *argv[])
      * 停止が期限内に終わらない場合は、ログを残し、dispose を呼ばずにプロセスを終了する (意図的なリーク)。
      * 資源のリークより、終了処理が停止しないことを優先する。
      */
-    if (pos_ipc_server_stop(server, POS_IPC_DEFAULT_STOP_TIMEOUT_MS, NULL) == CPLAT_ERR_TIMEOUT)
+    if (pos_ipc_server_stop(server, server_stop_timeout, NULL) == CPLAT_ERR_TIMEOUT)
     {
         (void)cplat_fprintf(stderr, "サーバーの停止が期限内に終わりませんでした。資源を解放せずに終了します。\n");
         return 1;
@@ -236,7 +238,7 @@ static void on_shutdown_request(const cplat_shutdown_event *event, void *context
 
     if (ctx != NULL)
     {
-        cplat_local_lock_lock(ctx->lock);
+        cplat_local_lock_lock(ctx->lock, cplat_timespan_infinity());
         ctx->stop_requested = 1;
         cplat_condvar_broadcast(ctx->stop_cv);
         cplat_local_lock_unlock(ctx->lock);
@@ -310,7 +312,7 @@ static int handle_child_self_stop(uint32_t method_id, const void *request_data, 
     (void)response_capacity;
     *response_size_out = 0U;
 
-    cplat_local_lock_lock(ctx->lock);
+    cplat_local_lock_lock(ctx->lock, cplat_timespan_infinity());
     ctx->stop_requested = 1;
     cplat_condvar_broadcast(ctx->stop_cv);
     cplat_local_lock_unlock(ctx->lock);

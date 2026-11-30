@@ -20,7 +20,6 @@
 
 #if defined(PLATFORM_LINUX)
 
-    #include <cplat/clock/clock.h>
     #include <cplat/sync/sync.h>
     #include <errno.h>
     #include <fcntl.h>
@@ -67,12 +66,12 @@ struct pos_ipc_transport_reactor
 /**
  *  @brief          接続先へ期限まで接続を試み、接続ハンドルを返します。
  *  @param[in]      resolved    解決済みのエンドポイント。
- *  @param[in]      deadline_ms 期限の時刻 [ms] (`POS_IPC_DEADLINE_NONE` は期限なし)。
+ *  @param[in]      deadline    単調時計の期限。期限なしの場合は `deadline.infinite` が 1。
  *  @param[out]     conn_out    接続したハンドルの格納先。
  *  @param[out]     detail_out  詳細エラーの格納先。NULL 可。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
-static int unix_linux_client_connect(const pos_ipc_resolved_endpoint *resolved, uint64_t deadline_ms,
+static int unix_linux_client_connect(const pos_ipc_resolved_endpoint *resolved, pos_ipc_deadline deadline,
                                      pos_ipc_transport_conn **conn_out, cplat_error *detail_out);
 
 /**
@@ -80,23 +79,23 @@ static int unix_linux_client_connect(const pos_ipc_resolved_endpoint *resolved, 
  *  @param[in]      conn        対象の接続。
  *  @param[in]      buf         送信するデータ。
  *  @param[in]      len         長さ [byte]。
- *  @param[in]      deadline_ms 期限の時刻 [ms] (`POS_IPC_DEADLINE_NONE` は期限なし)。
+ *  @param[in]      deadline    単調時計の期限。期限なしの場合は `deadline.infinite` が 1。
  *  @param[out]     detail_out  詳細エラーの格納先。NULL 可。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
-static int unix_linux_conn_send_all(pos_ipc_transport_conn *conn, const void *buf, size_t len, uint64_t deadline_ms,
-                                    cplat_error *detail_out);
+static int unix_linux_conn_send_all(pos_ipc_transport_conn *conn, const void *buf, size_t len,
+                                    pos_ipc_deadline deadline, cplat_error *detail_out);
 
 /**
  *  @brief          期限までに、指定した長さをすべて受信します。
  *  @param[in]      conn        対象の接続。
  *  @param[out]     buf         受信したデータの格納先。
  *  @param[in]      len         長さ [byte]。
- *  @param[in]      deadline_ms 期限の時刻 [ms] (`POS_IPC_DEADLINE_NONE` は期限なし)。
+ *  @param[in]      deadline    単調時計の期限。期限なしの場合は `deadline.infinite` が 1。
  *  @param[out]     detail_out  詳細エラーの格納先。NULL 可。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
-static int unix_linux_conn_recv_all(pos_ipc_transport_conn *conn, void *buf, size_t len, uint64_t deadline_ms,
+static int unix_linux_conn_recv_all(pos_ipc_transport_conn *conn, void *buf, size_t len, pos_ipc_deadline deadline,
                                     cplat_error *detail_out);
 
 /**
@@ -173,14 +172,14 @@ static void unix_linux_reactor_remove_conn(pos_ipc_transport_reactor *reactor, p
 /**
  *  @brief          受け付けと読み取り可能のイベントを待ちます。
  *  @param[in]      reactor         対象のリアクター。
- *  @param[in]      timeout_ms      タイムアウト [ms]。
+ *  @param[in]      timeout         待機時間。無期限を指定できます。
  *  @param[out]     events_out      イベントの格納先。
  *  @param[in]      max_events      @p events_out の要素数。
  *  @param[out]     event_count_out 返したイベントの件数の格納先。
  *  @param[out]     detail_out      詳細エラーの格納先。NULL 可。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
-static int unix_linux_reactor_wait(pos_ipc_transport_reactor *reactor, int timeout_ms,
+static int unix_linux_reactor_wait(pos_ipc_transport_reactor *reactor, cplat_timespan timeout,
                                    pos_ipc_reactor_event *events_out, size_t max_events, size_t *event_count_out,
                                    cplat_error *detail_out);
 
@@ -235,11 +234,11 @@ static int accept_peer(int listener_fd, pos_ipc_transport_conn **conn_out);
  *  @brief          ファイル記述子が送受信可能になるまで、期限まで待ちます。
  *  @param[in]      fd          対象のファイル記述子。
  *  @param[in]      events      待つイベント。
- *  @param[in]      deadline_ms 期限の時刻 [ms] (`POS_IPC_DEADLINE_NONE` は期限なし)。
+ *  @param[in]      deadline    単調時計の期限。期限なしの場合は `deadline.infinite` が 1。
  *  @param[out]     detail_out  詳細エラーの格納先。NULL 可。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
-static int wait_fd_ready(int fd, short events, uint64_t deadline_ms, cplat_error *detail_out);
+static int wait_fd_ready(int fd, short events, pos_ipc_deadline deadline, cplat_error *detail_out);
 
 /**
  *  @brief          `errno` の値を cplat の結果コードへ変換します。
@@ -264,7 +263,7 @@ const pos_ipc_transport_ops *pos_ipc_transport_unix_linux_ops(void)
 
 /* Doxygen コメントは、宣言に記載 */
 
-static int unix_linux_client_connect(const pos_ipc_resolved_endpoint *resolved, uint64_t deadline_ms,
+static int unix_linux_client_connect(const pos_ipc_resolved_endpoint *resolved, pos_ipc_deadline deadline,
                                      pos_ipc_transport_conn **conn_out, cplat_error *detail_out)
 {
     struct sockaddr_un addr;
@@ -298,7 +297,7 @@ static int unix_linux_client_connect(const pos_ipc_resolved_endpoint *resolved, 
             int so_err = 0;
             socklen_t so_len = (socklen_t)sizeof(so_err);
 
-            rc = wait_fd_ready(fd, POLLOUT, deadline_ms, detail_out);
+            rc = wait_fd_ready(fd, POLLOUT, deadline, detail_out);
             if (rc != CPLAT_OK)
             {
                 close(fd);
@@ -348,8 +347,8 @@ static int unix_linux_client_connect(const pos_ipc_resolved_endpoint *resolved, 
 
 /* Doxygen コメントは、宣言に記載 */
 
-static int unix_linux_conn_send_all(pos_ipc_transport_conn *conn, const void *buf, size_t len, uint64_t deadline_ms,
-                                    cplat_error *detail_out)
+static int unix_linux_conn_send_all(pos_ipc_transport_conn *conn, const void *buf, size_t len,
+                                    pos_ipc_deadline deadline, cplat_error *detail_out)
 {
     const uint8_t *ptr = (const uint8_t *)buf;
     size_t sent = 0U;
@@ -377,7 +376,7 @@ static int unix_linux_conn_send_all(pos_ipc_transport_conn *conn, const void *bu
 
             if ((err == EAGAIN) || (err == EWOULDBLOCK))
             {
-                int rc = wait_fd_ready(conn->fd, POLLOUT, deadline_ms, detail_out);
+                int rc = wait_fd_ready(conn->fd, POLLOUT, deadline, detail_out);
                 if (rc != CPLAT_OK)
                 {
                     return rc;
@@ -403,7 +402,7 @@ static int unix_linux_conn_send_all(pos_ipc_transport_conn *conn, const void *bu
 
 /* Doxygen コメントは、宣言に記載 */
 
-static int unix_linux_conn_recv_all(pos_ipc_transport_conn *conn, void *buf, size_t len, uint64_t deadline_ms,
+static int unix_linux_conn_recv_all(pos_ipc_transport_conn *conn, void *buf, size_t len, pos_ipc_deadline deadline,
                                     cplat_error *detail_out)
 {
     uint8_t *ptr = (uint8_t *)buf;
@@ -432,7 +431,7 @@ static int unix_linux_conn_recv_all(pos_ipc_transport_conn *conn, void *buf, siz
 
             if ((err == EAGAIN) || (err == EWOULDBLOCK))
             {
-                int rc = wait_fd_ready(conn->fd, POLLIN, deadline_ms, detail_out);
+                int rc = wait_fd_ready(conn->fd, POLLIN, deadline, detail_out);
                 if (rc != CPLAT_OK)
                 {
                     return rc;
@@ -669,7 +668,7 @@ static int unix_linux_reactor_add_conn(pos_ipc_transport_reactor *reactor, pos_i
     uint32_t i;
 
     (void)detail_out;
-    cplat_local_lock_lock(reactor->lock);
+    cplat_local_lock_lock(reactor->lock, cplat_timespan_infinity());
 
     for (i = 0U; i < reactor->max_connections; ++i)
     {
@@ -694,7 +693,7 @@ static void unix_linux_reactor_remove_conn(pos_ipc_transport_reactor *reactor, p
 {
     uint32_t i;
 
-    cplat_local_lock_lock(reactor->lock);
+    cplat_local_lock_lock(reactor->lock, cplat_timespan_infinity());
 
     for (i = 0U; i < reactor->max_connections; ++i)
     {
@@ -712,7 +711,7 @@ static void unix_linux_reactor_remove_conn(pos_ipc_transport_reactor *reactor, p
 
 /* Doxygen コメントは、宣言に記載 */
 
-static int unix_linux_reactor_wait(pos_ipc_transport_reactor *reactor, int timeout_ms,
+static int unix_linux_reactor_wait(pos_ipc_transport_reactor *reactor, cplat_timespan timeout,
                                    pos_ipc_reactor_event *events_out, size_t max_events, size_t *event_count_out,
                                    cplat_error *detail_out)
 {
@@ -720,6 +719,13 @@ static int unix_linux_reactor_wait(pos_ipc_transport_reactor *reactor, int timeo
     uint32_t i;
     size_t count = 0U;
     int ready;
+    int timeout_ms;
+
+    if (pos_ipc_timespan_is_valid_timeout(timeout) == 0)
+    {
+        return CPLAT_ERR_INVALID_ARGUMENT;
+    }
+    timeout_ms = pos_ipc_timespan_to_wait_ms(timeout);
 
     *event_count_out = 0U;
 
@@ -735,7 +741,7 @@ static int unix_linux_reactor_wait(pos_ipc_transport_reactor *reactor, int timeo
     reactor->poll_map[nfds] = NULL;
     nfds++;
 
-    cplat_local_lock_lock(reactor->lock);
+    cplat_local_lock_lock(reactor->lock, cplat_timespan_infinity());
 
     for (i = 0U; i < reactor->max_connections; ++i)
     {
@@ -813,7 +819,7 @@ static int unix_linux_reactor_wait(pos_ipc_transport_reactor *reactor, int timeo
             continue;
         }
 
-        cplat_local_lock_lock(reactor->lock);
+        cplat_local_lock_lock(reactor->lock, cplat_timespan_infinity());
 
         if (entry->active != 0)
         {
@@ -967,7 +973,7 @@ static int accept_peer(int listener_fd, pos_ipc_transport_conn **conn_out)
 
 /* Doxygen コメントは、宣言に記載 */
 
-static int wait_fd_ready(int fd, short events, uint64_t deadline_ms, cplat_error *detail_out)
+static int wait_fd_ready(int fd, short events, pos_ipc_deadline deadline, cplat_error *detail_out)
 {
     for (;;)
     {
@@ -978,7 +984,7 @@ static int wait_fd_ready(int fd, short events, uint64_t deadline_ms, cplat_error
         pfd.events = events;
         pfd.revents = 0;
 
-        rc = poll(&pfd, 1U, pos_ipc_deadline_remaining_ms(deadline_ms));
+        rc = poll(&pfd, 1U, pos_ipc_deadline_remaining_ms(deadline));
         if (rc > 0)
         {
             return CPLAT_OK;

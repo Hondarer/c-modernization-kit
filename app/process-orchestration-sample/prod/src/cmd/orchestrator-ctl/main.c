@@ -14,6 +14,7 @@
 #include <process_orchestration/orchestrator.h>
 
 #include <cplat/argparser/argparser.h>
+#include <cplat/clock/timespan.h>
 #include <cplat/console/console.h>
 #include <cplat/crt/stdio.h>
 #include <stddef.h>
@@ -45,11 +46,11 @@ static void print_child_status(const pos_child_status *status);
  *  @param[in]      child_id         子 ID (1〜3)。
  *  @param[in]      message          送る文字列 (UTF-8)。
  *  @param[in]      persistent_count 持続接続で送る回数。0 なら単発接続。
- *  @param[in]      timeout_ms       タイムアウト [ms]。
+ *  @param[in]      timeout          待機時間。
  *  @return         成功した場合は 0、失敗した場合は 1 (コマンドの終了コード) を返します。
  */
 static int run_child_echo(const pos_orch_config *config, uint32_t child_id, const char *message, int persistent_count,
-                          int timeout_ms);
+                          cplat_timespan timeout);
 
 int main(int argc, char *argv[])
 {
@@ -59,6 +60,7 @@ int main(int argc, char *argv[])
     const char *base_dir = NULL;
     const char *backend_str = "default";
     int timeout_ms = POS_CTL_DEFAULT_TIMEOUT_MS;
+    cplat_timespan timeout;
     int persistent_count = 0;
     const char *command = NULL;
     const char *arg1 = NULL;
@@ -126,6 +128,13 @@ int main(int argc, char *argv[])
         return 2;
     }
 
+    rc = cplat_timespan_from_milliseconds(timeout_ms, &timeout);
+    if (rc != CPLAT_OK)
+    {
+        (void)cplat_fprintf(stderr, "タイムアウト値が範囲外です。\n");
+        return 2;
+    }
+
     if ((config.scope == POS_IPC_SCOPE_CUSTOM) && ((base_dir == NULL) || (base_dir[0] == '\0')))
     {
         (void)cplat_fprintf(stderr, "--scope custom 指定時は --base-dir が必須です。\n");
@@ -138,7 +147,7 @@ int main(int argc, char *argv[])
 
     if (strcmp(command, "parent-stop") == 0)
     {
-        rc = pos_orch_parent_stop(&config, timeout_ms, &detail);
+        rc = pos_orch_parent_stop(&config, timeout, &detail);
         if (rc != CPLAT_OK)
         {
             (void)cplat_fprintf(stderr, "parent-stop に失敗しました (rc=%d)。\n", rc);
@@ -164,15 +173,15 @@ int main(int argc, char *argv[])
 
         if (strcmp(command, "child-start") == 0)
         {
-            rc = pos_orch_child_start(&config, child_id, &status, timeout_ms, &detail);
+            rc = pos_orch_child_start(&config, child_id, &status, timeout, &detail);
         }
         else if (strcmp(command, "child-stop") == 0)
         {
-            rc = pos_orch_child_stop(&config, child_id, &status, timeout_ms, &detail);
+            rc = pos_orch_child_stop(&config, child_id, &status, timeout, &detail);
         }
         else
         {
-            rc = pos_orch_child_status(&config, child_id, &status, timeout_ms, &detail);
+            rc = pos_orch_child_status(&config, child_id, &status, timeout, &detail);
         }
 
         if (rc != CPLAT_OK)
@@ -194,7 +203,7 @@ int main(int argc, char *argv[])
             return 2;
         }
 
-        return run_child_echo(&config, child_id, arg2, persistent_count, timeout_ms);
+        return run_child_echo(&config, child_id, arg2, persistent_count, timeout);
     }
 
     (void)cplat_fprintf(stderr, "未知のサブコマンドです: %s\n", command);
@@ -237,7 +246,7 @@ static void print_child_status(const pos_child_status *status)
 /* Doxygen コメントは、宣言に記載 */
 
 static int run_child_echo(const pos_orch_config *config, uint32_t child_id, const char *message, int persistent_count,
-                          int timeout_ms)
+                          cplat_timespan timeout)
 {
     char *echo_buf = (char *)malloc(POS_CTL_ECHO_BUF_SIZE);
     pos_child_echo_result res;
@@ -255,7 +264,7 @@ static int run_child_echo(const pos_orch_config *config, uint32_t child_id, cons
 
     if (persistent_count <= 0)
     {
-        rc = pos_orch_child_echo(config, child_id, message, echo_buf, POS_CTL_ECHO_BUF_SIZE, &res, timeout_ms, &detail);
+        rc = pos_orch_child_echo(config, child_id, message, echo_buf, POS_CTL_ECHO_BUF_SIZE, &res, timeout, &detail);
         if (rc == CPLAT_OK)
         {
             printf("child_id=%u child_pid=%u message=%s\n", (unsigned int)res.child_id, (unsigned int)res.child_pid,
@@ -271,14 +280,14 @@ static int run_child_echo(const pos_orch_config *config, uint32_t child_id, cons
         rc = pos_orch_make_child_endpoint(config, child_id, &child_ep);
         if (rc == CPLAT_OK)
         {
-            rc = pos_ipc_client_open(&child_ep, timeout_ms, &client, &detail);
+            rc = pos_ipc_client_open(&child_ep, timeout, &client, &detail);
         }
 
         if (rc == CPLAT_OK)
         {
             for (i = 0; i < persistent_count; ++i)
             {
-                rc = pos_orch_child_echo_with_client(client, message, echo_buf, POS_CTL_ECHO_BUF_SIZE, &res, timeout_ms,
+                rc = pos_orch_child_echo_with_client(client, message, echo_buf, POS_CTL_ECHO_BUF_SIZE, &res, timeout,
                                                      &detail);
                 if (rc != CPLAT_OK)
                 {

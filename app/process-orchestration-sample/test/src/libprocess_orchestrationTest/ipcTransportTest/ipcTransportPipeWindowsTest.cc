@@ -7,6 +7,7 @@
     #include <mock_windows.h>
 
     #include <cplat/base/result.h>
+    #include <cplat/clock/timespan.h>
     #include <cplat/runtime/process.h>
     #include <process_orchestration/ipc_transport.h>
 
@@ -23,6 +24,20 @@ namespace
 {
 
 std::atomic<uint32_t> g_pipe_seq{1U};
+
+cplat_timespan span_ms(int64_t milliseconds)
+{
+    cplat_timespan value{};
+    EXPECT_EQ(CPLAT_OK, cplat_timespan_from_milliseconds(milliseconds, &value));
+    return value;
+}
+
+pos_ipc_deadline deadline_after_ms(int64_t milliseconds)
+{
+    pos_ipc_deadline deadline{};
+    EXPECT_EQ(CPLAT_OK, pos_ipc_deadline_from_timeout(span_ms(milliseconds), &deadline));
+    return deadline;
+}
 
 class IpcTransportPipeWindowsTest : public ::testing::Test
 {
@@ -70,7 +85,7 @@ TEST_F(IpcTransportPipeWindowsTest, TimedOutReadWaitsForCancelledIoBeforeReturni
     // [状態確認] - 名前付きパイプのリスナーを開けること。
     ASSERT_EQ(CPLAT_OK, ops_->reactor_create(listener_, 8U, &reactor_, nullptr));
     // [状態確認] - リアクターを作れること (接続の受け付けを開始する)。
-    ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, pos_ipc_deadline_from_timeout(2000), &client_, nullptr));
+    ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_ms(2000), &client_, nullptr));
     // [状態確認] - クライアントが接続できること。
     NiceMock<Mock_windows> mock_windows;
 
@@ -91,7 +106,7 @@ TEST_F(IpcTransportPipeWindowsTest, TimedOutReadWaitsForCancelledIoBeforeReturni
 
     // Act
     char buf[4] = {};
-    const int rc = ops_->conn_recv_all(client_, buf, sizeof(buf), pos_ipc_deadline_from_timeout(50), nullptr);
+    const int rc = ops_->conn_recv_all(client_, buf, sizeof(buf), deadline_after_ms(50), nullptr);
 
     // Assert
     EXPECT_EQ(CPLAT_ERR_TIMEOUT,

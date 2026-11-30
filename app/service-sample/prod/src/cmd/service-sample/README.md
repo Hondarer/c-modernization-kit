@@ -33,7 +33,7 @@ Table: service-sample のライフサイクル コールバック一覧
 | コールバック | 呼ばれるタイミング | 実装すること | 必須 |
 |---|---|---|---|
 | `on_start` | サービス起動時に 1 回 | 初期化処理。0 を返すと `on_run` が呼ばれ、0 以外を返すと起動を中断します。 | 任意 |
-| `on_run` | `on_start` 成功後に 1 回 | `cplat_service_wait_for_stop()` が `CPLAT_ERR_TIMEOUT` を返す間繰り返すメイン ループ。 | 必須 |
+| `on_run` | `on_start` 成功後に 1 回 | 1 秒の `cplat_timespan` を渡した `cplat_service_wait_for_stop()` が `CPLAT_ERR_TIMEOUT` を返す間、周期処理を繰り返します。 | 必須 |
 | `on_stop` | `on_run` が戻った後に必ず 1 回 | 停止処理。 | 任意 |
 | `on_event` | 電源・セッション・シャットダウン前イベント発生時 | OS イベント応答処理 (別スレッド呼び出し)。 | 任意 |
 | `on_reload` | 設定再読込要求時 | 設定再読込処理 (別スレッド呼び出し)。 | 任意 |

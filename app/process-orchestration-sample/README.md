@@ -15,7 +15,7 @@
 
 ライブラリ `libprocess_orchestration` は次の 2 層に分かれています。
 
-1. **汎用同期要求応答 IPC 層 (`prod/include/process_orchestration/ipc.h`)**: 将来の `cplat` 統合を見据え、`cplat` の結果コード (`CPLAT_OK` / `CPLAT_ERR_*`)、`cplat_error`、待機規約 (`timeout_ms`) に準拠した汎用ローカル RPC 基盤です。単発接続 (`pos_ipc_call`) と持続接続 (`pos_ipc_client_*`)、I/O 多重化 + 固定ワーカー プール サーバー、内部トランスポート抽象層 (Linux は抽象名前空間の `AF_UNIX`、Windows は `AF_UNIX` 既定 + 名前付きパイプ) を提供します。関数の戻り値は通信の結果だけを返し、サーバーの処理側の結果は `status_out` で受け取ります。
+1. **汎用同期要求応答 IPC 層 (`prod/include/process_orchestration/ipc.h`)**: `cplat` の結果コード (`CPLAT_OK` / `CPLAT_ERR_*`)、`cplat_error`、`cplat_timespan` による待機指定に準拠した汎用ローカル RPC 基盤です。待機時間は正規形の非負値か無期限を指定し、ゼロは即時判定です。単発接続 (`pos_ipc_call`) と持続接続 (`pos_ipc_client_*`)、I/O 多重化 + 固定ワーカー プール サーバー、内部トランスポート抽象層 (Linux は抽象名前空間の `AF_UNIX`、Windows は `AF_UNIX` 既定 + 名前付きパイプ) を提供します。関数の戻り値は通信の結果だけを返し、サーバーの処理側の結果は `status_out` で受け取ります。
 2. **親・子プロセス制御層 (`prod/include/process_orchestration/orchestrator.h`)**: 親への 4 操作 (`parent-stop`、`child-start`、`child-stop`、`child-status`) と、親を経由しない子への直接操作 (`child-echo`) を提供します。
 
 ## ビルドとテスト
