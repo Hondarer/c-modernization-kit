@@ -33,7 +33,7 @@ struct captured_trace
 };
 
 void capture_hook(cplat_tracer_hook_entry *prev, cplat_tracer *handle, cplat_trace_level level,
-                  const cplat_timespec *timestamp, const char *message, void *context)
+                  const cplat_utc_time *timestamp, const char *message, void *context)
 {
     std::vector<captured_trace> *traces = static_cast<std::vector<captured_trace> *>(context);
 
@@ -77,9 +77,12 @@ TEST(string_catalog_filter_sampleTest, worker_stops_when_wait_fails)
     ASSERT_EQ(CPLAT_OK, test_filter_sample_prepare_worker_sync()); // [状態確認] - ワーカーの同期オブジェクトを用意できること。
 
     // Pre-Assert
-    EXPECT_CALL(mock_cplat, cplat_condvar_timed_wait(_, _, 500)).WillOnce(Return(CPLAT_ERR_UNKNOWN));
-    // [Pre-Assert確認_異常系] - cplat_condvar_timed_wait() が間隔 500 を指定して 1 回だけ呼び出されること。(失敗の後に待機を繰り返さないことの確認)
-    // [Pre-Assert手順] - cplat_condvar_timed_wait() から CPLAT_ERR_UNKNOWN を返す。
+    EXPECT_CALL(mock_cplat, cplat_condvar_wait(_, _, Truly([](cplat_timespan value) {
+                    return value.tv_sec == 0 && value.tv_nsec == 500000000;
+                })))
+        .WillOnce(Return(CPLAT_ERR_UNKNOWN));
+    // [Pre-Assert確認_異常系] - cplat_condvar_wait() が間隔 500 ms を指定して 1 回だけ呼び出されること。(失敗の後に待機を繰り返さないことの確認)
+    // [Pre-Assert手順] - cplat_condvar_wait() から CPLAT_ERR_UNKNOWN を返す。
 
     // Act
     test_filter_sample_run_worker(3U, 500U); // [手順] - ワーカー 3 の本体を実行する。

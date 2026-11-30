@@ -350,17 +350,37 @@ if (rc == ETIMEDOUT)
 
 ```c
 /* 望ましくない: 前置コメントが直前の if に接し、どちらにかかるか見分けにくい */
-if (timeout_ms == CPLAT_NO_WAIT)
+if (cplat_timespan_is_infinity(timeout))
+{
+    return map_wait_rc(pthread_mutex_lock(&mtx->native));
+}
+
+if (cplat_timespan_is_zero(timeout))
 {
     return map_wait_rc(pthread_mutex_trylock(&mtx->native));
 }
 /*
  * pthread_mutex_timedlock() は期限を CLOCK_REALTIME で判定するため使わない。
  */
-deadline = monotonic_ms() + (uint64_t)timeout_ms;
+ret = cplat_monotonic_time_now(&start);
+if (ret != CPLAT_OK)
+{
+    return ret;
+}
+
+ret = cplat_monotonic_time_add_timespan(&start, &timeout, &deadline);
+if (ret != CPLAT_OK)
+{
+    return ret;
+}
 
 /* 望ましい: 前置コメントの上に空行を入れ、下の処理とひとまとまりにする */
-if (timeout_ms == CPLAT_NO_WAIT)
+if (cplat_timespan_is_infinity(timeout))
+{
+    return map_wait_rc(pthread_mutex_lock(&mtx->native));
+}
+
+if (cplat_timespan_is_zero(timeout))
 {
     return map_wait_rc(pthread_mutex_trylock(&mtx->native));
 }
@@ -368,7 +388,17 @@ if (timeout_ms == CPLAT_NO_WAIT)
 /*
  * pthread_mutex_timedlock() は期限を CLOCK_REALTIME で判定するため使わない。
  */
-deadline = monotonic_ms() + (uint64_t)timeout_ms;
+ret = cplat_monotonic_time_now(&start);
+if (ret != CPLAT_OK)
+{
+    return ret;
+}
+
+ret = cplat_monotonic_time_add_timespan(&start, &timeout, &deadline);
+if (ret != CPLAT_OK)
+{
+    return ret;
+}
 ```
 
 ```c

@@ -14,7 +14,8 @@
 #include <process_orchestration/orchestrator.h>
 
 #include <cplat/argparser/argparser.h>
-#include <cplat/clock/clock.h>
+#include <cplat/clock/monotonic_time.h>
+#include <cplat/clock/timespan.h>
 #include <cplat/console/console.h>
 #include <cplat/crt/stdio.h>
 #include <cplat/runtime/process.h>
@@ -29,7 +30,7 @@
 #define POS_BENCH_DEFAULT_ITERS   1000
 #define POS_BENCH_DEFAULT_PAYLOAD 256
 #define POS_BENCH_DEFAULT_CONNS   1
-#define POS_BENCH_TIMEOUT_MS      5000
+#define POS_BENCH_TIMEOUT_SECONDS 5
 
 typedef struct pos_bench_worker_arg
 {
@@ -40,6 +41,7 @@ typedef struct pos_bench_worker_arg
     size_t iterations;
     int persistent;
     int rc;
+    cplat_timespan timeout;
 } pos_bench_worker_arg;
 
 /**
@@ -67,7 +69,7 @@ static int bench_echo_handler(uint32_t method_id, const void *request_data, size
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
 static int run_bench_mode(const pos_ipc_endpoint *endpoint, const char *mode_label, int persistent, size_t iterations,
-                          size_t payload_size, size_t connections);
+                          size_t payload_size, size_t connections, cplat_timespan timeout);
 
 /**
  *  @brief          1 本の計測スレッドとして、指定回数の要求を送り、レイテンシーを記録します。
@@ -102,6 +104,8 @@ int main(int argc, char *argv[])
     pos_ipc_endpoint endpoint;
     pos_ipc_server_options srv_opts;
     pos_ipc_server *server = NULL;
+    const cplat_timespan timeout = {POS_BENCH_TIMEOUT_SECONDS, 0};
+    const cplat_timespan server_stop_timeout = {POS_IPC_DEFAULT_STOP_TIMEOUT_SECONDS, 0};
     char instance_name[64];
     cplat_error detail;
     int rc;
@@ -199,19 +203,21 @@ int main(int argc, char *argv[])
 
     if ((strcmp(mode_str, "oneshot") == 0) || (strcmp(mode_str, "both") == 0))
     {
-        rc = run_bench_mode(&endpoint, "oneshot", 0, (size_t)iterations, (size_t)payload_size, (size_t)connections);
+        rc = run_bench_mode(&endpoint, "oneshot", 0, (size_t)iterations, (size_t)payload_size, (size_t)connections,
+                            timeout);
     }
 
     if ((rc == CPLAT_OK) && ((strcmp(mode_str, "persistent") == 0) || (strcmp(mode_str, "both") == 0)))
     {
-        rc = run_bench_mode(&endpoint, "persistent", 1, (size_t)iterations, (size_t)payload_size, (size_t)connections);
+        rc = run_bench_mode(&endpoint, "persistent", 1, (size_t)iterations, (size_t)payload_size, (size_t)connections,
+                            timeout);
     }
 
     /*
      * 停止が期限内に終わらない場合は、ログを残し、dispose を呼ばずにプロセスを終了する (意図的なリーク)。
      * 資源のリークより、終了処理が停止しないことを優先する。
      */
-    if (pos_ipc_server_stop(server, POS_IPC_DEFAULT_STOP_TIMEOUT_MS, NULL) == CPLAT_ERR_TIMEOUT)
+    if (pos_ipc_server_stop(server, server_stop_timeout, NULL) == CPLAT_ERR_TIMEOUT)
     {
         (void)cplat_fprintf(stderr, "サーバーの停止が期限内に終わりませんでした。資源を解放せずに終了します。\n");
         return 1;
@@ -245,7 +251,7 @@ static int bench_echo_handler(uint32_t method_id, const void *request_data, size
 }
 
 static int run_bench_mode(const pos_ipc_endpoint *endpoint, const char *mode_label, int persistent, size_t iterations,
-                          size_t payload_size, size_t connections)
+                          size_t payload_size, size_t connections, cplat_timespan timeout)
 {
     uint8_t *payload = NULL;
     uint64_t *latencies = NULL;
@@ -291,6 +297,7 @@ static int run_bench_mode(const pos_ipc_endpoint *endpoint, const char *mode_lab
         args[i].latencies_ns = latencies + offset;
         args[i].iterations = count;
         args[i].persistent = persistent;
+        args[i].timeout = timeout;
         args[i].rc = CPLAT_OK;
         offset += count;
 
@@ -308,7 +315,7 @@ static int run_bench_mode(const pos_ipc_endpoint *endpoint, const char *mode_lab
     {
         if (threads[i] != NULL)
         {
-            cplat_thread_join(threads[i]);
+            cplat_thread_join(threads[i], cplat_timespan_infinity());
 
             if (args[i].rc != CPLAT_OK)
             {
@@ -373,7 +380,7 @@ static void bench_worker_main(void *arg)
 
     if (w->persistent != 0)
     {
-        w->rc = pos_ipc_client_open(w->endpoint, POS_BENCH_TIMEOUT_MS, &client, NULL);
+        w->rc = pos_ipc_client_open(w->endpoint, w->timeout, &client, NULL);
         if (w->rc != CPLAT_OK)
         {
             free(resp_buf);
@@ -391,14 +398,12 @@ static void bench_worker_main(void *arg)
         if (w->persistent != 0)
         {
             rc = pos_ipc_client_call(client, POS_BENCH_METHOD_ECHO, (w->payload_size > 0U) ? w->payload : NULL,
-                                     w->payload_size, resp_buf, w->payload_size, &resp_len, &status,
-                                     POS_BENCH_TIMEOUT_MS, NULL);
+                                     w->payload_size, resp_buf, w->payload_size, &resp_len, &status, w->timeout, NULL);
         }
         else
         {
             rc = pos_ipc_call(w->endpoint, POS_BENCH_METHOD_ECHO, (w->payload_size > 0U) ? w->payload : NULL,
-                              w->payload_size, resp_buf, w->payload_size, &resp_len, &status, POS_BENCH_TIMEOUT_MS,
-                              NULL);
+                              w->payload_size, resp_buf, w->payload_size, &resp_len, &status, w->timeout, NULL);
         }
 
         w->latencies_ns[i] = now_monotonic_ns() - t0;
@@ -437,10 +442,10 @@ static int compare_u64(const void *a, const void *b)
 
 static uint64_t now_monotonic_ns(void)
 {
-    cplat_timespec ts;
+    cplat_monotonic_time ts;
     memset(&ts, 0, sizeof(ts));
 
-    if (cplat_clock_get_monotonic(&ts) != CPLAT_OK)
+    if (cplat_monotonic_time_now(&ts) != CPLAT_OK)
     {
         return 0U;
     }

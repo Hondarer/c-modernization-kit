@@ -6,8 +6,8 @@
  *  @date           2026/11/27
  *  @version        1.0.0
  *
- *  将来の `cplat` 統合を見据え、結果コード (`cplat/base/result.h`)、詳細エラー (`cplat/base/error.h`)、
- *  および待機時間規約 (`cplat/base/wait.h`) に準拠した汎用同期要求応答 IPC 層です。\n
+ *  結果コード (`cplat/base/result.h`)、詳細エラー (`cplat/base/error.h`)、
+ *  および共通時間幅型 (`cplat/clock/timespan.h`) に準拠した汎用同期要求応答 IPC 層です。\n
  *  固定長バイナリ ヘッダー + 不透明バイト列ペイロードにより、上位層は任意のペイロード形式を利用できます。\n
  *  呼び出し元は用途に応じて単発接続 (@ref pos_ipc_call) と持続接続 (@ref pos_ipc_client_open /
  *  @ref pos_ipc_client_call / @ref pos_ipc_client_close) を選択できます。\n
@@ -44,7 +44,7 @@
 
 #include <cplat/base/error.h>
 #include <cplat/base/result.h>
-#include <cplat/base/wait.h>
+#include <cplat/clock/timespan.h>
 #include <process_orchestration/export.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -58,14 +58,14 @@
 /** @brief サーバーの既定最大同時接続数。 */
 #define POS_IPC_DEFAULT_MAX_CONNECTIONS 128U
 
-/** @brief 持続接続の既定アイドル切断タイムアウト [ms]。 */
-#define POS_IPC_DEFAULT_IDLE_TIMEOUT_MS 30000
+/** @brief 持続接続の既定アイドル切断タイムアウトを組み立てる秒数。 */
+#define POS_IPC_DEFAULT_IDLE_TIMEOUT_SECONDS 30
 
-/** @brief サーバー側 1 要求あたりの既定 I/O タイムアウト [ms]。 */
-#define POS_IPC_DEFAULT_IO_TIMEOUT_MS 5000
+/** @brief サーバー側 1 要求あたりの既定 I/O タイムアウトを組み立てる秒数。 */
+#define POS_IPC_DEFAULT_IO_TIMEOUT_SECONDS 5
 
-/** @brief サーバー停止 (@ref pos_ipc_server_stop) に、終了処理で渡す既定の待機タイムアウト [ms]。 */
-#define POS_IPC_DEFAULT_STOP_TIMEOUT_MS 10000
+/** @brief サーバー停止 (@ref pos_ipc_server_stop) に渡す既定タイムアウトを組み立てる秒数。 */
+#define POS_IPC_DEFAULT_STOP_TIMEOUT_SECONDS 10
 
 /** @brief サーバーへ登録できる最大メソッド ハンドラー数。 */
 #define POS_IPC_MAX_HANDLERS 64U
@@ -161,6 +161,8 @@ extern "C"
      *  受信中の接続の数だけ、ペイロードの領域が必要です。合計の受信バイト数の上限は設けません。
      *  メモリの最悪値は `max_connections` × `max_payload_size` です (既定で 128 MiB)。
      *  必要に応じて、これらのオプションで調整してください。
+     *  idle_timeout と io_timeout は有限の正規形の非負時間を指定します。無期限と負値は指定できません。
+     *  ゼロは各既定値の選択に使います。
      */
     typedef struct pos_ipc_server_options
     {
@@ -168,9 +170,9 @@ extern "C"
         uint32_t worker_count;               /**< 固定ワーカー スレッド数 (0 時は既定値)。 */
         uint32_t max_connections;            /**< 最大同時接続数上限 (0 時は既定値)。 */
         uint32_t max_payload_size;           /**< 最大ペイロード長 [byte] (0 時は既定値)。 */
-        int idle_timeout_ms;                 /**< 持続接続アイドル切断期限 [ms] (0 時は既定値)。 */
-        int io_timeout_ms;                   /**< 1 要求の送受信タイムアウト [ms] (0 時は既定値)。 */
-        int pad;                             /**< 明示的アラインメント。 */
+        uint32_t pad;                        /**< 明示的アラインメント。 */
+        cplat_timespan idle_timeout;         /**< 持続接続アイドル切断期限 (ゼロ時は既定値)。 */
+        cplat_timespan io_timeout;           /**< 1 要求の送受信タイムアウト (ゼロ時は既定値)。 */
     } pos_ipc_server_options;
 
     /**
@@ -185,10 +187,12 @@ extern "C"
      *                                    `CPLAT_ERR_BUFFER_TOO_SMALL` 時には必要なバイト数を格納します。
      *  @param[out]     status_out        サーバーの処理側の関数が返した結果コードの格納先。NULL 可。
      *                                    戻り値が `CPLAT_OK` の場合だけ書き込みます。
-     *  @param[in]      timeout_ms        呼び出し全体のタイムアウト [ms] (`CPLAT_WAIT_FOREVER`、`CPLAT_NO_WAIT`、
-     *                                    または 0 以上)。接続から応答の受信までの合計の期限です。
+     *  @param[in]      timeout           呼び出し全体の待機時間。無期限は @ref cplat_timespan_infinity、即時判定は
+     *                                    @ref cplat_timespan_zero を渡します。有限値は正規形の非負値にしてください。
+     *                                    接続から応答受信までの合計時間です。
      *  @param[out]     detail_out        詳細エラーの格納先。NULL 可。
-     *  @return         IPC 層の結果 (`CPLAT_OK` または `CPLAT_ERR_*`) を返します。
+     *  @return         IPC 層の結果 (`CPLAT_OK` または `CPLAT_ERR_*`) を返します。タイムアウトが負値または
+     *                  非正規形の場合は `CPLAT_ERR_INVALID_ARGUMENT` を返します。
      *
      *  正しい応答を受け取った場合は、処理側の関数が返した結果にかかわらず `CPLAT_OK` を返し、処理側の結果を
      *  @p status_out へ格納します。サーバーの IPC 層が処理側を呼ばずに返した結果 (未登録のメソッドの
@@ -199,21 +203,23 @@ extern "C"
      */
     POS_EXPORT int POS_API pos_ipc_call(const pos_ipc_endpoint *endpoint, uint32_t method_id, const void *request_data,
                                         size_t request_size, void *response_buffer, size_t response_capacity,
-                                        size_t *response_size_out, int *status_out, int timeout_ms,
+                                        size_t *response_size_out, int *status_out, cplat_timespan timeout,
                                         cplat_error *detail_out);
 
     /**
      *  @brief          持続接続クライアントを開きます。
      *  @param[in]      endpoint   接続先エンドポイント。NULL 不可。
-     *  @param[in]      timeout_ms 接続タイムアウト [ms]。
+     *  @param[in]      timeout    接続待機時間。正規形の非負時間または無期限を指定します。ゼロは即時判定です。
+     *                            無期限は @ref cplat_timespan_infinity を渡します。
      *  @param[out]     client_out 生成したクライアント ハンドルの格納先。NULL 不可。失敗時は NULL。
      *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
-     *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+     *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。タイムアウトが負値または非正規形の場合は
+     *                  `CPLAT_ERR_INVALID_ARGUMENT` を返します。
      *
      *  @par            スレッド セーフ
      *  本関数はスレッド セーフです。
      */
-    POS_EXPORT int POS_API pos_ipc_client_open(const pos_ipc_endpoint *endpoint, int timeout_ms,
+    POS_EXPORT int POS_API pos_ipc_client_open(const pos_ipc_endpoint *endpoint, cplat_timespan timeout,
                                                pos_ipc_client **client_out, cplat_error *detail_out);
 
     /**
@@ -228,9 +234,12 @@ extern "C"
      *                                    `CPLAT_ERR_BUFFER_TOO_SMALL` 時には必要なバイト数を格納します。
      *  @param[out]     status_out        サーバーの処理側の関数が返した結果コードの格納先。NULL 可。
      *                                    戻り値が `CPLAT_OK` の場合だけ書き込みます。
-     *  @param[in]      timeout_ms        呼び出し全体のタイムアウト [ms]。必要な場合の接続し直しを含みます。
+     *  @param[in]      timeout           呼び出し全体の待機時間。正規形の非負時間または無期限を指定します。
+     *                                    ゼロは即時判定です。必要な場合の接続し直しを含みます。
+     *                                    無期限は @ref cplat_timespan_infinity を渡します。
      *  @param[out]     detail_out        詳細エラーの格納先。NULL 可。
-     *  @return         IPC 層の結果 (`CPLAT_OK` または `CPLAT_ERR_*`) を返します。
+     *  @return         IPC 層の結果 (`CPLAT_OK` または `CPLAT_ERR_*`) を返します。タイムアウトが負値または
+     *                  非正規形の場合は `CPLAT_ERR_INVALID_ARGUMENT` を返します。
      *
      *  呼び出しが IPC 層の失敗 (期限切れ、接続の切断、不正なフレーム、版の不一致) で終わった場合は、
      *  その失敗の結果コードを返し、接続を閉じます。次の呼び出しは、送信の前に接続し直します。\n
@@ -247,7 +256,7 @@ extern "C"
      */
     POS_EXPORT int POS_API pos_ipc_client_call(pos_ipc_client *client, uint32_t method_id, const void *request_data,
                                                size_t request_size, void *response_buffer, size_t response_capacity,
-                                               size_t *response_size_out, int *status_out, int timeout_ms,
+                                               size_t *response_size_out, int *status_out, cplat_timespan timeout,
                                                cplat_error *detail_out);
 
     /**
@@ -265,7 +274,8 @@ extern "C"
      *  @param[in]      options    サーバー オプション。NULL の場合はすべて既定値を使用します。
      *  @param[out]     server_out 生成したサーバー ハンドルの格納先。NULL 不可。失敗時は NULL。
      *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
-     *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+     *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。オプションの時間幅が負値、非正規形、または
+     *                  無期限の場合は `CPLAT_ERR_INVALID_ARGUMENT` を返します。
      *
      *  @par            スレッド セーフ
      *  本関数はスレッド セーフです。
@@ -304,9 +314,11 @@ extern "C"
     /**
      *  @brief          サーバーを停止し、稼働中のスレッドの終了を期限付きで待機します。
      *  @param[in]      server     対象のサーバー。NULL 不可。
-     *  @param[in]      timeout_ms 停止待機タイムアウト [ms]。終了処理では @ref POS_IPC_DEFAULT_STOP_TIMEOUT_MS を渡します。
+     *  @param[in]      timeout    停止待機時間。ゼロは即時判定、無期限は @ref cplat_timespan_infinity です。
+     *                            終了処理では @ref POS_IPC_DEFAULT_STOP_TIMEOUT_SECONDS 秒から時間幅を構築して渡します。
      *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
-     *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。未起動または停止済みなら `CPLAT_OK` を返します。
+     *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。タイムアウトが負値または非正規形の場合は
+     *                  `CPLAT_ERR_INVALID_ARGUMENT` を返します。未起動または停止済みなら `CPLAT_OK` を返します。
      *                  期限までにスレッドが終了しなかった場合は `CPLAT_ERR_TIMEOUT` を返します。
      *
      *  待ち受けとすべての接続を閉じ、スレッドの終了を待ちます。\n
@@ -320,7 +332,7 @@ extern "C"
      *  @par            スレッド セーフ
      *  同一サーバーに対する操作は呼び出し側で直列化してください。
      */
-    POS_EXPORT int POS_API pos_ipc_server_stop(pos_ipc_server *server, int timeout_ms, cplat_error *detail_out);
+    POS_EXPORT int POS_API pos_ipc_server_stop(pos_ipc_server *server, cplat_timespan timeout, cplat_error *detail_out);
 
     /**
      *  @brief          サーバー ハンドルを破棄します。稼働中の場合は、期限なしで停止を待ってから解放します。

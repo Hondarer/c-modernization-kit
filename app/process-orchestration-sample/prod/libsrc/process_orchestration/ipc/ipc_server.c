@@ -14,15 +14,16 @@
 #include <process_orchestration/ipc_protocol.h>
 #include <process_orchestration/ipc_transport.h>
 
-#include <cplat/clock/clock.h>
+#include <cplat/clock/monotonic_time.h>
 #include <cplat/sync/sync.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
-#define POS_IPC_IDLE_SWEEP_SLICE_MS 100
-#define POS_IPC_MAX_EVENT_BATCH     32U
+#define POS_IPC_MAX_EVENT_BATCH 32U
+
+static const cplat_timespan k_idle_sweep_slice = {0, 100000000};
 
 typedef struct pos_ipc_handler_entry
 {
@@ -36,8 +37,8 @@ typedef struct pos_ipc_handler_entry
 typedef struct pos_ipc_conn_slot
 {
     pos_ipc_transport_conn *conn;
-    uint64_t last_activity_ms;
-    uint64_t rx_start_ms;
+    cplat_monotonic_time last_activity_time;
+    cplat_monotonic_time rx_start_time;
     uint8_t *payload;
     pos_ipc_frame_header header;
     uint8_t header_raw[POS_IPC_FRAME_HEADER_SIZE];
@@ -45,8 +46,10 @@ typedef struct pos_ipc_conn_slot
     uint32_t payload_got;
     int header_done;
     int prefix_checked;
+    int rx_started;
     int in_use;
     int in_worker;
+    int _pad;
 } pos_ipc_conn_slot;
 
 typedef struct pos_ipc_worker_ctx
@@ -183,10 +186,10 @@ static void sweep_idle_connections(pos_ipc_server *server);
 /**
  *  @brief          スレッドの終了を期限まで待ちます。
  *  @param[in,out]  thread      待つスレッドのハンドル。終了した場合は NULL にする。
- *  @param[in]      deadline_ms 期限の時刻 [ms] (`POS_IPC_DEADLINE_NONE` は期限なし)。
+ *  @param[in]      deadline 単調時計の期限。期限なしの場合は `deadline.infinite` が 1。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
-static int join_thread_until(cplat_thread **thread, uint64_t deadline_ms);
+static int join_thread_until(cplat_thread **thread, pos_ipc_deadline deadline);
 
 /**
  *  @brief          スレッドの終了後に、残った接続を閉じてサーバーを停止済みにします。
@@ -215,7 +218,8 @@ static int find_handler_locked(const pos_ipc_server *server, uint32_t method_id,
  *  @brief          単調時計の現在時刻 [ms] を返します。
  *  @return         単調時計の現在時刻 [ms] を返します。
  */
-static uint64_t now_monotonic_ms(void);
+static cplat_monotonic_time monotonic_now(void);
+static int interval_elapsed(cplat_monotonic_time now, cplat_monotonic_time start, cplat_timespan interval);
 
 /* Doxygen コメントは、ヘッダーに記載 */
 
@@ -282,17 +286,31 @@ int POS_API pos_ipc_server_create(const pos_ipc_endpoint *endpoint, const pos_ip
         server->options.max_payload_size = POS_IPC_DEFAULT_MAX_PAYLOAD_SIZE;
     }
 
-    if (server->options.idle_timeout_ms == 0)
+    if (cplat_timespan_is_zero(server->options.idle_timeout))
     {
-        server->options.idle_timeout_ms = POS_IPC_DEFAULT_IDLE_TIMEOUT_MS;
+        rc = cplat_timespan_from_seconds(POS_IPC_DEFAULT_IDLE_TIMEOUT_SECONDS, &server->options.idle_timeout);
+        if (rc != CPLAT_OK)
+        {
+            free(server);
+            return rc;
+        }
     }
 
-    if (server->options.io_timeout_ms == 0)
+    if (cplat_timespan_is_zero(server->options.io_timeout))
     {
-        server->options.io_timeout_ms = POS_IPC_DEFAULT_IO_TIMEOUT_MS;
+        rc = cplat_timespan_from_seconds(POS_IPC_DEFAULT_IO_TIMEOUT_SECONDS, &server->options.io_timeout);
+        if (rc != CPLAT_OK)
+        {
+            free(server);
+            return rc;
+        }
     }
 
-    if ((server->options.idle_timeout_ms < 0) || (server->options.io_timeout_ms < 0))
+    if ((pos_ipc_timespan_is_valid_timeout(server->options.idle_timeout) == 0) ||
+        cplat_timespan_is_infinity(server->options.idle_timeout) ||
+        cplat_timespan_is_zero(server->options.idle_timeout) ||
+        (pos_ipc_timespan_is_valid_timeout(server->options.io_timeout) == 0) ||
+        cplat_timespan_is_infinity(server->options.io_timeout) || cplat_timespan_is_zero(server->options.io_timeout))
     {
         free(server);
         return CPLAT_ERR_INVALID_ARGUMENT;
@@ -345,7 +363,7 @@ int POS_API pos_ipc_server_register_handler(pos_ipc_server *server, uint32_t met
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
 
-    cplat_local_lock_lock(server->lock);
+    cplat_local_lock_lock(server->lock, cplat_timespan_infinity());
 
     if (server->started != 0)
     {
@@ -391,7 +409,7 @@ int POS_API pos_ipc_server_start(pos_ipc_server *server, cplat_error *detail_out
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
 
-    cplat_local_lock_lock(server->lock);
+    cplat_local_lock_lock(server->lock, cplat_timespan_infinity());
 
     if (server->started != 0)
     {
@@ -430,7 +448,7 @@ int POS_API pos_ipc_server_start(pos_ipc_server *server, cplat_error *detail_out
         return rc;
     }
 
-    cplat_local_lock_lock(server->lock);
+    cplat_local_lock_lock(server->lock, cplat_timespan_infinity());
     server->started = 1;
     cplat_local_lock_unlock(server->lock);
 
@@ -439,7 +457,7 @@ int POS_API pos_ipc_server_start(pos_ipc_server *server, cplat_error *detail_out
         rc = cplat_thread_create(&server->worker_threads[i], worker_thread, &server->worker_ctxs[i]);
         if (rc != CPLAT_OK)
         {
-            (void)pos_ipc_server_stop(server, CPLAT_WAIT_FOREVER, NULL);
+            (void)pos_ipc_server_stop(server, cplat_timespan_infinity(), NULL);
             return rc;
         }
     }
@@ -447,7 +465,7 @@ int POS_API pos_ipc_server_start(pos_ipc_server *server, cplat_error *detail_out
     rc = cplat_thread_create(&server->io_thread, io_loop_thread, server);
     if (rc != CPLAT_OK)
     {
-        (void)pos_ipc_server_stop(server, CPLAT_WAIT_FOREVER, NULL);
+        (void)pos_ipc_server_stop(server, cplat_timespan_infinity(), NULL);
         return rc;
     }
 
@@ -456,9 +474,9 @@ int POS_API pos_ipc_server_start(pos_ipc_server *server, cplat_error *detail_out
 
 /* Doxygen コメントは、ヘッダーに記載 */
 
-int POS_API pos_ipc_server_stop(pos_ipc_server *server, int timeout_ms, cplat_error *detail_out)
+int POS_API pos_ipc_server_stop(pos_ipc_server *server, cplat_timespan timeout, cplat_error *detail_out)
 {
-    uint64_t deadline_ms;
+    pos_ipc_deadline deadline;
     uint32_t i;
     int rc;
 
@@ -469,14 +487,18 @@ int POS_API pos_ipc_server_stop(pos_ipc_server *server, int timeout_ms, cplat_er
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
 
-    if ((timeout_ms != CPLAT_WAIT_FOREVER) && (timeout_ms != CPLAT_NO_WAIT) && (timeout_ms < 0))
+    if (pos_ipc_timespan_is_valid_timeout(timeout) == 0)
     {
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
 
-    deadline_ms = pos_ipc_deadline_from_timeout(timeout_ms);
+    rc = pos_ipc_deadline_from_timeout(timeout, &deadline);
+    if (rc != CPLAT_OK)
+    {
+        return rc;
+    }
 
-    cplat_local_lock_lock(server->lock);
+    cplat_local_lock_lock(server->lock, cplat_timespan_infinity());
 
     if (server->started == 0)
     {
@@ -494,7 +516,7 @@ int POS_API pos_ipc_server_stop(pos_ipc_server *server, int timeout_ms, cplat_er
     }
 
     /* 期限までにスレッドが終了しない場合は、停止が未完了のまま CPLAT_ERR_TIMEOUT を返す (再度の stop を呼べる)。 */
-    rc = join_thread_until(&server->io_thread, deadline_ms);
+    rc = join_thread_until(&server->io_thread, deadline);
     if (rc != CPLAT_OK)
     {
         return rc;
@@ -502,7 +524,7 @@ int POS_API pos_ipc_server_stop(pos_ipc_server *server, int timeout_ms, cplat_er
 
     for (i = 0U; i < server->options.worker_count; ++i)
     {
-        rc = join_thread_until(&server->worker_threads[i], deadline_ms);
+        rc = join_thread_until(&server->worker_threads[i], deadline);
         if (rc != CPLAT_OK)
         {
             return rc;
@@ -539,7 +561,7 @@ void POS_API pos_ipc_server_dispose(pos_ipc_server *server)
 
     if (server->started != 0)
     {
-        (void)pos_ipc_server_stop(server, CPLAT_WAIT_FOREVER, NULL);
+        (void)pos_ipc_server_stop(server, cplat_timespan_infinity(), NULL);
     }
 
     free(server->worker_ctxs);
@@ -571,7 +593,7 @@ static void io_loop_thread(void *arg)
         size_t i;
         int rc;
 
-        cplat_local_lock_lock(server->lock);
+        cplat_local_lock_lock(server->lock, cplat_timespan_infinity());
 
         if (server->stopping != 0)
         {
@@ -581,7 +603,7 @@ static void io_loop_thread(void *arg)
 
         cplat_local_lock_unlock(server->lock);
 
-        rc = server->ops->reactor_wait(server->reactor, POS_IPC_IDLE_SWEEP_SLICE_MS, events, POS_IPC_MAX_EVENT_BATCH,
+        rc = server->ops->reactor_wait(server->reactor, k_idle_sweep_slice, events, POS_IPC_MAX_EVENT_BATCH,
                                        &event_count, NULL);
         if ((rc == CPLAT_OK) && (event_count > 0U))
         {
@@ -598,7 +620,7 @@ static void io_loop_thread(void *arg)
                 else if (events[i].kind == POS_IPC_REACTOR_EVENT_CLOSED)
                 {
                     pos_ipc_conn_slot *slot = (pos_ipc_conn_slot *)events[i].user_data;
-                    cplat_local_lock_lock(server->lock);
+                    cplat_local_lock_lock(server->lock, cplat_timespan_infinity());
 
                     if ((slot != NULL) && (slot->in_use != 0) && (slot->in_worker == 0))
                     {
@@ -623,11 +645,11 @@ static void worker_thread(void *arg)
     {
         pos_ipc_conn_slot *slot = NULL;
 
-        cplat_local_lock_lock(server->lock);
+        cplat_local_lock_lock(server->lock, cplat_timespan_infinity());
 
         while ((server->queue_count == 0U) && (server->stopping == 0))
         {
-            cplat_condvar_wait(server->queue_cv, server->lock);
+            cplat_condvar_wait(server->queue_cv, server->lock, cplat_timespan_infinity());
         }
 
         if ((server->queue_count == 0U) && (server->stopping != 0))
@@ -655,7 +677,7 @@ static void handle_accept_event(pos_ipc_server *server, pos_ipc_transport_conn *
         return;
     }
 
-    cplat_local_lock_lock(server->lock);
+    cplat_local_lock_lock(server->lock, cplat_timespan_infinity());
 
     if ((server->stopping != 0) || (server->active_connections >= server->options.max_connections))
     {
@@ -682,7 +704,7 @@ static void handle_accept_event(pos_ipc_server *server, pos_ipc_transport_conn *
 
     reset_rx_state(free_slot);
     free_slot->conn = accepted_conn;
-    free_slot->last_activity_ms = now_monotonic_ms();
+    free_slot->last_activity_time = monotonic_now();
     free_slot->in_use = 1;
     free_slot->in_worker = 0;
     server->active_connections++;
@@ -704,7 +726,7 @@ static void handle_readable_event(pos_ipc_server *server, pos_ipc_conn_slot *slo
     int complete = 0;
     int rc;
 
-    cplat_local_lock_lock(server->lock);
+    cplat_local_lock_lock(server->lock, cplat_timespan_infinity());
 
     if ((slot == NULL) || (slot->in_use == 0) || (slot->in_worker != 0))
     {
@@ -716,7 +738,7 @@ static void handle_readable_event(pos_ipc_server *server, pos_ipc_conn_slot *slo
 
     rc = receive_frame_step(server, slot, &complete);
 
-    cplat_local_lock_lock(server->lock);
+    cplat_local_lock_lock(server->lock, cplat_timespan_infinity());
 
     if ((rc != CPLAT_OK) || (server->stopping != 0))
     {
@@ -761,7 +783,8 @@ static int receive_frame_step(pos_ipc_server *server, pos_ipc_conn_slot *slot, i
 
             if (slot->header_got == 0U)
             {
-                slot->rx_start_ms = now_monotonic_ms();
+                slot->rx_start_time = monotonic_now();
+                slot->rx_started = 1;
             }
 
             slot->header_got += (uint32_t)got;
@@ -861,7 +884,13 @@ static void send_ipc_result(pos_ipc_server *server, pos_ipc_conn_slot *slot, uin
     hdr.method_id = method_id;
     hdr.status_code = (int32_t)status_code;
 
-    (void)pos_ipc_frame_send(server->ops, slot->conn, &hdr, NULL, pos_ipc_deadline_from_timeout(CPLAT_NO_WAIT), NULL);
+    {
+        pos_ipc_deadline deadline;
+        if (pos_ipc_deadline_from_timeout(cplat_timespan_zero(), &deadline) == CPLAT_OK)
+        {
+            (void)pos_ipc_frame_send(server->ops, slot->conn, &hdr, NULL, deadline, NULL);
+        }
+    }
 }
 
 /* ワーカーが、そろったフレームの要求を処理し、応答を送信する。 */
@@ -876,7 +905,7 @@ static void process_request(pos_ipc_server *server, pos_ipc_worker_ctx *ctx, pos
     int handler_rc;
     int rc;
 
-    cplat_local_lock_lock(server->lock);
+    cplat_local_lock_lock(server->lock, cplat_timespan_infinity());
     rc = find_handler_locked(server, slot->header.method_id, &handler, &user_ctx);
     cplat_local_lock_unlock(server->lock);
 
@@ -910,11 +939,18 @@ static void process_request(pos_ipc_server *server, pos_ipc_worker_ctx *ctx, pos
     resp_hdr.status_code = (int32_t)handler_rc;
     resp_hdr.payload_size = (uint32_t)resp_size;
 
-    /* 応答の送信は、最大 io_timeout_ms の間、ワーカーを占有する。 */
-    rc = pos_ipc_frame_send(server->ops, slot->conn, &resp_hdr, (resp_size > 0U) ? ctx->response_buffer : NULL,
-                            pos_ipc_deadline_from_timeout(server->options.io_timeout_ms), NULL);
+    /* 応答の送信は、最大 io_timeout の間、ワーカーを占有する。 */
+    {
+        pos_ipc_deadline deadline;
+        rc = pos_ipc_deadline_from_timeout(server->options.io_timeout, &deadline);
+        if (rc == CPLAT_OK)
+        {
+            rc = pos_ipc_frame_send(server->ops, slot->conn, &resp_hdr, (resp_size > 0U) ? ctx->response_buffer : NULL,
+                                    deadline, NULL);
+        }
+    }
 
-    cplat_local_lock_lock(server->lock);
+    cplat_local_lock_lock(server->lock, cplat_timespan_infinity());
     finish_request_locked(server, slot, (rc == CPLAT_OK) ? 1 : 0);
     cplat_local_lock_unlock(server->lock);
 }
@@ -925,7 +961,7 @@ static void finish_request_locked(pos_ipc_server *server, pos_ipc_conn_slot *slo
     if ((keep_alive != 0) && (server->stopping == 0))
     {
         reset_rx_state(slot);
-        slot->last_activity_ms = now_monotonic_ms();
+        slot->last_activity_time = monotonic_now();
         slot->in_worker = 0;
 
         if (server->ops->reactor_add_conn(server->reactor, slot->conn, slot, NULL) != CPLAT_OK)
@@ -947,7 +983,8 @@ static void reset_rx_state(pos_ipc_conn_slot *slot)
 {
     free(slot->payload);
     slot->payload = NULL;
-    slot->rx_start_ms = 0U;
+    memset(&slot->rx_start_time, 0, sizeof(slot->rx_start_time));
+    slot->rx_started = 0;
     slot->header_got = 0U;
     slot->payload_got = 0U;
     slot->header_done = 0;
@@ -982,17 +1019,15 @@ static void release_slot_locked(pos_ipc_server *server, pos_ipc_conn_slot *slot)
 }
 
 /*
- * 受信中でない接続は idle_timeout_ms、受信が始まったのにフレームがそろわない接続は io_timeout_ms で、
+ * 受信中でない接続は idle_timeout、受信が始まったのにフレームがそろわない接続は io_timeout で、
  * I/O スレッドが閉じる。ワーカーが処理中の接続は対象外とする。
  */
 static void sweep_idle_connections(pos_ipc_server *server)
 {
-    uint64_t now_ms = now_monotonic_ms();
-    uint64_t idle_limit_ms = (uint64_t)server->options.idle_timeout_ms;
-    uint64_t io_limit_ms = (uint64_t)server->options.io_timeout_ms;
+    cplat_monotonic_time now = monotonic_now();
     uint32_t i;
 
-    cplat_local_lock_lock(server->lock);
+    cplat_local_lock_lock(server->lock, cplat_timespan_infinity());
 
     for (i = 0U; i < server->options.max_connections; ++i)
     {
@@ -1004,14 +1039,13 @@ static void sweep_idle_connections(pos_ipc_server *server)
             continue;
         }
 
-        if (slot->rx_start_ms != 0U)
+        if (slot->rx_started != 0)
         {
-            expired = ((now_ms >= slot->rx_start_ms) && ((now_ms - slot->rx_start_ms) >= io_limit_ms)) ? 1 : 0;
+            expired = interval_elapsed(now, slot->rx_start_time, server->options.io_timeout);
         }
         else
         {
-            expired =
-                ((now_ms >= slot->last_activity_ms) && ((now_ms - slot->last_activity_ms) >= idle_limit_ms)) ? 1 : 0;
+            expired = interval_elapsed(now, slot->last_activity_time, server->options.idle_timeout);
         }
 
         if (expired != 0)
@@ -1025,18 +1059,22 @@ static void sweep_idle_connections(pos_ipc_server *server)
 }
 
 /* スレッドの終了を期限まで待つ。終了した場合はハンドルを NULL にし、期限を過ぎた場合は CPLAT_ERR_TIMEOUT を返す。 */
-static int join_thread_until(cplat_thread **thread, uint64_t deadline_ms)
+static int join_thread_until(cplat_thread **thread, pos_ipc_deadline deadline)
 {
-    int remaining_ms;
     int rc;
+    cplat_timespan timeout;
 
     if (*thread == NULL)
     {
         return CPLAT_OK;
     }
 
-    remaining_ms = pos_ipc_deadline_remaining_ms(deadline_ms);
-    rc = cplat_thread_timed_join(*thread, (remaining_ms < 0) ? CPLAT_WAIT_FOREVER : remaining_ms);
+    rc = pos_ipc_deadline_remaining(deadline, &timeout);
+    if (rc != CPLAT_OK)
+    {
+        return rc;
+    }
+    rc = cplat_thread_join(*thread, timeout);
     if (rc == CPLAT_OK)
     {
         *thread = NULL;
@@ -1050,7 +1088,7 @@ static void close_all_connections(pos_ipc_server *server)
 {
     uint32_t i;
 
-    cplat_local_lock_lock(server->lock);
+    cplat_local_lock_lock(server->lock, cplat_timespan_infinity());
 
     for (i = 0U; i < server->options.max_connections; ++i)
     {
@@ -1102,10 +1140,23 @@ static int find_handler_locked(const pos_ipc_server *server, uint32_t method_id,
     return CPLAT_ERR_NOT_FOUND;
 }
 
-static uint64_t now_monotonic_ms(void)
+static cplat_monotonic_time monotonic_now(void)
 {
-    uint64_t ms = 0U;
-    (void)cplat_clock_get_monotonic_ms(&ms);
+    cplat_monotonic_time now = {0};
+    (void)cplat_monotonic_time_now(&now);
+    return now;
+}
 
-    return ms;
+static int interval_elapsed(cplat_monotonic_time now, cplat_monotonic_time start, cplat_timespan interval)
+{
+    cplat_timespan elapsed;
+    int order;
+
+    if ((cplat_monotonic_time_difference(&now, &start, &elapsed) != CPLAT_OK) ||
+        (cplat_timespan_compare(&elapsed, &interval, &order) != CPLAT_OK))
+    {
+        return 0;
+    }
+
+    return (order >= 0) ? 1 : 0;
 }

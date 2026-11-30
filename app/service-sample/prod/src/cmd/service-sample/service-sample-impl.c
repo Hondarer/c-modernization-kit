@@ -15,6 +15,7 @@
 #include <stdio.h>
 
 #include <cplat/crt/stdio.h>
+#include <cplat/clock/timespan.h>
 #include <cplat/service/service.h>
 
 #include "service-sample.h"
@@ -24,8 +25,8 @@
 
 static_assert(SAMPLE_STATUS_TEXT_SIZE >= 53U, "状態テキストの文面と 20 桁と終端 NUL が収まること");
 
-/** 周期処理の待機間隔 [ms]。 */
-#define SAMPLE_CYCLE_INTERVAL_MS 1000
+/** 周期処理の待機間隔 [秒]。 */
+#define SAMPLE_CYCLE_INTERVAL_SECONDS 1
 
 static int on_start(void *user_data);
 static int on_run(void *user_data);
@@ -60,6 +61,8 @@ static int on_run(void *user_data)
 {
     char status_text[SAMPLE_STATUS_TEXT_SIZE];
     unsigned long cycle_count = 0;
+    cplat_timespan cycle_interval;
+    int rc;
 
     (void)user_data;
 
@@ -67,7 +70,13 @@ static int on_run(void *user_data)
                              "動作中です。Ctrl+C または停止コマンドで終了します。");
     (void)cplat_tracer_write(service_sample_get_tracer(), CPLAT_TRACE_LEVEL_INFO, NULL, "サービス処理 開始");
 
-    while (cplat_service_wait_for_stop(SAMPLE_CYCLE_INTERVAL_MS) == CPLAT_ERR_TIMEOUT)
+    rc = cplat_timespan_from_seconds(SAMPLE_CYCLE_INTERVAL_SECONDS, &cycle_interval);
+    if (rc != CPLAT_OK)
+    {
+        return rc;
+    }
+
+    while (cplat_service_wait_for_stop(cycle_interval) == CPLAT_ERR_TIMEOUT)
     {
         (void)cplat_tracer_write(service_sample_get_tracer(), CPLAT_TRACE_LEVEL_VERBOSE, NULL, "動作中...");
         cycle_count++;

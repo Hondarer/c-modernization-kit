@@ -111,7 +111,7 @@ extern "C"
 
     /** @brief 接続へ 1 フレーム (ヘッダー + ペイロード) を送信します。 */
     int pos_ipc_frame_send(const pos_ipc_transport_ops *ops, pos_ipc_transport_conn *conn,
-                           const pos_ipc_frame_header *header, const void *payload, uint64_t deadline_ms,
+                           const pos_ipc_frame_header *header, const void *payload, pos_ipc_deadline deadline,
                            cplat_error *detail_out);
 
     /**
@@ -124,7 +124,7 @@ extern "C"
      *  @param[out]     header_out          受信したヘッダーの格納先。
      *  @param[out]     payload_buffer      ペイロードの格納先。
      *  @param[in]      buffer_capacity     @p payload_buffer の容量 [byte]。
-     *  @param[in]      deadline_ms         期限の時刻 [ms]。
+     *  @param[in]      deadline         単調時計の期限。
      *  @param[out]     detail_out          詳細エラーの格納先。NULL 可。
      *  @return         `CPLAT_OK`、`CPLAT_ERR_VERSION_MISMATCH`、`CPLAT_ERR_CORRUPT_DATA`、
      *                  `CPLAT_ERR_BUFFER_TOO_SMALL`、またはトランスポートの結果コードを返します。
@@ -135,7 +135,7 @@ extern "C"
     int pos_ipc_frame_recv_response(const pos_ipc_transport_ops *ops, pos_ipc_transport_conn *conn,
                                     uint64_t expected_request_id, uint32_t expected_method_id,
                                     uint32_t max_payload_size, pos_ipc_frame_header *header_out, void *payload_buffer,
-                                    size_t buffer_capacity, uint64_t deadline_ms, cplat_error *detail_out);
+                                    size_t buffer_capacity, pos_ipc_deadline deadline, cplat_error *detail_out);
 
 #ifdef __cplusplus
 }

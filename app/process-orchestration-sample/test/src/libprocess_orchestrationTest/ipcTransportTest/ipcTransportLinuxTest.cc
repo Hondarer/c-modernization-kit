@@ -6,6 +6,7 @@
     #include <sys/mock_socket.h>
 
     #include <cplat/base/result.h>
+    #include <cplat/clock/timespan.h>
     #include <cplat/runtime/process.h>
     #include <process_orchestration/ipc_transport.h>
 
@@ -31,10 +32,19 @@ namespace
 
 std::atomic<uint32_t> g_name_seq{1U};
 
-// 呼び出しの期限を、現在から 2 秒後にする。
-uint64_t deadline_after_2s()
+cplat_timespan span_ms(int64_t milliseconds)
 {
-    return pos_ipc_deadline_from_timeout(2000);
+    cplat_timespan value{};
+    EXPECT_EQ(CPLAT_OK, cplat_timespan_from_milliseconds(milliseconds, &value));
+    return value;
+}
+
+// 呼び出しの期限を、現在から 2 秒後にする。
+pos_ipc_deadline deadline_after_2s()
+{
+    pos_ipc_deadline deadline{};
+    EXPECT_EQ(CPLAT_OK, pos_ipc_deadline_from_timeout(span_ms(2000), &deadline));
+    return deadline;
 }
 
 // テストごとに異なる抽象名前空間の名前を解決済みエンドポイントへ設定する。
@@ -114,7 +124,7 @@ class IpcTransportLinuxTest : public ::testing::Test
         // [状態確認] - クライアントが接続できること。
         pos_ipc_reactor_event events[4];
         size_t count = 0U;
-        ASSERT_EQ(CPLAT_OK, ops_->reactor_wait(reactor_, 1000, events, 4U, &count, nullptr));
+        ASSERT_EQ(CPLAT_OK, ops_->reactor_wait(reactor_, span_ms(1000), events, 4U, &count, nullptr));
         // [状態確認] - リアクターの待機が成功すること。
         ASSERT_EQ(1U, count);                                    // [状態確認] - イベントが 1 件届くこと。
         ASSERT_EQ(POS_IPC_REACTOR_EVENT_ACCEPT, events[0].kind); // [状態確認] - 受け付けのイベントであること。
@@ -179,7 +189,7 @@ TEST_F(IpcTransportLinuxTest, ServerRejectsClientWithDifferentUid)
     // Act
     pos_ipc_reactor_event events[4];
     size_t count = 99U;
-    const int rc = ops_->reactor_wait(reactor_, 1000, events, 4U, &count, nullptr);
+    const int rc = ops_->reactor_wait(reactor_, span_ms(1000), events, 4U, &count, nullptr);
     char byte = 0;
     const ssize_t received = recv(raw_fd, &byte, 1U, 0);
 
@@ -222,7 +232,7 @@ TEST_F(IpcTransportLinuxTest, AcceptFailureProducesNoEvent)
     // Act
     pos_ipc_reactor_event events[4];
     size_t count = 99U;
-    const int rc = ops_->reactor_wait(reactor_, 1000, events, 4U, &count, nullptr);
+    const int rc = ops_->reactor_wait(reactor_, span_ms(1000), events, 4U, &count, nullptr);
 
     // Assert
     EXPECT_EQ(CPLAT_OK, rc); // [確認_異常系] - accept4 が失敗しても、リアクターの待機は成功すること。

@@ -26,6 +26,7 @@
 
 #include <cplat/base/error.h>
 #include <cplat/base/result.h>
+#include <cplat/clock/timespan.h>
 #include <process_orchestration/export.h>
 #include <process_orchestration/ipc.h>
 #include <stddef.h>
@@ -114,7 +115,7 @@ extern "C"
     /**
      *  @brief          親プロセスへ終了指示を送ります。
      *  @param[in]      config     空間設定。NULL 不可。
-     *  @param[in]      timeout_ms タイムアウト [ms]。
+     *  @param[in]      timeout    正規形の非負待機時間または無期限。無期限は @ref cplat_timespan_infinity を渡します。
      *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
      *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
      *
@@ -123,14 +124,15 @@ extern "C"
      *  @par            スレッド セーフ
      *  本関数はスレッド セーフです。
      */
-    POS_EXPORT int POS_API pos_orch_parent_stop(const pos_orch_config *config, int timeout_ms, cplat_error *detail_out);
+    POS_EXPORT int POS_API pos_orch_parent_stop(const pos_orch_config *config, cplat_timespan timeout,
+                                                cplat_error *detail_out);
 
     /**
      *  @brief          親プロセスへ指定した子の起動指示を送ります。
      *  @param[in]      config     空間設定。NULL 不可。
      *  @param[in]      child_id   起動対象の子 ID (1〜3)。
      *  @param[out]     status_out 起動後の子状態の格納先。NULL 可。
-     *  @param[in]      timeout_ms タイムアウト [ms]。
+     *  @param[in]      timeout    正規形の非負待機時間または無期限。無期限は @ref cplat_timespan_infinity を渡します。
      *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
      *  @return         `CPLAT_OK`、`CPLAT_ERR_BUSY` (すでに稼働中)、またはその他の `CPLAT_ERR_*` を返します。
      *
@@ -138,14 +140,15 @@ extern "C"
      *  本関数はスレッド セーフです。
      */
     POS_EXPORT int POS_API pos_orch_child_start(const pos_orch_config *config, uint32_t child_id,
-                                                pos_child_status *status_out, int timeout_ms, cplat_error *detail_out);
+                                                pos_child_status *status_out, cplat_timespan timeout,
+                                                cplat_error *detail_out);
 
     /**
      *  @brief          親プロセスへ指定した子の終了指示を送ります。
      *  @param[in]      config     空間設定。NULL 不可。
      *  @param[in]      child_id   終了対象の子 ID (1〜3)。
      *  @param[out]     status_out 終了後の子状態の格納先。NULL 可。
-     *  @param[in]      timeout_ms タイムアウト [ms]。
+     *  @param[in]      timeout    正規形の非負待機時間または無期限。無期限は @ref cplat_timespan_infinity を渡します。
      *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
      *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
      *
@@ -153,14 +156,15 @@ extern "C"
      *  本関数はスレッド セーフです。
      */
     POS_EXPORT int POS_API pos_orch_child_stop(const pos_orch_config *config, uint32_t child_id,
-                                               pos_child_status *status_out, int timeout_ms, cplat_error *detail_out);
+                                               pos_child_status *status_out, cplat_timespan timeout,
+                                               cplat_error *detail_out);
 
     /**
      *  @brief          親プロセスから指定した子の状態を取得します。
      *  @param[in]      config     空間設定。NULL 不可。
      *  @param[in]      child_id   取得対象の子 ID (1〜3)。
      *  @param[out]     status_out 子状態の格納先。NULL 不可。
-     *  @param[in]      timeout_ms タイムアウト [ms]。
+     *  @param[in]      timeout    正規形の非負待機時間または無期限。無期限は @ref cplat_timespan_infinity を渡します。
      *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
      *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
      *
@@ -168,7 +172,8 @@ extern "C"
      *  本関数はスレッド セーフです。
      */
     POS_EXPORT int POS_API pos_orch_child_status(const pos_orch_config *config, uint32_t child_id,
-                                                 pos_child_status *status_out, int timeout_ms, cplat_error *detail_out);
+                                                 pos_child_status *status_out, cplat_timespan timeout,
+                                                 cplat_error *detail_out);
 
     /**
      *  @brief          指定した子プロセスへ親を経由せず直接エコー バック要求を送ります (単発接続)。
@@ -178,7 +183,7 @@ extern "C"
      *  @param[out]     echo_buffer      応答文字列格納先 (NUL 終端)。`echo_buffer_size == 0` 時は NULL 可。
      *  @param[in]      echo_buffer_size @p echo_buffer の容量 [byte] (終端 NUL 分を含む)。
      *  @param[out]     result_out       応答メタ情報 (子 ID、子 PID、メッセージ長) の格納先。NULL 可。
-     *  @param[in]      timeout_ms       タイムアウト [ms]。
+     *  @param[in]      timeout          正規形の非負待機時間または無期限。無期限は @ref cplat_timespan_infinity を渡します。
      *  @param[out]     detail_out       詳細エラーの格納先。NULL 可。
      *  @return         `CPLAT_OK`、`CPLAT_ERR_BUFFER_TOO_SMALL`、またはその他の `CPLAT_ERR_*` を返します。
      *
@@ -187,7 +192,7 @@ extern "C"
      */
     POS_EXPORT int POS_API pos_orch_child_echo(const pos_orch_config *config, uint32_t child_id, const char *message,
                                                char *echo_buffer, size_t echo_buffer_size,
-                                               pos_child_echo_result *result_out, int timeout_ms,
+                                               pos_child_echo_result *result_out, cplat_timespan timeout,
                                                cplat_error *detail_out);
 
     /**
@@ -197,7 +202,7 @@ extern "C"
      *  @param[out]     echo_buffer      応答文字列格納先 (NUL 終端)。`echo_buffer_size == 0` 時は NULL 可。
      *  @param[in]      echo_buffer_size @p echo_buffer の容量 [byte] (終端 NUL 分を含む)。
      *  @param[out]     result_out       応答メタ情報 (子 ID、子 PID、メッセージ長) の格納先。NULL 可。
-     *  @param[in]      timeout_ms       タイムアウト [ms]。
+     *  @param[in]      timeout          正規形の非負待機時間または無期限。無期限は @ref cplat_timespan_infinity を渡します。
      *  @param[out]     detail_out       詳細エラーの格納先。NULL 可。
      *  @return         `CPLAT_OK`、`CPLAT_ERR_BUFFER_TOO_SMALL`、またはその他の `CPLAT_ERR_*` を返します。
      *
@@ -206,7 +211,7 @@ extern "C"
      */
     POS_EXPORT int POS_API pos_orch_child_echo_with_client(pos_ipc_client *client, const char *message,
                                                            char *echo_buffer, size_t echo_buffer_size,
-                                                           pos_child_echo_result *result_out, int timeout_ms,
+                                                           pos_child_echo_result *result_out, cplat_timespan timeout,
                                                            cplat_error *detail_out);
 
     /**

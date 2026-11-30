@@ -22,8 +22,8 @@
 #include "sample_filter_share_region.h"
 
 #include <cplat/base/result.h>
-#include <cplat/base/wait.h>
-#include <cplat/clock/clock.h>
+#include <cplat/clock/monotonic_time.h>
+#include <cplat/clock/timespan.h>
 #include <cplat/mmap/mmap.h>
 #include <cplat/sync/sync.h>
 
@@ -200,8 +200,9 @@ void sample_filter_share_lock_dispose(sample_filter_share_lock **lock)
 
 sample_filter_share_region_result sample_filter_share_lock_acquire(sample_filter_share_lock *lock, const int timeout_ms)
 {
-    uint64_t deadline_ms = 0U;
-    int remaining_ms = CPLAT_WAIT_FOREVER;
+    cplat_monotonic_time deadline;
+    cplat_timespan timeout;
+    cplat_timespan remaining;
     int ret;
 
     if ((lock == NULL) || ((timeout_ms < 0) && (timeout_ms != SAMPLE_FILTER_SHARE_WAIT_FOREVER)))
@@ -209,21 +210,33 @@ sample_filter_share_region_result sample_filter_share_lock_acquire(sample_filter
         return SAMPLE_FILTER_SHARE_REGION_INVALID_ARGUMENT;
     }
 
-    if (timeout_ms != SAMPLE_FILTER_SHARE_WAIT_FOREVER)
+    if (timeout_ms == SAMPLE_FILTER_SHARE_WAIT_FOREVER)
     {
-        remaining_ms = timeout_ms;
-        uint64_t now_ms;
-        ret = cplat_clock_get_monotonic_ms(&now_ms);
+        timeout = cplat_timespan_infinity();
+    }
+    else
+    {
+        ret = cplat_timespan_from_milliseconds(timeout_ms, &timeout);
         if (ret != CPLAT_OK)
         {
             return result_of(ret);
         }
 
-        deadline_ms = now_ms + (uint64_t)timeout_ms;
+        cplat_monotonic_time now;
+        ret = cplat_monotonic_time_now(&now);
+        if (ret != CPLAT_OK)
+        {
+            return result_of(ret);
+        }
+        ret = cplat_monotonic_time_add_timespan(&now, &timeout, &deadline);
+        if (ret != CPLAT_OK)
+        {
+            return result_of(ret);
+        }
     }
 
     /* 同じハンドルを使うスレッドの間はファイル ロックが排他にならないため、プロセス内のロックを先に取る。 */
-    ret = cplat_local_lock_timed_lock(lock->local, remaining_ms);
+    ret = cplat_local_lock_lock(lock->local, timeout);
     if (ret != CPLAT_OK)
     {
         return result_of(ret);
@@ -232,18 +245,39 @@ sample_filter_share_region_result sample_filter_share_lock_acquire(sample_filter
     /* プロセス間ロックは、プロセス内のロックで使った時間を差し引いた残りだけ待つ。 */
     if (timeout_ms != SAMPLE_FILTER_SHARE_WAIT_FOREVER)
     {
-        uint64_t now_ms;
-        ret = cplat_clock_get_monotonic_ms(&now_ms);
+        cplat_monotonic_time now;
+        int order;
+        ret = cplat_monotonic_time_now(&now);
         if (ret != CPLAT_OK)
         {
             cplat_local_lock_unlock(lock->local);
             return result_of(ret);
         }
 
-        remaining_ms = (now_ms >= deadline_ms) ? 0 : (int)(deadline_ms - now_ms);
+        ret = cplat_monotonic_time_difference(&deadline, &now, &remaining);
+        if (ret != CPLAT_OK)
+        {
+            cplat_local_lock_unlock(lock->local);
+            return result_of(ret);
+        }
+        cplat_timespan zero = cplat_timespan_zero();
+        ret = cplat_timespan_compare(&remaining, &zero, &order);
+        if (ret != CPLAT_OK)
+        {
+            cplat_local_lock_unlock(lock->local);
+            return result_of(ret);
+        }
+        if (order < 0)
+        {
+            remaining = cplat_timespan_zero();
+        }
+    }
+    else
+    {
+        remaining = cplat_timespan_infinity();
     }
 
-    ret = cplat_interprocess_lock_timed_lock(lock->process, remaining_ms);
+    ret = cplat_interprocess_lock_lock(lock->process, remaining);
     if (ret != CPLAT_OK)
     {
         cplat_local_lock_unlock(lock->local);

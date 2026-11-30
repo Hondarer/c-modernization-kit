@@ -28,7 +28,8 @@
 #include "gen/sample_worker_trace.h"
 
 #include <cplat/base/result.h>
-#include <cplat/clock/clock.h>
+#include <cplat/clock/timespan.h>
+#include <cplat/clock/utc_time.h>
 #include <cplat/console/console.h>
 #include <cplat/crt/path.h>
 #include <cplat/crt/unistd.h>
@@ -387,7 +388,7 @@ static int ensure_worker_sync(void);
 static void stop_all_workers(void);
 static void dispose_worker_sync(void);
 static void filter_sample_trace_hook(cplat_tracer_hook_entry *prev, cplat_tracer *handle, const cplat_trace_level level,
-                                     const cplat_timespec *timestamp, const char *message, void *context);
+                                     const cplat_utc_time *timestamp, const char *message, void *context);
 static void begin_command_section(cplat_pinned_prompt *screen);
 static void end_command_section(cplat_pinned_prompt *screen);
 static void print_column_marker(cplat_pinned_prompt *screen, const size_t column);
@@ -940,11 +941,16 @@ static void filter_sample_worker_thread_proc(void *arg)
         int stop;
         int wait_result = CPLAT_OK;
 
-        cplat_local_lock_lock(s_worker_lock);
+        cplat_local_lock_lock(s_worker_lock, cplat_timespan_infinity());
         stop = s_worker_stop_requested;
         if (!stop)
         {
-            wait_result = cplat_condvar_timed_wait(s_worker_condvar, s_worker_lock, (int)worker->interval_ms);
+            cplat_timespan timeout;
+            wait_result = cplat_timespan_from_milliseconds((int64_t)worker->interval_ms, &timeout);
+            if (wait_result == CPLAT_OK)
+            {
+                wait_result = cplat_condvar_wait(s_worker_condvar, s_worker_lock, timeout);
+            }
             stop = s_worker_stop_requested;
         }
 
@@ -1007,14 +1013,14 @@ static void stop_all_workers(void)
         return;
     }
 
-    cplat_local_lock_lock(s_worker_lock);
+    cplat_local_lock_lock(s_worker_lock, cplat_timespan_infinity());
     s_worker_stop_requested = 1;
     cplat_condvar_broadcast(s_worker_condvar);
     cplat_local_lock_unlock(s_worker_lock);
 
     for (i = 0; i < s_worker_count; i++)
     {
-        cplat_thread_join(s_workers[i].thread);
+        cplat_thread_join(s_workers[i].thread, cplat_timespan_infinity());
     }
 
     s_workers_running = 0;
@@ -1047,13 +1053,13 @@ static void dispose_worker_sync(void)
  *  その場合は、元のレベルを添えて `[FORCE:<レベル>]` の形式で表示します。
  */
 static void filter_sample_trace_hook(cplat_tracer_hook_entry *prev, cplat_tracer *handle, const cplat_trace_level level,
-                                     const cplat_timespec *timestamp, const char *message, void *context)
+                                     const cplat_utc_time *timestamp, const char *message, void *context)
 {
     cplat_pinned_prompt *screen = (cplat_pinned_prompt *)context;
     char text[FILTER_SAMPLE_PENDING_LINE_WIDTH];
     cplat_trace_level threshold;
 
-    cplat_local_lock_lock(s_display_lock);
+    cplat_local_lock_lock(s_display_lock, cplat_timespan_infinity());
     threshold = s_display_threshold;
     cplat_local_lock_unlock(s_display_lock);
 
@@ -1076,7 +1082,7 @@ static void filter_sample_trace_hook(cplat_tracer_hook_entry *prev, cplat_tracer
         }
 
         /* コマンドの表示区間の最中は、区間を開始したスレッド以外の表示を保留する。 */
-        cplat_local_lock_lock(s_output_lock);
+        cplat_local_lock_lock(s_output_lock, cplat_timespan_infinity());
 
         if ((s_is_command_section != 0) && (cplat_process_get_tid() != s_command_thread_id))
         {
@@ -1113,7 +1119,7 @@ static void begin_command_section(cplat_pinned_prompt *screen)
 {
     int needs_blank;
 
-    cplat_local_lock_lock(s_output_lock);
+    cplat_local_lock_lock(s_output_lock, cplat_timespan_infinity());
     s_is_command_section = 1;
     s_command_thread_id = cplat_process_get_tid();
     needs_blank = (s_is_after_trailing_blank == 0);
@@ -1134,7 +1140,7 @@ static void begin_command_section(cplat_pinned_prompt *screen)
  */
 static void end_command_section(cplat_pinned_prompt *screen)
 {
-    cplat_local_lock_lock(s_output_lock);
+    cplat_local_lock_lock(s_output_lock, cplat_timespan_infinity());
     (void)cplat_pinned_prompt_printf(screen, CPLAT_PINNED_PROMPT_CHANNEL_STDOUT, "\n");
 
     for (size_t index = 0; index < s_pending_line_count; index++)
@@ -2068,7 +2074,7 @@ static void command_display(cplat_pinned_prompt *screen, const char *arg)
 
     if (arg == NULL)
     {
-        cplat_local_lock_lock(s_display_lock);
+        cplat_local_lock_lock(s_display_lock, cplat_timespan_infinity());
         level = s_display_threshold;
         cplat_local_lock_unlock(s_display_lock);
 
@@ -2097,7 +2103,7 @@ static void command_display(cplat_pinned_prompt *screen, const char *arg)
         return;
     }
 
-    cplat_local_lock_lock(s_display_lock);
+    cplat_local_lock_lock(s_display_lock, cplat_timespan_infinity());
     s_display_threshold = level;
     cplat_local_lock_unlock(s_display_lock);
 
@@ -2351,7 +2357,7 @@ static void command_status(cplat_pinned_prompt *screen)
     if (info.published_revision != 0U)
     {
         /* 表示用の時刻であり、整形の失敗時も関数が格納する代替の文字列を表示するため、戻り値は明示的に破棄する。 */
-        (void)cplat_clock_format_realtime_iso8601_local(published_at, sizeof(published_at), &info.published_realtime);
+        (void)cplat_utc_time_format_rfc3339(&info.published_realtime, 0, published_at, sizeof(published_at));
     }
 
     (void)cplat_pinned_prompt_printf(screen, CPLAT_PINNED_PROMPT_CHANNEL_STDOUT,

@@ -26,12 +26,12 @@
  *  @param[in]      method_id  メソッド ID。
  *  @param[in]      child_id   子 ID (1〜3)。
  *  @param[out]     status_out 子の状態の格納先。NULL 可。
- *  @param[in]      timeout_ms タイムアウト [ms]。
+ *  @param[in]      timeout    待機時間。
  *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
 static int call_parent_child_op(const pos_orch_config *config, uint32_t method_id, uint32_t child_id,
-                                pos_child_status *status_out, int timeout_ms, cplat_error *detail_out);
+                                pos_child_status *status_out, cplat_timespan timeout, cplat_error *detail_out);
 
 /**
  *  @brief          エコー バックの応答から、子の ID、PID、文字列を取り出します。
@@ -95,7 +95,7 @@ int POS_API pos_orch_make_child_endpoint(const pos_orch_config *config, uint32_t
 
 /* Doxygen コメントは、ヘッダーに記載 */
 
-int POS_API pos_orch_parent_stop(const pos_orch_config *config, int timeout_ms, cplat_error *detail_out)
+int POS_API pos_orch_parent_stop(const pos_orch_config *config, cplat_timespan timeout, cplat_error *detail_out)
 {
     pos_ipc_endpoint ep;
     size_t resp_size = 0U;
@@ -109,8 +109,7 @@ int POS_API pos_orch_parent_stop(const pos_orch_config *config, int timeout_ms, 
         return rc;
     }
 
-    rc =
-        pos_ipc_call(&ep, POS_ORCH_METHOD_PARENT_STOP, NULL, 0U, NULL, 0U, &resp_size, &status, timeout_ms, detail_out);
+    rc = pos_ipc_call(&ep, POS_ORCH_METHOD_PARENT_STOP, NULL, 0U, NULL, 0U, &resp_size, &status, timeout, detail_out);
 
     return (rc != CPLAT_OK) ? rc : status;
 }
@@ -118,23 +117,23 @@ int POS_API pos_orch_parent_stop(const pos_orch_config *config, int timeout_ms, 
 /* Doxygen コメントは、ヘッダーに記載 */
 
 int POS_API pos_orch_child_start(const pos_orch_config *config, uint32_t child_id, pos_child_status *status_out,
-                                 int timeout_ms, cplat_error *detail_out)
+                                 cplat_timespan timeout, cplat_error *detail_out)
 {
-    return call_parent_child_op(config, POS_ORCH_METHOD_CHILD_START, child_id, status_out, timeout_ms, detail_out);
+    return call_parent_child_op(config, POS_ORCH_METHOD_CHILD_START, child_id, status_out, timeout, detail_out);
 }
 
 /* Doxygen コメントは、ヘッダーに記載 */
 
 int POS_API pos_orch_child_stop(const pos_orch_config *config, uint32_t child_id, pos_child_status *status_out,
-                                int timeout_ms, cplat_error *detail_out)
+                                cplat_timespan timeout, cplat_error *detail_out)
 {
-    return call_parent_child_op(config, POS_ORCH_METHOD_CHILD_STOP, child_id, status_out, timeout_ms, detail_out);
+    return call_parent_child_op(config, POS_ORCH_METHOD_CHILD_STOP, child_id, status_out, timeout, detail_out);
 }
 
 /* Doxygen コメントは、ヘッダーに記載 */
 
 int POS_API pos_orch_child_status(const pos_orch_config *config, uint32_t child_id, pos_child_status *status_out,
-                                  int timeout_ms, cplat_error *detail_out)
+                                  cplat_timespan timeout, cplat_error *detail_out)
 {
     if (status_out == NULL)
     {
@@ -142,14 +141,14 @@ int POS_API pos_orch_child_status(const pos_orch_config *config, uint32_t child_
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
 
-    return call_parent_child_op(config, POS_ORCH_METHOD_CHILD_STATUS, child_id, status_out, timeout_ms, detail_out);
+    return call_parent_child_op(config, POS_ORCH_METHOD_CHILD_STATUS, child_id, status_out, timeout, detail_out);
 }
 
 /* Doxygen コメントは、ヘッダーに記載 */
 
 int POS_API pos_orch_child_echo(const pos_orch_config *config, uint32_t child_id, const char *message,
                                 char *echo_buffer, size_t echo_buffer_size, pos_child_echo_result *result_out,
-                                int timeout_ms, cplat_error *detail_out)
+                                cplat_timespan timeout, cplat_error *detail_out)
 {
     pos_ipc_endpoint ep;
     pos_ipc_client *client = NULL;
@@ -162,13 +161,13 @@ int POS_API pos_orch_child_echo(const pos_orch_config *config, uint32_t child_id
         return rc;
     }
 
-    rc = pos_ipc_client_open(&ep, timeout_ms, &client, detail_out);
+    rc = pos_ipc_client_open(&ep, timeout, &client, detail_out);
     if (rc != CPLAT_OK)
     {
         return rc;
     }
 
-    rc = pos_orch_child_echo_with_client(client, message, echo_buffer, echo_buffer_size, result_out, timeout_ms,
+    rc = pos_orch_child_echo_with_client(client, message, echo_buffer, echo_buffer_size, result_out, timeout,
                                          detail_out);
     pos_ipc_client_close(client);
 
@@ -178,8 +177,8 @@ int POS_API pos_orch_child_echo(const pos_orch_config *config, uint32_t child_id
 /* Doxygen コメントは、ヘッダーに記載 */
 
 int POS_API pos_orch_child_echo_with_client(pos_ipc_client *client, const char *message, char *echo_buffer,
-                                            size_t echo_buffer_size, pos_child_echo_result *result_out, int timeout_ms,
-                                            cplat_error *detail_out)
+                                            size_t echo_buffer_size, pos_child_echo_result *result_out,
+                                            cplat_timespan timeout, cplat_error *detail_out)
 {
     size_t msg_len;
     size_t need_raw_cap;
@@ -227,7 +226,7 @@ int POS_API pos_orch_child_echo_with_client(pos_ipc_client *client, const char *
     }
 
     rc = pos_ipc_client_call(client, POS_ORCH_METHOD_CHILD_ECHO, (msg_len > 0U) ? message : NULL, msg_len, recv_buf,
-                             need_raw_cap, &recv_len, &status, timeout_ms, detail_out);
+                             need_raw_cap, &recv_len, &status, timeout, detail_out);
     if ((rc == CPLAT_OK) && (status != CPLAT_OK))
     {
         rc = status;
@@ -321,7 +320,7 @@ int POS_API pos_orch_parse_backend(const char *value, pos_ipc_backend *backend_o
 }
 
 static int call_parent_child_op(const pos_orch_config *config, uint32_t method_id, uint32_t child_id,
-                                pos_child_status *status_out, int timeout_ms, cplat_error *detail_out)
+                                pos_child_status *status_out, cplat_timespan timeout, cplat_error *detail_out)
 {
     pos_ipc_endpoint ep;
     uint8_t req_buf[POS_ORCH_CHILD_ID_PAYLOAD_SIZE];
@@ -344,8 +343,8 @@ static int call_parent_child_op(const pos_orch_config *config, uint32_t method_i
     }
 
     pos_orch_encode_u32(child_id, req_buf);
-    rc = pos_ipc_call(&ep, method_id, req_buf, sizeof(req_buf), resp_buf, sizeof(resp_buf), &resp_len, &status,
-                      timeout_ms, detail_out);
+    rc = pos_ipc_call(&ep, method_id, req_buf, sizeof(req_buf), resp_buf, sizeof(resp_buf), &resp_len, &status, timeout,
+                      detail_out);
     if (rc != CPLAT_OK)
     {
         return rc;

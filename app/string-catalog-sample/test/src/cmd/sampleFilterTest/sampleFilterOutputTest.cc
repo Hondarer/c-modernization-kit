@@ -23,7 +23,7 @@ struct hook_capture
 };
 
 void capture_hook(cplat_tracer_hook_entry *prev, cplat_tracer *handle, cplat_trace_level level,
-                  const cplat_timespec *timestamp, const char *message, void *context)
+                  const cplat_utc_time *timestamp, const char *message, void *context)
 {
     hook_capture *capture = static_cast<hook_capture *>(context);
 

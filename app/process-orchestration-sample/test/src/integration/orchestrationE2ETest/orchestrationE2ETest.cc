@@ -1,5 +1,6 @@
 #include <cplat/base/platform.h>
 #include <cplat/base/result.h>
+#include <cplat/clock/timespan.h>
 #include <cplat/crt/path.h>
 #include <cplat/runtime/process.h>
 #include <process_orchestration/ipc.h>
@@ -29,6 +30,13 @@
 
 namespace
 {
+
+cplat_timespan timeout_from_ms(int milliseconds)
+{
+    cplat_timespan timeout{};
+    (void)cplat_timespan_from_milliseconds(milliseconds, &timeout);
+    return timeout;
+}
 
 std::string resolve_cbin_path(const char *exe_name)
 {
@@ -79,7 +87,7 @@ bool wait_child_state(const pos_orch_config *config, uint32_t child_id, pos_chil
     {
         pos_child_status st{};
 
-        if (pos_orch_child_status(config, child_id, &st, 500, nullptr) == CPLAT_OK)
+        if (pos_orch_child_status(config, child_id, &st, timeout_from_ms(500), nullptr) == CPLAT_OK)
         {
             if (st.state == expected)
             {
@@ -122,10 +130,10 @@ int run_cli_sync(const std::vector<std::string> &args)
         return -1;
     }
 
-    if (cplat_process_timed_wait(proc, 10000) != CPLAT_OK)
+    if (cplat_process_wait(proc, timeout_from_ms(10000)) != CPLAT_OK)
     {
         (void)cplat_process_terminate(proc);
-        (void)cplat_process_timed_wait(proc, CPLAT_PROCESS_TERMINATE_WAIT_MS);
+        (void)cplat_process_wait(proc, timeout_from_ms(CPLAT_PROCESS_TERMINATE_WAIT_MS));
         cplat_process_dispose(proc);
         return -2;
     }
@@ -203,8 +211,8 @@ TEST(orchestrationE2ETest, FullLifecycleAndCrashRecovery)
     {
         char echo_buf[128] = {};
         pos_child_echo_result res{};
-        ASSERT_EQ(CPLAT_OK,
-                  pos_orch_child_echo(&cfg, id, messages[id - 1U], echo_buf, sizeof(echo_buf), &res, 2000, nullptr));
+        ASSERT_EQ(CPLAT_OK, pos_orch_child_echo(&cfg, id, messages[id - 1U], echo_buf, sizeof(echo_buf), &res,
+                                                timeout_from_ms(2000), nullptr));
         // [確認_正常系] - 各子への直接エコー バックが成功すること。
         EXPECT_STREQ(messages[id - 1U], echo_buf); // [確認_正常系] - 入力 UTF-8 文字列がそのまま返ること。
         EXPECT_EQ(id, res.child_id);               // [確認_正常系] - 応答元の子 ID が一致すること。
@@ -215,7 +223,7 @@ TEST(orchestrationE2ETest, FullLifecycleAndCrashRecovery)
     pos_ipc_endpoint child1_ep{};
     ASSERT_EQ(CPLAT_OK, pos_orch_make_child_endpoint(&cfg, 1U, &child1_ep));
     pos_ipc_client *child1_client = nullptr;
-    ASSERT_EQ(CPLAT_OK, pos_ipc_client_open(&child1_ep, 2000, &child1_client, nullptr));
+    ASSERT_EQ(CPLAT_OK, pos_ipc_client_open(&child1_ep, timeout_from_ms(2000), &child1_client, nullptr));
 
     for (int i = 0; i < 5; ++i)
     {
@@ -223,7 +231,7 @@ TEST(orchestrationE2ETest, FullLifecycleAndCrashRecovery)
         char echo_buf[64] = {};
         pos_child_echo_result res{};
         EXPECT_EQ(CPLAT_OK, pos_orch_child_echo_with_client(child1_client, m.c_str(), echo_buf, sizeof(echo_buf), &res,
-                                                            2000, nullptr));
+                                                            timeout_from_ms(2000), nullptr));
         // [確認_正常系] - 持続接続経由の連続エコー バックが成功すること。
         EXPECT_EQ(m, std::string(echo_buf));
     }
@@ -242,19 +250,20 @@ TEST(orchestrationE2ETest, FullLifecycleAndCrashRecovery)
     ASSERT_TRUE(wait_child_state(&cfg, 2U, POS_CHILD_STATE_CRASHED, &crashed_st, 5000));
     // [確認_異常系] - 子 2 の予期せぬ終了を検知して CRASHED 状態になること。
     std::this_thread::sleep_for(std::chrono::milliseconds(250));
-    ASSERT_EQ(CPLAT_OK, pos_orch_child_status(&cfg, 2U, &crashed_st, 2000, nullptr));
+    ASSERT_EQ(CPLAT_OK, pos_orch_child_status(&cfg, 2U, &crashed_st, timeout_from_ms(2000), nullptr));
     EXPECT_EQ(POS_CHILD_STATE_CRASHED, crashed_st.state); // [確認_異常系] - 時間が経過しても自動再起動されないこと。
     EXPECT_EQ(0U, crashed_st.pid);                        // [確認_異常系] - CRASHED 時の PID が 0 であること。
     EXPECT_EQ(1U, crashed_st.has_last_exit_code);         // [確認_異常系] - 終了コードが記録されていること。
     EXPECT_EQ(1U, crashed_st.start_count);                // [確認_異常系] - 起動回数が増えていないこと。
 
     char dummy_buf[32] = {};
-    EXPECT_NE(CPLAT_OK, pos_orch_child_echo(&cfg, 2U, "dead", dummy_buf, sizeof(dummy_buf), nullptr, 500, nullptr));
+    EXPECT_NE(CPLAT_OK, pos_orch_child_echo(&cfg, 2U, "dead", dummy_buf, sizeof(dummy_buf), nullptr,
+                                            timeout_from_ms(500), nullptr));
     // [確認_異常系] - CRASHED 状態の子 2 への直接エコー バックが失敗すること。
 
     // Act & Assert 4: 外部からの child-start 2 で復帰することを確認
     pos_child_status restarted_st{};
-    ASSERT_EQ(CPLAT_OK, pos_orch_child_start(&cfg, 2U, &restarted_st, 8000, nullptr));
+    ASSERT_EQ(CPLAT_OK, pos_orch_child_start(&cfg, 2U, &restarted_st, timeout_from_ms(8000), nullptr));
     // [確認_正常系] - child-start 2 により子 2 が再起動すること。
     EXPECT_EQ(POS_CHILD_STATE_RUNNING, restarted_st.state);
     EXPECT_GT(restarted_st.pid, 0U);
@@ -262,25 +271,27 @@ TEST(orchestrationE2ETest, FullLifecycleAndCrashRecovery)
     EXPECT_EQ(2U, restarted_st.start_count);     // [確認_正常系] - start_count が 2 になっていること。
 
     pos_child_echo_result recovered_res{};
-    ASSERT_EQ(CPLAT_OK,
-              pos_orch_child_echo(&cfg, 2U, "recovered", dummy_buf, sizeof(dummy_buf), &recovered_res, 2000, nullptr));
+    ASSERT_EQ(CPLAT_OK, pos_orch_child_echo(&cfg, 2U, "recovered", dummy_buf, sizeof(dummy_buf), &recovered_res,
+                                            timeout_from_ms(2000), nullptr));
     EXPECT_STREQ("recovered", dummy_buf);
     EXPECT_EQ(restarted_st.pid, recovered_res.child_pid);
 
     // Act & Assert 5: child-stop 3 (IPC グレースフル停止) → STOPPED → child-start 3 で復帰
     pos_child_status stopped_st{};
-    ASSERT_EQ(CPLAT_OK, pos_orch_child_stop(&cfg, 3U, &stopped_st, 5000, nullptr));
+    ASSERT_EQ(CPLAT_OK, pos_orch_child_stop(&cfg, 3U, &stopped_st, timeout_from_ms(5000), nullptr));
     EXPECT_EQ(POS_CHILD_STATE_STOPPED, stopped_st.state); // [確認_正常系] - child-stop 3 で STOPPED になること。
     EXPECT_EQ(0U, stopped_st.pid);
-    EXPECT_NE(CPLAT_OK, pos_orch_child_echo(&cfg, 3U, "stopped", dummy_buf, sizeof(dummy_buf), nullptr, 500, nullptr));
+    EXPECT_NE(CPLAT_OK, pos_orch_child_echo(&cfg, 3U, "stopped", dummy_buf, sizeof(dummy_buf), nullptr,
+                                            timeout_from_ms(500), nullptr));
 
-    ASSERT_EQ(CPLAT_OK, pos_orch_child_start(&cfg, 3U, &restarted_st, 8000, nullptr));
+    ASSERT_EQ(CPLAT_OK, pos_orch_child_start(&cfg, 3U, &restarted_st, timeout_from_ms(8000), nullptr));
     EXPECT_EQ(POS_CHILD_STATE_RUNNING, restarted_st.state);
     EXPECT_EQ(2U, restarted_st.start_count);
 
     // Act & Assert 6: parent-stop → 全子プロセスと親プロセスが正常終了しソケットが残らないことを確認
-    ASSERT_EQ(CPLAT_OK, pos_orch_parent_stop(&cfg, 8000, nullptr));
-    ASSERT_EQ(CPLAT_OK, cplat_process_timed_wait(parent_proc, 8000)); // [確認_正常系] - 親プロセスが終了すること。
+    ASSERT_EQ(CPLAT_OK, pos_orch_parent_stop(&cfg, timeout_from_ms(8000), nullptr));
+    ASSERT_EQ(CPLAT_OK,
+              cplat_process_wait(parent_proc, timeout_from_ms(8000))); // [確認_正常系] - 親プロセスが終了すること。
     int parent_exit = -1;
     ASSERT_EQ(CPLAT_OK, cplat_process_get_exit_code(parent_proc, &parent_exit));
     EXPECT_EQ(0, parent_exit); // [確認_正常系] - 親プロセスが終了コード 0 で正常終了すること。
@@ -339,7 +350,8 @@ TEST(orchestrationE2ETest, ExitedStateAndTransitionRules)
     // Act 1: 親を経由せず、子 3 へ直接停止を要求する
     pos_ipc_endpoint child3_ep{};
     ASSERT_EQ(CPLAT_OK, pos_orch_make_child_endpoint(&cfg, 3U, &child3_ep));
-    (void)pos_ipc_call(&child3_ep, POS_ORCH_METHOD_CHILD_SELF_STOP, nullptr, 0U, nullptr, 0U, nullptr, nullptr, 2000,
+    (void)pos_ipc_call(&child3_ep, POS_ORCH_METHOD_CHILD_SELF_STOP, nullptr, 0U, nullptr, 0U, nullptr, nullptr,
+                       timeout_from_ms(2000),
                        nullptr); // [手順] - 子 3 へ直接停止を要求する。
     pos_child_status exited_st{};
     const bool exited = wait_child_state(&cfg, 3U, POS_CHILD_STATE_EXITED, &exited_st, 5000);
@@ -358,7 +370,7 @@ TEST(orchestrationE2ETest, ExitedStateAndTransitionRules)
     std::thread starter(
         [&cfg, &start_done, &start_rc, &start_st]()
         {
-            start_rc = pos_orch_child_start(&cfg, 3U, &start_st, 8000, nullptr);
+            start_rc = pos_orch_child_start(&cfg, 3U, &start_st, timeout_from_ms(8000), nullptr);
             start_done.store(true);
         });
     int busy_count = 0;
@@ -368,7 +380,7 @@ TEST(orchestrationE2ETest, ExitedStateAndTransitionRules)
     while (!start_done.load() && (busy_count == 0))
     {
         pos_child_status st{};
-        const int rc = pos_orch_child_stop(&cfg, 3U, &st, 2000, nullptr);
+        const int rc = pos_orch_child_stop(&cfg, 3U, &st, timeout_from_ms(2000), nullptr);
         if (rc == CPLAT_ERR_BUSY)
         {
             busy_count++;
@@ -391,10 +403,11 @@ TEST(orchestrationE2ETest, ExitedStateAndTransitionRules)
 
     starter.join();
     pos_child_status final_st{};
-    ASSERT_EQ(CPLAT_OK, pos_orch_child_status(&cfg, 3U, &final_st, 2000, nullptr));
+    ASSERT_EQ(CPLAT_OK, pos_orch_child_status(&cfg, 3U, &final_st, timeout_from_ms(2000), nullptr));
     char echo_buf[32] = {};
     pos_child_echo_result echo_res{};
-    const int echo_rc = pos_orch_child_echo(&cfg, 3U, "after", echo_buf, sizeof(echo_buf), &echo_res, 2000, nullptr);
+    const int echo_rc =
+        pos_orch_child_echo(&cfg, 3U, "after", echo_buf, sizeof(echo_buf), &echo_res, timeout_from_ms(2000), nullptr);
 
     // Assert 2
     EXPECT_EQ(CPLAT_OK, start_rc);  // [確認_正常系] - 起動の要求が成功すること。
@@ -405,8 +418,8 @@ TEST(orchestrationE2ETest, ExitedStateAndTransitionRules)
     EXPECT_EQ(final_st.pid, echo_res.child_pid);        // [確認_正常系] - 親が管理する PID の子が応答すること。
 
     // Cleanup
-    ASSERT_EQ(CPLAT_OK, pos_orch_parent_stop(&cfg, 8000, nullptr));
-    ASSERT_EQ(CPLAT_OK, cplat_process_timed_wait(parent_proc, 8000));
+    ASSERT_EQ(CPLAT_OK, pos_orch_parent_stop(&cfg, timeout_from_ms(8000), nullptr));
+    ASSERT_EQ(CPLAT_OK, cplat_process_wait(parent_proc, timeout_from_ms(8000)));
     cplat_process_dispose(parent_proc);
     std::filesystem::remove_all(temp_dir, ec);
 }

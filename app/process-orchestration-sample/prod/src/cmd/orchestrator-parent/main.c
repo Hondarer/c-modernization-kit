@@ -11,12 +11,13 @@
  */
 
 #include <process_orchestration/ipc.h>
+#include <process_orchestration/ipc_transport.h>
 #include <process_orchestration/orchestrator.h>
 #include <process_orchestration/orchestrator_protocol.h>
 
 #include <cplat/argparser/argparser.h>
 #include <cplat/base/platform.h>
-#include <cplat/clock/clock.h>
+#include <cplat/clock/timespan.h>
 #include <cplat/console/console.h>
 #include <cplat/crt/path.h>
 #include <cplat/crt/stdio.h>
@@ -31,9 +32,12 @@
 #include <string.h>
 
 #define POS_PARENT_DEFAULT_STOP_TIMEOUT_MS 3000
-#define POS_PARENT_CHILD_START_TIMEOUT_MS  5000
-#define POS_PARENT_PING_INTERVAL_MS        20
-#define POS_PARENT_MONITOR_INTERVAL_MS     50
+
+static const cplat_timespan k_parent_child_start_timeout = {5, 0};
+static const cplat_timespan k_parent_ping_interval = {0, 20000000};
+static const cplat_timespan k_parent_monitor_interval = {0, 50000000};
+static const cplat_timespan k_parent_child_ping_timeout = {0, 200000000};
+static const cplat_timespan k_parent_child_terminate_wait = {3, 0};
 
 typedef struct pos_managed_child
 {
@@ -53,7 +57,8 @@ typedef struct pos_parent_state
     cplat_local_lock *lock;
     cplat_condvar *stop_cv;
     cplat_thread *monitor_thread;
-    int child_stop_timeout_ms;
+    cplat_timespan child_stop_timeout;
+    int stop_attempt_count;
     int stop_requested;
     int monitor_stopping;
     int pad;
@@ -176,12 +181,7 @@ static void reap_exited_children_locked(pos_parent_state *state);
  */
 static int wait_for_child_ping(const pos_orch_config *config, uint32_t child_id, cplat_process *proc,
                                uint32_t *pid_out);
-
-/**
- *  @brief          単調時計の現在時刻 [ms] を返します。
- *  @return         単調時計の現在時刻 [ms] を返します。
- */
-static uint64_t now_monotonic_ms(void);
+static int wait_process(cplat_process *proc, cplat_timespan timeout);
 
 int main(int argc, char *argv[])
 {
@@ -191,11 +191,15 @@ int main(int argc, char *argv[])
     const char *base_dir = NULL;
     const char *backend_str = "default";
     int child_stop_timeout_ms = POS_PARENT_DEFAULT_STOP_TIMEOUT_MS;
+    cplat_timespan server_stop_timeout = {POS_IPC_DEFAULT_STOP_TIMEOUT_SECONDS, 0};
     pos_parent_state state;
     pos_ipc_endpoint parent_ep;
     pos_ipc_server *server = NULL;
     cplat_error detail;
     uint32_t i;
+    cplat_timespan retry_window;
+    int64_t retry_window_ns;
+    int64_t retry_interval_ns;
     int rc;
 
     cplat_console_init();
@@ -256,7 +260,19 @@ int main(int argc, char *argv[])
     state.config.namespace_name = "pos";
     state.config.instance_name = instance_str;
     state.config.custom_dir = base_dir;
-    state.child_stop_timeout_ms = child_stop_timeout_ms;
+    rc = cplat_timespan_from_milliseconds(child_stop_timeout_ms, &state.child_stop_timeout);
+    if (rc != CPLAT_OK)
+    {
+        return 2;
+    }
+    rc = cplat_timespan_add(&k_parent_child_start_timeout, &state.child_stop_timeout, &retry_window);
+    if ((rc != CPLAT_OK) || (cplat_timespan_to_nanoseconds(&retry_window, &retry_window_ns) != CPLAT_OK) ||
+        (cplat_timespan_to_nanoseconds(&k_parent_ping_interval, &retry_interval_ns) != CPLAT_OK) ||
+        (retry_interval_ns <= 0))
+    {
+        return 2;
+    }
+    state.stop_attempt_count = (int)(retry_window_ns / retry_interval_ns) + 1;
 
     /* 子プロセスへ渡す引数は、収まらない場合に切り詰めず、エラーにする。 */
     if ((cplat_strcpy(state.scope_arg, sizeof(state.scope_arg), scope_str) != CPLAT_OK) ||
@@ -325,11 +341,11 @@ int main(int argc, char *argv[])
 
     (void)cplat_thread_create(&state.monitor_thread, monitor_thread_main, &state);
 
-    cplat_local_lock_lock(state.lock);
+    cplat_local_lock_lock(state.lock, cplat_timespan_infinity());
 
     while (state.stop_requested == 0)
     {
-        cplat_condvar_wait(state.stop_cv, state.lock);
+        cplat_condvar_wait(state.stop_cv, state.lock, cplat_timespan_infinity());
     }
 
     state.monitor_stopping = 1;
@@ -338,7 +354,7 @@ int main(int argc, char *argv[])
 
     if (state.monitor_thread != NULL)
     {
-        cplat_thread_join(state.monitor_thread);
+        cplat_thread_join(state.monitor_thread, cplat_timespan_infinity());
         state.monitor_thread = NULL;
     }
 
@@ -348,7 +364,7 @@ int main(int argc, char *argv[])
      * 停止が期限内に終わらない場合は、ログを残し、dispose を呼ばずにプロセスを終了する (意図的なリーク)。
      * 資源のリークより、終了処理が停止しないことを優先する。
      */
-    if (pos_ipc_server_stop(server, POS_IPC_DEFAULT_STOP_TIMEOUT_MS, NULL) == CPLAT_ERR_TIMEOUT)
+    if (pos_ipc_server_stop(server, server_stop_timeout, NULL) == CPLAT_ERR_TIMEOUT)
     {
         (void)cplat_fprintf(stderr, "サーバーの停止が期限内に終わりませんでした。資源を解放せずに終了します。\n");
         return 1;
@@ -393,7 +409,7 @@ static void on_shutdown_request(const cplat_shutdown_event *event, void *context
 
     if (state != NULL)
     {
-        cplat_local_lock_lock(state->lock);
+        cplat_local_lock_lock(state->lock, cplat_timespan_infinity());
         state->stop_requested = 1;
         cplat_condvar_broadcast(state->stop_cv);
         cplat_local_lock_unlock(state->lock);
@@ -414,7 +430,7 @@ static int handle_parent_stop(uint32_t method_id, const void *request_data, size
 
     stop_all_children(state);
 
-    cplat_local_lock_lock(state->lock);
+    cplat_local_lock_lock(state->lock, cplat_timespan_infinity());
     state->stop_requested = 1;
     cplat_condvar_broadcast(state->stop_cv);
     cplat_local_lock_unlock(state->lock);
@@ -516,7 +532,7 @@ static int handle_child_status(uint32_t method_id, const void *request_data, siz
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
 
-    cplat_local_lock_lock(state->lock);
+    cplat_local_lock_lock(state->lock, cplat_timespan_infinity());
     reap_exited_children_locked(state);
     status = state->children[child_id - POS_ORCH_CHILD_ID_MIN].status;
     cplat_local_lock_unlock(state->lock);
@@ -531,12 +547,12 @@ static void monitor_thread_main(void *arg)
 {
     pos_parent_state *state = (pos_parent_state *)arg;
 
-    cplat_local_lock_lock(state->lock);
+    cplat_local_lock_lock(state->lock, cplat_timespan_infinity());
 
     while (state->monitor_stopping == 0)
     {
         reap_exited_children_locked(state);
-        (void)cplat_condvar_timed_wait(state->stop_cv, state->lock, POS_PARENT_MONITOR_INTERVAL_MS);
+        (void)cplat_condvar_wait(state->stop_cv, state->lock, k_parent_monitor_interval);
     }
 
     cplat_local_lock_unlock(state->lock);
@@ -558,7 +574,7 @@ static int start_child(pos_parent_state *state, uint32_t child_id, pos_child_sta
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
 
-    cplat_local_lock_lock(state->lock);
+    cplat_local_lock_lock(state->lock, cplat_timespan_infinity());
     reap_exited_children_locked(state);
     slot = &state->children[child_id - POS_ORCH_CHILD_ID_MIN];
     if ((slot->status.state == POS_CHILD_STATE_RUNNING) || (slot->status.state == POS_CHILD_STATE_STARTING) ||
@@ -610,7 +626,7 @@ static int start_child(pos_parent_state *state, uint32_t child_id, pos_child_sta
 
     if (rc != CPLAT_OK)
     {
-        cplat_local_lock_lock(state->lock);
+        cplat_local_lock_lock(state->lock, cplat_timespan_infinity());
         slot->status.state = POS_CHILD_STATE_CRASHED;
         slot->status.pid = 0U;
 
@@ -629,10 +645,10 @@ static int start_child(pos_parent_state *state, uint32_t child_id, pos_child_sta
         int exit_code = 0;
         int has_code = 0;
 
-        if (cplat_process_timed_wait(proc, CPLAT_NO_WAIT) != CPLAT_OK)
+        if (wait_process(proc, cplat_timespan_zero()) != CPLAT_OK)
         {
             (void)cplat_process_terminate(proc);
-            (void)cplat_process_timed_wait(proc, CPLAT_PROCESS_TERMINATE_WAIT_MS);
+            (void)wait_process(proc, k_parent_child_terminate_wait);
         }
 
         if (cplat_process_get_exit_code(proc, &exit_code) == CPLAT_OK)
@@ -642,7 +658,7 @@ static int start_child(pos_parent_state *state, uint32_t child_id, pos_child_sta
 
         cplat_process_dispose(proc);
 
-        cplat_local_lock_lock(state->lock);
+        cplat_local_lock_lock(state->lock, cplat_timespan_infinity());
         slot->status.state = POS_CHILD_STATE_CRASHED;
         slot->status.pid = 0U;
 
@@ -661,7 +677,7 @@ static int start_child(pos_parent_state *state, uint32_t child_id, pos_child_sta
         return rc;
     }
 
-    cplat_local_lock_lock(state->lock);
+    cplat_local_lock_lock(state->lock, cplat_timespan_infinity());
     slot->proc = proc;
     slot->status.state = POS_CHILD_STATE_RUNNING;
     slot->status.pid = child_pid;
@@ -681,7 +697,7 @@ static int stop_child(pos_parent_state *state, uint32_t child_id, pos_child_stat
     pos_managed_child *slot;
     cplat_process *proc = NULL;
     pos_ipc_endpoint child_ep;
-    uint64_t deadline_ms;
+    pos_ipc_deadline deadline;
     int exit_code = 0;
     int has_code = 0;
     int wait_rc;
@@ -691,7 +707,7 @@ static int stop_child(pos_parent_state *state, uint32_t child_id, pos_child_stat
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
 
-    cplat_local_lock_lock(state->lock);
+    cplat_local_lock_lock(state->lock, cplat_timespan_infinity());
     reap_exited_children_locked(state);
     slot = &state->children[child_id - POS_ORCH_CHILD_ID_MIN];
 
@@ -721,26 +737,30 @@ static int stop_child(pos_parent_state *state, uint32_t child_id, pos_child_stat
     slot->proc = NULL;
     cplat_local_lock_unlock(state->lock);
 
-    /* 停止要求の送信と終了待ちを合わせて、1 つの期限 (child_stop_timeout_ms) に収める。 */
-    deadline_ms = now_monotonic_ms() + (uint64_t)state->child_stop_timeout_ms;
+    /* 停止要求の送信と終了待ちを合わせて、1 つの期限 (child_stop_timeout) に収める。 */
+    wait_rc = pos_ipc_deadline_from_timeout(state->child_stop_timeout, &deadline);
 
-    if (pos_orch_make_child_endpoint(&state->config, child_id, &child_ep) == CPLAT_OK)
+    if ((wait_rc == CPLAT_OK) && (pos_orch_make_child_endpoint(&state->config, child_id, &child_ep) == CPLAT_OK))
     {
         size_t resp_len = 0U;
         (void)pos_ipc_call(&child_ep, POS_ORCH_METHOD_CHILD_SELF_STOP, NULL, 0U, NULL, 0U, &resp_len, NULL,
-                           state->child_stop_timeout_ms, NULL);
+                           state->child_stop_timeout, NULL);
     }
 
+    if (wait_rc == CPLAT_OK)
     {
-        uint64_t now = now_monotonic_ms();
-        int remaining_ms = (now >= deadline_ms) ? 0 : (int)(deadline_ms - now);
-        wait_rc = cplat_process_timed_wait(proc, remaining_ms);
+        cplat_timespan remaining;
+        wait_rc = pos_ipc_deadline_remaining(deadline, &remaining);
+        if (wait_rc == CPLAT_OK)
+        {
+            wait_rc = wait_process(proc, remaining);
+        }
     }
 
     if (wait_rc != CPLAT_OK)
     {
         (void)cplat_process_terminate(proc);
-        (void)cplat_process_timed_wait(proc, CPLAT_PROCESS_TERMINATE_WAIT_MS);
+        (void)wait_process(proc, k_parent_child_terminate_wait);
     }
 
     if (cplat_process_get_exit_code(proc, &exit_code) == CPLAT_OK)
@@ -750,7 +770,7 @@ static int stop_child(pos_parent_state *state, uint32_t child_id, pos_child_stat
 
     cplat_process_dispose(proc);
 
-    cplat_local_lock_lock(state->lock);
+    cplat_local_lock_lock(state->lock, cplat_timespan_infinity());
     slot->status.state = POS_CHILD_STATE_STOPPED;
     slot->status.pid = 0U;
 
@@ -773,8 +793,7 @@ static int stop_child(pos_parent_state *state, uint32_t child_id, pos_child_stat
 static void stop_all_children(pos_parent_state *state)
 {
     uint32_t id;
-    int max_attempts =
-        ((POS_PARENT_CHILD_START_TIMEOUT_MS + state->child_stop_timeout_ms) / POS_PARENT_PING_INTERVAL_MS) + 1;
+    int max_attempts = state->stop_attempt_count;
 
     for (id = POS_ORCH_CHILD_ID_MIN; id <= POS_ORCH_CHILD_ID_MAX; ++id)
     {
@@ -788,7 +807,7 @@ static void stop_all_children(pos_parent_state *state)
                 break;
             }
 
-            cplat_sleep_ms(POS_PARENT_PING_INTERVAL_MS);
+            cplat_sleep(k_parent_ping_interval);
         }
     }
 }
@@ -802,7 +821,7 @@ static void reap_exited_children_locked(pos_parent_state *state)
         pos_managed_child *slot = &state->children[i];
         if ((slot->proc != NULL) && (slot->status.state == POS_CHILD_STATE_RUNNING))
         {
-            if (cplat_process_timed_wait(slot->proc, CPLAT_NO_WAIT) == CPLAT_OK)
+            if (wait_process(slot->proc, cplat_timespan_zero()) == CPLAT_OK)
             {
                 int exit_code = 0;
                 int normal_exit = 0;
@@ -832,9 +851,15 @@ static void reap_exited_children_locked(pos_parent_state *state)
 static int wait_for_child_ping(const pos_orch_config *config, uint32_t child_id, cplat_process *proc, uint32_t *pid_out)
 {
     pos_ipc_endpoint child_ep;
-    uint64_t deadline_ms = now_monotonic_ms() + (uint64_t)POS_PARENT_CHILD_START_TIMEOUT_MS;
+    pos_ipc_deadline deadline;
     uint32_t expected_pid = 0U;
     int rc;
+
+    rc = pos_ipc_deadline_from_timeout(k_parent_child_start_timeout, &deadline);
+    if (rc != CPLAT_OK)
+    {
+        return rc;
+    }
 
     rc = pos_orch_make_child_endpoint(config, child_id, &child_ep);
     if (rc != CPLAT_OK)
@@ -857,13 +882,13 @@ static int wait_for_child_ping(const pos_orch_config *config, uint32_t child_id,
         uint32_t resp_id = 0U;
         uint32_t resp_pid = 0U;
 
-        if (cplat_process_timed_wait(proc, CPLAT_NO_WAIT) == CPLAT_OK)
+        if (wait_process(proc, cplat_timespan_zero()) == CPLAT_OK)
         {
             return CPLAT_ERR_EOF;
         }
 
-        rc = pos_ipc_call(&child_ep, POS_ORCH_METHOD_CHILD_PING, NULL, 0U, resp, sizeof(resp), &resp_len, &status, 200,
-                          NULL);
+        rc = pos_ipc_call(&child_ep, POS_ORCH_METHOD_CHILD_PING, NULL, 0U, resp, sizeof(resp), &resp_len, &status,
+                          k_parent_child_ping_timeout, NULL);
         if ((rc == CPLAT_OK) && (status == CPLAT_OK))
         {
             if ((pos_orch_decode_identity(resp, resp_len, &resp_id, &resp_pid) == CPLAT_OK) && (resp_id == child_id) &&
@@ -874,19 +899,19 @@ static int wait_for_child_ping(const pos_orch_config *config, uint32_t child_id,
             }
         }
 
-        if (now_monotonic_ms() >= deadline_ms)
         {
-            return CPLAT_ERR_TIMEOUT;
+            cplat_timespan remaining;
+            if ((pos_ipc_deadline_remaining(deadline, &remaining) != CPLAT_OK) || cplat_timespan_is_zero(remaining))
+            {
+                return CPLAT_ERR_TIMEOUT;
+            }
         }
 
-        (void)cplat_process_timed_wait(proc, POS_PARENT_PING_INTERVAL_MS);
+        (void)wait_process(proc, k_parent_ping_interval);
     }
 }
 
-static uint64_t now_monotonic_ms(void)
+static int wait_process(cplat_process *proc, cplat_timespan timeout)
 {
-    uint64_t ms = 0U;
-    (void)cplat_clock_get_monotonic_ms(&ms);
-
-    return ms;
+    return cplat_process_wait(proc, timeout);
 }

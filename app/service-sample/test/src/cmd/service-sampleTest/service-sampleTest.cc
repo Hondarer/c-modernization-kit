@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include <cplat/clock/timespan.h>
 #include <cplat/service/service.h>
 #include "service-sample.h"
 
@@ -21,6 +22,7 @@ using testing::NotNull;
 using testing::Return;
 using testing::SetArgPointee;
 using testing::StrEq;
+using testing::Truly;
 
 extern "C" int __real_main(int argc, char *argv[]);
 
@@ -847,10 +849,12 @@ TEST(serviceSampleTest, sample_callbacks_execute_cleanly)
     cplat_service_event_info ev = {CPLAT_SERVICE_EVENT_SESSION_LOGON, 0U, "100"};
 
     // Pre-Assert
-    EXPECT_CALL(mock_cplat, cplat_service_wait_for_stop(1000))
+    EXPECT_CALL(mock_cplat, cplat_service_wait_for_stop(Truly([](cplat_timespan timeout) {
+                    return timeout.tv_sec == 1 && timeout.tv_nsec == 0;
+                })))
         .WillOnce(Return(CPLAT_ERR_TIMEOUT))
         .WillOnce(Return(
-            CPLAT_OK)); // [Pre-Assert確認_正常系] - cplat_service_wait_for_stop() が 1000 を指定して 2 回呼び出されること。
+            CPLAT_OK)); // [Pre-Assert確認_正常系] - cplat_service_wait_for_stop() が 1 秒を指定して 2 回呼び出されること。
     // [Pre-Assert手順] - cplat_service_wait_for_stop() から 1 回目は CPLAT_ERR_TIMEOUT、2 回目は CPLAT_OK を返す。
     EXPECT_CALL(mock_cplat, cplat_service_set_status_text(NotNull()))
         .Times(

@@ -75,12 +75,12 @@ struct pos_ipc_transport_reactor
 /**
  *  @brief          接続先へ期限まで接続を試み、接続ハンドルを返します。
  *  @param[in]      resolved    解決済みのエンドポイント。
- *  @param[in]      deadline_ms 期限の時刻 [ms] (`POS_IPC_DEADLINE_NONE` は期限なし)。
+ *  @param[in]      deadline 単調時計の期限。期限なしの場合は `deadline.infinite` が 1。
  *  @param[out]     conn_out    接続したハンドルの格納先。
  *  @param[out]     detail_out  詳細エラーの格納先。NULL 可。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
-static int pipe_win_client_connect(const pos_ipc_resolved_endpoint *resolved, uint64_t deadline_ms,
+static int pipe_win_client_connect(const pos_ipc_resolved_endpoint *resolved, pos_ipc_deadline deadline,
                                    pos_ipc_transport_conn **conn_out, cplat_error *detail_out);
 
 /**
@@ -88,11 +88,11 @@ static int pipe_win_client_connect(const pos_ipc_resolved_endpoint *resolved, ui
  *  @param[in]      conn        対象の接続。
  *  @param[in]      buf         送信するデータ。
  *  @param[in]      len         長さ [byte]。
- *  @param[in]      deadline_ms 期限の時刻 [ms] (`POS_IPC_DEADLINE_NONE` は期限なし)。
+ *  @param[in]      deadline 単調時計の期限。期限なしの場合は `deadline.infinite` が 1。
  *  @param[out]     detail_out  詳細エラーの格納先。NULL 可。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
-static int pipe_win_conn_send_all(pos_ipc_transport_conn *conn, const void *buf, size_t len, uint64_t deadline_ms,
+static int pipe_win_conn_send_all(pos_ipc_transport_conn *conn, const void *buf, size_t len, pos_ipc_deadline deadline,
                                   cplat_error *detail_out);
 
 /**
@@ -100,11 +100,11 @@ static int pipe_win_conn_send_all(pos_ipc_transport_conn *conn, const void *buf,
  *  @param[in]      conn        対象の接続。
  *  @param[out]     buf         受信したデータの格納先。
  *  @param[in]      len         長さ [byte]。
- *  @param[in]      deadline_ms 期限の時刻 [ms] (`POS_IPC_DEADLINE_NONE` は期限なし)。
+ *  @param[in]      deadline 単調時計の期限。期限なしの場合は `deadline.infinite` が 1。
  *  @param[out]     detail_out  詳細エラーの格納先。NULL 可。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
-static int pipe_win_conn_recv_all(pos_ipc_transport_conn *conn, void *buf, size_t len, uint64_t deadline_ms,
+static int pipe_win_conn_recv_all(pos_ipc_transport_conn *conn, void *buf, size_t len, pos_ipc_deadline deadline,
                                   cplat_error *detail_out);
 
 /**
@@ -181,15 +181,16 @@ static void pipe_win_reactor_remove_conn(pos_ipc_transport_reactor *reactor, pos
 /**
  *  @brief          受け付けと読み取り可能のイベントを待ちます。
  *  @param[in]      reactor         対象のリアクター。
- *  @param[in]      timeout_ms      タイムアウト [ms]。
+ *  @param[in]      timeout         待機時間。無期限を指定できます。
  *  @param[out]     events_out      イベントの格納先。
  *  @param[in]      max_events      @p events_out の要素数。
  *  @param[out]     event_count_out 返したイベントの件数の格納先。
  *  @param[out]     detail_out      詳細エラーの格納先。NULL 可。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
-static int pipe_win_reactor_wait(pos_ipc_transport_reactor *reactor, int timeout_ms, pos_ipc_reactor_event *events_out,
-                                 size_t max_events, size_t *event_count_out, cplat_error *detail_out);
+static int pipe_win_reactor_wait(pos_ipc_transport_reactor *reactor, cplat_timespan timeout,
+                                 pos_ipc_reactor_event *events_out, size_t max_events, size_t *event_count_out,
+                                 cplat_error *detail_out);
 
 /**
  *  @brief          待機中のリアクターを起こします。
@@ -228,23 +229,23 @@ static int start_async_accept(pos_ipc_transport_reactor *reactor, HANDLE existin
  *  @param[in,out]  buf             送受信するデータ。
  *  @param[in]      len             長さ [byte]。
  *  @param[out]     transferred_out 転送したバイト数の格納先。
- *  @param[in]      deadline_ms     期限の時刻 [ms] (`POS_IPC_DEADLINE_NONE` は期限なし)。
+ *  @param[in]      deadline     単調時計の期限。期限なしの場合は `deadline.infinite` が 1。
  *  @param[out]     detail_out      詳細エラーの格納先。NULL 可。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
 static int run_overlapped(HANDLE handle, int is_write, void *buf, DWORD len, DWORD *transferred_out,
-                          uint64_t deadline_ms, cplat_error *detail_out);
+                          pos_ipc_deadline deadline, cplat_error *detail_out);
 
 /**
  *  @brief          重ね合わせ入出力の完了を期限まで待ち、期限切れでは取り消して完了を待ってから戻ります。
  *  @param[in]      handle          対象のハンドル。
  *  @param[in]      ov              対象の OVERLAPPED 構造体。
  *  @param[out]     transferred_out 転送したバイト数の格納先。
- *  @param[in]      deadline_ms     期限の時刻 [ms] (`POS_IPC_DEADLINE_NONE` は期限なし)。
+ *  @param[in]      deadline     単調時計の期限。期限なしの場合は `deadline.infinite` が 1。
  *  @param[out]     detail_out      詳細エラーの格納先。NULL 可。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
-static int wait_overlapped_io(HANDLE handle, OVERLAPPED *ov, DWORD *transferred_out, uint64_t deadline_ms,
+static int wait_overlapped_io(HANDLE handle, OVERLAPPED *ov, DWORD *transferred_out, pos_ipc_deadline deadline,
                               cplat_error *detail_out);
 
 /**
@@ -268,7 +269,7 @@ const pos_ipc_transport_ops *pos_ipc_transport_pipe_windows_ops(void)
     return &g_pipe_win_ops;
 }
 
-static int pipe_win_client_connect(const pos_ipc_resolved_endpoint *resolved, uint64_t deadline_ms,
+static int pipe_win_client_connect(const pos_ipc_resolved_endpoint *resolved, pos_ipc_deadline deadline,
                                    pos_ipc_transport_conn **conn_out, cplat_error *detail_out)
 {
     HANDLE handle = INVALID_HANDLE_VALUE;
@@ -295,7 +296,7 @@ static int pipe_win_client_connect(const pos_ipc_resolved_endpoint *resolved, ui
             DWORD err = GetLastError();
             if (err == ERROR_PIPE_BUSY)
             {
-                if (pos_ipc_deadline_remaining_ms(deadline_ms) == 0)
+                if (pos_ipc_deadline_remaining_ms(deadline) == 0)
                 {
                     return CPLAT_ERR_TIMEOUT;
                 }
@@ -339,7 +340,7 @@ static int pipe_win_client_connect(const pos_ipc_resolved_endpoint *resolved, ui
     return CPLAT_OK;
 }
 
-static int pipe_win_conn_send_all(pos_ipc_transport_conn *conn, const void *buf, size_t len, uint64_t deadline_ms,
+static int pipe_win_conn_send_all(pos_ipc_transport_conn *conn, const void *buf, size_t len, pos_ipc_deadline deadline,
                                   cplat_error *detail_out)
 {
     const uint8_t *ptr = (const uint8_t *)buf;
@@ -350,8 +351,8 @@ static int pipe_win_conn_send_all(pos_ipc_transport_conn *conn, const void *buf,
         DWORD written = 0U;
         size_t chunk = len - sent;
         DWORD write_len = (chunk > (size_t)INT32_MAX) ? (DWORD)INT32_MAX : (DWORD)chunk;
-        int rc = run_overlapped(conn->handle, 1, (void *)(uintptr_t)(ptr + sent), write_len, &written, deadline_ms,
-                                detail_out);
+        int rc =
+            run_overlapped(conn->handle, 1, (void *)(uintptr_t)(ptr + sent), write_len, &written, deadline, detail_out);
         if (rc != CPLAT_OK)
         {
             return rc;
@@ -363,7 +364,7 @@ static int pipe_win_conn_send_all(pos_ipc_transport_conn *conn, const void *buf,
     return CPLAT_OK;
 }
 
-static int pipe_win_conn_recv_all(pos_ipc_transport_conn *conn, void *buf, size_t len, uint64_t deadline_ms,
+static int pipe_win_conn_recv_all(pos_ipc_transport_conn *conn, void *buf, size_t len, pos_ipc_deadline deadline,
                                   cplat_error *detail_out)
 {
     uint8_t *ptr = (uint8_t *)buf;
@@ -381,7 +382,7 @@ static int pipe_win_conn_recv_all(pos_ipc_transport_conn *conn, void *buf, size_
         DWORD nread = 0U;
         size_t chunk = len - received;
         DWORD read_len = (chunk > (size_t)INT32_MAX) ? (DWORD)INT32_MAX : (DWORD)chunk;
-        int rc = run_overlapped(conn->handle, 0, ptr + received, read_len, &nread, deadline_ms, detail_out);
+        int rc = run_overlapped(conn->handle, 0, ptr + received, read_len, &nread, deadline, detail_out);
         if (rc != CPLAT_OK)
         {
             return rc;
@@ -448,7 +449,8 @@ static int pipe_win_conn_recv_some(pos_ipc_transport_conn *conn, void *buf, size
             DWORD nread = 0U;
             size_t want = capacity - got;
             DWORD read_len = (want > (size_t)available) ? available : (DWORD)want;
-            int rc = run_overlapped(conn->handle, 0, ptr + got, read_len, &nread, POS_IPC_DEADLINE_NONE, detail_out);
+            const pos_ipc_deadline deadline = {1, 0U, {0, 0}};
+            int rc = run_overlapped(conn->handle, 0, ptr + got, read_len, &nread, deadline, detail_out);
             if (rc != CPLAT_OK)
             {
                 return rc;
@@ -616,7 +618,7 @@ static int pipe_win_reactor_add_conn(pos_ipc_transport_reactor *reactor, pos_ipc
 {
     DWORD nread = 0U;
 
-    cplat_local_lock_lock(reactor->lock);
+    cplat_local_lock_lock(reactor->lock, cplat_timespan_infinity());
     conn->user_data = user_data;
 
     if (conn->iocp_bound == 0)
@@ -657,7 +659,7 @@ static int pipe_win_reactor_add_conn(pos_ipc_transport_reactor *reactor, pos_ipc
 
 static void pipe_win_reactor_remove_conn(pos_ipc_transport_reactor *reactor, pos_ipc_transport_conn *conn)
 {
-    cplat_local_lock_lock(reactor->lock);
+    cplat_local_lock_lock(reactor->lock, cplat_timespan_infinity());
 
     if ((conn != NULL) && (conn->read_armed != 0))
     {
@@ -668,17 +670,27 @@ static void pipe_win_reactor_remove_conn(pos_ipc_transport_reactor *reactor, pos
     cplat_local_lock_unlock(reactor->lock);
 }
 
-static int pipe_win_reactor_wait(pos_ipc_transport_reactor *reactor, int timeout_ms, pos_ipc_reactor_event *events_out,
-                                 size_t max_events, size_t *event_count_out, cplat_error *detail_out)
+static int pipe_win_reactor_wait(pos_ipc_transport_reactor *reactor, cplat_timespan timeout,
+                                 pos_ipc_reactor_event *events_out, size_t max_events, size_t *event_count_out,
+                                 cplat_error *detail_out)
 {
     DWORD bytes = 0U;
     ULONG_PTR key = 0U;
     LPOVERLAPPED ov = NULL;
-    DWORD wait_ms = (timeout_ms < 0) ? INFINITE : (DWORD)timeout_ms;
+    DWORD wait_ms;
     BOOL ok;
 
     (void)detail_out;
     *event_count_out = 0U;
+
+    if (pos_ipc_timespan_is_valid_timeout(timeout) == 0)
+    {
+        return CPLAT_ERR_INVALID_ARGUMENT;
+    }
+    {
+        const int timeout_ms = pos_ipc_timespan_to_wait_ms(timeout);
+        wait_ms = (timeout_ms < 0) ? INFINITE : (DWORD)timeout_ms;
+    }
 
     if (max_events == 0U)
     {
@@ -745,7 +757,7 @@ static int pipe_win_reactor_wait(pos_ipc_transport_reactor *reactor, int timeout
             return CPLAT_OK;
         }
 
-        cplat_local_lock_lock(reactor->lock);
+        cplat_local_lock_lock(reactor->lock, cplat_timespan_infinity());
 
         if (conn->read_armed != 0)
         {
@@ -908,7 +920,7 @@ static int start_async_accept(pos_ipc_transport_reactor *reactor, HANDLE existin
  * see: https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-getqueuedcompletionstatus
  */
 static int run_overlapped(HANDLE handle, int is_write, void *buf, DWORD len, DWORD *transferred_out,
-                          uint64_t deadline_ms, cplat_error *detail_out)
+                          pos_ipc_deadline deadline, cplat_error *detail_out)
 {
     OVERLAPPED ov;
     HANDLE evt;
@@ -932,7 +944,7 @@ static int run_overlapped(HANDLE handle, int is_write, void *buf, DWORD len, DWO
         DWORD err = GetLastError();
         if (err == ERROR_IO_PENDING)
         {
-            rc = wait_overlapped_io(handle, &ov, transferred_out, deadline_ms, detail_out);
+            rc = wait_overlapped_io(handle, &ov, transferred_out, deadline, detail_out);
         }
         else if ((err == ERROR_BROKEN_PIPE) || (err == ERROR_PIPE_NOT_CONNECTED) || (err == ERROR_NO_DATA))
         {
@@ -955,11 +967,11 @@ static int run_overlapped(HANDLE handle, int is_write, void *buf, DWORD len, DWO
  * 取り消しより先に入出力が完了していた場合は、その転送量を *transferred_out へ反映して成功を返す。
  * see: https://learn.microsoft.com/en-us/windows/win32/fileio/canceling-pending-i-o-operations
  */
-static int wait_overlapped_io(HANDLE handle, OVERLAPPED *ov, DWORD *transferred_out, uint64_t deadline_ms,
+static int wait_overlapped_io(HANDLE handle, OVERLAPPED *ov, DWORD *transferred_out, pos_ipc_deadline deadline,
                               cplat_error *detail_out)
 {
     HANDLE evt = (HANDLE)((uintptr_t)ov->hEvent & ~(uintptr_t)1U);
-    int remaining_ms = pos_ipc_deadline_remaining_ms(deadline_ms);
+    int remaining_ms = pos_ipc_deadline_remaining_ms(deadline);
     DWORD wait_rc = WaitForSingleObject(evt, (remaining_ms < 0) ? INFINITE : (DWORD)remaining_ms);
 
     if (wait_rc != WAIT_OBJECT_0)
