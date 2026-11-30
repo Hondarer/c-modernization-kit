@@ -97,7 +97,7 @@
 - `app/general/bin_test/test_reorder_c_topdown.py` (全 566 行、18 テスト、2026-11-28 時点)
 - `app/general/bin_test/test_check_c_topdown.py` (全 520 行、23 テスト、2026-11-28 時点)
 - `.github/workflows/ci.yml` (`build-and-test-windows` ジョブの `make bin-test` 定義、604〜616 行目)
-- `app/cplat/docs/prompts/current/261129-clock-time-types-overview.md` (並行案件の進行状況確認、2026-11-30 時点、WBS 4.2 実装中)
+- `app/cplat/docs/prompts/current/` の clock-time-types 案件 (`261127-clock-time-types-backlog.md` ほか。並行案件の進行状況確認、2026-11-30 時点、WBS 4.2 実装中)
 
 ## 観点別の確認
 
