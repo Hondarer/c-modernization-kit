@@ -187,8 +187,8 @@ extern "C"
      *                                    `CPLAT_ERR_BUFFER_TOO_SMALL` 時には必要なバイト数を格納します。
      *  @param[out]     status_out        サーバーの処理側の関数が返した結果コードの格納先。NULL 可。
      *                                    戻り値が `CPLAT_OK` の場合だけ書き込みます。
-     *  @param[in]      timeout           呼び出し全体の待機時間。無期限は @ref cplat_timespan_infinity、即時判定は
-     *                                    @ref cplat_timespan_zero を渡します。有限値は正規形の非負値にしてください。
+     *  @param[in]      timeout           呼び出し全体の待機時間。無期限は `cplat_timespan_infinity()`、即時判定は
+     *                                    `cplat_timespan_zero()` を渡します。有限値は正規形の非負値にしてください。
      *                                    接続から応答受信までの合計時間です。
      *  @param[out]     detail_out        詳細エラーの格納先。NULL 可。
      *  @return         IPC 層の結果 (`CPLAT_OK` または `CPLAT_ERR_*`) を返します。タイムアウトが負値または
@@ -210,7 +210,7 @@ extern "C"
      *  @brief          持続接続クライアントを開きます。
      *  @param[in]      endpoint   接続先エンドポイント。NULL 不可。
      *  @param[in]      timeout    接続待機時間。正規形の非負時間または無期限を指定します。ゼロは即時判定です。
-     *                            無期限は @ref cplat_timespan_infinity を渡します。
+     *                            無期限は `cplat_timespan_infinity()` を渡します。
      *  @param[out]     client_out 生成したクライアント ハンドルの格納先。NULL 不可。失敗時は NULL。
      *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
      *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。タイムアウトが負値または非正規形の場合は
@@ -236,7 +236,7 @@ extern "C"
      *                                    戻り値が `CPLAT_OK` の場合だけ書き込みます。
      *  @param[in]      timeout           呼び出し全体の待機時間。正規形の非負時間または無期限を指定します。
      *                                    ゼロは即時判定です。必要な場合の接続し直しを含みます。
-     *                                    無期限は @ref cplat_timespan_infinity を渡します。
+     *                                    無期限は `cplat_timespan_infinity()` を渡します。
      *  @param[out]     detail_out        詳細エラーの格納先。NULL 可。
      *  @return         IPC 層の結果 (`CPLAT_OK` または `CPLAT_ERR_*`) を返します。タイムアウトが負値または
      *                  非正規形の場合は `CPLAT_ERR_INVALID_ARGUMENT` を返します。
@@ -314,7 +314,7 @@ extern "C"
     /**
      *  @brief          サーバーを停止し、稼働中のスレッドの終了を期限付きで待機します。
      *  @param[in]      server     対象のサーバー。NULL 不可。
-     *  @param[in]      timeout    停止待機時間。ゼロは即時判定、無期限は @ref cplat_timespan_infinity です。
+     *  @param[in]      timeout    停止待機時間。ゼロは即時判定、無期限は `cplat_timespan_infinity()` です。
      *                            終了処理では @ref POS_IPC_DEFAULT_STOP_TIMEOUT_SECONDS 秒から時間幅を構築して渡します。
      *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
      *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。タイムアウトが負値または非正規形の場合は
