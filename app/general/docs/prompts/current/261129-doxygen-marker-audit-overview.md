@@ -4,7 +4,7 @@
 最終更新日時: 2026-11-29 23:00:00 JST
 最終更新エージェント: kiro (セッション ID: sess_f6684beb-1254-416c-aa91-acf5155b501e)
 稼働 OS: Windows
-上流文書: `261125-topdown-function-order-backlog.md` (対策元の残課題一覧。BL-005 を対策する継続作業)
+上流文書: `../past/261125-topdown-function-order-backlog.md` (対策元の残課題一覧。BL-005 を対策する継続作業)
 下流文書: `261129-doxygen-marker-audit-design.md` (最終仕様)、`261129-doxygen-marker-audit-discussion.md` (検討用 Markdown)、`261129-doxygen-marker-audit-lightadr.md` (簡易 ADR)。最終仕様 (design)、残課題一覧 (backlog) は未作成です。いずれも削除されている場合があります。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。全体管理文書 (overview) の作業 WBS の `← **CURRENT**` の項目から再開します。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキスト把握に利用し、見つからない場合も異常とせず、文書の記載から継続してください。`← **CURRENT**` の項目は処理が中止された項目である場合があるため、対象成果物の内容を確認して実施済みの範囲を特定してから再開してください。
 -->
@@ -29,7 +29,7 @@
 ファイルごとの進捗は、この文書の末尾の「ファイル単位の状況確認」で管理します。WBS は app 単位の小項目とします。
 
 - ✅ 1. 検討用 Markdown のための情報収集と質問の実施
-    - ✅ 1.1. 前提条件と要求事項の調査 (対策元 `261125-topdown-function-order-backlog.md` の BL-005 を「検討中」へ更新済み)
+    - ✅ 1.1. 前提条件と要求事項の調査 (対策元 `../past/261125-topdown-function-order-backlog.md` の BL-005 を「検討中」へ更新済み)
     - ✅ 1.2. 課題・論点の抽出と確認項目 (Q-001 〜 Q-012) の作成
     - ✅ 1.3. Q&A ターンごとのユーザー回答の受付と記録
     - ✅ 1.4. 回答に基づく前提・制約の検証、簡易 ADR への決定事項の反映
@@ -70,11 +70,11 @@
 
 今回の対象範囲: BL-005 の全体 (誘導マーカーと定義側コメントの全件精査、static 関数の前方宣言への Doxygen コメントの付与)
 
-書き込み可能な検討文書: この文書、検討用 Markdown、簡易 ADR、対策元の残課題一覧 (`261125-topdown-function-order-backlog.md`)
+書き込み可能な検討文書: この文書、検討用 Markdown、簡易 ADR、対策元の残課題一覧 (`../past/261125-topdown-function-order-backlog.md`)
 
 参照資料と版:
 
-- `261125-topdown-function-order-backlog.md` BL-005 (整理済み、最終更新 2026-11-28 08:38 JST)
+- `../past/261125-topdown-function-order-backlog.md` BL-005 (整理済み、最終更新 2026-11-28 08:38 JST)
 - `app/general/docs/doxygen-comment-guideline.md` 「定義側の誘導マーカー」「静的関数とファイル内シンボル」
 - `app/general/bin/check_c_blank_lines.py` (検出種別 `doxygen-marker-blank`、`comment-before-marker`)
 

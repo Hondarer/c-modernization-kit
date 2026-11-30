@@ -9,7 +9,7 @@
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。上流文書の全体管理文書が存在する場合は、その再開手順に従って進行位置を確認し、決定事項を簡易 ADR で、判断の経緯を検討用 Markdown の Q&A で確認します。存在しない場合は、この文書を単体の最終仕様として扱います。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
 -->
 
-# app 配下ソースのトップ ダウン記載統一 最終仕様
+# 261125 関数のトップ ダウン順 最終仕様
 
 ファイル名: `261125-topdown-function-order-design.md`
 
@@ -216,8 +216,8 @@ Table: app ごとの対象ファイル数と違反ファイル数
 
 並行して進む案件と同じファイルを同時に書き換えないよう、2 段に分けます。
 
-- **第 1 段**: 規範の節、`check_c_topdown.py`、`reorder_c_topdown.py` とそれぞれの単体テストを `app/general` に作成します。続けて、並行案件が大きく書き換える `cplat` と `porter` 以外の app を、`service-sample`、`string-catalog-sample`、`cjson` の拡張、確認だけの app の順に書き換えます。`struct-meta` は、並行案件 (`app/general/docs/prompts/current/261125-consumable-backlog-items-*`) の struct-meta の構文解析器の変更 (統合の単位 U1) が main へ統合された後に書き換えます。
-- **第 2 段**: 並行案件 (`app/general/docs/prompts/current/261125-consumable-backlog-items-*` と `app/porter/docs/prompts/current/261123-porter-remaining-backlog-phase2-*`) が main へ統合された後に、`reorder_c_topdown.py` を再実行して `porter`、`cplat` の順に書き換えます。あわせて、第 1 段で書き換えた後に並行案件が変更したファイルにも道具を再実行し、全対象をエラー 0 件・警告 0 件に揃えます。
+- **第 1 段**: 規範の節、`check_c_topdown.py`、`reorder_c_topdown.py` とそれぞれの単体テストを `app/general` に作成します。続けて、並行案件が大きく書き換える `cplat` と `porter` 以外の app を、`service-sample`、`string-catalog-sample`、`cjson` の拡張、確認だけの app の順に書き換えます。`struct-meta` は、並行案件 (`app/general/docs/prompts/past/261125-consumable-backlog-items-*`) の struct-meta の構文解析器の変更 (統合の単位 U1) が main へ統合された後に書き換えます。
+- **第 2 段**: 並行案件 (`app/general/docs/prompts/past/261125-consumable-backlog-items-*` と `app/porter/docs/prompts/past/261123-porter-remaining-backlog-phase2-*`) が main へ統合された後に、`reorder_c_topdown.py` を再実行して `porter`、`cplat` の順に書き換えます。あわせて、第 1 段で書き換えた後に並行案件が変更したファイルにも道具を再実行し、全対象をエラー 0 件・警告 0 件に揃えます。
 
 > [!NOTE]
 > 2026-11-25 時点の並行案件の最終仕様では、第 1 段の対象のうち `cJSON_JSONC.c` (統合の単位 U3) と、`cplat_argparser_init` の呼び出し元 (統合の単位 U4。`service-sample`、`struct-meta` の `struct_meta_sample.c` など) も変更されます。第 1 段を先に main へ統合し、並行案件は統合時に main を取り込みます。第 2 段の再実行で、これらのファイルの記載順を確定させます。

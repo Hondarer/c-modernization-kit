@@ -4,7 +4,7 @@
 最終更新日時: 2026-11-29 23:00:00 JST
 最終更新エージェント: kiro (セッション ID: sess_f6684beb-1254-416c-aa91-acf5155b501e)
 稼働 OS: Windows
-上流文書: `261129-doxygen-marker-audit-overview.md` (全体管理文書)、`261129-doxygen-marker-audit-discussion.md` (検討用 Markdown)、`261129-doxygen-marker-audit-lightadr.md` (簡易 ADR)、対策元の `261125-topdown-function-order-backlog.md` (BL-005)。いずれも削除されている場合があります。
+上流文書: `261129-doxygen-marker-audit-overview.md` (全体管理文書)、`261129-doxygen-marker-audit-discussion.md` (検討用 Markdown)、`261129-doxygen-marker-audit-lightadr.md` (簡易 ADR)、対策元の `../past/261125-topdown-function-order-backlog.md` (BL-005)。いずれも削除されている場合があります。
 下流文書: `261129-doxygen-marker-audit-backlog.md` (残課題一覧)。未作成の場合や、削除されている場合があります。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。全体管理文書の再開手順に従い、作業 WBS の `← **CURRENT**` の項目から再開します。
 -->

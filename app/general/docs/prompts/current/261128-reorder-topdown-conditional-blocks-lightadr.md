@@ -1,14 +1,14 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 簡易 ADR (lightadr)
-最終更新日時: 2026-11-28 08:38:00 JST
-最終更新エージェント: agy (セッション ID: 34911232-f261-4dd8-bdce-4b9a89670d15)
+最終更新日時: 2026-11-30 07:18:00 JST
+最終更新エージェント: agy (セッション ID: 2eff9267-6758-4ea4-a08a-f60aa72a44e2)
 稼働 OS: Linux (WSL)
 上流文書: `261128-reorder-topdown-conditional-blocks-overview.md` (全体管理文書)、`261128-reorder-topdown-conditional-blocks-discussion.md` (検討用 Markdown)。いずれも削除されている場合があります。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。上流文書の全体管理文書が存在する場合は、その再開手順に従って進行位置を確認します。存在しない場合は、この文書を単体の決定事項の記録として扱います。この文書は正式な ADR ではありません。正式な ADR への転記はユーザーが必要時に行うため、エージェントは依頼なしに転記や正式な ADR の作成・更新を行わないでください。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
 -->
 
-# reorder_c_topdown.py の条件付きコンパイル分岐の扱い修正 簡易 ADR
+# 261128 トップ ダウン条件分岐の扱い修正 簡易 ADR
 
 ファイル名: `261128-reorder-topdown-conditional-blocks-lightadr.md`
 
@@ -20,6 +20,12 @@
 | 決定 ID | 題名 | 最終更新日 | 源泉 |
 | --- | --- | --- | --- |
 | [LADR-001](#ladr-001-継続案件の立ち上げと前提合意による進行方針) | 継続案件の立ち上げと前提合意による進行方針 | 2026-11-28 | 初期依頼 (2026-11-28 対話) |
+| [LADR-002](#ladr-002-部分条件分岐における混在判定と停止動作) | 部分条件分岐における混在判定と停止動作 | 2026-11-30 | [Q-001](261128-reorder-topdown-conditional-blocks-discussion.md#q-001-混在する条件付きコンパイル分岐を検出したときの-reorder_c_topdownpy-の基本動作)、[Q-002](261128-reorder-topdown-conditional-blocks-discussion.md#q-002-混在と判定する非関数要素と入れ子分岐の境界) |
+| [LADR-003](#ladr-003---verify-への順序検査追加とコンパイル確認との役割分担) | `--verify` への順序検査追加とコンパイル確認との役割分担 | 2026-11-30 | [Q-003](261128-reorder-topdown-conditional-blocks-discussion.md#q-003---verify-への順序検査の追加と書き換え後コンパイル確認の役割分担) |
+| [LADR-004](#ladr-004-bl-004-の同時対応と-check_c_topdownpy-への分岐木共有) | BL-004 の同時対応と `check_c_topdown.py` への分岐木共有 | 2026-11-30 | [Q-004](261128-reorder-topdown-conditional-blocks-discussion.md#q-004-bl-004-を本案件で同時に扱うか) |
+| [LADR-005](#ladr-005-コーディング規範の更新と-appcplat-残存-2-ファイルの分離) | コーディング規範の更新と `app/cplat` 残存 2 ファイルの分離 | 2026-11-30 | [Q-005](261128-reorder-topdown-conditional-blocks-discussion.md#q-005-コーディング規範の更新範囲と現行-appcplat-残存-2-ファイルの扱い) |
+| [LADR-006](#ladr-006-単体テストの追加範囲と外部コンパイラ非依存の方針) | 単体テストの追加範囲と外部コンパイラ非依存の方針 | 2026-11-30 | [Q-006](261128-reorder-topdown-conditional-blocks-discussion.md#q-006-単体テストの追加範囲とコンパイル確認の扱い) |
+| [LADR-007](#ladr-007-linuxwindows-の検証方法と完了条件) | Linux・Windows の検証方法と完了条件 | 2026-11-30 | [Q-007](261128-reorder-topdown-conditional-blocks-discussion.md#q-007-windows-側の検証方法と完了条件)、[Q-005](261128-reorder-topdown-conditional-blocks-discussion.md#q-005-コーディング規範の更新範囲と現行-appcplat-残存-2-ファイルの扱い) |
 
 ## LADR-001 継続案件の立ち上げと前提合意による進行方針
 
@@ -28,7 +34,7 @@
 
 ### 背景と課題
 
-`261125-topdown-function-order-backlog.md` の BL-006 (優先度 高) として記録された、`app/general/bin/reorder_c_topdown.py` による条件付きコンパイル分岐の誤移動と `--verify` の検出漏れを解消する必要があります。あわせて、関連する BL-004 (複数分岐に完全な実装を持つ 2 ファイルと `check_c_topdown.py` の判定) の扱いも含め、実装前に設計方針を合意する進め方を確定します。
+`../past/261125-topdown-function-order-backlog.md` の BL-006 (優先度 高) として記録された、`app/general/bin/reorder_c_topdown.py` による条件付きコンパイル分岐の誤移動と `--verify` の検出漏れを解消する必要があります。あわせて、関連する BL-004 (複数分岐に完全な実装を持つ 2 ファイルと `check_c_topdown.py` の判定) の扱いも含め、実装前に設計方針を合意する進め方を確定します。
 
 ### 得られた事実
 
@@ -42,10 +48,161 @@
 
 ### 決定
 
-`261125-topdown-function-order-backlog.md` の BL-006 (および関連する BL-004 の扱い確認) について、案件名 `261128-reorder-topdown-conditional-blocks` として `app/general/docs/prompts/current/` に検討文書一式を作成し、`agree-before-implement` スキルの手順で進める。フェーズ 1 ではソース コード、ツール、既存文書 (対策元 backlog の BL-006・BL-004 への継続作業開始の追記を除く) を変更せず、`make` および Git の書き込み操作も行わず、Q&A の提示後にユーザー回答の受付で停止する。
+`../past/261125-topdown-function-order-backlog.md` の BL-006 (および関連する BL-004 の扱い確認) について、案件名 `261128-reorder-topdown-conditional-blocks` として `app/general/docs/prompts/current/` に検討文書一式を作成し、`agree-before-implement` スキルの手順で進める。フェーズ 1 ではソース コード、ツール、既存文書 (対策元 backlog の BL-006・BL-004 への継続作業開始の追記を除く) を変更せず、`make` および Git の書き込み操作も行わず、Q&A の提示後にユーザー回答の受付で停止する。
 
 ### 経緯
 
 | 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
 | --- | --- | --- | --- | --- |
 | 2026-11-28 08:33 | 初期依頼 (対話) | 新案件 `261128-reorder-topdown-conditional-blocks` を検討段階 (フェーズ 1) まで作成 | 元の backlog の BL-006 (関連 BL-004) について、`reorder_c_topdown.py` の現状実装の特定、scratchpad での最小再現、`app/` 配下の概数調査を行い、overview・discussion・lightadr・backlog を作成してユーザー回答の受付を `← **CURRENT**` として停止する。対策元 backlog の BL-006 (扱うなら BL-004) の継続作業での経緯と対処への追記のみ許可し、Git 書き込みと `make` は禁止 | 新規に決定 |
+
+## LADR-002 部分条件分岐における混在判定と停止動作
+
+決定者: Tetsuo Honda  
+最終更新日: 2026-11-30
+
+### 背景と課題
+
+`reorder_c_topdown.py` が関数定義と非関数要素の混在する部分的な条件付きコンパイル分岐を 1 つの関数単位として移動したため、`#include`・マクロ・型定義・ファイル内変数・`#pragma` 等が主たる関数や前方プロトタイプ宣言の後ろへ移り、コンパイル エラーが発生していました。混在分岐を検出したときの基本動作と、混在と判定する要素の境界を確定する必要があります。
+
+### 得られた事実
+
+- 現行 `app/*/prod/` 259 ファイル (2026-11-28 実測) のうち、部分的な `#if` 分岐に関数定義を含むファイルは 18 ファイルであり、そのうち関数定義と非関数要素が混在しているのは 2 ファイル (`process.c`、`sym_loader_resolve.c`) のみである。
+- 現行の `reorder_c_topdown.py` は、`classify` (315〜326 行目) と `split_group` (268〜308 行目) で部分的な `Group` 内の非関数要素を検査しておらず、`declared_names` (334〜342 行目) も関数定義を含む分岐内の既存 `static` プロトタイプ宣言を除外しているため、重複宣言生成の潜在問題もある。
+
+### 決定
+
+部分的な条件付きコンパイル分岐 (`find_regions` が分岐内へ降りない `Group`、およびファイル全体分岐の内側にある入れ子の部分分岐) に関数定義と関数定義以外のファイル スコープ要素 (`#include`、`#define`、`#undef`、`#pragma`、型定義、静的表明、変数、プロトタイプ宣言など、入れ子分岐内を含む) が 1 つでも混在している場合は、例外を設けずすべて混在と判定する。混在を検出した場合は、ファイルを変更せずに理由と行番号を表示して `Unsupported` (終了コード 1) で停止し、手作業での分離を求める。
+
+### 経緯
+
+| 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
+| --- | --- | --- | --- | --- |
+| 2026-11-30 07:13 | [Q-001](261128-reorder-topdown-conditional-blocks-discussion.md#q-001-混在する条件付きコンパイル分岐を検出したときの-reorder_c_topdownpy-の基本動作) | A: 部分的な条件付きコンパイル分岐に関数定義と非関数要素が混在している場合は、自動で書き換えずに理由と行番号を表示して停止 (`Unsupported`、終了コード 1) し、手作業での分離を求める | なし | 新規に決定 |
+| 2026-11-30 07:13 | [Q-002](261128-reorder-topdown-conditional-blocks-discussion.md#q-002-混在と判定する非関数要素と入れ子分岐の境界) | A: 関数定義を含む部分的な条件付きコンパイル分岐内に、関数定義以外のファイル スコープ要素 (`#include`、`#define`、`#undef`、`#pragma`、型定義、静的表明、変数、プロトタイプ宣言) が 1 つでも含まれる場合 (入れ子分岐内を含む) は、例外を設けずすべて混在と判定する | なし | 混在判定の境界を追記して確定 |
+
+## LADR-003 --verify への順序検査追加とコンパイル確認との役割分担
+
+決定者: Tetsuo Honda  
+最終更新日: 2026-11-30
+
+### 背景と課題
+
+現行の `reorder_c_topdown.py --verify` (`verify_texts` 509〜548 行目) は要素のマルチ セット比較のみを行っており、`#include`・マクロ・型定義・変数が関数定義や前方プロトタイプ宣言の後ろへ移動しても合格していました。`--verify` に追加する静的順序検査の範囲と、書き換え後のコンパイル確認との役割分担を確定する必要があります。
+
+### 得られた事実
+
+- 最小再現 2 件 (`repro_helper_mixed.c`、`repro_split_mixed.c`) では、変換後に GCC 構文確認が失敗したにもかかわらず、`verify_texts` は終了コード 0 を返した。
+- Python の簡易パーサーは外部ヘッダーの展開や OS 別のマクロ評価を行わない。
+
+### 決定
+
+`reorder_c_topdown.py --verify` (および `--in-place` の書き込み前検証) には、現行の等価条件に加えて次の順序検査を追加する。
+
+1. 改修前に最初の関数定義より前にあった非関数要素 (既存の `static` プロトタイプ宣言を除く) が、改修後にいずれかの関数定義より後ろに配置されている場合は不合格とする。
+2. 改修前に最初の関数定義より前にあった、変数以外の非関数要素 (`#include`、`#define`、型定義、静的表明、`#pragma` 等) が、改修後に `static` 前方プロトタイプ宣言より後ろに配置されている場合は不合格とする。
+3. 同じ範囲・同じ前処理条件に属する非関数要素 (既存の `static` プロトタイプ宣言を除く) の相対順序が改修前後で逆転している場合は不合格とする (ファイル内変数が前方プロトタイプ宣言の後ろへ配置されることと、既存 `static` プロトタイプ宣言の位置調整は許容する)。
+
+ヘッダー由来シンボルや各プラットフォームの条件分岐ごとの完全な型・宣言整合性の確認は、書き換え後のコンパイル確認 (`make` および CI) で担保する。
+
+### 経緯
+
+| 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
+| --- | --- | --- | --- | --- |
+| 2026-11-30 07:13 | [Q-003](261128-reorder-topdown-conditional-blocks-discussion.md#q-003---verify-への順序検査の追加と書き換え後コンパイル確認の役割分担) | A: `--verify` (および `--in-place` 書き込み前検証) に「改修前に先頭側にあった非関数要素が関数定義・前方プロトタイプ宣言の後ろへ後退していないこと、および非関数要素同士の相対順序が崩れていないこと」の検査を追加し、ヘッダー由来シンボルや各プラットフォームでの完全な検証は書き換え後のコンパイル確認 (`make`・CI) で担保する | なし | 新規に決定 |
+
+## LADR-004 BL-004 の同時対応と check_c_topdown.py への分岐木共有
+
+決定者: Tetsuo Honda  
+最終更新日: 2026-11-30
+
+### 背景と課題
+
+`../past/261125-topdown-function-order-backlog.md` の BL-004 により、ファイル全体が `#if defined(PLATFORM_WINDOWS) ... #elif defined(PLATFORM_LINUX) ... #endif` で囲まれた 2 ファイル (`console.c`、`etw-viewer.c`) で `check_c_topdown.py` が計 7 件の `non-topdown-order` エラーを報告し、全対象実行が終了コード 1 になっていました。BL-004 を本案件で同時に扱うか、および解消方針を確定する必要があります。
+
+### 得られた事実
+
+- `app/general/docs/coding-guideline.md` (515 行目) は「ファイル全体を 1 つの条件で囲むファイル (OS 別の実装ファイルなど) では、条件の内側でファイル全体の構成に従います」と定めている。
+- `reorder_c_topdown.py` の `find_regions` (139〜154 行目) はすでにファイル全体を囲む 1 つの分岐の各分岐を独立した範囲として扱うが、`check_c_topdown.py` の `check_text` (304〜365 行目) は全分岐を 1 列に並べて評価している。
+
+### 決定
+
+BL-004 を本案件に含め、`check_c_topdown.py` において関数定義をすべて含む 1 つの前処理分岐の各分岐を独立した並びとして評価するよう改修する。前処理分岐木の構築と範囲分割ロジック (`Branch`、`Group`、`build_tree`、`find_regions` 等) は `check_c_topdown.py` へ配置して `reorder_c_topdown.py` と共有し、`app/cplat` の `console.c`・`etw-viewer.c` の OS 別ファイル分割は行わない。
+
+### 経緯
+
+| 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
+| --- | --- | --- | --- | --- |
+| 2026-11-30 07:13 | [Q-004](261128-reorder-topdown-conditional-blocks-discussion.md#q-004-bl-004-を本案件で同時に扱うか) | A: BL-004 も本案件に含め、`check_c_topdown.py` において関数定義をすべて含む 1 つの前処理分岐の各分岐を独立した並びとして評価するよう改修する (分岐木ロジックを `reorder_c_topdown.py` と共有し、`app/cplat` のファイル分割は行わない) | なし | 新規に決定 |
+
+## LADR-005 コーディング規範の更新と app/cplat 残存 2 ファイルの分離
+
+決定者: Tetsuo Honda  
+最終更新日: 2026-11-30
+
+### 背景と課題
+
+今回のツール改修に伴う `app/general/docs/coding-guideline.md` の更新範囲と、現行 `app/cplat` に残存する部分分岐混在の 2 ファイル (`process.c`、`sym_loader_resolve.c`) を本案件で整えるかを確定する必要があります。
+
+### 得られた事実
+
+- `app/general/docs/coding-guideline.md` の「関数の記載順と前方宣言 > 検証」節 (591〜633 行目) に、`check_c_topdown.py`、`reorder_c_topdown.py`、`--verify` の仕様が記載されている。
+- 2026-11-30 時点で `git -C app/cplat status` を確認したところ、別セッションの案件 `261129-clock-time-types` (`app/cplat/docs/prompts/current/261129-clock-time-types-*`、WBS 4.2 実装中) が `app/cplat/prod/libsrc/cplat/runtime/process.c` (207 行差分) および `app/cplat/prod/libsrc/cplat/runtime/sym_loader_resolve.c` (6 行差分) の双方を変更中である。
+
+### 決定
+
+`app/general/docs/coding-guideline.md` の「関数の記載順と前方宣言 > 検証」節 (および必要な周辺記述) を新仕様に合わせて更新する。あわせて、`app/cplat` の `prod/libsrc/cplat/runtime/process.c` (`NAME_MAX` 補完定義) と `prod/libsrc/cplat/runtime/sym_loader_resolve.c` (`s_entry_lock_wait_hook` 変数) の混在分岐を分離して整える。  
+ただし、`app/cplat` で並行進行中の `261129-clock-time-types` との競合を防ぐため、実装は第 1 段 (`app/general` のツール・単体テスト・規範の改修と検証) と第 2 段 (`261129-clock-time-types` の完了・コミット後の `app/cplat` 2 ファイルの分離とビルド・テスト検証) の 2 段階に分けて実施する。
+
+### 経緯
+
+| 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
+| --- | --- | --- | --- | --- |
+| 2026-11-30 07:13 | [Q-005](261128-reorder-topdown-conditional-blocks-discussion.md#q-005-コーディング規範の更新範囲と現行-appcplat-残存-2-ファイルの扱い) | B: `app/general/docs/coding-guideline.md` を更新するとともに、`app/cplat` の `process.c` と `sym_loader_resolve.c` の混在分岐も分離して整える | なし | 新規に決定 (並行案件 `261129-clock-time-types` の変更状況を反映し、2 段階の着手手順を確定) |
+
+## LADR-006 単体テストの追加範囲と外部コンパイラ非依存の方針
+
+決定者: Tetsuo Honda  
+最終更新日: 2026-11-30
+
+### 背景と課題
+
+`app/general/bin_test/` に追加する単体テストの網羅範囲と、単体テスト内で C コンパイラを呼び出すかどうかを確定する必要があります。
+
+### 得られた事実
+
+- 現行の `test_reorder_c_topdown.py` (18 件) と `test_check_c_topdown.py` (23 件) は標準ライブラリの `unittest` のみで動作し、外部コンパイラに依存しない。
+- `.github/workflows/ci.yml` の `run-bin-tests.py` は想定外のスキップを失敗として扱う。
+
+### 決定
+
+混在分岐パターン (`static` のみ、`static` + 非 `static`、非 `static` のみ、`#pragma`/`#undef`/入れ子/既存プロトタイプ宣言)、`--verify` の順序検査、およびファイル全体分岐の独立評価 (`check_c_topdown.py` の `missing-prototype`・`non-topdown-order`・`order-mismatch`) の全 6 パターンを、外部コンパイラに依存しない Python の `unittest` として `test_reorder_c_topdown.py` と `test_check_c_topdown.py` に追加する。実コンパイラ (`gcc`) による最小再現ケースの構文確認は、実装後の局所検証として一時ディレクトリで実施する。
+
+### 経緯
+
+| 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
+| --- | --- | --- | --- | --- |
+| 2026-11-30 07:13 | [Q-006](261128-reorder-topdown-conditional-blocks-discussion.md#q-006-単体テストの追加範囲とコンパイル確認の扱い) | A: 6 パターンすべてを Python の単体テスト (`test_reorder_c_topdown.py`、および BL-004 対応時は `test_check_c_topdown.py`) に追加し、外部コンパイラには依存させない。実コンパイラによる構文確認は実装後の局所検証で実施する | なし | 新規に決定 |
+
+## LADR-007 Linux・Windows の検証方法と完了条件
+
+決定者: Tetsuo Honda  
+最終更新日: 2026-11-30
+
+### 背景と課題
+
+`Linux (WSL)` 環境で作業を進めるにあたり、Linux 側と Windows 側の検証手段および完了条件 (受入条件) を確定する必要があります。
+
+### 得られた事実
+
+- `.github/workflows/ci.yml` の `build-and-test-windows` ジョブ (604〜616 行目) は、`PYTHONSAFEPATH=1` を有効にして `make bin-test` を実行するとともに、`app/cplat` を含む C/C++ のビルドと単体テストを実行する。
+
+### 決定
+
+Linux (WSL) 側では、`PYTHONSAFEPATH=1` 付きの `make bin-test BIN_TEST_ARGS=app/general`、`check-python-import-path.py`、全対象 `check_c_topdown.py`、一時ディレクトリでの `gcc` 再現ケース確認、および第 2 段における `app/cplat` のビルド・単体テストを実施して確認する。Windows 側の検証は、ユーザー指示による push 後の GitHub Actions CI (`build-and-test-windows`) の成功を完了条件とする。
+
+### 経緯
+
+| 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
+| --- | --- | --- | --- | --- |
+| 2026-11-30 07:13 | [Q-007](261128-reorder-topdown-conditional-blocks-discussion.md#q-007-windows-側の検証方法と完了条件) | A: Linux (WSL) で `PYTHONSAFEPATH=1` 付きの `make bin-test BIN_TEST_ARGS=app/general`・`check-python-import-path.py`・全対象 `check_c_topdown.py` を確認し、Windows 側の検証は push 後の GitHub Actions CI (`build-and-test-windows`) の成功を完了条件とする | なし | 新規に決定 ([Q-005](261128-reorder-topdown-conditional-blocks-discussion.md#q-005-コーディング規範の更新範囲と現行-appcplat-残存-2-ファイルの扱い) 案 B に伴う `app/cplat` ビルド・単体テスト確認を含める) |

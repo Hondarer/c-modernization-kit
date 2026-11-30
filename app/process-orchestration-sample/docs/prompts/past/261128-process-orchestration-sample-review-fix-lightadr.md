@@ -1,15 +1,15 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 簡易 ADR (lightadr)
-最終更新日時: 2026-11-29 12:48:36 JST
-最終更新エージェント: kiro / セッション ID: sess_99d7c6d5-982e-4a6a-8329-a2bba4f14201
+最終更新日時: 2026-11-29 22:59:00 JST
+最終更新エージェント: grok / セッション ID: 01a22791-0695-71a3-aa8b-f75885b2898f
 稼働 OS: Linux (WSL)
 上流文書: `261128-process-orchestration-sample-review-fix-overview.md` (全体管理文書)、`261128-process-orchestration-sample-review-fix-discussion.md` (検討用 Markdown)。いずれも削除されている場合があります。
 下流文書: `261128-process-orchestration-sample-review-fix-design.md` (最終仕様)。未作成の場合や、削除されている場合があります。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。上流文書の全体管理文書が存在する場合は、その再開手順に従います。Q を解決済みにしたら、その回答が既存の決定の対象に該当するかを確認し、該当する決定の「決定」を書き換えて「経緯」に追記するか、新しい決定を追加します。
 -->
 
-# process-orchestration-sample のレビュー指摘の対処 簡易 ADR
+# 261128 プロセス サンプル レビュー修正 簡易 ADR
 
 ファイル名: `261128-process-orchestration-sample-review-fix-lightadr.md`
 
@@ -52,6 +52,7 @@
 | [LADR-030](#ladr-030-起動確認で子の-pid-を照合する) | 起動確認で子の PID を照合する | 2026-11-29 | 対話での指示 |
 | [LADR-031](#ladr-031-af_unix-のアドレス長の超過を両-os-で引数不正にそろえる) | AF_UNIX のアドレス長の超過を両 OS で引数不正にそろえる | 2026-11-29 | 対話での指示 |
 | [LADR-032](#ladr-032-static-関数の前方宣言に原則-doxygen-コメントを付ける) | static 関数の前方宣言に原則 Doxygen コメントを付ける | 2026-11-29 | 対話での指示 |
+| [LADR-033](#ladr-033-名前付きパイプの保護を直接確かめるテストは要否を評価してから作る) | 名前付きパイプの保護を直接確かめるテストは要否を評価してから作る | 2026-11-29 | 対話での指示 |
 
 ## LADR-001 レビュー指摘の残課題を継続案件として対策する
 
@@ -285,7 +286,7 @@ Linux はディレクトリを使わなくなるため ([LADR-023](#ladr-023-lin
 
 ### 決定
 
-Linux で再現できる不具合と Windows でだけ再現できる不具合のそれぞれに、再現テストを既存の `ipcUnitTest` と `orchestrationE2ETest` へ追加します。BL-005 は、OS API の mock による確定的なテストとします ([LADR-014](#ladr-014-os-api-の-mock-を今回整備し-bl-005-を確定的なテストにする))。
+Linux で再現できる不具合と Windows でだけ再現できる不具合のそれぞれに、再現テストを既存の `ipcUnitTest` と `orchestrationE2ETest` へ追加します。BL-005 は、OS API の mock による確定的なテストとします ([LADR-014](#ladr-014-os-api-の-mock-を今回整備し-bl-005-を確定的なテストにする))。名前付きパイプの保護 (DACL、リモート接続の拒否、作成ユーザーの確認) を直接確かめるテストは、要否の評価が終わるまで作りません ([LADR-033](#ladr-033-名前付きパイプの保護を直接確かめるテストは要否を評価してから作る))。
 
 ### 経緯
 
@@ -293,6 +294,7 @@ Linux で再現できる不具合と Windows でだけ再現できる不具合�
 | --- | --- | --- | --- | --- |
 | 2026-11-28 08:42 | [Q-017](261128-process-orchestration-sample-review-fix-discussion.md#q-017-不具合ごとの再現テストの追加方針) | A: 両 OS の不具合に再現テストを追加し、BL-005 は繰り返し実行のテストにとどめる | なし | 新規に決定 |
 | 2026-11-29 09:55 以前 | [Q-019](261128-process-orchestration-sample-review-fix-discussion.md#q-019-os-api-の-mock-bl-014-を今回整備するか) の回答 | A: OS API の mock を整備し、BL-005 の再現テストも mock による確定的なテストにする | なし | BL-005 を繰り返し実行のテストにとどめる部分を、mock による確定的なテストに書き換え |
+| 2026-11-29 | 対話での指示 (Tetsuo Honda、2026-11-29 の対話セッション) | 名前付きパイプの保護を直接確かめるテストは、評価し、不要であれば削除する。一旦 backlog にし、テストはすぐには作らない | 評価を行い、不要であれば削除になる認識。一旦 backlog にして、テストを即作成しない | 当該テストを、要否の評価が終わるまで作らない例外として追記。詳細は LADR-033 |
 
 ## LADR-011 対処内容を理想の最終形の観点で見直す
 
@@ -698,7 +700,8 @@ BL-007 では、この環境 (Linux (WSL)) で Windows/MSVC のビルドとテ�
 - ルートの `AGENTS.md` により、ステージ、コミット、push はユーザーの個別の指示が必要です。
 - 同じワーク ツリーで 2 つの `make` を同時に実行すると、成果物が壊れます。
 - この app は、コミット `98d21f5a` で Git の追跡下にあります。
-- `framework/testfw` は Git のサブモジュールで、OS API の mock の追加先です (LADR-014)。cplat は変更しません (LADR-019)。
+- `framework/testfw` は Git のサブモジュールで、OS API の mock の追加先です (LADR-014)。
+- cplat の変更は、LADR-029 の 2 点 (NUL デバイスのハンドルの継承、`cplat_process_get_child_pid`) に限る。ファイル操作の API は変更しない (LADR-019)。
 
 ### 決定
 
@@ -777,13 +780,15 @@ Windows の名前付きパイプは LocalSystem の接続を許可します (LAD
 
 ### 背景と課題
 
-この案件では、cplat を変更しない方針でした (LADR-019 の当初の決定)。Windows の検証で、cplat の子プロセスの起動が失敗することが分かりました。また、起動確認で子の PID を照合するには、cplat に起動した子の PID を取得する関数が必要でした (当該作業の残課題一覧の BL-004)。
+この案件では、cplat を変更しない方針でした (LADR-019 の当初の決定)。Windows の検証で、cplat の子プロセスの起動が失敗することが分かりました。また、起動確認で子の PID を照合するには、cplat に起動した子の PID を取得する関数が必要でした (整理前の当該作業の残課題一覧の BL-004。対処済みのため整理時に除外)。
 
 ### 得られた事実
 
 - Windows の `cplat_process_start` で、標準入出力に `CPLAT_PROCESS_STDIO_NULL_DEVICE` を指定すると、NUL デバイスのハンドルを、セキュリティ属性 NULL (継承不可) の `CreateFileU` で開きます (`app/cplat/prod/libsrc/cplat/runtime/process.c` の `open_windows_null_device`)。
 - `PROC_THREAD_ATTRIBUTE_HANDLE_LIST` に渡すハンドルは継承可能である必要があり、継承不可のハンドルを渡すと子の起動が失敗します (Windows の検証の結果)。
 - cplat の `cplat_process` には、起動した子の PID を取得する公開関数がありません (`cplat/runtime/process.h`)。
+- 2026-11-29 の Windows の再検証で、cplat の `processTest` 24 件 (`StartOpensNullDeviceAsInheritableHandle` と `RunSyncWithNullDeviceStdioSucceeds` を含む) と `exportTest` 2 件、この app の `orchestrationE2ETest` 4 件が合格した (ユーザーの指示による記録。cplat のコミット `96dc0ca0`)。
+- Windows 側の修正 4 と 5 (`orchestrator-parent` と E2E テストでの NUL の回避) は、この修正により回避なしで E2E が合格したため、取り込まなかった (ユーザーの指示による記録)。
 
 ### 決定
 
@@ -797,6 +802,7 @@ cplat を次の 2 点に限って変更します。
 | 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
 | --- | --- | --- | --- | --- |
 | 2026-11-29 (Windows の検証後) | 対話での指示 (Tetsuo Honda、Claude Code の対話セッション。指揮役の Claude Code の転記) | cplat を直す (この案件の「cplat を変更しない」の改訂)。子の PID を取得する関数を追加する | NUL ハンドルが継承不可のため `PROC_THREAD_ATTRIBUTE_HANDLE_LIST` の要件に合わず、子の起動が失敗する。継承可能なハンドルにして直す | 新規に決定 |
+| 2026-11-29 | 対話での指示 (検証結果を記録する指示) | 修正 4 と 5 (NUL の回避) は取り込まない | cplat の NULL_DEVICE の修正により、回避なしで E2E が合格した | 決定は変えない。回避の修正は成果物に含めない |
 
 ## LADR-030 起動確認で子の PID を照合する
 
@@ -805,7 +811,7 @@ cplat を次の 2 点に限って変更します。
 
 ### 背景と課題
 
-`orchestrator-parent` の起動確認は、応答した子の ID だけを照合していました。cplat に子の PID を取得する関数がなかったため、PID の照合を見送っていました (当該作業の残課題一覧の BL-004)。
+`orchestrator-parent` の起動確認は、応答した子の ID だけを照合していました。cplat に子の PID を取得する関数がなかったため、PID の照合を見送っていました (整理前の当該作業の残課題一覧の BL-004。対処済みのため整理時に除外)。
 
 ### 得られた事実
 
@@ -828,7 +834,7 @@ cplat を次の 2 点に限って変更します。
 
 ### 背景と課題
 
-Linux の抽象名の長さの超過は `CPLAT_ERR_INVALID_ARGUMENT`、Windows の `AF_UNIX` のパスの長さの超過は既存の実装のとおり別の結果コードを返していました (当該作業の残課題一覧の BL-006)。
+Linux の抽象名の長さの超過は `CPLAT_ERR_INVALID_ARGUMENT`、Windows の `AF_UNIX` のパスの長さの超過は既存の実装のとおり別の結果コードを返していました (整理前の当該作業の残課題一覧の BL-006。対処済みのため整理時に除外)。
 
 ### 得られた事実
 
@@ -851,7 +857,7 @@ Linux の抽象名の長さの超過は `CPLAT_ERR_INVALID_ARGUMENT`、Windows �
 
 ### 背景と課題
 
-最終仕様は static 関数の前方宣言に Doxygen コメントを付けるとしていましたが、正本の Doxygen 規範は、役割が自明な static 関数にはコメント不要としていました (当該作業の残課題一覧の BL-005)。
+最終仕様は static 関数の前方宣言に Doxygen コメントを付けるとしていましたが、正本の Doxygen 規範は、役割が自明な static 関数にはコメント不要としていました (整理前の当該作業の残課題一覧の BL-005。対処済みのため整理時に除外)。
 
 ### 得られた事実
 
@@ -866,3 +872,28 @@ static 関数の前方宣言には、原則として Doxygen コメントを付�
 | 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
 | --- | --- | --- | --- | --- |
 | 2026-11-29 (Windows の検証後) | 対話での指示 (Tetsuo Honda、Claude Code の対話セッション。指揮役の Claude Code の転記) | 原則として付ける。今回の変更範囲の `.c` すべてに適用する (BL-005) | なし | 新規に決定 |
+
+## LADR-033 名前付きパイプの保護を直接確かめるテストは要否を評価してから作る
+
+決定者: Tetsuo Honda  
+最終更新日: 2026-11-29
+
+### 背景と課題
+
+作業 WBS 4.6 は、名前付きパイプの DACL、リモート接続の拒否、作成ユーザーの確認を直接確かめるテストが `test/` にないことを要注意としていました。最終仕様の再現テストの表は、対策元 BL-009 について、この 3 点を Windows で確かめるとしています。
+
+### 得られた事実
+
+- `app/process-orchestration-sample/test/` のソースに、DACL、リモート接続の拒否、作成ユーザーの確認を直接確かめるテストは見当たりません (継続案件の全体管理文書「Windows での検証と CI」、2026-11-29)。
+- 名前付きパイプのバックエンドの 11 件は、保護を設定する実装を通って合格しています (同上)。
+- `ipc_transport_pipe_windows.c` は、作成ユーザーと LocalSystem の DACL と `PIPE_REJECT_REMOTE_CLIENTS` を設定しています。`ipc_win_security.c` は、接続先プロセスのユーザー SID を自身と照合しています (2026-11-29 時点のソース)。
+
+### 決定
+
+名前付きパイプの保護 (DACL、リモート接続の拒否、作成ユーザーの確認) を直接確かめるテストは、今は作りません。まず要否を評価し、不要と判断すれば削除し、必要と判断すればテストを作ります。評価が終わるまで、当該作業の残課題一覧に残します。
+
+### 経緯
+
+| 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
+| --- | --- | --- | --- | --- |
+| 2026-11-29 | 対話での指示 (Tetsuo Honda、2026-11-29 の対話セッション) | 評価を行い、不要であれば削除する。一旦 backlog にし、テストはすぐには作らない | 評価を行い、不要であれば削除になる認識。一旦 backlog にして、テストを即作成しない | 新規に決定。LADR-010 に、このテストを要否の評価が終わるまで作らない例外を追記 |

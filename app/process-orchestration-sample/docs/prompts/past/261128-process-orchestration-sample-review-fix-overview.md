@@ -1,15 +1,15 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-11-29 13:55:38 JST
-最終更新エージェント: kiro / セッション ID: sess_99d7c6d5-982e-4a6a-8329-a2bba4f14201
+最終更新日時: 2026-11-30 06:12:58 JST
+最終更新エージェント: grok / セッション ID: 01a22922-f43f-7743-bf60-2ed67aa6916a
 稼働 OS: Linux (WSL)
 上流文書: `261127-process-orchestration-sample-backlog.md` (対策元の残課題一覧)。削除されている場合があります。
 下流文書: `261128-process-orchestration-sample-review-fix-discussion.md` (検討用 Markdown)、`261128-process-orchestration-sample-review-fix-lightadr.md` (簡易 ADR)、`261128-process-orchestration-sample-review-fix-design.md` (最終仕様)、`261128-process-orchestration-sample-review-fix-backlog.md` (残課題一覧)。未作成の場合や、削除されている場合があります。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。この文書と、ユーザーが編集した最新の検討用 Markdown を読み直し、作業 WBS の `← **CURRENT**` の項目から再開します。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。`← **CURRENT**` の項目は処理が中止された項目である場合があり、どこまで進んでいたかは文書だけでは分かりません。対象成果物の内容を確認して実施済みの範囲を特定してから、作業を再開してください。`← **CURRENT**` がなく、作業 WBS がすべて完了 (✅) であれば、この案件の合意フローは完了しています。
 -->
 
-# process-orchestration-sample のレビュー指摘の対処 全体管理
+# 261128 プロセス サンプル レビュー修正 全体管理
 
 ファイル名: `261128-process-orchestration-sample-review-fix-overview.md`
 
@@ -21,7 +21,7 @@
 
 検討用 Markdown の版: 3
 
-状態: 検討中
+状態: 完了 (第 3 ゲートの承認を受領)
 
 ## 作業 WBS と進捗管理
 
@@ -46,40 +46,40 @@
     - ✅ 3.1. `261128-process-orchestration-sample-review-fix-design.md` の作成 (対策元 `backlog.md` の該当課題の状態を「対応中」へ更新)
     - ✅ 3.2. 最終仕様における受入条件と整合性の確認
     - ✅ 3.3. 対話セッションにおける最終仕様 (design.md) の承認の受付 (第 2 ゲート: 作業着手の合意) (2026-11-29、ユーザーが Claude Code の対話セッションで承認。発言「承認します」)
-- 🚫 4. 承認された最終仕様に従った作業の実施 (対象 app: `app/process-orchestration-sample`、OS API の mock の追加先 `framework/testfw`、`app/cplat` (LADR-029 の 2 点)。小項目は最終仕様の確定時に課題単位へ詳細化する)
+- ✅ 4. 承認された最終仕様に従った作業の実施 (対象 app: `app/process-orchestration-sample`、OS API の mock の追加先 `framework/testfw`、`app/cplat` (LADR-029 の 2 点)。小項目は最終仕様の確定時に課題単位へ詳細化する)
     - ✅ 4.1. Windows のビルドの修正 (BL-018、BL-019)
         - ✅ 4.1.1. `g_wsa_once` を `cplat_once_flag` に変更し、Windows の `AF_UNIX` のファイル操作を `cplat_makedirs` と `CreateFileU` に置き換える (BL-018)
         - ✅ 4.1.2. `strncpy` を `cplat_strcpy` に置き換える (BL-019。`orchestrator-parent` の引数が長すぎる場合は終了コード 2)
     - ✅ 4.2. cplat の変更 (LADR-029。NUL デバイスのハンドルの継承の修正と、子の PID を取得する関数の追加)
         - ✅ 4.2.1. Windows の NUL デバイスのハンドルを継承可能にし、Windows の再現の単体テストを追加する
         - ✅ 4.2.2. `cplat_process_get_child_pid` を追加する (公開ヘッダー、Doxygen、機能仕様、exportTest、mock_cplat、単体テスト、api-cheatsheet)
-    - ⚠️ 4.3. 汎用 IPC 層の修正 (プロトコルの版 2、トランスポート、エンドポイント解決。BL-003、BL-004、BL-005、BL-008、BL-009、BL-010、BL-011、BL-012、BL-015、BL-016。受信は I/O スレッドで組み立てる構造にする)
+    - ✅ 4.3. 汎用 IPC 層の修正 (プロトコルの版 2、トランスポート、エンドポイント解決。BL-003、BL-004、BL-005、BL-008、BL-009、BL-010、BL-011、BL-012、BL-015、BL-016。受信は I/O スレッドで組み立てる構造にする)
         - ✅ 4.3.1. プロトコル版 2 (`ipc_protocol.h`、`ipc_protocol.c`。32 バイトのヘッダー、フラグ、要求番号、検証)
         - ✅ 4.3.2. トランスポート操作表の変更 (期限の引数、非ブロッキング受信) とエンドポイント解決 (抽象名前空間のアドレス)
         - ✅ 4.3.3. Linux のトランスポート (抽象名前空間、`SO_PEERCRED`、`accept4`、`bind` による排他)
         - ✅ 4.3.4. 公開 API とクライアント (`status_out`、全体の期限、持続接続の再接続)
         - ✅ 4.3.5. サーバー (I/O スレッドでのフレーム組み立て、期限付きの停止、メモリ確保の失敗)
-        - ⚠️ 4.3.6. Windows のトランスポート (`AF_UNIX` のミューテックスと残骸の削除、名前付きパイプの DACL とサーバー確認、取り消した入出力の完了待ち、非ブロッキング受信。Linux ではコンパイルできないため、目視と静的な確認にとどめる) (要注意: Linux にコンパイラがなく、Windows のビルドとテストは未実施。確認方法: WBS 4.10 の Windows 側の検証)
+        - ✅ 4.3.6. Windows のトランスポート (`AF_UNIX` のミューテックスと残骸の削除、名前付きパイプの DACL とサーバー確認、取り消した入出力の完了待ち、非ブロッキング受信。Linux ではコンパイルできないため、目視と静的な確認にとどめる) (Windows の `make` とテストの合格、内容のある `.warn` なしで確認)
         - ✅ 4.3.7. AF_UNIX のアドレス長の超過を両 OS で `CPLAT_ERR_INVALID_ARGUMENT` にそろえる (LADR-031、BL-006)
     - ✅ 4.4. 親・子プロセス制御の修正 (BL-006、BL-017)
         - ✅ 4.4.1. 起動確認で子の PID を照合する (LADR-030、BL-004)
-    - ⚠️ 4.5. OS API の mock の整備 (BL-014。`framework/testfw` に、版 2 のトランスポートが使う OS API の mock を追加する) (要注意: Linux の `accept4` は追加して Linux でビルド済み。Windows の `CancelIoEx` と `GetOverlappedResult` は追加したが未ビルド。確認方法: WBS 4.10 の Windows 側のビルド)
-    - ⚠️ 4.6. 再現テストの追加 ([Q-017](261128-process-orchestration-sample-review-fix-discussion.md#q-017-不具合ごとの再現テストの追加方針) の決定に従う) (要注意: Linux の再現テストは合格。Windows の BL-004、BL-005、BL-009 の再現テストは未実行。確認方法: WBS 4.10 の Windows 側の検証)
-    - ⚠️ 4.7. リポジトリ規範との差の解消 (BL-013) (要注意: Git 未追跡の新規ファイルは check_c_topdown.py の対象外。テストの確認タグのコメントの直前には、cplat のテストと同じく空行を入れない (check_c_blank_lines.py の指摘はテストの規約を優先)。確認方法: コミット後の check_c_topdown.py)
+    - ✅ 4.5. OS API の mock の整備 (BL-014。`framework/testfw` に、版 2 のトランスポートが使う OS API の mock を追加する) (testfw の `5778b41`。Windows で `CancelIoEx` と `GetOverlappedResult` を使う BL-005 のテストが合格)
+    - ✅ 4.6. 再現テストの追加 ([Q-017](261128-process-orchestration-sample-review-fix-discussion.md#q-017-不具合ごとの再現テストの追加方針) の決定に従う) (Linux の再現テストは合格。Windows の BL-004 と BL-005 の再現テストは合格。名前付きパイプの保護を直接確かめるテストは作らず、要否の評価を残課題一覧の [BL-010](261128-process-orchestration-sample-review-fix-backlog.md#bl-010-名前付きパイプの保護-daclリモート接続の拒否作成ユーザーの確認-を直接確かめるテストの要否の評価) と [LADR-033](261128-process-orchestration-sample-review-fix-lightadr.md#ladr-033-名前付きパイプの保護を直接確かめるテストは要否を評価してから作る) に記録した)
+    - ✅ 4.7. リポジトリ規範との差の解消 (BL-013) (コミット後の `check_c_topdown.py` は対象 16 ファイル、エラー 0 件、警告 0 件。テストの確認タグの直前の空行は、cplat のテストと同じく入れない)
         - ✅ 4.7.1. 変更範囲の .c の static 関数の前方宣言に Doxygen コメントを付ける (LADR-032、BL-005)
     - ✅ 4.8. 正本ドキュメント (公開ヘッダーの Doxygen、機能仕様、README) およびコード コメントへの永続的知見の反映
     - ✅ 4.9. Linux での局所ビルド、`.warn` 確認、`make test`、および機械的検証 (`check_c_topdown.py`、`check_c_blank_lines.py`、`clang-format`、`text_style_jp.py`)
-    - 🚫 4.10. Windows 側の Claude Code セッションと調停した Windows での検証 (セッション間の通信は指揮役の Claude Code が行い、Windows 側は Windows の Claude Code が、その環境の kiro-cli に頼む。Linux の実装はこの Linux の kiro-cli が担当する) (BL-007。[Q-013](261128-process-orchestration-sample-review-fix-discussion.md#q-013-windows-での検証の実施方法) と [Q-029](261128-process-orchestration-sample-review-fix-discussion.md#q-029-windows-側へ修正を渡す方法) の決定に従う)
-        - 🚫 4.10.1. 修正を Windows 側へ渡す ([Q-029](261128-process-orchestration-sample-review-fix-discussion.md#q-029-windows-側へ修正を渡す方法)、[Q-039](261128-process-orchestration-sample-review-fix-discussion.md#q-039-windows-側へ複製するファイルの範囲)、[Q-040](261128-process-orchestration-sample-review-fix-discussion.md#q-040-windows-側の-claude-code-との調停手段) で決めた方法) ← **CURRENT** (停止理由: Windows 側の検証は指揮役の Claude Code が依頼するため、この直前で停止。Windows の修正の差分は、指揮役が後で別途渡す)
-        - ⏸️ 4.10.2. 指揮役の Claude Code から Windows 側の Claude Code セッションへの検証の依頼 (依頼内容: 依存する app を含むビルド (`make`)、この app の `make test`、`.warn` の確認、`ipcUnitTest` の `AF_UNIX` と名前付きパイプの両パラメーターでの実行、BL-004 と BL-005 の繰り返し実行のテスト、`results/` の集計と `.warn` の内容の返送。Windows 側は修正の判断をせず、結果を返す)
-        - ⏸️ 4.10.3. 結果の受領と失敗の修正 (Linux 側で修正し、4.9 の局所確認を行ってから 4.10.1 へ戻る)
-        - ⏸️ 4.10.4. 完了条件の確認 (Windows/MSVC で、ライブラリ、実行ファイル 4 本、テストのビルドが通り、対象範囲の `.warn` に C4013、C4996、LNK2019 を含む警告がないこと。`ipcUnitTest` が両バックエンドで全件合格し、`orchestrationE2ETest` が既定のバックエンドで合格すること。BL-004 と BL-005 の繰り返し実行のテストが合格すること)
-    - ⏸️ 4.11. 受入条件への適合確認 (全作業の完了確認)
-    - ⏸️ 4.12. 簡易 ADR (`261128-process-orchestration-sample-review-fix-lightadr.md`) の最終確認
-    - ⏸️ 4.13. 残課題一覧 (`261128-process-orchestration-sample-review-fix-backlog.md`) の再構築と整理 (次フェーズとした課題の転記、および対策元 `261127-process-orchestration-sample-backlog.md` の最終状態・転記先の確定)
-- ⏸️ 5. 成果物の承認の受付 (第 3 ゲート)
-    - ⏸️ 5.1. 成果物・検証結果・残課題の提示
-    - ⏸️ 5.2. 対話セッションにおける成果物の承認の受付 (「承認」または「完了」の受領によるスキル完了)
+    - ✅ 4.10. Windows 側の Claude Code セッションと調停した Windows での検証 (セッション間の通信は指揮役の Claude Code が行い、Windows 側は Windows の Claude Code が、その環境の kiro-cli に頼む。Linux の実装はこの Linux の kiro-cli が担当する) (BL-007。[Q-013](261128-process-orchestration-sample-review-fix-discussion.md#q-013-windows-での検証の実施方法) と [Q-029](261128-process-orchestration-sample-review-fix-discussion.md#q-029-windows-側へ修正を渡す方法) の決定に従う)
+        - ✅ 4.10.1. 修正を Windows 側へ渡す ([Q-029](261128-process-orchestration-sample-review-fix-discussion.md#q-029-windows-側へ修正を渡す方法)、[Q-039](261128-process-orchestration-sample-review-fix-discussion.md#q-039-windows-側へ複製するファイルの範囲)、[Q-040](261128-process-orchestration-sample-review-fix-discussion.md#q-040-windows-側の-claude-code-との調停手段) で決めた方法) (成果物のコミットは「反映と検証の記録」に記載。Windows の Claude Code が 2026-11-29 に検証している)
+        - ✅ 4.10.2. 指揮役の Claude Code から Windows 側の Claude Code セッションへの検証の依頼 (依頼内容: 依存する app を含むビルド (`make`)、この app の `make test`、`.warn` の確認、`ipcUnitTest` の `AF_UNIX` と名前付きパイプの両パラメーターでの実行、BL-004 と BL-005 の繰り返し実行のテスト、`results/` の集計と `.warn` の内容の返送。Windows 側は修正の判断をせず、結果を返す) (2026-11-29 に Windows の Claude Code が検証し、結果が返っている)
+        - ✅ 4.10.3. 結果の受領と失敗の修正 (Linux 側で修正し、4.9 の局所確認を行ってから 4.10.1 へ戻る) (失敗による 4.9 への差し戻しはなし。修正 1 〜 3 は適用済み。修正 4 と 5 は取り込まなかった)
+        - ✅ 4.10.4. 完了条件の確認 (Windows/MSVC で、ライブラリ、実行ファイル 4 本、テストのビルドが通り、対象範囲の `.warn` に C4013、C4996、LNK2019 を含む警告がないこと。`ipcUnitTest` が両バックエンドで全件合格し、`orchestrationE2ETest` が既定のバックエンドで合格すること。BL-004 と BL-005 の繰り返し実行のテストが合格すること) (`make` 7 本の成功、内容のある `.warn` なし、`ipcUnitTest` 23 件は両バックエンドの定義と一致、E2E 4 件合格、BL-004 と BL-005 のテストは合格)
+    - ✅ 4.11. 受入条件への適合確認 (全作業の完了確認) (照合結果は「受入条件の照合」。名前付きパイプの保護の直接テストは 4.6 で残課題へ記録。対策元 backlog の状態更新は 4.13)
+    - ✅ 4.12. 簡易 ADR (`261128-process-orchestration-sample-review-fix-lightadr.md`) の最終確認 (LADR-001 〜 LADR-032 の「決定」は終了時点の内容。LADR-026 の「得られた事実」から、覆った「cplat は変更しない」を除き、LADR-029 の経緯に修正 4 と 5 を取り込まない記録を追加した)
+    - ✅ 4.13. 残課題一覧 (`261128-process-orchestration-sample-review-fix-backlog.md`) の再構築と整理 (次フェーズとした課題の転記、および対策元 `261127-process-orchestration-sample-backlog.md` の最終状態・転記先の確定) (当該 backlog は整理済み。対策元 BL-001 と BL-002 は次フェーズへ転記。BL-003 〜 BL-013 と BL-015 〜 BL-019 の最終状態を記録。BL-014 は要確認)
+- ✅ 5. 成果物の承認の受付 (第 3 ゲート)
+    - ✅ 5.1. 成果物・検証結果・残課題の提示 (「反映と検証の記録」「受入条件の照合」、整理済みの残課題一覧)
+    - ✅ 5.2. 対話セッションにおける成果物の承認の受付 (「承認」または「完了」の受領によるスキル完了) (2026-11-30 06:12:58 JST の Claude Code の対話で、ユーザー (Tetsuo Honda) が「service-commonization (cplat), cjson-patch-marker (cjson), review-fix (process-orchestration-sample) の成果を承認します。」と発言し承認)
 
 ## 対象と参照資料
 
@@ -109,7 +109,7 @@
 | 入力・根拠 | 確認済み | 対策元の残課題一覧、参照資料の表、抽象名前空間の試験 (scratchpad、WSL2 のカーネル 6.6) |
 | 整合性・依存関係 | 確認済み | 簡易 ADR (LADR-001 〜 LADR-028) の各決定と、根拠となった解決済み Q の回答との一致を確認。Q-003、Q-004 と Q-020、Q-001 と Q-018、Q-019 のように回答が置き換わった箇所は、簡易 ADR の経緯に記録 |
 | 実現性・例外 | 確認済み | Q-025 (ネットワーク名前空間と名前の先取りの制約)、Q-035 (名前の長さ)、Q-027 と Q-038 (名前の先取り)、Q-037 (ディレクトリの権限)、Q-041 (メモリ上限) をすべて解決済み。実機で未確認の API (`SIO_AF_UNIX_GETPEERPID`) は採用せず、残課題一覧へ記録 |
-| 受入条件・検証 | 確認済み | Windows での検証は Claude Code のセッション間通信で進める (LADR-026)。完了条件は作業 WBS の 4.10.4 と、最終仕様の「受入条件」の章 |
+| 受入条件・検証 | 確認済み | 完了条件は作業 WBS の 4.10.4 と、最終仕様の「受入条件」の章。照合結果は「受入条件の照合」にある。承認時に確認する残課題は、名前付きパイプの保護を直接確かめるテストの要否 (残課題一覧の BL-010)。対策元 BL-014 の最終状態は要確認 |
 
 ## 質問一覧
 
@@ -188,10 +188,16 @@
 | 2026-11-29 11:53 | 実装と Linux での局所検証の完了 | 作業 WBS 4.1 〜 4.9 を実施。Windows でしか確認できない項目を含む 4.3.6、4.5、4.6 と、最終仕様から外れた判断を記録した 4.4、4.7 を要注意とした。Windows 側の検証 (4.10) の直前で停止 |
 | 2026-11-29 12:48 | Windows の検証結果に基づく決定の反映 | ユーザー (Tetsuo Honda) が Claude Code の対話セッションで 4 点を決定 (cplat の修正と子の PID の関数の追加、起動確認の PID の照合、AF_UNIX のアドレス長の結果コードの統一、static 関数の前方宣言の Doxygen)。LADR-029 〜 LADR-032 を追加し、LADR-019 を改訂。最終仕様と残課題一覧 (BL-004 〜 BL-006) を追随させ、作業 WBS に 4.2.1、4.2.2、4.3.7、4.4.1、4.7.1 を追加 |
 | 2026-11-29 13:46 | Windows 側の修正の取り込み | 指揮役の Claude Code が `windows-fixes.patch` の修正 1 〜 3 をワーク ツリーに適用。修正 4 と 5 は未適用 (cplat の修正で不要になる見込み。Windows の再検証で最終判断)。「反映と検証の記録」に記載 |
+| 2026-11-29 22:40 | Windows の検証結果の受領と 4.10.1 の再開 | ユーザーの指示 (検証結果を記録し、第 3 ゲートの直前まで進める) により、停止していた 4.10.1 を再開。記録する検証結果は「反映と検証の記録」へ追記する |
+| 2026-11-29 22:45 | 簡易 ADR の最終確認 | LADR-001 〜 LADR-032 の「決定」は、案件終了時点の内容と一致していることを確認した。LADR-026 の「得られた事実」にあった「cplat は変更しない」は LADR-029 と矛盾するため、変更は LADR-029 の 2 点に限る旨へ改めた。「決定」は変えていない。LADR-029 の経緯に、修正 4 と 5 を取り込まない記録を追加した |
+| 2026-11-29 22:45 | 残課題一覧の整理と第 3 ゲートでの停止 | 当該 backlog を再構築し、解消した旧 BL-004 〜 BL-006 を除外した。対策元 BL-001 と BL-002 を BL-008 と BL-009 へ転記した。対策元ファイルは変更範囲外のため未更新。BL-009 の専用の再現テストは見当たらない。成果物の承認の受付 (WBS 5.2) で停止 |
+| 2026-11-29 22:56 | 名前付きパイプの保護の直接テストを残課題にする決定 | ユーザー (Tetsuo Honda) の対話での指示により、DACL、リモート接続の拒否、作成ユーザーの確認を直接確かめるテストは作らず、要否の評価を残課題一覧の BL-010 と LADR-033 に記録。作業 WBS 4.6 を完了 |
+| 2026-11-29 22:56 | 対策元 backlog の状態更新 | 作業 WBS 4.13 で、対策元 `261127-process-orchestration-sample-backlog.md` の BL-001 と BL-002 を次フェーズへ転記し、BL-003 〜 BL-019 の対処結果を記録。BL-014 は要確認。成果物の承認の受付 (WBS 5.2) で停止 |
+| 2026-11-30 06:12 | 第 3 ゲートの通過 | 2026-11-30 06:12:58 JST の Claude Code の対話で、ユーザー (Tetsuo Honda) が「service-commonization (cplat), cjson-patch-marker (cjson), review-fix (process-orchestration-sample) の成果を承認します。」と発言し承認。作業 WBS 5.2 と 5 を完了。対策元 BL-014 は要確認のまま |
 
 ## 反映と検証の記録
 
-Linux (WSL) で、最終仕様に従った実装と局所検証を行いました (2026-11-29、kiro)。Windows での検証は未実施です。
+Linux (WSL) で、最終仕様に従った実装と局所検証を行いました (2026-11-29、kiro)。この時点では、Windows での検証は未実施です。
 
 Table: Linux での検証結果
 
@@ -208,7 +214,7 @@ Table: Linux での検証結果
 | `make doxy` | 警告なし |
 | `text_style_jp.py` | 変更した Markdown に指摘なし (検討用 Markdown のユーザー回答の本文の指摘は対象外) |
 
-未完了の項目: Windows でのビルドとテスト (WBS 4.10)。
+この時点の未完了: Windows でのビルドとテスト (WBS 4.10)。完了の記録は、後続の「Windows での検証と CI」にあります。
 
 2026-11-29 の決定 (LADR-029 〜 LADR-032) の反映後に、Linux (WSL) で再検証しました (kiro)。
 
@@ -224,7 +230,7 @@ Table: 決定の反映後の Linux での検証結果
 | この app と cplat の `make doxy` | この app は警告なし。cplat の警告は、変更していない `service_internal.h` の既存のものだけ |
 | `clang-format`、`check_c_topdown.py`、`check_c_blank_lines.py` | 変更箇所に新しい指摘なし (cplat の既存の指摘は対象外) |
 
-未完了の項目: Windows でのビルドとテスト (WBS 4.10)。
+この時点の未完了: Windows でのビルドとテスト (WBS 4.10)。完了の記録は、後続の「Windows での検証と CI」にあります。
 
 ### Windows 側の修正の取り込み (2026-11-29)
 
@@ -237,10 +243,10 @@ Table: Windows 側の修正の取り込み状況
 | 1 | `ipc_transport_unix_windows.c` | `map_wsa_result` から `WSAENOENT` の判定を削除 | 適用済み |
 | 2 | `ipc_win_security.c`、`ipc_transport_unix_windows.c` | `_snwprintf` を `_snwprintf_s` (`_TRUNCATE`) に変更 | 適用済み |
 | 3 | `ipc_transport_pipe_windows.c` | 名前付きパイプの IOCP の完了を、完了キーではなく OVERLAPPED のアドレスで見分ける (受け付けたパイプは受け付け時の完了キーのまま関連付けられ、変更できないため) | 適用済み |
-| 4 | `orchestrator-parent/main.c` | 子の標準入出力の NUL デバイスの回避 | 未適用。cplat の NUL デバイスのハンドルの継承の修正 (LADR-029) で不要になる見込み |
-| 5 | `orchestrationE2ETest.cc` | テストの子の標準入出力の NUL デバイスの回避 | 未適用。修正 4 と同じ理由 |
+| 4 | `orchestrator-parent/main.c` | 子の標準入出力の NUL デバイスの回避 | 取り込まなかった。cplat の NULL_DEVICE の修正により、回避なしで E2E が合格したため |
+| 5 | `orchestrationE2ETest.cc` | テストの子の標準入出力の NUL デバイスの回避 | 取り込まなかった。修正 4 と同じ理由 |
 
-修正 4 と 5 を適用するかは、cplat の修正を含めた Windows での再検証の結果で最終判断します。
+修正 4 と 5 は、取り込みません。2026-11-29 の Windows の再検証で、cplat の NULL_DEVICE の修正 (cplat のコミット `96dc0ca0`、[LADR-029](261128-process-orchestration-sample-review-fix-lightadr.md#ladr-029-cplat-の子プロセスの起動を直し子の-pid-を取得する関数を追加する)) により、回避なしで E2E が合格したためです。
 
 修正 1 〜 3 の取り込みと、static 関数の前方宣言への Doxygen コメントの追加 (`@brief`、すべての仮引数の `@param`、戻り値がある場合の `@return`) の後に、Linux (WSL) で再検証しました (kiro)。
 
@@ -258,4 +264,67 @@ Table: 修正の取り込みと前方宣言のコメントの追加後の Linux 
 | `check_functional_spec.py` | OK (cplat 274 件、process-orchestration-sample 37 件) |
 | この app の `make doxy` | 警告なし |
 
-未完了の項目: Windows でのビルドとテスト (WBS 4.10)。
+この時点の未完了: Windows でのビルドとテスト (WBS 4.10)。完了の記録は、後続の「Windows での検証と CI」にあります。
+
+### Windows での検証と CI (2026-11-29)
+
+Windows の Claude Code が、2026-11-29 に検証しました。ユーザーの指示 (2026-11-29) により、次の結果を記録します。
+
+Table: 成果物のコミット
+
+| リポジトリ | コミット | 内容 |
+| --- | --- | --- |
+| ルート | `e997deb2` | 対処一式 |
+| ルート | `04b4bdf0` | デモ app の構成の文書 |
+| ルート | `91104bff` | CI の警告の解消 |
+| cplat | `96dc0ca0` | NULL_DEVICE の継承の修正と `cplat_process_get_child_pid` の追加 |
+| testfw | `5778b41` | `CancelIoEx`、`GetOverlappedResult`、`sys/socket` の mock |
+
+Table: Windows の検証結果 (Windows の Claude Code、2026-11-29)
+
+| 検証 | 結果 |
+| --- | --- |
+| `make` | 7 本すべて成功 |
+| cplat の `processTest` | 24 件すべて合格。`StartOpensNullDeviceAsInheritableHandle` と `RunSyncWithNullDeviceStdioSucceeds` を含む |
+| cplat の `exportTest` | 2 件すべて合格 |
+| `process-orchestration-sample` のテスト | 28 件すべて合格。`orchestrationE2ETest` 4 件、`ipcTransportTest` 1 件、`ipcUnitTest` 23 件。`ScopeAndAddressLimit` を含む |
+| `.warn` | 内容があるファイルなし |
+
+報告の件数は、現行のテスト定義と次のとおり対応します (2026-11-29、grok。`test/src/` のテスト定義を読んだ結果)。
+
+- `ipcUnitTest` は、Windows ではパラメーター化 11 件を `AF_UNIX` と名前付きパイプの 2 バックエンドで実行し、`ScopeAndAddressLimit` を加えて 23 件です (`ipcUnitTest.cc` の `INSTANTIATE_TEST_SUITE_P`)。報告の 23 件はこの定義と一致します。対策元 BL-004 の `RepeatedIdleDisconnectsAreSafe` はこの 11 件に含まれ、両バックエンドで合格しています。
+- `ipcTransportTest` の Windows 向けは 1 件 (`TimedOutReadWaitsForCancelledIoBeforeReturning`) です。対策元 BL-005 の、取り消した入出力の完了待ちのテストです。報告の 1 件の合格はこのテストです。
+- `orchestrationE2ETest` は 4 件で、報告と一致します。既定のバックエンドでの E2E が合格しています。
+- 対策元 BL-009 (名前付きパイプの DACL、リモート接続の拒否、サーバーの作成ユーザーの確認) を直接確かめるテストは、`test/` のソースに見当たりません。名前付きパイプのバックエンドの 11 件は、DACL を設定する実装を通って合格しています。
+
+Table: CI の結果
+
+| run | 対象 | 結果 |
+| --- | --- | --- |
+| `46229065733` | ルートの `e997deb2` | 全ジョブ成功。警告のファイルあり (`c_cpp_properties.json` の同期漏れ、service-sample と cplat の Doxygen の参照) |
+| `46245983300` | `91104bff` で警告のファイルを直した後 | 全ジョブ成功。警告の注釈なし |
+
+コミット後の `check_c_topdown.py` を、2026-11-29 に grok が実行しました。対象は `app/process-orchestration-sample/prod` と `app/cplat/prod/libsrc/cplat/runtime/process.c` です。対象 16 ファイル、エラー 0 件、警告 0 件です。
+
+### 受入条件の照合 (2026-11-29)
+
+最終仕様の「受入条件」と、上記の検証記録を照合しました (grok)。
+
+Table: 受入条件の照合
+
+| 条件 | 判定 | 根拠 |
+| --- | --- | --- |
+| Linux の `make`、内容のある `.warn` がないこと、`make test` | 適合 | 2026-11-29 の局所検証 (27 件合格)。CI run `46229065733` と `46245983300` の全ジョブ成功 |
+| `check_c_topdown.py`、`check_c_blank_lines.py`、`clang-format` | 適合 | 局所検証の記録。コミット後の `check_c_topdown.py` は対象 16 ファイルでエラー 0 件、警告 0 件 |
+| 変更した Markdown の `text_style_jp.py` | 適合 (この追記の直前まで) | 2026-11-29 の局所検証。この追記分は、文書の確定時に同じコマンドで確認する |
+| 公開ヘッダーの Doxygen と機能仕様 | 適合 | この app の `make doxy` は警告なし。`check_functional_spec.py` は OK |
+| Windows のビルドと、内容のある `.warn` がないこと (C4013、C4996、LNK2019 を含む) | 適合 | `make` 7 本の成功。内容がある `.warn` なし |
+| `ipcUnitTest` の両バックエンド、`orchestrationE2ETest` の既定バックエンド | 適合 | 23 件は Windows の 2 バックエンドの定義と一致。E2E 4 件は合格 |
+| BL-004 と BL-005 の再現テスト | 適合 | `RepeatedIdleDisconnectsAreSafe` と `TimedOutReadWaitsForCancelledIoBeforeReturning` が合格 |
+| cplat の NUL デバイスと子の PID | 適合 | `processTest` 24 件 (`StartOpensNullDeviceAsInheritableHandle`、`RunSyncWithNullDeviceStdioSucceeds` を含む) と `exportTest` 2 件が合格 |
+| BL-009 の再現テスト (DACL、リモート拒否、作成ユーザーの確認) | 要否を評価するまで作らない | `test/` に、この内容を直接確かめるテストは見当たらない。名前付きパイプの 11 件は実装経路を通って合格。2026-11-29 のユーザーの決定 ([LADR-033](261128-process-orchestration-sample-review-fix-lightadr.md#ladr-033-名前付きパイプの保護を直接確かめるテストは要否を評価してから作る)) により、テストは作らず、要否の評価を残課題一覧の [BL-010](261128-process-orchestration-sample-review-fix-backlog.md#bl-010-名前付きパイプの保護-daclリモート接続の拒否作成ユーザーの確認-を直接確かめるテストの要否の評価) に残した。作業 WBS 4.6 は完了 |
+| 対策元 backlog の全対象項目の最終状態と対処結果 | 記録済み (BL-014 は要確認) | `261127-process-orchestration-sample-backlog.md` の BL-001 と BL-002 は次フェーズへ転記。BL-003 〜 BL-013 と BL-015 〜 BL-019 は対処結果を記録。BL-014 は、メモリ確保の失敗の単体テストが見当たらず、最終状態を判断できない |
+
+承認時に確認する事項: 名前付きパイプの保護 (DACL、リモート接続の拒否、作成ユーザーの確認) を直接確かめるテストの要否の評価は、残課題一覧の [BL-010](261128-process-orchestration-sample-review-fix-backlog.md#bl-010-名前付きパイプの保護-daclリモート接続の拒否作成ユーザーの確認-を直接確かめるテストの要否の評価) として残ります。テストは作っていません。対策元 BL-014 (OS API の mock と異常系の単体テスト) の最終状態は要確認です。メモリ確保の失敗を注入する単体テストが `test/` に見当たらず、対処済み、見送り、残課題への転記のどれにするかを決めていません。
+
+2026-11-30 06:12:58 JST の Claude Code の対話で、ユーザー (Tetsuo Honda) が成果を承認しました。BL-010 は残課題のまま、対策元 BL-014 は「要確認」のままです。

@@ -4,7 +4,7 @@
 最終更新日時: 2026-11-30 08:29:41 JST
 最終更新エージェント: grok (セッション ID: 01a22996-30aa-7271-b1ac-177c673520cb)
 稼働 OS: Windows
-上流文書: `261125-topdown-function-order-backlog.md` (BL-005 の対策元)、`261129-doxygen-marker-audit-overview.md`、`261129-doxygen-marker-audit-design.md`、`261129-doxygen-marker-audit-lightadr.md`。いずれも削除されている場合があります。
+上流文書: `../past/261125-topdown-function-order-backlog.md` (BL-005 の対策元)、`261129-doxygen-marker-audit-overview.md`、`261129-doxygen-marker-audit-design.md`、`261129-doxygen-marker-audit-lightadr.md`。いずれも削除されている場合があります。
 下流文書: BL-001〜BL-005 の対処として、`261130-doxygen-marker-followup-overview.md`、`261130-doxygen-marker-followup-discussion.md`、`261130-doxygen-marker-followup-lightadr.md`、`261130-doxygen-marker-followup-design.md`、`261130-doxygen-marker-followup-backlog.md` を作成済みです。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。この文書を単体の残課題一覧として扱います。この文書の残課題から新たな成果物の作成または更新を始める場合は、元案件の再開とは別の作業として扱い、新しい全体管理文書と検討用 Markdown から開始してください。
 -->

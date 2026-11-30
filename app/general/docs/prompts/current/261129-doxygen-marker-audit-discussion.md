@@ -59,7 +59,7 @@ A を選択。外部由来ファイルの判別は、対象一覧の作成時に
 
 **Related**
 
-[Q-005](#q-005-追加で精査する逸脱の型)、`261125-topdown-function-order-backlog.md` BL-005
+[Q-005](#q-005-追加で精査する逸脱の型)、`../past/261125-topdown-function-order-backlog.md` BL-005
 ### Q-002 前方宣言のある static 関数の Doxygen コメントの置き場所
 
 **Status**
