@@ -129,6 +129,21 @@ def function_name(text: str) -> tuple[str, bool] | None:
     return name, is_static
 
 
+MACRO_INVOCATION_RE = re.compile(r"^[A-Z_][A-Z0-9_]*\s*\(.*\)$")
+
+
+def is_macro_invocation_end(text: str, next_index: int, head: str) -> bool:
+    """行末までの項目が、; のないマクロ呼び出しだけで完結しているかを返す。
+
+    項目が大文字の名前と引数だけで、次の空白以外の文字が `{` でない場合に真とする。
+    次が `{` の場合は、マクロで関数の頭部を書く形 (例: TEST(a, b) の後の本体) とみなし、項目を続ける。
+    """
+    if MACRO_INVOCATION_RE.match(head.strip()) is None:
+        return False
+    match = re.compile(r"\S").search(text, next_index)
+    return match is None or match.group(0) != "{"
+
+
 def parse_items(text: str) -> list[Item]:
     """ソース全体から、トップ レベルの関数の宣言と定義を字句の単位で取り出す。"""
     items: list[Item] = []
@@ -239,6 +254,11 @@ def parse_items(text: str) -> list[Item]:
             line += 1
             at_line_start = True
             index += 1
+            if item_chars and paren <= 0 and is_macro_invocation_end(text, index, "".join(item_chars)):
+                # 末尾に ; のないマクロ呼び出し (例: 定義を生成する GETTER(name, ...)) は、行末で項目を閉じる。
+                reset_item()
+                pending = []
+                continue
             if item_chars:
                 item_chars.append(" ")
             continue

@@ -208,6 +208,21 @@ def analyze_declarator(code: str) -> tuple[str | None, bool, bool]:
     return name, "static" in prefix, True
 
 
+MACRO_INVOCATION_RE = re.compile(r"[A-Z_][A-Z0-9_]*\s*\(.*\)", re.DOTALL)
+
+
+def is_macro_invocation_end(code: str, next_index: int, element: str) -> bool:
+    """行末までの要素が、; のないマクロ呼び出しだけで完結しているかを返す。
+
+    要素が大文字の名前と引数だけで、次の空白以外の文字が `{` でない場合に真とする。
+    次が `{` の場合は、マクロで関数の頭部を書く形とみなし、要素を続ける。
+    """
+    if MACRO_INVOCATION_RE.fullmatch(element.strip()) is None:
+        return False
+    match = re.compile(r"\S").search(code, next_index)
+    return match is None or match.group(0) != "{"
+
+
 def scan(text: str) -> Parsed:
     """ファイル スコープの要素を、出現順に列挙する。"""
     source = preprocess(text)
@@ -249,6 +264,16 @@ def scan(text: str) -> Parsed:
                 i = end
                 line_start = False
                 continue
+        if ch == "\n" and brace == 0 and paren == 0 and pending_start >= 0 and is_macro_invocation_end(
+            code, i + 1, code[pending_start:i]
+        ):
+            # 末尾に ; のないマクロ呼び出し (例: 定義を生成する GETTER(name, ...)) は、行末で要素を閉じる。
+            items.append(Item(
+                "declaration", pending_start, i, source.line_of(pending_start), name=None, is_static=False,
+                is_function_declaration=False, has_inner_directive=pending_has_directive,
+            ))
+            pending_start = -1
+            pending_has_directive = False
         line_start = ch == "\n"
         if ch in "([":
             paren += 1

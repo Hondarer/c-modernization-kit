@@ -307,6 +307,35 @@ class ParserTest(unittest.TestCase):
         items = CHECKER.parse_items(source(text))
         self.assertEqual([(i.kind, i.name) for i in items], [("def", "g")])
 
+    def test_macro_invocation_without_semicolon_ends_item(self) -> None:
+        text = f"""
+            DEFINE_GETTER(get_a, a, int)
+            DEFINE_GETTER(get_b,
+                          b, int)
+            {MARKER}
+
+            int h(void)
+            {{
+                return 0;
+            }}
+            """
+        items = CHECKER.parse_items(source(text))
+        self.assertEqual([(i.kind, i.name) for i in items], [("def", "h")])
+        self.assertIsNotNone(items[0].marker)
+        self.assertEqual(kinds(text, {"h": True}), [])
+
+    def test_macro_function_head_followed_by_body_is_kept(self) -> None:
+        text = """
+            DEFINE_HANDLER(on_event)
+            {
+                return;
+            }
+
+            int k(void);
+            """
+        items = CHECKER.parse_items(source(text))
+        self.assertEqual([(i.kind, i.name) for i in items], [("def", "DEFINE_HANDLER"), ("decl", "k")])
+
     def test_header_is_found_from_app_prod(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "app" / "sample"

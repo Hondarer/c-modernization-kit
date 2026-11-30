@@ -78,6 +78,28 @@ class MissingPrototypeTest(unittest.TestCase):
             """
         self.assertEqual(findings(text), [])
 
+    def test_macro_invocation_without_semicolon_is_parsed(self) -> None:
+        text = """
+            #include "sample.h"
+
+            static int helper(int value);
+
+            DEFINE_GETTER(sample_get_a, a, int)
+            DEFINE_GETTER(sample_get_b,
+                          b, int)
+
+            int sample_run(int value)
+            {
+                return helper(value);
+            }
+
+            static int helper(int value)
+            {
+                return value + 1;
+            }
+            """
+        self.assertEqual(findings(text), [])
+
     def test_prototype_after_first_definition_is_missing(self) -> None:
         text = """
             int sample_run(void)
