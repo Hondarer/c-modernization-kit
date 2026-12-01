@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-01 19:35:00 JST
-最終更新エージェント: claude code (Sonnet 5.5。主セッション session_01KJc53SJRB158pcoMsVAZVz から起動したサブエージェント)
+最終更新日時: 2026-12-02 10:00:00 JST
+最終更新エージェント: claude code (Opus 5.5。主セッション session_01KJc53TZjC4n3HNnmdD9bpw から起動したサブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧は次の 7 つです。`../past/261125-consumable-backlog-items-backlog.md` (BL-006、BL-008、BL-009)、`../../../../../framework/docsfw/docs/prompts/past/261125-docsfw-table-caption-backlog-backlog.md` (BL-001、BL-002)、`../../../../../framework/makefw/docs/prompts/past/261125-makefw-backlog-backlog.md` (BL-001、BL-002)、`../../../../cjson/docs/prompts/past/261128-cjson-patch-marker-backlog.md` (BL-001)、`../past/261022-test-assert-comment-followup3-backlog.md` (BL-003)、`../past/261024-test-assert-comment-followup4-backlog.md` (BL-002)、`../../../../porter/docs/prompts/past/261123-porter-remaining-backlog-phase2-backlog.md` (BL-014)。削除されている場合があります。
 下流文書: `261130-consumable-backlog-items-phase2-discussion.md` (検討用 Markdown)、`261130-consumable-backlog-items-phase2-lightadr.md` (簡易 ADR)、`261130-consumable-backlog-items-phase2-backlog.md` (残課題一覧)、`261130-consumable-backlog-items-phase2-design.md` (最終仕様)。未作成の場合や、削除されている場合があります。
@@ -21,7 +21,7 @@
 
 検討用 Markdown の版: 3
 
-状態: 最終仕様の承認待ち (版 3 の Q-013 は解決済み。第 1 ゲートを版 3 で再確定し、最終仕様を Q-013 の回答に合わせて改訂した。第 2 ゲートの承認を受け付ける)
+状態: 最終仕様の承認済み (2026-12-02、対話。第 2 ゲート通過)。最終仕様に従った作業を実施中
 
 ## 作業 WBS と進捗管理
 
@@ -45,19 +45,44 @@
     - ✅ 2.1. 全論点に対する未解決事項および質問の解消確認 (Q-001 から Q-012 はすべて解決済み。6 観点はすべて確認済み)
     - ✅ 2.2. 方針・前提条件の合意確定 (LADR-001 から LADR-013 と、解決済み Q の回答および初期依頼との一致を確認)
     - ✅ 2.3. 版 3 の Q-013 の解決の確認と、合意版の再確定 (Q-001 から Q-013 はすべて解決済み。6 観点はすべて確認済み。LADR-001 から LADR-013 と、解決済み Q の回答および初期依頼との一致を確認。合意版は版 3。U17 以外の単位は、版 2 の合意のまま変わらない)
-- 🚫 3. 最終決定事項 (最終仕様) の作成と承認の受付
+- ✅ 3. 最終決定事項 (最終仕様) の作成と承認の受付
     - ✅ 3.1. `261130-consumable-backlog-items-phase2-design.md` の作成 (課題ごとの対策、共通の規則、作業の単位 U01 から U40、統合の順序、受入条件、知見の反映計画)。対策元の残課題一覧の「対応中」への更新は、ユーザーの指示により保留し、最終仕様の U40 で承認の後に行うと定めた
     - ✅ 3.2. 最終仕様における受入条件と整合性の確認 (LADR-001 から LADR-013 との照合。単位のファイル数の合計が 121 本と一致することを確認)
     - ✅ 3.3. 最終仕様の改訂 (2026-12-01。Windows のマージ後の前提の再確認の結果を反映。件数と行番号の更新、衝突の解消による段階の見直し、`check_c_doxygen_marker.py` の `errors=` の追加、単位ごとの手順と検証コマンドの詳細化、U17 の保留)
     - ✅ 3.4. Q-013 の回答による最終仕様の改訂 (U17 の節と単位の表の行の削除、保留の注記の解消、「対象が重なる別の案件」の表、U40、統合の順序、受入条件 8、知見の反映計画の整合。LADR-001 から LADR-013 との照合と、U17 に依存する単位がないことを確認)
-    - 🚫 3.5. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート: 作業着手の合意。あわせて Git の書き込み操作の許可の範囲を確認)。停止理由: ユーザーの承認待ち ← **CURRENT**
-- ⏸️ 4. 承認された最終仕様に従った作業の実施 (単位と段階は最終仕様の「作業の単位」と「統合の順序」)
-    - ⏸️ 4.1. 対策元の 7 つの残課題一覧の「対応中」の記録 (U40 の前半)
-    - ⏸️ 4.2. 段階 1: U01 docsfw の辞書、U02 docsfw の引用の中のキャプション、U03 assert の検証コマンド、U04 テストのタグの検査
-    - ⏸️ 4.3. 段階 2: U11 から U16 の `errors=` の解消 (makefw、testfw、docsfw、doxyfw、親、cjson と porter)
-    - ⏸️ 4.4. 段階 3: U18 テストの実行の省略の判定 (Windows 側のセッションの検証を含む)
-    - ⏸️ 4.5. 段階 4: U19 testfw、U20 cplat の socketTest、U21 から U26 cplat (clock と etw-viewerTest を含む)、U27 外部由来のライブラリを包む app、U28 親の app のテスト
-    - ⏸️ 4.6. 段階 5: U31 porter の integration (BL-008、BL-009)、U32 から U35 porter の libporter と cmd
+    - ✅ 3.5. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート: 作業着手の合意。2026-12-02 に対話で承認。Git の書き込み操作 (パスを明示したコミットと push) は、統括の一括進行の規則として許可済み)
+- 🔄 4. 承認された最終仕様に従った作業の実施 (単位と段階は最終仕様の「作業の単位」と「統合の順序」)
+    - ✅ 4.1. 対策元の 7 つの残課題一覧の「対応中」の記録 (U40 の前半。2026-12-02 に、対象の 8 件を「対応中」へ、followup3 の BL-003 と followup4 の BL-002 を「対策済み」へ更新し、経緯とメタ情報を記録した)
+    - 🔄 4.2. 段階 1
+        - 🔄 4.2.1. U01 docsfw の辞書の重複 (`90_local-katakana.json`、`test_text_style_jp_dictionaries.py`) ← **CURRENT**
+        - ⏸️ 4.2.2. U02 docsfw の引用の中のキャプション (`stage_livedocs.py`、`livedocs_quote_figure_hook.py`、`mkdocs.yml.in`、テスト、`codeblock-caption.md`)
+        - ⏸️ 4.2.3. U03 assert の検証コマンド (`app/general/docs/coding-guideline.md`)
+        - ⏸️ 4.2.4. U04 テストのタグの検査 (`check_test_comments.py`、`test_check_test_comments.py`、`about-test-phase.md`)
+    - ⏸️ 4.3. 段階 2: `errors=` の解消
+        - ⏸️ 4.3.1. U11 makefw
+        - ⏸️ 4.3.2. U12 testfw
+        - ⏸️ 4.3.3. U13 docsfw
+        - ⏸️ 4.3.4. U14 doxyfw
+        - ⏸️ 4.3.5. U15 親の `app/general`
+        - ⏸️ 4.3.6. U16 cjson と porter
+    - ⏸️ 4.4. 段階 3: U18 テストの実行の省略の判定 (makefw の案件のコミットの後に着手。Windows 側のセッションの検証を含む)
+    - ⏸️ 4.5. 段階 4: テスト ファイルのタグの補完と整形
+        - ⏸️ 4.5.1. U19 testfw の `mockSystemdTest`
+        - ⏸️ 4.5.2. U20 cplat の `socketTest.cc` (BL-006)
+        - ⏸️ 4.5.3. U21 cplat の prompt、string_catalog、argparser、hashtable、crypto、compress
+        - ⏸️ 4.5.4. U22 cplat の runtime、service、sync
+        - ⏸️ 4.5.5. U23 cplat の trace、crt、console
+        - ⏸️ 4.5.6. U24 cplat の bench 系と `compress-cliTest.cc`
+        - ⏸️ 4.5.7. U25 cplat の clock
+        - ⏸️ 4.5.8. U26 cplat の `etw-viewerTest.cc`
+        - ⏸️ 4.5.9. U27 cjson、openssl、sqlite、lua、zlib
+        - ⏸️ 4.5.10. U28 service-sample、string-catalog-sample、struct-meta
+    - ⏸️ 4.6. 段階 5: porter のテスト ファイル
+        - ⏸️ 4.6.1. U31 porter の integration (BL-008、BL-009)
+        - ⏸️ 4.6.2. U32 porter の libporter (a から o)
+        - ⏸️ 4.6.3. U33 porter の libporter (`potr*`)
+        - ⏸️ 4.6.4. U34 porter の libporter (p から z)
+        - ⏸️ 4.6.5. U35 porter の cmd
     - ⏸️ 4.7. 段階 6 (後回し): U36 process-orchestration-sample (別の案件 `261130-process-orchestration-sample-remaining-backlog` の完了後)
     - ⏸️ 4.8. 統合ごとの CI の確認 (`build-and-test-linux`、`build-and-test-windows`、`warnings-summary`、警告のまとめ)
     - ⏸️ 4.9. 正本ドキュメントおよびコード コメントへの永続的知見の反映の確認 (最終仕様の「知見の反映計画」)
@@ -239,6 +264,8 @@ Table: 前提のずれと最終仕様への反映
 - `261125-consumable-backlog-items-backlog.md` の BL-006 の「現状の事象」の前提 (Linux と共通の部分は記載済み) が現在は成り立たないことを、経緯に記録します。
 - `261022-test-assert-comment-followup3-backlog.md` の BL-003 と `261024-test-assert-comment-followup4-backlog.md` の BL-002 は、対策済みであること (makefw 5cc57da、5a72b0c、2026-10-24) を経緯に記録し、状態を「対策済み」にします。
 
+2026-12-02 の最終仕様の承認の後、作業 WBS 4.1 で、上記の 8 件を「対応中」へ、followup3 の BL-003 と followup4 の BL-002 を「対策済み」へ更新し、2 つの残課題一覧のメタ情報に下流文書を追記しました。
+
 ## makefw の案件への移管
 
 Q-013 の回答 (A) により、makefw の BL-002 (Windows で inject ファイルやフィルター ファイルを削除した後に古いコピーが使われる問題) の対策を、makefw の案件 [261201 テスト ソース複製の再生成](../../../../../framework/makefw/docs/prompts/current/261201-makefw-test-src-copy-regeneration-overview.md) へ移管しました。決定は [LADR-009](261130-consumable-backlog-items-phase2-lightadr.md#ladr-009-windows-の引き込みのコピーの作り直し) に記載しています。
@@ -253,7 +280,7 @@ Q-013 の回答 (A) により、makefw の BL-002 (Windows で inject ファイ�
 
 検討用 Markdown の合意版 (第 1 ゲート): 版 3 (2026-12-01 再確定。版 2 は 2026-11-30 に確定)
 
-最終仕様 (design.md) の合意版 (第 2 ゲート): 未承認
+最終仕様 (design.md) の合意版 (第 2 ゲート): 2026-12-01 19:09:25 JST の版 (2026-12-02 に対話で承認)
 
 更新予定の成果物: 最終仕様の「作業の単位」の各単位の対象
 
@@ -271,6 +298,7 @@ Q-013 の回答 (A) により、makefw の BL-002 (Windows で inject ファイ�
 | 2026-12-01 15:28 | Windows のマージ後の前提の再確認、最終仕様の改訂、版 3 の質問の追加 | Windows 側の変更のマージ (親リポジトリ d9201f97、cplat 8a6caad2、porter 672da04、cjson 02d5fab) と時刻型の移行の後に、最終仕様の前提を現在のソースで確認。結果は「Windows のマージ後の前提の再確認 (2026-12-01)」。最終仕様を改訂 (件数と行番号、衝突の解消による段階の見直し、`errors=` の 4 か所の追加、単位ごとの手順と検証コマンドの詳細化)。makefw の別の案件 (`261201-makefw-test-src-copy-regeneration`) と U17 の対象が重なるため、版 3 の [Q-013](261130-consumable-backlog-items-phase2-discussion.md#q-013-makefw-の-bl-002-を対策する案件) を追加し、U17 を保留。第 2 ゲートの承認の受付は Q-013 の解決後へ変更。作業 WBS 1.9 で停止 |
 | 2026-12-01 19:09 | 版 3 の回答の記録と検証、第 1 ゲートの再確定、最終仕様の改訂 | Tetsuo Honda の回答 (2026-12-01 19:01:33 JST。[Q-013](261130-consumable-backlog-items-phase2-discussion.md#q-013-makefw-の-bl-002-を対策する案件) A、補足なし) を記録して検証し、簡易 ADR の [LADR-009](261130-consumable-backlog-items-phase2-lightadr.md#ladr-009-windows-の引き込みのコピーの作り直し) と [LADR-003](261130-consumable-backlog-items-phase2-lightadr.md#ladr-003-対策済みの課題の扱い) を変更。makefw の BL-002 の対策を makefw の案件 (`261201-makefw-test-src-copy-regeneration`) へ移管 (「makefw の案件への移管」)。Q-001 から Q-013 がすべて解決済みで、6 観点がすべて確認済みのため、版 3 を合意版として第 1 ゲートを再確定。最終仕様から U17 を取り除き、関連する表、U40、統合の順序、受入条件 8 を整合。この案件の残課題一覧に BL-003 を追加し、対策元の makefw の残課題一覧の BL-002 に移管を記録。作業 WBS 3.5 (第 2 ゲート: 最終仕様の承認待ち) で停止 |
 | 2026-12-01 19:35 | 対策元の残課題一覧の「検討中」への更新 | ユーザーの許可を受け、対策元の残課題一覧の対象項目を「検討中」へ更新 (`261125-consumable-backlog-items-backlog.md` の BL-006、BL-008、BL-009、`261125-docsfw-table-caption-backlog-backlog.md` の BL-001、BL-002、`261125-makefw-backlog-backlog.md` の BL-001、`261128-cjson-patch-marker-backlog.md` の BL-001、`261123-porter-remaining-backlog-phase2-backlog.md` の BL-014)。経緯、メタ情報、下流文書を記録。BL-006 の経緯には、前提 (Linux と共通の部分はタグ済み) が成り立たないことも記録。makefw の BL-002 は移管の記録のまま変更せず。followup3 の BL-003 と followup4 の BL-002 の「対策済み」への更新は許可の範囲の外のため、未反映 |
+| 2026-12-02 10:00 | 第 2 ゲートの通過と作業の着手 | ユーザーが最終仕様を承認 (2026-12-02、対話。統括の主セッションを経由)。作業 WBS 4 章を単位ごとの小項目へ詳細化。並行する別の案件 (clock-time-types の継続、makefw のテスト ソース複製、process-orchestration-sample の残課題、topdown) との重なりにより、該当する単位 (U03、U18、U22 と U33、U34 の一部、U36) は相手のコミットの後に着手する |
 
 ## 反映と検証の記録
 

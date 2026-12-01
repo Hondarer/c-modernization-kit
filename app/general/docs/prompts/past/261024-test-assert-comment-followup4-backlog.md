@@ -1,8 +1,11 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新エージェント: claude code / セッション ID: session_018UJwBxipLvskQMgge7hiBW
+最終更新日時: 2026-12-02 05:27:36 JST
+最終更新エージェント: claude code (Opus 5.5。主セッション session_01KJc53TZjC4n3HNnmdD9bpw から起動したサブエージェント)
+稼働 OS: Linux (WSL)
 上流文書: `261024-test-assert-comment-followup4-design.md` (最終仕様)、`261024-test-assert-comment-followup4-discussion.md` (検討用 Markdown)。いずれも削除されている場合があります。
+下流文書: 継続案件 `261130-consumable-backlog-items-phase2` (`../current/261130-consumable-backlog-items-phase2-overview.md`、`../current/261130-consumable-backlog-items-phase2-design.md`)。削除されている場合があります。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。「整理状態」が「随時追記中」であれば、案件の作業中です。気付いた事項を追記し、第 3 ゲートの前に文書を再構築して整理します。上流文書が存在する場合は、各課題の背景と見送りの判断を上流文書で確認します。存在しない場合は、この文書を単体の残課題一覧として扱います。このファイルの残課題を参照して新たな成果物の作成または更新を始めるときは、元案件の再開とは別の作業として扱います。その開始には agree-before-implement を原則として使い、新しい検討用 Markdown から開始してください。最終更新エージェントのセッション情報が参照可能であれば再開時のコンテキストとして利用し、別エージェントからの引き継ぎや担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
 -->
 
@@ -23,7 +26,7 @@
 | 課題 ID | 題名 | 区分 | 優先度 / 影響度 | 状態 |
 | --- | --- | --- | --- | --- |
 | BL-001 | ポインターをそのまま条件にする書き方の常設の点検 | 検討時見送り | 低 | 未着手 |
-| BL-002 | makefw の変更が app 直下の make の省略判定に反映されない | 検討時見送り | 中 | 未着手 |
+| BL-002 | makefw の変更が app 直下の make の省略判定に反映されない | 検討時見送り | 中 | 対策済み (makefw 5a72b0c、2026-10-24) |
 | BL-003 | 依存パス解決の自己テスト (app_paths_selftest.py) が実行できない | 作業中摘出 | 低 | 未着手 |
 
 ## BL-001 ポインターをそのまま条件にする書き方の常設の点検
@@ -74,6 +77,8 @@
 
 - **摘出契機**: 本案件の検討で、testfw の変更が省略判定に反映されない問題 (前案件の BL-003) を調べた際に、makefw にも同じ問題があることを確認しました (2026-10-24)。
 - **今回の見送り理由**: 本案件の検討用 Markdown の Q-007 で、範囲外としました。makefw の変更は製品のビルドにも影響し、対象のファイルの選定 (`makefiles/*.mk` だけか、`bin_internal/` のスクリプトも含めるか、署名の計算自体の `resolve_app_deps.sh` を含めるか) に独立した判断が必要なためです。
+- **継続作業での経緯と対処**:
+    - 2026-12-02: 継続案件 `261130-consumable-backlog-items-phase2` (全体管理文書 `../current/261130-consumable-backlog-items-phase2-overview.md`) の調査で、この課題が makefw 5a72b0c (2026-10-24) で対策済みであることを確かめました。`framework/makefw/bin_internal/resolve_app_deps.sh` の `collect_makefw_signature_files` が、`list_signature_inputs.sh` の出力 (makefw の `makefiles/` と `bin_internal/` のスクリプト) を、すべての app の `build` と `test` の署名に加えます。テスト ディレクトリ単位の判定 (`framework/testfw/bin_internal/exec_test_c_cpp.sh`) も同じ範囲を使います。設計は `261024-test-assert-comment-followup5-design.md` で、`framework/makefw/docs/build-configurations.md` の「ビルド署名に含まれる入力」にも記載があります。同案件の最終仕様の承認 (2026-12-02、対話) を受け、状態を「未着手」から「対策済み」へ更新しました。
 
 ### 影響範囲とリスク
 
