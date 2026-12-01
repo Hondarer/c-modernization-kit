@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-02 05:21:58 JST
+最終更新日時: 2026-12-02 05:23:12 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53TZjC4n3HNnmdD9bpw
 稼働 OS: Linux (WSL)
 下流文書: `261201-prompt-audit-remediation-discussion.md` (検討用 Markdown)、`261201-prompt-audit-remediation-lightadr.md` (簡易 ADR)、`261201-prompt-audit-remediation-design.md` (最終仕様)、`261201-prompt-audit-remediation-backlog.md` (残課題一覧)。未作成の場合や、削除されている場合があります。
@@ -53,8 +53,8 @@
     - ✅ 4.8. U8: 委譲先に関するメモリ 8 件の削除と索引の更新 (リポジトリ外の `~/.claude/projects/-home-user-c-modernization-kit/memory/`。[LADR-007](261201-prompt-audit-remediation-lightadr.md#ladr-007-委譲に関するメモリの整理)。4.7 の完了後に実施)
     - ✅ 4.9. U9: 全体の検証 (変更した Markdown ごとの `text_style_jp.py --dry-run`、各作業単位の受入条件の再実行、変更ファイルの一覧の照合)
     - 🔄 4.10. 受入条件への適合確認 (全作業の完了確認。Windows 側は、Windows 側のセッションへ `git pull` (サブモジュールの更新を含む) と `make skills` の実行を依頼し、射影の差分がないことの返信で確認。返信がない場合は未確認の事項として提示) ← **CURRENT**
-    - ⏸️ 4.11. 簡易 ADR の最終確認
-    - ⏸️ 4.12. 残課題一覧 (`261201-prompt-audit-remediation-backlog.md`) の再構築と整理
+    - ✅ 4.11. 簡易 ADR の最終確認 (LADR-001 から LADR-009 の決定が作業の結果と一致し、変更は不要)
+    - ✅ 4.12. 残課題一覧 (`261201-prompt-audit-remediation-backlog.md`) の再構築と整理 (見送り事項と範囲外の残課題がないため、残課題一覧は作成しない)
 - ⏸️ 5. 成果物の承認の受付 (第 3 ゲート)
     - ⏸️ 5.1. 成果物・検証結果・残課題の提示
     - ⏸️ 5.2. 対話セッションにおける成果物の承認の受付 (「承認」または「完了」の受領によるスキル完了)
@@ -170,6 +170,7 @@
 | 2026-12-02 04:51 | 最終仕様の作成と作業 WBS の見直し | `261201-prompt-audit-remediation-design.md` を作成。項目 4 を最終仕様の作業単位 U1 から U9 に合わせて再編。第 2 ゲートの承認待ち |
 | 2026-12-02 04:55 | 第 2 ゲートの通過 | ユーザーが対話セッションで最終仕様を承認 (Tetsuo Honda、「プロンプト監査の是正も対象とします」)。一括進行の担当エージェント (claude code、Linux (WSL)) が作業を開始。Git の書き込み操作は、一括進行の共通規則でユーザーが許可済み |
 | 2026-12-02 04:59 | Windows 側の `make skills` の手順の明確化 | ユーザーの補足 (統括経由、「make skills は、それぞれの環境で pull してそれぞれで動作させる必要があるはず。」) により、最終仕様の U7 の注記と全体の受入条件、作業 WBS の項目 4.10 を、Windows 側のセッションが `git pull` (サブモジュールの更新を含む) の後に `make skills` を実行して結果を返信する手順に改めた |
+| 2026-12-02 05:23 | 作業の実施と検証 | U1 から U9 を実施し、受入条件を確認。`framework/docsfw` を 6752661 で、ワークスペースを 48068431 で push。CI と、Windows 側のセッションによる `make skills` の結果を確認中 |
 
 ## 反映と検証の記録
 
