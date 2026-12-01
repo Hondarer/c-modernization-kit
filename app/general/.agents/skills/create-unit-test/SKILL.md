@@ -8,6 +8,7 @@ description: app 配下の C/C++ 単体テストを作成・変更・レビュ�
 作業に応じて次の節を参照してください。
 
 - 配置やビルド対象を変更する場合は `framework/testfw/docs/how-to-test.md` の `TEST_SRCS`、`ADD_SRCS`、main の扱いと、必要なら `app/general/docs/testing-tutorial.md` の配置例
+- テスト ディレクトリへ引き込んだソースの内容を変える場合は `framework/testfw/docs/how-to-test.md` の「単体テストのソース ファイルを指定する方法」 (引き込んだソースは生成物であり、指定元、inject ファイル、フィルター ファイルを変更する)
 - フェーズやエビデンス コメントを変更する場合は `framework/testfw/docs/about-test-phase.md` の該当するテスト形式と「期待を確認する行為 1 回を 1 件として集計する」
 - パラメーター テストを作成・変更する場合は `framework/testfw/docs/about-test-phase.md` の「パラメーター テストのパラメーター」
 
