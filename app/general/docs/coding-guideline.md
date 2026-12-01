@@ -3051,11 +3051,19 @@ int sample_config_load(const char *path)
 ### 検証
 
 ```bash
-# assert の使用と assert.h のインクルード (0 件であること)
+# assert の使用 (0 件であること)
 # static_assert / _Static_assert は語境界の条件により検出されない
-grep -rnE '(^|[^A-Za-z0-9_])assert[[:space:]]*\(|#[[:space:]]*include[[:space:]]*<assert\.h>' \
+grep -rnE '(^|[^A-Za-z0-9_])assert[[:space:]]*\(' \
   app --include=*.c --include=*.h \
   | grep -vE 'app/(lua|sqlite)/prod/|app/cjson/prod/(include|libsrc/cjson)/cJSON(\.|_Utils\.)|/obj/|doxybook2_'
+
+# assert.h を取り込むのに static_assert を使わないファイル (0 件であること)
+grep -rlE '#[[:space:]]*include[[:space:]]*<assert\.h>' \
+  app --include=*.c --include=*.h \
+  | grep -vE 'app/(lua|sqlite)/prod/|app/cjson/prod/(include|libsrc/cjson)/cJSON(\.|_Utils\.)|/obj/|doxybook2_' \
+  | while IFS= read -r file; do
+      grep -qE '(^|[^A-Za-z0-9_])static_assert[[:space:]]*\(' "$file" || echo "$file"
+    done
 
 # abort() の呼び出し箇所 (件数は最小であること)
 grep -rnE '(^|[^A-Za-z0-9_])abort[[:space:]]*\(' app --include=*.c \
