@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 簡易 ADR (lightadr)
-最終更新日時: 2026-11-30 20:40:00 JST
+最終更新日時: 2026-12-01 19:08:00 JST
 最終更新エージェント: claude code (指揮役の Claude Code から起動したサブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: `261130-process-orchestration-sample-remaining-backlog-overview.md` (全体管理文書)、`261130-process-orchestration-sample-remaining-backlog-discussion.md` (検討用 Markdown)。いずれも削除されている場合があります。
@@ -20,13 +20,14 @@
 | [LADR-001](#ladr-001-案件の名前と置き場所と検討の対象) | 案件の名前と置き場所と検討の対象 | 2026-11-30 | ユーザーの指示 (2026-11-30) |
 | [LADR-002](#ladr-002-推奨は互換性より正しい最終形を優先する) | 推奨は互換性より正しい最終形を優先する | 2026-11-30 | ユーザーの指示 (2026-11-30) |
 | [LADR-003](#ladr-003-フェーズ-1-で書き込む文書と禁止する操作) | フェーズ 1 で書き込む文書と禁止する操作 | 2026-11-30 | ユーザーの指示 (2026-11-30) |
-| [LADR-004](#ladr-004-今回の範囲と別案件の順序) | 今回の範囲と別案件の順序 | 2026-11-30 | [Q-001](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-001-今回の案件で扱う残課題の範囲)、[Q-002](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-002-別案件にする共通サービス空間と-cplat-統合の順序) |
+| [LADR-004](#ladr-004-今回の範囲と別案件の順序) | 今回の範囲と別案件の順序 | 2026-12-01 | [Q-001](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-001-今回の案件で扱う残課題の範囲)、[Q-002](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-002-別案件にする共通サービス空間と-cplat-統合の順序)、[Q-011](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-011-時刻の型の移行で入った空行の規則の指摘の扱い) |
 | [LADR-005](#ladr-005-名前付きパイプのリアクターの破棄と待つ期限) | 名前付きパイプのリアクターの破棄と待つ期限 | 2026-11-30 | [Q-003](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-003-名前付きパイプのリアクターの破棄の直し方)、[Q-004](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-004-取り消した入出力の完了を待つ期限) |
 | [LADR-006](#ladr-006-名前付きパイプの保護を直接確かめるテスト) | 名前付きパイプの保護を直接確かめるテスト | 2026-11-30 | [Q-005](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-005-名前付きパイプの保護を直接確かめるテストの要否) |
 | [LADR-007](#ladr-007-メモリ確保の失敗のテスト) | メモリ確保の失敗のテスト | 2026-11-30 | [Q-006](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-006-メモリ確保の失敗のテストの要否と時期)、[Q-007](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-007-メモリ確保の失敗のテストの範囲) |
 | [LADR-008](#ladr-008-windows-の-af_unix-の接続相手の確認) | Windows の AF_UNIX の接続相手の確認 | 2026-11-30 | [Q-008](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-008-windows-の-af_unix-の接続相手の確認の扱い) |
 | [LADR-009](#ladr-009-windows-の既定のトランスポートの決め方) | Windows の既定のトランスポートの決め方 | 2026-11-30 | [Q-009](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-009-windows-の既定のトランスポートを決める基準) |
 | [LADR-010](#ladr-010-過去の課題-id-の参照の整理) | 過去の課題 ID の参照の整理 | 2026-11-30 | [Q-010](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-010-過去の課題-id-を参照するコメントと文書の扱い) |
+| [LADR-011](#ladr-011-既存の空行の規則の指摘の修正) | 既存の空行の規則の指摘の修正 | 2026-12-01 | [Q-011](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-011-時刻の型の移行で入った空行の規則の指摘の扱い) |
 
 ## LADR-001 案件の名前と置き場所と検討の対象
 
@@ -113,7 +114,7 @@ review-fix の案件の完了後に、process-orchestration-sample の残課題�
 ## LADR-004 今回の範囲と別案件の順序
 
 決定者: Tetsuo Honda  
-最終更新日: 2026-11-30
+最終更新日: 2026-12-01
 
 ### 背景と課題
 
@@ -127,13 +128,14 @@ review-fix の案件の完了後に、process-orchestration-sample の残課題�
 
 ### 決定
 
-- 今回の範囲は、次の 6 件です。
+- 今回の範囲は、次の 7 件です。
     - 名前付きパイプのリアクターの破棄の修正 (review-fix BL-007 と、受け付けの OVERLAPPED を完了の前に解放する新しい指摘)
     - 名前付きパイプの保護を直接確かめるテスト (review-fix BL-010)
     - メモリ確保の失敗のテスト (261130 BL-001)
     - Windows の `AF_UNIX` の接続相手の確認 (review-fix BL-003)
     - Windows の性能の計測と既定のトランスポートの確定 (review-fix BL-009 の前半)
     - 過去の課題 ID の参照の整理
+    - 製品のソースにすでにある、空行の規則の指摘 11 件の修正 ([LADR-011](#ladr-011-既存の空行の規則の指摘の修正))
 - 共通サービス空間 (review-fix BL-008、BL-001、BL-002) と、`cplat` への統合 (review-fix BL-009 の後半) は、それぞれ別の案件にします。
 - 別の案件は、共通サービス空間を先に、`cplat` への統合を後に行います。
 
@@ -143,6 +145,7 @@ review-fix の案件の完了後に、process-orchestration-sample の残課題�
 | --- | --- | --- | --- | --- |
 | 2026-11-30 19:52 | [Q-001](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-001-今回の案件で扱う残課題の範囲) | A: 小規模な 6 件を今回扱い、共通サービス空間と `cplat` への統合は別の案件に分ける | なし | 新規に決定 |
 | 2026-11-30 19:52 | [Q-002](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-002-別案件にする共通サービス空間と-cplat-統合の順序) | A: 共通サービス空間の案件を先に、`cplat` への統合の案件を後に行う | なし | 決定を補足 (別案件の順序) |
+| 2026-12-01 19:01 | [Q-011](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-011-時刻の型の移行で入った空行の規則の指摘の扱い) | A: 既存の空行の規則の指摘 11 件を、この案件で直す | なし | 今回の範囲に、空行の規則の指摘 11 件の修正を追加 (6 件から 7 件へ) |
 
 ## LADR-005 名前付きパイプのリアクターの破棄と待つ期限
 
@@ -296,3 +299,32 @@ Windows の既定のトランスポート (`POS_IPC_BACKEND_DEFAULT`) は `AF_UN
 | 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
 | --- | --- | --- | --- | --- |
 | 2026-11-30 19:52 | [Q-010](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-010-過去の課題-id-を参照するコメントと文書の扱い) | A: 課題 ID の参照を消し、機能仕様の ID がある場合は置き換える | なし | 新規に決定 |
+
+## LADR-011 既存の空行の規則の指摘の修正
+
+決定者: Tetsuo Honda  
+最終更新日: 2026-12-01
+
+### 背景と課題
+
+最終仕様は、製品のソースを変えた単位の受入条件に、空行の規則の検査 (`check_c_blank_lines.py`) を使います。Windows 側の変更を取り込んだ後のソースには、この案件の変更とは関係のない指摘がすでにあります。この指摘をこの案件で直すか、受入条件を件数の比較のままにするかを決める必要がありました。
+
+### 得られた事実
+
+- `python3 app/general/bin/check_c_blank_lines.py app/process-orchestration-sample/prod` は、11 件の指摘を出します (ルート `d9201f97`、2026-12-01 の 15:30 と 19:05 に実行)。内訳は、`ipc/ipc_deadline.c` 2 件、`ipc/ipc_server.c` 3 件、`ipc/ipc_transport_pipe_windows.c` 1 件、`ipc/ipc_transport_unix_linux.c` 1 件、`ipc/ipc_transport_unix_windows.c` 1 件、`src/cmd/orchestrator-parent/main.c` 3 件です。種類は、`after-block` 6 件、`final-return` 3 件、`before-block` 2 件です。
+- 11 件は、時刻の型の移行のコミット (`109c99a4`) で入った行です。
+- 11 件のうち 6 件は、この案件で変更する 4 つのファイルにあります。5 件は、この案件のほかの作業では変更しない 2 つのファイル (`ipc_deadline.c`、`orchestrator-parent/main.c`) にあります。
+- セッションの一時ディレクトリへ複製した `prod/` で `--fix` を実行すると、6 つのファイルに空行が合計 11 行入り、ほかの行は変わりません。修正の後の検査は 0 件で、6 つのファイルに `clang-format --dry-run --Werror` と `check_c_doxygen_marker.py` の指摘はありません (2026-12-01 19:05 に確認)。
+- `clang-format`、`check_c_topdown.py`、`check_c_doxygen_marker.py` は、現在のソースで指摘を出しません (2026-12-01 15:30 の前提の再確認)。
+
+### 決定
+
+- 11 件を、この案件で直します。
+- 最終仕様の作業の単位の先頭に、11 件を `check_c_blank_lines.py --fix` で直す単位を加えます。対象には、`ipc_deadline.c` と `orchestrator-parent/main.c` を含みます。
+- 以後の単位の受入条件は、空行の規則の検査の「指摘が 0 件」にします。
+
+### 経緯
+
+| 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
+| --- | --- | --- | --- | --- |
+| 2026-12-01 19:01 | [Q-011](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-011-時刻の型の移行で入った空行の規則の指摘の扱い) | A: この案件で直す。作業の単位の先頭に `--fix` で直す単位を加え、以後の受入条件を「指摘が 0 件」にする | なし | 新規に決定 |

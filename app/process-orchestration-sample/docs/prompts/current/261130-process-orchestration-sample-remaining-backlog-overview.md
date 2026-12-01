@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-11-30 20:40:00 JST
-最終更新エージェント: claude code (指揮役の Claude Code から起動したサブエージェント)
+最終更新日時: 2026-12-01 19:35:00 JST
+最終更新エージェント: claude code (Sonnet 5.5。主セッション session_01KJc53SJRB158pcoMsVAZVz から起動したサブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: `261130-process-orchestration-sample-backlog.md` (対策元の残課題一覧)、`../past/261128-process-orchestration-sample-review-fix-backlog.md` (対策元の残課題一覧)、`../past/261127-process-orchestration-sample-backlog.md` (対策元の残課題一覧)。削除されている場合があります。
 下流文書: `261130-process-orchestration-sample-remaining-backlog-discussion.md` (検討用 Markdown)、`261130-process-orchestration-sample-remaining-backlog-lightadr.md` (簡易 ADR)、`261130-process-orchestration-sample-remaining-backlog-design.md` (最終仕様)、`261130-process-orchestration-sample-remaining-backlog-backlog.md` (残課題一覧)。未作成の場合や、削除されている場合があります。
@@ -17,7 +17,7 @@
 
 検討 ID: 261130-process-orchestration-sample-remaining-backlog
 
-検討用 Markdown の版: 1
+検討用 Markdown の版: 3
 
 状態: 最終仕様の承認待ち
 
@@ -32,32 +32,39 @@
     - ✅ 1.2. 課題・論点の抽出と明確化のための確認項目 (Q-001 〜 Q-010) の作成、初期の簡易 ADR と当該作業の残課題一覧の作成
     - ✅ 1.3. Q&A ターンごとのユーザー回答の受付と記録 (版 1 の Q-001 〜 Q-010 は、2026-11-30 19:52 にすべて A で回答済み)
     - ✅ 1.4. 回答に基づく前提・制約の検証、簡易 ADR への決定事項の反映 (LADR-004 〜 LADR-010)、WBS の見直し
+    - ✅ 1.5. Windows のマージ後の前提の再確認 (ルート `d9201f97`、`app/cplat` `8a6caad2`、`app/porter` `672da04`) と、版 2 の確認項目 (Q-011) の作成
+    - ✅ 1.6. 版 2 の Q-011 の回答の受付と記録 (2026-12-01 19:01 に A で回答済み。補足なし)
+    - ✅ 1.7. Q-011 の回答の検証、簡易 ADR への決定事項の反映 (LADR-011 の追加と LADR-004 の範囲の更新)、WBS の見直し (フェーズ 4 の先頭に U0 を追加)
 - ✅ 2. 前提合意と残懸念の解消 (第 1 ゲート: 最終仕様作成への着手)
     - ✅ 2.1. 全論点に対する未解決事項および質問の解消確認 (回答から生じた論点は、既存の回答の範囲で決まるか、実装時の判定条件として最終仕様に定めたため、版 2 の質問は不要)
     - ✅ 2.2. 方針・前提条件の合意確定 (簡易 ADR の決定事項と、根拠となった解決済み Q の回答の一致を確認)
+    - ✅ 2.3. 版 2 の Q-011 の解決の確認 (Q-001 〜 Q-011 がすべて解決済みで、観点別の確認に未解決がないこと、簡易 ADR の LADR-004 〜 LADR-011 が回答と一致することを確認。版 3 を合意版にして第 1 ゲートを再通過)
 - 🚫 3. 最終決定事項 (最終仕様) の作成と承認の受付
     - ✅ 3.1. `261130-process-orchestration-sample-remaining-backlog-design.md` の作成
     - ✅ 3.2. 最終仕様における受入条件と整合性の確認
-    - 🚫 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート)。停止理由: ユーザーの承認待ち ← **CURRENT**
-    - ⏸ 3.4. 対策元の 3 つの `backlog.md` へ、確定した方針と状態 (対応中、別案件への見送り) を反映 (この案件の文書以外への書き込みが許されるまで保留)
+    - ✅ 3.3. Windows のマージ後の前提に合わせた最終仕様の改訂 (行番号、Doxygen の誘導マーカーの規範、時間の型、作業の単位ごとの対象ファイルと検証のコマンド)
+    - ✅ 3.4. Q-011 の回答に合わせた最終仕様の改訂 (作業の単位の先頭に U0 を追加、空行の規則の受入条件を「指摘が 0 件」に変更、依存の表と図、Windows 側への依頼、作業対象、受入条件の整合)
+    - 🚫 3.5. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート)。停止理由: ユーザーの承認待ち (2026-12-01 19:10 の版を提示。未解決の Q はなし) ← **CURRENT**
+    - ⚠ 3.6. 対策元の 3 つの `backlog.md` へ、確定した方針と状態 (対応中、別案件への見送り) を反映。確認済みの事項: 2026-12-01 に、ユーザーから「対策元の backlog への検討中への遷移は記録してもよい」との許可を受け、3 つの対策元の対象項目が「検討中」であり、継続案件のパス、経緯、下流文書が記録済みであることを確かめた (2026-11-30 08:05 に記録済みで、追加の更新は不要)。未確認の事項: 「対応中」と「別案件への見送り」への更新は、許可の範囲 (「検討中」への遷移) の外のため、最終仕様の承認 (3.5) の後に、ユーザーの許可を確かめて行う
 - ⏸ 4. 承認された最終仕様に従った作業の実施
-    - ⏸ 4.1. U1 testfw の mock の追加 (Windows)
-    - ⏸ 4.2. U2 `ipcTransportTest` の分割 (Linux)
-    - ⏸ 4.3. U3a `reactor_drain` の操作の追加とサーバーの停止の手順 (Linux)
-    - ⏸ 4.4. U3b 名前付きパイプの `reactor_drain` と破棄 (Windows)
-    - ⏸ 4.5. U4 名前付きパイプの保護の 3 テスト (Windows)
-    - ⏸ 4.6. U5 確保の失敗のテスト (Linux の 16 か所)
-    - ⏸ 4.7. U6 確保の失敗のテスト (Windows の 12 か所) と `pos_ipc_win_verify_process_user` の変更
-    - ⏸ 4.8. U7 `SIO_AF_UNIX_GETPEERPID` の調査 (Windows)
-    - ⏸ 4.9. U8 `AF_UNIX` の接続相手の確認の実装 (U7 で使える場合だけ。Windows)
-    - ⏸ 4.10. U9 性能の計測 (Windows)
-    - ⏸ 4.11. U10 既定のトランスポートの確定と反映 (Linux と Windows)
-    - ⏸ 4.12. U11 過去の課題 ID の参照の整理 (Linux)
-    - ⏸ 4.13. 正本ドキュメントおよびコード コメントへの永続的知見の反映 (最終仕様の「知見の反映計画」)
-    - ⏸ 4.14. U12 全体の確認 (`make`、`make test`、`clang-format`、`check_c_topdown.py`、`text_style_jp.py`)
-    - ⏸ 4.15. 受入条件への適合確認
-    - ⏸ 4.16. 簡易 ADR の最終確認
-    - ⏸ 4.17. 残課題一覧の再構築と整理 (対策元の `backlog.md` の最終状態の確定)
+    - ⏸ 4.1. U0 既存の空行の規則の指摘 11 件の修正 (Linux)
+    - ⏸ 4.2. U1 testfw の mock の追加 (Windows)
+    - ⏸ 4.3. U2 `ipcTransportTest` の分割 (Linux)
+    - ⏸ 4.4. U3a `reactor_drain` の操作の追加とサーバーの停止の手順 (Linux)
+    - ⏸ 4.5. U3b 名前付きパイプの `reactor_drain` と破棄 (Windows)
+    - ⏸ 4.6. U4 名前付きパイプの保護の 3 テスト (Windows)
+    - ⏸ 4.7. U5 確保の失敗のテスト (Linux の 16 か所)
+    - ⏸ 4.8. U6 確保の失敗のテスト (Windows の 12 か所) と `pos_ipc_win_verify_process_user` の変更
+    - ⏸ 4.9. U7 `SIO_AF_UNIX_GETPEERPID` の調査 (Windows)
+    - ⏸ 4.10. U8 `AF_UNIX` の接続相手の確認の実装 (U7 で使える場合だけ。Windows)
+    - ⏸ 4.11. U9 性能の計測 (Windows)
+    - ⏸ 4.12. U10 既定のトランスポートの確定と反映 (Linux と Windows)
+    - ⏸ 4.13. U11 過去の課題 ID の参照の整理 (Linux)
+    - ⏸ 4.14. 正本ドキュメントおよびコード コメントへの永続的知見の反映 (最終仕様の「知見の反映計画」)
+    - ⏸ 4.15. U12 全体の確認 (`make`、`make test`、`clang-format`、`check_c_topdown.py`、`check_c_doxygen_marker.py`、`check_c_blank_lines.py`、`text_style_jp.py`)
+    - ⏸ 4.16. 受入条件への適合確認
+    - ⏸ 4.17. 簡易 ADR の最終確認
+    - ⏸ 4.18. 残課題一覧の再構築と整理 (対策元の `backlog.md` の最終状態の確定)
 - ⏸ 5. 成果物の承認の受付 (第 3 ゲート)
     - ⏸ 5.1. 成果物・検証結果・残課題の提示
     - ⏸ 5.2. 対話セッションにおける成果物の承認の受付
@@ -66,7 +73,7 @@
 
 対象成果物: 最終仕様の「作業対象 (更新予定の成果物)」のとおりです。
 
-今回の対象範囲: review-fix の BL-007、BL-010、BL-003、BL-009 の前半、261130 の BL-001、当該作業の BL-001 と BL-002 です ([LADR-004](261130-process-orchestration-sample-remaining-backlog-lightadr.md#ladr-004-今回の範囲と別案件の順序))。review-fix の BL-008、BL-001、BL-002 (共通サービス空間) と BL-009 の後半 (`cplat` への統合) は、別の案件にします。検討の対象とした残課題は次のとおりです (ユーザーの指示、2026-11-30)。
+今回の対象範囲: review-fix の BL-007、BL-010、BL-003、BL-009 の前半、261130 の BL-001、当該作業の BL-001、BL-002、BL-006 (既存の空行の規則の指摘 11 件の修正) です ([LADR-004](261130-process-orchestration-sample-remaining-backlog-lightadr.md#ladr-004-今回の範囲と別案件の順序)、[LADR-011](261130-process-orchestration-sample-remaining-backlog-lightadr.md#ladr-011-既存の空行の規則の指摘の修正))。review-fix の BL-008、BL-001、BL-002 (共通サービス空間) と BL-009 の後半 (`cplat` への統合) は、別の案件にします。検討の対象とした残課題は次のとおりです (ユーザーの指示、2026-11-30)。
 
 Table: 検討の対象とする残課題
 
@@ -83,9 +90,9 @@ Table: 検討の対象とする残課題
 | `../past/261127-process-orchestration-sample-backlog.md` | BL-001 | 共通サービス空間の異ユーザー権限適用と実機検証 (review-fix の BL-008 へ転記済み) |
 | 同上 | BL-002 | Windows 実機でのトランスポート性能比較と cplat への汎用 IPC 統合 (review-fix の BL-009 へ転記済み) |
 
-書き込み可能な検討文書: この文書、最終仕様 (`261130-process-orchestration-sample-remaining-backlog-design.md`)、検討用 Markdown (`261130-process-orchestration-sample-remaining-backlog-discussion.md`)、簡易 ADR (`261130-process-orchestration-sample-remaining-backlog-lightadr.md`)、当該作業の残課題一覧 (`261130-process-orchestration-sample-remaining-backlog-backlog.md`)。対策元の 3 つの `backlog.md` には、継続作業の開始の記録と下流文書のパスだけを追記します。
+書き込み可能な検討文書: この文書、最終仕様 (`261130-process-orchestration-sample-remaining-backlog-design.md`)、検討用 Markdown (`261130-process-orchestration-sample-remaining-backlog-discussion.md`)、簡易 ADR (`261130-process-orchestration-sample-remaining-backlog-lightadr.md`)、当該作業の残課題一覧 (`261130-process-orchestration-sample-remaining-backlog-backlog.md`)。対策元の 3 つの `backlog.md` には、継続作業の開始の記録と下流文書のパスだけを追記します (2026-12-01 に、ユーザーから「対策元の backlog への検討中への遷移は記録してもよい」との許可を受けた。これ以外の更新は、別途ユーザーの許可を確かめます)。
 
-参照資料と版: 2026-11-30 時点のワーク ツリー。各課題の現状の確認に、次の資料を使いました。
+参照資料と版: 2026-12-01 の `main` (ワークスペースのルート `d9201f97`、`app/cplat` `8a6caad2`、`app/porter` `672da04`、`app/cjson` `02d5fab`、`framework/testfw` `5778b41`)。最終仕様の行番号と前提は、この版で確かめ直しました。各課題の現状の確認に、次の資料を使いました。
 
 - `prod/libsrc/process_orchestration/ipc/` の `ipc_endpoint.c`、`ipc_server.c`、`ipc_transport_pipe_windows.c`、`ipc_transport_unix_linux.c`、`ipc_transport_unix_windows.c`、`ipc_win_security.c`、`ipc_client.c`、および `orchestrator/orchestrator_client.c`
 - `prod/include/process_orchestration/ipc.h`
@@ -96,17 +103,18 @@ Table: 検討の対象とする残課題
 - Microsoft Learn の [CancelIoEx](https://learn.microsoft.com/en-us/windows/win32/fileio/cancelioex-func)、[GetQueuedCompletionStatus](https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-getqueuedcompletionstatus) と Winsock の IOCTL の一覧 (2026-11-30 に参照)
 - `framework/testfw/docs/how-to-test.md`、`framework/testfw/include/mock_windows.h`、`mock_winsock.h`、`framework/testfw/libsrc/mock_libc/mock_stdlib.cc`、`app/cplat/test/include/mock_cplat.h`、`app/struct-meta/test/src/structMetaIndexFailureTest/makepart.mk` (最終仕様の作成時に参照)
 - `docs/functional-spec/ipc.md`、`docs/functional-spec/orchestration.md`、`app/general/docs/functional-spec-guideline.md` (最終仕様の作成時に参照)
+- `app/general/docs/doxygen-comment-guideline.md`、`app/general/docs/coding-guideline.md` の空行の規則、`app/general/bin/check_c_doxygen_marker.py`、`check_c_blank_lines.py`、`check_c_topdown.py`、`framework/makefw/docs/build-configurations.md`、`framework/makefw/docs/makeparts.md`、`framework/testfw/docs/how-to-mock.md`、`app/cplat/prod/include/cplat/clock/timespan.h` (2026-12-01 の前提の再確認で参照)
 
 ## 観点別の確認
 
 | 観点 | 状態 | 根拠・関連 Q |
 | --- | --- | --- |
 | 目的・利用者 | 確認済み | ユーザーの指示 (2026-11-30)。PoC の残課題を、正しい最終形に向けて対策する ([LADR-001](261130-process-orchestration-sample-remaining-backlog-lightadr.md#ladr-001-案件の名前と置き場所と検討の対象)、[LADR-002](261130-process-orchestration-sample-remaining-backlog-lightadr.md#ladr-002-推奨は互換性より正しい最終形を優先する)) |
-| 範囲・境界 | 確認済み | 今回の範囲と別案件の順序は [Q-001](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-001-今回の案件で扱う残課題の範囲) と [Q-002](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-002-別案件にする共通サービス空間と-cplat-統合の順序) の回答 A ([LADR-004](261130-process-orchestration-sample-remaining-backlog-lightadr.md#ladr-004-今回の範囲と別案件の順序)) |
-| 入力・根拠 | 確認済み | 対策元の 3 つの残課題一覧と、2026-11-30 のワーク ツリーで各課題の現状を確認 (「対象と参照資料」)。別のセッションの未コミットの変更は、`ipc.h`、`orchestrator.h`、`orchestrator-bench/main.c` の Doxygen コメントだけで、設計の根拠の行への影響は `ipc.h` の `pos_ipc_server_stop` のコメント 1 行 |
+| 範囲・境界 | 確認済み | 既存の空行の規則の指摘 11 件は、[Q-011](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-011-時刻の型の移行で入った空行の規則の指摘の扱い) の回答 A で、この案件で直す ([LADR-011](261130-process-orchestration-sample-remaining-backlog-lightadr.md#ladr-011-既存の空行の規則の指摘の修正))。範囲の外だった `ipc_deadline.c` と `orchestrator-parent/main.c` の変更を含む。今回の範囲と別案件の順序は [Q-001](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-001-今回の案件で扱う残課題の範囲) と [Q-002](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-002-別案件にする共通サービス空間と-cplat-統合の順序) の回答 A ([LADR-004](261130-process-orchestration-sample-remaining-backlog-lightadr.md#ladr-004-今回の範囲と別案件の順序)) |
+| 入力・根拠 | 確認済み | 対策元の 3 つの残課題一覧と、2026-11-30 のワーク ツリーで各課題の現状を確認 (「対象と参照資料」)。2026-12-01 の `main` で確かめ直し、対象の残課題がいずれも未解消であること、確保の呼び出しが 28 か所のままであること、製品のソースの変化が Doxygen コメントの移動と誘導マーカーだけであることを確認 |
 | 整合性・依存関係 | 確認済み | 課題 ID の参照は [Q-010](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-010-過去の課題-id-を参照するコメントと文書の扱い) の回答 A。既定のトランスポートは、接続相手の確認の調査の結果に依存し、分岐を最終仕様に定めた ([Q-008](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-008-windows-の-af_unix-の接続相手の確認の扱い)、[Q-009](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-009-windows-の既定のトランスポートを決める基準))。テストの構成は `how-to-test.md` の規範に合わせる |
 | 実現性・例外 | 確認済み | リアクターの破棄の順序と期限は [Q-003](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-003-名前付きパイプのリアクターの破棄の直し方) と [Q-004](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-004-取り消した入出力の完了を待つ期限) の回答 A。Windows の実機が要る単位は、Windows 側の Claude Code のセッションへ依頼する。実装時に回答だけでは決まらない 2 つの場合 (SDK に定義がなく動作だけする場合、計測の結果が分かれる場合) は、作業を止めて確認すると最終仕様に定めた |
-| 受入条件・検証 | 確認済み | テストの要否と範囲は [Q-005](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-005-名前付きパイプの保護を直接確かめるテストの要否)、[Q-006](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-006-メモリ確保の失敗のテストの要否と時期)、[Q-007](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-007-メモリ確保の失敗のテストの範囲) の回答 A。受入条件は最終仕様の「受入条件」 |
+| 受入条件・検証 | 確認済み | テストの要否と範囲は [Q-005](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-005-名前付きパイプの保護を直接確かめるテストの要否)、[Q-006](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-006-メモリ確保の失敗のテストの要否と時期)、[Q-007](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-007-メモリ確保の失敗のテストの範囲) の回答 A。空行の規則の検査は、U0 で既存の 11 件を直した後、「指摘が 0 件」で判定する ([Q-011](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-011-時刻の型の移行で入った空行の規則の指摘の扱い) の回答 A)。受入条件は最終仕様の「受入条件」 |
 
 ## 質問一覧
 
@@ -114,7 +122,7 @@ Table: 検討の対象とする残課題
 
 | Q-ID | 論点 | 状態 | 依存・関連 | 反映先の決定 |
 | --- | --- | --- | --- | --- |
-| [Q-001](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-001-今回の案件で扱う残課題の範囲) | 今回の案件で扱う残課題の範囲 | 解決済み | Q-002 〜 Q-010 | LADR-004 |
+| [Q-001](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-001-今回の案件で扱う残課題の範囲) | 今回の案件で扱う残課題の範囲 | 解決済み | Q-002 〜 Q-011 | LADR-004 |
 | [Q-002](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-002-別案件にする共通サービス空間と-cplat-統合の順序) | 別案件にする共通サービス空間と cplat 統合の順序 | 解決済み | Q-001 | LADR-004 |
 | [Q-003](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-003-名前付きパイプのリアクターの破棄の直し方) | 名前付きパイプのリアクターの破棄の直し方 | 解決済み | Q-001、Q-004 | LADR-005 |
 | [Q-004](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-004-取り消した入出力の完了を待つ期限) | 取り消した入出力の完了を待つ期限 | 解決済み | Q-003 | LADR-005 |
@@ -124,14 +132,15 @@ Table: 検討の対象とする残課題
 | [Q-008](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-008-windows-の-af_unix-の接続相手の確認の扱い) | Windows の AF_UNIX の接続相手の確認の扱い | 解決済み | Q-001、Q-009 | LADR-008 |
 | [Q-009](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-009-windows-の既定のトランスポートを決める基準) | Windows の既定のトランスポートを決める基準 | 解決済み | Q-001、Q-008 | LADR-009 |
 | [Q-010](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-010-過去の課題-id-を参照するコメントと文書の扱い) | 過去の課題 ID を参照するコメントと文書の扱い | 解決済み | Q-001 | LADR-010 |
+| [Q-011](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-011-時刻の型の移行で入った空行の規則の指摘の扱い) | 時刻の型の移行で入った空行の規則の指摘の扱い | 解決済み | Q-001 | LADR-004、LADR-011 |
 
 ## 対象成果物と合意版
 
 最終決定事項 (最終仕様) の設計書: `261130-process-orchestration-sample-remaining-backlog-design.md`
 
-検討用 Markdown の合意版 (第 1 ゲート): 版 1 (2026-11-30 19:52 の回答)
+検討用 Markdown の合意版 (第 1 ゲート): 版 3 (2026-11-30 19:52 の Q-001 〜 Q-010 の回答と、2026-12-01 19:01 の Q-011 の回答)
 
-最終仕様 (design.md) の合意版 (第 2 ゲート): 未承認 (2026-11-30 20:40 の版を提示)
+最終仕様 (design.md) の合意版 (第 2 ゲート): 未承認 (2026-12-01 19:10 の版が最新)
 
 更新予定の成果物: 最終仕様の「作業対象 (更新予定の成果物)」のとおりです。
 
@@ -147,7 +156,13 @@ Table: 検討の対象とする残課題
 | 2026-11-30 19:52 | 版 1 の回答 | ユーザー (Tetsuo Honda) が Q-001 〜 Q-010 をすべて A で回答 (補足なし) |
 | 2026-11-30 20:05 | 作業の再開 | 指揮役の Claude Code から起動したサブエージェント (claude code、Linux (WSL)) が、回答の検証と最終仕様の作成を引き継ぎ。前回の担当は kiro |
 | 2026-11-30 20:30 | 回答の検証と第 1 ゲートの通過 | 全 Q を解決済みにし、簡易 ADR に LADR-004 〜 LADR-010 を記録。回答から生じた論点は版 2 の質問を要しないと判断。当該作業の残課題一覧に BL-003 (新しい指摘) と BL-004、BL-005 (別案件への見送り) を追記 |
-| 2026-11-30 20:40 | 最終仕様の作成 | `261130-process-orchestration-sample-remaining-backlog-design.md` を作成。第 2 ゲート (ユーザーの承認) で停止。対策元の 3 つの `backlog.md` の更新は、書き込みの範囲の制約のため保留 (WBS 3.4) |
+| 2026-11-30 20:40 | 最終仕様の作成 | `261130-process-orchestration-sample-remaining-backlog-design.md` を作成。第 2 ゲート (ユーザーの承認) で停止。対策元の 3 つの `backlog.md` の「対応中」などへの更新は、書き込みの範囲の制約のため保留 (現在の WBS 3.6。「検討中」への遷移は 2026-11-30 08:05 に記録済みで、2026-12-01 にユーザーの許可を確認) |
+| 2026-12-01 15:30 | Windows のマージ後の前提の再確認 | 指揮役の Claude Code から起動したサブエージェント (claude code、Linux (WSL)) が、Windows 側の変更の取り込み (ルート `d9201f97`、`app/cplat` `8a6caad2`、`app/porter` `672da04`、`app/cjson` `02d5fab`) と時刻の型の移行の後のソースで、最終仕様の前提を確かめ直した。対象の残課題はいずれも未解消。製品のソースは、Doxygen コメントの前方宣言への移動と誘導マーカーの追加で行番号が変わり、振る舞いの変更はなし。最終仕様を改訂 (行番号、Doxygen の誘導マーカーの規範と `check_c_doxygen_marker.py`、時間の型、取り込まれる製品のソースの扱い、計測の手順、作業の単位ごとの対象ファイルと検証のコマンド、U6 の依存に U5 を追加) |
+| 2026-12-01 15:30 | 検討用 Markdown の版 2 の作成 | 再確認で、製品のソースに空行の規則の指摘が 11 件あると分かり、扱いを問う [Q-011](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-011-時刻の型の移行で入った空行の規則の指摘の扱い) を追記。当該作業の残課題一覧に BL-006 を追記し、BL-003 の行番号を更新。第 2 ゲートの受付は、Q-011 の解決の後に行う。ユーザーの回答待ちで停止 |
+| 2026-12-01 19:01 | 版 2 の回答 | ユーザー (Tetsuo Honda) が [Q-011](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-011-時刻の型の移行で入った空行の規則の指摘の扱い) を A で回答 (補足なし) |
+| 2026-12-01 19:08 | 回答の検証と第 1 ゲートの再通過 | 指揮役の Claude Code から起動したサブエージェント (claude code、Linux (WSL)) が、Q-011 を解決済みにし、検討用 Markdown を版 3 にした。Q-001 〜 Q-010 の回答が前回の検証から変わっていないことを確認。現在のソースで検査をやり直し、指摘が 11 件のままであること、一時ディレクトリの複製で `--fix` が空行 11 行の挿入だけを行い、修正の後に 0 件になることを確認。簡易 ADR に [LADR-011](261130-process-orchestration-sample-remaining-backlog-lightadr.md#ladr-011-既存の空行の規則の指摘の修正) を追加し、LADR-004 の範囲を 7 件に更新。作業 WBS のフェーズ 4 の先頭に U0 を加え、以後の項目番号を 1 つずつ繰り下げた |
+| 2026-12-01 19:10 | 最終仕様の改訂 | [Q-011](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-011-時刻の型の移行で入った空行の規則の指摘の扱い) の回答 A に合わせて最終仕様を改訂。作業の単位の先頭に U0 (既存の空行の規則の指摘 11 件の修正。対象は 6 つのファイル) を追加し、共通の確認の空行の規則を「0 件」に変更。U2 と U3a の依存に U0 を追加し、一覧の表、依存の図、Windows 側への依頼 W1 の前提、作業対象、受入条件を合わせた。U1 〜 U12 の番号は変えていない。当該作業の残課題一覧の BL-006 を「対応中」に更新。第 2 ゲート (ユーザーの承認) で停止 |
+| 2026-12-01 19:35 | 対策元の残課題一覧の「検討中」への遷移の許可の確認 | ユーザーの許可 (「対策元の backlog への検討中への遷移は記録してもよい」、2026-12-01、対話) を受け、`261130-process-orchestration-sample-backlog.md` の BL-001、review-fix の残課題一覧の BL-001、BL-002、BL-003、BL-007、BL-008、BL-009、BL-010 が「検討中」であること、`261127-process-orchestration-sample-backlog.md` の BL-001 と BL-002 に継続案件の開始が追記されていること、3 つのメタ情報の下流文書が記録済みであることを確認 (追加の変更なし)。「対応中」と「別案件への見送り」への更新は許可の範囲の外のため、WBS 3.6 は ⚠ のまま |
 
 ## 反映と検証の記録
 

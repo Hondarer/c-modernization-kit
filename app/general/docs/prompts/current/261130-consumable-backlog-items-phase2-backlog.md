@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-11-30 20:05:00 JST
-最終更新エージェント: claude code (Opus。主セッション session_01KJc53R3sHho3mKmprBhJmz から起動したサブエージェント)
+最終更新日時: 2026-12-01 19:08:12 JST
+最終更新エージェント: claude code (Fable。主セッション session_01KJc53SJRB158pcoMsVAZVz から起動したサブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: `261130-consumable-backlog-items-phase2-overview.md` (全体管理文書)、`261130-consumable-backlog-items-phase2-discussion.md` (検討用 Markdown)、`261130-consumable-backlog-items-phase2-lightadr.md` (簡易 ADR)、`261130-consumable-backlog-items-phase2-design.md` (最終仕様)。いずれも削除されている場合があります。
 下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。
@@ -27,12 +27,13 @@
 | --- | --- | --- | --- | --- |
 | BL-001 | 群 1 の 4 ファイル以外の 117 本のテスト ファイルに、エビデンスのタグの指摘が 3,271 件ある | 作業中摘出 | 低 | 対応中 (Q-002 の回答 A により、この案件で対策する。完了すれば整理時に除外する) |
 | BL-002 | porterSendRecvTest の tcp_allocation_failure_test.cc のファイル名とスイート名が lowerCamelCase でない | 作業中摘出 | 低 | 未着手 |
+| BL-003 | Windows で inject ファイルやフィルター ファイルを削除しても、古いコピーが使われ続ける可能性がある (makefw の案件へ移管) | 過去 backlog からの転記 | 低 | 移管 (makefw の案件 `261201-makefw-test-src-copy-regeneration` で対策する) |
 
 ## BL-001 群 1 の 4 ファイル以外の 117 本のテスト ファイルに、エビデンスのタグの指摘が 3,271 件ある
 
 ### 概要と問題点
 
-- **現状の事象**: `app/*/test/` と `framework/testfw/test/` の Git 管理下の `.cc` (1,181 ファイル) に `python3 framework/docsfw/bin/text_style_jp.py --mode cpp --dry-run` を実行すると、121 本に `test-comment-*` の指摘が 3,817 件出ます (2026-11-30)。この案件の群 1 の 4 ファイルの 546 件を除くと、117 本に 3,271 件が残ります。多いのは `app/porter` (50 本、1,924 件) と `app/cplat` (55 本、1,691 件) です。
+- **現状の事象**: `app/*/test/` と `framework/testfw/test/` の Git 管理下の `.cc` (1,181 ファイル) に `python3 framework/docsfw/bin/text_style_jp.py --mode cpp --dry-run` を実行すると、121 本に `test-comment-*` の指摘が 3,817 件出ます (2026-11-30)。この案件の群 1 の 4 ファイルの 546 件を除くと、117 本に 3,271 件が残ります。多いのは `app/porter` (50 本、1,924 件) と `app/cplat` (55 本、1,691 件) です。2026-12-01 の再確認 (親リポジトリ d9201f97) では、121 本に 3,826 件 (`app/porter` は 1,933 件) で、4 ファイルを除く 117 本に 3,280 件です。
 - **本来あるべき姿**: [テスト フェーズ](../../../../../framework/testfw/docs/about-test-phase.md) の「期待を確認する行為 1 回を 1 件として集計する」に従い、確認ごとにタグがあり、テスト エビデンスの確認件数が実際の確認と一致する状態です。
 
 ### 経緯と見送り理由
@@ -71,3 +72,25 @@
 
 - **恒久対応案**: ファイル名を `tcpAllocationFailureTest.cc`、スイート名を `tcpAllocationFailureTest` に改めます。テスト名の命名規則 (lowerCamelCase) を `how-to-test.md` に明記するかもあわせて判断します。
 - **参考情報**: `framework/testfw/docs/how-to-test.md` の「ディレクトリ名を対象ソースに一致させる」と「テスト ファイルとスイート名を一致させる」。
+
+## BL-003 Windows で inject ファイルやフィルター ファイルを削除しても、古いコピーが使われ続ける可能性がある (makefw の案件へ移管)
+
+### 概要と問題点
+
+- **現状の事象 (読解による推定、未検証)**: Windows は、テスト ディレクトリへ引き込むソースをすべてコピーで引き込みます。コピーの規則 (`framework/makefw/makefiles/makesrc_c_cpp.mk` と `makelibsrc_c_cpp.mk` の `generate_cp_src_rule`) の前提条件は、コピー元と、存在する inject ファイルとフィルター ファイルだけです。inject ファイルやフィルター ファイルを削除しても、コピーが最新と判定され、作り直されないと考えられます (makefw 432f29a)。inject ファイルを削除した場合はコンパイルが失敗し、フィルター ファイルを削除した場合はフィルターを通した古い内容のままコンパイルされます。
+- **本来あるべき姿**: inject ファイルやフィルター ファイルを追加または削除した次のビルドで、コピーがその時点の構成で作り直される状態です。
+
+### 経緯と見送り理由
+
+- **摘出契機**: 過去 backlog からの転記 ([261125-makefw-backlog](../../../../../framework/makefw/docs/prompts/past/261125-makefw-backlog-backlog.md) の BL-002)。この案件の対象の 11 件の 1 つです。
+- **今回の見送り理由**: makefw の別の案件 [261201 テスト ソース複製の再生成](../../../../../framework/makefw/docs/prompts/current/261201-makefw-test-src-copy-regeneration-overview.md) が、同じ `generate_cp_src_rule` と `_collect_srcs.mk` の `_MAKEFW_FORCED_COPY_TARGETS` を作り直します。同じ規則を 2 つの案件で別の方式に作り直さないため、ユーザーの回答 (検討用 Markdown の Q-013、選択肢 A、2026-12-01 19:01:33) により、対策を makefw の案件へ移管しました。この案件では、Windows での再現の確認と対策を行っていません。
+
+### 影響範囲とリスク
+
+- **影響対象**: Windows の既存の作業ツリーで、テスト ディレクトリの inject ファイルやフィルター ファイルを削除する変更を取り込んだ利用者。新しく取得した作業ツリーと CI では起きません。
+- **放置した場合のリスク**: 原因の分かりにくいコンパイルの失敗や、古い内容のままのテストの実行が起き、`make clean` を要します。
+
+### 推奨される対応策
+
+- **恒久対応案**: 移管先の makefw の案件で、inject ファイルとフィルター ファイルの削除の後に複製が置き換わることを、対策と確認 (Linux と Windows) の対象に含めます。移管先の案件が複製を作り直すかの判定方式を決める際に、この事象を検出できることを確かめます。移管先の案件の検討用 Markdown (2026-12-01 18:52:56 に保存) の Q-001 には「日付とサイズの不一致を判定する」という補足が記入されており、この方式で inject ファイルとフィルター ファイルの削除を検出できるかは、移管先の案件の設計で決まります。移管先の案件がこの事象を対象に含めない場合は、この項目を未着手の残課題として扱います。
+- **参考情報**: 移管先の全体管理文書 `framework/makefw/docs/prompts/current/261201-makefw-test-src-copy-regeneration-overview.md`、対策元の `framework/makefw/docs/prompts/past/261125-makefw-backlog-backlog.md` の BL-002、この案件の簡易 ADR の LADR-009。

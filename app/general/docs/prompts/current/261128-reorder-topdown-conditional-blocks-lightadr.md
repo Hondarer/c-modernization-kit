@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 簡易 ADR (lightadr)
-最終更新日時: 2026-11-30 07:18:00 JST
-最終更新エージェント: agy (セッション ID: 2eff9267-6758-4ea4-a08a-f60aa72a44e2)
+最終更新日時: 2026-12-01 19:15:00 JST
+最終更新エージェント: claude code (セッション ID: session_01KJc53SJRB158pcoMsVAZVz)
 稼働 OS: Linux (WSL)
 上流文書: `261128-reorder-topdown-conditional-blocks-overview.md` (全体管理文書)、`261128-reorder-topdown-conditional-blocks-discussion.md` (検討用 Markdown)。いずれも削除されている場合があります。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。上流文書の全体管理文書が存在する場合は、その再開手順に従って進行位置を確認します。存在しない場合は、この文書を単体の決定事項の記録として扱います。この文書は正式な ADR ではありません。正式な ADR への転記はユーザーが必要時に行うため、エージェントは依頼なしに転記や正式な ADR の作成・更新を行わないでください。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
@@ -21,9 +21,9 @@
 | --- | --- | --- | --- |
 | [LADR-001](#ladr-001-継続案件の立ち上げと前提合意による進行方針) | 継続案件の立ち上げと前提合意による進行方針 | 2026-11-28 | 初期依頼 (2026-11-28 対話) |
 | [LADR-002](#ladr-002-部分条件分岐における混在判定と停止動作) | 部分条件分岐における混在判定と停止動作 | 2026-11-30 | [Q-001](261128-reorder-topdown-conditional-blocks-discussion.md#q-001-混在する条件付きコンパイル分岐を検出したときの-reorder_c_topdownpy-の基本動作)、[Q-002](261128-reorder-topdown-conditional-blocks-discussion.md#q-002-混在と判定する非関数要素と入れ子分岐の境界) |
-| [LADR-003](#ladr-003---verify-への順序検査追加とコンパイル確認との役割分担) | `--verify` への順序検査追加とコンパイル確認との役割分担 | 2026-11-30 | [Q-003](261128-reorder-topdown-conditional-blocks-discussion.md#q-003---verify-への順序検査の追加と書き換え後コンパイル確認の役割分担) |
+| [LADR-003](#ladr-003---verify-への順序検査追加とコンパイル確認との役割分担) | `--verify` への順序検査追加とコンパイル確認との役割分担 | 2026-12-01 | [Q-003](261128-reorder-topdown-conditional-blocks-discussion.md#q-003---verify-への順序検査の追加と書き換え後コンパイル確認の役割分担)、[Q-008](261128-reorder-topdown-conditional-blocks-discussion.md#q-008-相対順序の検査での変数の扱い) |
 | [LADR-004](#ladr-004-bl-004-の同時対応と-check_c_topdownpy-への分岐木共有) | BL-004 の同時対応と `check_c_topdown.py` への分岐木共有 | 2026-11-30 | [Q-004](261128-reorder-topdown-conditional-blocks-discussion.md#q-004-bl-004-を本案件で同時に扱うか) |
-| [LADR-005](#ladr-005-コーディング規範の更新と-appcplat-残存-2-ファイルの分離) | コーディング規範の更新と `app/cplat` 残存 2 ファイルの分離 | 2026-11-30 | [Q-005](261128-reorder-topdown-conditional-blocks-discussion.md#q-005-コーディング規範の更新範囲と現行-appcplat-残存-2-ファイルの扱い) |
+| [LADR-005](#ladr-005-コーディング規範の更新と-appcplat-残存-2-ファイルの分離) | コーディング規範の更新と `app/cplat` 残存 2 ファイルの分離 | 2026-12-01 | [Q-005](261128-reorder-topdown-conditional-blocks-discussion.md#q-005-コーディング規範の更新範囲と現行-appcplat-残存-2-ファイルの扱い)、[Q-009](261128-reorder-topdown-conditional-blocks-discussion.md#q-009-第-2-段の着手条件における並行案件の完了の判定) |
 | [LADR-006](#ladr-006-単体テストの追加範囲と外部コンパイラ非依存の方針) | 単体テストの追加範囲と外部コンパイラ非依存の方針 | 2026-11-30 | [Q-006](261128-reorder-topdown-conditional-blocks-discussion.md#q-006-単体テストの追加範囲とコンパイル確認の扱い) |
 | [LADR-007](#ladr-007-linuxwindows-の検証方法と完了条件) | Linux・Windows の検証方法と完了条件 | 2026-11-30 | [Q-007](261128-reorder-topdown-conditional-blocks-discussion.md#q-007-windows-側の検証方法と完了条件)、[Q-005](261128-reorder-topdown-conditional-blocks-discussion.md#q-005-コーディング規範の更新範囲と現行-appcplat-残存-2-ファイルの扱い) |
 
@@ -45,6 +45,7 @@
 - 作業用一時ディレクトリに作成した最小再現 C ファイル 2 件 (`repro_helper_mixed.c`、`repro_split_mixed.c`) では、変換前は `gcc -std=c17 -Wall -Wextra -Werror -fsyntax-only` に合格し、`reorder_c_topdown.py --in-place`、`--verify`、`check_c_topdown.py` もいずれも終了コード 0 で合格したにもかかわらず、変換後は型未定義・暗黙宣言・未宣言識別子・型競合でコンパイルに失敗した。
 - 2026-11-28 時点の `app/*/prod/` 対象 259 ファイル (第一者管理 `.c`) を走査した結果、ファイル全体が 1 つの `#if` で囲まれるファイルは 41 ファイル (うち複数分岐に関数定義を持つ BL-004 該当は `console.c` と `etw-viewer.c` の 2 ファイル)、部分的な `#if` 分岐に関数定義を含むファイルは 18 ファイル、そのうち現在も部分分岐内に関数定義と非関数要素が混在するファイルは 2 ファイル (`app/cplat/prod/libsrc/cplat/runtime/process.c:688`、`app/cplat/prod/libsrc/cplat/runtime/sym_loader_resolve.c:269`) であった。
 - 2026-11-28 時点の `python3 app/general/bin/check_c_topdown.py` の全対象実行結果は、対象 259 ファイル、エラー 7 件 (`console.c` 5 件、`etw-viewer.c` 2 件)、警告 0 件、終了コード 1 であった。
+- 2026-12-01 の再測 (Windows 側の変更のマージ後。ルート `d9201f97`、`app/cplat` `8a6caad2`、`app/porter` `672da04`、`app/cjson` `02d5fab`) では、対象は 268 ファイル、ファイル全体が 1 つの `#if` で囲まれるファイルは 44 ファイル (複数分岐に関数定義を持つのは同じ 2 ファイル)、部分的な `#if` 分岐に関数定義を含むファイルは 19 ファイル、混在は同じ 2 ファイル (`process.c:998`、`sym_loader_resolve.c:276`) であった。`check_c_topdown.py` の全対象実行結果は、同じエラー 7 件、警告 0 件、終了コード 1 であった。最小再現 2 件は、現在のツールでも同じ誤変換を再現した。
 
 ### 決定
 
@@ -84,7 +85,7 @@
 ## LADR-003 --verify への順序検査追加とコンパイル確認との役割分担
 
 決定者: Tetsuo Honda  
-最終更新日: 2026-11-30
+最終更新日: 2026-12-01
 
 ### 背景と課題
 
@@ -94,6 +95,9 @@
 
 - 最小再現 2 件 (`repro_helper_mixed.c`、`repro_split_mixed.c`) では、変換後に GCC 構文確認が失敗したにもかかわらず、`verify_texts` は終了コード 0 を返した。
 - Python の簡易パーサーは外部ヘッダーの展開や OS 別のマクロ評価を行わない。
+- 規範 (`app/general/docs/coding-guideline.md` の「ファイル全体の構成」) は、マクロと型の定義、前方プロトタイプ宣言、変数の順に置くと定めている。`static` 関数を初期化子に使う変数が、マクロや型の定義より前にある場合は、変数を前方プロトタイプ宣言の後ろへ移すため、変数は後ろにあったマクロや型の定義を飛び越える。
+- 過去の実際の書き換え 96 ファイル (`app/cplat` の `1780861a` 81 ファイル、`192376be` 8 ファイル、`app/porter` の `2ae36e9` 7 ファイル。いずれも現行の `--verify` と Linux・Windows のビルドとテストに合格) に、順序検査の試作を当てた (2026-12-01)。変数を含むすべての要素の順序の一致を求める規則では、`prompt_windows.c` (変数 `s_cancel_sync_io_fn`) と `elevated_process.c` (変数 `s_result_target_path`) の 2 ファイルが不合格になった。下記の決定の規則では、96 ファイルすべてが合格した。
+- 同じ試作で、`prompt_windows.c` と `elevated_process.c` の書き換えを模した入力は合格し、変数を型の定義より前へ移した入力、変数同士の順序を入れ替えた入力、マクロと型の定義を入れ替えた入力は不合格になった。現行の単体テスト 18 件は、試作の検査を加えた状態でもすべて合格した。
 
 ### 決定
 
@@ -101,7 +105,11 @@
 
 1. 改修前に最初の関数定義より前にあった非関数要素 (既存の `static` プロトタイプ宣言を除く) が、改修後にいずれかの関数定義より後ろに配置されている場合は不合格とする。
 2. 改修前に最初の関数定義より前にあった、変数以外の非関数要素 (`#include`、`#define`、型定義、静的表明、`#pragma` 等) が、改修後に `static` 前方プロトタイプ宣言より後ろに配置されている場合は不合格とする。
-3. 同じ範囲・同じ前処理条件に属する非関数要素 (既存の `static` プロトタイプ宣言を除く) の相対順序が改修前後で逆転している場合は不合格とする (ファイル内変数が前方プロトタイプ宣言の後ろへ配置されることと、既存 `static` プロトタイプ宣言の位置調整は許容する)。
+3. 同じ前処理条件に属する非関数要素 (既存の `static` プロトタイプ宣言を除く) の相対順序は、次の 3 点を確かめ、いずれかを満たさない場合は不合格とする。既存 `static` プロトタイプ宣言の位置調整は許容する。
+    - 変数以外の要素同士の順序が、改修前後で同じである。
+    - 変数同士の順序が、改修前後で同じである。
+    - 変数が、改修前に自分より前にあった変数以外の要素より前へ移っていない。
+4. 変数が、改修前に自分より後ろにあった同じ条件の変数以外の要素 (マクロ、型の定義、`#include` など) より後ろへ移ることは許容する。
 
 ヘッダー由来シンボルや各プラットフォームの条件分岐ごとの完全な型・宣言整合性の確認は、書き換え後のコンパイル確認 (`make` および CI) で担保する。
 
@@ -110,6 +118,7 @@
 | 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
 | --- | --- | --- | --- | --- |
 | 2026-11-30 07:13 | [Q-003](261128-reorder-topdown-conditional-blocks-discussion.md#q-003---verify-への順序検査の追加と書き換え後コンパイル確認の役割分担) | A: `--verify` (および `--in-place` 書き込み前検証) に「改修前に先頭側にあった非関数要素が関数定義・前方プロトタイプ宣言の後ろへ後退していないこと、および非関数要素同士の相対順序が崩れていないこと」の検査を追加し、ヘッダー由来シンボルや各プラットフォームでの完全な検証は書き換え後のコンパイル確認 (`make`・CI) で担保する | なし | 新規に決定 |
+| 2026-12-01 19:02 | [Q-008](261128-reorder-topdown-conditional-blocks-discussion.md#q-008-相対順序の検査での変数の扱い) | A: 変数が、同じ条件の変数以外の要素より後ろへ移ることを許容する。変数以外の要素同士の順序、変数同士の順序、および変数が変数以外の要素より前へ移らないことを確かめる | なし | 決定の 3 を 3 つの規則へ書き換え、4 (変数の後ろへの移動の許容) を追加 |
 
 ## LADR-004 BL-004 の同時対応と check_c_topdown.py への分岐木共有
 
@@ -138,7 +147,7 @@ BL-004 を本案件に含め、`check_c_topdown.py` において関数定義を�
 ## LADR-005 コーディング規範の更新と app/cplat 残存 2 ファイルの分離
 
 決定者: Tetsuo Honda  
-最終更新日: 2026-11-30
+最終更新日: 2026-12-01
 
 ### 背景と課題
 
@@ -148,17 +157,25 @@ BL-004 を本案件に含め、`check_c_topdown.py` において関数定義を�
 
 - `app/general/docs/coding-guideline.md` の「関数の記載順と前方宣言 > 検証」節 (591〜633 行目) に、`check_c_topdown.py`、`reorder_c_topdown.py`、`--verify` の仕様が記載されている。
 - 2026-11-30 時点で `git -C app/cplat status` を確認したところ、別セッションの案件 `261129-clock-time-types` (`app/cplat/docs/prompts/current/261129-clock-time-types-*`、WBS 4.2 実装中) が `app/cplat/prod/libsrc/cplat/runtime/process.c` (207 行差分) および `app/cplat/prod/libsrc/cplat/runtime/sym_loader_resolve.c` (6 行差分) の双方を変更中である。
+- 2026-12-01 時点では、`261129-clock-time-types` の実装は `app/cplat` にコミット済み (HEAD `8a6caad2`) で、CI の実行 46540921063 は全ジョブが成功している。同案件は第 3 ゲート (成果物の承認) の手前にあり、仕様との不一致 2 件 (BL-101、BL-102) が判断待ちである。対象 2 ファイルに未コミットの変更はない。
+- 2026-12-01 19:05 JST 時点で、`app/cplat` の HEAD は `8a6caad2` であり、`261129-clock-time-types` の実装のコミット `4fba2fb8` を含む。`git -C app/cplat status --short` が示す未コミットの変更は、`docs/prompts/current/` 配下の 3 文書だけである。
+- 別の案件 `261130-cplat-account-session` (保留中) は、対象ファイルに `runtime/process.c` を挙げている。
 
 ### 決定
 
 `app/general/docs/coding-guideline.md` の「関数の記載順と前方宣言 > 検証」節 (および必要な周辺記述) を新仕様に合わせて更新する。あわせて、`app/cplat` の `prod/libsrc/cplat/runtime/process.c` (`NAME_MAX` 補完定義) と `prod/libsrc/cplat/runtime/sym_loader_resolve.c` (`s_entry_lock_wait_hook` 変数) の混在分岐を分離して整える。  
-ただし、`app/cplat` で並行進行中の `261129-clock-time-types` との競合を防ぐため、実装は第 1 段 (`app/general` のツール・単体テスト・規範の改修と検証) と第 2 段 (`261129-clock-time-types` の完了・コミット後の `app/cplat` 2 ファイルの分離とビルド・テスト検証) の 2 段階に分けて実施する。
+実装は、第 1 段 (`app/general` のツール・単体テスト・規範の改修と検証) と第 2 段 (`app/cplat` 2 ファイルの分離とビルド・テスト検証) の 2 段階に分けて実施する。  
+第 2 段は、次の 2 点を着手の直前に確かめ、満たしていれば着手する。並行案件 `261129-clock-time-types` の第 3 ゲートの承認は待たない。
+
+1. `261129-clock-time-types` の実装がコミット済みで、CI が成功している。
+2. 対象 2 ファイル (`process.c`、`sym_loader_resolve.c`) に未コミットの変更がない。`docs/prompts/` 配下の文書の変更は条件に含めない。
 
 ### 経緯
 
 | 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
 | --- | --- | --- | --- | --- |
 | 2026-11-30 07:13 | [Q-005](261128-reorder-topdown-conditional-blocks-discussion.md#q-005-コーディング規範の更新範囲と現行-appcplat-残存-2-ファイルの扱い) | B: `app/general/docs/coding-guideline.md` を更新するとともに、`app/cplat` の `process.c` と `sym_loader_resolve.c` の混在分岐も分離して整える | なし | 新規に決定 (並行案件 `261129-clock-time-types` の変更状況を反映し、2 段階の着手手順を確定) |
+| 2026-12-01 19:02 | [Q-009](261128-reorder-topdown-conditional-blocks-discussion.md#q-009-第-2-段の着手条件における並行案件の完了の判定) | A: 並行案件の実装がコミット済みで CI が成功しており、対象 2 ファイルに未コミットの変更がなければ着手する。第 3 ゲートの承認は待たない | なし | 第 2 段の着手条件を「並行案件の完了・コミット後」から、着手の直前に確かめる 2 点へ書き換え |
 
 ## LADR-006 単体テストの追加範囲と外部コンパイラ非依存の方針
 

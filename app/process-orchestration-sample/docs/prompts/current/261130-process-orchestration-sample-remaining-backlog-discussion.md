@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 検討用 Markdown (discussion)
-最終更新日時: 2026-11-30 20:40:00 JST
+最終更新日時: 2026-12-01 19:08:00 JST
 最終更新エージェント: claude code (指揮役の Claude Code から起動したサブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: `261130-process-orchestration-sample-remaining-backlog-overview.md` (全体管理文書)。削除されている場合があります。
@@ -585,6 +585,81 @@ Windows の性能の計測 (review-fix BL-009 の前半) の後、Windows の既
 推奨: A  
 優先した基準: 正本 (テストと検証手順書) が、削除されうる検討の文書に依存しないことを優先しました。  
 理由: コメントの本文は、すでに確かめる内容を説明しているため、課題 ID がなくても意味が通ります。機能仕様の ID は、要件の追跡のための正式な ID です。B は、残課題一覧が削除されると、参照先がなくなります。
+
+**Related**
+
+[Q-001](#q-001-今回の案件で扱う残課題の範囲)
+
+### Q-011 時刻の型の移行で入った空行の規則の指摘の扱い
+
+**Status**
+
+解決済み
+
+**Question**
+
+この app の製品のソースにすでにある、空行の規則の指摘 11 件を、この案件で直しますか。
+
+**Context**
+
+- **経緯と背景**: Windows 側の変更を `main` へ取り込んだ後 (ルート `d9201f97`) に、最終仕様の前提を現在のソースで確かめ直しました。その中で、空行の規則の検査 (`python3 app/general/bin/check_c_blank_lines.py app/process-orchestration-sample/prod`) が、11 件の指摘を出すことが分かりました。11 件は、すべて時刻の型の移行のコミット (`109c99a4`) で入った行で、この案件の変更とは関係がありません。`clang-format`、`check_c_topdown.py`、`check_c_doxygen_marker.py` は、現在のソースで指摘を出しません。
+- **判断が必要な理由**: 最終仕様は、製品のソースを変えた単位の受入条件に、この検査を使います。11 件のうち 6 件は、この案件で変更する 4 つのファイル (`ipc_server.c`、`ipc_transport_pipe_windows.c`、`ipc_transport_unix_linux.c`、`ipc_transport_unix_windows.c`) にあります。残りの 5 件は、この案件で変更しない 2 つのファイル (`ipc_deadline.c`、`orchestrator-parent/main.c`) にあります。この案件の範囲 ([Q-001](#q-001-今回の案件で扱う残課題の範囲)) に、既存の指摘を直す作業は入っていません。
+- **根拠資料**: [コーディング規範](../../../../general/docs/coding-guideline.md) の空行の規則と、検査の出力です。
+
+```text
+ipc/ipc_deadline.c:62: final-return
+ipc/ipc_deadline.c:102: final-return
+ipc/ipc_server.c:913: before-block
+ipc/ipc_server.c:1108: after-block
+ipc/ipc_server.c:1185: final-return
+ipc/ipc_transport_pipe_windows.c:720: after-block
+ipc/ipc_transport_unix_linux.c:728: after-block
+ipc/ipc_transport_unix_windows.c:848: after-block
+src/cmd/orchestrator-parent/main.c:268: after-block
+src/cmd/orchestrator-parent/main.c:275: after-block
+src/cmd/orchestrator-parent/main.c:928: before-block
+```
+
+- **各案の具体例**: 指摘は、いずれも空行を 1 行入れると解消します。検査のスクリプトの `--fix` で、機械的に直せます。
+
+```c
+/* 現状 (ipc_deadline.c の 61 〜 62 行目の形) */
+    *deadline_out = deadline;
+    return CPLAT_OK;
+
+/* 直した後 */
+    *deadline_out = deadline;
+
+    return CPLAT_OK;
+```
+
+案 A では、最終仕様の作業の単位の先頭に、11 件を `--fix` で直す単位を加えます。以後の単位の受入条件は「指摘が 0 件」になります。変更するファイルが 2 つ増えます (`ipc_deadline.c`、`orchestrator-parent/main.c`)。  
+案 B と案 C では、最終仕様は現在の記載のまま (受入条件は「基準の 11 件から増えないこと」) です。案 B は、当該作業の残課題一覧の BL-006 に残します。案 C は、時刻の型の移行の案件 (`app/cplat` の `261129-clock-time-types`) の残課題へ渡します。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [x] A: (推奨) この案件で直します。作業の単位の先頭に、11 件を `check_c_blank_lines.py --fix` で直す単位を加え、以後の受入条件を「指摘が 0 件」にします。
+- [ ] B: この案件では直しません。当該作業の残課題一覧に残し、受入条件は「基準の 11 件から増えないこと」のままにします。
+- [ ] C: この案件では直さず、時刻の型の移行の案件の残課題へ渡します。受入条件は「基準の 11 件から増えないこと」のままにします。
+- [ ] D: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-01 19:01:09 JST (検討用 Markdown の保存時刻)
+
+**Assessment**
+
+案 A の選択を確認しました。補足の記入はありません。回答の後に、現在のソース (ルート `d9201f97`) で検査をやり直し、指摘が **Context** に示した 11 件 (ファイルと行番号、種類) のままであることを確かめました。セッションの一時ディレクトリへ複製した `prod/` で `--fix` を試し、次の 4 点を確かめました。変更は 6 つのファイルへの空行 11 行の挿入だけで、ほかの行は変わりません。修正の後の検査は 0 件です。6 つのファイルに `clang-format --dry-run --Werror` の指摘はありません。`check_c_doxygen_marker.py` の指摘もありません。この回答で、今回の範囲 ([Q-001](#q-001-今回の案件で扱う残課題の範囲) の回答 A) に、既存の指摘 11 件の修正が加わります。範囲の外だった 2 つのファイル (`ipc_deadline.c`、`orchestrator-parent/main.c`) の変更は、案 A の説明に含まれているため、ほかの回答との食い違いはありません。Q-001 〜 Q-010 の回答は、前回の検証 (2026-11-30) から変わっていません。最終仕様では、作業の単位の先頭に修正の単位を加え、以後の受入条件を「指摘が 0 件」にします。
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 受入条件を機械的に判定できること (0 件かどうかで判定できること) を優先しました。次に、同じファイルを二度変更しないことを優先しました。  
+理由: 11 件のうち 6 件は、この案件で変更するファイルにあります。先に直すと、以後の単位の確認が「0 件」の判定だけで済み、既存の指摘と新しい指摘を件数で見分ける手間がなくなります。修正は空行の挿入だけで、振る舞いは変わりません。制約は、範囲の外の 2 つのファイルにも変更が入ることです。B と C は、この案件の変更の範囲を広げませんが、受入の確認が件数の比較になります。`app/cplat` と `app/porter` にも同じ検査の指摘が多数あり (それぞれ 986 行、1723 行の出力)、ワークスペースの全体では 0 件になっていないため、C のように別の案件でまとめて扱う考え方もあります。
 
 **Related**
 

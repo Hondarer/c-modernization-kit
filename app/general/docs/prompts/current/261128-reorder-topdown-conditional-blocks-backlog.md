@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-11-30 07:18:00 JST
-最終更新エージェント: agy (セッション ID: 2eff9267-6758-4ea4-a08a-f60aa72a44e2)
+最終更新日時: 2026-12-01 16:25:00 JST
+最終更新エージェント: claude code (セッション ID: session_01KJc53SJRB158pcoMsVAZVz)
 稼働 OS: Linux (WSL)
 上流文書: `261128-reorder-topdown-conditional-blocks-overview.md` (全体管理文書)、`261128-reorder-topdown-conditional-blocks-design.md` (最終仕様)、`261128-reorder-topdown-conditional-blocks-discussion.md` (検討用 Markdown)、`261128-reorder-topdown-conditional-blocks-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
 下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。
@@ -27,6 +27,8 @@
 | --- | --- | --- | --- | --- |
 | BL-001 | 現行 `app/cplat` に残存する部分条件分岐内の非関数要素混在 2 ファイルの分離検討 | 作業中摘出 | 低 | 対応予定 (Q-005 案 B で本案件へ組み込み。解消後に整理時除外) |
 | BL-002 | 部分条件分岐内の既存 `static` プロトタイプ宣言に対する重複宣言生成の潜在問題 | 作業中摘出 | 低 | 対応予定 (Q-001 案 A・Q-002 案 A で本案件へ組み込み。解消後に整理時除外) |
+| BL-003 | `reorder_c_topdown.py` が、関数定義を生成するマクロ呼び出しを変数の区分として移す | 作業中摘出 | 低 | 未着手 |
+| BL-004 | 混在する部分条件分岐を禁止する規範の記載と、継続して検出する手段がない | 作業中摘出 | 低 | 未着手 |
 
 ## BL-001 現行 app/cplat に残存する部分条件分岐内の非関数要素混在 2 ファイルの分離検討
 
@@ -35,6 +37,7 @@
 - **現状の事象**: 2026-11-28 の全対象走査 (259 ファイル) で、すでにトップ ダウン規則に適合している `app/cplat` の 2 ファイルに、部分的な `#if` 分岐内での関数定義と非関数要素の混在が残存していることを確認した。
     - `app/cplat/prod/libsrc/cplat/runtime/process.c` (688 行目の `#if defined(PLATFORM_LINUX)` 内に 32 個の `static` 関数と、983〜985 行目の `#ifndef NAME_MAX / #define NAME_MAX 255 / #endif`)
     - `app/cplat/prod/libsrc/cplat/runtime/sym_loader_resolve.c` (269 行目の `#if defined(PLATFORM_LINUX)` 内に 1 個の `static` 関数 `wait_for_entry_lock_initialization` と、283 行目の関数ポインター変数 `s_entry_lock_wait_hook`)
+    - 2026-12-01 の再測 (268 ファイル、`app/cplat` `8a6caad2`) でも、混在は同じ 2 ファイルである。行は、`process.c` が 998 行目の `#if defined(PLATFORM_LINUX)` と 1299〜1301 行目の `NAME_MAX` の補完定義、`sym_loader_resolve.c` が 276 行目の `#if defined(PLATFORM_LINUX)` と 290 行目の変数へ移動した。
 - **本来あるべき姿**: 条件付きコンパイル分岐内のマクロ定義やファイル内変数が関数定義と分離されており、将来これらのファイルへ `reorder_c_topdown.py` を適用する場面でも手動分離が不要になっている。
 
 ### 経緯と見送り理由
@@ -75,3 +78,49 @@
 
 - **恒久対応案**: [Q-002](261128-reorder-topdown-conditional-blocks-discussion.md#q-002-混在と判定する非関数要素と入れ子分岐の境界) で関数定義を含む部分分岐内のプロトタイプ宣言も混在と判定して停止するか、自動分割時に既存宣言を `proto` として正しく抽出する。
 - **参考情報**: `app/general/bin/reorder_c_topdown.py:313-342`、[Q-001](261128-reorder-topdown-conditional-blocks-discussion.md#q-001-混在する条件付きコンパイル分岐を検出したときの-reorder_c_topdownpy-の基本動作)、[Q-002](261128-reorder-topdown-conditional-blocks-discussion.md#q-002-混在と判定する非関数要素と入れ子分岐の境界)
+
+## BL-003 reorder_c_topdown.py が、関数定義を生成するマクロ呼び出しを変数の区分として移す
+
+### 概要と問題点
+
+- **現状の事象**: `check_c_topdown.py` の `scan` は、`0cea9e3d` から、行末で閉じる大文字のマクロ呼び出し (末尾に `;` がなく、次の空白以外の文字が `{` でないもの) を、名前のない宣言の要素として区切る。`reorder_c_topdown.py` の `classify` は、この要素を `is_variable` により変数の区分 (`Unit("variable")`) として扱う。このため、関数定義を生成するマクロ呼び出しが関数定義の間にあるファイルを並べ替えると、マクロ呼び出しがすべての関数定義より前 (前方プロトタイプ宣言の後ろ) へ移る。該当する形は、2026-12-01 時点で `app/cplat/prod/libsrc/cplat/clock/local_time.c` (179〜184 行目、212〜214 行目の `CLOCK_LOCAL_CIVIL_GETTER`・`CLOCK_LOCAL_RESOLVED_GETTER`) と `app/cjson/prod/libsrc/cjson/jsonc/cJSON_JSONC.c` (90 行目の `CJSON_PUBLIC(cJSON *)`) にある。どちらも `check_c_topdown.py` の検出が 0 件であり、現在は並べ替えの対象にならない。
+- **本来あるべき姿**: 関数定義を生成するマクロ呼び出しを、関数定義と同じ位置づけで扱うか、自動で並べ替えずに停止するかが、ツールの仕様と規範に定められている。
+
+### 経緯と見送り理由
+
+- **摘出契機**: Windows 側の変更のマージ後の前提の再確認 (2026-12-01、`check_c_topdown.py` の差分と全対象の走査)
+- **今回の見送り理由**: 本案件の範囲 (条件付きコンパイル分岐の扱い) の外であり、現在は該当ファイルが並べ替えの対象にならないため。
+- **継続作業での経緯と対処**: なし
+
+### 影響範囲とリスク
+
+- **影響対象**: `app/general/bin/reorder_c_topdown.py`、`app/general/bin/check_c_topdown.py`
+- **放置した場合のリスク**: 該当ファイルにトップ ダウンの順の違反を作って `reorder_c_topdown.py` を実行すると、マクロが生成する主たる関数の定義の位置が変わる。等価性の検証には合格するため、気付きにくい。
+
+### 推奨される対応策
+
+- **恒久対応案**: マクロ呼び出しの要素を `classify` で変数と区別し、最初の関数定義より後ろにある場合は `Unsupported` で停止する。または、関数定義を生成するマクロの扱いを規範に定める。
+- **参考情報**: `app/general/bin/check_c_topdown.py` の `is_macro_invocation_end`、`app/general/bin/reorder_c_topdown.py` の `classify` と `is_variable`
+
+## BL-004 混在する部分条件分岐を禁止する規範の記載と、継続して検出する手段がない
+
+### 概要と問題点
+
+- **現状の事象**: 本案件の最終仕様は、関数定義と関数定義以外の要素が混在する部分的な条件付きコンパイル分岐を、`reorder_c_topdown.py` が並べ替えの時点で検出して停止すると定める。一方、`check_c_topdown.py` は混在を検出しない。トップ ダウンの順に適合しているファイルは `reorder_c_topdown.py` の並べ替えの対象にならないため、新しく書いたソースに混在が入っても、どの検査にも現れない。規範 (`app/general/docs/coding-guideline.md` の「条件付きコンパイル」) にも、混在を避ける記載がない。
+- **本来あるべき姿**: 混在を避けるかどうかが規範に定められ、定める場合は、編集時の検査で検出できる。
+
+### 経緯と見送り理由
+
+- **摘出契機**: Windows 側の変更のマージ後の前提の再確認 (2026-12-01、最終仕様の受入条件「混在が 0 件」の確認方法の具体化)
+- **今回の見送り理由**: 規範への追加と検出種別の追加は、本案件の合意 (ツールの停止動作、既存 2 ファイルの分離、`### 検証` 節の更新) に含まれない新しい判断であるため。
+- **継続作業での経緯と対処**: なし
+
+### 影響範囲とリスク
+
+- **影響対象**: `app/general/docs/coding-guideline.md`、`app/general/bin/check_c_topdown.py`、`app/*/prod/` の `.c` ファイル
+- **放置した場合のリスク**: 本案件で 0 件にした混在が、以後の変更で再び入る。その場合は、将来の並べ替えの時点で `reorder_c_topdown.py` が停止し、手作業の分離が必要になる。
+
+### 推奨される対応策
+
+- **恒久対応案**: 規範の「条件付きコンパイル」に、関数定義を含む部分的な分岐へ関数定義以外の要素を置かない旨を加え、`check_c_topdown.py` に警告の検出種別を追加する。判定には、本案件で `reorder_c_topdown.py` に追加する混在の判定を共有する。
+- **参考情報**: 最終仕様の「混在する分岐群の検出と停止」と「混在の全件確認」

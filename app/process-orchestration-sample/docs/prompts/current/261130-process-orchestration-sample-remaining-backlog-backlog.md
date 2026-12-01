@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-11-30 20:40:00 JST
+最終更新日時: 2026-12-01 19:10:00 JST
 最終更新エージェント: claude code (指揮役の Claude Code から起動したサブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: `261130-process-orchestration-sample-remaining-backlog-overview.md` (全体管理文書)、`261130-process-orchestration-sample-remaining-backlog-design.md` (最終仕様)、`261130-process-orchestration-sample-remaining-backlog-discussion.md` (検討用 Markdown)、`261130-process-orchestration-sample-remaining-backlog-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
@@ -28,6 +28,7 @@
 | [BL-003](#bl-003-名前付きパイプのリアクターが受け付けの再開に失敗すると以後の接続を受け付けない) | 名前付きパイプのリアクターが受け付けの再開に失敗すると以後の接続を受け付けない | 作業中摘出 | 中 | 未着手 |
 | [BL-004](#bl-004-共通サービス空間の実装と異ユーザーの実機検証) | 共通サービス空間の実装と異ユーザーの実機検証 | 見送り | 中 | 未着手 |
 | [BL-005](#bl-005-cplat-への汎用-ipc-の統合) | cplat への汎用 IPC の統合 | 見送り | 中 | 未着手 |
+| [BL-006](#bl-006-製品のソースに空行の規則の指摘が-11-件ある) | 製品のソースに空行の規則の指摘が 11 件ある | 作業中摘出 | 低 | 対応中 |
 
 ## BL-001 名前付きパイプのリアクターの破棄で受け付けの OVERLAPPED を完了の前に解放する
 
@@ -79,7 +80,7 @@
 
 ### 概要と問題点
 
-- **現状の事象**: `ipc_transport_pipe_windows.c` の `pipe_win_reactor_wait` は、受け付けの完了を処理した後に `(void)start_async_accept(reactor, INVALID_HANDLE_VALUE, NULL);` で次の受け付けを開始します (744 行目)。新しいパイプのインスタンスの作成や IOCP への関連付けが失敗すると、戻り値を捨てるため、以後の接続を受け付けないまま、サーバーは動き続けます。
+- **現状の事象**: `ipc_transport_pipe_windows.c` の `pipe_win_reactor_wait` は、受け付けの完了を処理した後に `(void)start_async_accept(reactor, INVALID_HANDLE_VALUE, NULL);` で次の受け付けを開始します (774 行目)。新しいパイプのインスタンスの作成や IOCP への関連付けが失敗すると、戻り値を捨てるため、以後の接続を受け付けないまま、サーバーは動き続けます。
 - **本来あるべき姿**: 受け付けの再開に失敗した場合は、次の `reactor_wait` で再び試みるか、失敗をサーバーへ通知すること。
 
 ### 経緯と見送り理由
@@ -143,3 +144,26 @@
 
 - **恒久対応案**: 共通サービス空間の案件で確定した API を、`cplat` へ移します。今回の案件で作るメモリ確保の失敗のテストは、確保の関数を `cplat_malloc` 系へ移す場合も、mock の差し替え先を変えて使えます。
 - **参考情報**: `../past/261128-process-orchestration-sample-review-fix-backlog.md` の BL-009。
+
+## BL-006 製品のソースに空行の規則の指摘が 11 件ある
+
+### 概要と問題点
+
+- **現状の事象**: `python3 app/general/bin/check_c_blank_lines.py app/process-orchestration-sample/prod` が、11 件の指摘を出します。内訳は、`ipc/ipc_deadline.c` 2 件、`ipc/ipc_server.c` 3 件、`ipc/ipc_transport_pipe_windows.c` 1 件、`ipc/ipc_transport_unix_linux.c` 1 件、`ipc/ipc_transport_unix_windows.c` 1 件、`src/cmd/orchestrator-parent/main.c` 3 件です。種類は、`after-block` 6 件、`final-return` 3 件、`before-block` 2 件です。
+- **本来あるべき姿**: [コーディング規範](../../../../general/docs/coding-guideline.md) の空行の規則に従い、検査の指摘が 0 件であること。
+
+### 経緯と見送り理由
+
+- **摘出契機**: Windows 側の変更を取り込んだ後の、最終仕様の前提の再確認 (2026-12-01)。11 件は、時刻の型の移行のコミット (`109c99a4`) で入った行です。
+- **今回の見送り理由**: 見送りません。[Q-011](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-011-時刻の型の移行で入った空行の規則の指摘の扱い) の回答 A で、今回の案件で直すと決まりました (2026-12-01)。
+- **継続作業での経緯と対処**: 対応中。最終仕様 (`261130-process-orchestration-sample-remaining-backlog-design.md`) の「作業の単位」の先頭に、11 件を `--fix` で直す単位 U0 を加え、以後の単位の受入条件を「指摘が 0 件」にしました (2026-12-01)。
+
+### 影響範囲とリスク
+
+- **影響対象**: 上記の 6 つのファイル。振る舞いへの影響はありません。
+- **放置した場合のリスク**: 検査の結果が 0 件にならないため、新しい指摘と既存の指摘を件数で見分ける必要があります。
+
+### 推奨される対応策
+
+- **恒久対応案**: `python3 app/general/bin/check_c_blank_lines.py --fix app/process-orchestration-sample/prod` で空行を挿入し、`clang-format` とビルドで確かめます。
+- **参考情報**: [Q-011](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-011-時刻の型の移行で入った空行の規則の指摘の扱い)。

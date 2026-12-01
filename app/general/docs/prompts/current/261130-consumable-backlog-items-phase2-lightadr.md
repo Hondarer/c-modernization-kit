@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 簡易 ADR (lightadr)
-最終更新日時: 2026-11-30 20:05:00 JST
-最終更新エージェント: claude code (Opus。主セッション session_01KJc53R3sHho3mKmprBhJmz から起動したサブエージェント)
+最終更新日時: 2026-12-01 19:08:12 JST
+最終更新エージェント: claude code (Fable。主セッション session_01KJc53SJRB158pcoMsVAZVz から起動したサブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: `261130-consumable-backlog-items-phase2-overview.md` (全体管理文書)、`261130-consumable-backlog-items-phase2-discussion.md` (検討用 Markdown)。いずれも削除されている場合があります。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。上流文書の全体管理文書が存在する場合は、その再開手順に従って進行位置を確認します。存在しない場合は、この文書を単体の決定事項の記録として扱います。この文書は正式な ADR ではありません。正式な ADR への転記はユーザーが必要時に行うため、エージェントは依頼なしに転記や正式な ADR の作成・更新を行わないでください。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
@@ -21,13 +21,13 @@
 | --- | --- | --- | --- |
 | [LADR-001](#ladr-001-案件の開始と対象の-11-件) | 案件の開始と対象の 11 件 | 2026-11-30 | 初期依頼 (2026-11-30 対話) |
 | [LADR-002](#ladr-002-推奨案の選定の方針) | 推奨案の選定の方針 | 2026-11-30 | 初期依頼 (2026-11-30 対話) |
-| [LADR-003](#ladr-003-対策済みの課題の扱い) | 対策済みの課題の扱い | 2026-11-30 | 初期依頼 (2026-11-30 対話) |
+| [LADR-003](#ladr-003-対策済みの課題の扱い) | 対策済みの課題の扱い | 2026-12-01 | 初期依頼 (2026-11-30 対話)、[Q-013](261130-consumable-backlog-items-phase2-discussion.md#q-013-makefw-の-bl-002-を対策する案件) |
 | [LADR-004](#ladr-004-テストのタグの補完範囲) | テストのタグの補完範囲 | 2026-11-30 | [Q-001](261130-consumable-backlog-items-phase2-discussion.md#q-001-sockettest-のタグの補完範囲)、[Q-002](261130-consumable-backlog-items-phase2-discussion.md#q-002-対象の-4-ファイル以外のテストの指摘の扱い) |
 | [LADR-005](#ladr-005-テスト-ファイルへの-clang-format-の適用) | テスト ファイルへの clang-format の適用 | 2026-11-30 | [Q-003](261130-consumable-backlog-items-phase2-discussion.md#q-003-変更するテスト-ファイルへの-clang-format-の適用)、[Q-011](261130-consumable-backlog-items-phase2-discussion.md#q-011-広げたテスト-ファイルへの-clang-format-の適用) |
 | [LADR-006](#ladr-006-カタカナ辞書の重複の削除と検出) | カタカナ辞書の重複の削除と検出 | 2026-11-30 | [Q-004](261130-consumable-backlog-items-phase2-discussion.md#q-004-カタカナ辞書の重複の検出方法) |
 | [LADR-007](#ladr-007-引用の中のキャプションの-mkdocs-の変換) | 引用の中のキャプションの MkDocs の変換 | 2026-11-30 | [Q-005](261130-consumable-backlog-items-phase2-discussion.md#q-005-mkdocs-の引用の中の-figure-の変換方式) |
 | [LADR-008](#ladr-008-errors-によるデコード-エラーの隠蔽の解消) | errors= によるデコード エラーの隠蔽の解消 | 2026-11-30 | [Q-006](261130-consumable-backlog-items-phase2-discussion.md#q-006-errorsreplace-の解消の範囲) |
-| [LADR-009](#ladr-009-windows-の引き込みのコピーの作り直し) | Windows の引き込みのコピーの作り直し | 2026-11-30 | [Q-007](261130-consumable-backlog-items-phase2-discussion.md#q-007-windows-の引き込みのコピーの作り直しの方式) |
+| [LADR-009](#ladr-009-windows-の引き込みのコピーの作り直し) | Windows の引き込みのコピーの作り直し | 2026-12-01 | [Q-007](261130-consumable-backlog-items-phase2-discussion.md#q-007-windows-の引き込みのコピーの作り直しの方式)、[Q-013](261130-consumable-backlog-items-phase2-discussion.md#q-013-makefw-の-bl-002-を対策する案件) |
 | [LADR-010](#ladr-010-テストの実行の省略の判定) | テストの実行の省略の判定 | 2026-11-30 | [Q-008](261130-consumable-backlog-items-phase2-discussion.md#q-008-テストの実行の省略の判定の直し方) |
 | [LADR-011](#ladr-011-assert-の検証コマンド) | assert の検証コマンド | 2026-11-30 | [Q-009](261130-consumable-backlog-items-phase2-discussion.md#q-009-assert-の検証コマンドの直し方) |
 | [LADR-012](#ladr-012-windows-での検証の方法) | Windows での検証の方法 | 2026-11-30 | [Q-010](261130-consumable-backlog-items-phase2-discussion.md#q-010-windows-での検証の方法) |
@@ -92,7 +92,7 @@
 ## LADR-003 対策済みの課題の扱い
 
 決定者: Tetsuo Honda (主エージェントを経由した指示)  
-最終更新日: 2026-11-30
+最終更新日: 2026-12-01
 
 ### 背景と課題
 
@@ -107,13 +107,15 @@
 ### 決定
 
 - 対策済みの 2 件は、質問にせず閉じます。作業の段階で、対策元の残課題一覧の状態を「対策済み」にし、対策したコミットと設計の文書を経緯に記録します。
-- 残る 9 件 (一部が対策済みの docsfw の BL-002 を含む) を、この案件で対策します。
+- 残る 9 件のうち、makefw の BL-002 を除く 8 件 (一部が対策済みの docsfw の BL-002 を含む) を、この案件で対策します。
+- makefw の BL-002 は、makefw の案件へ移管します ([LADR-009](#ladr-009-windows-の引き込みのコピーの作り直し))。
 
 ### 経緯
 
 | 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
 | --- | --- | --- | --- | --- |
 | 2026-11-30 18:15 | 初期依頼 (対話。主エージェントを経由) | 対策済みの課題は質問にせず前提として記載 | 古い一覧の「未着手」は、後の案件で対策済みのまま更新されていないことがある | 新規に決定 |
+| 2026-12-01 19:01 | [Q-013](261130-consumable-backlog-items-phase2-discussion.md#q-013-makefw-の-bl-002-を対策する案件) | A: BL-002 の対策を makefw の案件へ移し、U17 を取りやめる | なし | この案件で対策する件数を「残る 9 件」から「makefw の BL-002 を除く 8 件」へ変更 |
 
 ## LADR-004 テストのタグの補完範囲
 
@@ -230,6 +232,7 @@ C/C++ の書式は `.clang-format` の出力を正とする規範があり、タ
 
 - 第一者の Python の 34 ファイル 78 か所に `errors=` の指定がある。内訳は makefw の bin_test 17、bin_internal 4、testfw 30、docsfw 14、doxyfw 2、app/general 9、app/cjson と app/porter 2 (2026-11-30)。
 - makefw はコンパイラの出力を `$(ICONV)` で UTF-8 へ変換してから出力する。
+- 2026-12-01 の時点では 82 か所である。`app/general/bin/check_c_doxygen_marker.py` (Doxygen マーカーの案件で追加) の 4 か所が増え、app/general は 13 か所になった (親リポジトリ d9201f97)。
 
 ### 決定
 
@@ -244,25 +247,32 @@ C/C++ の書式は `.clang-format` の出力を正とする規範があり、タ
 ## LADR-009 Windows の引き込みのコピーの作り直し
 
 決定者: Tetsuo Honda  
-最終更新日: 2026-11-30
+最終更新日: 2026-12-01
 
 ### 背景と課題
 
-Windows で inject ファイルやフィルター ファイルを削除しても、古いコピーが使われ続ける可能性があります (makefw の BL-002)。確認と対策の方式を決める必要がありました。
+Windows で inject ファイルやフィルター ファイルを削除しても、古いコピーが使われ続ける可能性があります (makefw の BL-002)。確認と対策の方式を決める必要がありました。その後、makefw の別の案件が同じ規則を作り直すことが分かり、どの案件で対策するかを決める必要が生じました。
 
 ### 得られた事実
 
 - `generate_cp_src_rule` の前提条件は、存在する inject とフィルターのファイルを `$(wildcard ...)` で列挙するだけで、`_MAKEFW_FORCED_COPY_TARGETS` は Linux だけで計算する (makefw 432f29a)。
+- 2026-12-01 に始まった makefw の案件 `261201-makefw-test-src-copy-regeneration` の簡易 ADR の LADR-001 は、同じ `generate_cp_src_rule` を「一時ファイルに生成してから既存の複製と比較し、異なる場合に置き換える」形へ作り直すと決めている。
+- makefw の案件の対象 (`makesrc_c_cpp.mk` と `makelibsrc_c_cpp.mk` の `generate_cp_src_rule`、`_collect_srcs.mk` の `_MAKEFW_FORCED_COPY_TARGETS`) は、この案件の最終仕様で U17 としていた単位の対象と同じである (`framework/makefw/docs/prompts/current/261201-makefw-test-src-copy-regeneration-overview.md` の作業 WBS 1.1)。
+- makefw の案件の検討用 Markdown (2026-12-01 18:52:56 に保存。回答の記録と検証は未了) には、Q-001 (複製を作り直すかの判定方式) に C (その他) と補足「日付とサイズの不一致を判定する。」(判定の完全さより速度を優先する旨の記載を含む) が、Q-004 に A (`_MAKEFW_FORCED_COPY_TARGETS` とその検出処理を削除する) が記入されている。判定方式は makefw の案件で確定する。
+- この案件は、Windows での再現の確認を行っていない。makefw のサブモジュールは 432f29a のままである。
 
 ### 決定
 
-まず Windows で再現を確かめます。再現した場合は、コピー時の構成 (inject とフィルターの有無) を `OBJDIR` に記録し、解析時に現在の構成と比べて異なればコピーの規則を必ず実行させます。解析時は記録を読むだけにします。再現しない場合は、理由を調べて記録し、残課題を閉じます。
+makefw の BL-002 の対策を、makefw の案件 `261201-makefw-test-src-copy-regeneration` へ移します。この案件では、Windows での再現の確認と、コピー時の構成を記録する方式の対策 (最終仕様で U17 としていた単位) を行いません。
+
+BL-002 の対策と Windows での確認 (inject ファイルとフィルター ファイルの削除の後に複製が置き換わること) は、makefw の案件の受入条件と局所テストで扱います。この案件は、対策元の残課題一覧 (`framework/makefw/docs/prompts/past/261125-makefw-backlog-backlog.md`) の BL-002 と、この案件の残課題一覧に、移管を記録します。
 
 ### 経緯
 
 | 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
 | --- | --- | --- | --- | --- |
 | 2026-11-30 19:42 | [Q-007](261130-consumable-backlog-items-phase2-discussion.md#q-007-windows-の引き込みのコピーの作り直しの方式) | A: 再現の確認後、構成を記録する方式 | なし | 新規に決定 |
+| 2026-12-01 19:01 | [Q-013](261130-consumable-backlog-items-phase2-discussion.md#q-013-makefw-の-bl-002-を対策する案件) | A: BL-002 の対策を makefw の案件 (`261201-makefw-test-src-copy-regeneration`) へ移し、この案件の U17 を取りやめる | なし | 「再現の確認後、構成を記録する方式で直す」から「makefw の案件へ移管し、この案件では対策しない」へ変更 |
 
 ## LADR-010 テストの実行の省略の判定
 

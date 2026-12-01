@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-11-30 20:05:00 JST
-最終更新エージェント: claude code (Opus。主セッション session_01KJc53R3sHho3mKmprBhJmz から起動したサブエージェント)
+最終更新日時: 2026-12-01 19:35:00 JST
+最終更新エージェント: claude code (Sonnet 5.5。主セッション session_01KJc53SJRB158pcoMsVAZVz から起動したサブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧は次の 7 つです。`../past/261125-consumable-backlog-items-backlog.md` (BL-006、BL-008、BL-009)、`../../../../../framework/docsfw/docs/prompts/past/261125-docsfw-table-caption-backlog-backlog.md` (BL-001、BL-002)、`../../../../../framework/makefw/docs/prompts/past/261125-makefw-backlog-backlog.md` (BL-001、BL-002)、`../../../../cjson/docs/prompts/past/261128-cjson-patch-marker-backlog.md` (BL-001)、`../past/261022-test-assert-comment-followup3-backlog.md` (BL-003)、`../past/261024-test-assert-comment-followup4-backlog.md` (BL-002)、`../../../../porter/docs/prompts/past/261123-porter-remaining-backlog-phase2-backlog.md` (BL-014)。削除されている場合があります。
 下流文書: `261130-consumable-backlog-items-phase2-discussion.md` (検討用 Markdown)、`261130-consumable-backlog-items-phase2-lightadr.md` (簡易 ADR)、`261130-consumable-backlog-items-phase2-backlog.md` (残課題一覧)、`261130-consumable-backlog-items-phase2-design.md` (最終仕様)。未作成の場合や、削除されている場合があります。
@@ -19,40 +19,46 @@
 
 検討 ID: `261130-consumable-backlog-items-phase2`
 
-検討用 Markdown の版: 2
+検討用 Markdown の版: 3
 
-状態: 最終仕様の承認待ち (第 2 ゲート)
+状態: 最終仕様の承認待ち (版 3 の Q-013 は解決済み。第 1 ゲートを版 3 で再確定し、最終仕様を Q-013 の回答に合わせて改訂した。第 2 ゲートの承認を受け付ける)
 
 ## 作業 WBS と進捗管理
 
-この案件の作業 WBS です。対象は、ユーザーが選んだ 3 群 11 件の残課題と、その調査で広げた第一者のテスト ファイルのタグの補完 (121 本) と任意実行の検査です。群 3 の 2 件は対策済みで、記録だけを更新します。4 章は、最終仕様の「作業の単位」(U01 から U40) を段階ごとにまとめています。  
+この案件の作業 WBS です。対象は、ユーザーが選んだ 3 群 11 件の残課題と、その調査で広げた第一者のテスト ファイルのタグの補完 (121 本) と任意実行の検査です。群 3 の 2 件は対策済みで、記録だけを更新します。群 2 の makefw の BL-002 は、makefw の別の案件へ移管し、記録だけを更新します。4 章は、最終仕様の「作業の単位」(U01 から U40) を段階ごとにまとめています。  
 小項目 (末端項目) 1 件ごとに、着手直前 (🔄 への更新と `← **CURRENT**` の付け替え) と完了直後 (✅ への更新と親項目の状態の再判定) に、この文書を更新します。決定事項は簡易 ADR に、見送り事項と範囲外の気付きは残課題一覧 (`261130-consumable-backlog-items-phase2-backlog.md`) に記録します。
 
 凡例: ⏸️ 未着手、🔄 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる項目の末尾に `← **CURRENT**` を付けます。
 
-- ⚠️ 1. 検討用 Markdown のための情報収集と質問の実施
-    - ⚠️ 1.1. 前提条件と要求事項の調査 (11 件の現状の確認、対策の選択肢と規模の調査)。未確認の事項: 対策元の 7 つの残課題一覧の状態の「検討中」への更新は、ユーザーの指示 (この段階では past の文書を変更しない) により行っていません。必要な更新は「対策元の残課題一覧へ反映が必要な事項」に列挙しています。確認方法: ユーザーの許可を得てから更新します。
+- ✅ 1. 検討用 Markdown のための情報収集と質問の実施
+    - ✅ 1.1. 前提条件と要求事項の調査 (11 件の現状の確認、対策の選択肢と規模の調査。2026-12-01 に、ユーザーの許可を受け、対策元の 7 つの残課題一覧の対象項目 (makefw の BL-002 を除く 8 件) を「検討中」へ更新し、継続案件の経緯とメタ情報を記録した)。対策元の「対策済み」への更新 (followup3 の BL-003、followup4 の BL-002) と BL-006 の前提の記録は、許可の範囲 (「検討中」への遷移) の外のため、最終仕様の U40 で行う
     - ✅ 1.2. 課題・論点の抽出と、明確化のための確認項目 ([Q-001](261130-consumable-backlog-items-phase2-discussion.md#q-001-sockettest-のタグの補完範囲) から [Q-010](261130-consumable-backlog-items-phase2-discussion.md#q-010-windows-での検証の方法)) の作成、初期の簡易 ADR と残課題一覧の作成
     - ✅ 1.3. 版 1 の回答の受付と記録 (2026-11-30 19:42:57 に保存。回答者 Tetsuo Honda。Q-001 A、Q-002 A、Q-003 A、Q-004 A、Q-005 B、Q-006 A、Q-007 A、Q-008 A、Q-009 B、Q-010 A。補足なし)
-    - ✅ 1.4. 版 1 の回答の検証 (各 Q の **Assessment**)、簡易 ADR の [LADR-004](261130-consumable-backlog-items-phase2-lightadr.md#ladr-004-テストのタグの補完範囲) から [LADR-012](261130-consumable-backlog-items-phase2-lightadr.md#ladr-012-windows-での検証の方法) の作成、残課題一覧の BL-001 の扱いの変更、作業 WBS の見直し (Q-002 の A による対象の拡大)。対策元の残課題一覧への合意方針の反映は、1.1 と同じ理由で保留
+    - ✅ 1.4. 版 1 の回答の検証 (各 Q の **Assessment**)、簡易 ADR の [LADR-004](261130-consumable-backlog-items-phase2-lightadr.md#ladr-004-テストのタグの補完範囲) から [LADR-012](261130-consumable-backlog-items-phase2-lightadr.md#ladr-012-windows-での検証の方法) の作成、残課題一覧の BL-001 の扱いの変更、作業 WBS の見直し (Q-002 の A による対象の拡大)。対策元の残課題一覧の「検討中」への更新は、1.1 のとおり 2026-12-01 にユーザーの許可を受けて実施した。それ以外の合意方針の反映は、最終仕様の U40 で行う
     - ✅ 1.5. 版 2 の確認項目 ([Q-011](261130-consumable-backlog-items-phase2-discussion.md#q-011-広げたテスト-ファイルへの-clang-format-の適用)、[Q-012](261130-consumable-backlog-items-phase2-discussion.md#q-012-テストのタグの不足の再発を防ぐ検査)) の作成 (Q-002 の A で新しく生じた論点)
     - ✅ 1.6. 版 2 の回答の受付と記録 (2026-11-30 19:56:49 に保存。回答者 Tetsuo Honda。Q-011 A。Q-012 C、補足「指摘があれば失敗する検査を加えますが、CI で毎回実施すると時間がかかるため任意実行とします。」)
     - ✅ 1.7. 版 2 の回答の検証 (各 Q の **Assessment**)、簡易 ADR の [LADR-005](261130-consumable-backlog-items-phase2-lightadr.md#ladr-005-テスト-ファイルへの-clang-format-の適用) の変更と [LADR-013](261130-consumable-backlog-items-phase2-lightadr.md#ladr-013-テストのタグの不足を検出する任意実行の検査) の追加、作業 WBS の見直し
+    - ✅ 1.8. Windows のマージ後の前提の再確認 (親リポジトリ d9201f97、cplat 8a6caad2、porter 672da04、cjson 02d5fab。結果は「Windows のマージ後の前提の再確認 (2026-12-01)」) と、版 3 の確認項目 ([Q-013](261130-consumable-backlog-items-phase2-discussion.md#q-013-makefw-の-bl-002-を対策する案件)) の作成
+    - ✅ 1.9. 版 3 の回答の受付と記録 (2026-12-01 19:01:33 に保存。回答者 Tetsuo Honda。[Q-013](261130-consumable-backlog-items-phase2-discussion.md#q-013-makefw-の-bl-002-を対策する案件) A。補足なし)
+    - ✅ 1.10. 版 3 の回答の検証 (Q-013 の **Assessment**)、簡易 ADR の [LADR-009](261130-consumable-backlog-items-phase2-lightadr.md#ladr-009-windows-の引き込みのコピーの作り直し) と [LADR-003](261130-consumable-backlog-items-phase2-lightadr.md#ladr-003-対策済みの課題の扱い) への反映、作業 WBS の見直し (4.4 から U17 を除いた)。この案件の残課題一覧へ BL-003 (移管の記録) を追加し、対策元の makefw の残課題一覧の BL-002 に移管を記録した
 - ✅ 2. 前提合意と残懸念の解消 (第 1 ゲート: 最終仕様作成への着手)
     - ✅ 2.1. 全論点に対する未解決事項および質問の解消確認 (Q-001 から Q-012 はすべて解決済み。6 観点はすべて確認済み)
     - ✅ 2.2. 方針・前提条件の合意確定 (LADR-001 から LADR-013 と、解決済み Q の回答および初期依頼との一致を確認)
-- 🔄 3. 最終決定事項 (最終仕様) の作成と承認の受付
+    - ✅ 2.3. 版 3 の Q-013 の解決の確認と、合意版の再確定 (Q-001 から Q-013 はすべて解決済み。6 観点はすべて確認済み。LADR-001 から LADR-013 と、解決済み Q の回答および初期依頼との一致を確認。合意版は版 3。U17 以外の単位は、版 2 の合意のまま変わらない)
+- 🚫 3. 最終決定事項 (最終仕様) の作成と承認の受付
     - ✅ 3.1. `261130-consumable-backlog-items-phase2-design.md` の作成 (課題ごとの対策、共通の規則、作業の単位 U01 から U40、統合の順序、受入条件、知見の反映計画)。対策元の残課題一覧の「対応中」への更新は、ユーザーの指示により保留し、最終仕様の U40 で承認の後に行うと定めた
     - ✅ 3.2. 最終仕様における受入条件と整合性の確認 (LADR-001 から LADR-013 との照合。単位のファイル数の合計が 121 本と一致することを確認)
-    - 🔄 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート: 作業着手の合意。あわせて Git の書き込み操作の許可の範囲を確認) ← **CURRENT**
+    - ✅ 3.3. 最終仕様の改訂 (2026-12-01。Windows のマージ後の前提の再確認の結果を反映。件数と行番号の更新、衝突の解消による段階の見直し、`check_c_doxygen_marker.py` の `errors=` の追加、単位ごとの手順と検証コマンドの詳細化、U17 の保留)
+    - ✅ 3.4. Q-013 の回答による最終仕様の改訂 (U17 の節と単位の表の行の削除、保留の注記の解消、「対象が重なる別の案件」の表、U40、統合の順序、受入条件 8、知見の反映計画の整合。LADR-001 から LADR-013 との照合と、U17 に依存する単位がないことを確認)
+    - 🚫 3.5. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート: 作業着手の合意。あわせて Git の書き込み操作の許可の範囲を確認)。停止理由: ユーザーの承認待ち ← **CURRENT**
 - ⏸️ 4. 承認された最終仕様に従った作業の実施 (単位と段階は最終仕様の「作業の単位」と「統合の順序」)
     - ⏸️ 4.1. 対策元の 7 つの残課題一覧の「対応中」の記録 (U40 の前半)
     - ⏸️ 4.2. 段階 1: U01 docsfw の辞書、U02 docsfw の引用の中のキャプション、U03 assert の検証コマンド、U04 テストのタグの検査
     - ⏸️ 4.3. 段階 2: U11 から U16 の `errors=` の解消 (makefw、testfw、docsfw、doxyfw、親、cjson と porter)
-    - ⏸️ 4.4. 段階 3: U17 Windows の引き込みのコピー、U18 テストの実行の省略の判定 (Windows 側のセッションの検証を含む)
-    - ⏸️ 4.5. 段階 4: U19 testfw、U20 cplat の socketTest、U21 から U24 cplat、U27 外部由来のライブラリを包む app、U28 親の app のテスト
-    - ⏸️ 4.6. 段階 5: U32 から U35 porter の libporter と cmd (make による検証は `porter_test_helper.h` の衝突の解消後)
-    - ⏸️ 4.7. 段階 6 (後回し): U25 cplat の clock、U26 cplat の etw-viewerTest、U31 porter の integration (BL-008、BL-009)、U36 process-orchestration-sample
+    - ⏸️ 4.4. 段階 3: U18 テストの実行の省略の判定 (Windows 側のセッションの検証を含む)
+    - ⏸️ 4.5. 段階 4: U19 testfw、U20 cplat の socketTest、U21 から U26 cplat (clock と etw-viewerTest を含む)、U27 外部由来のライブラリを包む app、U28 親の app のテスト
+    - ⏸️ 4.6. 段階 5: U31 porter の integration (BL-008、BL-009)、U32 から U35 porter の libporter と cmd
+    - ⏸️ 4.7. 段階 6 (後回し): U36 process-orchestration-sample (別の案件 `261130-process-orchestration-sample-remaining-backlog` の完了後)
     - ⏸️ 4.8. 統合ごとの CI の確認 (`build-and-test-linux`、`build-and-test-windows`、`warnings-summary`、警告のまとめ)
     - ⏸️ 4.9. 正本ドキュメントおよびコード コメントへの永続的知見の反映の確認 (最終仕様の「知見の反映計画」)
     - ⏸️ 4.10. 受入条件への適合確認 (全作業の完了確認)
@@ -95,7 +101,7 @@ Table: 対象の残課題と現状
 
 対策元の残課題一覧への継続作業の開始の記録は、ユーザーの指示により、この段階では行いません。
 
-参照資料と版 (いずれも 2026-11-30 の作業ツリー。親リポジトリ f3728a03、cplat 4fba2fb8、porter 093fb5e、cjson afee5a2、docsfw 953f961、makefw 432f29a、testfw 5778b41):
+参照資料と版 (検討の時点は 2026-11-30 の作業ツリー: 親リポジトリ f3728a03、cplat 4fba2fb8、porter 093fb5e、cjson afee5a2、docsfw 953f961、makefw 432f29a、testfw 5778b41。最終仕様の改訂の時点は 2026-12-01 の作業ツリー: 親リポジトリ d9201f97、cplat 8a6caad2、porter 672da04、cjson 02d5fab、docsfw 953f961、makefw 432f29a、testfw 5778b41、doxyfw d42b7d3):
 
 - `AGENTS.md` (リポジトリ ルート)
 - `app/general/.agents/skills/agree-before-implement/SKILL.md` と `assets/` のテンプレート
@@ -143,6 +149,31 @@ Table: テストのタグの指摘の分布
 
 117 本のうち 92 本は clang-format 23.1.1 の出力と差分があり、合計 11,996 行です (内訳は検討用 Markdown の Q-011)。2026-11-30 19:50 の時点で、別のセッションが `app/cplat` の `test/src/cmd/etw-viewerTest/etw-viewerTest.cc` と `test/src/libcplatTest/clock/localTimeTest/localTimeTest.cc` を未コミットで変更しています。どちらも 117 本に含まれます (指摘はそれぞれ 8 件と 22 件)。
 
+### Windows のマージ後の前提の再確認 (2026-12-01)
+
+Windows 側の変更のマージ (親リポジトリ d9201f97) と、cplat と porter の時刻型の移行の後に、最終仕様の前提を現在のソースで確かめました。docsfw、makefw、testfw、doxyfw のサブモジュールは、検討の時点から変わっていません。
+
+Table: 前提のずれと最終仕様への反映
+
+| 項目 | 検討の時点 (2026-11-30) | 現在 (2026-12-01) | 根拠 | 最終仕様への反映 |
+| --- | --- | --- | --- | --- |
+| 別のセッションの未コミットの変更 (cplat の 2 本、porter の `porter_test_helper.h` と integration の 7 本、process-orchestration-sample の `prod/` の 3 本) | あり | なし (すべてコミット済み) | `git -C app/cplat status --short`、`git -C app/porter status --short`、`git status --short` | 衝突の表を削除。U25、U26 を段階 4 へ、U31 を段階 5 へ移し、porter の make の待ちを削除 |
+| タグの指摘の合計 | 121 本、3,817 件 | 121 本、3,826 件 | 全 1,181 本への `text_style_jp.py --mode cpp --dry-run` | 件数の表を更新 |
+| U33 (porter の `potr*`) | 814 件、4,106 行 | 820 件、4,089 行 | 同上と clang-format 23.1.1 の差分 | 同上 |
+| U34 (porter の p から z) | 299 件 | 302 件 | 同上 | 同上 |
+| U23、U28、U31 の clang-format の差分 | 1,102 行、115 行、431 行 | 1,089 行、113 行、419 行 | 同上 | 同上 |
+| 117 本の clang-format の差分 | 92 本、11,996 行 | 90 本、11,952 行 | 同上 | 単位の表の合計として反映 |
+| `errors=` の指定 | 34 ファイル 78 か所 | 82 か所 (`errors="strict"` を明示する makefw の `emit_utf8_console.py` の 1 か所は、隠蔽ではないため数えない) | `app/general/bin/check_c_doxygen_marker.py` の 381、408、482、502 行目 (Doxygen マーカーの案件で追加) | U15 を 9 か所から 13 か所へ。箇所ごとの既定の分類の表を追加 |
+| assert の検証コマンドの位置 | `coding-guideline.md` の 3030 行目付近 | 「検証」は 3038 行目、コマンドは 3041 行目から 3045 行目。結果は 83 件のまま | `app/general/docs/coding-guideline.md` の 3038 行目 | U03 の行番号を更新し、置き換え後のコマンドを明記 |
+| U04 の「指摘のないファイル」の例 | `configFileLoadTest.cc` | `configFileLoadTest.cc` は 8 件の指摘がある | `app/porter/test/src/integration/configFileLoadTest/configFileLoadTest.cc` | 例を `tcpServerPreforkTest.cc` (0 件) へ変更 |
+| `certificateTest.cc` の共通の補助 | 30 行目から 166 行目 | 31 行目から 169 行目。時刻の設定は `porter_test_init_service_time_settings()` と `porter_test_time_setting_ms()` を使う | `app/porter/test/src/integration/certificateTest/certificateTest.cc` の 31、128 から 130、153 から 163 行目 | U31 の分割の表と、補助の切り出しの手順を追加 |
+| `socketTest.cc` | 86 件のテスト、指摘 449 件、Windows の節は 2086 行目から 4349 行目 | 変更なし (ab87e317 で Windows のテストを直した後も同じ) | `app/cplat/test/src/libcplatTest/net/socketTest/socketTest.cc` | 変更なし (行番号を明記) |
+| `check_test_comments.py` の実行時間 | 記載なし | 全 1,181 本は 12 並列で約 2 分 30 秒 (CPU 時間は約 29 分) | 2026-12-01 の計測 | U04 に並列実行 (`--jobs`) を追加 |
+| makefw の BL-002 (U17) | この案件で対策 (構成を記録する方式) | makefw の別の案件が、同じ規則を「毎回生成して比べる」方式で作り直す | `framework/makefw/docs/prompts/current/261201-makefw-test-src-copy-regeneration-lightadr.md` の LADR-001 | U17 を保留し、[Q-013](261130-consumable-backlog-items-phase2-discussion.md#q-013-makefw-の-bl-002-を対策する案件) を追加。回答 (A、2026-12-01 19:01:33) により U17 を取りやめ、対策を makefw の案件へ移管 |
+| U36 (process-orchestration-sample のテスト) | `prod/` の未コミットの変更の解消を待つ | 別の案件 (検討中。2026-12-01 15:25 の時点で質問の回答待ち) が、同じ 3 本の移動と変更を計画している | `app/process-orchestration-sample/docs/prompts/current/261130-process-orchestration-sample-remaining-backlog-design.md` の 453 行目から 455 行目、472 行目 | 着手の条件を「別の案件の完了」へ変更 (段階 6 のまま) |
+
+対策元の過去の残課題一覧の対象の 11 件は、いずれも別の案件で解消されておらず、状態は「未着手」のままです (`261123-porter-remaining-backlog-phase2-backlog.md` は 2026-12-01 に BL-001 だけが完了へ更新されています)。群 1 の 4 ファイルの指摘 (449、5、28、46 件) も変わっていません。
+
 ### 群 2: framework などの小さな残課題
 
 - docsfw の BL-001: `90_local-katakana.json` の `no_space` に `サブフォルダー` (11 行目と 26 行目) と `マッチング` (29 行目と 33 行目) が残っています。4 つの辞書のほかの分類に重複はありません。`load_dictionaries()` は語を集合に入れるため、動作への影響はありません。
@@ -175,9 +206,9 @@ Table: テストのタグの指摘の分布
 | 目的・利用者 | 確認済み | 依頼の源泉 (3 群 11 件の残課題の消化)。[LADR-001](261130-consumable-backlog-items-phase2-lightadr.md#ladr-001-案件の開始と対象の-11-件) |
 | 範囲・境界 | 確認済み | [Q-001](261130-consumable-backlog-items-phase2-discussion.md#q-001-sockettest-のタグの補完範囲) (A)、[Q-002](261130-consumable-backlog-items-phase2-discussion.md#q-002-対象の-4-ファイル以外のテストの指摘の扱い) (A)、[Q-006](261130-consumable-backlog-items-phase2-discussion.md#q-006-errorsreplace-の解消の範囲) (A)、[Q-011](261130-consumable-backlog-items-phase2-discussion.md#q-011-広げたテスト-ファイルへの-clang-format-の適用) (A) |
 | 入力・根拠 | 確認済み | 「参照資料と版」と「調査で判明した事実」 |
-| 整合性・依存関係 | 確認済み | [Q-003](261130-consumable-backlog-items-phase2-discussion.md#q-003-変更するテスト-ファイルへの-clang-format-の適用) (A)、[Q-005](261130-consumable-backlog-items-phase2-discussion.md#q-005-mkdocs-の引用の中の-figure-の変換方式) (B)、[Q-009](261130-consumable-backlog-items-phase2-discussion.md#q-009-assert-の検証コマンドの直し方) (B)、[Q-011](261130-consumable-backlog-items-phase2-discussion.md#q-011-広げたテスト-ファイルへの-clang-format-の適用) (A)。並行するセッションの未コミットの変更との衝突は、最終仕様の「着手前の確認」と段階 6 の後回しで扱う |
+| 整合性・依存関係 | 確認済み | [Q-013](261130-consumable-backlog-items-phase2-discussion.md#q-013-makefw-の-bl-002-を対策する案件) (A: makefw の別の案件との対象の重なりは、BL-002 の対策を makefw の案件へ移管して解消)、[Q-003](261130-consumable-backlog-items-phase2-discussion.md#q-003-変更するテスト-ファイルへの-clang-format-の適用) (A)、[Q-005](261130-consumable-backlog-items-phase2-discussion.md#q-005-mkdocs-の引用の中の-figure-の変換方式) (B)、[Q-009](261130-consumable-backlog-items-phase2-discussion.md#q-009-assert-の検証コマンドの直し方) (B)、[Q-011](261130-consumable-backlog-items-phase2-discussion.md#q-011-広げたテスト-ファイルへの-clang-format-の適用) (A)。並行するセッションの未コミットの変更との衝突は、最終仕様の「着手前の確認」と段階 6 の後回しで扱う |
 | 実現性・例外 | 確認済み | [Q-004](261130-consumable-backlog-items-phase2-discussion.md#q-004-カタカナ辞書の重複の検出方法) (A)、[Q-007](261130-consumable-backlog-items-phase2-discussion.md#q-007-windows-の引き込みのコピーの作り直しの方式) (A)、[Q-008](261130-consumable-backlog-items-phase2-discussion.md#q-008-テストの実行の省略の判定の直し方) (A) |
-| 受入条件・検証 | 確認済み | [Q-010](261130-consumable-backlog-items-phase2-discussion.md#q-010-windows-での検証の方法) (A)、[Q-012](261130-consumable-backlog-items-phase2-discussion.md#q-012-テストのタグの不足の再発を防ぐ検査) (C: 任意実行の検査)。検証の方法は最終仕様の「テストのソースを変更した後の検証」と各単位の完了の判定 |
+| 受入条件・検証 | 確認済み | [Q-010](261130-consumable-backlog-items-phase2-discussion.md#q-010-windows-での検証の方法) (A。makefw の BL-002 の Windows での確認は、Q-013 の A により移管先の案件で行う)、[Q-012](261130-consumable-backlog-items-phase2-discussion.md#q-012-テストのタグの不足の再発を防ぐ検査) (C: 任意実行の検査)。検証の方法は最終仕様の「テストのソースを変更した後の検証」と各単位の完了の判定 |
 
 ## 質問一覧
 
@@ -191,27 +222,36 @@ Table: テストのタグの指摘の分布
 | [Q-004](261130-consumable-backlog-items-phase2-discussion.md#q-004-カタカナ辞書の重複の検出方法) | カタカナ辞書の重複の検出方法 (docsfw の BL-001) | A: bin_test で検出 | 解決済み (A) | なし | [LADR-006](261130-consumable-backlog-items-phase2-lightadr.md#ladr-006-カタカナ辞書の重複の削除と検出) |
 | [Q-005](261130-consumable-backlog-items-phase2-discussion.md#q-005-mkdocs-の引用の中の-figure-の変換方式) | MkDocs の引用の中の Figure: の変換方式 (docsfw の BL-002) | B: 引用の中だけ後処理で包む | 解決済み (B) | なし | [LADR-007](261130-consumable-backlog-items-phase2-lightadr.md#ladr-007-引用の中のキャプションの-mkdocs-の変換) |
 | [Q-006](261130-consumable-backlog-items-phase2-discussion.md#q-006-errorsreplace-の解消の範囲) | errors="replace" の解消の範囲 (makefw の BL-001) | A: リポジトリ全体 | 解決済み (A) | Q-010 | [LADR-008](261130-consumable-backlog-items-phase2-lightadr.md#ladr-008-errors-によるデコード-エラーの隠蔽の解消) |
-| [Q-007](261130-consumable-backlog-items-phase2-discussion.md#q-007-windows-の引き込みのコピーの作り直しの方式) | Windows の引き込みのコピーの作り直しの方式 (makefw の BL-002) | A: 再現の確認後、構成を記録 | 解決済み (A) | Q-010 | [LADR-009](261130-consumable-backlog-items-phase2-lightadr.md#ladr-009-windows-の引き込みのコピーの作り直し) |
+| [Q-007](261130-consumable-backlog-items-phase2-discussion.md#q-007-windows-の引き込みのコピーの作り直しの方式) | Windows の引き込みのコピーの作り直しの方式 (makefw の BL-002) | A: 再現の確認後、構成を記録 | 解決済み (A。決定は Q-013 の A で置き換え) | Q-010、Q-013 | [LADR-009](261130-consumable-backlog-items-phase2-lightadr.md#ladr-009-windows-の引き込みのコピーの作り直し) |
 | [Q-008](261130-consumable-backlog-items-phase2-discussion.md#q-008-テストの実行の省略の判定の直し方) | テストの実行の省略の判定の直し方 (porter の BL-014) | A: ビルド時の署名を記録 | 解決済み (A) | Q-010 | [LADR-010](261130-consumable-backlog-items-phase2-lightadr.md#ladr-010-テストの実行の省略の判定) |
 | [Q-009](261130-consumable-backlog-items-phase2-discussion.md#q-009-assert-の検証コマンドの直し方) | assert の検証コマンドの直し方 (cjson の BL-001) | B: 2 つのコマンド | 解決済み (B) | なし | [LADR-011](261130-consumable-backlog-items-phase2-lightadr.md#ladr-011-assert-の検証コマンド) |
-| [Q-010](261130-consumable-backlog-items-phase2-discussion.md#q-010-windows-での検証の方法) | Windows での検証の方法 | A: Windows 側のセッションへ依頼 | 解決済み (A) | Q-006、Q-007、Q-008 | [LADR-012](261130-consumable-backlog-items-phase2-lightadr.md#ladr-012-windows-での検証の方法) |
+| [Q-010](261130-consumable-backlog-items-phase2-discussion.md#q-010-windows-での検証の方法) | Windows での検証の方法 | A: Windows 側のセッションへ依頼 | 解決済み (A) | Q-006、Q-007、Q-008、Q-013 | [LADR-012](261130-consumable-backlog-items-phase2-lightadr.md#ladr-012-windows-での検証の方法) |
 | [Q-011](261130-consumable-backlog-items-phase2-discussion.md#q-011-広げたテスト-ファイルへの-clang-format-の適用) | 広げたテスト ファイルへの clang-format の適用 | A: 117 本にも適用し、別のコミット | 解決済み (A) | Q-002、Q-003 | [LADR-005](261130-consumable-backlog-items-phase2-lightadr.md#ladr-005-テスト-ファイルへの-clang-format-の適用) |
 | [Q-012](261130-consumable-backlog-items-phase2-discussion.md#q-012-テストのタグの不足の再発を防ぐ検査) | テストのタグの不足の再発を防ぐ検査 | A: 検査を加えて CI で実行 | 解決済み (C: 検査を加え、任意実行) | Q-002、Q-004 | [LADR-013](261130-consumable-backlog-items-phase2-lightadr.md#ladr-013-テストのタグの不足を検出する任意実行の検査) |
+| [Q-013](261130-consumable-backlog-items-phase2-discussion.md#q-013-makefw-の-bl-002-を対策する案件) | makefw の BL-002 を対策する案件 | A: makefw の案件へ移し、U17 を取りやめる | 解決済み (A) | Q-007、Q-010 | [LADR-009](261130-consumable-backlog-items-phase2-lightadr.md#ladr-009-windows-の引き込みのコピーの作り直し)、[LADR-003](261130-consumable-backlog-items-phase2-lightadr.md#ladr-003-対策済みの課題の扱い) |
 
 ## 対策元の残課題一覧へ反映が必要な事項
 
-ユーザーの指示により、この段階では対策元の残課題一覧を変更していません。許可を得た時点で、次を反映します。
+当初のユーザーの指示により、対策元の残課題一覧は変更していませんでした。2026-12-01 に、ユーザーから「対策元の backlog への検討中への遷移は記録してもよい」との許可を受け、次の「検討中」への更新と、メタ情報 (最終更新日時、最終更新エージェント、稼働 OS、下流文書) の更新を反映しました。それ以外の更新は、許可の範囲の外のため、次のとおり未反映です。`261125-makefw-backlog-backlog.md` の BL-002 の移管の記録 (状態、経緯、メタ情報の下流文書) は、Q-013 の解決に伴い、主エージェントを経由した指示により 2026-12-01 に反映済みです。
 
-- 7 つの対策元の残課題一覧の先頭のメタ情報の「下流文書」に、この文書と検討用 Markdown のパスを追記します。
-- 次の 9 件の状態を「未着手」から「検討中」にし、「継続作業での経緯と対処」に、継続案件 `261130-consumable-backlog-items-phase2` で検討を開始したことを記録します: `261125-consumable-backlog-items-backlog.md` の BL-006、BL-008、BL-009、`261125-docsfw-table-caption-backlog-backlog.md` の BL-001、BL-002、`261125-makefw-backlog-backlog.md` の BL-001、BL-002、`261128-cjson-patch-marker-backlog.md` の BL-001、`261123-porter-remaining-backlog-phase2-backlog.md` の BL-014。
+- 7 つの対策元の残課題一覧の先頭のメタ情報の「下流文書」に、この文書と検討用 Markdown のパスを追記します (2026-12-01 に反映済み。makefw の BL-002 は移管の記録に含まれ、`261022-test-assert-comment-followup3-backlog.md` と `261024-test-assert-comment-followup4-backlog.md` は許可の範囲の外のため未反映)。
+- 次の 9 件の状態を「未着手」から「検討中」にし、「継続作業での経緯と対処」に、継続案件 `261130-consumable-backlog-items-phase2` で検討を開始したことを記録します: `261125-consumable-backlog-items-backlog.md` の BL-006、BL-008、BL-009、`261125-docsfw-table-caption-backlog-backlog.md` の BL-001、BL-002、`261125-makefw-backlog-backlog.md` の BL-001、BL-002、`261128-cjson-patch-marker-backlog.md` の BL-001、`261123-porter-remaining-backlog-phase2-backlog.md` の BL-014。このうち makefw の BL-002 は、移管の記録により「次フェーズへ転記」へ更新済みのため、「検討中」にはしません。残る 8 件は、2026-12-01 に「検討中」へ更新済みです。
 - `261125-consumable-backlog-items-backlog.md` の BL-006 の「現状の事象」の前提 (Linux と共通の部分は記載済み) が現在は成り立たないことを、経緯に記録します。
 - `261022-test-assert-comment-followup3-backlog.md` の BL-003 と `261024-test-assert-comment-followup4-backlog.md` の BL-002 は、対策済みであること (makefw 5cc57da、5a72b0c、2026-10-24) を経緯に記録し、状態を「対策済み」にします。
 
+## makefw の案件への移管
+
+Q-013 の回答 (A) により、makefw の BL-002 (Windows で inject ファイルやフィルター ファイルを削除した後に古いコピーが使われる問題) の対策を、makefw の案件 [261201 テスト ソース複製の再生成](../../../../../framework/makefw/docs/prompts/current/261201-makefw-test-src-copy-regeneration-overview.md) へ移管しました。決定は [LADR-009](261130-consumable-backlog-items-phase2-lightadr.md#ladr-009-windows-の引き込みのコピーの作り直し) に記載しています。
+
+- この案件が行うこと: 最終仕様から U17 を取り除きます。対策元の残課題一覧の BL-002 と、この案件の残課題一覧の BL-003 に、移管を記録します (2026-12-01 に実施済み)。
+- 移管先の案件が行うこと: BL-002 の対策と確認 (inject ファイルとフィルター ファイルの削除の後に、Linux と Windows で複製が置き換わること) を、受入条件と局所テストに加えます。移管先の案件の文書の更新は、移管先の案件の担当が行います。この案件は移管先の文書を変更しません。
+- 移管先で確かめる事項: 移管先の案件の検討用 Markdown (2026-12-01 18:52:56 に保存。回答の記録と検証は未了) の Q-001 には、C (その他) と補足「日付とサイズの不一致を判定する。」が記入されています。Q-013 の Context は「ビルドのたびに複製を生成して内容を比べる」方式を前提に、BL-002 の事象が解消すると説明していました。日付とサイズの比較で inject ファイルとフィルター ファイルの削除を検出できるかは、移管先の案件の設計で確かめる必要があります。
+
 ## 対象成果物と合意版
 
-最終決定事項 (最終仕様) の設計書: `261130-consumable-backlog-items-phase2-design.md` (作成済み、第 2 ゲートの承認待ち)
+最終決定事項 (最終仕様) の設計書: `261130-consumable-backlog-items-phase2-design.md` (2026-12-01 に改訂済み。Q-013 の回答 (A) により U17 を取りやめた版)
 
-検討用 Markdown の合意版 (第 1 ゲート): 版 2 (2026-11-30 確定)
+検討用 Markdown の合意版 (第 1 ゲート): 版 3 (2026-12-01 再確定。版 2 は 2026-11-30 に確定)
 
 最終仕様 (design.md) の合意版 (第 2 ゲート): 未承認
 
@@ -228,6 +268,9 @@ Table: テストのタグの指摘の分布
 | 2026-11-30 18:40 | 案件の開始 | 11 件の現状を調査し (対策済み 2 件、一部 1 件、残る 8 件)、全体管理文書、検討用 Markdown (版 1、Q-001 から Q-010)、簡易 ADR ([LADR-001](261130-consumable-backlog-items-phase2-lightadr.md#ladr-001-案件の開始と対象の-11-件) から [LADR-003](261130-consumable-backlog-items-phase2-lightadr.md#ladr-003-対策済みの課題の扱い))、残課題一覧を作成。対策元の残課題一覧の更新は、ユーザーの指示により保留。作業 WBS 1.3 (版 1 の回答の受付) で停止 |
 | 2026-11-30 19:55 | 版 1 の回答の記録と検証、版 2 の質問の追加 | Tetsuo Honda の回答 (2026-11-30 19:42:57 JST。Q-001 A、Q-002 A、Q-003 A、Q-004 A、Q-005 B、Q-006 A、Q-007 A、Q-008 A、Q-009 B、Q-010 A) を検討用 Markdown へ記録して検証し、簡易 ADR に [LADR-004](261130-consumable-backlog-items-phase2-lightadr.md#ladr-004-テストのタグの補完範囲) から [LADR-012](261130-consumable-backlog-items-phase2-lightadr.md#ladr-012-windows-での検証の方法) を追加。Q-002 の A (推奨の B と異なる) で対象が 121 本に広がったため、作業 WBS 4 章を見直し、残課題一覧の BL-001 を対策対象へ変更。新しく生じた論点を版 2 の [Q-011](261130-consumable-backlog-items-phase2-discussion.md#q-011-広げたテスト-ファイルへの-clang-format-の適用)、[Q-012](261130-consumable-backlog-items-phase2-discussion.md#q-012-テストのタグの不足の再発を防ぐ検査) として追加し、作業 WBS 1.6 で停止 |
 | 2026-11-30 20:05 | 版 2 の回答の記録と検証、第 1 ゲートの通過、最終仕様の作成 | Tetsuo Honda の回答 (2026-11-30 19:56:49 JST。Q-011 A、Q-012 C と補足) を記録して検証し、簡易 ADR の LADR-005 を変更、LADR-013 を追加。Q-001 から Q-012 がすべて解決済みで、6 観点がすべて確認済みのため、版 2 を合意版として第 1 ゲートを通過。最終仕様 (`261130-consumable-backlog-items-phase2-design.md`) を作成し、作業 WBS 3.3 (第 2 ゲート: 最終仕様の承認待ち) で停止 |
+| 2026-12-01 15:28 | Windows のマージ後の前提の再確認、最終仕様の改訂、版 3 の質問の追加 | Windows 側の変更のマージ (親リポジトリ d9201f97、cplat 8a6caad2、porter 672da04、cjson 02d5fab) と時刻型の移行の後に、最終仕様の前提を現在のソースで確認。結果は「Windows のマージ後の前提の再確認 (2026-12-01)」。最終仕様を改訂 (件数と行番号、衝突の解消による段階の見直し、`errors=` の 4 か所の追加、単位ごとの手順と検証コマンドの詳細化)。makefw の別の案件 (`261201-makefw-test-src-copy-regeneration`) と U17 の対象が重なるため、版 3 の [Q-013](261130-consumable-backlog-items-phase2-discussion.md#q-013-makefw-の-bl-002-を対策する案件) を追加し、U17 を保留。第 2 ゲートの承認の受付は Q-013 の解決後へ変更。作業 WBS 1.9 で停止 |
+| 2026-12-01 19:09 | 版 3 の回答の記録と検証、第 1 ゲートの再確定、最終仕様の改訂 | Tetsuo Honda の回答 (2026-12-01 19:01:33 JST。[Q-013](261130-consumable-backlog-items-phase2-discussion.md#q-013-makefw-の-bl-002-を対策する案件) A、補足なし) を記録して検証し、簡易 ADR の [LADR-009](261130-consumable-backlog-items-phase2-lightadr.md#ladr-009-windows-の引き込みのコピーの作り直し) と [LADR-003](261130-consumable-backlog-items-phase2-lightadr.md#ladr-003-対策済みの課題の扱い) を変更。makefw の BL-002 の対策を makefw の案件 (`261201-makefw-test-src-copy-regeneration`) へ移管 (「makefw の案件への移管」)。Q-001 から Q-013 がすべて解決済みで、6 観点がすべて確認済みのため、版 3 を合意版として第 1 ゲートを再確定。最終仕様から U17 を取り除き、関連する表、U40、統合の順序、受入条件 8 を整合。この案件の残課題一覧に BL-003 を追加し、対策元の makefw の残課題一覧の BL-002 に移管を記録。作業 WBS 3.5 (第 2 ゲート: 最終仕様の承認待ち) で停止 |
+| 2026-12-01 19:35 | 対策元の残課題一覧の「検討中」への更新 | ユーザーの許可を受け、対策元の残課題一覧の対象項目を「検討中」へ更新 (`261125-consumable-backlog-items-backlog.md` の BL-006、BL-008、BL-009、`261125-docsfw-table-caption-backlog-backlog.md` の BL-001、BL-002、`261125-makefw-backlog-backlog.md` の BL-001、`261128-cjson-patch-marker-backlog.md` の BL-001、`261123-porter-remaining-backlog-phase2-backlog.md` の BL-014)。経緯、メタ情報、下流文書を記録。BL-006 の経緯には、前提 (Linux と共通の部分はタグ済み) が成り立たないことも記録。makefw の BL-002 は移管の記録のまま変更せず。followup3 の BL-003 と followup4 の BL-002 の「対策済み」への更新は許可の範囲の外のため、未反映 |
 
 ## 反映と検証の記録
 
