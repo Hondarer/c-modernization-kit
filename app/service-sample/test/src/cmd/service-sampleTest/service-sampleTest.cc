@@ -849,9 +849,8 @@ TEST(serviceSampleTest, sample_callbacks_execute_cleanly)
     cplat_service_event_info ev = {CPLAT_SERVICE_EVENT_SESSION_LOGON, 0U, "100"};
 
     // Pre-Assert
-    EXPECT_CALL(mock_cplat, cplat_service_wait_for_stop(Truly([](cplat_timespan timeout) {
-                    return timeout.tv_sec == 1 && timeout.tv_nsec == 0;
-                })))
+    EXPECT_CALL(mock_cplat, cplat_service_wait_for_stop(Truly([](cplat_timespan timeout)
+                                                              { return timeout.tv_sec == 1 && timeout.tv_nsec == 0; })))
         .WillOnce(Return(CPLAT_ERR_TIMEOUT))
         .WillOnce(Return(
             CPLAT_OK)); // [Pre-Assert確認_正常系] - cplat_service_wait_for_stop() が 1 秒を指定して 2 回呼び出されること。

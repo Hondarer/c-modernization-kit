@@ -71,15 +71,16 @@ TEST(string_catalog_filter_sampleTest, worker_stops_when_wait_fails)
     cplat_tracer *tracer = cplat_tracer_create(CPLAT_TRACER_CONCURRENCY_TRACER_MANAGED);
     ASSERT_NE(nullptr, tracer); // [状態確認] - トレーサーを生成できること。
     cplat_tracer_hook_entry *hook_entry = cplat_tracer_set_hook(tracer, capture_hook, &traces);
-    ASSERT_NE(nullptr, hook_entry); // [状態確認] - フックを登録できること。
+    ASSERT_NE(nullptr, hook_entry);                  // [状態確認] - フックを登録できること。
     ASSERT_EQ(CPLAT_OK, cplat_tracer_start(tracer)); // [状態確認] - トレーサーを開始できること。
-    sample_worker_trace_set_tracer(tracer);         // [状態] - ワーカーのトレースの出力先を設定する。
-    ASSERT_EQ(CPLAT_OK, test_filter_sample_prepare_worker_sync()); // [状態確認] - ワーカーの同期オブジェクトを用意できること。
+    sample_worker_trace_set_tracer(tracer);          // [状態] - ワーカーのトレースの出力先を設定する。
+    ASSERT_EQ(CPLAT_OK,
+              test_filter_sample_prepare_worker_sync()); // [状態確認] - ワーカーの同期オブジェクトを用意できること。
 
     // Pre-Assert
-    EXPECT_CALL(mock_cplat, cplat_condvar_wait(_, _, Truly([](cplat_timespan value) {
-                    return value.tv_sec == 0 && value.tv_nsec == 500000000;
-                })))
+    EXPECT_CALL(mock_cplat,
+                cplat_condvar_wait(
+                    _, _, Truly([](cplat_timespan value) { return value.tv_sec == 0 && value.tv_nsec == 500000000; })))
         .WillOnce(Return(CPLAT_ERR_UNKNOWN));
     // [Pre-Assert確認_異常系] - cplat_condvar_wait() が間隔 500 ms を指定して 1 回だけ呼び出されること。(失敗の後に待機を繰り返さないことの確認)
     // [Pre-Assert手順] - cplat_condvar_wait() から CPLAT_ERR_UNKNOWN を返す。
@@ -137,7 +138,7 @@ TEST(string_catalog_filter_sampleTest, start_rejects_interval_over_int_max)
     test_filter_sample_command_start(nullptr, arg); // [手順] - start コマンドの処理を呼び出す。
 
     // Assert
-    ASSERT_EQ(1U, prints.size()); // [確認_異常系] - 表示が 1 件であること。
+    ASSERT_EQ(1U, prints.size());                                     // [確認_異常系] - 表示が 1 件であること。
     EXPECT_EQ(CPLAT_PINNED_PROMPT_CHANNEL_STDERR, prints[0].channel); // [確認_異常系] - STDERR のチャネルへ出すこと。
     EXPECT_NE(std::string::npos, prints[0].text.find("間隔ミリ秒は 1 以上"));
     // [確認_異常系] - 間隔の範囲を示す文面であること。
@@ -180,7 +181,7 @@ TEST(string_catalog_filter_sampleTest, print_filter_lines_reports_line_error_fai
     test_filter_sample_print_filter_lines(nullptr, image, kImageSize, slot); // [手順] - 条件式の表示を呼び出す。
 
     // Assert
-    ASSERT_EQ(1U, prints.size()); // [確認_異常系] - 表示が 1 件であること。
+    ASSERT_EQ(1U, prints.size());                                     // [確認_異常系] - 表示が 1 件であること。
     EXPECT_EQ(CPLAT_PINNED_PROMPT_CHANNEL_STDOUT, prints[0].channel); // [確認_異常系] - STDOUT のチャネルへ出すこと。
     EXPECT_NE(std::string::npos, prints[0].text.find("<状態を取得できません (結果コード=" +
                                                      std::to_string(CPLAT_ERR_INVALID_ARGUMENT) + ")>"));

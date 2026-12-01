@@ -24,9 +24,8 @@ TEST(sampleFilterShareClockTest, clock_failure_releases_local_lock)
 
     // [Pre-Assert確認_異常系] - 開始時とローカル ロック取得後の時刻を取得すること。
     // [Pre-Assert手順] - 2 回目だけ失敗させる。
-    EXPECT_CALL(mock, cplat_local_lock_lock(local, Truly([](cplat_timespan value) {
-                    return value.tv_sec == 0 && value.tv_nsec == 100000000;
-                })))
+    EXPECT_CALL(mock, cplat_local_lock_lock(local, Truly([](cplat_timespan value)
+                                                         { return value.tv_sec == 0 && value.tv_nsec == 100000000; })))
         .WillOnce(Return(CPLAT_OK));
     EXPECT_CALL(mock, cplat_local_lock_unlock(local)).WillOnce(Return());
 

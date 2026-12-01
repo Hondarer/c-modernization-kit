@@ -81,16 +81,16 @@ TEST(structMetaIndexFailureTest, field_table_create_out_of_memory_leaves_registr
     int count_ret = CPLAT_ERR_INVALID_ARGUMENT;
     if (registry != nullptr)
     {
-        count_ret = cplat_hashtable_count(registry, &count); // [手順] - cplat_hashtable_count() で登録簿の件数を取得する。
+        count_ret =
+            cplat_hashtable_count(registry, &count); // [手順] - cplat_hashtable_count() で登録簿の件数を取得する。
     }
 
     // Assert
-    EXPECT_EQ(
-        CPLAT_ERR_OUT_OF_MEMORY,
-        ret); // [確認_異常系] - struct_meta_index_register() の戻り値が CPLAT_ERR_OUT_OF_MEMORY であること。
-    ASSERT_NE(nullptr, registry); // [確認_異常系] - 登録簿は構築されたままであること。
+    EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY,
+              ret); // [確認_異常系] - struct_meta_index_register() の戻り値が CPLAT_ERR_OUT_OF_MEMORY であること。
+    ASSERT_NE(nullptr, registry);   // [確認_異常系] - 登録簿は構築されたままであること。
     EXPECT_EQ(CPLAT_OK, count_ret); // [確認_異常系] - cplat_hashtable_count() の戻り値が CPLAT_OK であること。
-    EXPECT_EQ(0U, count);          // [確認_異常系] - 登録簿の件数が 0 であること。
+    EXPECT_EQ(0U, count);           // [確認_異常系] - 登録簿の件数が 0 であること。
 }
 
 // ネスト先の表の作成が失敗したとき、親の記録を取り消し、再登録が両方へ届くことの確認
@@ -103,16 +103,18 @@ TEST(structMetaIndexFailureTest, nested_field_table_failure_is_rolled_back_and_r
 
     // Pre-Assert
     EXPECT_CALL(mock, cplat_hashtable_create(_, _, _, _, _, _))
-        .WillRepeatedly(Invoke([&](const cplat_hashtable_config *config, void *buf_mgmt, size_t buf_mgmt_size,
-                                   void *buf_data, size_t buf_data_size, cplat_hashtable **ht_out) {
-            create_count++;
-            if (fail_second_create && (create_count == 2))
+        .WillRepeatedly(Invoke(
+            [&](const cplat_hashtable_config *config, void *buf_mgmt, size_t buf_mgmt_size, void *buf_data,
+                size_t buf_data_size, cplat_hashtable **ht_out)
             {
-                return fail_hashtable_create(ht_out, CPLAT_ERR_INVALID_ARGUMENT);
-            }
-            return delegate_real_cplat_hashtable_create(config, buf_mgmt, buf_mgmt_size, buf_data, buf_data_size,
-                                                        ht_out);
-        }));
+                create_count++;
+                if (fail_second_create && (create_count == 2))
+                {
+                    return fail_hashtable_create(ht_out, CPLAT_ERR_INVALID_ARGUMENT);
+                }
+                return delegate_real_cplat_hashtable_create(config, buf_mgmt, buf_mgmt_size, buf_data, buf_data_size,
+                                                            ht_out);
+            }));
     // [Pre-Assert確認_異常系] - cplat_hashtable_create() の 2 回目だけが CPLAT_ERR_INVALID_ARGUMENT を返すこと。
     // [Pre-Assert手順] - 1 回目は親のフィールド名の表、2 回目はネスト先の表である。
 
@@ -129,7 +131,8 @@ TEST(structMetaIndexFailureTest, nested_field_table_failure_is_rolled_back_and_r
     EXPECT_EQ(CPLAT_ERR_UNKNOWN,
               failed); // [確認_異常系] - 作成の失敗がメモリ不足以外のとき、戻り値が CPLAT_ERR_UNKNOWN であること。
     EXPECT_EQ(0U, count_after_failure); // [確認_異常系] - 失敗の後の登録簿の件数が 0 であること。
-    EXPECT_EQ(CPLAT_OK, retried);       // [確認_正常系] - 再登録の struct_meta_index_register() の戻り値が CPLAT_OK であること。
+    EXPECT_EQ(CPLAT_OK,
+              retried); // [確認_正常系] - 再登録の struct_meta_index_register() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(2U, count_after_retry); // [確認_正常系] - 再登録の後の登録簿の件数が 2 であること。
 
     // Cleanup
@@ -143,14 +146,14 @@ TEST(structMetaIndexFailureTest, previously_registered_nested_descriptor_survive
     NiceMock<Mock_cplat> mock;
     int prepared = struct_meta_index_register(&kNestedDescriptor);
 
-    ASSERT_EQ(CPLAT_OK, prepared); // [状態確認] - ネスト先の struct_meta_index_register() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK,
+              prepared); // [状態確認] - ネスト先の struct_meta_index_register() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(1U, registry_count()); // [状態確認] - 登録簿の件数が 1 であること。
 
     // Pre-Assert
     EXPECT_CALL(mock, cplat_hashtable_create(_, _, _, _, _, _))
-        .WillOnce(Invoke([](const cplat_hashtable_config *, void *, size_t, void *, size_t, cplat_hashtable **ht_out) {
-            return fail_hashtable_create(ht_out, CPLAT_ERR_OUT_OF_MEMORY);
-        }));
+        .WillOnce(Invoke([](const cplat_hashtable_config *, void *, size_t, void *, size_t, cplat_hashtable **ht_out)
+                         { return fail_hashtable_create(ht_out, CPLAT_ERR_OUT_OF_MEMORY); }));
     // [Pre-Assert確認_異常系] - 次の cplat_hashtable_create() が CPLAT_ERR_OUT_OF_MEMORY を返すこと。
 
     // Act
@@ -158,13 +161,13 @@ TEST(structMetaIndexFailureTest, previously_registered_nested_descriptor_survive
         &kDescriptor); // [手順] - 親の記述子を指定して struct_meta_index_register() を呼び出す。
 
     // Assert
-    EXPECT_EQ(
-        CPLAT_ERR_OUT_OF_MEMORY,
-        failed); // [確認_異常系] - struct_meta_index_register() の戻り値が CPLAT_ERR_OUT_OF_MEMORY であること。
+    EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY,
+              failed); // [確認_異常系] - struct_meta_index_register() の戻り値が CPLAT_ERR_OUT_OF_MEMORY であること。
     EXPECT_EQ(1U, registry_count()); // [確認_異常系] - 登録簿の件数が 1 のままであること。
-    EXPECT_EQ(CPLAT_OK,
-              struct_meta_index_unregister(
-                  &kNestedDescriptor)); // [確認_異常系] - ネスト先の struct_meta_index_unregister() の戻り値が CPLAT_OK であること。
+    EXPECT_EQ(
+        CPLAT_OK,
+        struct_meta_index_unregister(
+            &kNestedDescriptor)); // [確認_異常系] - ネスト先の struct_meta_index_unregister() の戻り値が CPLAT_OK であること。
 }
 
 // 登録簿への追加だけが失敗したとき、その呼び出しで追加した記録が取り消されることの確認
@@ -176,19 +179,20 @@ TEST(structMetaIndexFailureTest, registry_add_failure_rolls_back_records_added_b
 
     // Pre-Assert
     EXPECT_CALL(mock, cplat_hashtable_add(_, _, _, _))
-        .WillRepeatedly(Invoke([&](cplat_hashtable *ht, const void *key, const void *value,
-                                   cplat_hashtable_add_deleted_policy policy) {
-            cplat_hashtable *registry = test_struct_meta_index_registry();
-            if (fail_nested_registry_add && (ht == registry) && (registry != nullptr) && (key != nullptr))
+        .WillRepeatedly(Invoke(
+            [&](cplat_hashtable *ht, const void *key, const void *value, cplat_hashtable_add_deleted_policy policy)
             {
-                const struct_meta_descriptor *descriptor = *static_cast<const struct_meta_descriptor *const *>(key);
-                if (descriptor == &kNestedDescriptor)
+                cplat_hashtable *registry = test_struct_meta_index_registry();
+                if (fail_nested_registry_add && (ht == registry) && (registry != nullptr) && (key != nullptr))
                 {
-                    return CPLAT_ERR_OUT_OF_MEMORY;
+                    const struct_meta_descriptor *descriptor = *static_cast<const struct_meta_descriptor *const *>(key);
+                    if (descriptor == &kNestedDescriptor)
+                    {
+                        return CPLAT_ERR_OUT_OF_MEMORY;
+                    }
                 }
-            }
-            return delegate_real_cplat_hashtable_add(ht, key, value, policy);
-        }));
+                return delegate_real_cplat_hashtable_add(ht, key, value, policy);
+            }));
     // [Pre-Assert確認_異常系] - 登録簿への追加のうち、ネスト先の追加だけが CPLAT_ERR_OUT_OF_MEMORY を返すこと。
     // [Pre-Assert手順] - フィールド名の表への追加は実関数へ委譲する。親の登録簿への追加は成功させ、取り消す対象を残す。
 
@@ -202,11 +206,11 @@ TEST(structMetaIndexFailureTest, registry_add_failure_rolls_back_records_added_b
     size_t count_after_retry = registry_count();
 
     // Assert
-    EXPECT_EQ(
-        CPLAT_ERR_OUT_OF_MEMORY,
-        failed); // [確認_異常系] - struct_meta_index_register() の戻り値が CPLAT_ERR_OUT_OF_MEMORY であること。
+    EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY,
+              failed); // [確認_異常系] - struct_meta_index_register() の戻り値が CPLAT_ERR_OUT_OF_MEMORY であること。
     EXPECT_EQ(0U, count_after_failure); // [確認_異常系] - 失敗の後の登録簿の件数が 0 であること。
-    EXPECT_EQ(CPLAT_OK, retried); // [確認_正常系] - 再登録の struct_meta_index_register() の戻り値が CPLAT_OK であること。
+    EXPECT_EQ(CPLAT_OK,
+              retried); // [確認_正常系] - 再登録の struct_meta_index_register() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(2U, count_after_retry); // [確認_正常系] - 再登録の後の登録簿の件数が 2 であること。
 
     // Cleanup
@@ -244,7 +248,7 @@ TEST(structMetaIndexFailureTest, field_name_of_64_bytes_skips_field_table_and_su
         &descriptor); // [手順] - 長いフィールド名を持つ記述子を指定して struct_meta_index_register() を呼び出す。
 
     // Assert
-    EXPECT_EQ(CPLAT_OK, ret); // [確認_正常系] - struct_meta_index_register() の戻り値が CPLAT_OK であること。
+    EXPECT_EQ(CPLAT_OK, ret);        // [確認_正常系] - struct_meta_index_register() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(1U, registry_count()); // [確認_正常系] - 登録簿の件数が 1 であること。
 
     // Cleanup
