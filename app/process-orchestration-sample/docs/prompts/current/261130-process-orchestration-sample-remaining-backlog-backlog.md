@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-11-30 08:35:00 JST
-最終更新エージェント: kiro / セッション ID: sess_99d7c6d5-982e-4a6a-8329-a2bba4f14201
+最終更新日時: 2026-11-30 20:40:00 JST
+最終更新エージェント: claude code (指揮役の Claude Code から起動したサブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: `261130-process-orchestration-sample-remaining-backlog-overview.md` (全体管理文書)、`261130-process-orchestration-sample-remaining-backlog-design.md` (最終仕様)、`261130-process-orchestration-sample-remaining-backlog-discussion.md` (検討用 Markdown)、`261130-process-orchestration-sample-remaining-backlog-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
 下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。
@@ -23,8 +23,11 @@
 
 | 課題 ID | 題名 | 区分 | 優先度 / 影響度 | 状態 |
 | --- | --- | --- | --- | --- |
-| [BL-001](#bl-001-名前付きパイプのリアクターの破棄で受け付けの-overlapped-を完了の前に解放する) | 名前付きパイプのリアクターの破棄で受け付けの OVERLAPPED を完了の前に解放する | 作業中摘出 | 高 | 検討中 |
-| [BL-002](#bl-002-テストのコメントと検証手順書が過去の課題-id-を参照する) | テストのコメントと検証手順書が過去の課題 ID を参照する | 作業中摘出 | 低 | 検討中 |
+| [BL-001](#bl-001-名前付きパイプのリアクターの破棄で受け付けの-overlapped-を完了の前に解放する) | 名前付きパイプのリアクターの破棄で受け付けの OVERLAPPED を完了の前に解放する | 作業中摘出 | 高 | 対応中 |
+| [BL-002](#bl-002-テストのコメントと検証手順書が過去の課題-id-を参照する) | テストのコメントと検証手順書が過去の課題 ID を参照する | 作業中摘出 | 低 | 対応中 |
+| [BL-003](#bl-003-名前付きパイプのリアクターが受け付けの再開に失敗すると以後の接続を受け付けない) | 名前付きパイプのリアクターが受け付けの再開に失敗すると以後の接続を受け付けない | 作業中摘出 | 中 | 未着手 |
+| [BL-004](#bl-004-共通サービス空間の実装と異ユーザーの実機検証) | 共通サービス空間の実装と異ユーザーの実機検証 | 見送り | 中 | 未着手 |
+| [BL-005](#bl-005-cplat-への汎用-ipc-の統合) | cplat への汎用 IPC の統合 | 見送り | 中 | 未着手 |
 
 ## BL-001 名前付きパイプのリアクターの破棄で受け付けの OVERLAPPED を完了の前に解放する
 
@@ -36,8 +39,8 @@
 ### 経緯と見送り理由
 
 - **摘出契機**: 案件の開始時の調査 (2026-11-30)。review-fix の BL-007 の現状を確かめる中で見つけました。
-- **今回の見送り理由**: 見送りは未定です。対処の方針を [Q-003](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-003-名前付きパイプのリアクターの破棄の直し方) で確認しています。
-- **継続作業での経緯と対処**: 検討中。
+- **今回の見送り理由**: 見送りません。[Q-003](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-003-名前付きパイプのリアクターの破棄の直し方) と [Q-004](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-004-取り消した入出力の完了を待つ期限) の回答 A で、今回の案件で対策すると決まりました。
+- **継続作業での経緯と対処**: 対応中。最終仕様 (`261130-process-orchestration-sample-remaining-backlog-design.md`) の「名前付きパイプのリアクターの破棄」で、`reactor_drain` の操作の追加として設計しました (2026-11-30)。
 
 ### 影響範囲とリスク
 
@@ -59,8 +62,8 @@
 ### 経緯と見送り理由
 
 - **摘出契機**: 案件の開始時の調査 (2026-11-30)。
-- **今回の見送り理由**: 見送りは未定です。扱いを [Q-010](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-010-過去の課題-id-を参照するコメントと文書の扱い) で確認しています。
-- **継続作業での経緯と対処**: 検討中。
+- **今回の見送り理由**: 見送りません。[Q-010](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-010-過去の課題-id-を参照するコメントと文書の扱い) の回答 A で、今回の案件で対策すると決まりました。
+- **継続作業での経緯と対処**: 対応中。最終仕様の「過去の課題 ID の参照の整理」で、変更する箇所を確定しました (2026-11-30)。
 
 ### 影響範囲とリスク
 
@@ -71,3 +74,72 @@
 
 - **恒久対応案**: 課題 ID の参照を消し、対応する機能仕様の ID がある場合は、その ID に置き換えます。
 - **参考情報**: [Q-010](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-010-過去の課題-id-を参照するコメントと文書の扱い)。
+
+## BL-003 名前付きパイプのリアクターが受け付けの再開に失敗すると以後の接続を受け付けない
+
+### 概要と問題点
+
+- **現状の事象**: `ipc_transport_pipe_windows.c` の `pipe_win_reactor_wait` は、受け付けの完了を処理した後に `(void)start_async_accept(reactor, INVALID_HANDLE_VALUE, NULL);` で次の受け付けを開始します (744 行目)。新しいパイプのインスタンスの作成や IOCP への関連付けが失敗すると、戻り値を捨てるため、以後の接続を受け付けないまま、サーバーは動き続けます。
+- **本来あるべき姿**: 受け付けの再開に失敗した場合は、次の `reactor_wait` で再び試みるか、失敗をサーバーへ通知すること。
+
+### 経緯と見送り理由
+
+- **摘出契機**: 最終仕様の作成時の調査 (2026-11-30)。`pipe_win_reactor_wait` の受け付けの処理を確かめる中で見つけました。
+- **今回の見送り理由**: 未定。今回の範囲 ([Q-001](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-001-今回の案件で扱う残課題の範囲)) の外の新しい指摘です。扱いは、第 2 ゲートでユーザーに確認します。
+- **継続作業での経緯と対処**: 未着手。
+
+### 影響範囲とリスク
+
+- **影響対象**: 名前付きパイプのサーバー (`ipc_transport_pipe_windows.c` の `pipe_win_reactor_wait`、`start_async_accept`)。
+- **放置した場合のリスク**: 資源が一時的に不足した後、サーバーが新しい接続を受け付けなくなり、クライアントは `ERROR_PIPE_BUSY` の後に期限切れになります。サーバー側には失敗が記録されません。
+
+### 推奨される対応策
+
+- **恒久対応案**: リアクターに「受け付けが止まっている」状態を持たせ、`pipe_win_reactor_wait` の先頭で、受け付けが止まっていれば再開を試みます。再開の失敗は、`reactor_wait` の戻り値で I/O スレッドへ伝えます。
+- **参考情報**: [CreateNamedPipeW](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-createnamedpipew)。
+
+## BL-004 共通サービス空間の実装と異ユーザーの実機検証
+
+### 概要と問題点
+
+- **現状の事象**: `POS_IPC_SCOPE_SYSTEM` は `CPLAT_ERR_UNSUPPORTED` を返します (`ipc_endpoint.c` の `pos_ipc_endpoint_resolve`)。`pos_ipc_server_options` に受信バッファーの合計の上限はありません。アクセス権ポリシーの `GROUP` と `AUTHENTICATED_USERS` は予約のままです。
+- **本来あるべき姿**: daemon や Windows サービスと一般ユーザーのクライアントの間で、アクセス権ポリシーに従って通信できること。Linux の `SYSTEM` スコープのアドレス方式が、名前の先取りに耐えること。
+
+### 経緯と見送り理由
+
+- **摘出契機**: 対策元の課題の転記 (review-fix の BL-008、BL-001、BL-002。261127 の BL-001)。
+- **今回の見送り理由**: [Q-001](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-001-今回の案件で扱う残課題の範囲) の回答 A で、別の案件に分けると決まりました。公開 API の変更と、両 OS の異ユーザーの実機検証を伴うためです。[Q-002](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-002-別案件にする共通サービス空間と-cplat-統合の順序) の回答 A で、`cplat` への統合より先に行うと決まりました。
+- **継続作業での経緯と対処**: 未着手。
+
+### 影響範囲とリスク
+
+- **影響対象**: `ipc.h` の公開 API (`pos_ipc_server_options`、`pos_ipc_access_policy`)、`ipc_endpoint.c`、各トランスポートの `listener_open`、`app/service-sample` との組み合わせ。
+- **放置した場合のリスク**: 異ユーザー間の通信を必要とする利用者が、この IPC 層を使えません。
+
+### 推奨される対応策
+
+- **恒久対応案**: 新しい案件で、アドレス方式、受信バッファーの合計の上限、アクセス権ポリシーの実装を Q&A で決め、`docs/verification-guide.md` の「将来フェーズ向け: 共通サービス空間 (POS_IPC_SCOPE_SYSTEM) の検証観点」に沿って実機で検証します。今回の案件で作る名前付きパイプの DACL のテストを、回帰の確認に使います。
+- **参考情報**: `../past/261128-process-orchestration-sample-review-fix-backlog.md` の BL-001、BL-002、BL-008。
+
+## BL-005 cplat への汎用 IPC の統合
+
+### 概要と問題点
+
+- **現状の事象**: 汎用 IPC 層 (`pos_ipc_*`) は、process-orchestration-sample の中にだけあります。`app/cplat` に IPC の機能はありません (`cplat/net` は TCP と UDP だけ)。
+- **本来あるべき姿**: 汎用 IPC 層が `cplat` の公開 API になり、機能仕様、`mock_cplat`、`exportTest`、`api-cheatsheet.md` がそろうこと。
+
+### 経緯と見送り理由
+
+- **摘出契機**: 対策元の課題の転記 (review-fix の BL-009 の後半。261127 の BL-002 の後半)。
+- **今回の見送り理由**: [Q-001](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-001-今回の案件で扱う残課題の範囲) の回答 A で、別の案件に分けると決まりました。[Q-002](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-002-別案件にする共通サービス空間と-cplat-統合の順序) の回答 A で、共通サービス空間の案件の後に行うと決まりました。
+- **継続作業での経緯と対処**: 未着手。
+
+### 影響範囲とリスク
+
+- **影響対象**: `app/cplat` の公開 API と機能仕様、`mock_cplat`、この app の移行。
+- **放置した場合のリスク**: 他の app が同じ IPC を使えず、個別に実装することになります。
+
+### 推奨される対応策
+
+- **恒久対応案**: 共通サービス空間の案件で確定した API を、`cplat` へ移します。今回の案件で作るメモリ確保の失敗のテストは、確保の関数を `cplat_malloc` 系へ移す場合も、mock の差し替え先を変えて使えます。
+- **参考情報**: `../past/261128-process-orchestration-sample-review-fix-backlog.md` の BL-009。

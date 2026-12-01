@@ -115,7 +115,7 @@ extern "C"
     /**
      *  @brief          親プロセスへ終了指示を送ります。
      *  @param[in]      config     空間設定。NULL 不可。
-     *  @param[in]      timeout    正規形の非負待機時間または無期限。無期限は @ref cplat_timespan_infinity を渡します。
+     *  @param[in]      timeout    正規形の非負待機時間または無期限。無期限は `cplat_timespan_infinity()` を渡します。
      *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
      *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
      *
@@ -132,7 +132,7 @@ extern "C"
      *  @param[in]      config     空間設定。NULL 不可。
      *  @param[in]      child_id   起動対象の子 ID (1〜3)。
      *  @param[out]     status_out 起動後の子状態の格納先。NULL 可。
-     *  @param[in]      timeout    正規形の非負待機時間または無期限。無期限は @ref cplat_timespan_infinity を渡します。
+     *  @param[in]      timeout    正規形の非負待機時間または無期限。無期限は `cplat_timespan_infinity()` を渡します。
      *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
      *  @return         `CPLAT_OK`、`CPLAT_ERR_BUSY` (すでに稼働中)、またはその他の `CPLAT_ERR_*` を返します。
      *
@@ -148,7 +148,7 @@ extern "C"
      *  @param[in]      config     空間設定。NULL 不可。
      *  @param[in]      child_id   終了対象の子 ID (1〜3)。
      *  @param[out]     status_out 終了後の子状態の格納先。NULL 可。
-     *  @param[in]      timeout    正規形の非負待機時間または無期限。無期限は @ref cplat_timespan_infinity を渡します。
+     *  @param[in]      timeout    正規形の非負待機時間または無期限。無期限は `cplat_timespan_infinity()` を渡します。
      *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
      *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
      *
@@ -164,7 +164,7 @@ extern "C"
      *  @param[in]      config     空間設定。NULL 不可。
      *  @param[in]      child_id   取得対象の子 ID (1〜3)。
      *  @param[out]     status_out 子状態の格納先。NULL 不可。
-     *  @param[in]      timeout    正規形の非負待機時間または無期限。無期限は @ref cplat_timespan_infinity を渡します。
+     *  @param[in]      timeout    正規形の非負待機時間または無期限。無期限は `cplat_timespan_infinity()` を渡します。
      *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
      *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
      *
@@ -183,7 +183,7 @@ extern "C"
      *  @param[out]     echo_buffer      応答文字列格納先 (NUL 終端)。`echo_buffer_size == 0` 時は NULL 可。
      *  @param[in]      echo_buffer_size @p echo_buffer の容量 [byte] (終端 NUL 分を含む)。
      *  @param[out]     result_out       応答メタ情報 (子 ID、子 PID、メッセージ長) の格納先。NULL 可。
-     *  @param[in]      timeout          正規形の非負待機時間または無期限。無期限は @ref cplat_timespan_infinity を渡します。
+     *  @param[in]      timeout          正規形の非負待機時間または無期限。無期限は `cplat_timespan_infinity()` を渡します。
      *  @param[out]     detail_out       詳細エラーの格納先。NULL 可。
      *  @return         `CPLAT_OK`、`CPLAT_ERR_BUFFER_TOO_SMALL`、またはその他の `CPLAT_ERR_*` を返します。
      *
@@ -202,7 +202,7 @@ extern "C"
      *  @param[out]     echo_buffer      応答文字列格納先 (NUL 終端)。`echo_buffer_size == 0` 時は NULL 可。
      *  @param[in]      echo_buffer_size @p echo_buffer の容量 [byte] (終端 NUL 分を含む)。
      *  @param[out]     result_out       応答メタ情報 (子 ID、子 PID、メッセージ長) の格納先。NULL 可。
-     *  @param[in]      timeout          正規形の非負待機時間または無期限。無期限は @ref cplat_timespan_infinity を渡します。
+     *  @param[in]      timeout          正規形の非負待機時間または無期限。無期限は `cplat_timespan_infinity()` を渡します。
      *  @param[out]     detail_out       詳細エラーの格納先。NULL 可。
      *  @return         `CPLAT_OK`、`CPLAT_ERR_BUFFER_TOO_SMALL`、またはその他の `CPLAT_ERR_*` を返します。
      *

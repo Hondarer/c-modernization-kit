@@ -66,7 +66,7 @@ static int bench_echo_handler(uint32_t method_id, const void *request_data, size
  *  @param[in]      iterations   総反復回数。
  *  @param[in]      payload_size ペイロード長 [byte]。
  *  @param[in]      connections  並列接続数。
- *  @param[in]      timeout      1 回の呼び出しの待機時間。
+ *  @param[in]      timeout      各要求の待機時間。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
 static int run_bench_mode(const pos_ipc_endpoint *endpoint, const char *mode_label, int persistent, size_t iterations,
