@@ -8,7 +8,7 @@
 
 - 対象の目的を確認する場合は [README.md](README.md)
 - CI を変更する場合は [GitHub Actions](docs/github-actions.md) の該当ジョブ
-- CI の失敗または警告を修正する場合は `fix-ci-warnings` スキルと [CI エラーと警告の確認と修正](docs/ci-warning-remediation.md)
+- CI の失敗または警告を修正する場合は `fix-ci-warnings` スキル
 
 ## 注意点
 

@@ -10,7 +10,7 @@
 
 管理対象の YAML front matter は `name` と `description` を基本とし、既存メタデータは用途を確認して保持します。  
 Windows の生成コピーに付く `git-origin` は発行用の例外であり、正本へ転記しません。  
-適用条件は `description` に含め、詳細な規範や手順は正本ドキュメントへ集約します。
+適用条件は `description` に含めます。詳細の置き場所は、[AGENTS とスキルの設計指針](../../app/general/docs/agents-and-skills-guideline.md) の「文書の役割」に従います。
 
 ## 正本の配置
 

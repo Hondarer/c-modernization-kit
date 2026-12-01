@@ -381,7 +381,8 @@ cplat_string_catalog = {entries, key_index, entry_count, key_index_count}
 
 この app は `app/cplat` に依存します。`appdeps.mk` の `APP_DEPS` に `cplat` を指定し、コマンドとテストは `LIBS += cplat` でリンクします。
 
-文字列カタログの API に加えて、コンソールの UTF-8 初期化 (`cplat_console_init` / `cplat_console_dispose`) と、分類値の意味付けに使うトレース レベルの列挙 (`cplat_trace_level`) を利用します。
+文字列カタログの API に加えて、コンソールの UTF-8 初期化 (`cplat_console_init`) と、分類値の意味付けに使うトレース レベルの列挙 (`cplat_trace_level`) を利用します。  
+破棄の API (`cplat_console_dispose`) もありますが、一般的な利用ではプロセスの終了に合わせた自動の破棄に任せるため、この app では呼び出しません。
 
 結果コードは cplat 共通の `CPLAT_OK` と `CPLAT_ERR_*` です。
 

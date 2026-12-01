@@ -11,7 +11,6 @@
 GitHub Actions による自動ビルド、テスト、および警告対応を行う際に参照します。
 
 - [GitHub Actions](github-actions.md) - ワークフロー構成と CI パイプラインの仕様
-- [CI エラーと警告の確認と修正](ci-warning-remediation.md) - CI 失敗時のログ確認、警告対処、および局所検証手順
 
 ### リリース手順
 
