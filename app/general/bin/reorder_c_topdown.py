@@ -11,9 +11,11 @@
     3. static でない関数の定義。入口関数 (main、wmain) を最初にする
     4. static 関数の定義。元の相対順序を保つ
     前処理の分岐をまたいで要素を移さない。関数定義をすべて含む分岐 (ファイル全体を囲む条件) は、
-    その内側を 1 つのファイルとして扱う。関数定義を含む部分的な分岐は、分岐全体を 1 つの単位として移し、
+    その内側を 1 つのファイルとして扱う。関数定義だけを含む部分的な分岐は、分岐全体を 1 つの単位として移し、
     前方プロトタイプ宣言は同じ条件の分岐に入れて宣言の区分に置く。
-    自動で並べ替えられない構造を検出した場合は、ファイルを変更せずに理由を表示し、終了コード 1 を返す。
+    関数定義を含む部分的な分岐に、関数定義以外の要素 (前処理指令、型、変数、プロトタイプ宣言など) が
+    入れ子の分岐の中を含めて 1 つでもある場合は、並べ替えない。
+    自動で並べ替えられない構造を検出した場合は、ファイルを変更せずに理由と行番号を表示し、終了コード 1 を返す。
 
 等価性の検証 (--verify、および --in-place の書き込み前):
     - コメントと空白を除いたトークン列で比較し、ファイル スコープの要素 (関数定義、変数、型、マクロ、
@@ -21,6 +23,16 @@
     - 改修後にだけある要素は static 関数の前方プロトタイプ宣言だけであり、宣言部のトークン列が
       対応する定義の宣言部と一致する。宣言の条件は、定義の条件と同じか、その外側である
     - コメントの文字列の集合が一致する
+    - 改修前に最初の関数定義より前にあった関数定義以外の要素 (ファイル内補助関数の前方プロトタイプ宣言を除く) が、
+      改修後もすべての関数定義より前にある。ファイル全体を 1 つの条件で囲むファイルでは、条件の区間ごとにも
+      同じことを確かめる
+    - 上記の要素のうち変数以外の要素 (#include、マクロ、型の定義、静的表明、#pragma など) が、改修後に
+      ファイル内補助関数の前方プロトタイプ宣言より後ろへ移っていない
+    - 同じ前処理の条件の下にある、関数定義と変数以外の要素 (#include、マクロ、型の定義など。
+      ファイル内補助関数の前方プロトタイプ宣言を除く) 同士の順序が、改修前後で同じである
+    - 同じ前処理の条件の下にある変数同士の順序が、改修前後で同じである
+    - 変数が、改修前に同じ前処理の条件の下で自分より前にあった変数以外の要素より前へ移っていない。
+      変数が、後ろにあったマクロや型の定義より後ろへ移ることは認める
 
 既定は差分の表示だけとし、--in-place を指定した場合にファイルを書き換える。
 """
@@ -29,7 +41,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 import difflib
 import os
 from pathlib import Path
@@ -42,36 +54,19 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_c_topdown as topdown  # noqa: E402
 
 
-CONDITIONAL_OPEN = ("if", "ifdef", "ifndef")
-CONDITIONAL_BRANCH = ("elif", "elifdef", "elifndef", "else")
+CONDITIONAL_OPEN = topdown.CONDITIONAL_OPEN
+CONDITIONAL_BRANCH = topdown.CONDITIONAL_BRANCH
+CONDITIONAL_DIRECTIVES = topdown.CONDITIONAL_DIRECTIVES
+Branch = topdown.Branch
+Group = topdown.Group
+node_items = topdown.node_items
+definitions_in = topdown.definitions_in
+find_regions = topdown.find_regions
 MOVABLE_DIRECTIVES = ("define", "include")
 
 
 class Unsupported(Exception):
     """自動で並べ替えられない構造。"""
-
-
-@dataclass
-class Branch:
-    directive: topdown.Item
-    nodes: list = field(default_factory=list)
-
-
-@dataclass
-class Group:
-    """#if から #endif までの前処理の分岐。"""
-
-    branches: list[Branch]
-    end: topdown.Item | None = None
-
-    @property
-    def start(self) -> int:
-        return self.branches[0].directive.start
-
-    @property
-    def stop(self) -> int:
-        assert self.end is not None
-        return self.end.end
 
 
 @dataclass
@@ -85,43 +80,11 @@ class Unit:
 
 
 def build_tree(items: list[topdown.Item]) -> list:
-    """要素の並びを、前処理の分岐の木にする。"""
-    root: list = []
-    stack: list[Group] = []
-
-    def current() -> list:
-        return stack[-1].branches[-1].nodes if stack else root
-
-    for item in items:
-        if item.kind == "directive" and item.directive in CONDITIONAL_OPEN:
-            group = Group(branches=[Branch(item)])
-            current().append(group)
-            stack.append(group)
-        elif item.kind == "directive" and item.directive in CONDITIONAL_BRANCH:
-            if not stack:
-                raise Unsupported(f"{item.line} 行目の #{item.directive} に対応する #if がありません")
-            stack[-1].branches.append(Branch(item))
-        elif item.kind == "directive" and item.directive == "endif":
-            if not stack:
-                raise Unsupported(f"{item.line} 行目の #endif に対応する #if がありません")
-            stack.pop().end = item
-        else:
-            current().append(item)
-    if stack:
-        raise Unsupported(f"{stack[-1].start} の #if が閉じていません")
-    return root
-
-
-def node_items(node) -> list[topdown.Item]:
-    if isinstance(node, topdown.Item):
-        return [node]
-    result = []
-    for branch in node.branches:
-        result.append(branch.directive)
-        for child in branch.nodes:
-            result.extend(node_items(child))
-    result.append(node.end)
-    return result
+    """要素の並びを、前処理の分岐の木にする。対応がとれない場合は Unsupported を送出する。"""
+    try:
+        return topdown.build_tree(items)
+    except topdown.TreeError as error:
+        raise Unsupported(str(error)) from error
 
 
 def node_start(node) -> int:
@@ -132,26 +95,65 @@ def node_stop(node) -> int:
     return node.end if isinstance(node, topdown.Item) else node.stop
 
 
-def definitions_in(node) -> list[topdown.Item]:
-    return [item for item in node_items(node) if item.kind == "function"]
+def other_elements(group: Group) -> list[topdown.Item]:
+    """分岐の中の、関数定義と条件付きコンパイルの指令以外の要素を出現順に返す。"""
+    return [
+        item for item in node_items(group)
+        if item.kind != "function" and not (item.kind == "directive" and item.directive in CONDITIONAL_DIRECTIVES)
+    ]
 
 
-def find_regions(nodes: list, start: int, stop: int) -> list[tuple[list, int, int]]:
-    """並べ替える範囲 (要素の並び、開始位置、終了位置) を求める。
+def element_label(item: topdown.Item, source: topdown.Source) -> str:
+    """要素の種別の表示名を返す。"""
+    if item.kind == "directive":
+        return f"#{item.directive}"
+    if item.is_function_declaration:
+        return "プロトタイプ宣言"
+    code = source.code[item.start:item.end]
+    if topdown.MACRO_INVOCATION_RE.fullmatch(code.strip()):
+        return "マクロ呼び出し"
+    if is_variable(code):
+        return "変数"
+    return "型の定義または静的表明"
 
-    関数定義を含む要素が 1 つの分岐だけであれば、その分岐の内側を 1 つのファイルとして扱う。
-    """
-    holders = [node for node in nodes if definitions_in(node)]
-    if not holders:
-        return []
-    if len(holders) == 1 and isinstance(holders[0], Group):
-        group = holders[0]
-        regions = []
-        for index, branch in enumerate(group.branches):
-            following = group.branches[index + 1].directive if index + 1 < len(group.branches) else group.end
-            regions.extend(find_regions(branch.nodes, branch.directive.end, following.start))
-        return regions
-    return [(nodes, start, stop)]
+
+def mixed_group_message(group: Group, source: topdown.Source) -> str | None:
+    """関数定義と関数定義以外の要素が混在する分岐であれば、停止の理由を返す。"""
+    if not definitions_in(group):
+        return None
+    others = other_elements(group)
+    if not others:
+        return None
+    labels = "、".join(f"{item.line} 行目の {element_label(item, source)}" for item in others[:5])
+    if len(others) > 5:
+        labels += f"、ほか {len(others) - 5} 件"
+    return (
+        f"{group.branches[0].directive.line} 行目の条件付きコンパイルの分岐に、"
+        f"関数定義と関数定義以外の要素が混在しています ({labels})"
+    )
+
+
+def mixed_partial_groups(text: str) -> list[str]:
+    """ファイルの内容から、関数定義と関数定義以外の要素が混在する部分的な分岐のメッセージを出現順に返す。"""
+    parsed = topdown.scan(text)
+    if parsed.error is not None:
+        raise Unsupported(parsed.error)
+    messages: list[str] = []
+
+    def visit(nodes: list) -> None:
+        holders = [node for node in nodes if definitions_in(node)]
+        if len(holders) == 1 and isinstance(holders[0], Group):
+            for branch in holders[0].branches:
+                visit(branch.nodes)
+            return
+        for node in holders:
+            if isinstance(node, Group):
+                message = mixed_group_message(node, parsed.source)
+                if message is not None:
+                    messages.append(message)
+
+    visit(build_tree(parsed.items))
+    return messages
 
 
 class Reorderer:
@@ -195,7 +197,7 @@ class Reorderer:
             if unit.kind in ("other", "variable"):
                 for item in node_items(unit.node):
                     if (item.kind == "directive" and item.directive not in MOVABLE_DIRECTIVES
-                            and item.directive not in CONDITIONAL_OPEN + CONDITIONAL_BRANCH + ("endif",)):
+                            and item.directive not in CONDITIONAL_DIRECTIVES):
                         raise Unsupported(f"{item.line} 行目の前処理指令 #{item.directive} が関数定義の間にあります")
 
         prefix = [unit for unit in units if unit.kind in ("other", "variable")]
@@ -257,6 +259,10 @@ class Reorderer:
             unit_end = self.unit_end(node)
             if node_start(node) < position:
                 raise Unsupported(f"{self.source.line_of(node_start(node))} 行目で、複数の要素が同じ行にあります")
+            if isinstance(node, Group):
+                message = mixed_group_message(node, self.source)
+                if message is not None:
+                    raise Unsupported(message)
             if isinstance(node, Group) and len({item.is_static for item in definitions_in(node)}) > 1:
                 units.extend(self.split_group(node, self.text[position:node_start(node)]))
             else:
@@ -485,7 +491,7 @@ class Element:
     header: tuple = ()
 
 
-def elements(text: str) -> tuple[list[Element], Counter]:
+def elements(text: str) -> tuple[list[Element], Counter, topdown.Parsed]:
     parsed = topdown.scan(text)
     if parsed.error is not None:
         raise Unsupported(parsed.error)
@@ -493,7 +499,7 @@ def elements(text: str) -> tuple[list[Element], Counter]:
     contexts = item_contexts(parsed.items, parsed.source)
     result = []
     for item in parsed.items:
-        if item.kind == "directive" and item.directive in CONDITIONAL_OPEN + CONDITIONAL_BRANCH + ("endif",):
+        if item.kind == "directive" and item.directive in CONDITIONAL_DIRECTIVES:
             continue
         body = nocomment[item.start:item.end]
         if item.kind == "directive":
@@ -503,14 +509,15 @@ def elements(text: str) -> tuple[list[Element], Counter]:
             header = tuple(topdown.tokenize(nocomment[item.start:item.header_end]))
         result.append(Element(contexts[id(item)], tuple(topdown.tokenize(body)), item.line, item, header))
     comments = Counter(text[start:end] for start, end in parsed.source.comments)
-    return result, comments
+    return result, comments, parsed
 
 
 def verify_texts(before: str, after: str) -> list[str]:
     """並べ替えの前後の等価性を検証し、問題の説明の一覧を返す (空なら等価)。"""
     try:
-        before_elements, before_comments = elements(before)
-        after_elements, after_comments = elements(after)
+        before_elements, before_comments, before_parsed = elements(before)
+        after_elements, after_comments, after_parsed = elements(after)
+        before_tree = build_tree(before_parsed.items)
     except Unsupported as error:
         return [f"解析できません: {error}"]
     problems: list[str] = []
@@ -545,7 +552,139 @@ def verify_texts(before: str, after: str) -> list[str]:
         problems.append(f"改修後にないコメント: {comment.splitlines()[0][:80]}")
     for comment in sorted(set(after_comments) - set(before_comments)):
         problems.append(f"改修前にないコメント: {comment.splitlines()[0][:80]}")
-    return problems
+    if problems:
+        return problems
+    return order_problems(before_elements, before_parsed, before_tree, after_elements, after_parsed)
+
+
+def element_category(element: Element, parsed: topdown.Parsed) -> str:
+    """要素の区分 (function / prototype / variable / other) を返す。"""
+    item = element.item
+    if item.kind == "function":
+        return "function"
+    if topdown.is_static_prototype(item):
+        return "prototype"
+    if (item.kind == "declaration" and not item.is_function_declaration
+            and is_variable(parsed.source.code[item.start:item.end])):
+        return "variable"
+    return "other"
+
+
+def order_problems(
+    before_elements: list[Element], before_parsed: topdown.Parsed, before_tree: list,
+    after_elements: list[Element], after_parsed: topdown.Parsed,
+) -> list[str]:
+    """従来の検査に合格した改修前後の要素について、関数定義以外の要素の順序を検査する。"""
+    # 改修前後の要素を、(条件, トークン列) が同じ要素同士で、出現順に 1 対 1 で対応付ける
+    after_positions: dict[tuple, list[int]] = {}
+    for position, element in enumerate(after_elements):
+        after_positions.setdefault((element.context, element.tokens), []).append(position)
+    moved: list[int] = []  # 改修前の位置 -> 改修後の位置
+    for element in before_elements:
+        moved.append(after_positions[(element.context, element.tokens)].pop(0))
+    origin = {after: before for before, after in enumerate(moved)}  # 改修後の位置 -> 改修前の位置
+    before_kinds = [element_category(element, before_parsed) for element in before_elements]
+    after_kinds = [element_category(element, after_parsed) for element in after_elements]
+
+    # 検査の単位: ファイル全体と、条件の接頭辞が空でない各範囲
+    index_of = {id(element.item): position for position, element in enumerate(before_elements)}
+    contexts = item_contexts(before_parsed.items, before_parsed.source)
+    units: list[tuple[tuple, list[int]]] = [((), list(range(len(before_elements))))]
+    for nodes, _, _ in find_regions(before_tree, 0, len(before_parsed.source.text)):
+        head = nodes[0] if isinstance(nodes[0], topdown.Item) else nodes[0].branches[0].directive
+        prefix = contexts[id(head)]
+        if prefix == ():
+            continue
+        members = [
+            index_of[id(item)] for node in nodes for item in node_items(node) if id(item) in index_of
+        ]
+        units.append((prefix, sorted(members)))
+
+    problems: list[str] = []
+    for prefix, members in units:
+        definitions = [position for position in members if before_kinds[position] == "function"]
+        if not definitions:
+            continue
+        first = min(definitions)
+        first_after = min(moved[position] for position in definitions)
+        for position in members:
+            if position >= first or before_kinds[position] not in ("variable", "other"):
+                continue
+            element = before_elements[position]
+            # 検査 2: 関数定義の後ろへの後退
+            if moved[position] > first_after:
+                problems.append(
+                    f"改修前の {element.line} 行目の要素が、改修後に関数定義より後ろへ移っています: {summary(element)}"
+                )
+            # 検査 3: 前方プロトタイプ宣言の後ろへの後退
+            if before_kinds[position] != "other":
+                continue
+            for after_position, prototype in enumerate(after_elements):
+                if after_kinds[after_position] != "prototype" or prototype.context[: len(prefix)] != prefix:
+                    continue
+                if after_position in origin and origin[after_position] < position:
+                    continue  # もともと要素より前にあった宣言
+                if after_position < moved[position]:
+                    problems.append(
+                        f"改修前の {element.line} 行目の要素が、改修後に static 関数の前方プロトタイプ宣言 "
+                        f"(改修後の {prototype.line} 行目) より後ろへ移っています: {summary(element)}"
+                    )
+                break
+
+    # 検査 4: 同じ条件の下にある関数定義以外の要素の相対順序
+    def rows(elements_: list[Element], kinds: list[str]) -> dict[tuple, list[tuple[str, Element]]]:
+        result: dict[tuple, list[tuple[str, Element]]] = {}
+        for element, kind in zip(elements_, kinds):
+            if kind in ("variable", "other"):
+                result.setdefault(element.context, []).append((kind, element))
+        return result
+
+    def preceding_counts(row: list[tuple[str, Element]]) -> list[int]:
+        counts = []
+        others = 0
+        for kind, _ in row:
+            if kind == "variable":
+                counts.append(others)
+            else:
+                others += 1
+        return counts
+
+    after_rows = rows(after_elements, after_kinds)
+    for context, before_row in rows(before_elements, before_kinds).items():
+        after_row = after_rows.get(context, [])
+        before_others = [element for kind, element in before_row if kind == "other"]
+        after_others = [element for kind, element in after_row if kind == "other"]
+        mismatch = next(
+            (old for old, new in zip(before_others, after_others) if old.tokens != new.tokens), None
+        )
+        if mismatch is not None:
+            problems.append(
+                f"改修前の {mismatch.line} 行目の要素の順序が、同じ条件の要素の間で改修後に入れ替わっています: "
+                f"{summary(mismatch)}"
+            )
+            continue
+        before_variables = [element for kind, element in before_row if kind == "variable"]
+        after_variables = [element for kind, element in after_row if kind == "variable"]
+        mismatch = next(
+            (old for old, new in zip(before_variables, after_variables) if old.tokens != new.tokens), None
+        )
+        if mismatch is not None:
+            problems.append(
+                f"改修前の {mismatch.line} 行目の変数の順序が、同じ条件の変数の間で改修後に入れ替わっています: "
+                f"{summary(mismatch)}"
+            )
+            continue
+        for variable, old_count, new_count in zip(
+            before_variables, preceding_counts(before_row), preceding_counts(after_row)
+        ):
+            if new_count < old_count:
+                passed = before_others[new_count]
+                problems.append(
+                    f"改修前の {variable.line} 行目の変数が、改修後に、同じ条件で前にあった要素 "
+                    f"(改修前の {passed.line} 行目) より前へ移っています: {summary(variable)}"
+                )
+                break
+    return list(dict.fromkeys(problems))
 
 
 def summary(element: Element) -> str:

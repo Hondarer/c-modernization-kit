@@ -9,16 +9,20 @@
     non-topdown-order  (error)   static でない関数の定義が、最初の static 関数の定義より後にある。
                                  または、入口関数 (main、wmain) がほかの関数定義より後にある
     order-mismatch     (warning) static 関数の前方プロトタイプ宣言の順序と、定義の順序が一致しない
-    parse-error        (error)   波括弧や丸括弧の対応がとれず、ファイル スコープを解析できない
+    parse-error        (error)   波括弧や丸括弧、または条件付きコンパイルの指令の対応がとれず、
+                                 ファイル スコープを解析できない
 
 コメント、文字列リテラル、文字リテラルを除いたファイル スコープ (波括弧の深さ 0) の関数定義と関数宣言を解析する。
-前処理指令の条件は評価せず、すべての分岐を 1 つの並びとして扱う。
+前処理指令の条件は評価しない。関数定義を含む要素が 1 つの分岐 (#if から #endif まで) だけのファイルは、
+その分岐の #if、#elif、#else の区間をそれぞれ独立した並びとして検査し、内側が同じ形であれば再帰的に同じ扱いとする。
+区間より前の外側にある static 関数のプロトタイプ宣言は、どの区間でも宣言ありとする。
+それ以外のファイルは、すべての分岐を 1 つの並びとして扱う。
 
 対象は app/<name>/prod/ 配下の .c のうち、ファイルを含む Git リポジトリで追跡され、
 ignore 対象でもシンボリック リンクでもないファイルである。引数を省略した場合は、ワークスペースの
 app/*/prod/ 全体を走査する。エラーが 1 件以上あれば終了コード 1 を返す。
 
-字句と構文の解析処理は、同じディレクトリの reorder_c_topdown.py と共有する。
+字句と構文の解析処理、および前処理の分岐の木の構築と範囲の分割は、同じディレクトリの reorder_c_topdown.py と共有する。
 """
 
 from __future__ import annotations
@@ -99,6 +103,38 @@ class Finding:
 
     def format(self) -> str:
         return f"{self.path}:{self.line}: {self.level}: [{self.rule}] {self.message}"
+
+
+CONDITIONAL_OPEN = ("if", "ifdef", "ifndef")
+CONDITIONAL_BRANCH = ("elif", "elifdef", "elifndef", "else")
+CONDITIONAL_DIRECTIVES = CONDITIONAL_OPEN + CONDITIONAL_BRANCH + ("endif",)
+
+
+class TreeError(Exception):
+    """対応のとれない条件付きコンパイルの指令。"""
+
+
+@dataclass
+class Branch:
+    directive: Item
+    nodes: list = field(default_factory=list)
+
+
+@dataclass
+class Group:
+    """#if から #endif までの前処理の分岐。"""
+
+    branches: list[Branch]
+    end: Item | None = None
+
+    @property
+    def start(self) -> int:
+        return self.branches[0].directive.start
+
+    @property
+    def stop(self) -> int:
+        assert self.end is not None
+        return self.end.end
 
 
 def preprocess(text: str) -> Source:
@@ -326,20 +362,120 @@ def scan(text: str) -> Parsed:
     return Parsed(source, items)
 
 
+def build_tree(items: list[Item]) -> list:
+    """要素の並びを、前処理の分岐の木にする。対応がとれない場合は TreeError を送出する。"""
+    root: list = []
+    stack: list[Group] = []
+
+    def current() -> list:
+        return stack[-1].branches[-1].nodes if stack else root
+
+    for item in items:
+        if item.kind == "directive" and item.directive in CONDITIONAL_OPEN:
+            group = Group(branches=[Branch(item)])
+            current().append(group)
+            stack.append(group)
+        elif item.kind == "directive" and item.directive in CONDITIONAL_BRANCH:
+            if not stack:
+                raise TreeError(f"{item.line} 行目の #{item.directive} に対応する #if がありません")
+            stack[-1].branches.append(Branch(item))
+        elif item.kind == "directive" and item.directive == "endif":
+            if not stack:
+                raise TreeError(f"{item.line} 行目の #endif に対応する #if がありません")
+            stack.pop().end = item
+        else:
+            current().append(item)
+    if stack:
+        opening = stack[-1].branches[0].directive
+        raise TreeError(f"{opening.line} 行目の #{opening.directive} が閉じていません")
+    return root
+
+
+def node_items(node) -> list[Item]:
+    if isinstance(node, Item):
+        return [node]
+    result = []
+    for branch in node.branches:
+        result.append(branch.directive)
+        for child in branch.nodes:
+            result.extend(node_items(child))
+    result.append(node.end)
+    return result
+
+
+def definitions_in(node) -> list[Item]:
+    return [item for item in node_items(node) if item.kind == "function"]
+
+
+def find_regions(nodes: list, start: int, stop: int) -> list[tuple[list, int, int]]:
+    """並べ替える範囲 (要素の並び、開始位置、終了位置) を求める。
+
+    関数定義を含む要素が 1 つの分岐だけであれば、その分岐の区間ごとに、内側を 1 つのファイルとして扱う。
+    """
+    holders = [node for node in nodes if definitions_in(node)]
+    if not holders:
+        return []
+    if len(holders) == 1 and isinstance(holders[0], Group):
+        group = holders[0]
+        regions = []
+        for index, branch in enumerate(group.branches):
+            following = group.branches[index + 1].directive if index + 1 < len(group.branches) else group.end
+            regions.extend(find_regions(branch.nodes, branch.directive.end, following.start))
+        return regions
+    return [(nodes, start, stop)]
+
+
+def is_static_prototype(item: Item) -> bool:
+    return item.kind == "declaration" and item.is_function_declaration and item.is_static
+
+
+def evaluation_regions(nodes: list, outer: list[Item]) -> list[tuple[list, list[Item]]]:
+    """検査する範囲と、その範囲から見える外側の static 関数のプロトタイプ宣言の組を求める。
+
+    関数定義を含む要素が 1 つの分岐だけであれば、その分岐の区間ごとに独立して検査する。
+    分岐より前にある static 関数のプロトタイプ宣言は、どの区間からも見えるものとする。
+    """
+    holders = [node for node in nodes if definitions_in(node)]
+    if not holders:
+        return []
+    if len(holders) == 1 and isinstance(holders[0], Group):
+        group = holders[0]
+        visible = outer + [
+            item for node in nodes if node.start < group.start
+            for item in node_items(node) if is_static_prototype(item)
+        ]
+        regions = []
+        for branch in group.branches:
+            regions.extend(evaluation_regions(branch.nodes, visible))
+        return regions
+    return [(nodes, outer)]
+
+
 def check_text(text: str, path: str) -> list[Finding]:
     """1 つのファイルの内容を検査し、検出結果を返す。"""
     parsed = scan(text)
     if parsed.error is not None:
         return [Finding(path, 1, "error", "parse-error", parsed.error)]
+    try:
+        tree = build_tree(parsed.items)
+    except TreeError as error:
+        return [Finding(path, 1, "error", "parse-error", str(error))]
     findings: list[Finding] = []
-    definitions = [item for item in parsed.items if item.kind == "function" and item.name is not None]
+    for nodes, outer in evaluation_regions(tree, []):
+        findings.extend(check_region(nodes, outer, path))
+    findings.sort(key=lambda finding: (finding.line, finding.rule))
+    return findings
+
+
+def check_region(nodes: list, outer: list[Item], path: str) -> list[Finding]:
+    """1 つの範囲の関数定義の並びを検査する。"""
+    findings: list[Finding] = []
+    items = [item for node in nodes for item in node_items(node)]
+    definitions = [item for item in items if item.kind == "function" and item.name is not None]
     if not definitions:
         return findings
     first_definition = definitions[0].start
-    prototypes = [
-        item for item in parsed.items
-        if item.kind == "declaration" and item.is_function_declaration and item.is_static
-    ]
+    prototypes = outer + [item for item in items if is_static_prototype(item)]
     declared_before = {item.name for item in prototypes if item.start < first_definition}
 
     helpers: dict[str, Item] = {}
@@ -386,7 +522,6 @@ def check_text(text: str, path: str) -> list[Finding]:
                 f"前方プロトタイプ宣言の順序が定義の順序と一致しません (宣言 {declared}、定義 {defined})",
             ))
             break
-    findings.sort(key=lambda finding: (finding.line, finding.rule))
     return findings
 
 

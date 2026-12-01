@@ -390,6 +390,77 @@ class ReorderTest(ReorderTestCase):
         )
         self.assertEqual(REORDER.reorder_text(text), text)
 
+    def test_each_branch_of_whole_file_condition_is_reordered(self) -> None:
+        after = self.reorder(
+            """
+            #include "sample.h"
+
+            #if defined(PLATFORM_WINDOWS)
+
+            static int helper(void)
+            {
+                return 2;
+            }
+
+            int sample_value(void)
+            {
+                return helper();
+            }
+
+            #elif defined(PLATFORM_LINUX)
+
+                #include <unistd.h>
+
+            static int helper(void)
+            {
+                return (int)getpid();
+            }
+
+            int sample_value(void)
+            {
+                return helper();
+            }
+
+            #endif
+            """
+        )
+        self.assertEqual(after, source(
+            """
+            #include "sample.h"
+
+            #if defined(PLATFORM_WINDOWS)
+
+            static int helper(void);
+
+            int sample_value(void)
+            {
+                return helper();
+            }
+
+            static int helper(void)
+            {
+                return 2;
+            }
+
+            #elif defined(PLATFORM_LINUX)
+
+                #include <unistd.h>
+
+            static int helper(void);
+
+            int sample_value(void)
+            {
+                return helper();
+            }
+
+            static int helper(void)
+            {
+                return (int)getpid();
+            }
+
+            #endif
+            """
+        ))
 
 class UnsupportedTest(unittest.TestCase):
     def test_pragma_between_functions(self) -> None:
@@ -430,6 +501,155 @@ class UnsupportedTest(unittest.TestCase):
         with self.assertRaisesRegex(REORDER.Unsupported, "helper"):
             REORDER.reorder_text(text)
 
+    def test_static_functions_mixed_in_partial_condition(self) -> None:
+        text = source(
+            """
+            #define _POSIX_C_SOURCE 200809L
+            #include <stddef.h>
+
+            #if defined(PLATFORM_LINUX)
+            #include <unistd.h>
+            #define PLATFORM_TAG 1
+            typedef struct platform_state
+            {
+                uid_t uid;
+            } platform_state;
+            static int s_platform_count = 0;
+
+            static uid_t get_current_uid(const platform_state *state)
+            {
+                return state->uid;
+            }
+            #elif defined(PLATFORM_WINDOWS)
+            #define PLATFORM_TAG 2
+            typedef struct platform_state
+            {
+                unsigned long uid;
+            } platform_state;
+            static int s_platform_count = 0;
+
+            static unsigned long get_current_uid(const platform_state *state)
+            {
+                return state->uid;
+            }
+            #endif
+
+            int sample_public_api(void)
+            {
+                platform_state state;
+            #if defined(PLATFORM_LINUX)
+                state.uid = geteuid();
+            #elif defined(PLATFORM_WINDOWS)
+                state.uid = 0UL;
+            #endif
+                s_platform_count += PLATFORM_TAG;
+                return (int)get_current_uid(&state);
+            }
+            """
+        )
+        with self.assertRaises(REORDER.Unsupported) as raised:
+            REORDER.reorder_text(text)
+        self.assertIn("4 行目の条件付きコンパイルの分岐に、関数定義と関数定義以外の要素が混在しています", str(raised.exception))
+        self.assertIn("5 行目の #include", str(raised.exception))
+
+    def test_static_and_public_functions_mixed_in_partial_condition(self) -> None:
+        text = source(
+            """
+            #include <stddef.h>
+
+            #if defined(PLATFORM_LINUX)
+            #define SAMPLE_BASE 10
+            typedef struct local_info
+            {
+                int value;
+            } local_info;
+
+            static int helper_fn(const local_info *info)
+            {
+                return info->value + SAMPLE_BASE;
+            }
+
+            int platform_entry(void)
+            {
+                local_info info = {1};
+                return helper_fn(&info);
+            }
+            #endif
+
+            int main(void)
+            {
+            #if defined(PLATFORM_LINUX)
+                return platform_entry() + SAMPLE_BASE;
+            #else
+                return 0;
+            #endif
+            }
+            """
+        )
+        with self.assertRaises(REORDER.Unsupported) as raised:
+            REORDER.reorder_text(text)
+        self.assertIn("3 行目の条件付きコンパイルの分岐に", str(raised.exception))
+        self.assertIn("4 行目の #define", str(raised.exception))
+
+    def test_public_function_mixed_in_partial_condition(self) -> None:
+        text = source(
+            """
+            static void helper(void)
+            {
+            }
+
+            #if defined(PLATFORM_LINUX)
+            #define SAMPLE_LIMIT 4
+            int sample_limit(void)
+            {
+                return SAMPLE_LIMIT;
+            }
+            #endif
+
+            int sample_value(void)
+            {
+                helper();
+                return 0;
+            }
+            """
+        )
+        with self.assertRaises(REORDER.Unsupported) as raised:
+            REORDER.reorder_text(text)
+        self.assertIn("5 行目の条件付きコンパイルの分岐に", str(raised.exception))
+        self.assertIn("6 行目の #define", str(raised.exception))
+
+    def test_each_kind_of_other_element_in_partial_condition(self) -> None:
+        template = source(
+            """
+            static void helper(void)
+            {
+            }
+
+            #if defined(PLATFORM_LINUX)
+            {element}
+            static void platform_helper(void)
+            {
+            }
+            #endif
+
+            void sample_run(void)
+            {
+                helper();
+            }
+            """
+        )
+        cases = (
+            ("#pragma pack(push, 1)", "6 行目の #pragma"),
+            ("#undef SAMPLE_LIMIT", "6 行目の #undef"),
+            ("#ifndef SAMPLE_LIMIT\n#define SAMPLE_LIMIT 4\n#endif", "7 行目の #define"),
+            ("static void platform_helper(void);", "6 行目の プロトタイプ宣言"),
+        )
+        for element, expected in cases:
+            with self.subTest(element=element):
+                with self.assertRaises(REORDER.Unsupported) as raised:
+                    REORDER.reorder_text(template.replace("{element}", element))
+                self.assertIn("5 行目の条件付きコンパイルの分岐に", str(raised.exception))
+                self.assertIn(expected, str(raised.exception))
 
 class VerifyTest(unittest.TestCase):
     BEFORE = source(
@@ -499,6 +719,270 @@ class VerifyTest(unittest.TestCase):
         self.assertEqual(REORDER.verify_texts(before, after), [])
 
 
+class MixedPartialGroupsTest(unittest.TestCase):
+    def test_compliant_file_with_mixed_condition_is_reported(self) -> None:
+        text = source(
+            """
+            static void first(void);
+            static void second(void);
+
+            void sample_run(void)
+            {
+                first();
+            }
+
+            #if defined(PLATFORM_LINUX)
+            static void first(void)
+            {
+            }
+
+                #ifndef SAMPLE_LIMIT
+                    #define SAMPLE_LIMIT 4
+                #endif
+
+            static void second(void)
+            {
+            }
+            #endif
+            """
+        )
+        self.assertEqual(REORDER.reorder_text(text), text)
+        messages = REORDER.mixed_partial_groups(text)
+        self.assertEqual(len(messages), 1)
+        self.assertIn("9 行目の条件付きコンパイルの分岐に", messages[0])
+        self.assertIn("15 行目の #define", messages[0])
+
+    def test_pure_partial_condition_is_not_reported(self) -> None:
+        text = source(
+            """
+            #include "sample.h"
+
+            #if defined(PLATFORM_WINDOWS)
+            static int platform_value(void)
+            {
+                return 2;
+            }
+            #else
+            static int platform_value(void)
+            {
+                return 1;
+            }
+            #endif /* PLATFORM_ */
+
+            int sample_value(void)
+            {
+                return platform_value();
+            }
+            """
+        )
+        self.assertEqual(REORDER.mixed_partial_groups(text), [])
+
+
+class VerifyOrderTest(unittest.TestCase):
+    V0 = source(
+        """
+        #include "sample.h"
+
+        #define SAMPLE_BASE 10
+
+        typedef struct sample_info
+        {
+            int value;
+        } sample_info;
+
+        static int helper(const sample_info *info);
+
+        static int s_count = 0;
+
+        int sample_value(const sample_info *info)
+        {
+            return helper(info) + s_count;
+        }
+
+        static int helper(const sample_info *info)
+        {
+            return info->value + SAMPLE_BASE;
+        }
+        """
+    )
+    VARIABLE = "static int s_count = 0;\n\n"
+    TYPE = "typedef struct sample_info\n{\n    int value;\n} sample_info;\n\n"
+    MACRO = "#define SAMPLE_BASE 10\n\n"
+
+    def assert_single_problem(self, before: str, after: str, expected: str) -> None:
+        problems = REORDER.verify_texts(before, after)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn(expected, problems[0])
+
+    def test_unchanged_text_is_accepted(self) -> None:
+        self.assertEqual(REORDER.verify_texts(self.V0, self.V0), [])
+
+    def test_element_moved_behind_function_is_detected(self) -> None:
+        after = self.V0.replace(self.VARIABLE, "").replace(
+            "static int helper(const sample_info *info)\n{",
+            self.VARIABLE + "static int helper(const sample_info *info)\n{",
+        )
+        self.assert_single_problem(self.V0, after, "改修前の 12 行目の要素が、改修後に関数定義より後ろへ移っています")
+
+    def test_element_moved_behind_prototype_is_detected(self) -> None:
+        after = self.V0.replace(self.TYPE, "").replace(self.VARIABLE, self.TYPE + self.VARIABLE)
+        self.assert_single_problem(
+            self.V0, after,
+            "改修前の 5 行目の要素が、改修後に static 関数の前方プロトタイプ宣言 (改修後の 5 行目) より後ろへ移っています",
+        )
+
+    def test_changed_relative_order_is_detected(self) -> None:
+        after = self.V0.replace(self.MACRO + self.TYPE, self.TYPE + self.MACRO)
+        self.assert_single_problem(self.V0, after, "改修前の 3 行目の要素の順序が、同じ条件の要素の間で改修後に入れ替わっています")
+
+    def test_changed_variable_order_is_detected(self) -> None:
+        before = source(
+            """
+            static int s_first = 0;
+            static int s_second = 0;
+
+            int sample_value(void)
+            {
+                return s_first + s_second;
+            }
+            """
+        )
+        after = before.replace(
+            "static int s_first = 0;\nstatic int s_second = 0;\n", "static int s_second = 0;\nstatic int s_first = 0;\n"
+        )
+        self.assert_single_problem(before, after, "改修前の 1 行目の変数の順序が、同じ条件の変数の間で改修後に入れ替わっています")
+
+    def test_variable_moved_ahead_of_preceding_element_is_detected(self) -> None:
+        after = self.V0.replace(self.VARIABLE, "").replace(self.TYPE, self.VARIABLE + self.TYPE)
+        self.assert_single_problem(
+            self.V0, after, "改修前の 12 行目の変数が、改修後に、同じ条件で前にあった要素 (改修前の 5 行目) より前へ移っています"
+        )
+
+    def test_variable_moved_behind_following_macro_is_accepted(self) -> None:
+        before = source(
+            """
+            #include "sample.h"
+
+            typedef int (*sample_fn)(int value);
+
+            static int sample_default(int value)
+            {
+                return value;
+            }
+
+            static sample_fn s_fn = sample_default;
+
+            #define SAMPLE_LIMIT 100
+
+            int sample_value(int value)
+            {
+                return s_fn(value) + SAMPLE_LIMIT;
+            }
+            """
+        )
+        after = source(
+            """
+            #include "sample.h"
+
+            typedef int (*sample_fn)(int value);
+
+            #define SAMPLE_LIMIT 100
+
+            static int sample_default(int value);
+
+            static sample_fn s_fn = sample_default;
+
+            int sample_value(int value)
+            {
+                return s_fn(value) + SAMPLE_LIMIT;
+            }
+
+            static int sample_default(int value)
+            {
+                return value;
+            }
+            """
+        )
+        self.assertEqual(REORDER.verify_texts(before, after), [])
+
+    def test_variable_moved_behind_following_elements_is_accepted(self) -> None:
+        before = source(
+            """
+            #include "sample.h"
+
+            #define SAMPLE_FLAG_A "--a"
+
+            static char s_path[SAMPLE_PATH_MAX] = {0};
+
+            #define SAMPLE_FLAG_B "--b"
+            #define SAMPLE_FLAG_C "--c"
+
+            static_assert(sizeof(SAMPLE_FLAG_B) == sizeof(SAMPLE_FLAG_C), "same length");
+
+            static int helper(void)
+            {
+                return s_path[0];
+            }
+
+            int sample_value(void)
+            {
+                return helper();
+            }
+            """
+        )
+        after = source(
+            """
+            #include "sample.h"
+
+            #define SAMPLE_FLAG_A "--a"
+
+            #define SAMPLE_FLAG_B "--b"
+            #define SAMPLE_FLAG_C "--c"
+
+            static_assert(sizeof(SAMPLE_FLAG_B) == sizeof(SAMPLE_FLAG_C), "same length");
+
+            static int helper(void);
+
+            static char s_path[SAMPLE_PATH_MAX] = {0};
+
+            int sample_value(void)
+            {
+                return helper();
+            }
+
+            static int helper(void)
+            {
+                return s_path[0];
+            }
+            """
+        )
+        self.assertEqual(REORDER.verify_texts(before, after), [])
+
+    def test_element_moved_behind_function_in_branch_is_detected(self) -> None:
+        before = source(
+            """
+            #if defined(PLATFORM_WINDOWS)
+
+            int sample_value(void)
+            {
+                return 2;
+            }
+
+            #else
+
+            #include <unistd.h>
+
+            int sample_value(void)
+            {
+                return (int)getpid();
+            }
+
+            #endif
+            """
+        )
+        after = before.replace("#include <unistd.h>\n\n", "").replace("#endif\n", "#include <unistd.h>\n\n#endif\n")
+        self.assert_single_problem(before, after, "改修前の 10 行目の要素が、改修後に関数定義より後ろへ移っています")
+
 class MainTest(unittest.TestCase):
     BOTTOM_UP = source(
         """
@@ -561,6 +1045,61 @@ class MainTest(unittest.TestCase):
             self.assertIn("自動で並べ替えられません", output.getvalue())
             self.assertEqual(path.read_text(encoding="utf-8"), text)
 
+    def test_mixed_partial_condition_is_not_changed(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = self.make_repository(Path(directory))
+            text = source(
+                """
+                #define _POSIX_C_SOURCE 200809L
+                #include <stddef.h>
+
+                #if defined(PLATFORM_LINUX)
+                #include <unistd.h>
+                #define PLATFORM_TAG 1
+                typedef struct platform_state
+                {
+                    uid_t uid;
+                } platform_state;
+                static int s_platform_count = 0;
+
+                static uid_t get_current_uid(const platform_state *state)
+                {
+                    return state->uid;
+                }
+                #elif defined(PLATFORM_WINDOWS)
+                #define PLATFORM_TAG 2
+                typedef struct platform_state
+                {
+                    unsigned long uid;
+                } platform_state;
+                static int s_platform_count = 0;
+
+                static unsigned long get_current_uid(const platform_state *state)
+                {
+                    return state->uid;
+                }
+                #endif
+
+                int sample_public_api(void)
+                {
+                    platform_state state;
+                #if defined(PLATFORM_LINUX)
+                    state.uid = geteuid();
+                #elif defined(PLATFORM_WINDOWS)
+                    state.uid = 0UL;
+                #endif
+                    s_platform_count += PLATFORM_TAG;
+                    return (int)get_current_uid(&state);
+                }
+                """
+            )
+            path.write_text(text, encoding="utf-8")
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(REORDER.main(["--in-place", str(path)]), 1)
+            self.assertIn("自動で並べ替えられません", output.getvalue())
+            self.assertIn("混在しています", output.getvalue())
+            self.assertEqual(path.read_text(encoding="utf-8"), text)
 
 if __name__ == "__main__":
     unittest.main()

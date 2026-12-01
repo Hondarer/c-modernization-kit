@@ -399,6 +399,228 @@ class ConditionalCompilationTest(unittest.TestCase):
             """
         self.assertEqual(findings(text), [])
 
+    def test_each_branch_of_whole_file_condition_is_evaluated(self) -> None:
+        text = """
+            #include "sample.h"
+
+            #if defined(PLATFORM_WINDOWS)
+
+            static int helper(void);
+
+            int sample_value(void)
+            {
+                return helper();
+            }
+
+            static int helper(void)
+            {
+                return 2;
+            }
+
+            #elif defined(PLATFORM_LINUX)
+
+            static int helper(void);
+
+            int sample_value(void)
+            {
+                return helper();
+            }
+
+            static int helper(void)
+            {
+                return 1;
+            }
+
+            #endif
+            """
+        self.assertEqual(findings(text), [])
+
+    def test_missing_prototype_is_detected_in_each_branch(self) -> None:
+        text = """
+            #if defined(PLATFORM_WINDOWS)
+
+            static int helper(void);
+
+            int sample_value(void)
+            {
+                return helper();
+            }
+
+            static int helper(void)
+            {
+                return 2;
+            }
+
+            #else
+
+            int sample_value(void)
+            {
+                return helper();
+            }
+
+            static int helper(void)
+            {
+                return 1;
+            }
+
+            #endif
+            """
+        self.assertEqual(findings(text), [(22, "error", "missing-prototype")])
+
+    def test_non_topdown_order_is_detected_in_each_branch(self) -> None:
+        text = """
+            #if defined(PLATFORM_WINDOWS)
+
+            static int helper(void);
+
+            int sample_value(void)
+            {
+                return helper();
+            }
+
+            static int helper(void)
+            {
+                return 2;
+            }
+
+            #else
+
+            static int helper(void);
+
+            static int helper(void)
+            {
+                return 1;
+            }
+
+            int sample_value(void)
+            {
+                return helper();
+            }
+
+            #endif
+            """
+        self.assertEqual(findings(text), [(24, "error", "non-topdown-order")])
+
+    def test_order_mismatch_is_detected_in_each_branch(self) -> None:
+        text = """
+            #if defined(PLATFORM_WINDOWS)
+
+            static int first(void);
+            static int second(void);
+
+            int sample_value(void)
+            {
+                return first() + second();
+            }
+
+            static int first(void)
+            {
+                return 1;
+            }
+
+            static int second(void)
+            {
+                return 2;
+            }
+
+            #else
+
+            static int second(void);
+            static int first(void);
+
+            int sample_value(void)
+            {
+                return first() + second();
+            }
+
+            static int first(void)
+            {
+                return 1;
+            }
+
+            static int second(void)
+            {
+                return 2;
+            }
+
+            #endif
+            """
+        self.assertEqual(findings(text), [(23, "warning", "order-mismatch")])
+
+    def test_prototype_before_whole_file_condition_counts(self) -> None:
+        text = """
+            #include "sample.h"
+
+            static int helper(void);
+
+            #if defined(PLATFORM_WINDOWS)
+
+            int sample_value(void)
+            {
+                return helper();
+            }
+
+            static int helper(void)
+            {
+                return 2;
+            }
+
+            #else
+
+            int sample_value(void)
+            {
+                return helper();
+            }
+
+            static int helper(void)
+            {
+                return 1;
+            }
+
+            #endif
+            """
+        self.assertEqual(findings(text), [])
+
+    def test_nested_whole_file_condition_is_evaluated(self) -> None:
+        text = """
+            #if defined(SAMPLE_FEATURE)
+
+            #include "sample.h"
+
+            #if defined(PLATFORM_WINDOWS)
+
+            static int helper(void);
+
+            int sample_value(void)
+            {
+                return helper();
+            }
+
+            static int helper(void)
+            {
+                return 2;
+            }
+
+            #else
+
+            static int helper(void);
+
+            int sample_value(void)
+            {
+                return helper();
+            }
+
+            static int helper(void)
+            {
+                return 1;
+            }
+
+            #endif
+
+            #endif
+            """
+        self.assertEqual(findings(text), [])
+
 
 class OrderMismatchTest(unittest.TestCase):
     def test_declaration_order_differs(self) -> None:
@@ -456,6 +678,23 @@ class ParseErrorTest(unittest.TestCase):
             }
             """
         self.assertEqual(findings(text), [(1, "error", "parse-error")])
+
+    def test_unbalanced_conditional_directive(self) -> None:
+        definition = """
+            int sample_value(void)
+            {
+                return 0;
+            }
+            """
+        cases = (
+            (source(definition) + "#endif\n", "5 行目の #endif に対応する #if がありません"),
+            ("#if defined(PLATFORM_LINUX)\n" + source(definition), "1 行目の #if が閉じていません"),
+            (source(definition) + "#else\n", "5 行目の #else に対応する #if がありません"),
+        )
+        for text, message in cases:
+            with self.subTest(message=message):
+                self.assertEqual(findings(text), [(1, "error", "parse-error")])
+                self.assertIn(message, CHECKER.check_text(source(text), "sample.c")[0].message)
 
 
 def make_repository(root: Path, files: dict[str, str]) -> Path:
