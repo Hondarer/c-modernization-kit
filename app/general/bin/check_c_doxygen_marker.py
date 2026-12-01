@@ -378,7 +378,7 @@ def local_header_docs(directory: Path) -> dict[str, bool]:
         if not header.name.endswith(HEADER_SUFFIXES) or header.is_symlink():
             continue
         try:
-            items = parse_items(header.read_text(encoding="utf-8", errors="replace"))
+            items = parse_items(header.read_text(encoding="utf-8"))
         except OSError:
             continue
         for item in items:
@@ -405,7 +405,7 @@ def header_docs(app_root: Path | None) -> dict[str, bool]:
                 if header.is_symlink():
                     continue
                 try:
-                    items = parse_items(header.read_text(encoding="utf-8", errors="replace"))
+                    items = parse_items(header.read_text(encoding="utf-8"))
                 except OSError:
                     continue
                 for item in items:
@@ -479,7 +479,7 @@ def check_text(
 
 
 def check_file(path: Path) -> list[tuple[int, str, str]]:
-    text = path.read_text(encoding="utf-8", errors="replace")
+    text = path.read_text(encoding="utf-8")
     app_root = find_app_root(path)
     # 前方宣言の必須は、トップ ダウン規範の適用範囲 (app/<name>/prod/ 配下の .c) に限る。
     in_scope = path.suffix == ".c" and app_root is not None and (app_root / "prod") in path.resolve().parents
@@ -499,7 +499,7 @@ def tracked_files(directory: Path) -> set[Path] | None:
         ).stdout.decode("utf-8").strip()
         listed = subprocess.run(
             ["git", "-C", top, "ls-files", "-z"], capture_output=True, check=True
-        ).stdout.decode("utf-8", errors="replace")
+        ).stdout.decode("utf-8")
     except (OSError, subprocess.CalledProcessError):
         return None
     root = Path(top).resolve()

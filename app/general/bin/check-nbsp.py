@@ -54,6 +54,7 @@ def git_root(cwd):
     output = run_git(["rev-parse", "--show-toplevel"], cwd)
     if output is None:
         return None
+    # 任意のバイト列のパスを検査して報告することが目的のため、デコードの失敗で検査を止めず、置き換えて表示する。
     return Path(output.decode("utf-8", errors="replace").strip())
 
 
@@ -70,6 +71,7 @@ def git_submodule_paths(repo_root):
     for raw_path in output.split(b"\0"):
         if not raw_path:
             continue
+        # 任意のバイト列のパスを検査して報告することが目的のため、デコードの失敗で検査を止めず、置き換えて表示する。
         path = raw_path.decode("utf-8", errors="replace")
         paths.append(Path(path))
     return paths
@@ -90,6 +92,7 @@ def parse_status_paths(output):
         if len(record) < 4:
             continue
 
+        # 状態の 2 文字は ASCII。想定外のバイトは置き換え、既知の状態と一致させないことで読み飛ばす。
         status = record[:2].decode("ascii", errors="replace")
         path_bytes = record[3:]
 
@@ -101,6 +104,7 @@ def parse_status_paths(output):
         if status[1] == "D" and status[0] in (" ", "D"):
             continue
 
+        # 任意のバイト列のパスを検査して報告することが目的のため、デコードの失敗で検査を止めず、置き換えて表示する。
         paths.append(path_bytes.decode("utf-8", errors="replace"))
 
         if status[0] in ("R", "C") or status[1] in ("R", "C"):
@@ -122,6 +126,7 @@ def force_git_paths(repo_root):
     output = run_git(["ls-files", "-z"], repo_root)
     if output is None:
         return []
+    # 任意のバイト列のパスを検査して報告することが目的のため、デコードの失敗で検査を止めず、置き換えて表示する。
     return [path.decode("utf-8", errors="replace") for path in output.split(b"\0") if path]
 
 
@@ -150,6 +155,7 @@ def git_text_attrs(repo_root, rel_paths):
         raw_value = parts[index + 2]
         if not raw_path:
             continue
+        # パスと属性の値は、任意のバイト列のパスを検査するための補助情報のため、デコードの失敗を置き換えて扱う。
         path = raw_path.decode("utf-8", errors="replace")
         value = raw_value.decode("utf-8", errors="replace")
         attrs[path] = value
@@ -193,6 +199,7 @@ def line_column(data, byte_index):
     line_start = data.rfind(b"\n", 0, byte_index)
     if line_start < 0:
         line_start = -1
+    # 検査対象の内容は UTF-8 とは限らない。桁の表示のための概算であり、デコードの失敗は置き換えて数える。
     column = len(data[line_start + 1:byte_index].decode("utf-8", errors="replace")) + 1
     return line, column
 

@@ -157,7 +157,7 @@ class Outcome:
 def declared_platform(path):
     """*_selftest.py が BIN_TEST_PLATFORM で宣言した実行対象の OS を返す。"""
     match = re.search(r"^BIN_TEST_PLATFORM\s*=\s*[\"'](linux|windows)[\"']",
-                      path.read_text(encoding="utf-8", errors="replace"), re.M)
+                      path.read_text(encoding="utf-8"), re.M)
     return match.group(1) if match else None
 
 
