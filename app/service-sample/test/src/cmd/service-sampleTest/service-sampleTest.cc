@@ -326,8 +326,13 @@ TEST(serviceSampleTest, tracer_uses_default_file_path_with_shared_mode)
             Return(
                 CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_run_piped(_, _, _, _, _))
-        .WillByDefault(DoAll(SetArgPointee<3>(0), SetArgPointee<4>(0), Return(CPLAT_OK)));
-    ON_CALL(mock_cplat, cplat_service_install(_, _)).WillByDefault(Return(CPLAT_OK));
+        .WillByDefault(DoAll(
+            SetArgPointee<3>(0), SetArgPointee<4>(0),
+            Return(
+                CPLAT_OK))); // [状態] - cplat_elevated_process_run_piped() から、4 番目の引数が指す先に 0、5 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
+    ON_CALL(mock_cplat, cplat_service_install(_, _))
+        .WillByDefault(
+            Return(CPLAT_OK)); // [状態] - cplat_service_install() から CPLAT_OK を返すように既定動作を設定する。
 
     // Pre-Assert
     EXPECT_CALL(mock_cplat, cplat_tracer_set_file_level(tracer_handle, nullptr, CPLAT_TRACE_LEVEL_VERBOSE, 0U, 0,
@@ -457,12 +462,26 @@ TEST(serviceSampleTest, prepare_run_is_not_called_for_install_uninstall_console)
     cplat_tracer *tracer_handle = reinterpret_cast<cplat_tracer *>(static_cast<uintptr_t>(0x1234));
     setup_tracer_defaults(mock_cplat, tracer_handle);
     ON_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
-        .WillByDefault(DoAll(SetArgPointee<2>(0), Return(CPLAT_OK)));
+        .WillByDefault(DoAll(
+            SetArgPointee<2>(0),
+            Return(
+                CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から、3 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_run_piped(_, _, _, _, _))
-        .WillByDefault(DoAll(SetArgPointee<3>(0), SetArgPointee<4>(0), Return(CPLAT_OK)));
-    ON_CALL(mock_cplat, cplat_service_install(_, _)).WillByDefault(Return(CPLAT_OK));
-    ON_CALL(mock_cplat, cplat_service_uninstall(_)).WillByDefault(Return(CPLAT_OK));
-    ON_CALL(mock_cplat, cplat_service_run_console(_, _)).WillByDefault(DoAll(SetArgPointee<1>(0), Return(CPLAT_OK)));
+        .WillByDefault(DoAll(
+            SetArgPointee<3>(0), SetArgPointee<4>(0),
+            Return(
+                CPLAT_OK))); // [状態] - cplat_elevated_process_run_piped() から、4 番目の引数が指す先に 0、5 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
+    ON_CALL(mock_cplat, cplat_service_install(_, _))
+        .WillByDefault(
+            Return(CPLAT_OK)); // [状態] - cplat_service_install() から CPLAT_OK を返すように既定動作を設定する。
+    ON_CALL(mock_cplat, cplat_service_uninstall(_))
+        .WillByDefault(
+            Return(CPLAT_OK)); // [状態] - cplat_service_uninstall() から CPLAT_OK を返すように既定動作を設定する。
+    ON_CALL(mock_cplat, cplat_service_run_console(_, _))
+        .WillByDefault(DoAll(
+            SetArgPointee<1>(0),
+            Return(
+                CPLAT_OK))); // [状態] - cplat_service_run_console() から、2 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
 
     // Pre-Assert
     EXPECT_CALL(mock_cplat, cplat_service_prepare_run())
@@ -516,7 +535,10 @@ TEST(serviceSampleTest, console_continues_when_file_trace_setting_fails)
     cplat_tracer *tracer_handle = reinterpret_cast<cplat_tracer *>(static_cast<uintptr_t>(0x1234));
     setup_tracer_defaults(mock_cplat, tracer_handle);
     ON_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
-        .WillByDefault(DoAll(SetArgPointee<2>(0), Return(CPLAT_OK)));
+        .WillByDefault(DoAll(
+            SetArgPointee<2>(0),
+            Return(
+                CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から、3 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
 
     // Pre-Assert
     EXPECT_CALL(mock_cplat, cplat_tracer_set_file_level(_, _, _, _, _, _))
@@ -559,10 +581,18 @@ TEST(serviceSampleTest, tracer_start_failure_keeps_started_tracer)
     cplat_tracer *observed_run_tracer = nullptr;
     setup_tracer_defaults(mock_cplat, tracer_handle);
     ON_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
-        .WillByDefault(DoAll(SetArgPointee<2>(0), Return(CPLAT_OK)));
+        .WillByDefault(DoAll(
+            SetArgPointee<2>(0),
+            Return(
+                CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から、3 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_run_piped(_, _, _, _, _))
-        .WillByDefault(DoAll(SetArgPointee<3>(0), SetArgPointee<4>(0), Return(CPLAT_OK)));
-    ON_CALL(mock_cplat, cplat_service_prepare_run()).WillByDefault(Return(CPLAT_OK));
+        .WillByDefault(DoAll(
+            SetArgPointee<3>(0), SetArgPointee<4>(0),
+            Return(
+                CPLAT_OK))); // [状態] - cplat_elevated_process_run_piped() から、4 番目の引数が指す先に 0、5 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
+    ON_CALL(mock_cplat, cplat_service_prepare_run())
+        .WillByDefault(
+            Return(CPLAT_OK)); // [状態] - cplat_service_prepare_run() から CPLAT_OK を返すように既定動作を設定する。
 
     // Pre-Assert
     {
@@ -682,10 +712,18 @@ TEST(serviceSampleTest, tracer_start_failure_discards_unstarted_tracer)
     cplat_tracer *observed_run_tracer = tracer_handle;
     setup_tracer_defaults(mock_cplat, tracer_handle);
     ON_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
-        .WillByDefault(DoAll(SetArgPointee<2>(0), Return(CPLAT_OK)));
+        .WillByDefault(DoAll(
+            SetArgPointee<2>(0),
+            Return(
+                CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から、3 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_run_piped(_, _, _, _, _))
-        .WillByDefault(DoAll(SetArgPointee<3>(0), SetArgPointee<4>(0), Return(CPLAT_OK)));
-    ON_CALL(mock_cplat, cplat_service_prepare_run()).WillByDefault(Return(CPLAT_OK));
+        .WillByDefault(DoAll(
+            SetArgPointee<3>(0), SetArgPointee<4>(0),
+            Return(
+                CPLAT_OK))); // [状態] - cplat_elevated_process_run_piped() から、4 番目の引数が指す先に 0、5 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
+    ON_CALL(mock_cplat, cplat_service_prepare_run())
+        .WillByDefault(
+            Return(CPLAT_OK)); // [状態] - cplat_service_prepare_run() から CPLAT_OK を返すように既定動作を設定する。
 
     // Pre-Assert
     {
@@ -805,13 +843,31 @@ TEST(serviceSampleTest, tracer_create_failure_skips_start)
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
     ON_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
-        .WillByDefault(DoAll(SetArgPointee<2>(0), Return(CPLAT_OK)));
+        .WillByDefault(DoAll(
+            SetArgPointee<2>(0),
+            Return(
+                CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から、3 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_run_piped(_, _, _, _, _))
-        .WillByDefault(DoAll(SetArgPointee<3>(0), SetArgPointee<4>(0), Return(CPLAT_OK)));
-    ON_CALL(mock_cplat, cplat_service_prepare_run()).WillByDefault(Return(CPLAT_OK));
-    ON_CALL(mock_cplat, cplat_service_install(_, _)).WillByDefault(Return(CPLAT_OK));
-    ON_CALL(mock_cplat, cplat_service_run(_, _)).WillByDefault(DoAll(SetArgPointee<1>(0), Return(CPLAT_OK)));
-    ON_CALL(mock_cplat, cplat_service_run_console(_, _)).WillByDefault(DoAll(SetArgPointee<1>(0), Return(CPLAT_OK)));
+        .WillByDefault(DoAll(
+            SetArgPointee<3>(0), SetArgPointee<4>(0),
+            Return(
+                CPLAT_OK))); // [状態] - cplat_elevated_process_run_piped() から、4 番目の引数が指す先に 0、5 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
+    ON_CALL(mock_cplat, cplat_service_prepare_run())
+        .WillByDefault(
+            Return(CPLAT_OK)); // [状態] - cplat_service_prepare_run() から CPLAT_OK を返すように既定動作を設定する。
+    ON_CALL(mock_cplat, cplat_service_install(_, _))
+        .WillByDefault(
+            Return(CPLAT_OK)); // [状態] - cplat_service_install() から CPLAT_OK を返すように既定動作を設定する。
+    ON_CALL(mock_cplat, cplat_service_run(_, _))
+        .WillByDefault(DoAll(
+            SetArgPointee<1>(0),
+            Return(
+                CPLAT_OK))); // [状態] - cplat_service_run() から、2 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
+    ON_CALL(mock_cplat, cplat_service_run_console(_, _))
+        .WillByDefault(DoAll(
+            SetArgPointee<1>(0),
+            Return(
+                CPLAT_OK))); // [状態] - cplat_service_run_console() から、2 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
 
     // Pre-Assert
     EXPECT_CALL(mock_cplat, cplat_tracer_create(_))

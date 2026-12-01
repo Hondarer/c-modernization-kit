@@ -98,7 +98,8 @@ TEST(structMetaPrintTest, prints_complete_long_string)
 
     // Assert
     EXPECT_EQ(CPLAT_OK, actual); // [確認_正常系] - 出力に成功すること。
-    EXPECT_GT(count, 255U);
+    EXPECT_GT(count,
+              255U); // [確認_正常系] - count が 255 より大きいこと。(長い文字列が切り詰められずに出力されたことの確認)
     EXPECT_NE(nullptr, strstr(output, sample.text)); // [確認_正常系] - 文字列の全体を含むこと。
     EXPECT_NE(nullptr, strstr(output, "x\"\n"));     // [確認_正常系] - 閉じ引用符が残ること。
 
@@ -544,7 +545,9 @@ TEST(structMetaPrintTest, reports_stream_error_indicator_after_write)
     // [Pre-Assert手順] - ferror() がストリーム エラーを表す 1 を返す。
 
     // Act
-    int actual = struct_meta_print_write(&descriptor, &sample, stream); // [手順] - ferror 検出経路を実行する。
+    int actual = struct_meta_print_write(
+        &descriptor, &sample,
+        stream); // [手順] - ferror() の検出経路を通る条件で struct_meta_print_write() を呼び出す。
 
     // Assert
     EXPECT_EQ(CPLAT_ERR_UNKNOWN, actual); // [確認_異常系] - ストリーム エラーを失敗として返すこと。

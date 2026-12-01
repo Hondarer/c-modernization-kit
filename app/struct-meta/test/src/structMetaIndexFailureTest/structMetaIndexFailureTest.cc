@@ -71,7 +71,8 @@ TEST(structMetaIndexFailureTest, field_table_create_out_of_memory_leaves_registr
 
     // Pre-Assert
     EXPECT_CALL(mock, cplat_hashtable_create(_, _, _, _, _, _)).WillOnce(Return(CPLAT_ERR_OUT_OF_MEMORY));
-    // [Pre-Assert確認_異常系] - cplat_hashtable_create() が CPLAT_ERR_OUT_OF_MEMORY を 1 回返すこと。
+    // [Pre-Assert確認_異常系] - cplat_hashtable_create() が 1 回呼び出されること。
+    // [Pre-Assert手順] - cplat_hashtable_create() から CPLAT_ERR_OUT_OF_MEMORY を返す。
 
     // Act
     int ret = struct_meta_index_register(
@@ -154,7 +155,8 @@ TEST(structMetaIndexFailureTest, previously_registered_nested_descriptor_survive
     EXPECT_CALL(mock, cplat_hashtable_create(_, _, _, _, _, _))
         .WillOnce(Invoke([](const cplat_hashtable_config *, void *, size_t, void *, size_t, cplat_hashtable **ht_out)
                          { return fail_hashtable_create(ht_out, CPLAT_ERR_OUT_OF_MEMORY); }));
-    // [Pre-Assert確認_異常系] - 次の cplat_hashtable_create() が CPLAT_ERR_OUT_OF_MEMORY を返すこと。
+    // [Pre-Assert確認_異常系] - 次の cplat_hashtable_create() が 1 回呼び出されること。
+    // [Pre-Assert手順] - cplat_hashtable_create() から、ht_out の指す先に nullptr を設定して CPLAT_ERR_OUT_OF_MEMORY を返す。
 
     // Act
     int failed = struct_meta_index_register(

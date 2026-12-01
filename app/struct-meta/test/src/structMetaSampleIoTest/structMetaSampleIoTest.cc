@@ -70,9 +70,14 @@ TEST(structMetaSampleIoTest, reports_partial_read_error_after_output)
 
     // Assert
     EXPECT_NE(std::string::npos, output.find("abc")); // [確認_異常系] - 読み取ったデータを出力すること。
-    EXPECT_NE(std::string::npos, errors.find("catjson の入力ファイルを読み取れません"));
-    EXPECT_NE(std::string::npos,
-              errors.find("catbin の入力ファイルを読み取れません")); // [確認_異常系] - 両形式でエラーを通知すること。
+    EXPECT_NE(
+        std::string::npos,
+        errors.find(
+            "catjson の入力ファイルを読み取れません")); // [確認_異常系] - "catjson の入力ファイルを読み取れません" を探した errors.find() の戻り値が std::string::npos 以外であること。(catjson のエラーを通知することの確認)
+    EXPECT_NE(
+        std::string::npos,
+        errors.find(
+            "catbin の入力ファイルを読み取れません")); // [確認_異常系] - "catbin の入力ファイルを読み取れません" を探した errors.find() の戻り値が std::string::npos 以外であること。(catbin のエラーを通知することの確認)
 
     // Cleanup
     (void)cplat_remove(json_path, nullptr);
@@ -113,7 +118,7 @@ TEST(structMetaSampleIoTest, returns_exit_failure_when_help_output_fails_on_dev_
     char arg0[] = "struct-meta-sample";
     char arg1[] = "--help";
     char *argv[] = {arg0, arg1};
-    ASSERT_EQ(0, fflush(stdout));
+    ASSERT_EQ(0, fflush(stdout)); // [状態確認] - fflush() の戻り値が 0 であること。
     int saved_stdout = dup(STDOUT_FILENO);
     ASSERT_NE(-1, saved_stdout); // [状態確認] - 元の標準出力ディスクリプターを複製できること。
     FILE *full_stream = freopen("/dev/full", "w", stdout); // [状態] - 標準出力を書き込み不能な /dev/full へ切り替える。
@@ -307,7 +312,7 @@ TEST(structMetaSampleIoTest, dumps_json_with_trailing_newline_and_reports_write_
         // Assert
         EXPECT_NE(std::string::npos, output.find("\"count\"")); // [確認_正常系] - フィールド名が JSON に含まれること。
         EXPECT_NE(std::string::npos, output.find("42"));        // [確認_正常系] - 値が JSON に含まれること。
-        EXPECT_FALSE(output.empty());
+        EXPECT_FALSE(output.empty());   // [確認_正常系] - output.empty() の戻り値が false であること。
         EXPECT_EQ('\n', output.back()); // [確認_正常系] - 末尾が改行で終わること。
         EXPECT_TRUE(errors.empty());    // [確認_正常系] - 正常時は標準エラーへ出力しないこと。
     }

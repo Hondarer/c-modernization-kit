@@ -100,12 +100,21 @@ TEST(string_catalog_filter_sampleTest, worker_stops_when_wait_fails)
         }
     }
     EXPECT_EQ(1U, error_count); // [確認_異常系] - ERROR のトレースが 1 件であること。
-    EXPECT_NE(std::string::npos, error_message.find("3"));
-    EXPECT_NE(std::string::npos, error_message.find("=" + std::to_string(CPLAT_ERR_UNKNOWN)));
-    // [確認_異常系] - ERROR のトレースに、ワーカーの番号と結果コードが含まれること。
-    ASSERT_FALSE(traces.empty());
-    EXPECT_EQ(CPLAT_TRACE_LEVEL_INFO, traces.back().level);
-    // [確認_異常系] - 最後のトレースが INFO であること。(待機の失敗の後もワーカーの停止のトレースを出すことの確認)
+    EXPECT_NE(
+        std::string::npos,
+        error_message.find(
+            "3")); // [確認_異常系] - "3" を探した error_message.find() の戻り値が std::string::npos 以外であること。(ERROR のトレースにワーカーの番号が含まれることの確認)
+    EXPECT_NE(
+        std::string::npos,
+        error_message.find(
+            "=" +
+            std::to_string(
+                CPLAT_ERR_UNKNOWN))); // [確認_異常系] - "=" と CPLAT_ERR_UNKNOWN の数値を連結した文字列を探した error_message.find() の戻り値が std::string::npos 以外であること。(ERROR のトレースに結果コードが含まれることの確認)
+    ASSERT_FALSE(traces.empty());     // [確認_異常系] - traces.empty() の戻り値が false であること。
+    EXPECT_EQ(
+        CPLAT_TRACE_LEVEL_INFO,
+        traces.back()
+            .level); // [確認_異常系] - traces.back().level が CPLAT_TRACE_LEVEL_INFO であること。(待機の失敗の後もワーカーの停止のトレースを出すことの確認)
 
     // Cleanup
     test_filter_sample_dispose_worker_sync();
@@ -183,10 +192,15 @@ TEST(string_catalog_filter_sampleTest, print_filter_lines_reports_line_error_fai
     // Assert
     ASSERT_EQ(1U, prints.size());                                     // [確認_異常系] - 表示が 1 件であること。
     EXPECT_EQ(CPLAT_PINNED_PROMPT_CHANNEL_STDOUT, prints[0].channel); // [確認_異常系] - STDOUT のチャネルへ出すこと。
-    EXPECT_NE(std::string::npos, prints[0].text.find("<状態を取得できません (結果コード=" +
-                                                     std::to_string(CPLAT_ERR_INVALID_ARGUMENT) + ")>"));
-    EXPECT_NE(std::string::npos, prints[0].text.find(expression));
-    // [確認_異常系] - 代替の表示に結果コードと条件式が含まれること。
+    EXPECT_NE(
+        std::string::npos,
+        prints[0].text.find(
+            "<状態を取得できません (結果コード=" + std::to_string(CPLAT_ERR_INVALID_ARGUMENT) +
+            ")>")); // [確認_異常系] - "<状態を取得できません (結果コード=" と CPLAT_ERR_INVALID_ARGUMENT の数値と ")>" を連結した文字列を探した prints[0].text.find() の戻り値が std::string::npos 以外であること。(代替の表示に結果コードが含まれることの確認)
+    EXPECT_NE(
+        std::string::npos,
+        prints[0].text.find(
+            expression)); // [確認_異常系] - expression を探した prints[0].text.find() の戻り値が std::string::npos 以外であること。(代替の表示に条件式が含まれることの確認)
 
     // Cleanup
     cplat_string_catalog_filter_slot_dispose(&slot);
