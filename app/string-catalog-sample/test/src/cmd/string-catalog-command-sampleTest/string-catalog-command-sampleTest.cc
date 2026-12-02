@@ -29,7 +29,7 @@ TEST(string_catalog_command_sampleTest, returns_exit_success_when_output_succeed
     std::string output = testing::internal::GetCapturedStdout();
 
     // Assert
-    EXPECT_EQ(EXIT_SUCCESS, exit_code); // [確認_正常系] - 終了コードが EXIT_SUCCESS であること。
+    EXPECT_EQ(EXIT_SUCCESS, exit_code);                     // [確認_正常系] - 終了コードが EXIT_SUCCESS であること。
     EXPECT_NE(std::string::npos, output.find("[English]")); // [確認_正常系] - 標準出力へ結果を出力すること。
     EXPECT_EQ(std::string::npos, errors.find("標準出力へ書き込めませんでした"));
     // [確認_正常系] - 標準出力の書き込みの失敗を診断しないこと。

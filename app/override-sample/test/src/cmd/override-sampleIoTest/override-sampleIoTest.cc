@@ -22,7 +22,8 @@
 static void disable_console_init(Mock_cplat &mock_cplat)
 {
     // テスト実行体の終了時にコンソールの設定の復元が登録されないようにする。
-    ON_CALL(mock_cplat, cplat_console_init()).WillByDefault(Return()); // [状態] - cplat_console_init() を何もしない既定動作にする。
+    ON_CALL(mock_cplat, cplat_console_init())
+        .WillByDefault(Return()); // [状態] - cplat_console_init() を何もしない既定動作にする。
 }
 // [サブ手順終了]
 
@@ -34,7 +35,7 @@ TEST(override_sampleIoTest, returns_exit_success_when_help_succeeds)
     NiceMock<Mock_stdio> mock_stdio;
     char arg0[] = "override-sample";
     char arg1[] = "--help";
-    char *argv[] = {arg0, arg1}; // [状態] - --help の引数を組み立てる。
+    char *argv[] = {arg0, arg1};      // [状態] - --help の引数を組み立てる。
     disable_console_init(mock_cplat); // [サブ手順参照 名前=override_sampleIoTest.disable_console_init]
 
     // Pre-Assert
@@ -46,8 +47,10 @@ TEST(override_sampleIoTest, returns_exit_success_when_help_succeeds)
 
     // Assert
     EXPECT_EQ(EXIT_SUCCESS, exit_code); // [確認_正常系] - __real_main() の戻り値が EXIT_SUCCESS であること。
-    EXPECT_NE(std::string::npos,
-              output.find("--help")); // [確認_正常系] - "--help" を探した output.find() の戻り値が string::npos 以外であること。
+    EXPECT_NE(
+        std::string::npos,
+        output.find(
+            "--help")); // [確認_正常系] - "--help" を探した output.find() の戻り値が string::npos 以外であること。
 }
 
 // --help の使い方の表示が失敗すれば EXIT_FAILURE を返し、標準エラー出力へ診断を出すことの確認
@@ -58,7 +61,7 @@ TEST(override_sampleIoTest, returns_exit_failure_when_help_print_usage_fails)
     NiceMock<Mock_stdio> mock_stdio;
     char arg0[] = "override-sample";
     char arg1[] = "--help";
-    char *argv[] = {arg0, arg1}; // [状態] - --help の引数を組み立てる。
+    char *argv[] = {arg0, arg1};      // [状態] - --help の引数を組み立てる。
     disable_console_init(mock_cplat); // [サブ手順参照 名前=override_sampleIoTest.disable_console_init]
 
     // Pre-Assert
@@ -69,7 +72,8 @@ TEST(override_sampleIoTest, returns_exit_failure_when_help_print_usage_fails)
     // Act
     testing::internal::CaptureStdout();
     testing::internal::CaptureStderr();
-    int exit_code = __real_main(2, argv); // [手順] - 使い方の表示が失敗する状態で --help を指定して __real_main() を呼び出す。
+    // [手順] - 使い方の表示が失敗する状態で --help を指定して __real_main() を呼び出す。
+    int exit_code = __real_main(2, argv);
     // 失敗の注入では標準エラー出力を確認し、標準出力の捕捉は後続へ漏らさないためだけに終えるため、戻り値は明示的に破棄する。
     (void)testing::internal::GetCapturedStdout();
     std::string errors = testing::internal::GetCapturedStderr();
@@ -92,7 +96,7 @@ TEST(override_sampleIoTest, returns_exit_failure_when_help_fflush_fails)
     NiceMock<Mock_stdio> mock_stdio;
     char arg0[] = "override-sample";
     char arg1[] = "--help";
-    char *argv[] = {arg0, arg1}; // [状態] - --help の引数を組み立てる。
+    char *argv[] = {arg0, arg1};      // [状態] - --help の引数を組み立てる。
     disable_console_init(mock_cplat); // [サブ手順参照 名前=override_sampleIoTest.disable_console_init]
 
     // Pre-Assert
@@ -106,7 +110,8 @@ TEST(override_sampleIoTest, returns_exit_failure_when_help_fflush_fails)
     // Act
     testing::internal::CaptureStdout();
     testing::internal::CaptureStderr();
-    int exit_code = __real_main(2, argv); // [手順] - fflush() が失敗する状態で --help を指定して __real_main() を呼び出す。
+    // [手順] - fflush() が失敗する状態で --help を指定して __real_main() を呼び出す。
+    int exit_code = __real_main(2, argv);
     // 失敗の注入では標準エラー出力を確認し、標準出力の捕捉は後続へ漏らさないためだけに終えるため、戻り値は明示的に破棄する。
     (void)testing::internal::GetCapturedStdout();
     std::string errors = testing::internal::GetCapturedStderr();
@@ -129,7 +134,7 @@ TEST(override_sampleIoTest, returns_exit_failure_when_help_ferror_fails)
     NiceMock<Mock_stdio> mock_stdio;
     char arg0[] = "override-sample";
     char arg1[] = "--help";
-    char *argv[] = {arg0, arg1}; // [状態] - --help の引数を組み立てる。
+    char *argv[] = {arg0, arg1};      // [状態] - --help の引数を組み立てる。
     disable_console_init(mock_cplat); // [サブ手順参照 名前=override_sampleIoTest.disable_console_init]
 
     // Pre-Assert
@@ -146,7 +151,8 @@ TEST(override_sampleIoTest, returns_exit_failure_when_help_ferror_fails)
     // Act
     testing::internal::CaptureStdout();
     testing::internal::CaptureStderr();
-    int exit_code = __real_main(2, argv); // [手順] - ferror() が失敗を示す状態で --help を指定して __real_main() を呼び出す。
+    // [手順] - ferror() が失敗を示す状態で --help を指定して __real_main() を呼び出す。
+    int exit_code = __real_main(2, argv);
     // 失敗の注入では標準エラー出力を確認し、標準出力の捕捉は後続へ漏らさないためだけに終えるため、戻り値は明示的に破棄する。
     (void)testing::internal::GetCapturedStdout();
     std::string errors = testing::internal::GetCapturedStderr();
@@ -168,7 +174,7 @@ TEST(override_sampleIoTest, returns_exit_success_on_normal_path)
     NiceMock<Mock_cplat> mock_cplat;
     NiceMock<Mock_stdio> mock_stdio;
     char arg0[] = "override-sample";
-    char *argv[] = {arg0}; // [状態] - 引数なしの通常の経路を組み立てる。
+    char *argv[] = {arg0};            // [状態] - 引数なしの通常の経路を組み立てる。
     disable_console_init(mock_cplat); // [サブ手順参照 名前=override_sampleIoTest.disable_console_init]
 
     // Pre-Assert
@@ -183,7 +189,8 @@ TEST(override_sampleIoTest, returns_exit_success_on_normal_path)
     // Assert
     EXPECT_EQ(EXIT_SUCCESS, exit_code); // [確認_正常系] - __real_main() の戻り値が EXIT_SUCCESS であること。
     EXPECT_NE(std::string::npos,
-              output.find("ret: ")); // [確認_正常系] - "ret: " を探した output.find() の戻り値が string::npos 以外であること。
+              output.find(
+                  "ret: ")); // [確認_正常系] - "ret: " を探した output.find() の戻り値が string::npos 以外であること。
 }
 
 // 通常の経路の終了の直前に fflush() が失敗すれば EXIT_FAILURE を返し、ferror() を呼ばないことの確認
@@ -193,7 +200,7 @@ TEST(override_sampleIoTest, returns_exit_failure_when_normal_fflush_fails)
     NiceMock<Mock_cplat> mock_cplat;
     NiceMock<Mock_stdio> mock_stdio;
     char arg0[] = "override-sample";
-    char *argv[] = {arg0}; // [状態] - 引数なしの通常の経路を組み立てる。
+    char *argv[] = {arg0};            // [状態] - 引数なしの通常の経路を組み立てる。
     disable_console_init(mock_cplat); // [サブ手順参照 名前=override_sampleIoTest.disable_console_init]
 
     // Pre-Assert
@@ -228,7 +235,7 @@ TEST(override_sampleIoTest, returns_exit_failure_when_normal_ferror_fails)
     NiceMock<Mock_cplat> mock_cplat;
     NiceMock<Mock_stdio> mock_stdio;
     char arg0[] = "override-sample";
-    char *argv[] = {arg0}; // [状態] - 引数なしの通常の経路を組み立てる。
+    char *argv[] = {arg0};            // [状態] - 引数なしの通常の経路を組み立てる。
     disable_console_init(mock_cplat); // [サブ手順参照 名前=override_sampleIoTest.disable_console_init]
 
     // Pre-Assert
@@ -266,12 +273,12 @@ TEST(override_sampleIoTest, returns_exit_failure_when_help_output_fails_on_dev_f
     NiceMock<Mock_stdio> mock_stdio;
     char arg0[] = "override-sample";
     char arg1[] = "--help";
-    char *argv[] = {arg0, arg1}; // [状態] - --help の引数を組み立てる。
-    disable_console_init(mock_cplat); // [サブ手順参照 名前=override_sampleIoTest.disable_console_init]
-    ASSERT_EQ(0, fflush(stdout)); // [状態] - 切り替える前に標準出力をフラッシュする。
-                                  // [状態確認] - fflush() の戻り値が 0 であること。
+    char *argv[] = {arg0, arg1};           // [状態] - --help の引数を組み立てる。
+    disable_console_init(mock_cplat);      // [サブ手順参照 名前=override_sampleIoTest.disable_console_init]
+    ASSERT_EQ(0, fflush(stdout));          // [状態] - 切り替える前に標準出力をフラッシュする。
+                                           // [状態確認] - fflush() の戻り値が 0 であること。
     int saved_stdout = dup(STDOUT_FILENO); // [状態] - 元の標準出力を複製する。
-    ASSERT_NE(-1, saved_stdout); // [状態確認] - dup() の戻り値が -1 以外であること。
+    ASSERT_NE(-1, saved_stdout);           // [状態確認] - dup() の戻り値が -1 以外であること。
     FILE *full_stream = freopen("/dev/full", "w", stdout); // [状態] - 標準出力を /dev/full へ切り替える。
     if (full_stream == nullptr)
     {
@@ -285,7 +292,8 @@ TEST(override_sampleIoTest, returns_exit_failure_when_help_output_fails_on_dev_f
     // Pre-Assert
 
     // Act
-    int exit_code = __real_main(2, argv); // [手順] - 標準出力を /dev/full にした状態で --help を指定して __real_main() を呼び出す。
+    // [手順] - 標準出力を /dev/full にした状態で --help を指定して __real_main() を呼び出す。
+    int exit_code = __real_main(2, argv);
     // 失敗した書き込みを捨ててから、標準出力を元へ戻す。
     __fpurge(stdout);
     clearerr(stdout);
@@ -306,12 +314,12 @@ TEST(override_sampleIoTest, returns_exit_failure_when_normal_output_fails_on_dev
     NiceMock<Mock_cplat> mock_cplat;
     NiceMock<Mock_stdio> mock_stdio;
     char arg0[] = "override-sample";
-    char *argv[] = {arg0}; // [状態] - 引数なしの通常の経路を組み立てる。
-    disable_console_init(mock_cplat); // [サブ手順参照 名前=override_sampleIoTest.disable_console_init]
-    ASSERT_EQ(0, fflush(stdout)); // [状態] - 切り替える前に標準出力をフラッシュする。
-                                  // [状態確認] - fflush() の戻り値が 0 であること。
+    char *argv[] = {arg0};                 // [状態] - 引数なしの通常の経路を組み立てる。
+    disable_console_init(mock_cplat);      // [サブ手順参照 名前=override_sampleIoTest.disable_console_init]
+    ASSERT_EQ(0, fflush(stdout));          // [状態] - 切り替える前に標準出力をフラッシュする。
+                                           // [状態確認] - fflush() の戻り値が 0 であること。
     int saved_stdout = dup(STDOUT_FILENO); // [状態] - 元の標準出力を複製する。
-    ASSERT_NE(-1, saved_stdout); // [状態確認] - dup() の戻り値が -1 以外であること。
+    ASSERT_NE(-1, saved_stdout);           // [状態確認] - dup() の戻り値が -1 以外であること。
     FILE *full_stream = freopen("/dev/full", "w", stdout); // [状態] - 標準出力を /dev/full へ切り替える。
     if (full_stream == nullptr)
     {
@@ -325,7 +333,8 @@ TEST(override_sampleIoTest, returns_exit_failure_when_normal_output_fails_on_dev
     // Pre-Assert
 
     // Act
-    int exit_code = __real_main(1, argv); // [手順] - 標準出力を /dev/full にした状態で引数なしの __real_main() を呼び出す。
+    // [手順] - 標準出力を /dev/full にした状態で引数なしの __real_main() を呼び出す。
+    int exit_code = __real_main(1, argv);
     // 失敗した書き込みを捨ててから、標準出力を元へ戻す。
     __fpurge(stdout);
     clearerr(stdout);

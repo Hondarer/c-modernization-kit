@@ -29,8 +29,8 @@ TEST(string_catalog_library_sampleTest, returns_exit_success_when_output_succeed
     std::string output = testing::internal::GetCapturedStdout();
 
     // Assert
-    EXPECT_EQ(EXIT_SUCCESS, exit_code); // [確認_正常系] - 終了コードが EXIT_SUCCESS であること。
-    EXPECT_NE(std::string::npos, output.find("delta")); // [確認_正常系] - 標準出力へ検索の結果を出力すること。
+    EXPECT_EQ(EXIT_SUCCESS, exit_code);                   // [確認_正常系] - 終了コードが EXIT_SUCCESS であること。
+    EXPECT_NE(std::string::npos, output.find("delta"));   // [確認_正常系] - 標準出力へ検索の結果を出力すること。
     EXPECT_EQ(std::string::npos, errors.find("エラー:")); // [確認_正常系] - 標準エラー出力へ診断を出さないこと。
 }
 

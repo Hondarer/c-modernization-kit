@@ -156,8 +156,8 @@ TEST(structMetaBuildTest, computes_the_same_layout_as_the_compiler)
     // Pre-Assert
 
     // Act
-    int ret = build(make_nested_ast(), &arena, &descriptors, &count,
-                    &diagnostic); // [手順] - make_nested_ast() の AST を指定して build() を呼び出す。
+    // [手順] - make_nested_ast() の AST を指定して build() を呼び出す。
+    int ret = build(make_nested_ast(), &arena, &descriptors, &count, &diagnostic);
 
     // Assert
     ASSERT_EQ(CPLAT_OK, ret); // [確認_正常系] - build() の戻り値が CPLAT_OK であること。
@@ -257,8 +257,8 @@ TEST(structMetaBuildTest, treats_char_array_as_bytes_when_requested)
     // Pre-Assert
 
     // Act
-    int ret = build(list, &arena, &descriptors, &count,
-                    &diagnostic); // [手順] - meta.kind=bytes を含む AST を指定して build() を呼び出す。
+    // [手順] - meta.kind=bytes を含む AST を指定して build() を呼び出す。
+    int ret = build(list, &arena, &descriptors, &count, &diagnostic);
 
     // Assert
     ASSERT_EQ(CPLAT_OK, ret); // [確認_正常系] - build() の戻り値が CPLAT_OK であること。
@@ -316,22 +316,20 @@ TEST(structMetaBuildTest, rejects_invalid_input)
     // Pre-Assert
 
     // Act
-    int unknown_ret = build(unknown_list, &arena, &descriptors, &count,
-                            &unknown_type); // [手順] - 未知の型名を持つ AST を指定して build() を呼び出す。
+    // [手順] - 未知の型名を持つ AST を指定して build() を呼び出す。
+    int unknown_ret = build(unknown_list, &arena, &descriptors, &count, &unknown_type);
     struct_meta_internal_arena_destroy(arena);
-    int kind_ret = build(kind_list, &arena, &descriptors, &count,
-                         &bad_kind); // [手順] - スカラーに meta.kind を指定した AST を指定して build() を呼び出す。
+    // [手順] - スカラーに meta.kind を指定した AST を指定して build() を呼び出す。
+    int kind_ret = build(kind_list, &arena, &descriptors, &count, &bad_kind);
     struct_meta_internal_arena_destroy(arena);
-    int format_ret =
-        build(format_list, &arena, &descriptors, &count,
-              &bad_format); // [手順] - スカラーに meta.format を指定した AST を指定して build() を呼び出す。
+    // [手順] - スカラーに meta.format を指定した AST を指定して build() を呼び出す。
+    int format_ret = build(format_list, &arena, &descriptors, &count, &bad_format);
     struct_meta_internal_arena_destroy(arena);
-    int cyclic_ret = build(cyclic_list, &arena, &descriptors, &count,
-                           &cyclic); // [手順] - 循環参照を持つ AST を指定して build() を呼び出す。
+    // [手順] - 循環参照を持つ AST を指定して build() を呼び出す。
+    int cyclic_ret = build(cyclic_list, &arena, &descriptors, &count, &cyclic);
     struct_meta_internal_arena_destroy(arena);
-    int null_structs = struct_meta_internal_build_descriptors(
-        nullptr, nullptr, &descriptors, &count,
-        nullptr); // [手順] - 引数に nullptr を指定して struct_meta_internal_build_descriptors() を呼び出す。
+    // [手順] - 引数に nullptr を指定して struct_meta_internal_build_descriptors() を呼び出す。
+    int null_structs = struct_meta_internal_build_descriptors(nullptr, nullptr, &descriptors, &count, nullptr);
 
     // Assert
     EXPECT_EQ(CPLAT_ERR_NOT_FOUND,
@@ -381,10 +379,10 @@ TEST(structMetaBuildTest, rejects_duplicate_member_names)
         }
     }
 
-    ASSERT_EQ(4, second_member_line); // [状態確認] - 2 つ目の "int value;" の字面が 4 行目であること。
-    ASSERT_EQ(CPLAT_OK, parse_ret);   // [状態確認] - ヘッダー文字列の構文解析が CPLAT_OK であること。
-    ASSERT_EQ('\0', diagnostic.message[0]); // [状態確認] - 構文解析が診断を残していないこと。
-    ASSERT_NE(nullptr, second_field); // [状態確認] - 2 つ目のフィールドがあること。
+    ASSERT_EQ(4, second_member_line);          // [状態確認] - 2 つ目の "int value;" の字面が 4 行目であること。
+    ASSERT_EQ(CPLAT_OK, parse_ret);            // [状態確認] - ヘッダー文字列の構文解析が CPLAT_OK であること。
+    ASSERT_EQ('\0', diagnostic.message[0]);    // [状態確認] - 構文解析が診断を残していないこと。
+    ASSERT_NE(nullptr, second_field);          // [状態確認] - 2 つ目のフィールドがあること。
     ASSERT_STREQ("value", second_field->name); // [状態確認] - 2 つ目のフィールド名が "value" であること。
     /*
      * フィールド規則は、フィールド名の字句の位置 (bison の位置情報) を記録する。
@@ -398,19 +396,17 @@ TEST(structMetaBuildTest, rejects_duplicate_member_names)
     // Pre-Assert
 
     // Act
-    int ret = build(structs, &arena, &descriptors, &count,
-                    &diagnostic); // [手順] - 同名メンバーを持つヘッダーの AST を指定して build() を呼び出す。
+    // [手順] - 同名メンバーを持つヘッダーの AST を指定して build() を呼び出す。
+    int ret = build(structs, &arena, &descriptors, &count, &diagnostic);
 
     // Assert
-    EXPECT_EQ(
-        CPLAT_ERR_CORRUPT_DESCRIPTOR,
-        ret); // [確認_異常系] - build() の戻り値が CPLAT_ERR_CORRUPT_DESCRIPTOR であること。
+    EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR,
+              ret); // [確認_異常系] - build() の戻り値が CPLAT_ERR_CORRUPT_DESCRIPTOR であること。
     EXPECT_EQ(parser_second_line,
               diagnostic.line); // [確認_異常系] - diagnostic.line が 2 つ目のメンバーの source の行であること。
-    EXPECT_NE(nullptr,
-              strstr(diagnostic.message,
-                     "メンバー名が重複しています")); // [確認_異常系] - 診断の文面に重複の説明があること。
-    EXPECT_NE(nullptr, strstr(diagnostic.message, "value")); // [確認_異常系] - 診断の文面にメンバー名があること。
+    EXPECT_NE(nullptr, strstr(diagnostic.message,
+                              "メンバー名が重複しています")); // [確認_異常系] - 診断の文面に重複の説明があること。
+    EXPECT_NE(nullptr, strstr(diagnostic.message, "value"));  // [確認_異常系] - 診断の文面にメンバー名があること。
     EXPECT_NE(nullptr,
               strstr(diagnostic.message, "duplicate_probe")); // [確認_異常系] - 診断の文面に構造体名があること。
 

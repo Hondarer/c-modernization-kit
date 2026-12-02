@@ -88,9 +88,8 @@ TEST(JsonEncodeTest, EncodesEachIntegerWidth)
     // Pre-Assert
 
     // Act
-    int ret = struct_meta_json_encode(
-        &kWidthsDescriptor, &sample,
-        &json); // [手順] - 各幅の整数値を含む構造体を指定して struct_meta_json_encode() を呼び出す。
+    // [手順] - 各幅の整数値を含む構造体を指定して struct_meta_json_encode() を呼び出す。
+    int ret = struct_meta_json_encode(&kWidthsDescriptor, &sample, &json);
 
     // Assert
     ASSERT_EQ(CPLAT_OK, ret); // [確認_正常系] - struct_meta_json_encode() の戻り値が CPLAT_OK であること。
@@ -118,9 +117,8 @@ TEST(JsonEncodeTest, encodes_64_bit_integer_limits_exactly)
     // Pre-Assert
 
     // Act
-    int actual =
-        struct_meta_json_encode(&kInteger64LimitsDescriptor, &sample,
-                                &json); // [手順] - 境界値を含む構造体を指定して struct_meta_json_encode() を呼び出す。
+    // [手順] - 境界値を含む構造体を指定して struct_meta_json_encode() を呼び出す。
+    int actual = struct_meta_json_encode(&kInteger64LimitsDescriptor, &sample, &json);
 
     // Assert
     ASSERT_EQ(CPLAT_OK, actual); // [確認_正常系] - struct_meta_json_encode() の戻り値が CPLAT_OK であること。
@@ -162,8 +160,8 @@ TEST(JsonEncodeTest, UsesGenericJsonAttributes)
     // Pre-Assert
 
     // Act
-    int ret = struct_meta_json_encode(
-        &kDescriptor, &sample, &json); // [手順] - 属性付き構造体を指定して struct_meta_json_encode() を呼び出す。
+    // [手順] - 属性付き構造体を指定して struct_meta_json_encode() を呼び出す。
+    int ret = struct_meta_json_encode(&kDescriptor, &sample, &json);
 
     // Assert
     ASSERT_EQ(CPLAT_OK, ret); // [確認_正常系] - struct_meta_json_encode() の戻り値が CPLAT_OK であること。
@@ -190,8 +188,8 @@ TEST(JsonEncodeTest, RejectsCorruptDescriptor)
     // Pre-Assert
 
     // Act
-    int actual = struct_meta_json_encode(
-        &descriptor, &sample, &json); // [手順] - 破損した記述子を指定して struct_meta_json_encode() を呼び出す。
+    // [手順] - 破損した記述子を指定して struct_meta_json_encode() を呼び出す。
+    int actual = struct_meta_json_encode(&descriptor, &sample, &json);
 
     // Assert
     EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR,
@@ -209,9 +207,8 @@ TEST(JsonEncodeTest, encodes_byte_arrays_in_selected_format)
     // Pre-Assert
 
     // Act
-    int actual = struct_meta_json_encode(
-        &kByteDescriptor, &sample,
-        &json); // [手順] - バイト配列を含む構造体を指定して struct_meta_json_encode() を呼び出す。
+    // [手順] - バイト配列を含む構造体を指定して struct_meta_json_encode() を呼び出す。
+    int actual = struct_meta_json_encode(&kByteDescriptor, &sample, &json);
 
     // Assert
     ASSERT_EQ(CPLAT_OK, actual); // [確認_正常系] - struct_meta_json_encode() の戻り値が CPLAT_OK であること。
@@ -231,10 +228,12 @@ TEST(JsonEncodeTest, encodes_byte_arrays_in_selected_format)
         255.0,
         cjson_app_cJSON_GetArrayItem(unsigned_values, 2)
             ->valuedouble); // [確認_正常系] - unsigned_values の要素 2 を取得した cjson_app_cJSON_GetArrayItem() の戻り値の valuedouble が 255.0 であること。
-    ASSERT_TRUE(cjson_app_cJSON_IsString(hex_values)); // [確認_正常系] - cjson_app_cJSON_IsString() の戻り値が true であること。
+    ASSERT_TRUE(cjson_app_cJSON_IsString(
+        hex_values)); // [確認_正常系] - cjson_app_cJSON_IsString() の戻り値が true であること。
     EXPECT_STREQ(
         "00 a5 ff",
-        cjson_app_cJSON_GetStringValue(hex_values)); // [確認_正常系] - cjson_app_cJSON_GetStringValue() の戻り値が "00 a5 ff" であること。
+        cjson_app_cJSON_GetStringValue(
+            hex_values)); // [確認_正常系] - cjson_app_cJSON_GetStringValue() の戻り値が "00 a5 ff" であること。
 
     // Cleanup
     cjson_app_cJSON_Delete(json);
@@ -256,9 +255,8 @@ TEST(JsonEncodeTest, rejects_unterminated_character_array)
     // Pre-Assert
 
     // Act
-    int actual = struct_meta_json_encode(
-        &descriptor, &sample,
-        &json); // [手順] - NUL のない配列を含む構造体を指定して struct_meta_json_encode() を呼び出す。
+    // [手順] - NUL のない配列を含む構造体を指定して struct_meta_json_encode() を呼び出す。
+    int actual = struct_meta_json_encode(&descriptor, &sample, &json);
 
     // Assert
     EXPECT_EQ(CPLAT_ERR_INVALID_ENCODING,
@@ -341,10 +339,12 @@ TEST(jsonEncodeTest, accepts_matching_floating_widths)
     int ret = struct_meta_json_encode(&descriptor, &sample, &json); // [手順] - float と double を JSON にする。
 
     // Assert
-    ASSERT_EQ(CPLAT_OK, ret);                                             // [確認_正常系] - エンコードに成功すること。
-    ASSERT_NE(nullptr, json);                                             // [確認_正常系] - JSON を出力すること。
-    ASSERT_NE(nullptr, cjson_app_cJSON_GetObjectItemCaseSensitive(json, "single")); // [確認_正常系] - float の項目があること。
-    ASSERT_NE(nullptr, cjson_app_cJSON_GetObjectItemCaseSensitive(json, "wide"));   // [確認_正常系] - double の項目があること。
+    ASSERT_EQ(CPLAT_OK, ret); // [確認_正常系] - エンコードに成功すること。
+    ASSERT_NE(nullptr, json); // [確認_正常系] - JSON を出力すること。
+    ASSERT_NE(nullptr,
+              cjson_app_cJSON_GetObjectItemCaseSensitive(json, "single")); // [確認_正常系] - float の項目があること。
+    ASSERT_NE(nullptr,
+              cjson_app_cJSON_GetObjectItemCaseSensitive(json, "wide")); // [確認_正常系] - double の項目があること。
     EXPECT_DOUBLE_EQ(1.5, cjson_app_cJSON_GetObjectItemCaseSensitive(json, "single")->valuedouble);
     // [確認_正常系] - float 値が一致すること。
     EXPECT_DOUBLE_EQ(2.5, cjson_app_cJSON_GetObjectItemCaseSensitive(json, "wide")->valuedouble);

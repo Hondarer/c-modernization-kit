@@ -44,9 +44,8 @@ TEST(structMetaIndexTest, unregistered_descriptor_is_searched_linearly)
     // Pre-Assert
 
     // Act
-    int actual = struct_meta_descriptor_find_field(
-        &kDescriptor, "age",
-        &field); // [手順] - 未登録の記述子と "age" を指定して struct_meta_descriptor_find_field() を呼び出す。
+    // [手順] - 未登録の記述子と "age" を指定して struct_meta_descriptor_find_field() を呼び出す。
+    int actual = struct_meta_descriptor_find_field(&kDescriptor, "age", &field);
 
     // Assert
     ASSERT_EQ(CPLAT_OK,
@@ -69,11 +68,10 @@ TEST(structMetaIndexTest, registered_descriptor_returns_same_fields)
     // Pre-Assert
 
     // Act
-    int register_ret =
-        struct_meta_index_register(&kDescriptor); // [手順] - 記述子を指定して struct_meta_index_register() を呼び出す。
-    int after_ret = struct_meta_descriptor_find_field(
-        &kDescriptor, "nested",
-        &after); // [手順] - 登録後の同じ記述子と "nested" を指定して struct_meta_descriptor_find_field() を呼び出す。
+    // [手順] - 記述子を指定して struct_meta_index_register() を呼び出す。
+    int register_ret = struct_meta_index_register(&kDescriptor);
+    // [手順] - 登録後の同じ記述子と "nested" を指定して struct_meta_descriptor_find_field() を呼び出す。
+    int after_ret = struct_meta_descriptor_find_field(&kDescriptor, "nested", &after);
 
     // Assert
     EXPECT_EQ(CPLAT_OK, register_ret); // [確認_正常系] - struct_meta_index_register() の戻り値が CPLAT_OK であること。
@@ -98,9 +96,8 @@ TEST(structMetaIndexTest, registered_descriptor_reports_unknown_field)
     // Pre-Assert
 
     // Act
-    int actual = struct_meta_descriptor_find_field(
-        &kDescriptor, "unknown",
-        &field); // [手順] - 存在しないフィールド名 "unknown" を指定して struct_meta_descriptor_find_field() を呼び出す。
+    // [手順] - 存在しないフィールド名 "unknown" を指定して struct_meta_descriptor_find_field() を呼び出す。
+    int actual = struct_meta_descriptor_find_field(&kDescriptor, "unknown", &field);
 
     // Assert
     EXPECT_EQ(
@@ -126,11 +123,10 @@ TEST(structMetaIndexTest, nested_descriptor_is_registered_together)
     // Pre-Assert
 
     // Act
-    int actual = struct_meta_descriptor_find_field(
-        &kNestedDescriptor, "inner",
-        &field); // [手順] - ネスト先のフィールド "inner" を指定して struct_meta_descriptor_find_field() を呼び出す。
-    int unregister_nested = struct_meta_index_unregister(
-        &kNestedDescriptor); // [手順] - ネスト先が登録済みかを確かめるため、ネスト先の記述子を指定して struct_meta_index_unregister() を呼び出す。
+    // [手順] - ネスト先のフィールド "inner" を指定して struct_meta_descriptor_find_field() を呼び出す。
+    int actual = struct_meta_descriptor_find_field(&kNestedDescriptor, "inner", &field);
+    // [手順] - ネスト先が登録済みかを確かめるため、ネスト先の記述子を指定して struct_meta_index_unregister() を呼び出す。
+    int unregister_nested = struct_meta_index_unregister(&kNestedDescriptor);
 
     // Assert
     ASSERT_EQ(
@@ -157,13 +153,12 @@ TEST(structMetaIndexTest, unregister_restores_linear_search)
     // Pre-Assert
 
     // Act
-    int unregister_ret = struct_meta_index_unregister(
-        &kDescriptor); // [手順] - 記述子を指定して struct_meta_index_unregister() を呼び出す。
-    int again_ret = struct_meta_index_unregister(
-        &kDescriptor); // [手順] - 登録解除済みの記述子を指定して struct_meta_index_unregister() を呼び出す。
-    int find_ret = struct_meta_descriptor_find_field(
-        &kDescriptor, "id",
-        &field); // [手順] - 登録解除後の記述子と "id" を指定して struct_meta_descriptor_find_field() を呼び出す。
+    // [手順] - 記述子を指定して struct_meta_index_unregister() を呼び出す。
+    int unregister_ret = struct_meta_index_unregister(&kDescriptor);
+    // [手順] - 登録解除済みの記述子を指定して struct_meta_index_unregister() を呼び出す。
+    int again_ret = struct_meta_index_unregister(&kDescriptor);
+    // [手順] - 登録解除後の記述子と "id" を指定して struct_meta_descriptor_find_field() を呼び出す。
+    int find_ret = struct_meta_descriptor_find_field(&kDescriptor, "id", &field);
 
     // Assert
     EXPECT_EQ(
@@ -193,10 +188,10 @@ TEST(structMetaIndexTest, corrupt_descriptor_keeps_same_validation_result)
     // Pre-Assert
 
     // Act
-    int register_ret = struct_meta_index_register(
-        &corrupt); // [手順] - 壊れた記述子を指定して struct_meta_index_register() を呼び出す。
-    int after = struct_meta_descriptor_validate(
-        &corrupt); // [手順] - 登録後の壊れた記述子を指定して struct_meta_descriptor_validate() を呼び出す。
+    // [手順] - 壊れた記述子を指定して struct_meta_index_register() を呼び出す。
+    int register_ret = struct_meta_index_register(&corrupt);
+    // [手順] - 登録後の壊れた記述子を指定して struct_meta_descriptor_validate() を呼び出す。
+    int after = struct_meta_descriptor_validate(&corrupt);
 
     // Assert
     EXPECT_EQ(
@@ -225,8 +220,7 @@ TEST(structMetaIndexTest, duplicate_field_names_are_corrupt_before_and_after_reg
         {"value", STRUCT_META_FIELD_SIGNED_INTEGER, 0, offsetof(DuplicateProbe, second), sizeof(int), 1, 0, nullptr,
          nullptr, nullptr, 0},
     };
-    const struct_meta_descriptor duplicate = {"DuplicateProbe", sizeof(DuplicateProbe), fields, 2, nullptr, nullptr,
-                                              0};
+    const struct_meta_descriptor duplicate = {"DuplicateProbe", sizeof(DuplicateProbe), fields, 2, nullptr, nullptr, 0};
     int distinct = struct_meta_descriptor_validate(&kDescriptor);
     int before = struct_meta_descriptor_validate(&duplicate);
 
@@ -238,10 +232,10 @@ TEST(structMetaIndexTest, duplicate_field_names_are_corrupt_before_and_after_reg
     // Pre-Assert
 
     // Act
-    int register_ret = struct_meta_index_register(
-        &duplicate); // [手順] - 同名フィールドを持つ記述子を指定して struct_meta_index_register() を呼び出す。
-    int after = struct_meta_descriptor_validate(
-        &duplicate); // [手順] - 登録後の同じ記述子を指定して struct_meta_descriptor_validate() を呼び出す。
+    // [手順] - 同名フィールドを持つ記述子を指定して struct_meta_index_register() を呼び出す。
+    int register_ret = struct_meta_index_register(&duplicate);
+    // [手順] - 登録後の同じ記述子を指定して struct_meta_descriptor_validate() を呼び出す。
+    int after = struct_meta_descriptor_validate(&duplicate);
 
     // Assert
     EXPECT_EQ(
@@ -263,10 +257,10 @@ TEST(structMetaIndexTest, rejects_invalid_arguments)
     // Pre-Assert
 
     // Act
-    int register_ret = struct_meta_index_register(
-        nullptr); // [手順] - nullptr の記述子を指定して struct_meta_index_register() を呼び出す。
-    int unregister_ret = struct_meta_index_unregister(
-        nullptr); // [手順] - nullptr の記述子を指定して struct_meta_index_unregister() を呼び出す。
+    // [手順] - nullptr の記述子を指定して struct_meta_index_register() を呼び出す。
+    int register_ret = struct_meta_index_register(nullptr);
+    // [手順] - nullptr の記述子を指定して struct_meta_index_unregister() を呼び出す。
+    int unregister_ret = struct_meta_index_unregister(nullptr);
 
     // Assert
     EXPECT_EQ(
@@ -319,8 +313,8 @@ TEST(structMetaIndexTest, repeated_register_and_unregister_does_not_grow_registr
     }
     registry = test_struct_meta_index_registry();
     ASSERT_NE(nullptr, registry); // [状態確認] - 登録簿が構築されていること。
-    int count_ret = cplat_hashtable_count_status(
-        registry, &in_use, &deleted, &empty); // [手順] - cplat_hashtable_count_status() で登録簿の件数を取得する。
+    // [手順] - cplat_hashtable_count_status() で登録簿の件数を取得する。
+    int count_ret = cplat_hashtable_count_status(registry, &in_use, &deleted, &empty);
 
     // Assert
     EXPECT_EQ(0, register_failures);   // [確認_正常系] - struct_meta_index_register() がすべて CPLAT_OK を返すこと。

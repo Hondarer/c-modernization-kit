@@ -73,7 +73,8 @@ TEST(jsonFileTest, save_returns_error_when_close_fails)
     int ret = struct_meta_json_file_save(&kDescriptor, &sample, path.c_str()); // [手順] - JSON を保存する。
 
     // Assert
-    EXPECT_EQ(CPLAT_ERR_UNKNOWN, ret); // [確認_異常系] - struct_meta_json_file_save() の戻り値が CPLAT_ERR_UNKNOWN であること。
+    EXPECT_EQ(CPLAT_ERR_UNKNOWN,
+              ret); // [確認_異常系] - struct_meta_json_file_save() の戻り値が CPLAT_ERR_UNKNOWN であること。
 
     // Cleanup
     (void)std::remove(path.c_str());

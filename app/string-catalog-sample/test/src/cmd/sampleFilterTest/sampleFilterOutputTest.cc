@@ -95,9 +95,8 @@ TEST_F(sampleFilterOutputTest, unmatched_trace_uses_category_level_directly)
     // Pre-Assert
 
     // Act
-    actual_ret = sample_worker_trace_key_job_failed(
-        (uint64_t)1,
-        2); // [手順] - 作成直後 (何も一致しない) のスロットの状態で、1 と 2 を指定して sample_worker_trace_key_job_failed() を呼び出す。
+    // [手順] - 作成直後 (何も一致しない) のスロットの状態で、1 と 2 を指定して sample_worker_trace_key_job_failed() を呼び出す。
+    actual_ret = sample_worker_trace_key_job_failed((uint64_t)1, 2);
 
     // Assert
     EXPECT_EQ(CPLAT_OK,
@@ -135,8 +134,8 @@ TEST_F(sampleFilterOutputTest, matched_trace_uses_forced_level)
     // Pre-Assert
 
     // Act
-    actual_ret = sample_worker_trace_key_job_failed(
-        (uint64_t)1, 2); // [手順] - 一致する状態で、1 と 2 を指定して sample_worker_trace_key_job_failed() を呼び出す。
+    // [手順] - 一致する状態で、1 と 2 を指定して sample_worker_trace_key_job_failed() を呼び出す。
+    actual_ret = sample_worker_trace_key_job_failed((uint64_t)1, 2);
 
     // Assert
     EXPECT_EQ(CPLAT_OK,
@@ -168,8 +167,8 @@ TEST_F(sampleFilterOutputTest, write_without_configuration_returns_invalid_argum
     // Pre-Assert
 
     // Act
-    actual_ret = sample_worker_trace_key_job_failed(
-        (uint64_t)1, 2); // [手順] - 未設定の状態で、1 と 2 を指定して sample_worker_trace_key_job_failed() を呼び出す。
+    // [手順] - 未設定の状態で、1 と 2 を指定して sample_worker_trace_key_job_failed() を呼び出す。
+    actual_ret = sample_worker_trace_key_job_failed((uint64_t)1, 2);
 
     // Assert
     EXPECT_EQ(
@@ -192,8 +191,8 @@ TEST_F(sampleFilterOutputTest, worker_wait_failed_trace_uses_error_level_with_re
     // Pre-Assert
 
     // Act
-    actual_ret = sample_worker_trace_key_worker_wait_failed(
-        (uint32_t)3, (int32_t)-7); // [手順] - 3 と -7 を指定して sample_worker_trace_key_worker_wait_failed() を呼び出す。
+    // [手順] - 3 と -7 を指定して sample_worker_trace_key_worker_wait_failed() を呼び出す。
+    actual_ret = sample_worker_trace_key_worker_wait_failed((uint32_t)3, (int32_t)-7);
 
     // Assert
     EXPECT_EQ(

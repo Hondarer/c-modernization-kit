@@ -26,8 +26,8 @@ TEST(structMetaParseDocTest, joins_brief_tags_in_source_order)
     // Pre-Assert
 
     // Act
-    char *actual = struct_meta_internal_parse_brief_from_doc(
-        comment, 0); // [手順] - 2 個の @brief と別タグを含むコメントから説明を取り出す。
+    // [手順] - 2 個の @brief と別タグを含むコメントから説明を取り出す。
+    char *actual = struct_meta_internal_parse_brief_from_doc(comment, 0);
 
     // Assert
     EXPECT_STREQ("最初の 説明です。 続きです。\n次の説明です。",
@@ -49,8 +49,8 @@ TEST(structMetaParseDocTest, ignores_empty_brief_tag)
     // Pre-Assert
 
     // Act
-    char *actual = struct_meta_internal_parse_brief_from_doc(
-        comment, 0); // [手順] - 空の @brief と本文のある @brief を含むコメントから説明を取り出す。
+    // [手順] - 空の @brief と本文のある @brief を含むコメントから説明を取り出す。
+    char *actual = struct_meta_internal_parse_brief_from_doc(comment, 0);
 
     // Assert
     EXPECT_STREQ("有効な説明です。",
@@ -73,8 +73,8 @@ TEST(structMetaParseDocTest, ignores_non_brief_tags)
     // Pre-Assert
 
     // Act
-    char *actual = struct_meta_internal_parse_brief_from_doc(
-        comment, 0); // [手順] - 別タグと文中の表記を含むコメントから説明を取り出す。
+    // [手順] - 別タグと文中の表記を含むコメントから説明を取り出す。
+    char *actual = struct_meta_internal_parse_brief_from_doc(comment, 0);
 
     // Assert
     EXPECT_STREQ("正しい説明です。",
@@ -94,9 +94,9 @@ TEST(structMetaParseDocTest, parses_generic_attributes_and_removes_them_from_bri
     // Pre-Assert
 
     // Act
-    struct_meta_internal_parse_doc_attrs actual = struct_meta_internal_parse_doc_attrs_from_raw(
-        comment, 1, 10,
-        &diagnostic); // [手順] - 汎用属性を含む後置コメントを指定して struct_meta_internal_parse_doc_attrs_from_raw() を呼び出す。
+    // [手順] - 汎用属性を含む後置コメントを指定して struct_meta_internal_parse_doc_attrs_from_raw() を呼び出す。
+    struct_meta_internal_parse_doc_attrs actual =
+        struct_meta_internal_parse_doc_attrs_from_raw(comment, 1, 10, &diagnostic);
 
     // Assert
     EXPECT_EQ(0, actual.invalid); // [確認_正常系] - actual.invalid が 0 であること。
@@ -127,9 +127,9 @@ TEST(structMetaParseDocTest, rejects_duplicate_attributes)
     // Pre-Assert
 
     // Act
-    struct_meta_internal_parse_doc_attrs actual = struct_meta_internal_parse_doc_attrs_from_raw(
-        comment, 1, 20,
-        &diagnostic); // [手順] - 重複する属性を含むコメントを指定して struct_meta_internal_parse_doc_attrs_from_raw() を呼び出す。
+    // [手順] - 重複する属性を含むコメントを指定して struct_meta_internal_parse_doc_attrs_from_raw() を呼び出す。
+    struct_meta_internal_parse_doc_attrs actual =
+        struct_meta_internal_parse_doc_attrs_from_raw(comment, 1, 20, &diagnostic);
 
     // Assert
     EXPECT_NE(
@@ -155,9 +155,9 @@ TEST(structMetaParseDocTest, rejects_duplicate_attributes_across_comments)
     // Pre-Assert
 
     // Act
-    struct_meta_internal_parse_doc_attrs actual = struct_meta_internal_parse_doc_attrs_choose(
-        prefix, postfix, 21,
-        &diagnostic); // [手順] - 同じ属性名を持つ前置と後置コメントを指定して struct_meta_internal_parse_doc_attrs_choose() を呼び出す。
+    // [手順] - 同じ属性名を持つ前置と後置コメントを指定して struct_meta_internal_parse_doc_attrs_choose() を呼び出す。
+    struct_meta_internal_parse_doc_attrs actual =
+        struct_meta_internal_parse_doc_attrs_choose(prefix, postfix, 21, &diagnostic);
 
     // Assert
     EXPECT_NE(
@@ -176,9 +176,9 @@ TEST(structMetaParseDocTest, does_not_convert_legacy_json_commands)
     // Pre-Assert
 
     // Act
-    struct_meta_internal_parse_doc_attrs actual = struct_meta_internal_parse_doc_attrs_from_raw(
-        comment, 1, 22,
-        &diagnostic); // [手順] - 廃止した JSON 固有コマンドを含むコメントを指定して struct_meta_internal_parse_doc_attrs_from_raw() を呼び出す。
+    // [手順] - 廃止した JSON 固有コマンドを含むコメントを指定して struct_meta_internal_parse_doc_attrs_from_raw() を呼び出す。
+    struct_meta_internal_parse_doc_attrs actual =
+        struct_meta_internal_parse_doc_attrs_from_raw(comment, 1, 22, &diagnostic);
 
     // Assert
     EXPECT_EQ(
@@ -205,21 +205,21 @@ TEST(structMetaParseDocTest, rejects_invalid_attribute_forms)
     // Pre-Assert
 
     // Act
-    struct_meta_internal_parse_doc_attrs empty_key_result = struct_meta_internal_parse_doc_attrs_from_raw(
-        empty_key, 1, 30,
-        &diagnostic); // [手順] - 空の属性名を指定して struct_meta_internal_parse_doc_attrs_from_raw() を呼び出す。
-    struct_meta_internal_parse_doc_attrs empty_value_result = struct_meta_internal_parse_doc_attrs_from_raw(
-        empty_value, 1, 31,
-        &diagnostic); // [手順] - 空の属性値を指定して struct_meta_internal_parse_doc_attrs_from_raw() を呼び出す。
-    struct_meta_internal_parse_doc_attrs invalid_key_result = struct_meta_internal_parse_doc_attrs_from_raw(
-        invalid_key, 1, 32,
-        &diagnostic); // [手順] - 空白を含む属性名を指定して struct_meta_internal_parse_doc_attrs_from_raw() を呼び出す。
-    struct_meta_internal_parse_doc_attrs missing_close_result = struct_meta_internal_parse_doc_attrs_from_raw(
-        missing_close, 1, 33,
-        &diagnostic); // [手順] - 閉じ波括弧が無い属性を指定して struct_meta_internal_parse_doc_attrs_from_raw() を呼び出す。
-    struct_meta_internal_parse_doc_attrs multiline_result = struct_meta_internal_parse_doc_attrs_from_raw(
-        multiline, 1, 34,
-        &diagnostic); // [手順] - 改行を含む属性値を指定して struct_meta_internal_parse_doc_attrs_from_raw() を呼び出す。
+    // [手順] - 空の属性名を指定して struct_meta_internal_parse_doc_attrs_from_raw() を呼び出す。
+    struct_meta_internal_parse_doc_attrs empty_key_result =
+        struct_meta_internal_parse_doc_attrs_from_raw(empty_key, 1, 30, &diagnostic);
+    // [手順] - 空の属性値を指定して struct_meta_internal_parse_doc_attrs_from_raw() を呼び出す。
+    struct_meta_internal_parse_doc_attrs empty_value_result =
+        struct_meta_internal_parse_doc_attrs_from_raw(empty_value, 1, 31, &diagnostic);
+    // [手順] - 空白を含む属性名を指定して struct_meta_internal_parse_doc_attrs_from_raw() を呼び出す。
+    struct_meta_internal_parse_doc_attrs invalid_key_result =
+        struct_meta_internal_parse_doc_attrs_from_raw(invalid_key, 1, 32, &diagnostic);
+    // [手順] - 閉じ波括弧が無い属性を指定して struct_meta_internal_parse_doc_attrs_from_raw() を呼び出す。
+    struct_meta_internal_parse_doc_attrs missing_close_result =
+        struct_meta_internal_parse_doc_attrs_from_raw(missing_close, 1, 33, &diagnostic);
+    // [手順] - 改行を含む属性値を指定して struct_meta_internal_parse_doc_attrs_from_raw() を呼び出す。
+    struct_meta_internal_parse_doc_attrs multiline_result =
+        struct_meta_internal_parse_doc_attrs_from_raw(multiline, 1, 34, &diagnostic);
 
     // Assert
     EXPECT_NE(
@@ -279,12 +279,13 @@ TEST(structMetaParseDocTest, reports_start_line_of_multiline_prefix_comment_with
     // Pre-Assert
 
     // Act
-    int ret = parse_text(header, &structs, &diagnostic); // [手順] - 複数行の前置コメントに不正な属性を持つヘッダーを解析する。
+    // [手順] - 複数行の前置コメントに不正な属性を持つヘッダーを解析する。
+    int ret = parse_text(header, &structs, &diagnostic);
 
     // Assert
-    EXPECT_NE(0, ret);              // [確認_異常系] - 解析が失敗すること。
-    EXPECT_EQ(4, diagnostic.line);  // [確認_異常系] - diagnostic.line が前置コメントの開始行 (4) であること。
-    EXPECT_EQ(nullptr, structs);    // [確認_異常系] - 解析結果が返らないこと。
+    EXPECT_NE(0, ret);             // [確認_異常系] - 解析が失敗すること。
+    EXPECT_EQ(4, diagnostic.line); // [確認_異常系] - diagnostic.line が前置コメントの開始行 (4) であること。
+    EXPECT_EQ(nullptr, structs);   // [確認_異常系] - 解析結果が返らないこと。
 }
 
 // 後置コメントの属性の誤りが、そのコメントの行を返すことの確認
@@ -305,9 +306,9 @@ TEST(structMetaParseDocTest, reports_line_of_postfix_comment_with_invalid_attrib
     int ret = parse_text(header, &structs, &diagnostic); // [手順] - 後置コメントに不正な属性を持つヘッダーを解析する。
 
     // Assert
-    EXPECT_NE(0, ret);              // [確認_異常系] - 解析が失敗すること。
-    EXPECT_EQ(4, diagnostic.line);  // [確認_異常系] - diagnostic.line が後置コメントの行 (4) であること。
-    EXPECT_EQ(nullptr, structs);    // [確認_異常系] - 解析結果が返らないこと。
+    EXPECT_NE(0, ret);             // [確認_異常系] - 解析が失敗すること。
+    EXPECT_EQ(4, diagnostic.line); // [確認_異常系] - diagnostic.line が後置コメントの行 (4) であること。
+    EXPECT_EQ(nullptr, structs);   // [確認_異常系] - 解析結果が返らないこと。
 }
 
 // long のメンバーの拒否が、型と名前が別の行でも long の字句の行を返すことの確認
@@ -335,14 +336,14 @@ TEST(structMetaParseDocTest, reports_line_of_long_keyword_when_type_and_name_are
 
     // Act
     int ret = parse_text(header, &structs, &diagnostic); // [手順] - 型と名前が別の行にある long のメンバーを解析する。
-    int unsigned_ret = parse_text(unsigned_header, &unsigned_structs,
-                                  &unsigned_diagnostic); // [手順] - 3 行にわたる unsigned long のメンバーを解析する。
+    // [手順] - 3 行にわたる unsigned long のメンバーを解析する。
+    int unsigned_ret = parse_text(unsigned_header, &unsigned_structs, &unsigned_diagnostic);
 
     // Assert
-    EXPECT_NE(0, ret);                       // [確認_異常系] - long の解析が失敗すること。
-    EXPECT_EQ(3, diagnostic.line);           // [確認_異常系] - diagnostic.line が long の行 (3) であること。
-    EXPECT_NE(0, unsigned_ret);              // [確認_異常系] - unsigned long の解析が失敗すること。
-    EXPECT_EQ(5, unsigned_diagnostic.line);  // [確認_異常系] - diagnostic.line が long の行 (5) であること。
+    EXPECT_NE(0, ret);                      // [確認_異常系] - long の解析が失敗すること。
+    EXPECT_EQ(3, diagnostic.line);          // [確認_異常系] - diagnostic.line が long の行 (3) であること。
+    EXPECT_NE(0, unsigned_ret);             // [確認_異常系] - unsigned long の解析が失敗すること。
+    EXPECT_EQ(5, unsigned_diagnostic.line); // [確認_異常系] - diagnostic.line が long の行 (5) であること。
 }
 
 // 構文エラーが、誤りを検出した字句の行を返すことの確認
@@ -363,8 +364,8 @@ TEST(structMetaParseDocTest, reports_line_of_token_that_caused_syntax_error)
     int ret = parse_text(header, &structs, &diagnostic); // [手順] - 4 行目に構文エラーのあるヘッダーを解析する。
 
     // Assert
-    EXPECT_NE(0, ret);              // [確認_異常系] - 解析が失敗すること。
-    EXPECT_EQ(4, diagnostic.line);  // [確認_異常系] - diagnostic.line が誤りの字句の行 (4) であること。
+    EXPECT_NE(0, ret);             // [確認_異常系] - 解析が失敗すること。
+    EXPECT_EQ(4, diagnostic.line); // [確認_異常系] - diagnostic.line が誤りの字句の行 (4) であること。
 }
 
 // 複数行にわたるフィールドの宣言と構造体の AST の line が、名前の行であることの確認
@@ -388,12 +389,12 @@ TEST(structMetaParseDocTest, records_name_line_for_multiline_field_and_struct)
     int ret = parse_text(header, &structs, &diagnostic); // [手順] - 型と名前が別の行にある宣言を解析する。
 
     // Assert
-    ASSERT_EQ(0, ret);                          // [確認_正常系] - 解析が成功すること。
-    ASSERT_NE(nullptr, structs);                // [確認_正常系] - 解析結果が返ること。
-    ASSERT_NE(nullptr, structs->head);          // [確認_正常系] - 構造体があること。
-    ASSERT_NE(nullptr, structs->head->fields);  // [確認_正常系] - フィールドがあること。
-    EXPECT_EQ(5, structs->head->fields->line);  // [確認_正常系] - フィールドの line が名前の行 (5) であること。
-    EXPECT_EQ(8, structs->head->line);          // [確認_正常系] - 構造体の line が typedef の名前の行 (8) であること。
+    ASSERT_EQ(0, ret);                         // [確認_正常系] - 解析が成功すること。
+    ASSERT_NE(nullptr, structs);               // [確認_正常系] - 解析結果が返ること。
+    ASSERT_NE(nullptr, structs->head);         // [確認_正常系] - 構造体があること。
+    ASSERT_NE(nullptr, structs->head->fields); // [確認_正常系] - フィールドがあること。
+    EXPECT_EQ(5, structs->head->fields->line); // [確認_正常系] - フィールドの line が名前の行 (5) であること。
+    EXPECT_EQ(8, structs->head->line);         // [確認_正常系] - 構造体の line が typedef の名前の行 (8) であること。
 
     // Cleanup
     struct_meta_internal_parse_struct_list_destroy(structs);

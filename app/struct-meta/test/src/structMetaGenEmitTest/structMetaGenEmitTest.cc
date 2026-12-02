@@ -291,24 +291,22 @@ TEST(structMetaGenEmitTest, duplicate_member_header_fails_before_emit)
     // Pre-Assert
 
     // Act
-    int ret = struct_meta_catalog_create_from_header_text(
-        header, strlen(header), &catalog,
-        &diagnostic); // [手順] - 同名メンバーを持つヘッダー文字列からカタログを作る。
+    // [手順] - 同名メンバーを持つヘッダー文字列からカタログを作る。
+    int ret = struct_meta_catalog_create_from_header_text(header, strlen(header), &catalog, &diagnostic);
 
     // Assert
     EXPECT_EQ(
         CPLAT_ERR_CORRUPT_DESCRIPTOR,
         ret); // [確認_異常系] - struct_meta_catalog_create_from_header_text() の戻り値が CPLAT_ERR_CORRUPT_DESCRIPTOR であること。
-    EXPECT_EQ(nullptr, catalog);   // [確認_異常系] - カタログが作られず、生成へ進まないこと。
+    EXPECT_EQ(nullptr, catalog); // [確認_異常系] - カタログが作られず、生成へ進まないこと。
     /*
      * 2 つ目の "int value;" の字面は 4 行目である。フィールド規則は、フィールド名の字句の位置
      * (bison の位置情報) を記録するため、診断の行も 4 行目になる。
      */
     EXPECT_EQ(4, diagnostic.line); // [確認_異常系] - diagnostic.line が 2 つ目のメンバーの source の行 (4) であること。
-    EXPECT_NE(nullptr,
-              strstr(diagnostic.message,
-                     "メンバー名が重複しています")); // [確認_異常系] - 診断の文面に重複の説明があること。
-    EXPECT_NE(nullptr, strstr(diagnostic.message, "value")); // [確認_異常系] - 診断の文面にメンバー名があること。
+    EXPECT_NE(nullptr, strstr(diagnostic.message,
+                              "メンバー名が重複しています")); // [確認_異常系] - 診断の文面に重複の説明があること。
+    EXPECT_NE(nullptr, strstr(diagnostic.message, "value"));  // [確認_異常系] - 診断の文面にメンバー名があること。
     EXPECT_NE(nullptr,
               strstr(diagnostic.message, "duplicate_probe")); // [確認_異常系] - 診断の文面に構造体名があること。
 }
