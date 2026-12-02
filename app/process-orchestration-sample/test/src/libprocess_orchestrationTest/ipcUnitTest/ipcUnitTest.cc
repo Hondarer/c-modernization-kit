@@ -289,7 +289,8 @@ TEST_P(IpcBackendTest, ManyIdlePersistentConnectionsDoNotStarveWorkers)
     pos_ipc_server_options opts{};
     opts.worker_count = 2U;
     opts.max_connections = 16U;
-    opts.idle_timeout = span_ms(10000);
+    opts.idle_timeout.control = CPLAT_TIMESPAN_CONTROL_VALUE;
+    opts.idle_timeout.value = span_ms(10000);
     pos_ipc_server *server = nullptr;
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&ep, &opts, &server, nullptr));
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodEcho, echo_handler, nullptr));
@@ -333,7 +334,8 @@ TEST_P(IpcBackendTest, IdleTimeoutDisconnectsAndClientReconnects)
     pos_ipc_server_options opts{};
     opts.worker_count = 2U;
     opts.max_connections = 8U;
-    opts.idle_timeout = span_ms(200);
+    opts.idle_timeout.control = CPLAT_TIMESPAN_CONTROL_VALUE;
+    opts.idle_timeout.value = span_ms(200);
     pos_ipc_server *server = nullptr;
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&ep, &opts, &server, nullptr));
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodEcho, echo_handler, nullptr));
@@ -481,6 +483,8 @@ TEST_P(IpcBackendTest, RejectsInvalidTimeoutSpans)
 {
     const pos_ipc_endpoint ep = make_endpoint("invalid-timeout");
     const cplat_timespan negative = span_ms(-1);
+    const cplat_timespan infinite_span = cplat_timespan_infinity();
+    const cplat_timespan zero_span = cplat_timespan_zero();
     const cplat_timespan non_normalized = {0, 1000000000};
     pos_ipc_server_options options{};
     pos_ipc_server *server = nullptr;
@@ -493,16 +497,52 @@ TEST_P(IpcBackendTest, RejectsInvalidTimeoutSpans)
     EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, pos_ipc_client_open(&ep, negative, &client, nullptr));
     EXPECT_EQ(nullptr, client);
 
-    options.idle_timeout = cplat_timespan_infinity();
-    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, pos_ipc_server_create(&ep, &options, &server, nullptr));
-    EXPECT_EQ(nullptr, server);
+    options.idle_timeout.control = CPLAT_TIMESPAN_CONTROL_VALUE; // [手順] - アイドルを「値」にする。
+    options.idle_timeout.value = infinite_span;                  // [手順] - アイドルに無期限を指定する。
+    EXPECT_EQ(
+        CPLAT_ERR_INVALID_ARGUMENT,
+        pos_ipc_server_create(&ep, &options, &server, nullptr)); // [確認_異常系] - 無期限のアイドルを拒否すること。
+    EXPECT_EQ(nullptr, server);                                  // [確認_異常系] - server が生成されないこと。
 
-    options.idle_timeout = span_ms(1);
-    options.io_timeout = negative;
-    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, pos_ipc_server_create(&ep, &options, &server, nullptr));
-    EXPECT_EQ(nullptr, server);
+    options = {};                                                // [手順] - options をゼロ初期化し直す。
+    options.idle_timeout.control = CPLAT_TIMESPAN_CONTROL_VALUE; // [手順] - アイドルを「値」にする。
+    options.idle_timeout.value = span_ms(1);                     // [手順] - アイドルに 1 ms を指定する。
+    options.io_timeout.control = CPLAT_TIMESPAN_CONTROL_VALUE;   // [手順] - 入出力を「値」にする。
+    options.io_timeout.value = negative;                         // [手順] - 入出力に負値を指定する。
+    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT,
+              pos_ipc_server_create(&ep, &options, &server, nullptr)); // [確認_異常系] - 負値の入出力を拒否すること。
+    EXPECT_EQ(nullptr, server);                                        // [確認_異常系] - server が生成されないこと。
 
-    options.io_timeout = cplat_timespan_zero();
+    options = {};                                                // [手順] - options をゼロ初期化し直す。
+    options.idle_timeout.control = CPLAT_TIMESPAN_CONTROL_VALUE; // [手順] - アイドルを「値」にする。
+    options.idle_timeout.value = zero_span;                      // [手順] - アイドルに時間幅 0 を指定する。
+    EXPECT_EQ(
+        CPLAT_ERR_INVALID_ARGUMENT,
+        pos_ipc_server_create(&ep, &options, &server, nullptr)); // [確認_異常系] - 時間幅 0 のアイドルを拒否すること。
+    EXPECT_EQ(nullptr, server);                                  // [確認_異常系] - server が生成されないこと。
+
+    options = {};                                              // [手順] - options をゼロ初期化し直す。
+    options.io_timeout.control = CPLAT_TIMESPAN_CONTROL_VALUE; // [手順] - 入出力を「値」にする。
+    options.io_timeout.value = zero_span;                      // [手順] - 入出力に時間幅 0 を指定する。
+    EXPECT_EQ(
+        CPLAT_ERR_INVALID_ARGUMENT,
+        pos_ipc_server_create(&ep, &options, &server, nullptr)); // [確認_異常系] - 時間幅 0 の入出力を拒否すること。
+    EXPECT_EQ(nullptr, server);                                  // [確認_異常系] - server が生成されないこと。
+
+    options = {};                                                   // [手順] - options をゼロ初期化し直す。
+    options.idle_timeout.control = CPLAT_TIMESPAN_CONTROL_DISABLED; // [手順] - アイドルを「無効」にする。
+    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT,
+              pos_ipc_server_create(&ep, &options, &server, nullptr)); // [確認_異常系] - 無効のアイドルを拒否すること。
+    EXPECT_EQ(nullptr, server);                                        // [確認_異常系] - server が生成されないこと。
+
+    options = {}; // [手順] - options をゼロ初期化し直す。
+    options.idle_timeout.control =
+        static_cast<cplat_timespan_control>(3); // [手順] - アイドルに未定義の制御種別を指定する。
+    EXPECT_EQ(
+        CPLAT_ERR_INVALID_ARGUMENT,
+        pos_ipc_server_create(&ep, &options, &server, nullptr)); // [確認_異常系] - 未定義の制御種別を拒否すること。
+    EXPECT_EQ(nullptr, server);                                  // [確認_異常系] - server が生成されないこと。
+
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&ep, nullptr, &server, nullptr));
     EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, pos_ipc_server_stop(server, negative, nullptr));
     pos_ipc_server_dispose(server);
@@ -636,7 +676,8 @@ TEST_P(IpcBackendTest, RepeatedIdleDisconnectsAreSafe)
     pos_ipc_server_options opts{};
     opts.worker_count = 2U;
     opts.max_connections = 16U;
-    opts.idle_timeout = span_ms(100);
+    opts.idle_timeout.control = CPLAT_TIMESPAN_CONTROL_VALUE;
+    opts.idle_timeout.value = span_ms(100);
     pos_ipc_server *server = nullptr;
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&ep, &opts, &server, nullptr));
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodEcho, echo_handler, nullptr));

@@ -62,6 +62,8 @@ struct pos_ipc_server
 {
     pos_ipc_resolved_endpoint resolved;
     pos_ipc_server_options options;
+    cplat_timespan idle_timeout; /**< 解決後の持続接続アイドル切断期限。 */
+    cplat_timespan io_timeout;   /**< 解決後の 1 要求の送受信タイムアウト。 */
     const pos_ipc_transport_ops *ops;
     pos_ipc_transport_listener *listener;
     pos_ipc_transport_reactor *reactor;
@@ -238,6 +240,16 @@ static int find_handler_locked(const pos_ipc_server *server, uint32_t method_id,
 static cplat_monotonic_time monotonic_now(void);
 static int interval_elapsed(cplat_monotonic_time now, cplat_monotonic_time start, cplat_timespan interval);
 
+/**
+ *  @brief          時間の設定項目を解決し、検査します。
+ *  @param[in]      setting          設定項目。NULL 不可。
+ *  @param[in]      default_seconds  既定値 [s]。
+ *  @param[out]     timeout_out      解決後の時間幅。NULL 不可。失敗時は変更しません。
+ *  @return         成功時は CPLAT_OK、受理できない制御種別または時間幅の場合は CPLAT_ERR_INVALID_ARGUMENT を返します。
+ */
+static int resolve_timeout_setting(const cplat_timespan_setting *setting, int64_t default_seconds,
+                                   cplat_timespan *timeout_out);
+
 /* Doxygen コメントは、宣言に記載 */
 
 int POS_API pos_ipc_server_create(const pos_ipc_endpoint *endpoint, const pos_ipc_server_options *options,
@@ -303,34 +315,19 @@ int POS_API pos_ipc_server_create(const pos_ipc_endpoint *endpoint, const pos_ip
         server->options.max_payload_size = POS_IPC_DEFAULT_MAX_PAYLOAD_SIZE;
     }
 
-    if (cplat_timespan_is_zero(server->options.idle_timeout))
-    {
-        rc = cplat_timespan_from_seconds(POS_IPC_DEFAULT_IDLE_TIMEOUT_SECONDS, &server->options.idle_timeout);
-        if (rc != CPLAT_OK)
-        {
-            free(server);
-            return rc;
-        }
-    }
-
-    if (cplat_timespan_is_zero(server->options.io_timeout))
-    {
-        rc = cplat_timespan_from_seconds(POS_IPC_DEFAULT_IO_TIMEOUT_SECONDS, &server->options.io_timeout);
-        if (rc != CPLAT_OK)
-        {
-            free(server);
-            return rc;
-        }
-    }
-
-    if ((pos_ipc_timespan_is_valid_timeout(server->options.idle_timeout) == 0) ||
-        cplat_timespan_is_infinity(server->options.idle_timeout) ||
-        cplat_timespan_is_zero(server->options.idle_timeout) ||
-        (pos_ipc_timespan_is_valid_timeout(server->options.io_timeout) == 0) ||
-        cplat_timespan_is_infinity(server->options.io_timeout) || cplat_timespan_is_zero(server->options.io_timeout))
+    rc = resolve_timeout_setting(&server->options.idle_timeout, POS_IPC_DEFAULT_IDLE_TIMEOUT_SECONDS,
+                                 &server->idle_timeout);
+    if (rc != CPLAT_OK)
     {
         free(server);
-        return CPLAT_ERR_INVALID_ARGUMENT;
+        return rc;
+    }
+
+    rc = resolve_timeout_setting(&server->options.io_timeout, POS_IPC_DEFAULT_IO_TIMEOUT_SECONDS, &server->io_timeout);
+    if (rc != CPLAT_OK)
+    {
+        free(server);
+        return rc;
     }
 
     rc = cplat_local_lock_create(&server->lock);
@@ -980,7 +977,7 @@ static void process_request(pos_ipc_server *server, pos_ipc_worker_ctx *ctx, pos
     /* 応答の送信は、最大 io_timeout の間、ワーカーを占有する。 */
     {
         pos_ipc_deadline deadline;
-        rc = pos_ipc_deadline_from_timeout(server->options.io_timeout, &deadline);
+        rc = pos_ipc_deadline_from_timeout(server->io_timeout, &deadline);
         if (rc == CPLAT_OK)
         {
             rc = pos_ipc_frame_send(server->ops, slot->conn, &resp_hdr, (resp_size > 0U) ? ctx->response_buffer : NULL,
@@ -1084,11 +1081,11 @@ static void sweep_idle_connections(pos_ipc_server *server)
 
         if (slot->rx_started != 0)
         {
-            expired = interval_elapsed(now, slot->rx_start_time, server->options.io_timeout);
+            expired = interval_elapsed(now, slot->rx_start_time, server->io_timeout);
         }
         else
         {
-            expired = interval_elapsed(now, slot->last_activity_time, server->options.idle_timeout);
+            expired = interval_elapsed(now, slot->last_activity_time, server->idle_timeout);
         }
 
         if (expired != 0)
@@ -1211,4 +1208,42 @@ static int interval_elapsed(cplat_monotonic_time now, cplat_monotonic_time start
     }
 
     return (order >= 0) ? 1 : 0;
+}
+
+/* Doxygen コメントは、宣言に記載 */
+
+static int resolve_timeout_setting(const cplat_timespan_setting *setting, int64_t default_seconds,
+                                   cplat_timespan *timeout_out)
+{
+    cplat_timespan value;
+    int rc;
+
+    switch (setting->control)
+    {
+    case CPLAT_TIMESPAN_CONTROL_DEFAULT:
+        rc = cplat_timespan_from_seconds(default_seconds, &value);
+        if (rc != CPLAT_OK)
+        {
+            return rc;
+        }
+
+        *timeout_out = value;
+
+        return CPLAT_OK;
+
+    case CPLAT_TIMESPAN_CONTROL_VALUE:
+        if ((pos_ipc_timespan_is_valid_timeout(setting->value) == 0) || cplat_timespan_is_infinity(setting->value) ||
+            cplat_timespan_is_zero(setting->value))
+        {
+            return CPLAT_ERR_INVALID_ARGUMENT;
+        }
+
+        *timeout_out = setting->value;
+
+        return CPLAT_OK;
+
+    case CPLAT_TIMESPAN_CONTROL_DISABLED:
+    default:
+        return CPLAT_ERR_INVALID_ARGUMENT;
+    }
 }

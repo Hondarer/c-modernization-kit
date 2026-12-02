@@ -156,13 +156,13 @@ extern "C"
                                       void *user_context);
 
     /**
-     *  @brief          サーバー生成オプション。0 指定の各フィールドには既定値が適用されます。
+     *  @brief          サーバー生成オプション。整数の項目は 0 の場合に、時間の項目はゼロ初期化の場合に、既定値を適用します。
      *
      *  受信中の接続の数だけ、ペイロードの領域が必要です。合計の受信バイト数の上限は設けません。
      *  メモリの最悪値は `max_connections` × `max_payload_size` です (既定で 128 MiB)。
      *  必要に応じて、これらのオプションで調整してください。
-     *  idle_timeout と io_timeout は有限の正規形の非負時間を指定します。無期限と負値は指定できません。
-     *  ゼロは各既定値の選択に使います。
+     *  idle_timeout と io_timeout は、制御種別が `CPLAT_TIMESPAN_CONTROL_VALUE` の場合に、正規形の正の有限時間を指定します。
+     *  時間幅 0、負値、無期限、および制御種別の `CPLAT_TIMESPAN_CONTROL_DISABLED` は指定できません。ゼロ初期化した項目には既定値を適用します。
      */
     typedef struct pos_ipc_server_options
     {
@@ -171,8 +171,8 @@ extern "C"
         uint32_t max_connections;            /**< 最大同時接続数上限 (0 時は既定値)。 */
         uint32_t max_payload_size;           /**< 最大ペイロード長 [byte] (0 時は既定値)。 */
         uint32_t pad;                        /**< 明示的アラインメント。 */
-        cplat_timespan idle_timeout;         /**< 持続接続アイドル切断期限 (ゼロ時は既定値)。 */
-        cplat_timespan io_timeout;           /**< 1 要求の送受信タイムアウト (ゼロ時は既定値)。 */
+        cplat_timespan_setting idle_timeout; /**< 持続接続アイドル切断期限 (既定 30 [s])。 */
+        cplat_timespan_setting io_timeout;   /**< 1 要求の送受信タイムアウト (既定 5 [s])。 */
     } pos_ipc_server_options;
 
     /**
