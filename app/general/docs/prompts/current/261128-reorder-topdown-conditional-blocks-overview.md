@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-01 19:50:00 JST
-最終更新エージェント: claude code (セッション ID: session_01KJc53SJRB158pcoMsVAZVz)
+最終更新日時: 2026-12-02 17:50:00 JST
+最終更新エージェント: claude code (セッション ID: session_01KJc53RXB6vnzTceeSeQ6NU)
 稼働 OS: Linux (WSL)
 上流文書: `../past/261125-topdown-function-order-backlog.md` (対策元の残課題一覧: BL-006、関連 BL-004)。削除されている場合があります。
 下流文書: `261128-reorder-topdown-conditional-blocks-discussion.md` (検討用 Markdown)、`261128-reorder-topdown-conditional-blocks-lightadr.md` (簡易 ADR)、`261128-reorder-topdown-conditional-blocks-design.md` (最終仕様)、`261128-reorder-topdown-conditional-blocks-backlog.md` (残課題一覧)。未作成の場合や、削除されている場合があります。
@@ -21,7 +21,7 @@
 
 検討用 Markdown の版: 2
 
-状態: 最終仕様の承認待ち (第 2 ゲート)
+状態: 成果物の承認待ち (第 3 ゲートの手前、2026-12-02)
 
 ## 作業 WBS と進捗管理
 
@@ -42,28 +42,28 @@
     - ✅ 2.1. 全論点に対する未解決事項および質問の解消確認
     - ✅ 2.2. 方針・前提条件の合意確定 (簡易 ADR の決定事項と、根拠となった解決済み Q の回答またはユーザーの明示的な指示との一致を確認し、懸念がないことをもってフェーズ 2 へ着手)
     - ✅ 2.3. 版 2 の全論点に対する未解決事項の解消確認 (第 1 ゲートの再確認: 6 観点すべて確認済み、Q-001 〜 Q-009 すべて解決済み、簡易 ADR の決定と回答の一致を確認)
-- 🚫 3. 最終決定事項 (最終仕様) の作成と承認の受付
+- ✅ 3. 最終決定事項 (最終仕様) の作成と承認の受付
     - ✅ 3.1. `261128-reorder-topdown-conditional-blocks-design.md` の作成 (対策元 `../past/261125-topdown-function-order-backlog.md` への確定方針・状態の反映)
     - ✅ 3.1a. Windows 側の変更のマージ後の事実に合わせた `261128-reorder-topdown-conditional-blocks-design.md` の改訂 (作業単位 W1 〜 W10 への分割、手順・受入条件・検証コマンド・依存の具体化、未確定の 2 件の明示)
     - ✅ 3.2. 最終仕様における受入条件と整合性の確認
     - ✅ 3.2a. [Q-008](261128-reorder-topdown-conditional-blocks-discussion.md#q-008-相対順序の検査での変数の扱い)・[Q-009](261128-reorder-topdown-conditional-blocks-discussion.md#q-009-第-2-段の着手条件における並行案件の完了の判定) の回答の `261128-reorder-topdown-conditional-blocks-design.md` への反映 (「検査 4」を規則 4a・4b・4c へ確定、「第 2 段の着手条件」を確定、「未確定の事項」の節を削除、W4 の単体テストを 13 件から 17 件へ、W5 の箇条書き D を 5 項目へ、W6 に過去の書き換え 96 ファイルの再検証を追加。`text_style_jp.py` による整形を確認)
-    - 🚫 3.3. 対話セッションにおける最終仕様 (`261128-reorder-topdown-conditional-blocks-design.md`) の承認の受付 (第 2 ゲート: 作業着手の合意) ← **CURRENT** (停止理由: ユーザーによる最終仕様の承認待ち。未解決の Q はない)
-- ⏸️ 4. 承認された最終仕様に従った作業の実施
-    - ⏸️ 4.1. 第 1 段 W1: `app/general/bin/check_c_topdown.py` の改修 (分岐木の部品の移設と、範囲ごとの独立した評価による BL-004 解消)
-    - ⏸️ 4.2. 第 1 段 W2: `app/general/bin/reorder_c_topdown.py` の改修 (共有部品への切り替え、混在する分岐群の検出と停止、`--verify` の順序検査による BL-006 解消)
-    - ⏸️ 4.3. 第 1 段 W3: `app/general/bin_test/test_check_c_topdown.py` への単体テスト 7 件の追加
-    - ⏸️ 4.4. 第 1 段 W4: `app/general/bin_test/test_reorder_c_topdown.py` への単体テスト 17 件の追加
-    - ⏸️ 4.5. 第 1 段 W5: `app/general/docs/coding-guideline.md` の `### 検証` 節の更新と `text_style_jp.py` による整形確認
-    - ⏸️ 4.6. 第 1 段 W6: 局所検証 (`PYTHONSAFEPATH=1` 付き `make bin-test BIN_TEST_ARGS=app/general`、`check-python-import-path.py`、全対象 `check_c_topdown.py` のエラー 0 件確認、混在の全件確認 2 件、一時ディレクトリでの `gcc` 最小再現確認、過去の書き換え 96 ファイルの `verify_texts` による再検証)
-    - ⏸️ 4.7. 第 2 段 W7: `app/cplat/prod/libsrc/cplat/runtime/process.c` の `NAME_MAX` の補完定義の移動 (着手条件の確認を含む)
-    - ⏸️ 4.8. 第 2 段 W8: `app/cplat/prod/libsrc/cplat/runtime/sym_loader_resolve.c` の変数 `s_entry_lock_wait_hook` の移動
-    - ⏸️ 4.9. 第 2 段 W9: `app/cplat` の Linux 側ビルド・単体テスト、全対象 `check_c_topdown.py`、混在の全件確認 0 件の再検証
-    - ⏸️ 4.10. 最終確認 W10: ユーザー指示による push 後の CI (`build-and-test-windows` ほか) の確認
-    - ⏸️ 4.11. 受入条件への適合確認 (全作業の完了確認)
-    - ⏸️ 4.12. 簡易 ADR (`261128-reorder-topdown-conditional-blocks-lightadr.md`) の最終確認
-    - ⏸️ 4.13. 残課題一覧 (`261128-reorder-topdown-conditional-blocks-backlog.md`) の再構築と整理、および対策元 `../past/261125-topdown-function-order-backlog.md` の最終状態・経緯の確定
-- ⏸️ 5. 成果物の承認の受付 (第 3 ゲート)
-    - ⏸️ 5.1. 成果物・検証結果・残課題の提示
+    - ✅ 3.3. 対話セッションにおける最終仕様 (`261128-reorder-topdown-conditional-blocks-design.md`) の承認の受付 (第 2 ゲート: 作業着手の合意。2026-12-02 に対話で承認)
+- ✅ 4. 承認された最終仕様に従った作業の実施
+    - ✅ 4.1. 第 1 段 W1: `app/general/bin/check_c_topdown.py` の改修 (分岐木の部品の移設と、範囲ごとの独立した評価による BL-004 解消)
+    - ✅ 4.2. 第 1 段 W2: `app/general/bin/reorder_c_topdown.py` の改修 (共有部品への切り替え、混在する分岐群の検出と停止、`--verify` の順序検査による BL-006 解消)
+    - ✅ 4.3. 第 1 段 W3: `app/general/bin_test/test_check_c_topdown.py` への単体テスト 7 件の追加
+    - ✅ 4.4. 第 1 段 W4: `app/general/bin_test/test_reorder_c_topdown.py` への単体テスト 17 件の追加
+    - ✅ 4.5. 第 1 段 W5: `app/general/docs/coding-guideline.md` の `### 検証` 節の更新と `text_style_jp.py` による整形確認
+    - ✅ 4.6. 第 1 段 W6: 局所検証 (`PYTHONSAFEPATH=1` 付き `make bin-test BIN_TEST_ARGS=app/general`、`check-python-import-path.py`、全対象 `check_c_topdown.py` のエラー 0 件確認、混在の全件確認 2 件、一時ディレクトリでの `gcc` 最小再現確認、過去の書き換え 96 ファイルの `verify_texts` による再検証)
+    - ✅ 4.7. 第 2 段 W7: `app/cplat/prod/libsrc/cplat/runtime/process.c` の `NAME_MAX` の補完定義の移動 (着手条件の確認を含む)
+    - ✅ 4.8. 第 2 段 W8: `app/cplat/prod/libsrc/cplat/runtime/sym_loader_resolve.c` の変数 `s_entry_lock_wait_hook` の移動
+    - ✅ 4.9. 第 2 段 W9: `app/cplat` の Linux 側ビルド・単体テスト、全対象 `check_c_topdown.py`、混在の全件確認 0 件の再検証
+    - ✅ 4.10. 最終確認 W10: ユーザー指示による push 後の CI (`build-and-test-windows` ほか) の確認
+    - ✅ 4.11. 受入条件への適合確認 (全作業の完了確認)
+    - ✅ 4.12. 簡易 ADR (`261128-reorder-topdown-conditional-blocks-lightadr.md`) の最終確認
+    - ✅ 4.13. 残課題一覧 (`261128-reorder-topdown-conditional-blocks-backlog.md`) の再構築と整理、および対策元 `../past/261125-topdown-function-order-backlog.md` の最終状態・経緯の確定
+- 🔄 5. 成果物の承認の受付 (第 3 ゲート)
+    - 🔄 5.1. 成果物・検証結果・残課題の提示 ← **CURRENT**
     - ⏸️ 5.2. 対話セッションにおける成果物の承認の受付 (「承認」または「完了」の受領によるスキル完了)
 
 ## 対象と参照資料
@@ -140,11 +140,11 @@
 
 ## 対象成果物と合意版
 
-最終決定事項 (最終仕様) の設計書: `261128-reorder-topdown-conditional-blocks-design.md` (2026-12-01 に Windows 側の変更のマージ後の事実へ合わせて改訂し、Q-008・Q-009 の回答を反映済み。未確定の事項はなく、第 2 ゲートの承認待ち)
+最終決定事項 (最終仕様) の設計書: `261128-reorder-topdown-conditional-blocks-design.md` (2026-12-01 に Windows 側の変更のマージ後の事実へ合わせて改訂し、Q-008・Q-009 の回答を反映済み。2026-12-02 に対話で承認)
 
 検討用 Markdown の合意版 (第 1 ゲート): 版 2 (2026-12-01 確定。Q-001 〜 Q-009 がすべて解決済み。版 1 は 2026-11-30 に確定)
 
-最終仕様 (design.md) の合意版 (第 2 ゲート): 未承認
+最終仕様 (design.md) の合意版 (第 2 ゲート): 2026-12-01 19:40 改訂版 (2026-12-02、対話で承認)
 
 更新予定の成果物: `app/general/bin/check_c_topdown.py`、`app/general/bin/reorder_c_topdown.py`、`app/general/bin_test/test_check_c_topdown.py`、`app/general/bin_test/test_reorder_c_topdown.py`、`app/general/docs/coding-guideline.md`、および第 2 段 (着手条件を着手の直前に確かめる) の `app/cplat/prod/libsrc/cplat/runtime/process.c`・`app/cplat/prod/libsrc/cplat/runtime/sym_loader_resolve.c`
 
@@ -164,7 +164,22 @@
 | 2026-12-01 19:10 | 版 2 回答の記録・検証 | Tetsuo Honda 氏の回答 (2026-12-01 19:02:06 JST、Q-008 A・Q-009 A、補足なし) を検討用 Markdown へ記録・検証し、簡易 ADR ([LADR-003](261128-reorder-topdown-conditional-blocks-lightadr.md#ladr-003---verify-への順序検査追加とコンパイル確認との役割分担)、[LADR-005](261128-reorder-topdown-conditional-blocks-lightadr.md#ladr-005-コーディング規範の更新と-appcplat-残存-2-ファイルの分離)) へ反映。案 A の検査の規則を一時ディレクトリで再度試作し、過去の書き換え 96 ファイルがすべて合格すること、変数の前方への移動などの不合格の入力を検出することを確認 |
 | 2026-12-01 19:20 | 第 1 ゲートの再確認 | 6 観点すべて確認済み、Q-001 〜 Q-009 すべて解決済み、簡易 ADR との一致を確認。検討用 Markdown の合意版を版 2 で確定 |
 | 2026-12-01 19:50 | 最終仕様の改訂と整合確認 | 最終仕様 (`261128-reorder-topdown-conditional-blocks-design.md`) の「検査 4」と「第 2 段の着手条件」を回答どおりに確定し、「未確定の事項」の節を削除。W4 の単体テストを 17 件、W5 の箇条書き D を 5 項目とし、W6 に過去の書き換えの再検証を追加。`text_style_jp.py` による整形を確認し、WBS 3.3 (第 2 ゲート: 最終仕様の承認待ち) で停止 |
+| 2026-12-02 04:53 | 第 2 ゲート通過 | ユーザーが最終仕様 (`261128-reorder-topdown-conditional-blocks-design.md`) を承認 (2026-12-02、対話)。一括進行の担当エージェントが WBS 4 の作業 (W1 〜 W10) に着手 |
+| 2026-12-02 05:37 | 担当の引き継ぎと W6 の再実施 | WSL の異常終了 (05:29 頃) で前の担当が止まったため、新しい担当が引き継いだ。W1 〜 W5、W7、W8 の変更を作業ツリーで確かめ、記録のなかった W6 の検証をすべてやり直して合格した |
+| 2026-12-02 08:55 | W9 の合格 | `app/cplat` のビルドと単体テストに合格し、全対象の `check_c_topdown.py` と混在の全件確認が 0 件になった |
+| 2026-12-02 09:00 | コミットと push | `app/cplat` `41c8d58e`、ルート `ddc6dc43` (ツール、単体テスト、規範) と `2a893d11` (`app/cplat` の参照) を push した。ほかの案件の未 push のコミットを含めないよう、一時の作業ツリーで自分のコミットだけを `origin/main` の上へ載せた。残課題一覧を再構築し、対策元の BL-001 〜 BL-003 を BL-005 〜 BL-007 へ転記した |
+| 2026-12-02 17:50 | W10 の合格と第 3 ゲートの手前 | CI 46774395128 の全ジョブ成功を確かめ (ol8 は一過性の失敗の後に再実行で成功)、対策元の BL-004・BL-006 を対策済みにした。WBS 5.1 (成果物・検証結果・残課題の提示) で停止 |
 
 ## 反映と検証の記録
 
-未着手。作業後の対応箇所、検証結果、未完了項目を記録します。
+Table: 作業単位ごとの反映先と検証結果
+
+| 作業単位 | 反映先 | 検証結果 |
+| --- | --- | --- |
+| W1 〜 W5 | `app/general/bin/check_c_topdown.py`、`app/general/bin/reorder_c_topdown.py`、`app/general/bin_test/test_check_c_topdown.py` (31 件)、`app/general/bin_test/test_reorder_c_topdown.py` (35 件)、`app/general/docs/coding-guideline.md` の `### 検証` 節 (ルート `ddc6dc43`) | 下の W6 のとおり |
+| W6 | なし (検証だけ) | `PYTHONSAFEPATH=1 make bin-test BIN_TEST_ARGS=app/general` は 160 件合格、スキップなし。`check-python-import-path.py` は 202 ファイル合格。`check_c_topdown.py` は 268 ファイル、エラー 0 件、警告 0 件。混在の全件確認は、W7・W8 の適用前の 2 ファイル (`app/cplat` の HEAD の版) で `process.c` 998 行目と `sym_loader_resolve.c` 276 行目の 2 件。最小再現の確認は手順 3 〜 7 のすべての期待に一致した。過去の書き換えの再検証は `対象 96 ファイル、不合格 0 ファイル`。`text_style_jp.py --dry-run` は変更なし |
+| W7、W8 | `app/cplat/prod/libsrc/cplat/runtime/process.c`、`app/cplat/prod/libsrc/cplat/runtime/sym_loader_resolve.c` (`app/cplat` `41c8d58e`) | 2 ファイルとも `--verify` に合格、`check_c_topdown.py` はエラー 0 件・警告 0 件、`clang-format --dry-run -Werror` に合格、`check_c_blank_lines.py` の検出は改修前と同じ 15 件と 16 件。差分は挿入 4 行・削除 4 行と、挿入 4 行・削除 2 行 |
+| W9 | なし (検証だけ) | `make -C app/cplat` と `make -C app/cplat test` は終了コード 0 (失敗 0 件)。`app/cplat` の内容のある `.warn` はない。全対象の `check_c_topdown.py` はエラー 0 件・警告 0 件、混在の全件確認は 0 件 |
+| W10 | なし (検証だけ) | GitHub Actions の実行 46774395128 (ルート `2a893d11`) は全ジョブ成功 (`build-and-test-linux` の ol8・ol9・ol10、`build-and-test-windows`、`docs`、`verify-gen`、`warnings-summary`、`deploy-pages`)。`warnings-summary` の注釈と `*-warns` の成果物はない。最初の実行では ol8 だけが、`app/cplat` の `syncTest` の `syncAdditionalFailureTest.local_lock_finite_wait_retries_before_deadline` のセグメンテーション違反 (終了コード 139) で失敗した。この案件の変更は sync に触れず、失敗したジョブの再実行で再発しなかったため一過性と判断した (残課題一覧の BL-009) |
+
+受入条件 1 〜 6 をすべて満たすことを確かめた。
