@@ -170,6 +170,7 @@ TEST_P(IpcBackendTest, OneshotAndPersistentCalls)
     ASSERT_EQ(CPLAT_OK,
               pos_ipc_server_create(&ep, nullptr, &server, nullptr)); // [状態確認] - サーバー生成が成功すること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodEcho, echo_handler, nullptr));
+    // [状態確認] - pos_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_start(server, nullptr)); // [状態確認] - サーバー起動が成功すること。
 
     // Act & Assert (単発接続: 空ペイロードとバイナリ ペイロード)
@@ -196,6 +197,7 @@ TEST_P(IpcBackendTest, OneshotAndPersistentCalls)
     // Act & Assert (持続接続での反復呼び出し)
     pos_ipc_client *client = nullptr;
     ASSERT_EQ(CPLAT_OK, pos_ipc_client_open(&ep, span_ms(2000), &client, nullptr)); // [手順] - 持続接続を開く。
+    // [状態確認] - pos_ipc_client_open() の戻り値が CPLAT_OK であること。
 
     for (int i = 0; i < 10; ++i)
     {
@@ -219,11 +221,15 @@ TEST_P(IpcBackendTest, ConcurrentSharedPersistentAndMultiClients)
     const pos_ipc_endpoint ep = make_endpoint("conc");
     pos_ipc_server *server = nullptr;
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&ep, nullptr, &server, nullptr));
+    // [状態確認] - pos_ipc_server_create() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodEcho, echo_handler, nullptr));
+    // [状態確認] - pos_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_start(server, nullptr));
+    // [状態確認] - pos_ipc_server_start() の戻り値が CPLAT_OK であること。
 
     pos_ipc_client *shared_client = nullptr;
     ASSERT_EQ(CPLAT_OK, pos_ipc_client_open(&ep, span_ms(2000), &shared_client, nullptr));
+    // [状態確認] - pos_ipc_client_open() の戻り値が CPLAT_OK であること。
 
     // Act
     std::atomic<int> failures{0};
@@ -293,8 +299,11 @@ TEST_P(IpcBackendTest, ManyIdlePersistentConnectionsDoNotStarveWorkers)
     opts.idle_timeout.value = span_ms(10000);
     pos_ipc_server *server = nullptr;
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&ep, &opts, &server, nullptr));
+    // [状態確認] - pos_ipc_server_create() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodEcho, echo_handler, nullptr));
+    // [状態確認] - pos_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_start(server, nullptr));
+    // [状態確認] - pos_ipc_server_start() の戻り値が CPLAT_OK であること。
 
     std::vector<pos_ipc_client *> idle_clients;
 
@@ -303,6 +312,7 @@ TEST_P(IpcBackendTest, ManyIdlePersistentConnectionsDoNotStarveWorkers)
         pos_ipc_client *c = nullptr;
         ASSERT_EQ(CPLAT_OK, pos_ipc_client_open(&ep, span_ms(2000), &c,
                                                 nullptr)); // [手順] - ワーカー数 2 の 4 倍の持続接続を張る。
+        // [状態確認] - pos_ipc_client_open() の戻り値が CPLAT_OK であること。
         idle_clients.push_back(c);
     }
 
@@ -338,11 +348,15 @@ TEST_P(IpcBackendTest, IdleTimeoutDisconnectsAndClientReconnects)
     opts.idle_timeout.value = span_ms(200);
     pos_ipc_server *server = nullptr;
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&ep, &opts, &server, nullptr));
+    // [状態確認] - pos_ipc_server_create() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodEcho, echo_handler, nullptr));
+    // [状態確認] - pos_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_start(server, nullptr));
+    // [状態確認] - pos_ipc_server_start() の戻り値が CPLAT_OK であること。
 
     pos_ipc_client *client = nullptr;
     ASSERT_EQ(CPLAT_OK, pos_ipc_client_open(&ep, span_ms(2000), &client, nullptr));
+    // [状態確認] - pos_ipc_client_open() の戻り値が CPLAT_OK であること。
 
     // Act
     std::this_thread::sleep_for(
@@ -379,13 +393,18 @@ TEST_P(IpcBackendTest, ErrorAndBoundaryCases)
     const pos_ipc_endpoint ep = make_endpoint("err");
     pos_ipc_server *server = nullptr;
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&ep, nullptr, &server, nullptr));
+    // [状態確認] - pos_ipc_server_create() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodEcho, echo_handler, nullptr));
+    // [状態確認] - pos_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodSlow, slow_handler, nullptr));
+    // [状態確認] - pos_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_start(server, nullptr));
+    // [状態確認] - pos_ipc_server_start() の戻り値が CPLAT_OK であること。
 
     // 二重起動拒否
     pos_ipc_server *dup_server = nullptr;
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&ep, nullptr, &dup_server, nullptr));
+    // [状態確認] - pos_ipc_server_create() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(CPLAT_ERR_BUSY, pos_ipc_server_start(dup_server, nullptr));
     // [確認_異常系] - 稼働中エンドポイントへの二重起動が CPLAT_ERR_BUSY で拒否されること。
     pos_ipc_server_dispose(dup_server);
@@ -403,6 +422,7 @@ TEST_P(IpcBackendTest, ErrorAndBoundaryCases)
     // 応答バッファー不足と持続接続の維持
     pos_ipc_client *client = nullptr;
     ASSERT_EQ(CPLAT_OK, pos_ipc_client_open(&ep, span_ms(2000), &client, nullptr));
+    // [状態確認] - pos_ipc_client_open() の戻り値が CPLAT_OK であること。
     const char *long_msg = "0123456789ABCDEF";
     char small_buf[4] = {};
     EXPECT_EQ(CPLAT_ERR_BUFFER_TOO_SMALL,
@@ -415,6 +435,7 @@ TEST_P(IpcBackendTest, ErrorAndBoundaryCases)
                                             span_ms(2000), nullptr));
     // [確認_正常系] - バッファー不足後も持続接続が破損せず後続要求が成功すること。
     EXPECT_EQ(std::string("ok"), std::string(buf, out_len));
+    // [確認_正常系] - std::string(buf, out_len) が "ok" であること。
 
     pos_ipc_client_close(client);
     pos_ipc_server_dispose(server);
@@ -428,11 +449,16 @@ TEST_P(IpcBackendTest, PersistentCallAfterTimeoutGetsOwnResponse)
     const pos_ipc_endpoint ep = make_endpoint("desync");
     pos_ipc_server *server = nullptr;
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&ep, nullptr, &server, nullptr));
+    // [状態確認] - pos_ipc_server_create() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodEcho, echo_handler, nullptr));
+    // [状態確認] - pos_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodSlow, slow_handler, nullptr));
+    // [状態確認] - pos_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_start(server, nullptr));
+    // [状態確認] - pos_ipc_server_start() の戻り値が CPLAT_OK であること。
     pos_ipc_client *client = nullptr;
     ASSERT_EQ(CPLAT_OK, pos_ipc_client_open(&ep, span_ms(2000), &client, nullptr));
+    // [状態確認] - pos_ipc_client_open() の戻り値が CPLAT_OK であること。
 
     // Act
     char buf[32] = {};
@@ -463,8 +489,11 @@ TEST_P(IpcBackendTest, TimeoutCoversWholeCall)
     const pos_ipc_endpoint ep = make_endpoint("deadline");
     pos_ipc_server *server = nullptr;
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&ep, nullptr, &server, nullptr));
+    // [状態確認] - pos_ipc_server_create() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodSlow, slow_handler, nullptr));
+    // [状態確認] - pos_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_start(server, nullptr));
+    // [状態確認] - pos_ipc_server_start() の戻り値が CPLAT_OK であること。
 
     // Act
     const auto start = std::chrono::steady_clock::now();
@@ -492,10 +521,14 @@ TEST_P(IpcBackendTest, RejectsInvalidTimeoutSpans)
 
     EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT,
               pos_ipc_call(&ep, kMethodEcho, nullptr, 0U, nullptr, 0U, nullptr, nullptr, negative, nullptr));
+    // [確認_異常系] - 負の待機時間を指定した pos_ipc_call() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
     EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT,
               pos_ipc_call(&ep, kMethodEcho, nullptr, 0U, nullptr, 0U, nullptr, nullptr, non_normalized, nullptr));
+    // [確認_異常系] - 正規形でない待機時間を指定した pos_ipc_call() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
     EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, pos_ipc_client_open(&ep, negative, &client, nullptr));
+    // [確認_異常系] - 負の待機時間を指定した pos_ipc_client_open() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
     EXPECT_EQ(nullptr, client);
+    // [確認_異常系] - client が nullptr であること。
 
     options.idle_timeout.control = CPLAT_TIMESPAN_CONTROL_VALUE; // [手順] - アイドルを「値」にする。
     options.idle_timeout.value = infinite_span;                  // [手順] - アイドルに無期限を指定する。
@@ -544,7 +577,9 @@ TEST_P(IpcBackendTest, RejectsInvalidTimeoutSpans)
     EXPECT_EQ(nullptr, server);                                  // [確認_異常系] - server が生成されないこと。
 
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&ep, nullptr, &server, nullptr));
+    // [状態確認] - pos_ipc_server_create() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, pos_ipc_server_stop(server, negative, nullptr));
+    // [確認_異常系] - 負の待機時間を指定した pos_ipc_server_stop() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
     pos_ipc_server_dispose(server);
 }
 
@@ -557,11 +592,15 @@ TEST_P(IpcBackendTest, HandlerStatusIsSeparatedFromIpcResult)
     const pos_ipc_endpoint ep = make_endpoint("status");
     pos_ipc_server *server = nullptr;
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&ep, nullptr, &server, nullptr));
+    // [状態確認] - pos_ipc_server_create() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK,
               pos_ipc_server_register_handler(server, kMethodHandlerTimeout, handler_timeout_handler, nullptr));
+    // [状態確認] - pos_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_start(server, nullptr));
+    // [状態確認] - pos_ipc_server_start() の戻り値が CPLAT_OK であること。
     pos_ipc_client *client = nullptr;
     ASSERT_EQ(CPLAT_OK, pos_ipc_client_open(&ep, span_ms(2000), &client, nullptr));
+    // [状態確認] - pos_ipc_client_open() の戻り値が CPLAT_OK であること。
 
     // Act
     int status = CPLAT_OK;
@@ -597,8 +636,11 @@ TEST_P(IpcBackendTest, ServerStopTimesOutWhileHandlerBlocks)
     std::atomic<bool> released{false};
     pos_ipc_server *server = nullptr;
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&ep, nullptr, &server, nullptr));
+    // [状態確認] - pos_ipc_server_create() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodBlock, block_handler, &released));
+    // [状態確認] - pos_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_start(server, nullptr));
+    // [状態確認] - pos_ipc_server_start() の戻り値が CPLAT_OK であること。
     std::thread caller(
         [&ep]()
         { (void)pos_ipc_call(&ep, kMethodBlock, nullptr, 0U, nullptr, 0U, nullptr, nullptr, span_ms(5000), nullptr); });
@@ -631,6 +673,7 @@ TEST_P(IpcBackendTest, ConcurrentServerStartAllowsOnlyOne)
     for (int i = 0; i < kServers; ++i)
     {
         ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&ep, nullptr, &servers[i], nullptr));
+        // [状態確認] - pos_ipc_server_create() の戻り値が CPLAT_OK であること。
     }
 
     // Act
@@ -680,8 +723,11 @@ TEST_P(IpcBackendTest, RepeatedIdleDisconnectsAreSafe)
     opts.idle_timeout.value = span_ms(100);
     pos_ipc_server *server = nullptr;
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&ep, &opts, &server, nullptr));
+    // [状態確認] - pos_ipc_server_create() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodEcho, echo_handler, nullptr));
+    // [状態確認] - pos_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_start(server, nullptr));
+    // [状態確認] - pos_ipc_server_start() の戻り値が CPLAT_OK であること。
 
     // Act
     int failures = 0;
@@ -768,6 +814,7 @@ TEST(ipcUnitTest, ScopeAndAddressLimit)
     const std::string prefix = "pos-u" + std::to_string(geteuid()) + "-pos-";
     const size_t fixed_len = prefix.size() + std::string("-target").size();
     ASSERT_LT(fixed_len, 107U);
+    // [状態確認] - fixed_len が 107 より小さいこと。
     const std::string exact_instance(107U - fixed_len, 'b');
     long_ep.instance_name = exact_instance.c_str();
     EXPECT_EQ(CPLAT_ERR_NOT_FOUND,
@@ -867,8 +914,11 @@ TEST_F(IpcLinuxRawTest, StalledPartialFramesDoNotStarveWorkers)
     opts.max_connections = 16U;
     pos_ipc_server *server = nullptr;
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&ep, &opts, &server, nullptr));
+    // [状態確認] - pos_ipc_server_create() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodEcho, echo_handler, nullptr));
+    // [状態確認] - pos_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_start(server, nullptr));
+    // [状態確認] - pos_ipc_server_start() の戻り値が CPLAT_OK であること。
 
     std::vector<int> stalled;
     const uint8_t partial[3] = {0x50U, 0x4FU, 0x53U};
@@ -913,8 +963,11 @@ TEST_F(IpcLinuxRawTest, VersionMismatchIsReportedThenClosed)
     const pos_ipc_endpoint ep = make_endpoint("ver");
     pos_ipc_server *server = nullptr;
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&ep, nullptr, &server, nullptr));
+    // [状態確認] - pos_ipc_server_create() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodEcho, echo_handler, nullptr));
+    // [状態確認] - pos_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_start(server, nullptr));
+    // [状態確認] - pos_ipc_server_start() の戻り値が CPLAT_OK であること。
     const int fd = raw_connect_abstract(custom_abstract_name(base_dir_, "ver"));
     ASSERT_GE(fd, 0); // [状態確認] - 生のソケットで接続できること。
 
@@ -924,6 +977,7 @@ TEST_F(IpcLinuxRawTest, VersionMismatchIsReportedThenClosed)
     // Act
     ASSERT_EQ(24, static_cast<int>(send(fd, v1_header, sizeof(v1_header), MSG_NOSIGNAL)));
     // [手順] - 版 1 の要求ヘッダーを送る。
+    // [状態確認] - send() の戻り値が 24 であること。
     uint8_t resp[32] = {};
     size_t got = 0U;
     while (got < sizeof(resp))
@@ -966,7 +1020,9 @@ TEST_F(IpcLinuxRawTest, ServerCreatesNoFilesOnLinux)
     std::filesystem::remove_all(base_dir_, ec);
     pos_ipc_server *server = nullptr;
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&ep, nullptr, &server, nullptr));
+    // [状態確認] - pos_ipc_server_create() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodEcho, echo_handler, nullptr));
+    // [状態確認] - pos_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
 
     // Act
     const int start_rc = pos_ipc_server_start(server, nullptr);

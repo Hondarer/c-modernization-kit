@@ -231,9 +231,11 @@ TEST_F(ipcServerTest, StopReturnsTimeoutWhileDrainIsIncompleteThenCompletes)
     ASSERT_EQ(CPLAT_OK,
               pos_ipc_server_create(&ep, nullptr, &server, nullptr)); // [状態確認] - サーバー生成が成功すること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodEcho, echo_handler, nullptr));
+    // [状態確認] - pos_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_start(server, nullptr)); // [状態確認] - サーバー起動が成功すること。
 
     ASSERT_EQ(CPLAT_OK, pos_ipc_transport_get_ops(POS_IPC_BACKEND_AF_UNIX, &g_real_ops, nullptr));
+    // [状態確認] - pos_ipc_transport_get_ops() の戻り値が CPLAT_OK であること。
     pos_ipc_transport_ops drain_ops = *g_real_ops;
     drain_ops.reactor_drain = drain_timeout_once;
     const pos_ipc_transport_ops *original_ops = ipc_server_inject_swap_ops(
@@ -249,7 +251,10 @@ TEST_F(ipcServerTest, StopReturnsTimeoutWhileDrainIsIncompleteThenCompletes)
     EXPECT_EQ(CPLAT_OK, second_rc); // [確認_正常系] - 再度の停止が、続きを受け取って成功すること。
     EXPECT_EQ(2, g_drain_calls.load()); // [確認_正常系] - 再度の停止が reactor_drain を呼び直すこと。
 
-    (void)ipc_server_inject_swap_ops(server, original_ops);     // [手順] - 実際の操作テーブルへ戻す。
+    // Act_2
+    (void)ipc_server_inject_swap_ops(server, original_ops); // [手順] - 実際の操作テーブルへ戻す。
+
+    // Assert_2
     EXPECT_EQ(CPLAT_OK, pos_ipc_server_start(server, nullptr)); // [確認_正常系] - 停止の完了後に、再び起動できること。
 
     pos_ipc_server_dispose(server);
@@ -388,6 +393,7 @@ TEST_F(ipcServerTest, ServerStartResponseBufferAllocationFailure)
     ASSERT_EQ(CPLAT_OK,
               pos_ipc_server_create(&ep, &options, &server, nullptr)); // [状態確認] - サーバー生成が成功すること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodEcho, echo_handler, nullptr));
+    // [状態確認] - pos_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
     NiceMock<Mock_stdlib> mock_stdlib;
     AllocationRecord record;
 
@@ -437,6 +443,7 @@ TEST_F(ipcServerTest, FinishHeaderPayloadAllocationFailure)
     ASSERT_EQ(CPLAT_OK,
               pos_ipc_server_create(&ep, &options, &server, nullptr)); // [状態確認] - サーバー生成が成功すること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodEcho, echo_handler, nullptr));
+    // [状態確認] - pos_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_start(server, nullptr)); // [状態確認] - サーバー起動が成功すること。
 
     // Pre-Assert

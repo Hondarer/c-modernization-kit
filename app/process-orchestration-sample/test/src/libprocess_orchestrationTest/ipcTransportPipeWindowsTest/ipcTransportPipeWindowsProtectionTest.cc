@@ -180,10 +180,16 @@ TEST_F(ipcTransportPipeWindowsProtectionTest, PipeRejectsRemoteClients)
     // Arrange
     cplat_timespan wait_span{};
     ASSERT_EQ(CPLAT_OK, cplat_timespan_from_milliseconds(1000, &wait_span));
+    // [状態] - 待機時間として 1000 ミリ秒を用意する。
+    // [状態確認] - cplat_timespan_from_milliseconds() の戻り値が CPLAT_OK であること。
     cplat_timespan connect_span{};
     ASSERT_EQ(CPLAT_OK, cplat_timespan_from_milliseconds(2000, &connect_span));
+    // [状態] - 接続の待ち時間として 2000 ミリ秒を用意する。
+    // [状態確認] - cplat_timespan_from_milliseconds() の戻り値が CPLAT_OK であること。
     pos_ipc_deadline connect_deadline{};
     ASSERT_EQ(CPLAT_OK, pos_ipc_deadline_from_timeout(connect_span, &connect_deadline));
+    // [状態] - 接続の期限を用意する。
+    // [状態確認] - pos_ipc_deadline_from_timeout() の戻り値が CPLAT_OK であること。
     NiceMock<Mock_cplat> mock_cplat;
     std::mutex modes_mutex;
     std::vector<DWORD> pipe_modes;
@@ -254,10 +260,16 @@ TEST_F(ipcTransportPipeWindowsProtectionTest, ClientRejectsServerOfDifferentUser
     // [状態確認] - リアクターを作れること (接続の受け付けを開始する)。
     cplat_timespan wait_span{};
     ASSERT_EQ(CPLAT_OK, cplat_timespan_from_milliseconds(1000, &wait_span));
+    // [状態] - 待機時間として 1000 ミリ秒を用意する。
+    // [状態確認] - cplat_timespan_from_milliseconds() の戻り値が CPLAT_OK であること。
     cplat_timespan connect_span{};
     ASSERT_EQ(CPLAT_OK, cplat_timespan_from_milliseconds(2000, &connect_span));
+    // [状態] - 接続の待ち時間として 2000 ミリ秒を用意する。
+    // [状態確認] - cplat_timespan_from_milliseconds() の戻り値が CPLAT_OK であること。
     pos_ipc_deadline first_deadline{};
     ASSERT_EQ(CPLAT_OK, pos_ipc_deadline_from_timeout(connect_span, &first_deadline));
+    // [状態] - 1 回目の接続の期限を用意する。
+    // [状態確認] - pos_ipc_deadline_from_timeout() の戻り値が CPLAT_OK であること。
     NiceMock<Mock_windows> mock_windows;
 
     // Pre-Assert
@@ -290,6 +302,7 @@ TEST_F(ipcTransportPipeWindowsProtectionTest, ClientRejectsServerOfDifferentUser
 
     pos_ipc_deadline second_deadline{};
     ASSERT_EQ(CPLAT_OK, pos_ipc_deadline_from_timeout(connect_span, &second_deadline));
+    // [状態確認] - pos_ipc_deadline_from_timeout() の戻り値が CPLAT_OK であること。
     pos_ipc_transport_conn *second_conn = nullptr;
     const int second_rc = ops_->client_connect(&resolved_, second_deadline, &second_conn, nullptr);
 

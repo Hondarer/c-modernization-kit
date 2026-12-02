@@ -305,7 +305,7 @@ TEST_F(ipcTransportUnixLinuxTest, AcceptFailureProducesNoEvent)
     const int rc = ops_->reactor_wait(reactor_, span_ms(1000), events, 4U, &count, nullptr);
 
     // Assert
-    EXPECT_EQ(CPLAT_OK, rc); // [確認_異常系] - accept4 が失敗しても、リアクターの待機は成功すること。
+    EXPECT_EQ(CPLAT_OK, rc); // [確認_異常系] - accept4() が失敗しても、リアクターの待機は成功すること。
     EXPECT_EQ(0U, count);    // [確認_異常系] - 受け付けのイベントを返さないこと。
 
     close(raw_fd);

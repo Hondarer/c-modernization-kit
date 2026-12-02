@@ -244,7 +244,7 @@ TEST_F(ipcTransportPipeWindowsTest, DrainReleasesClosedConnectionAfterCancelledR
     // Assert
     EXPECT_EQ(0U, freed_after_close); // [確認_正常系] - 閉じた時点では、接続の領域を解放しないこと。
     EXPECT_EQ(CPLAT_OK, rc);          // [確認_正常系] - 取り消した入出力の完了通知をすべて受け取れること。
-    EXPECT_EQ(1U, freed_after_drain); // [確認_正常系] - reactor_drain の中で、接続の領域を 1 回だけ解放すること。
+    EXPECT_EQ(1U, freed_after_drain); // [確認_正常系] - reactor_drain() の中で、接続の領域を 1 回だけ解放すること。
 }
 
 // 受け付けの待ちが残るリアクターで、reactor_drain が取り消した受け付けの完了を受け取り、2 回目も成功し、
@@ -269,7 +269,7 @@ TEST_F(ipcTransportPipeWindowsTest, DrainWaitsForCancelledAccept)
 
     // Assert
     EXPECT_EQ(CPLAT_OK, first_rc);  // [確認_正常系] - 取り消した受け付けの完了通知を受け取れること。
-    EXPECT_EQ(CPLAT_OK, second_rc); // [確認_正常系] - 2 回目の reactor_drain も成功すること。
+    EXPECT_EQ(CPLAT_OK, second_rc); // [確認_正常系] - 2 回目の reactor_drain() も成功すること。
     EXPECT_EQ(CPLAT_OK, reopen_rc); // [確認_正常系] - 受け付けのパイプが閉じられ、同じ名前でリスナーを開けること。
 }
 
@@ -305,8 +305,9 @@ TEST_F(ipcTransportPipeWindowsTest, DrainTimesOutThenResumes)
     // Assert
     EXPECT_EQ(CPLAT_ERR_TIMEOUT, first_rc); // [確認_異常系] - 期限までに受け取れなければ CPLAT_ERR_TIMEOUT を返すこと。
     EXPECT_EQ(0U, freed_after_first);       // [確認_異常系] - 期限切れの時点では、接続の領域を解放しないこと。
-    EXPECT_EQ(CPLAT_OK, second_rc);         // [確認_正常系] - 2 回目の reactor_drain で続きを受け取れること。
-    EXPECT_EQ(1U, freed_after_second); // [確認_正常系] - 2 回目の reactor_drain で、接続の領域を 1 回だけ解放すること。
+    EXPECT_EQ(CPLAT_OK, second_rc);         // [確認_正常系] - 2 回目の reactor_drain() で続きを受け取れること。
+    EXPECT_EQ(1U,
+              freed_after_second); // [確認_正常系] - 2 回目の reactor_drain() で、接続の領域を 1 回だけ解放すること。
 }
 
 // 接続の領域の確保に失敗した場合に、CPLAT_ERR_OUT_OF_MEMORY を返し、接続ハンドルを返さないことを確認する。
