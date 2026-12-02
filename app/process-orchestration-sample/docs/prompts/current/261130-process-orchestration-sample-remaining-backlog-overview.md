@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-01 19:35:00 JST
-最終更新エージェント: claude code (Sonnet 5.5。主セッション session_01KJc53SJRB158pcoMsVAZVz から起動したサブエージェント)
+最終更新日時: 2026-12-02 09:05:00 JST
+最終更新エージェント: claude code (統括 c-modernization-kit-c6 (session_01KJc53RXB6vnzTceeSeQ6NU) から起動した引き継ぎの担当サブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: `261130-process-orchestration-sample-backlog.md` (対策元の残課題一覧)、`../past/261128-process-orchestration-sample-review-fix-backlog.md` (対策元の残課題一覧)、`../past/261127-process-orchestration-sample-backlog.md` (対策元の残課題一覧)。削除されている場合があります。
 下流文書: `261130-process-orchestration-sample-remaining-backlog-discussion.md` (検討用 Markdown)、`261130-process-orchestration-sample-remaining-backlog-lightadr.md` (簡易 ADR)、`261130-process-orchestration-sample-remaining-backlog-design.md` (最終仕様)、`261130-process-orchestration-sample-remaining-backlog-backlog.md` (残課題一覧)。未作成の場合や、削除されている場合があります。
@@ -19,7 +19,7 @@
 
 検討用 Markdown の版: 3
 
-状態: 最終仕様の承認待ち
+状態: 承認された最終仕様に従った作業の実施中
 
 ## 作業 WBS と進捗管理
 
@@ -39,27 +39,27 @@
     - ✅ 2.1. 全論点に対する未解決事項および質問の解消確認 (回答から生じた論点は、既存の回答の範囲で決まるか、実装時の判定条件として最終仕様に定めたため、版 2 の質問は不要)
     - ✅ 2.2. 方針・前提条件の合意確定 (簡易 ADR の決定事項と、根拠となった解決済み Q の回答の一致を確認)
     - ✅ 2.3. 版 2 の Q-011 の解決の確認 (Q-001 〜 Q-011 がすべて解決済みで、観点別の確認に未解決がないこと、簡易 ADR の LADR-004 〜 LADR-011 が回答と一致することを確認。版 3 を合意版にして第 1 ゲートを再通過)
-- 🚫 3. 最終決定事項 (最終仕様) の作成と承認の受付
+- ✅ 3. 最終決定事項 (最終仕様) の作成と承認の受付
     - ✅ 3.1. `261130-process-orchestration-sample-remaining-backlog-design.md` の作成
     - ✅ 3.2. 最終仕様における受入条件と整合性の確認
     - ✅ 3.3. Windows のマージ後の前提に合わせた最終仕様の改訂 (行番号、Doxygen の誘導マーカーの規範、時間の型、作業の単位ごとの対象ファイルと検証のコマンド)
     - ✅ 3.4. Q-011 の回答に合わせた最終仕様の改訂 (作業の単位の先頭に U0 を追加、空行の規則の受入条件を「指摘が 0 件」に変更、依存の表と図、Windows 側への依頼、作業対象、受入条件の整合)
-    - 🚫 3.5. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート)。停止理由: ユーザーの承認待ち (2026-12-01 19:10 の版を提示。未解決の Q はなし) ← **CURRENT**
-    - ⚠ 3.6. 対策元の 3 つの `backlog.md` へ、確定した方針と状態 (対応中、別案件への見送り) を反映。確認済みの事項: 2026-12-01 に、ユーザーから「対策元の backlog への検討中への遷移は記録してもよい」との許可を受け、3 つの対策元の対象項目が「検討中」であり、継続案件のパス、経緯、下流文書が記録済みであることを確かめた (2026-11-30 08:05 に記録済みで、追加の更新は不要)。未確認の事項: 「対応中」と「別案件への見送り」への更新は、許可の範囲 (「検討中」への遷移) の外のため、最終仕様の承認 (3.5) の後に、ユーザーの許可を確かめて行う
-- ⏸ 4. 承認された最終仕様に従った作業の実施
-    - ⏸ 4.1. U0 既存の空行の規則の指摘 11 件の修正 (Linux)
-    - ⏸ 4.2. U1 testfw の mock の追加 (Windows)
-    - ⏸ 4.3. U2 `ipcTransportTest` の分割 (Linux)
-    - ⏸ 4.4. U3a `reactor_drain` の操作の追加とサーバーの停止の手順 (Linux)
-    - ⏸ 4.5. U3b 名前付きパイプの `reactor_drain` と破棄 (Windows)
+    - ✅ 3.5. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート)。2026-12-02 にユーザーが対話で 2026-12-01 19:10 の版を承認
+    - ✅ 3.6. 対策元の 3 つの `backlog.md` へ、確定した方針と状態を反映。`261130-process-orchestration-sample-backlog.md` の BL-001 と、review-fix の BL-003、BL-007、BL-009、BL-010 を「対応中」に、review-fix の BL-001、BL-002、BL-008 を「次フェーズへ転記」(転記先は当該作業の残課題一覧の BL-004) にした (2026-12-02)。`261127-process-orchestration-sample-backlog.md` の BL-001 と BL-002 は「次フェーズへ転記」のまま (転記先の review-fix 側で管理)
+- 🔄 4. 承認された最終仕様に従った作業の実施
+    - ✅ 4.1. U0 既存の空行の規則の指摘 11 件の修正 (Linux)。Windows でのビルドは U3b と U12 で確認
+    - 🔄 4.2. U1 testfw の mock の追加 (Windows)。WSL 側で作成し、Linux のビルドを確認。Windows でのビルドは Windows 側へ依頼
+    - ✅ 4.3. U2 `ipcTransportTest` の分割 (Linux)
+    - ✅ 4.4. U3a `reactor_drain` の操作の追加とサーバーの停止の手順 (Linux)
+    - 🔄 4.5. U3b 名前付きパイプの `reactor_drain` と破棄 (Windows)。Windows 側へ依頼 ← **CURRENT**
     - ⏸ 4.6. U4 名前付きパイプの保護の 3 テスト (Windows)
-    - ⏸ 4.7. U5 確保の失敗のテスト (Linux の 16 か所)
+    - ✅ 4.7. U5 確保の失敗のテスト (Linux の 16 か所)。Windows での実行は U6 で確認
     - ⏸ 4.8. U6 確保の失敗のテスト (Windows の 12 か所) と `pos_ipc_win_verify_process_user` の変更
-    - ⏸ 4.9. U7 `SIO_AF_UNIX_GETPEERPID` の調査 (Windows)
+    - ✅ 4.9. U7 `SIO_AF_UNIX_GETPEERPID` の調査 (Windows)。Windows 側の W2 で「使える」と判定 (結果は「反映と検証の記録」)
     - ⏸ 4.10. U8 `AF_UNIX` の接続相手の確認の実装 (U7 で使える場合だけ。Windows)
     - ⏸ 4.11. U9 性能の計測 (Windows)
     - ⏸ 4.12. U10 既定のトランスポートの確定と反映 (Linux と Windows)
-    - ⏸ 4.13. U11 過去の課題 ID の参照の整理 (Linux)
+    - ✅ 4.13. U11 過去の課題 ID の参照の整理 (Linux)
     - ⏸ 4.14. 正本ドキュメントおよびコード コメントへの永続的知見の反映 (最終仕様の「知見の反映計画」)
     - ⏸ 4.15. U12 全体の確認 (`make`、`make test`、`clang-format`、`check_c_topdown.py`、`check_c_doxygen_marker.py`、`check_c_blank_lines.py`、`text_style_jp.py`)
     - ⏸ 4.16. 受入条件への適合確認
@@ -140,7 +140,7 @@ Table: 検討の対象とする残課題
 
 検討用 Markdown の合意版 (第 1 ゲート): 版 3 (2026-11-30 19:52 の Q-001 〜 Q-010 の回答と、2026-12-01 19:01 の Q-011 の回答)
 
-最終仕様 (design.md) の合意版 (第 2 ゲート): 未承認 (2026-12-01 19:10 の版が最新)
+最終仕様 (design.md) の合意版 (第 2 ゲート): 2026-12-01 19:10 の版 (2026-12-02 にユーザーが対話で承認)
 
 更新予定の成果物: 最終仕様の「作業対象 (更新予定の成果物)」のとおりです。
 
@@ -163,7 +163,11 @@ Table: 検討の対象とする残課題
 | 2026-12-01 19:08 | 回答の検証と第 1 ゲートの再通過 | 指揮役の Claude Code から起動したサブエージェント (claude code、Linux (WSL)) が、Q-011 を解決済みにし、検討用 Markdown を版 3 にした。Q-001 〜 Q-010 の回答が前回の検証から変わっていないことを確認。現在のソースで検査をやり直し、指摘が 11 件のままであること、一時ディレクトリの複製で `--fix` が空行 11 行の挿入だけを行い、修正の後に 0 件になることを確認。簡易 ADR に [LADR-011](261130-process-orchestration-sample-remaining-backlog-lightadr.md#ladr-011-既存の空行の規則の指摘の修正) を追加し、LADR-004 の範囲を 7 件に更新。作業 WBS のフェーズ 4 の先頭に U0 を加え、以後の項目番号を 1 つずつ繰り下げた |
 | 2026-12-01 19:10 | 最終仕様の改訂 | [Q-011](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-011-時刻の型の移行で入った空行の規則の指摘の扱い) の回答 A に合わせて最終仕様を改訂。作業の単位の先頭に U0 (既存の空行の規則の指摘 11 件の修正。対象は 6 つのファイル) を追加し、共通の確認の空行の規則を「0 件」に変更。U2 と U3a の依存に U0 を追加し、一覧の表、依存の図、Windows 側への依頼 W1 の前提、作業対象、受入条件を合わせた。U1 〜 U12 の番号は変えていない。当該作業の残課題一覧の BL-006 を「対応中」に更新。第 2 ゲート (ユーザーの承認) で停止 |
 | 2026-12-01 19:35 | 対策元の残課題一覧の「検討中」への遷移の許可の確認 | ユーザーの許可 (「対策元の backlog への検討中への遷移は記録してもよい」、2026-12-01、対話) を受け、`261130-process-orchestration-sample-backlog.md` の BL-001、review-fix の残課題一覧の BL-001、BL-002、BL-003、BL-007、BL-008、BL-009、BL-010 が「検討中」であること、`261127-process-orchestration-sample-backlog.md` の BL-001 と BL-002 に継続案件の開始が追記されていること、3 つのメタ情報の下流文書が記録済みであることを確認 (追加の変更なし)。「対応中」と「別案件への見送り」への更新は許可の範囲の外のため、WBS 3.6 は ⚠ のまま |
+| 2026-12-02 04:55 | 最終仕様の承認 (第 2 ゲート) | ユーザー (Tetsuo Honda) が 2026-12-02 に対話で最終仕様 (2026-12-01 19:10 の版) を承認。統括の Claude Code (WSL の主セッション) から起動したサブエージェント (claude code、Linux (WSL)) が作業の実施を開始。対策元の 3 つの残課題一覧の状態を更新 (WBS 3.6) |
 
 ## 反映と検証の記録
 
-未着手。
+- 2026-12-02 05:50 の引き継ぎの時点の作業ツリー (前の担当は 05:28 頃に停止): U0 の空行 11 行、U1 の mock (WSL 側で作成。`framework/testfw` は未コミット)、U2 の分割、U3a の製品のソースと `ipcServerTest`、U5 の `ipcServerTest`、`ipcClientTest`、`orchestratorClientTest`、`ipcTransportUnixLinuxTest` の確保の失敗のテスト、U11 の課題 ID の削除が未コミットで存在した。いずれもビルドとテストは未実施だった。
+- U7 (Windows 側の W2 の結果): 環境は OS 10.0.26300、Visual Studio 18.3.0、cl 19.50.35724、Windows SDK 10.0.26100.0。`afunix.h` の 28 行目に `#define SIO_AF_UNIX_GETPEERPID _WSAIOR(IOC_VENDOR, 256)` (値 0x58000100) がある。ブロッキングと非ブロッキングの両方で、サーバーとクライアントの各 100 回すべてが `rc == 0` で、PID が相手と一致し、エラーは 0 件。判定は「使える」。`lpcbBytesReturned` は `rc == 0` でも常に 0 のため、U8 では `bytes` を検証しない (最終仕様のとおり)。未確認の事項: 非ブロッキングの `connect` が `WSAEWOULDBLOCK` を経由したかどうか。
+- 2026-12-02 09:00 の Linux の検証 (U0、U2、U3a、U5、U11): `check_c_blank_lines.py`、`check_c_doxygen_marker.py`、`check_c_topdown.py` は 0 件、変更した `prod/` の `.c` と `.h` と新しいテストに `clang-format --dry-run --Werror` の指摘なし。課題 ID の `grep` は 0 件、`verification-guide.md` に `text_style_jp.py --dry-run` の指摘なし。`make -C app/process-orchestration-sample` と `make test` が成功 (`ipcServerTest` 8 件、`ipcClientTest` 1 件、`orchestratorClientTest` 1 件、`ipcTransportUnixLinuxTest` 15 件、`ipcUnitTest`、`orchestrationE2ETest` 4 件が合格。`ipcTransportPipeWindowsTest` は Linux でビルドでき 0 件)。内容のある `.warn` はなし。U0 の受入条件の `git diff --numstat` は、同じファイルに U3a の変更が重なるため 6 行の一致では確かめられない。代わりに、11 か所の追加行が空行だけであることを差分で確かめた。
+- 検証で直したテストの不具合: (1) `ServerStartResponseBufferAllocationFailure` が、解放の後に同じアドレスが再び確保されると「1 回ずつ解放」の判定を誤った。アドレスごとに確保と `free` の回数を比べる判定に改めた。(2) `ipcTransportUnixLinuxTest` の確保の失敗のテストが、同じファイルの別の関数 (`accept_peer` と `unix_linux_client_connect`) の `calloc` を予期しない呼び出しとして失敗にすることがあった (実行の順序に依存)。対象の関数以外の確保を `Times(AnyNumber())` で許す期待を先に置いた。(3) ラムダの捕捉による `-Wpadded` の警告を、捕捉する値を `size_t` にして解消した。

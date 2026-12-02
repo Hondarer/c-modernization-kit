@@ -418,7 +418,7 @@ TEST_P(IpcBackendTest, ErrorAndBoundaryCases)
     pos_ipc_server_dispose(server);
 }
 
-// 持続接続で応答待ちが期限切れになった後、次の呼び出しが前の要求の応答を受け取らないことを確認する (BL-003)。
+// 持続接続で応答待ちが期限切れになった後、次の呼び出しが前の要求の応答を受け取らないことを確認する。
 // pos-req: id=POS-IPC-FUNC-002; uuid=8d371e45-04b1-4607-9d59-c9bf0c053c7e
 TEST_P(IpcBackendTest, PersistentCallAfterTimeoutGetsOwnResponse)
 {
@@ -453,7 +453,7 @@ TEST_P(IpcBackendTest, PersistentCallAfterTimeoutGetsOwnResponse)
     pos_ipc_server_dispose(server);
 }
 
-// timeout が、接続から応答の受信までの呼び出し全体の期限であることを確認する (BL-011)。
+// timeout が、接続から応答の受信までの呼び出し全体の期限であることを確認する。
 // pos-req: id=POS-IPC-FUNC-006; uuid=2da5bf82-b153-4fcf-b007-f3665891eb22
 TEST_P(IpcBackendTest, TimeoutCoversWholeCall)
 {
@@ -548,7 +548,7 @@ TEST_P(IpcBackendTest, HandlerStatusIsSeparatedFromIpcResult)
     pos_ipc_server_dispose(server);
 }
 
-// 処理側の関数が戻らない場合に、停止が期限で CPLAT_ERR_TIMEOUT を返し、再度の停止で完了することを確認する (BL-012)。
+// 処理側の関数が戻らない場合に、停止が期限で CPLAT_ERR_TIMEOUT を返し、再度の停止で完了することを確認する。
 // pos-req: id=POS-IPC-FUNC-009; uuid=9ab901b0-3c94-49c2-bb92-16b182a46879
 TEST_P(IpcBackendTest, ServerStopTimesOutWhileHandlerBlocks)
 {
@@ -578,7 +578,7 @@ TEST_P(IpcBackendTest, ServerStopTimesOutWhileHandlerBlocks)
     pos_ipc_server_dispose(server);
 }
 
-// 同じ宛先のサーバーを同時に起動した場合に、1 つだけが成功することを確認する (BL-010)。
+// 同じ宛先のサーバーを同時に起動した場合に、1 つだけが成功することを確認する。
 // pos-req: id=POS-IPC-FUNC-008; uuid=2eff997e-37d4-4f5c-9c4c-23848b3ca98e
 TEST_P(IpcBackendTest, ConcurrentServerStartAllowsOnlyOne)
 {
@@ -627,7 +627,7 @@ TEST_P(IpcBackendTest, ConcurrentServerStartAllowsOnlyOne)
     }
 }
 
-// アイドル切断と接続し直しを繰り返しても、サーバーとクライアントが正しく動作することを確認する (BL-004)。
+// アイドル切断と接続し直しを繰り返しても、サーバーとクライアントが正しく動作することを確認する。
 // pos-req: id=POS-IPC-QUAL-002; uuid=9abec05d-e7b4-4b26-8a11-e1aa4f830a51
 TEST_P(IpcBackendTest, RepeatedIdleDisconnectsAreSafe)
 {
@@ -815,7 +815,7 @@ class IpcLinuxRawTest : public ::testing::Test
     std::string base_dir_;
 };
 
-// 受信途中で止まった接続がワーカーの数だけあっても、他の要求を処理できることを確認する (BL-016)。
+// 受信途中で止まった接続がワーカーの数だけあっても、他の要求を処理できることを確認する。
 // pos-req: id=POS-IPC-QUAL-001; uuid=1763b1bf-aa68-409b-bb4a-1c403324c388
 TEST_F(IpcLinuxRawTest, StalledPartialFramesDoNotStarveWorkers)
 {
@@ -915,7 +915,7 @@ TEST_F(IpcLinuxRawTest, VersionMismatchIsReportedThenClosed)
     pos_ipc_server_dispose(server);
 }
 
-// Linux では、サーバーを起動してもディレクトリとファイルを作らないことを確認する (BL-008)。
+// Linux では、サーバーを起動してもディレクトリとファイルを作らないことを確認する。
 // pos-req: id=POS-IPC-FUNC-004; uuid=21dd1a57-0e06-4ec1-9d5f-ee91940e0706
 TEST_F(IpcLinuxRawTest, ServerCreatesNoFilesOnLinux)
 {

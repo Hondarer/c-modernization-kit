@@ -303,8 +303,7 @@ TEST(orchestrationE2ETest, FullLifecycleAndCrashRecovery)
     std::filesystem::remove_all(temp_dir, ec);
 }
 
-// 親が要求していない終了コード 0 の終了が EXITED と記録され、起動中の子への停止が CPLAT_ERR_BUSY になることを確認する
-// (BL-017、BL-006)。
+// 親が要求していない終了コード 0 の終了が EXITED と記録され、起動中の子への停止が CPLAT_ERR_BUSY になることを確認する。
 // pos-req: id=POS-ORCHESTRATION-FUNC-004; uuid=6b107b30-64d8-451d-a8fb-8940ab037081
 TEST(orchestrationE2ETest, ExitedStateAndTransitionRules)
 {
@@ -424,7 +423,7 @@ TEST(orchestrationE2ETest, ExitedStateAndTransitionRules)
     std::filesystem::remove_all(temp_dir, ec);
 }
 
-// 子へ渡す引数が長すぎる場合に、切り詰めずに終了コード 2 で終了することを確認する (BL-019)。
+// 子へ渡す引数が長すぎる場合に、切り詰めずに終了コード 2 で終了することを確認する。
 // pos-req: id=POS-ORCHESTRATION-FUNC-001; uuid=a0ccd2c6-f57a-471d-b16f-94013c818a9c
 TEST(orchestrationE2ETest, ParentRejectsTooLongArguments)
 {

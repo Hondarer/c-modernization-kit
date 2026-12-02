@@ -59,6 +59,7 @@ int pos_ipc_deadline_from_timeout(cplat_timespan timeout, pos_ipc_deadline *dead
     }
 
     *deadline_out = deadline;
+
     return CPLAT_OK;
 }
 
@@ -99,6 +100,7 @@ int pos_ipc_deadline_remaining(pos_ipc_deadline deadline, cplat_timespan *remain
     }
 
     *remaining_out = remaining;
+
     return CPLAT_OK;
 }
 

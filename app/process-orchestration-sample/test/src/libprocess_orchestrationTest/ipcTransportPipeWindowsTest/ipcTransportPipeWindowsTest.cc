@@ -39,7 +39,7 @@ pos_ipc_deadline deadline_after_ms(int64_t milliseconds)
     return deadline;
 }
 
-class IpcTransportPipeWindowsTest : public ::testing::Test
+class ipcTransportPipeWindowsTest : public ::testing::Test
 {
   protected:
     void SetUp() override
@@ -76,9 +76,9 @@ class IpcTransportPipeWindowsTest : public ::testing::Test
     pos_ipc_transport_conn *client_ = nullptr;
 };
 
-// 期限を過ぎた受信は、入出力を取り消し、完了を待ってから戻ることを確認する (BL-005)。
+// 期限を過ぎた受信は、入出力を取り消し、完了を待ってから戻ることを確認する。
 // pos-req: id=POS-IPC-FUNC-006; uuid=2da5bf82-b153-4fcf-b007-f3665891eb22
-TEST_F(IpcTransportPipeWindowsTest, TimedOutReadWaitsForCancelledIoBeforeReturning)
+TEST_F(ipcTransportPipeWindowsTest, TimedOutReadWaitsForCancelledIoBeforeReturning)
 {
     // Arrange
     ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));

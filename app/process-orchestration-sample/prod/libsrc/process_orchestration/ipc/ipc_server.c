@@ -209,7 +209,7 @@ static void sweep_idle_connections(pos_ipc_server *server);
 static int join_thread_until(cplat_thread **thread, pos_ipc_deadline deadline);
 
 /**
- *  @brief          スレッドの終了後に、残った接続を閉じてサーバーを停止済みにします。
+ *  @brief          スレッドの終了後に、残った接続を閉じます。
  *  @param[in,out]  server 対象のサーバー。
  */
 static void close_all_connections(pos_ipc_server *server);
@@ -552,6 +552,13 @@ int POS_API pos_ipc_server_stop(pos_ipc_server *server, cplat_timespan timeout, 
 
     if (server->reactor != NULL)
     {
+        /* 取り消した入出力の完了通知を受け取るまで、リアクターを破棄しない (再度の stop で続きを受け取る)。 */
+        rc = server->ops->reactor_drain(server->reactor, deadline, detail_out);
+        if (rc != CPLAT_OK)
+        {
+            return rc;
+        }
+
         server->ops->reactor_destroy(server->reactor);
         server->reactor = NULL;
     }
@@ -563,6 +570,10 @@ int POS_API pos_ipc_server_stop(pos_ipc_server *server, cplat_timespan timeout, 
     }
 
     free_worker_buffers(server);
+
+    cplat_local_lock_lock(server->lock, cplat_timespan_infinity());
+    server->started = 0;
+    cplat_local_lock_unlock(server->lock);
 
     return CPLAT_OK;
 }
@@ -576,9 +587,10 @@ void POS_API pos_ipc_server_dispose(pos_ipc_server *server)
         return;
     }
 
-    if (server->started != 0)
+    if ((server->started != 0) && (pos_ipc_server_stop(server, cplat_timespan_infinity(), NULL) != CPLAT_OK))
     {
-        (void)pos_ipc_server_stop(server, cplat_timespan_infinity(), NULL);
+        /* スレッドまたは OS が参照しうる領域を解放しないため、停止が完了しなければ何も解放しない。 */
+        return;
     }
 
     free(server->worker_ctxs);
@@ -910,6 +922,7 @@ static void send_ipc_result(pos_ipc_server *server, pos_ipc_conn_slot *slot, uin
 
     {
         pos_ipc_deadline deadline;
+
         if (pos_ipc_deadline_from_timeout(cplat_timespan_zero(), &deadline) == CPLAT_OK)
         {
             (void)pos_ipc_frame_send(server->ops, slot->conn, &hdr, NULL, deadline, NULL);
@@ -1105,6 +1118,7 @@ static int join_thread_until(cplat_thread **thread, pos_ipc_deadline deadline)
     {
         return rc;
     }
+
     rc = cplat_thread_join(*thread, timeout);
     if (rc == CPLAT_OK)
     {
@@ -1139,7 +1153,6 @@ static void close_all_connections(pos_ipc_server *server)
     server->queue_head = 0U;
     server->queue_tail = 0U;
     server->queue_count = 0U;
-    server->started = 0;
     cplat_local_lock_unlock(server->lock);
 }
 
@@ -1182,6 +1195,7 @@ static cplat_monotonic_time monotonic_now(void)
 {
     cplat_monotonic_time now = {0};
     (void)cplat_monotonic_time_now(&now);
+
     return now;
 }
 

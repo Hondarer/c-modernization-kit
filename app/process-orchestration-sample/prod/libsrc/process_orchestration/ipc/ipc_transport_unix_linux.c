@@ -190,6 +190,16 @@ static int unix_linux_reactor_wait(pos_ipc_transport_reactor *reactor, cplat_tim
 static void unix_linux_reactor_wakeup(pos_ipc_transport_reactor *reactor);
 
 /**
+ *  @brief          取り消した入出力の完了通知を、期限まで受け取ります。
+ *  @param[in]      reactor    対象のリアクター。
+ *  @param[in]      deadline   単調時計の期限。期限なしの場合は `deadline.infinite` が 1。
+ *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
+static int unix_linux_reactor_drain(pos_ipc_transport_reactor *reactor, pos_ipc_deadline deadline,
+                                    cplat_error *detail_out);
+
+/**
  *  @brief          リアクターを破棄します。
  *  @param[in]      reactor 対象のリアクター。
  */
@@ -252,7 +262,7 @@ static const pos_ipc_transport_ops g_unix_linux_ops = {
     unix_linux_client_connect,  unix_linux_conn_send_all,    unix_linux_conn_recv_all,       unix_linux_conn_recv_some,
     unix_linux_conn_peer_alive, unix_linux_conn_close,       unix_linux_listener_open,       unix_linux_listener_close,
     unix_linux_reactor_create,  unix_linux_reactor_add_conn, unix_linux_reactor_remove_conn, unix_linux_reactor_wait,
-    unix_linux_reactor_wakeup,  unix_linux_reactor_destroy};
+    unix_linux_reactor_wakeup,  unix_linux_reactor_drain,    unix_linux_reactor_destroy};
 
 /* Doxygen コメントは、宣言に記載 */
 
@@ -725,6 +735,7 @@ static int unix_linux_reactor_wait(pos_ipc_transport_reactor *reactor, cplat_tim
     {
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
+
     timeout_ms = pos_ipc_timespan_to_wait_ms(timeout);
 
     *event_count_out = 0U;
@@ -868,6 +879,19 @@ static void unix_linux_reactor_wakeup(pos_ipc_transport_reactor *reactor)
         ssize_t ignored = write(reactor->wakeup_fd, &one, sizeof(one));
         (void)ignored;
     }
+}
+
+/* Doxygen コメントは、宣言に記載 */
+
+static int unix_linux_reactor_drain(pos_ipc_transport_reactor *reactor, pos_ipc_deadline deadline,
+                                    cplat_error *detail_out)
+{
+    /* 非同期の入出力を使わないため、受け取る完了通知はありません。 */
+    (void)reactor;
+    (void)deadline;
+    (void)detail_out;
+
+    return CPLAT_OK;
 }
 
 /* Doxygen コメントは、宣言に記載 */

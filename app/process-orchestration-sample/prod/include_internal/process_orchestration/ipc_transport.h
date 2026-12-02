@@ -85,6 +85,19 @@ extern "C"
      *
      *  送受信と接続の各操作は、単調時計から計算した同じ期限を受け取ります。
      *  呼び出し全体の期限を 1 回だけ計算し、各段階へ渡すためです。
+     *
+     *  `reactor_drain` は、I/O スレッドが終了し、リアクターへ登録したすべての接続を `conn_close` で
+     *  閉じた後に呼びます。`reactor_wait` と同時には呼びません。待ち受けの受け付けを取り消し、
+     *  取り消した受け付けと閉じた接続の入出力の完了通知を、期限まで受け取ります。
+     *  非同期の入出力に渡した領域は、その完了通知を受け取るまで解放しません。
+     *  未完了の入出力が残っていなければ `CPLAT_OK`、期限までに受け取れなければ `CPLAT_ERR_TIMEOUT`、
+     *  完了通知の取得そのものが失敗した場合は対応する `CPLAT_ERR_*` を返します。
+     *  `CPLAT_OK` 以外を返した後も再度呼べ、続きから受け取ります。
+     *
+     *  `reactor_destroy` は、`reactor_drain` が `CPLAT_OK` を返した後、または非同期の入出力を
+     *  1 つも開始していないリアクターに対して呼びます。
+     *
+     *  see: https://learn.microsoft.com/en-us/windows/win32/fileio/cancelioex-func
      */
     typedef struct pos_ipc_transport_ops
     {
@@ -112,6 +125,7 @@ extern "C"
                             pos_ipc_reactor_event *events_out, size_t max_events, size_t *event_count_out,
                             cplat_error *detail_out);
         void (*reactor_wakeup)(pos_ipc_transport_reactor *reactor);
+        int (*reactor_drain)(pos_ipc_transport_reactor *reactor, pos_ipc_deadline deadline, cplat_error *detail_out);
         void (*reactor_destroy)(pos_ipc_transport_reactor *reactor);
     } pos_ipc_transport_ops;
 

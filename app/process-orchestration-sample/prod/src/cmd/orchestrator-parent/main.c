@@ -265,6 +265,7 @@ int main(int argc, char *argv[])
     {
         return 2;
     }
+
     rc = cplat_timespan_add(&k_parent_child_start_timeout, &state.child_stop_timeout, &retry_window);
     if ((rc != CPLAT_OK) || (cplat_timespan_to_nanoseconds(&retry_window, &retry_window_ns) != CPLAT_OK) ||
         (cplat_timespan_to_nanoseconds(&k_parent_ping_interval, &retry_interval_ns) != CPLAT_OK) ||
@@ -272,6 +273,7 @@ int main(int argc, char *argv[])
     {
         return 2;
     }
+
     state.stop_attempt_count = (int)(retry_window_ns / retry_interval_ns) + 1;
 
     /* 子プロセスへ渡す引数は、収まらない場合に切り詰めず、エラーにする。 */
@@ -925,6 +927,7 @@ static int wait_for_child_ping(const pos_orch_config *config, uint32_t child_id,
 
         {
             cplat_timespan remaining;
+
             if ((pos_ipc_deadline_remaining(deadline, &remaining) != CPLAT_OK) || cplat_timespan_is_zero(remaining))
             {
                 return CPLAT_ERR_TIMEOUT;
