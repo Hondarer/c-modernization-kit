@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-02 10:45:00 JST
+最終更新日時: 2026-12-02 11:05:00 JST
 最終更新エージェント: claude code (統括 c-modernization-kit-c6 (session_01KJc53RXB6vnzTceeSeQ6NU) から起動した引き継ぎの担当サブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: `261130-process-orchestration-sample-backlog.md` (対策元の残課題一覧)、`../past/261128-process-orchestration-sample-review-fix-backlog.md` (対策元の残課題一覧)、`../past/261127-process-orchestration-sample-backlog.md` (対策元の残課題一覧)。削除されている場合があります。
@@ -58,9 +58,9 @@
     - ✅ 4.9. U7 `SIO_AF_UNIX_GETPEERPID` の調査 (Windows)。Windows 側の W2 で「使える」と判定 (結果は「反映と検証の記録」)
     - ✅ 4.10. U8 `AF_UNIX` の接続相手の確認の実装 (U7 で使える場合だけ。Windows)
     - ✅ 4.11. U9 性能の計測 (Windows)
-    - 🚫 4.12. U10 既定のトランスポートの確定と反映 (Linux と Windows)。停止理由: 計測の結果が条件で分かれ、決定の規則で決まらないため、[Q-012](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-012-計測の結果が条件で分かれた場合の-windows-の既定のトランスポート) でユーザーの回答待ち ← **CURRENT**
+    - ✅ 4.12. U10 既定のトランスポートの確定と反映 (Linux と Windows)。[Q-012](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-012-計測の結果が条件で分かれた場合の-windows-の既定のトランスポート) の回答 A (2026-12-02 10:50) で `AF_UNIX` を既定のままにする ([LADR-012](261130-process-orchestration-sample-remaining-backlog-lightadr.md#ladr-012-windows-の既定のトランスポート))。`verification-guide.md` に判定の理由を記録。コードは変えないため、テストは U12 で確認
     - ✅ 4.13. U11 過去の課題 ID の参照の整理 (Linux)
-    - ⏸ 4.14. 正本ドキュメントおよびコード コメントへの永続的知見の反映 (最終仕様の「知見の反映計画」)
+    - 🔄 4.14. 正本ドキュメントおよびコード コメントへの永続的知見の反映 (最終仕様の「知見の反映計画」) ← **CURRENT**
     - ⏸ 4.15. U12 全体の確認 (`make`、`make test`、`clang-format`、`check_c_topdown.py`、`check_c_doxygen_marker.py`、`check_c_blank_lines.py`、`text_style_jp.py`)
     - ⏸ 4.16. 受入条件への適合確認
     - ⏸ 4.17. 簡易 ADR の最終確認
@@ -112,7 +112,7 @@ Table: 検討の対象とする残課題
 | 目的・利用者 | 確認済み | ユーザーの指示 (2026-11-30)。PoC の残課題を、正しい最終形に向けて対策する ([LADR-001](261130-process-orchestration-sample-remaining-backlog-lightadr.md#ladr-001-案件の名前と置き場所と検討の対象)、[LADR-002](261130-process-orchestration-sample-remaining-backlog-lightadr.md#ladr-002-推奨は互換性より正しい最終形を優先する)) |
 | 範囲・境界 | 確認済み | 既存の空行の規則の指摘 11 件は、[Q-011](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-011-時刻の型の移行で入った空行の規則の指摘の扱い) の回答 A で、この案件で直す ([LADR-011](261130-process-orchestration-sample-remaining-backlog-lightadr.md#ladr-011-既存の空行の規則の指摘の修正))。範囲の外だった `ipc_deadline.c` と `orchestrator-parent/main.c` の変更を含む。今回の範囲と別案件の順序は [Q-001](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-001-今回の案件で扱う残課題の範囲) と [Q-002](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-002-別案件にする共通サービス空間と-cplat-統合の順序) の回答 A ([LADR-004](261130-process-orchestration-sample-remaining-backlog-lightadr.md#ladr-004-今回の範囲と別案件の順序)) |
 | 入力・根拠 | 確認済み | 対策元の 3 つの残課題一覧と、2026-11-30 のワーク ツリーで各課題の現状を確認 (「対象と参照資料」)。2026-12-01 の `main` で確かめ直し、対象の残課題がいずれも未解消であること、確保の呼び出しが 28 か所のままであること、製品のソースの変化が Doxygen コメントの移動と誘導マーカーだけであることを確認 |
-| 整合性・依存関係 | 確認中 (Q-012) | 課題 ID の参照は [Q-010](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-010-過去の課題-id-を参照するコメントと文書の扱い) の回答 A。既定のトランスポートは、接続相手の確認の調査の結果に依存し、分岐を最終仕様に定めた ([Q-008](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-008-windows-の-af_unix-の接続相手の確認の扱い)、[Q-009](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-009-windows-の既定のトランスポートを決める基準))。テストの構成は `how-to-test.md` の規範に合わせる |
+| 整合性・依存関係 | 確認済み | 課題 ID の参照は [Q-010](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-010-過去の課題-id-を参照するコメントと文書の扱い) の回答 A。既定のトランスポートは、接続相手の確認の調査の結果に依存し、分岐を最終仕様に定めた ([Q-008](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-008-windows-の-af_unix-の接続相手の確認の扱い)、[Q-009](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-009-windows-の既定のトランスポートを決める基準))。テストの構成は `how-to-test.md` の規範に合わせる |
 | 実現性・例外 | 確認済み | リアクターの破棄の順序と期限は [Q-003](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-003-名前付きパイプのリアクターの破棄の直し方) と [Q-004](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-004-取り消した入出力の完了を待つ期限) の回答 A。Windows の実機が要る単位は、Windows 側の Claude Code のセッションへ依頼する。実装時に回答だけでは決まらない 2 つの場合 (SDK に定義がなく動作だけする場合、計測の結果が分かれる場合) は、作業を止めて確認すると最終仕様に定めた |
 | 受入条件・検証 | 確認済み | テストの要否と範囲は [Q-005](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-005-名前付きパイプの保護を直接確かめるテストの要否)、[Q-006](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-006-メモリ確保の失敗のテストの要否と時期)、[Q-007](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-007-メモリ確保の失敗のテストの範囲) の回答 A。空行の規則の検査は、U0 で既存の 11 件を直した後、「指摘が 0 件」で判定する ([Q-011](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-011-時刻の型の移行で入った空行の規則の指摘の扱い) の回答 A)。受入条件は最終仕様の「受入条件」 |
 
@@ -133,7 +133,7 @@ Table: 検討の対象とする残課題
 | [Q-009](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-009-windows-の既定のトランスポートを決める基準) | Windows の既定のトランスポートを決める基準 | 解決済み | Q-001、Q-008 | LADR-009 |
 | [Q-010](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-010-過去の課題-id-を参照するコメントと文書の扱い) | 過去の課題 ID を参照するコメントと文書の扱い | 解決済み | Q-001 | LADR-010 |
 | [Q-011](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-011-時刻の型の移行で入った空行の規則の指摘の扱い) | 時刻の型の移行で入った空行の規則の指摘の扱い | 解決済み | Q-001 | LADR-004、LADR-011 |
-| [Q-012](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-012-計測の結果が条件で分かれた場合の-windows-の既定のトランスポート) | 計測の結果が条件で分かれた場合の Windows の既定のトランスポート | 未回答 | Q-008、Q-009 | (回答後に記録) |
+| [Q-012](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-012-計測の結果が条件で分かれた場合の-windows-の既定のトランスポート) | 計測の結果が条件で分かれた場合の Windows の既定のトランスポート | 解決済み | Q-008、Q-009 | LADR-012 |
 
 ## 対象成果物と合意版
 
@@ -176,3 +176,4 @@ Table: 検討の対象とする残課題
 - 最終仕様との差異 (U4): (1) `PipeRejectsRemoteClients` は、2 つ目のインスタンスが受け付けの後の `start_async_accept` で作られるため、`client_connect` と `reactor_wait` で 1 回受け付けてから、すべての `CreateNamedPipeU` の呼び出しに `PIPE_REJECT_REMOTE_CLIENTS` が付くことを確かめる形にした。(2) `mock_cplat` のリンクは、最終仕様の形 (`LIBS += mock_cplat mock_libc` と `/DCPLAT_STATIC`) では mock を経由しなかったため、Windows で `LIBS` から `process_orchestration` と `cplat` を外し、`ipc_deadline.c` と `ipc_win_security.c` を `ADD_SRCS` で取り込んだ。ほかの app の構成との比較と恒久対応は、当該作業の残課題一覧の BL-007 に記録した。
 - 最終仕様との差異 (U6): 名前付きパイプの確保の失敗の 4 件は、U9 の後の別のコミット (`ba0cafba`) で加えた。結果として、12 か所のすべてにテストがある。
 - U9 の計測 (Windows 10.0.26300.10075、Xeon Gold 6254、127.7 GiB、Release): 決定の規則では、256 [byte] の単一接続と 64 [KiB] の単一接続で `AF_UNIX` が、256 [byte] の 4 並列で名前付きパイプが上回り、結果が分かれた。最終仕様のとおり既定を決めずに、[Q-012](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-012-計測の結果が条件で分かれた場合の-windows-の既定のトランスポート) を追加した (統括がユーザーに確認中)。
+- 2026-12-02 10:50: ユーザー (Tetsuo Honda) が [Q-012](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-012-計測の結果が条件で分かれた場合の-windows-の既定のトランスポート) を対話で A と回答。簡易 ADR に LADR-012 を追加。統括の確認による残る懸念 (`SIO_AF_UNIX_GETPEERPID` を持たない版で既定の接続がすべて拒否される) を、当該作業の残課題一覧の BL-008 に記録した。

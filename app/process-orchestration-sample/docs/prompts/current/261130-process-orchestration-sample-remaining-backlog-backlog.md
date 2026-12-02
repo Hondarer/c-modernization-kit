@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-02 10:40:00 JST
+最終更新日時: 2026-12-02 11:05:00 JST
 最終更新エージェント: claude code (統括 c-modernization-kit-c6 から起動した担当サブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: `261130-process-orchestration-sample-remaining-backlog-overview.md` (全体管理文書)、`261130-process-orchestration-sample-remaining-backlog-design.md` (最終仕様)、`261130-process-orchestration-sample-remaining-backlog-discussion.md` (検討用 Markdown)、`261130-process-orchestration-sample-remaining-backlog-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
@@ -30,6 +30,7 @@
 | [BL-005](#bl-005-cplat-への汎用-ipc-の統合) | cplat への汎用 IPC の統合 | 見送り | 中 | 未着手 |
 | [BL-006](#bl-006-製品のソースに空行の規則の指摘が-11-件ある) | 製品のソースに空行の規則の指摘が 11 件ある | 作業中摘出 | 低 | 対応中 |
 | [BL-007](#bl-007-テスト全体の-libs-が-cplat-のインポート-ライブラリを加えるため-windows-で-mock_cplat-を使うテストが個別に除く必要がある) | テスト全体の LIBS が cplat のインポート ライブラリを加えるため、Windows で mock_cplat を使うテストが個別に除く必要がある | 作業中摘出 | 低 | 未着手 |
+| [BL-008](#bl-008-windows-の-af_unix-の接続相手の確認が使えない版では既定のトランスポートの接続がすべて拒否される) | Windows の AF_UNIX の接続相手の確認が使えない版では既定のトランスポートの接続がすべて拒否される | 作業中摘出 | 中 | 未着手 |
 
 ## BL-001 名前付きパイプのリアクターの破棄で受け付けの OVERLAPPED を完了の前に解放する
 
@@ -190,3 +191,25 @@
 
 - **恒久対応案**: `test/makepart.mk` の `LIBS += process_orchestration cplat` を、製品のライブラリを使うテストのディレクトリ (またはその親) の `makepart.mk` へ移すか、`mock_process_orchestration` を設ける構成を検討します。
 - **参考情報**: `app/porter/test/makepart.mk`、`app/struct-meta/test/src/structMetaIndexFailureTest/makepart.mk`。
+
+## BL-008 Windows の AF_UNIX の接続相手の確認が使えない版では既定のトランスポートの接続がすべて拒否される
+
+### 概要と問題点
+
+- **現状の事象**: `ipc_transport_unix_windows.c` の `verify_peer_user` は、`SIO_AF_UNIX_GETPEERPID` (Microsoft の公式文書に記載のない値) の `WSAIoctl` が失敗すると、安全側に倒して `CPLAT_ERR_PERMISSION_DENIED` を返し、接続を拒否します。この IOCTL を持たない Windows の版では、既定のトランスポート (`AF_UNIX`) の接続が、クライアントとサーバーの両側ですべて拒否されます。その場合、利用者は名前付きパイプを明示的に指定する必要があります。
+- **本来あるべき姿**: 対応する Windows の版の範囲が分かっていること。範囲の外の版での動作 (拒否の理由が分かる案内、または名前付きパイプへの誘導) が、文書またはエラーの詳細で利用者に分かること。
+
+### 経緯と見送り理由
+
+- **摘出契機**: U8 の実装の後の統括の確認 (2026-12-02)。確認済みの版は、Windows 10.0.26300 (26H2) だけです。
+- **今回の見送り理由**: ほかの版の実機がなく、この案件の範囲 (U7 の調査は 1 つの環境) を超えるためです。既定は [Q-012](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-012-計測の結果が条件で分かれた場合の-windows-の既定のトランスポート) の回答 A で `AF_UNIX` のままと決まりました。
+
+### 影響範囲とリスク
+
+- **影響対象**: Windows で `POS_IPC_BACKEND_DEFAULT` または `POS_IPC_BACKEND_AF_UNIX` を使う、すべてのクライアントとサーバー。
+- **放置した場合のリスク**: IOCTL を持たない版で、IPC の接続がすべて `CPLAT_ERR_PERMISSION_DENIED` で失敗し、原因が分かりにくくなります。保護が弱まる方向の誤りではありません。
+
+### 推奨される対応策
+
+- **恒久対応案**: 対応する Windows の版の範囲を、実機または公開情報で確かめます。範囲の外の版の扱いとして、`docs/verification-guide.md` への案内の記載、`cplat_error` の詳細へ IOCTL の失敗であることを残すこと、または起動時の判定で名前付きパイプを既定にすることを検討します。
+- **参考情報**: [WSL の課題 #4676](https://github.com/microsoft/WSL/issues/4676)、`docs/verification-guide.md` の「Windows の AF_UNIX の接続相手の確認」。

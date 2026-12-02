@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 検討用 Markdown (discussion)
-最終更新日時: 2026-12-02 10:30:00 JST
+最終更新日時: 2026-12-02 11:00:00 JST
 最終更新エージェント: claude code (統括 c-modernization-kit-c6 から起動した担当サブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: `261130-process-orchestration-sample-remaining-backlog-overview.md` (全体管理文書)。削除されている場合があります。
@@ -669,7 +669,7 @@ src/cmd/orchestrator-parent/main.c:928: before-block
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -697,13 +697,20 @@ Table: 持続接続の計測の結果
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) `AF_UNIX` を既定のままにします。持続接続の 3 条件のうち 2 条件で上回り、4 並列の差 (p50 で約 8%、スループットで約 1.5%) は小さいためです。
+- [x] A: (推奨) `AF_UNIX` を既定のままにします。持続接続の 3 条件のうち 2 条件で上回り、4 並列の差 (p50 で約 8%、スループットで約 1.5%) は小さいためです。
 - [ ] B: 名前付きパイプを既定にします。単発接続の p50 と、遅延のばらつきの小ささを重く見ます。
 - [ ] C: 計測をやり直してから決めます (回数を増やすなど、条件を指定してください)。
 - [ ] D: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-02 10:50 JST (対話で A と回答。統括の Claude Code が転記)
+
+**Assessment**
+
+案 A の選択を確認しました。補足はありません。最終仕様の「`AF_UNIX` が既定のままと決まった場合」に従い、コードと機能仕様は変えず、`docs/verification-guide.md` に計測の結果と判定の理由を記録します。保護の水準は、U8 で同じになっています。残る懸念として、`verify_peer_user` が `SIO_AF_UNIX_GETPEERPID` の失敗を接続の拒否にするため、この IOCTL を持たない Windows の版では既定の `AF_UNIX` の接続がすべて拒否されることを、当該作業の残課題一覧に記録します。
 
 **Recommendation**
 
