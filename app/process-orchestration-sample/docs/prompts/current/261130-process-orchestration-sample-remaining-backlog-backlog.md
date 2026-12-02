@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-02 11:35:00 JST
+最終更新日時: 2026-12-03 05:10:00 JST
 最終更新エージェント: claude code (統括 c-modernization-kit-c6 から起動した担当サブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: `261130-process-orchestration-sample-remaining-backlog-overview.md` (全体管理文書)、`261130-process-orchestration-sample-remaining-backlog-design.md` (最終仕様)、`261130-process-orchestration-sample-remaining-backlog-discussion.md` (検討用 Markdown)、`261130-process-orchestration-sample-remaining-backlog-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
@@ -32,6 +32,7 @@
 | [BL-007](#bl-007-テスト全体の-libs-が-cplat-のインポート-ライブラリを加えるため-windows-で-mock_cplat-を使うテストが個別に除く必要がある) | テスト全体の LIBS が cplat のインポート ライブラリを加えるため、Windows で mock_cplat を使うテストが個別に除く必要がある | 作業中摘出 | 低 | 未着手 |
 | [BL-008](#bl-008-windows-の-af_unix-の接続相手の確認が使えない版では既定のトランスポートの接続がすべて拒否される) | Windows の AF_UNIX の接続相手の確認が使えない版では既定のトランスポートの接続がすべて拒否される | 作業中摘出 | 中 | 未着手 |
 | [BL-009](#bl-009-新設した単体テストのディレクトリで対象のソースの条件網羅-c2-を満たしていない) | 新設した単体テストのディレクトリで、対象のソースの条件網羅 (C2) を満たしていない | 検討時見送り | 低 | 未着手 |
+| [BL-010](#bl-010-版の不一致の応答の後に未読のデータを残して閉じると-windows-で応答が失われる場合がある) | 版の不一致の応答の後に、未読のデータを残して閉じると、Windows で応答が失われる場合がある | 作業中摘出 | 低 | 未着手 |
 
 ## BL-001 名前付きパイプのリアクターの破棄で受け付けの OVERLAPPED を完了の前に解放する
 
@@ -361,6 +362,28 @@
     - Linux/GCC と gcov/gcovr で 4 本の条件の真偽と未到達分岐を確認します。Windows/MSVC と OpenCppCoverage で 3 本の行網羅を確認し、条件対応表に対応する実行証跡を残します。CI では両 OS の結果を分け、対象ソース、テスト、依存コミットを識別できる形で保存します。
     - Windows の実 IOCP、取消完了、パイプ、AF_UNIX、SID、残骸ソケットを確認し、OS API の失敗は mock で注入します。既存結果は初期一覧に利用し、着手後の変更の検証結果とは扱いません。
     - 現在の Linux は WSL2 で GNOME がなく、Windows は管理者権限なし、ドメイン未参加、別の一般ユーザーなし、10.0.26300 (26H2) のみです。他の Windows の版、異ユーザー、LocalSystem の実動作は検証できず、mock での失敗注入と実機の確認を区別します。Windows 専用ソースの C2 は、Linux の計測でも Windows の行網羅だけでも証明できません。
+
+## BL-010 版の不一致の応答の後に、未読のデータを残して閉じると、Windows で応答が失われる場合がある
+
+### 概要と問題点
+
+- **現状の事象**: `ipc_server.c` の `receive_frame_step` は、版だけが異なる要求に版の不一致の応答を送り、要求の残り (ヘッダーの残りとペイロード) を読まずに接続を閉じます。Windows では、未読のデータを残して閉じると接続のリセットとなり、先に送った応答をクライアントが受け取れない場合があります。
+- **本来あるべき姿**: 版の不一致の応答が、OS によらずクライアントに届くこと。
+
+### 経緯と見送り理由
+
+- **摘出契機**: CI 46913374712 (ルート `7471f5b2`、Windows) の `ipcServerTest.FinishHeaderPayloadAllocationFailure` の失敗の調査 (2026-12-03)。同じ原因の確保の失敗の経路は、ペイロードを読み捨ててから応答する形に直しました。
+- **今回の見送り理由**: 版が異なる要求は、ヘッダーの長さとペイロード長の位置を信頼できないため、読み捨てる量を決められません。版の不一致のテスト (`VersionMismatchIsReportedThenClosed`) は Linux だけで、Windows での失敗は観測していません。
+
+### 影響範囲とリスク
+
+- **影響対象**: Windows のサーバーへ、異なる版のクライアントが接続した場合。
+- **放置した場合のリスク**: クライアントが版の不一致ではなく切断 (`CPLAT_ERR_EOF`) を受け取り、原因が分かりにくくなります。
+
+### 推奨される対応策
+
+- **恒久対応案**: 応答の後に送信側を閉じ (`shutdown`)、期限付きで受信を読み捨ててから閉じる形を検討します。Windows の `AF_UNIX` と名前付きパイプで、応答が届くことを実機で確かめます。
+- **参考情報**: [RFC 2525 の 2.17](https://www.rfc-editor.org/rfc/rfc2525#section-2.17)、[Graceful Shutdown, Linger Options, and Socket Closure](https://learn.microsoft.com/en-us/windows/win32/winsock/graceful-shutdown-linger-options-and-socket-closure-2)。
 
 ## 着手の順序の提案 (2026-12-03 の調査)
 

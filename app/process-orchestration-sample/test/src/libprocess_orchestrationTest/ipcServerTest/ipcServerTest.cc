@@ -3,6 +3,7 @@
 #include <cplat/clock/timespan.h>
 #include <cplat/runtime/process.h>
 #include <process_orchestration/ipc.h>
+#include <process_orchestration/ipc_protocol.h>
 #include <process_orchestration/ipc_transport.h>
 
 #if defined(PLATFORM_WINDOWS)
@@ -43,6 +44,12 @@ const pos_ipc_transport_ops *g_real_ops = nullptr;
 
 // 差し替えた reactor_drain の呼び出し回数。
 std::atomic<int> g_drain_calls{0};
+
+// 差し替えた conn_recv_some でサーバーが受け取ったバイト数の累計。
+std::atomic<size_t> g_server_received{0U};
+
+// サーバーが最初の接続を閉じた時点の g_server_received。閉じる前は SIZE_MAX。
+std::atomic<size_t> g_received_at_first_close{SIZE_MAX};
 
 cplat_timespan span_ms(int64_t milliseconds)
 {
@@ -180,6 +187,27 @@ int drain_timeout_once(pos_ipc_transport_reactor *reactor, pos_ipc_deadline dead
     return g_real_ops->reactor_drain(reactor, deadline, detail_out);
 }
 
+// 受け取ったバイト数を数えてから、実際の conn_recv_some の結果を返す。
+int recv_some_counting(pos_ipc_transport_conn *conn, void *buf, size_t capacity, size_t *received_out,
+                       cplat_error *detail_out)
+{
+    const int rc = g_real_ops->conn_recv_some(conn, buf, capacity, received_out, detail_out);
+    if (rc == CPLAT_OK)
+    {
+        g_server_received.fetch_add(*received_out);
+    }
+
+    return rc;
+}
+
+// 最初に閉じた時点の受信バイト数を記録してから、実際の conn_close へ委ねる。
+void close_recording(pos_ipc_transport_conn *conn)
+{
+    size_t expected = SIZE_MAX;
+    (void)g_received_at_first_close.compare_exchange_strong(expected, g_server_received.load());
+    g_real_ops->conn_close(conn);
+}
+
 class ipcServerTest : public ::testing::Test
 {
   protected:
@@ -194,6 +222,8 @@ class ipcServerTest : public ::testing::Test
         base_dir_ = base.string();
         instance_ = "s" + std::to_string(id);
         g_drain_calls.store(0);
+        g_server_received.store(0U);
+        g_received_at_first_close.store(SIZE_MAX);
     }
 
     void TearDown() override
@@ -430,7 +460,7 @@ TEST_F(ipcServerTest, ServerStartResponseBufferAllocationFailure)
         record)); // [確認_異常系] - 確保した応答バッファーが、それぞれ 1 回ずつ解放されること。
 }
 
-// 要求のペイロードの確保に失敗した場合に、クライアントへ CPLAT_ERR_OUT_OF_MEMORY を返し、接続の枠を解放することを確認する。
+// 要求のペイロードの確保に失敗した場合に、ペイロードを読み捨ててからクライアントへ CPLAT_ERR_OUT_OF_MEMORY を返し、接続の枠を解放することを確認する。
 TEST_F(ipcServerTest, FinishHeaderPayloadAllocationFailure)
 {
     // Arrange
@@ -444,6 +474,13 @@ TEST_F(ipcServerTest, FinishHeaderPayloadAllocationFailure)
               pos_ipc_server_create(&ep, &options, &server, nullptr)); // [状態確認] - サーバー生成が成功すること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodEcho, echo_handler, nullptr));
     // [状態確認] - pos_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, pos_ipc_transport_get_ops(POS_IPC_BACKEND_AF_UNIX, &g_real_ops, nullptr));
+    // [状態確認] - pos_ipc_transport_get_ops() の戻り値が CPLAT_OK であること。
+    pos_ipc_transport_ops counting_ops = *g_real_ops;
+    counting_ops.conn_recv_some = recv_some_counting;
+    counting_ops.conn_close = close_recording;
+    (void)ipc_server_inject_swap_ops(
+        server, &counting_ops); // [手順] - サーバーの受信バイト数と、最初に閉じた時点の受信バイト数を記録する。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_start(server, nullptr)); // [状態確認] - サーバー起動が成功すること。
 
     // Pre-Assert
@@ -452,19 +489,22 @@ TEST_F(ipcServerTest, FinishHeaderPayloadAllocationFailure)
     // [Pre-Assert手順] - 1 回目の malloc() (要求のペイロード) は NULL を返す。
 
     // Act
+    const std::vector<char> large_request(1000U, 'x'); // 読み捨ての 1 回の上限 (256 バイト) を超える長さ。
     const char request[] = "payload";
     char response[16] = {};
     size_t response_len = 0U;
-    const int rc = pos_ipc_call(&ep, kMethodEcho, request, sizeof(request), response, sizeof(response), &response_len,
-                                nullptr, span_ms(2000), nullptr);
+    const int rc = pos_ipc_call(&ep, kMethodEcho, large_request.data(), large_request.size(), response,
+                                sizeof(response), &response_len, nullptr, span_ms(2000), nullptr);
     const int retry_rc = pos_ipc_call(&ep, kMethodEcho, request, sizeof(request), response, sizeof(response),
                                       &response_len, nullptr, span_ms(2000), nullptr);
 
     // Assert
     EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY,
               rc); // [確認_異常系] - サーバーの確保の失敗を、IPC 層の結果 CPLAT_ERR_OUT_OF_MEMORY で返すこと。
-    EXPECT_EQ(CPLAT_OK, retry_rc);            // [確認_正常系] - 接続の枠が解放され、次の要求が成功すること。
-    EXPECT_EQ(sizeof(request), response_len); // [確認_正常系] - 次の要求の応答長が一致すること。
+    EXPECT_EQ(POS_IPC_FRAME_HEADER_SIZE + large_request.size(),
+              g_received_at_first_close.load()); // [確認_異常系] - サーバーが、要求を最後まで受け取ってから閉じること。
+    EXPECT_EQ(CPLAT_OK, retry_rc);               // [確認_正常系] - 接続の枠が解放され、次の要求が成功すること。
+    EXPECT_EQ(sizeof(request), response_len);    // [確認_正常系] - 次の要求の応答長が一致すること。
 
     pos_ipc_server_dispose(server);
 }

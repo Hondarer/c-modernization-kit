@@ -23,6 +23,9 @@
 
 #define POS_IPC_MAX_EVENT_BATCH 32U
 
+/* 拒否した要求のペイロードを読み捨てるときに、1 回で受け取る上限 (バイト)。 */
+#define POS_IPC_DISCARD_CHUNK_SIZE 256U
+
 static const cplat_timespan k_idle_sweep_slice = {0, 100000000};
 
 typedef struct pos_ipc_handler_entry
@@ -49,7 +52,7 @@ typedef struct pos_ipc_conn_slot
     int rx_started;
     int in_use;
     int in_worker;
-    int _pad;
+    int reject_status; /* 受信中の要求へ返す IPC 層の判定。CPLAT_OK 以外の間は、ペイロードを読み捨てる。 */
 } pos_ipc_conn_slot;
 
 typedef struct pos_ipc_worker_ctx
@@ -126,6 +129,7 @@ static void handle_readable_event(pos_ipc_server *server, pos_ipc_conn_slot *slo
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  *
  *  @details        失敗した接続は、呼び出し側が閉じます。
+ *                  拒否した要求は、ペイロードを最後まで読み捨ててから判定の応答を送り、その判定を返します。
  */
 static int receive_frame_step(pos_ipc_server *server, pos_ipc_conn_slot *slot, int *complete_out);
 
@@ -136,6 +140,8 @@ static int receive_frame_step(pos_ipc_server *server, pos_ipc_conn_slot *slot, i
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  *
  *  @details        確保する領域は、検証済みのペイロード長だけです。
+ *                  確保に失敗した場合は、ペイロードを読み捨ててから `CPLAT_ERR_OUT_OF_MEMORY` を返すよう、
+ *                  拒否の判定を記録して `CPLAT_OK` を返します。
  */
 static int finish_header(pos_ipc_server *server, pos_ipc_conn_slot *slot);
 
@@ -850,8 +856,20 @@ static int receive_frame_step(pos_ipc_server *server, pos_ipc_conn_slot *slot, i
 
         if (slot->payload_got < slot->header.payload_size)
         {
-            rc = server->ops->conn_recv_some(slot->conn, &slot->payload[slot->payload_got],
-                                             (size_t)(slot->header.payload_size - slot->payload_got), &got, NULL);
+            uint8_t discard_buf[POS_IPC_DISCARD_CHUNK_SIZE];
+            uint8_t *dest = discard_buf;
+            size_t want = (size_t)(slot->header.payload_size - slot->payload_got);
+
+            if (slot->reject_status == CPLAT_OK)
+            {
+                dest = &slot->payload[slot->payload_got];
+            }
+            else if (want > sizeof(discard_buf))
+            {
+                want = sizeof(discard_buf);
+            }
+
+            rc = server->ops->conn_recv_some(slot->conn, dest, want, &got, NULL);
             if (rc != CPLAT_OK)
             {
                 return rc;
@@ -867,6 +885,12 @@ static int receive_frame_step(pos_ipc_server *server, pos_ipc_conn_slot *slot, i
 
         if (slot->payload_got == slot->header.payload_size)
         {
+            if (slot->reject_status != CPLAT_OK)
+            {
+                send_ipc_result(server, slot, slot->header.request_id, slot->header.method_id, slot->reject_status);
+                return slot->reject_status;
+            }
+
             *complete_out = 1;
             return CPLAT_OK;
         }
@@ -891,8 +915,13 @@ static int finish_header(pos_ipc_server *server, pos_ipc_conn_slot *slot)
         slot->payload = (uint8_t *)malloc((size_t)slot->header.payload_size);
         if (slot->payload == NULL)
         {
-            send_ipc_result(server, slot, slot->header.request_id, slot->header.method_id, CPLAT_ERR_OUT_OF_MEMORY);
-            return CPLAT_ERR_OUT_OF_MEMORY;
+            /*
+             * 要求の受信を最後まで終えてから応答し、接続を閉じる。
+             * 未読のデータを残して閉じると、Windows では接続のリセットとなり、先に送った応答が相手で失われる場合がある。
+             * see: https://www.rfc-editor.org/rfc/rfc2525#section-2.17
+             * see: https://learn.microsoft.com/en-us/windows/win32/winsock/graceful-shutdown-linger-options-and-socket-closure-2
+             */
+            slot->reject_status = CPLAT_ERR_OUT_OF_MEMORY;
         }
     }
 
@@ -1027,6 +1056,7 @@ static void reset_rx_state(pos_ipc_conn_slot *slot)
     slot->payload_got = 0U;
     slot->header_done = 0;
     slot->prefix_checked = 0;
+    slot->reject_status = CPLAT_OK;
     memset(&slot->header, 0, sizeof(slot->header));
 }
 
