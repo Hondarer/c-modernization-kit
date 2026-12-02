@@ -54,12 +54,14 @@ pos_ipc_deadline deadline_after_2s()
     return deadline;
 }
 
-// 委譲した確保が返したポインターと、free に渡されたポインターを記録する。
+// 委譲した確保が返したポインターと、まだ free に渡されていないポインターを記録する。
+// free は、対象の外の確保 (別の関数や別のサーバー) の解放でも呼ばれ、解放の後に同じアドレスが再び確保される。
+// このため、free の回数は数えず、記録した確保のうち未解放のものだけを live に残す。
 struct AllocationRecord
 {
     std::mutex mutex;
     std::vector<void *> allocated;
-    std::vector<void *> freed;
+    std::vector<void *> live;
 };
 
 // 指定した関数の中の nth 回目 (1 始まり) の calloc だけを失敗させ、それ以外は実体へ委ねて結果を記録する。
@@ -86,6 +88,7 @@ void fail_nth_calloc(NiceMock<Mock_stdlib> &mock, const char *func, int nth, All
                 void *ptr = delegate_real_calloc(file, line, caller, nmemb, size);
                 std::lock_guard<std::mutex> lock(record.mutex);
                 record.allocated.push_back(ptr);
+                record.live.push_back(ptr);
                 return ptr;
             }));
     ON_CALL(mock, free(_, _, _, _))
@@ -94,29 +97,24 @@ void fail_nth_calloc(NiceMock<Mock_stdlib> &mock, const char *func, int nth, All
             {
                 {
                     std::lock_guard<std::mutex> lock(record.mutex);
-                    record.freed.push_back(ptr);
+                    const auto it = std::find(record.live.begin(), record.live.end(), ptr);
+                    if (it != record.live.end())
+                    {
+                        record.live.erase(it);
+                    }
                 }
 
                 delegate_real_free(file, line, caller, ptr);
             }));
 }
 
-// 委譲した確保のすべてが、1 回ずつ free に渡されたかを返す。
-// 解放の後に同じアドレスが再び確保される場合があるため、アドレスごとに確保と free の回数が一致するかで判定する。
+// 委譲した確保のすべてが free に渡されたかを返す。
+// 同じポインターの 2 回目の free は、実体の free が異常として検出する。
 bool all_allocations_freed_once(AllocationRecord &record)
 {
     std::lock_guard<std::mutex> lock(record.mutex);
 
-    for (void *ptr : record.allocated)
-    {
-        if (std::count(record.freed.begin(), record.freed.end(), ptr) !=
-            std::count(record.allocated.begin(), record.allocated.end(), ptr))
-        {
-            return false;
-        }
-    }
-
-    return true;
+    return record.live.empty();
 }
 
 // テストごとに異なる抽象名前空間の名前を解決済みエンドポイントへ設定する。
