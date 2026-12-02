@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-01 19:10:00 JST
-最終更新エージェント: claude code (指揮役の Claude Code から起動したサブエージェント)
+最終更新日時: 2026-12-02 10:40:00 JST
+最終更新エージェント: claude code (統括 c-modernization-kit-c6 から起動した担当サブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: `261130-process-orchestration-sample-remaining-backlog-overview.md` (全体管理文書)、`261130-process-orchestration-sample-remaining-backlog-design.md` (最終仕様)、`261130-process-orchestration-sample-remaining-backlog-discussion.md` (検討用 Markdown)、`261130-process-orchestration-sample-remaining-backlog-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
 下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。
@@ -29,6 +29,7 @@
 | [BL-004](#bl-004-共通サービス空間の実装と異ユーザーの実機検証) | 共通サービス空間の実装と異ユーザーの実機検証 | 見送り | 中 | 未着手 |
 | [BL-005](#bl-005-cplat-への汎用-ipc-の統合) | cplat への汎用 IPC の統合 | 見送り | 中 | 未着手 |
 | [BL-006](#bl-006-製品のソースに空行の規則の指摘が-11-件ある) | 製品のソースに空行の規則の指摘が 11 件ある | 作業中摘出 | 低 | 対応中 |
+| [BL-007](#bl-007-テスト全体の-libs-が-cplat-のインポート-ライブラリを加えるため-windows-で-mock_cplat-を使うテストが個別に除く必要がある) | テスト全体の LIBS が cplat のインポート ライブラリを加えるため、Windows で mock_cplat を使うテストが個別に除く必要がある | 作業中摘出 | 低 | 未着手 |
 
 ## BL-001 名前付きパイプのリアクターの破棄で受け付けの OVERLAPPED を完了の前に解放する
 
@@ -167,3 +168,25 @@
 
 - **恒久対応案**: `python3 app/general/bin/check_c_blank_lines.py --fix app/process-orchestration-sample/prod` で空行を挿入し、`clang-format` とビルドで確かめます。
 - **参考情報**: [Q-011](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-011-時刻の型の移行で入った空行の規則の指摘の扱い)。
+
+## BL-007 テスト全体の LIBS が cplat のインポート ライブラリを加えるため、Windows で mock_cplat を使うテストが個別に除く必要がある
+
+### 概要と問題点
+
+- **現状の事象**: `test/makepart.mk` が、すべてのテストの `LIBS` に `process_orchestration cplat` を加えます。Windows では、`mock_cplat` の実装は弱リンクのため、`cplat` のインポート ライブラリを同時にリンクすると、`cplat` の関数がすべて DLL の実体へ解決され、mock を経由しません (Windows 側で `dumpbin /imports` により確認)。`process_orchestration` の静的ライブラリは `CPLAT_STATIC` なしでコンパイルされ、`cplat` を `__imp_` で参照するため、`cplat` だけを外すこともできません。このため、`ipcTransportPipeWindowsTest/makepart.mk` は、Windows で `LIBS` から `process_orchestration` と `cplat` を外し、必要な IPC 層のソース (`ipc_deadline.c`、`ipc_win_security.c`) を `ADD_SRCS` で取り込んでいます。
+- **本来あるべき姿**: mock_cplat を使うテストが、個別の `filter-out` なしで構成できること。ほかの app (`porter`、`struct-meta`、`service-sample`) は、テスト全体の `makepart.mk` で `cplat` のインポート ライブラリを加えず、製品のライブラリの代わりに app の mock (`mock_porter`) や `ADD_SRCS` を使う構成で、同じ問題を避けています。testfw と makefw の `LIBS` の順序の誤りではなく、この app のテスト全体の構成の違いが原因です。
+
+### 経緯と見送り理由
+
+- **摘出契機**: U4 (名前付きパイプの保護のテスト) の Windows の実装 (2026-12-02)。
+- **今回の見送り理由**: テスト全体の構成の変更は、すべてのテストのディレクトリのリンクに影響し、U4 の範囲を超えるためです。個別の除外は、ほかの app の構成と同じ考え方 (mock_cplat を使うテストは `cplat` のインポート ライブラリをリンクしない) に沿っています。
+
+### 影響範囲とリスク
+
+- **影響対象**: Windows で `mock_cplat` をリンクするこの app のテスト (現在は `ipcTransportPipeWindowsTest` だけ)。
+- **放置した場合のリスク**: mock_cplat を使うテストを増やすたびに、同じ除外と `ADD_SRCS` の列挙が要ります。除外を忘れると、mock の期待が満たされずテストが失敗します (誤って合格することはありません)。
+
+### 推奨される対応策
+
+- **恒久対応案**: `test/makepart.mk` の `LIBS += process_orchestration cplat` を、製品のライブラリを使うテストのディレクトリ (またはその親) の `makepart.mk` へ移すか、`mock_process_orchestration` を設ける構成を検討します。
+- **参考情報**: `app/porter/test/makepart.mk`、`app/struct-meta/test/src/structMetaIndexFailureTest/makepart.mk`。

@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 検討用 Markdown (discussion)
-最終更新日時: 2026-12-01 19:08:00 JST
-最終更新エージェント: claude code (指揮役の Claude Code から起動したサブエージェント)
+最終更新日時: 2026-12-02 10:30:00 JST
+最終更新エージェント: claude code (統括 c-modernization-kit-c6 から起動した担当サブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: `261130-process-orchestration-sample-remaining-backlog-overview.md` (全体管理文書)。削除されている場合があります。
 下流文書: `261130-process-orchestration-sample-remaining-backlog-lightadr.md` (簡易 ADR)、`261130-process-orchestration-sample-remaining-backlog-design.md` (最終仕様)、`261130-process-orchestration-sample-remaining-backlog-backlog.md` (残課題一覧)。未作成の場合や、削除されている場合があります。
@@ -664,3 +664,53 @@ src/cmd/orchestrator-parent/main.c:928: before-block
 **Related**
 
 [Q-001](#q-001-今回の案件で扱う残課題の範囲)
+
+### Q-012 計測の結果が条件で分かれた場合の Windows の既定のトランスポート
+
+**Status**
+
+未回答
+
+**Question**
+
+計測の結果が条件によって分かれました。Windows の既定のトランスポートを、どちらにしますか。
+
+**Context**
+
+- **経緯と背景**: U7 で `SIO_AF_UNIX_GETPEERPID` が使えると判定し、U8 で Windows の `AF_UNIX` に接続相手のユーザーの確認を実装しました。このため、2 つのトランスポートの保護の水準は同じです。最終仕様の「決定の規則」では、3 つの条件のすべてで、持続接続 (`persistent`) の p50 が小さく、かつスループットが大きいトランスポートを既定にします。結果が分かれた場合は、既定を決めずに確認すると定めています。
+- **判断が必要な理由**: 次の表のとおり、256 [byte] の単一接続と 64 [KiB] の単一接続では `AF_UNIX` が、256 [byte] の 4 並列接続では名前付きパイプが、それぞれ 2 つの指標で上回りました。規則では決まりません。
+- **根拠資料**: `docs/verification-guide.md` の「計測結果」(Windows 10.0.26300.10075、Xeon Gold 6254、Release 構成、各 3 回のうちスループットが中央値の回)。
+
+Table: 持続接続の計測の結果
+
+| 条件 | `AF_UNIX` の p50 [us] | 名前付きパイプの p50 [us] | `AF_UNIX` のスループット [req/s] | 名前付きパイプのスループット [req/s] | 上回った方 |
+| --- | --- | --- | --- | --- | --- |
+| 256 [byte]、1 接続 | 74.30 | 82.80 | 11572.6 | 10724.7 | `AF_UNIX` |
+| 256 [byte]、4 並列 | 193.70 | 179.30 | 19734.0 | 20026.7 | 名前付きパイプ |
+| 64 [KiB]、1 接続 | 98.60 | 136.30 | 8193.5 | 6877.0 | `AF_UNIX` |
+
+参考: 単発接続 (`oneshot`) では、名前付きパイプが 3 つの条件のすべてで p50 が小さくなりました。`AF_UNIX` の単発接続は、3 回のうち 1 〜 2 回で p95 と p99 が 10 〜 19 [ms] に伸びました。
+
+- **各案の具体例**: 案 A は、コードと機能仕様を変えず、`docs/verification-guide.md` に計測の結果と判定の理由を記録します。案 B は、最終仕様の「既定を名前付きパイプにする場合の変更」(`ipc_endpoint.c`、`ipc.h`、`docs/functional-spec/ipc.md`、`README.md`、`ipcUnitTest.cc` の `DefaultBackendResolvesPerPlatform`) を行います。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) `AF_UNIX` を既定のままにします。持続接続の 3 条件のうち 2 条件で上回り、4 並列の差 (p50 で約 8%、スループットで約 1.5%) は小さいためです。
+- [ ] B: 名前付きパイプを既定にします。単発接続の p50 と、遅延のばらつきの小ささを重く見ます。
+- [ ] C: 計測をやり直してから決めます (回数を増やすなど、条件を指定してください)。
+- [ ] D: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 最終仕様の規則が見る持続接続の指標で、上回る条件の数と差の大きさを優先しました。  
+理由: 持続接続では、`AF_UNIX` が 2 つの条件で上回り、64 [KiB] では p50 で約 28%、スループットで約 19% の差があります。名前付きパイプが上回った 4 並列の差は小さく、計測のばらつきの範囲に近い値です。案 A は、コードと機能仕様の変更がありません。制約は、単発接続の遅延とばらつきでは名前付きパイプが良いことです。単発接続が主な用途なら、B が適します。
+
+**Related**
+
+[Q-008](#q-008-windows-の-af_unix-の接続相手の確認の扱い)、[Q-009](#q-009-windows-の既定のトランスポートを決める基準)
