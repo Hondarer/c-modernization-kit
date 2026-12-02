@@ -14,6 +14,7 @@
 #include <assert.h>
 #include <stdio.h>
 
+#include <cplat/account/account.h>
 #include <cplat/crt/stdio.h>
 #include <cplat/clock/timespan.h>
 #include <cplat/service/service.h>
@@ -32,6 +33,7 @@ static int on_start(void *user_data);
 static int on_run(void *user_data);
 static int on_stop(void *user_data);
 static void on_event(const cplat_service_event_info *info, void *user_data);
+static void trace_session_event(const cplat_service_event_info *info, const char *action);
 static void on_reload(void *user_data);
 
 /** サービス定義。 */
@@ -114,12 +116,22 @@ static void on_event(const cplat_service_event_info *info, void *user_data)
                                  "サスペンドから復帰しました。");
         break;
     case CPLAT_SERVICE_EVENT_SESSION_LOGON:
-        (void)cplat_tracer_writef(service_sample_get_tracer(), CPLAT_TRACE_LEVEL_INFO, NULL,
-                                  "セッションがログオンしました (ID: %s)。", info->session_id);
+        trace_session_event(info, "ログオンしました");
         break;
     case CPLAT_SERVICE_EVENT_SESSION_LOGOFF:
-        (void)cplat_tracer_writef(service_sample_get_tracer(), CPLAT_TRACE_LEVEL_INFO, NULL,
-                                  "セッションがログオフしました (ID: %s)。", info->session_id);
+        trace_session_event(info, "ログオフしました");
+        break;
+    case CPLAT_SERVICE_EVENT_SESSION_CONNECT:
+        trace_session_event(info, "接続されました");
+        break;
+    case CPLAT_SERVICE_EVENT_SESSION_DISCONNECT:
+        trace_session_event(info, "切断されました");
+        break;
+    case CPLAT_SERVICE_EVENT_SESSION_LOCK:
+        trace_session_event(info, "ロックされました");
+        break;
+    case CPLAT_SERVICE_EVENT_SESSION_UNLOCK:
+        trace_session_event(info, "ロック解除されました");
         break;
     case CPLAT_SERVICE_EVENT_PRESHUTDOWN:
         (void)cplat_tracer_write(service_sample_get_tracer(), CPLAT_TRACE_LEVEL_INFO, NULL,
@@ -130,6 +142,22 @@ static void on_event(const cplat_service_event_info *info, void *user_data)
                                   "未知のイベントです (種別: %d)。", (int)info->type);
         break;
     }
+}
+
+static void trace_session_event(const cplat_service_event_info *info, const char *action)
+{
+    char user_text[CPLAT_ACCOUNT_ID_TEXT_SIZE];
+
+    if ((info->user.kind != CPLAT_ACCOUNT_KIND_NONE) &&
+        (cplat_account_id_to_string(user_text, sizeof(user_text), &info->user) == CPLAT_OK))
+    {
+        (void)cplat_tracer_writef(service_sample_get_tracer(), CPLAT_TRACE_LEVEL_INFO, NULL,
+                                  "セッションが%s (ID: %s、ユーザー: %s)。", action, info->session_id.text, user_text);
+        return;
+    }
+
+    (void)cplat_tracer_writef(service_sample_get_tracer(), CPLAT_TRACE_LEVEL_INFO, NULL, "セッションが%s (ID: %s)。",
+                              action, info->session_id.text);
 }
 
 static void on_reload(void *user_data)
