@@ -5,7 +5,7 @@
 最終更新エージェント: claude code (Opus 5.5。主セッション session_01KJc53TZjC4n3HNnmdD9bpw から起動したサブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: `261022-test-assert-comment-followup3-design.md` (最終仕様)、`261022-test-assert-comment-followup3-discussion.md` (検討用 Markdown)。いずれも削除されている場合があります。
-下流文書: 継続案件 `261130-consumable-backlog-items-phase2` (`../current/261130-consumable-backlog-items-phase2-overview.md`、`../current/261130-consumable-backlog-items-phase2-design.md`)。削除されている場合があります。
+下流文書: 継続案件 `261130-consumable-backlog-items-phase2` (`../current/261130-consumable-backlog-items-phase2-overview.md`、`../current/261130-consumable-backlog-items-phase2-design.md`)。削除されている場合があります。 2026-12-03 の棚卸しで、この一覧の未着手の項目の状態を更新した。棚卸しの結果は `../current/261203-past-backlog-inventory-backlog.md` を参照。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。「整理状態」が「随時追記中」であれば、案件の作業中です。気付いた事項を追記し、第 3 ゲートの前に文書を再構築して整理します。上流文書が存在する場合は、各課題の背景と見送りの判断を上流文書で確認します。存在しない場合は、この文書を単体の残課題一覧として扱います。このファイルの残課題を参照して新たな成果物の作成または更新を始めるときは、元案件の再開とは別の作業として扱います。その開始には agree-before-implement を原則として使い、新しい検討用 Markdown から開始してください。最終更新エージェントのセッション情報が参照可能であれば再開時のコンテキストとして利用し、別エージェントからの引き継ぎや担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
 -->
 
@@ -25,8 +25,8 @@
 
 | 課題 ID | 題名 | 区分 | 優先度 / 影響度 | 状態 |
 | --- | --- | --- | --- | --- |
-| BL-001 | ポインターをそのまま条件にする書き方の常設の点検 | 検討時見送り | 低 | 未着手 |
-| BL-002 | 結果の生成に使われていない testfw のスクリプトの整理 | 作業中摘出 | 低 | 未着手 |
+| BL-001 | ポインターをそのまま条件にする書き方の常設の点検 | 検討時見送り | 低 | 移管済 (`261024-test-assert-comment-followup4-backlog.md` の BL-001 から `261024-test-assert-comment-followup5-backlog.md` の BL-001 (実施中止)) |
+| BL-002 | 結果の生成に使われていない testfw のスクリプトの整理 | 作業中摘出 | 低 | 対策済み (2026-12-03 の棚卸しで確認。testfw `2d326ad`) |
 | BL-003 | testfw の変更が app 直下の make test の省略判定に反映されない | 作業中摘出 | 中 | 対策済み (makefw 5cc57da、2026-10-24) |
 
 ## BL-001 ポインターをそのまま条件にする書き方の常設の点検

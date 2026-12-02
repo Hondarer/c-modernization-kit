@@ -5,7 +5,7 @@
 最終更新エージェント: agy (gemini-4-hydrogen-medium、主セッション session_01KJc53RTnwmpzd7VMLf1qR9)
 稼働 OS: Linux (WSL)
 上流文書: `261123-remaining-backlog-items-overview.md` (全体管理文書)、`261123-remaining-backlog-items-design.md` (最終仕様)、`261123-remaining-backlog-items-discussion.md` (検討用 Markdown)、`261123-remaining-backlog-items-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
-下流文書: 継続作業 `framework/makefw/docs/prompts/past/261125-makefw-backlog-overview.md` (検討 ID `261125-makefw-backlog`、検討用 Markdown `261125-makefw-backlog-discussion.md`、簡易 ADR `261125-makefw-backlog-lightadr.md`、残課題一覧 `261125-makefw-backlog-backlog.md`、最終仕様 `261125-makefw-backlog-design.md`) が BL-002、BL-029、BL-030 を対象に開始されています。継続作業 `261125-consumable-backlog-items` (`261125-consumable-backlog-items-overview.md`、検討用 Markdown `261125-consumable-backlog-items-discussion.md`、簡易 ADR `261125-consumable-backlog-items-lightadr.md`、最終仕様 `261125-consumable-backlog-items-design.md`、残課題一覧 `261125-consumable-backlog-items-backlog.md`) が、BL-001、BL-003、BL-004、BL-005、BL-006、BL-007、BL-008、BL-009、BL-012、BL-013、BL-020、BL-024、BL-028、BL-031 を対象に開始され、2026-11-26 に 14 件すべての実装と確認を終えて main へ統合しました (CI 45777368591 でビルドとテストがすべて成功し、対象 14 件をすべて「対策済み」にしました)。この継続作業で摘出した残課題は、その残課題一覧 (整理済み、BL-001 から BL-011) と、`app/cjson/docs/prompts/past/261126-cjson-patch-check-backlog.md` に記録しています。この残課題一覧を対策するほかの継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。
+下流文書: 継続作業 `framework/makefw/docs/prompts/past/261125-makefw-backlog-overview.md` (検討 ID `261125-makefw-backlog`、検討用 Markdown `261125-makefw-backlog-discussion.md`、簡易 ADR `261125-makefw-backlog-lightadr.md`、残課題一覧 `261125-makefw-backlog-backlog.md`、最終仕様 `261125-makefw-backlog-design.md`) が BL-002、BL-029、BL-030 を対象に開始されています。継続作業 `261125-consumable-backlog-items` (`261125-consumable-backlog-items-overview.md`、検討用 Markdown `261125-consumable-backlog-items-discussion.md`、簡易 ADR `261125-consumable-backlog-items-lightadr.md`、最終仕様 `261125-consumable-backlog-items-design.md`、残課題一覧 `261125-consumable-backlog-items-backlog.md`) が、BL-001、BL-003、BL-004、BL-005、BL-006、BL-007、BL-008、BL-009、BL-012、BL-013、BL-020、BL-024、BL-028、BL-031 を対象に開始され、2026-11-26 に 14 件すべての実装と確認を終えて main へ統合しました (CI 45777368591 でビルドとテストがすべて成功し、対象 14 件をすべて「対策済み」にしました)。この継続作業で摘出した残課題は、その残課題一覧 (整理済み、BL-001 から BL-011) と、`app/cjson/docs/prompts/past/261126-cjson-patch-check-backlog.md` に記録しています。この残課題一覧を対策するほかの継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。 2026-12-03 の棚卸しで、一覧の未着手の項目のうち今も成り立つ 16 件を `../current/261203-past-backlog-inventory-backlog.md` へ移管した (移管先の ID は一覧表の状態の列を参照)。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。「整理状態」が「随時追記中」であれば、案件の作業中です。気付いた事項を追記し、第 3 ゲートの前に文書を再構築して整理します。上流文書が存在する場合は、各課題の背景と見送りの判断を上流文書で確認します。存在しない場合は、この文書を単体の残課題一覧として扱います。このファイルの残課題を参照して新たな成果物の作成または更新を始めるときは、元案件の再開とは別の作業として扱います。その開始には agree-before-implement を原則として使い、新しい全体管理文書と検討用 Markdown から開始してください。継続作業によってこのファイルの残課題を対策する場合は、このファイルや各項目の記載を削除することなく、継続作業の開始時 (全体管理文書と検討用 Markdown の作成時) から検討・設計・実装・整理の各段階において、このファイルのメタ情報、各項目の状態、および経緯と対処を随時更新することを原則とします。また、フェーズ分けした対策で対処できていない項目がある場合は、当該継続作業の backlog にも必ず転記し、最新作業の backlog を見れば残件が把握できるようにしてください。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
 -->
 
@@ -34,30 +34,30 @@
 | BL-007 | ETW の停止の失敗の経路は、実際の ETW では確かめられない | 検討時見送り | 低 | 対策済み |
 | BL-008 | cplat の終了処理後に残るトレーサーのハンドル | 検討時見送り | 中 | 対策済み |
 | BL-009 | 長いパスに置いた tcpServer の子プロセスの実際の起動 | 検討時見送り | 中 | 対策済み |
-| BL-010 | マルチキャストの TTL と実ネットワークでの到達範囲 | 検討時見送り | 低 | 未着手 |
-| BL-011 | 実運用の負荷下での通信停止の時間 | 検討時見送り | 中 | 未着手 |
+| BL-010 | マルチキャストの TTL と実ネットワークでの到達範囲 | 検討時見送り | 低 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-002) |
+| BL-011 | 実運用の負荷下での通信停止の時間 | 検討時見送り | 中 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-003) |
 | BL-012 | JSONC の共通ロックを通らない cJSON の直接の解析と global_error の参照の競合 | 検討時見送り | 中 | 対策済み |
 | BL-013 | 上限を検査していない待機の時間の項目の安全性 | 検討時見送り | 低 | 対策済み |
-| BL-014 | systemd 239 の D-Bus の呼び出しとインヒビター fd の実機確認 | 検討時見送り | 中 | 未着手 |
-| BL-015 | 停止の後に届いた通知の systemd での扱い | 検討時見送り | 低 | 未着手 |
-| BL-016 | unit の起動の回数の制限の実機での確認 | 検討時見送り | 低 | 未着手 |
-| BL-017 | Windows の制御ハンドラーの直列実行の実機での確認 | 検討時見送り | 低 | 未着手 |
-| BL-018 | Windows の実機での並列の予算の確認 | 検討時見送り | 中 | 未着手 |
-| BL-019 | 受入条件 9 の実機での確認 (Windows と Linux の systemd) が未実施である (B-BL-041) | 過去 backlog からの転記 | 中 | 未着手 |
+| BL-014 | systemd 239 の D-Bus の呼び出しとインヒビター fd の実機確認 | 検討時見送り | 中 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-004) |
+| BL-015 | 停止の後に届いた通知の systemd での扱い | 検討時見送り | 低 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-005) |
+| BL-016 | unit の起動の回数の制限の実機での確認 | 検討時見送り | 低 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-006) |
+| BL-017 | Windows の制御ハンドラーの直列実行の実機での確認 | 検討時見送り | 低 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-007) |
+| BL-018 | Windows の実機での並列の予算の確認 | 検討時見送り | 中 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-008) |
+| BL-019 | 受入条件 9 の実機での確認 (Windows と Linux の systemd) が未実施である (B-BL-041) | 過去 backlog からの転記 | 中 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-009) |
 | BL-020 | Windows の cplat_module_get_path が、長いパスと非 ASCII のパスで失敗する (B-BL-001) | 過去 backlog からの転記 | 中 | 対策済み |
-| BL-021 | 別のアカウントで昇格した場合に、出力パイプの接続が失敗する可能性がある (B-BL-006) | 過去 backlog からの転記 | 中 | 未着手 |
-| BL-022 | service-sample の Linux で、イベント監視スレッドの起動に失敗すると再起動を繰り返す可能性がある (B-BL-007) | 過去 backlog からの転記 | 中 | 未着手 |
-| BL-023 | service-sample の Linux で、切り離したイベント監視スレッドが解放済みの資源を参照する可能性がある (B-BL-008) | 過去 backlog からの転記 | 中 | 未着手 |
+| BL-021 | 別のアカウントで昇格した場合に、出力パイプの接続が失敗する可能性がある (B-BL-006) | 過去 backlog からの転記 | 中 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-010) |
+| BL-022 | service-sample の Linux で、イベント監視スレッドの起動に失敗すると再起動を繰り返す可能性がある (B-BL-007) | 過去 backlog からの転記 | 中 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-011) |
+| BL-023 | service-sample の Linux で、切り離したイベント監視スレッドが解放済みの資源を参照する可能性がある (B-BL-008) | 過去 backlog からの転記 | 中 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-012) |
 | BL-024 | WriteConsoleU が、入力の途中の NUL 以降を出力せずに全量を書いた扱いにする (B-BL-009) | 過去 backlog からの転記 | 低 | 対策済み |
-| BL-025 | コンソールへの再接続の後に書き込みが失敗する事象の原因が、未特定である (B-BL-011) | 過去 backlog からの転記 | 中 | 未着手 |
-| BL-026 | SYSTEM の一時ディレクトリの選択の実機確認 | 検討時見送り | 低 | 未着手 |
-| BL-027 | sd_notify() がブロックする状態での、service-sample の通知の直列化の実機での確認 | 作業中摘出 | 中 | 未着手 |
+| BL-025 | コンソールへの再接続の後に書き込みが失敗する事象の原因が、未特定である (B-BL-011) | 過去 backlog からの転記 | 中 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-013) |
+| BL-026 | SYSTEM の一時ディレクトリの選択の実機確認 | 検討時見送り | 低 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-014) |
+| BL-027 | sd_notify() がブロックする状態での、service-sample の通知の直列化の実機での確認 | 作業中摘出 | 中 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-015) |
 | BL-028 | Windows のソケットの待機の、方向別のイベントの競合の全組み合わせのテスト | 作業中摘出 | 中 | 対策済み |
 | BL-029 | makefw のスクリプトのテストの文字コードの指定の漏れ | 作業中摘出 | 低 | 対応済み |
 | BL-030 | makefw のスクリプトのテストが、統合ワークスペースの外で動かない | 作業中摘出 | 低 | 対応済み |
 | BL-031 | struct-meta のフィールドの診断の行が、字面の行より 1 行後ろになる | 作業中摘出 | 低 | 対策済み |
-| BL-032 | makefw の予算の割り振りの後の、CI のビルドの所要時間 | 作業中摘出 | 中 | 未着手 |
-| BL-033 | porter-test の出力のテストが、1 回だけ終了コード 127 で失敗した | 作業中摘出 | 中 | 未着手 |
+| BL-032 | makefw の予算の割り振りの後の、CI のビルドの所要時間 | 作業中摘出 | 中 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-016) |
+| BL-033 | porter-test の出力のテストが、1 回だけ終了コード 127 で失敗した | 作業中摘出 | 中 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-017) |
 
 ## BL-001 通信のテストが固定のポートを使い、並列の実行やランナーのポートと衝突し得る
 

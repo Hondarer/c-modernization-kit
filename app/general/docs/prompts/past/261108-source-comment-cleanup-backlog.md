@@ -20,25 +20,25 @@ Table: 今回の対処後に残る課題
 
 | 課題 ID | 題名 | 区分 | 優先度 | 状態 |
 | --- | --- | --- | --- | --- |
-| BL-003 | cplat の map_wait_rc() が EACCES を使用中に対応付ける理由が不明 | 過去 backlog からの転記 | 低 | 未着手 |
-| BL-004 | struct-meta の find_doc_tag_last() が最後の @brief を採る理由が文書化されていない | 過去 backlog からの転記 | 低 | 未着手 |
-| BL-006 | cplat の sync_linux.c にプロセス横断ロックの重複実装がある | 過去 backlog からの転記 | 中 | 未着手 |
-| BL-008 | 理由を確認できず実装コメントを記述しなかった箇所がある | 過去 backlog からの転記 | 中 | 未着手 |
-| BL-010 | Doxygen コメントや文書の記載と実装が一致していない箇所がある | 過去 backlog からの転記 | 中 | 未着手 |
-| BL-011 | Doxygen コメントの配置や表記が規則に従っていない箇所がある | 過去 backlog からの転記 | 低 | 未着手 |
-| BL-012 | 戻り値や失敗を検査していない箇所がある | 過去 backlog からの転記 | 中 | 未着手 |
-| BL-014 | 到達しない分岐や冗長な実装がある | 過去 backlog からの転記 | 低 | 未着手 |
-| BL-015 | 出力引数の名前が命名規則に従っていない | 過去 backlog からの転記 | 低 | 未着手 (残る 41 報告) |
-| BL-016 | 書式の規範に従っていない箇所がある | 過去 backlog からの転記 | 低 | 未着手 |
-| BL-017 | 定義側の値渡し引数に const がない | 過去 backlog からの転記 | 低 | 未着手 |
-| BL-018 | メモリ確保の書き方や標準関数の直接使用が規範に従っていない | 過去 backlog からの転記 | 低 | 未着手 |
-| BL-019 | 識別子の命名やマジック ナンバーが規範に従っていない | 過去 backlog からの転記 | 低 | 未着手 |
-| BL-020 | 公開ヘッダーとマクロの定義が規範に従っていない箇所がある | 過去 backlog からの転記 | 中 | 未着手 |
-| BL-021 | サンプル app の記述が規範と異なる箇所がある | 過去 backlog からの転記 | 低 | 未着手 |
-| BL-022 | struct-meta-gen が生成するコメントが実装コメント規範に従っていない | 過去 backlog からの転記 | 中 | 未着手 |
-| BL-024 | Windows 実機で変更した ABI とソケット受け渡しを検証する | 検証環境不足 | 中 | 未着手 |
-| BL-025 | TCP 双方向 N:1 通信の実施要否を判断する | 将来予定の移管 | 低 | 実施要否未判断 |
-| BL-026 | sym_loader_entry のパディング警告を解消する | 局所検証で摘出 | 低 | 未着手 |
+| BL-003 | cplat の map_wait_rc() が EACCES を使用中に対応付ける理由が不明 | 過去 backlog からの転記 | 低 | 対策済み (2026-12-03 の棚卸しで確認。`261108-source-comment-residual-backlog.md` で対処済み。cplat の sync に EACCES の記述なし) |
+| BL-004 | struct-meta の find_doc_tag_last() が最後の @brief を採る理由が文書化されていない | 過去 backlog からの転記 | 低 | 対策済み (2026-12-03 の棚卸しで確認。`261108-source-comment-residual-backlog.md` で対処済み) |
+| BL-006 | cplat の sync_linux.c にプロセス横断ロックの重複実装がある | 過去 backlog からの転記 | 中 | 対策済み (2026-12-03 の棚卸しで確認。`261108-source-comment-residual-design.md` の対象。cplat `20efdee1`、`4fba2fb8`、ルート `21a30657`) |
+| BL-008 | 理由を確認できず実装コメントを記述しなかった箇所がある | 過去 backlog からの転記 | 中 | 移管済 (`261113-source-comment-bl029-backlog.md` の BL-002 から `261118-source-comment-bl001-category-batch-backlog.md` の BL-003、`261120-source-comment-bl003-remaining-57-backlog.md` へ連鎖。実機確認の残りは `261123-remaining-backlog-items-backlog.md` の BL-019 ほかを経て、`../current/261203-past-backlog-inventory-backlog.md` の BL-009 から BL-013) |
+| BL-010 | Doxygen コメントや文書の記載と実装が一致していない箇所がある | 過去 backlog からの転記 | 中 | 対策済み (2026-12-03 の棚卸しで確認。`261108-source-comment-residual-design.md` の対象 (23 件の契約とコメントの同期表)) |
+| BL-011 | Doxygen コメントの配置や表記が規則に従っていない箇所がある | 過去 backlog からの転記 | 低 | 対策済み (2026-12-03 の棚卸しで確認。`261109-source-comment-backlog-followup-backlog.md` で対処 9 件) |
+| BL-012 | 戻り値や失敗を検査していない箇所がある | 過去 backlog からの転記 | 中 | 対策済み (2026-12-03 の棚卸しで確認。`261108-source-comment-residual-design.md` の対象 (16 件)) |
+| BL-014 | 到達しない分岐や冗長な実装がある | 過去 backlog からの転記 | 低 | 対策済み (2026-12-03 の棚卸しで確認。`261109-source-comment-backlog-followup-backlog.md` で対処 14 件) |
+| BL-015 | 出力引数の名前が命名規則に従っていない | 過去 backlog からの転記 | 低 | 対策済み (2026-12-03 の棚卸しで確認。`261109-source-comment-backlog-followup-backlog.md` で対処 40 件、規範上は変更不要 1 件) |
+| BL-016 | 書式の規範に従っていない箇所がある | 過去 backlog からの転記 | 低 | 対策済み (2026-12-03 の棚卸しで確認。`261109-source-comment-backlog-followup-backlog.md` で対処 39 件) |
+| BL-017 | 定義側の値渡し引数に const がない | 過去 backlog からの転記 | 低 | 対策済み (2026-12-03 の棚卸しで確認。`261109-source-comment-backlog-followup-backlog.md` で対処 18 件、現行で解消 1 件) |
+| BL-018 | メモリ確保の書き方や標準関数の直接使用が規範に従っていない | 過去 backlog からの転記 | 低 | 対策済み (2026-12-03 の棚卸しで確認。`261109-source-comment-backlog-followup-backlog.md` で対処 16 件、変更不要 1 件) |
+| BL-019 | 識別子の命名やマジック ナンバーが規範に従っていない | 過去 backlog からの転記 | 低 | 対策済み (2026-12-03 の棚卸しで確認。`261109-source-comment-backlog-followup-backlog.md` で対処 10 件、変更不要 2 件) |
+| BL-020 | 公開ヘッダーとマクロの定義が規範に従っていない箇所がある | 過去 backlog からの転記 | 中 | 対策済み (2026-12-03 の棚卸しで確認。`261108-source-comment-residual-design.md` の公開ヘッダー変更の表) |
+| BL-021 | サンプル app の記述が規範と異なる箇所がある | 過去 backlog からの転記 | 低 | 対策済み (2026-12-03 の棚卸しで確認。`261109-source-comment-backlog-followup-backlog.md` で対処 10 件、変更不要 1 件) |
+| BL-022 | struct-meta-gen が生成するコメントが実装コメント規範に従っていない | 過去 backlog からの転記 | 中 | 対策済み (2026-12-03 の棚卸しで確認。`261108-source-comment-residual-design.md` の対象。生成する文字列を修正) |
+| BL-024 | Windows 実機で変更した ABI とソケット受け渡しを検証する | 検証環境不足 | 中 | 対策済み (2026-12-03 の棚卸しで確認。`261113-source-comment-bl029-backlog.md` で対応済み。`261114-windows-real-machine-verification-backlog.md` の案件で検証完了) |
+| BL-025 | TCP 双方向 N:1 通信の実施要否を判断する | 将来予定の移管 | 低 | 移管済 (`app/porter/docs/prompts/past/261115-porter-tcp-bidir-n1-backlog.md` の BL-001) |
+| BL-026 | sym_loader_entry のパディング警告を解消する | 局所検証で摘出 | 低 | 対策済み (2026-12-03 の棚卸しで確認。cplat `82dc559d`、ルート `e2d88f0b`) |
 
 ## BL-003 cplat の map_wait_rc() が EACCES を使用中に対応付ける理由が不明
 

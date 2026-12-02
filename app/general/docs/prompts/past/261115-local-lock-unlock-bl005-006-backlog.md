@@ -24,7 +24,7 @@
 
 | 課題 ID | 題名 | 区分 | 優先度 / 影響度 | 状態 |
 | --- | --- | --- | --- | --- |
-| BL-001 | 確認できない設計理由 122 項目 | 過去 backlog からの転記 | 中 | 検討中 (別案件) |
+| BL-001 | 確認できない設計理由 122 項目 | 過去 backlog からの転記 | 中 | 移管済 (`261115-source-comment-bl001-deep-dive-backlog.md` の BL-001。最終は `261120-source-comment-bl003-remaining-57-backlog.md` で全件対処し、実機確認の残りは `261123-remaining-backlog-items-backlog.md` の BL-019 ほかを経て `../current/261203-past-backlog-inventory-backlog.md` の BL-009 から BL-013) |
 | BL-004 | porter の停止関数と、スレッドが残った場合の防御的な分岐 | 作業中摘出 | 低 | 対応済み (継続案件 261118-porter-thread-stop-cleanup。2026-11-18 に成果物を承認) |
 
 ## BL-001 確認できない設計理由 122 項目

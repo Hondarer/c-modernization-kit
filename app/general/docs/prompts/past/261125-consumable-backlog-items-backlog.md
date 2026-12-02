@@ -5,7 +5,7 @@
 最終更新エージェント: claude code (Opus 5.5。主セッション session_01KJc53TZjC4n3HNnmdD9bpw から起動したサブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: `261125-consumable-backlog-items-overview.md` (全体管理文書)、`261125-consumable-backlog-items-design.md` (最終仕様)、`261125-consumable-backlog-items-discussion.md` (検討用 Markdown)、`261125-consumable-backlog-items-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
-下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。BL-006、BL-008、BL-009 の継続作業: 継続案件 `261130-consumable-backlog-items-phase2` (`../current/261130-consumable-backlog-items-phase2-overview.md`、`../current/261130-consumable-backlog-items-phase2-discussion.md`)。 最終仕様: `../current/261130-consumable-backlog-items-phase2-design.md`。
+下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。BL-006、BL-008、BL-009 の継続作業: 継続案件 `261130-consumable-backlog-items-phase2` (`../current/261130-consumable-backlog-items-phase2-overview.md`、`../current/261130-consumable-backlog-items-phase2-discussion.md`)。 最終仕様: `../current/261130-consumable-backlog-items-phase2-design.md`。 2026-12-03 の棚卸しで、一覧の未着手の項目のうち BL-001、BL-002、BL-003、BL-004、BL-005、BL-007、BL-010、BL-011、BL-012 を `../current/261203-past-backlog-inventory-backlog.md` へ移管した (移管先の ID は一覧表の状態の列を参照)。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。「整理状態」が「随時追記中」であれば、案件の作業中です。気付いた事項を追記し、第 3 ゲートの前に文書を再構築して整理します。上流文書が存在する場合は、各課題の背景と見送りの判断を上流文書で確認します。存在しない場合は、この文書を単体の残課題一覧として扱います。このファイルの残課題を参照して新たな成果物の作成または更新を始めるときは、元案件の再開とは別の作業として扱います。その開始には agree-before-implement を原則として使い、新しい全体管理文書と検討用 Markdown から開始してください。継続作業によってこのファイルの残課題を対策する場合は、このファイルや各項目の記載を削除することなく、継続作業の開始時 (全体管理文書と検討用 Markdown の作成時) から検討・設計・実装・整理の各段階において、このファイルのメタ情報、各項目の状態、および経緯と対処を随時更新することを原則とします。また、フェーズ分けした対策で対処できていない項目がある場合は、当該継続作業の backlog にも必ず転記し、最新作業の backlog を見れば残件が把握できるようにしてください。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
 -->
 
@@ -30,18 +30,18 @@
 
 | 課題 ID | 題名 | 区分 | 優先度 / 影響度 | 状態 |
 | --- | --- | --- | --- | --- |
-| BL-001 | cplat_remove() が Windows で MAX_PATH 以上の長いパスのファイルを削除できない | 作業中摘出 | 中 | 未着手 |
-| BL-002 | 昇格プロセス側の結果のファイルのパスが 780 バイトを超えると受け取れない | 作業中摘出 | 低 | 未着手 |
-| BL-003 | porter-test の一時ファイルのパスの配列が固定長で、一時ディレクトリが長いと保存に失敗する | 作業中摘出 | 低 | 未着手 |
-| BL-004 | cplat_file_get_path_id() と cplat_file_get_id() が Windows で 64 ビットのファイル識別子を使い、ReFS で一意とは限らない | 作業中摘出 | 低 | 未着手 |
-| BL-005 | cplat_path_is_same_file() が Windows で、絶対化すると MAX_PATH を超える相対パスを「存在しない」と判定する | 作業中摘出 | 低 | 未着手 |
+| BL-001 | cplat_remove() が Windows で MAX_PATH 以上の長いパスのファイルを削除できない | 作業中摘出 | 中 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-018) |
+| BL-002 | 昇格プロセス側の結果のファイルのパスが 780 バイトを超えると受け取れない | 作業中摘出 | 低 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-019) |
+| BL-003 | porter-test の一時ファイルのパスの配列が固定長で、一時ディレクトリが長いと保存に失敗する | 作業中摘出 | 低 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-020) |
+| BL-004 | cplat_file_get_path_id() と cplat_file_get_id() が Windows で 64 ビットのファイル識別子を使い、ReFS で一意とは限らない | 作業中摘出 | 低 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-021) |
+| BL-005 | cplat_path_is_same_file() が Windows で、絶対化すると MAX_PATH を超える相対パスを「存在しない」と判定する | 作業中摘出 | 低 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-022) |
 | BL-006 | socketTest の既存の Windows 専用の待機のテストに、確認ごとのエビデンスのタグと TearDown の参照がない | 作業中摘出 | 低 | 対応中 (継続案件 `261130-consumable-backlog-items-phase2`) |
-| BL-007 | porter-test を子プロセスとして使う結合テストで、待ち受けの失敗の理由が出力に出ない | 作業中摘出 | 低 | 未着手 |
+| BL-007 | porter-test を子プロセスとして使う結合テストで、待ち受けの失敗の理由が出力に出ない | 作業中摘出 | 低 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-023) |
 | BL-008 | certificateTest.cc に複数のスイートがあり、エビデンスのタグがないテストがある | 作業中摘出 | 低 | 対応中 (継続案件 `261130-consumable-backlog-items-phase2`) |
 | BL-009 | nonblockingStopIntegrationTest と porterCancelFailureTest に、確認ごとのエビデンスのタグがない | 作業中摘出 | 低 | 対応中 (継続案件 `261130-consumable-backlog-items-phase2`) |
-| BL-010 | cplat の DLL に依存する実行ファイルを、MAX_PATH を超えるディレクトリから \\?\ なしで起動できない | 作業中摘出 | 中 | 未着手 |
-| BL-011 | mt -outputresource の単独指定が、既存のマニフェストの activeCodePage=UTF-8 を消す | 作業中摘出 | 低 | 未着手 |
-| BL-012 | testfw の allocateTestPort() が、Windows で新しいテストの実行ファイルごとに Windows Defender Firewall の確認画面を出させる | 作業中摘出 | 低 | 未着手 |
+| BL-010 | cplat の DLL に依存する実行ファイルを、MAX_PATH を超えるディレクトリから \\?\ なしで起動できない | 作業中摘出 | 中 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-024) |
+| BL-011 | mt -outputresource の単独指定が、既存のマニフェストの activeCodePage=UTF-8 を消す | 作業中摘出 | 低 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-025) |
+| BL-012 | testfw の allocateTestPort() が、Windows で新しいテストの実行ファイルごとに Windows Defender Firewall の確認画面を出させる | 作業中摘出 | 低 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-026) |
 
 ## BL-001 cplat_remove() が Windows で MAX_PATH 以上の長いパスのファイルを削除できない
 
