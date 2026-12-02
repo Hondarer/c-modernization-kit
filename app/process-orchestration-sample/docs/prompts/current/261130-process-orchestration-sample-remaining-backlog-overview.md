@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-02 11:45:00 JST
+最終更新日時: 2026-12-02 19:00:00 JST
 最終更新エージェント: claude code (統括 c-modernization-kit-c6 (session_01KJc53RXB6vnzTceeSeQ6NU) から起動した引き継ぎの担当サブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: `261130-process-orchestration-sample-backlog.md` (対策元の残課題一覧)、`../past/261128-process-orchestration-sample-review-fix-backlog.md` (対策元の残課題一覧)、`../past/261127-process-orchestration-sample-backlog.md` (対策元の残課題一覧)。削除されている場合があります。
@@ -61,12 +61,12 @@
     - ✅ 4.12. U10 既定のトランスポートの確定と反映 (Linux と Windows)。[Q-012](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-012-計測の結果が条件で分かれた場合の-windows-の既定のトランスポート) の回答 A (2026-12-02 10:50) で `AF_UNIX` を既定のままにする ([LADR-012](261130-process-orchestration-sample-remaining-backlog-lightadr.md#ladr-012-windows-の既定のトランスポート))。`verification-guide.md` に判定の理由を記録。コードは変えないため、テストは U12 で確認
     - ✅ 4.13. U11 過去の課題 ID の参照の整理 (Linux)
     - ✅ 4.14. 正本ドキュメントおよびコード コメントへの永続的知見の反映 (最終仕様の「知見の反映計画」の 6 項目を、`ipc_transport.h`、`ipc.h`、`ipc_win_security.h`、`ipc_transport_pipe_windows.c` と `ipc_transport_unix_windows.c` の `see:`、`docs/verification-guide.md` で確認)
-    - 🔄 4.15. U12 全体の確認 (`make`、`make test`、`clang-format`、`check_c_topdown.py`、`check_c_doxygen_marker.py`、`check_c_blank_lines.py`、`text_style_jp.py`)。Linux: `make`、`make test`、静的検査 4 種、課題 ID の `grep`、Markdown の検査は合格。Windows: W1、U8、U9 の各段階で Windows 側が `make -C framework/testfw`、app の `make` と `make test` の合格を確認済み。最終の状態 (`ea552751`) の CI の結果待ち ← **CURRENT**
-    - ✅ 4.16. 受入条件への適合確認 (CI の結果を除く)
+    - ✅ 4.15. U12 全体の確認 (`make`、`make test`、`clang-format`、`check_c_topdown.py`、`check_c_doxygen_marker.py`、`check_c_blank_lines.py`、`text_style_jp.py`)。Linux: `make`、`make test`、静的検査 4 種、課題 ID の `grep`、Markdown の検査は合格。Windows: W1、U8、U9 の各段階で Windows 側が `make -C framework/testfw`、app の `make` と `make test` の合格を確認済み。CI はルート `b60643c5` の run 46826883799 で、ビルドとテストの全ジョブが成功
+    - ✅ 4.16. 受入条件への適合確認
     - ✅ 4.17. 簡易 ADR の最終確認 (LADR-001 〜 LADR-012 と、解決済みの Q-001 〜 Q-012 の回答が一致)
     - ✅ 4.18. 残課題一覧の再構築と整理 (対策元の `backlog.md` の最終状態の確定)。当該作業の残課題一覧を整理済みにした (対策済み 3 件、未着手 6 件)
-- ⏸ 5. 成果物の承認の受付 (第 3 ゲート)
-    - ⏸ 5.1. 成果物・検証結果・残課題の提示
+- 🔄 5. 成果物の承認の受付 (第 3 ゲート)
+    - 🔄 5.1. 成果物・検証結果・残課題の提示。第 3 ゲートの承認は、統括の指示により全案件の完了時にまとめて受け付ける ← **CURRENT**
     - ⏸ 5.2. 対話セッションにおける成果物の承認の受付
 
 ## 対象と参照資料
@@ -165,6 +165,7 @@ Table: 検討の対象とする残課題
 | 2026-12-01 19:10 | 最終仕様の改訂 | [Q-011](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-011-時刻の型の移行で入った空行の規則の指摘の扱い) の回答 A に合わせて最終仕様を改訂。作業の単位の先頭に U0 (既存の空行の規則の指摘 11 件の修正。対象は 6 つのファイル) を追加し、共通の確認の空行の規則を「0 件」に変更。U2 と U3a の依存に U0 を追加し、一覧の表、依存の図、Windows 側への依頼 W1 の前提、作業対象、受入条件を合わせた。U1 〜 U12 の番号は変えていない。当該作業の残課題一覧の BL-006 を「対応中」に更新。第 2 ゲート (ユーザーの承認) で停止 |
 | 2026-12-01 19:35 | 対策元の残課題一覧の「検討中」への遷移の許可の確認 | ユーザーの許可 (「対策元の backlog への検討中への遷移は記録してもよい」、2026-12-01、対話) を受け、`261130-process-orchestration-sample-backlog.md` の BL-001、review-fix の残課題一覧の BL-001、BL-002、BL-003、BL-007、BL-008、BL-009、BL-010 が「検討中」であること、`261127-process-orchestration-sample-backlog.md` の BL-001 と BL-002 に継続案件の開始が追記されていること、3 つのメタ情報の下流文書が記録済みであることを確認 (追加の変更なし)。「対応中」と「別案件への見送り」への更新は許可の範囲の外のため、WBS 3.6 は ⚠ のまま |
 | 2026-12-02 04:55 | 最終仕様の承認 (第 2 ゲート) | ユーザー (Tetsuo Honda) が 2026-12-02 に対話で最終仕様 (2026-12-01 19:10 の版) を承認。統括の Claude Code (WSL の主セッション) から起動したサブエージェント (claude code、Linux (WSL)) が作業の実施を開始。対策元の 3 つの残課題一覧の状態を更新 (WBS 3.6) |
+| 2026-12-02 19:00 | 作業の実施の完了と CI の合格 | 統括の Claude Code から起動したサブエージェント (claude code、Linux (WSL)) と Windows 側の Claude Code のセッションが、U0 〜 U12 を実施。U10 は Q-012 の回答 A (LADR-012)。CI は、`ea552751` などの古い実行が porter の C4576 (Windows) と `ipcServerTest` の解放の判定 (Linux) で失敗し、`b60643c5` の run 46826883799 で全ジョブが成功。第 3 ゲートの手前で停止 |
 
 ## 反映と検証の記録
 
@@ -179,3 +180,4 @@ Table: 検討の対象とする残課題
 - 2026-12-02 10:50: ユーザー (Tetsuo Honda) が [Q-012](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-012-計測の結果が条件で分かれた場合の-windows-の既定のトランスポート) を対話で A と回答。簡易 ADR に LADR-012 を追加。統括の確認による残る懸念 (`SIO_AF_UNIX_GETPEERPID` を持たない版で既定の接続がすべて拒否される) を、当該作業の残課題一覧の BL-008 に記録した。
 - 2026-12-02 11:40: U12 の Linux の確認 (`check_c_blank_lines.py`、`check_c_doxygen_marker.py`、`check_c_topdown.py` は 0 件、`prod/` と新しいテストに `clang-format` の指摘なし、課題 ID の `grep` は 0 件、`verification-guide.md`、`README.md`、`docs/functional-spec/ipc.md` に `text_style_jp.py` の指摘なし、内容のある `.warn` はなし)。対策元の残課題一覧を更新 (`261130-process-orchestration-sample-backlog.md` の BL-001、review-fix の BL-003、BL-007、BL-010 を「対策済み」、review-fix の BL-009 を「前半は対策済み、後半は次フェーズへ転記」)。当該作業の残課題一覧に BL-009 (新設したテストの条件網羅) を加えて整理済みにした。
 - 2026-12-02 15:45: CI の Linux (`ea552751` の run 46790744486 ほか) で、`ipcServerTest.ServerStartResponseBufferAllocationFailure` が毎回失敗した。原因は、解放の判定がアドレスごとの `free` の回数を数えていたことで、対象の外の確保 (別のサーバーの `calloc` など) が解放済みのアドレスを再び使って `free` されると、回数が合わなくなる。記録を「記録した確保のうち未解放のもの」に改め、同じ判定を持つ `ipcTransportUnixLinuxTest`、`ipcTransportUnixWindowsTest`、`ipcWinSecurityTest` も同じ形に直した (`b60643c5`)。WSL で `--gtest_repeat=30` と app の `make test` の合格を確かめた。
+- 2026-12-02 19:00: ルート `b60643c5` の CI (run 46826883799) で、`build-and-test-linux` (ol8、ol9、ol10)、`build-and-test-windows`、`docs`、`verify-gen`、`warnings-summary` が成功。warnings-summary の注釈と `*-warns` の成果物はなし。`ea552751` などの古い実行の失敗は、porter の C4576 (Windows。`fbed70e` で修正済み) と `ipcServerTest` の解放の判定 (Linux) によるもので、`b60643c5` で解消した。`deploy-pages` は GitHub Pages の公開の時間切れで失敗し、統括が再実行 (コードとは無関係)。
