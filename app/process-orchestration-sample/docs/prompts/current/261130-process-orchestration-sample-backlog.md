@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-02 04:55:00 JST
-最終更新エージェント: claude code (主セッション session_01KJc53TZjC4n3HNnmdD9bpw から起動したサブエージェント)
+最終更新日時: 2026-12-02 11:30:00 JST
+最終更新エージェント: claude code (統括 c-modernization-kit-c6 から起動した担当サブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: `../past/261127-process-orchestration-sample-backlog.md` (残課題一覧)、`../past/261128-process-orchestration-sample-review-fix-backlog.md` (残課題一覧)。いずれも削除されている場合があります。
 下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。継続案件 `261130-process-orchestration-sample-remaining-backlog`: `261130-process-orchestration-sample-remaining-backlog-overview.md` (全体管理文書)、`261130-process-orchestration-sample-remaining-backlog-discussion.md` (検討用 Markdown)、`261130-process-orchestration-sample-remaining-backlog-lightadr.md` (簡易 ADR)、`261130-process-orchestration-sample-remaining-backlog-backlog.md` (残課題一覧)。
@@ -29,7 +29,7 @@ Table: プロセスとりまとめサンプルの残課題
 
 | 課題 ID | 題名 | 区分 | 優先度 / 影響度 | 状態 |
 | --- | --- | --- | --- | --- |
-| [BL-001](#bl-001-ipc-層のメモリ確保の失敗を注入する単体テストの要否の評価) | IPC 層のメモリ確保の失敗を注入する単体テストの要否の評価 | 過去 backlog からの転記 | 中 | 対応中 |
+| [BL-001](#bl-001-ipc-層のメモリ確保の失敗を注入する単体テストの要否の評価) | IPC 層のメモリ確保の失敗を注入する単体テストの要否の評価 | 過去 backlog からの転記 | 中 | 対策済み |
 
 ## BL-001 IPC 層のメモリ確保の失敗を注入する単体テストの要否の評価
 
@@ -42,7 +42,7 @@ Table: プロセスとりまとめサンプルの残課題
 
 - **摘出契機**: 過去 backlog からの引き継ぎ。対策元 [BL-014](../past/261127-process-orchestration-sample-backlog.md#bl-014-os-api-の直接利用による異常系の単体テスト不足) です。2026-11-29 の継続案件の検証で、最終仕様と LADR-014 が挙げる「メモリ確保の失敗」の単体テストが `test/` にないことが記録され、状態が「要確認」のまま past へ移りました。
 - **今回の見送り理由**: 2026-11-30 の対話で、ユーザー (Tetsuo Honda) が、残課題として `current/` に書き出し、まず要否を評価すると決めたためです (選択肢 B)。テストの作成は、この評価より前には行いません。
-- **継続作業での経緯と対処**: 対策元の状態は「移管済」で、移管先はこの文書の BL-001 です。2026-11-30 に、継続案件 `261130-process-orchestration-sample-remaining-backlog` (全体管理文書 `261130-process-orchestration-sample-remaining-backlog-overview.md`) で検討を始めました (状態: 検討中)。2026-12-02 に最終仕様 (`261130-process-orchestration-sample-remaining-backlog-design.md`) がユーザーに承認され、28 か所の確保を 1 か所ずつ失敗させる単体テスト (作業の単位 U5、U6) で対策します (状態: 対応中)。
+- **継続作業での経緯と対処**: 対策元の状態は「移管済」で、移管先はこの文書の BL-001 です。2026-11-30 に、継続案件 `261130-process-orchestration-sample-remaining-backlog` (全体管理文書 `261130-process-orchestration-sample-remaining-backlog-overview.md`) で検討を始めました (状態: 検討中)。2026-12-02 に最終仕様 (`261130-process-orchestration-sample-remaining-backlog-design.md`) がユーザーに承認され、28 か所の確保を 1 か所ずつ失敗させる単体テスト (作業の単位 U5、U6) で対策します (状態: 対応中)。2026-12-02 に、28 か所の確保のそれぞれを失敗させるテストを、`ipcServerTest`、`ipcClientTest`、`orchestratorClientTest`、`ipcTransportUnixLinuxTest`、`ipcTransportUnixWindowsTest`、`ipcTransportPipeWindowsTest`、`ipcWinSecurityTest` に加えました。あわせて、`pos_ipc_win_verify_process_user` が確保の失敗を `CPLAT_ERR_OUT_OF_MEMORY` で返すよう変更しました (状態: 対策済み)。
 
 ### 影響範囲とリスク
 

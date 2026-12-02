@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-02 11:05:00 JST
+最終更新日時: 2026-12-02 11:45:00 JST
 最終更新エージェント: claude code (統括 c-modernization-kit-c6 (session_01KJc53RXB6vnzTceeSeQ6NU) から起動した引き継ぎの担当サブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: `261130-process-orchestration-sample-backlog.md` (対策元の残課題一覧)、`../past/261128-process-orchestration-sample-review-fix-backlog.md` (対策元の残課題一覧)、`../past/261127-process-orchestration-sample-backlog.md` (対策元の残課題一覧)。削除されている場合があります。
@@ -60,11 +60,11 @@
     - ✅ 4.11. U9 性能の計測 (Windows)
     - ✅ 4.12. U10 既定のトランスポートの確定と反映 (Linux と Windows)。[Q-012](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-012-計測の結果が条件で分かれた場合の-windows-の既定のトランスポート) の回答 A (2026-12-02 10:50) で `AF_UNIX` を既定のままにする ([LADR-012](261130-process-orchestration-sample-remaining-backlog-lightadr.md#ladr-012-windows-の既定のトランスポート))。`verification-guide.md` に判定の理由を記録。コードは変えないため、テストは U12 で確認
     - ✅ 4.13. U11 過去の課題 ID の参照の整理 (Linux)
-    - 🔄 4.14. 正本ドキュメントおよびコード コメントへの永続的知見の反映 (最終仕様の「知見の反映計画」) ← **CURRENT**
-    - ⏸ 4.15. U12 全体の確認 (`make`、`make test`、`clang-format`、`check_c_topdown.py`、`check_c_doxygen_marker.py`、`check_c_blank_lines.py`、`text_style_jp.py`)
-    - ⏸ 4.16. 受入条件への適合確認
-    - ⏸ 4.17. 簡易 ADR の最終確認
-    - ⏸ 4.18. 残課題一覧の再構築と整理 (対策元の `backlog.md` の最終状態の確定)
+    - ✅ 4.14. 正本ドキュメントおよびコード コメントへの永続的知見の反映 (最終仕様の「知見の反映計画」の 6 項目を、`ipc_transport.h`、`ipc.h`、`ipc_win_security.h`、`ipc_transport_pipe_windows.c` と `ipc_transport_unix_windows.c` の `see:`、`docs/verification-guide.md` で確認)
+    - 🔄 4.15. U12 全体の確認 (`make`、`make test`、`clang-format`、`check_c_topdown.py`、`check_c_doxygen_marker.py`、`check_c_blank_lines.py`、`text_style_jp.py`)。Linux: `make`、`make test`、静的検査 4 種、課題 ID の `grep`、Markdown の検査は合格。Windows: W1、U8、U9 の各段階で Windows 側が `make -C framework/testfw`、app の `make` と `make test` の合格を確認済み。最終の状態 (`ea552751`) の CI の結果待ち ← **CURRENT**
+    - ✅ 4.16. 受入条件への適合確認 (CI の結果を除く)
+    - ✅ 4.17. 簡易 ADR の最終確認 (LADR-001 〜 LADR-012 と、解決済みの Q-001 〜 Q-012 の回答が一致)
+    - ✅ 4.18. 残課題一覧の再構築と整理 (対策元の `backlog.md` の最終状態の確定)。当該作業の残課題一覧を整理済みにした (対策済み 3 件、未着手 6 件)
 - ⏸ 5. 成果物の承認の受付 (第 3 ゲート)
     - ⏸ 5.1. 成果物・検証結果・残課題の提示
     - ⏸ 5.2. 対話セッションにおける成果物の承認の受付
@@ -177,3 +177,4 @@ Table: 検討の対象とする残課題
 - 最終仕様との差異 (U6): 名前付きパイプの確保の失敗の 4 件は、U9 の後の別のコミット (`ba0cafba`) で加えた。結果として、12 か所のすべてにテストがある。
 - U9 の計測 (Windows 10.0.26300.10075、Xeon Gold 6254、127.7 GiB、Release): 決定の規則では、256 [byte] の単一接続と 64 [KiB] の単一接続で `AF_UNIX` が、256 [byte] の 4 並列で名前付きパイプが上回り、結果が分かれた。最終仕様のとおり既定を決めずに、[Q-012](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-012-計測の結果が条件で分かれた場合の-windows-の既定のトランスポート) を追加した (統括がユーザーに確認中)。
 - 2026-12-02 10:50: ユーザー (Tetsuo Honda) が [Q-012](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-012-計測の結果が条件で分かれた場合の-windows-の既定のトランスポート) を対話で A と回答。簡易 ADR に LADR-012 を追加。統括の確認による残る懸念 (`SIO_AF_UNIX_GETPEERPID` を持たない版で既定の接続がすべて拒否される) を、当該作業の残課題一覧の BL-008 に記録した。
+- 2026-12-02 11:40: U12 の Linux の確認 (`check_c_blank_lines.py`、`check_c_doxygen_marker.py`、`check_c_topdown.py` は 0 件、`prod/` と新しいテストに `clang-format` の指摘なし、課題 ID の `grep` は 0 件、`verification-guide.md`、`README.md`、`docs/functional-spec/ipc.md` に `text_style_jp.py` の指摘なし、内容のある `.warn` はなし)。対策元の残課題一覧を更新 (`261130-process-orchestration-sample-backlog.md` の BL-001、review-fix の BL-003、BL-007、BL-010 を「対策済み」、review-fix の BL-009 を「前半は対策済み、後半は次フェーズへ転記」)。当該作業の残課題一覧に BL-009 (新設したテストの条件網羅) を加えて整理済みにした。
