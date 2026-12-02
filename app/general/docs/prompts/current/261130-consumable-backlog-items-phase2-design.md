@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 最終仕様 (design)
-最終更新日時: 2026-12-01 19:09:25 JST
-最終更新エージェント: claude code (Fable。主セッション session_01KJc53SJRB158pcoMsVAZVz から起動したサブエージェント)
+最終更新日時: 2026-12-02 06:12:00 JST
+最終更新エージェント: claude code (Opus 5.5。統括 c-modernization-kit-c6 (session_01KJc53RXB6vnzTceeSeQ6NU) から起動したサブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: `261130-consumable-backlog-items-phase2-overview.md` (全体管理文書)、`261130-consumable-backlog-items-phase2-discussion.md` (検討用 Markdown)、`261130-consumable-backlog-items-phase2-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。上流文書の全体管理文書が存在する場合は、その再開手順に従って進行位置を確認し、決定事項を簡易 ADR で、判断の経緯を検討用 Markdown の Q&A で確認します。存在しない場合は、この文書を単体の最終仕様として扱います。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
@@ -131,6 +131,7 @@ clang-format の差分が 0 行の単位 (U19、U36) は、手順 1 を省きま
 - タグの種類と書き方は、`framework/testfw/docs/about-test-phase.md` と `framework/testfw/docs/test-subprocedures.md` に従います。ループ、条件分岐、パラメーター テストの確認の回数は、アルゴリズムとテスト データから決めて記載します。
 - テストの閉じ括弧の直後に、fixture の TearDown を参照する `// [サブ手順参照 名前=<fixture>.TearDown]` を置きます (fixture が TearDown のサブ手順を定義している場合)。
 - テストのコードは変えません。変えてよいのはコメントだけです。ただし、U31 のファイルの分割に伴う移動と、共通の補助の切り出しは除きます。
+- 例外として、`DoDefault()` だけを渡す `EXPECT_CALL` は、[テスト フェーズ](../../../../../framework/testfw/docs/about-test-phase.md) の「動作を注入しない呼び出しの期待」に従い、`.WillOnce(DoDefault())` を `.Times(1)` へ、`.WillRepeatedly(DoDefault())` を `.Times(AnyNumber())` へ置き換えます (LADR-014)。
 - 時刻型の移行で導入された API (`cplat_timespan`、`porter_test_time_setting_ms()`、`porter_test_init_service_time_settings()`、`porter_test_init_global_time_settings()` など) を使う行は、現在の形のまま残します。タグの確認コメントに書く関数名と値は、現在のコードの名前に合わせます。
 
 ### テストのソースを変更した後の検証

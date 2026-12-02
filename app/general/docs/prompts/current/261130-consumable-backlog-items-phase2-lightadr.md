@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 簡易 ADR (lightadr)
-最終更新日時: 2026-12-01 19:08:12 JST
-最終更新エージェント: claude code (Fable。主セッション session_01KJc53SJRB158pcoMsVAZVz から起動したサブエージェント)
+最終更新日時: 2026-12-02 06:12:00 JST
+最終更新エージェント: claude code (Opus 5.5。統括 c-modernization-kit-c6 (session_01KJc53RXB6vnzTceeSeQ6NU) から起動したサブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: `261130-consumable-backlog-items-phase2-overview.md` (全体管理文書)、`261130-consumable-backlog-items-phase2-discussion.md` (検討用 Markdown)。いずれも削除されている場合があります。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。上流文書の全体管理文書が存在する場合は、その再開手順に従って進行位置を確認します。存在しない場合は、この文書を単体の決定事項の記録として扱います。この文書は正式な ADR ではありません。正式な ADR への転記はユーザーが必要時に行うため、エージェントは依頼なしに転記や正式な ADR の作成・更新を行わないでください。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
@@ -171,7 +171,7 @@ C/C++ の書式は `.clang-format` の出力を正とする規範があり、タ
 ## LADR-006 カタカナ辞書の重複の削除と検出
 
 決定者: Tetsuo Honda  
-最終更新日: 2026-11-30
+最終更新日: 2026-12-02
 
 ### 背景と課題
 
@@ -180,16 +180,19 @@ C/C++ の書式は `.clang-format` の出力を正とする規範があり、タ
 ### 得られた事実
 
 - 重複は `90_local-katakana.json` の `no_space` の `サブフォルダー` と `マッチング` だけで、`load_dictionaries()` は語を集合に入れるため動作に影響しない (docsfw 953f961)。
+- Microsoft の原本 (JAPANESE.tbx) から `tbx_to_dict.py` が生成する `10_microsoft.json` には、`no_space` と `add_space` の両方にある語が 69 語ある。単独語と複合語を別に集める生成の方法から生じ、読み込みでは同じ辞書の中で `add_space` が勝つ。手作業の辞書 (`20_adverb-kana.json`、`30_testfw-keywords.json`、`90_local-katakana.json`) にはない (2026-12-02、docsfw b18ad8d)。
 
 ### 決定
 
-重複を削除し、リポジトリの辞書の各分類に重複がないことを確かめるテストを `framework/docsfw/bin_test/` に加えます。
+重複を削除し、リポジトリの辞書の各分類に重複がないことを確かめるテストを `framework/docsfw/bin_test/` に加えます。  
+同じ辞書の中で `no_space` と `add_space` の両方に同じ語があることを禁じる検査は、手作業で管理する辞書だけを対象にします。Microsoft の原本から生成される辞書 (`10_microsoft.json` など) は修正しません。
 
 ### 経緯
 
 | 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
 | --- | --- | --- | --- | --- |
 | 2026-11-30 19:42 | [Q-004](261130-consumable-backlog-items-phase2-discussion.md#q-004-カタカナ辞書の重複の検出方法) | A: 削除し、bin_test でテストする | なし | 新規に決定 |
+| 2026-12-02 06:05 | [Q-014](261130-consumable-backlog-items-phase2-discussion.md#q-014-生成された辞書の-no_space-と-add_space-の両方にある語) | A: 分類をまたぐ重複の検査は手作業の辞書だけに求める | 「Q-014 について、microsoft の原本から生成される辞書は修正してはならず、「両方への重複を禁じる検査は、手作業で管理する辞書だけを対象にする。」とします。」 | 分類をまたぐ検査の対象を手作業の辞書に限定し、生成された辞書を修正しないことを追加 |
 
 ## LADR-007 引用の中のキャプションの MkDocs の変換
 
@@ -367,3 +370,27 @@ Windows 側のセッションへ、読み取りと作業ツリーの中のビル
 | 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
 | --- | --- | --- | --- | --- |
 | 2026-11-30 19:56 | [Q-012](261130-consumable-backlog-items-phase2-discussion.md#q-012-テストのタグの不足の再発を防ぐ検査) | C: その他 | 指摘があれば失敗する検査を加えますが、CI で毎回実施すると時間がかかるため任意実行とします。 | 新規に決定 |
+
+## LADR-014 DoDefault() だけを渡す EXPECT_CALL の書き換え
+
+決定者: Tetsuo Honda  
+最終更新日: 2026-12-02
+
+### 背景と課題
+
+タグの補完は、最終仕様の規則によりコメントだけを変えます。`DoDefault()` だけを渡す `EXPECT_CALL` の指摘 (`test-comment-expect-call-default-action`) は、コメントの追加では解消しません。
+
+### 得られた事実
+
+- [テスト フェーズ](../../../../../framework/testfw/docs/about-test-phase.md) の「動作を注入しない呼び出しの期待」は、`DoDefault()` だけを渡す `EXPECT_CALL` を `.Times(n)` で書くと定め、回数の期待と同じ意味であると記載している。
+- 段階 4 で、cplat の `symLoaderInitTest.cc`、`syncAdditionalFailureTest.cc`、`consoleWriteDiagTest.cc`、`trace_etw_sessionTest.cc`、`traceFileCoverageTest.cc` に該当がある (2026-12-02)。
+
+### 決定
+
+`.WillOnce(DoDefault())` を `.Times(1)` へ、`.WillRepeatedly(DoDefault())` を `.Times(AnyNumber())` へ置き換えます。この置き換えだけを、タグの補完でのコメント以外の変更として認めます。`DoDefault()` と別の動作を組み合わせる `EXPECT_CALL` は書き換えません。
+
+### 経緯
+
+| 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
+| --- | --- | --- | --- | --- |
+| 2026-12-02 06:10 | [Q-015](261130-consumable-backlog-items-phase2-discussion.md#q-015-dodefault-だけを渡す-expect_call-の書き換え) | A: 規範どおり書き換える | 「consumable-phase2 の q-015 は A でよい」 | 新規に決定 |

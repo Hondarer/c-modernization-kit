@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-02 10:00:00 JST
-最終更新エージェント: claude code (Opus 5.5。主セッション session_01KJc53TZjC4n3HNnmdD9bpw から起動したサブエージェント)
+最終更新日時: 2026-12-02 23:50:00 JST
+最終更新エージェント: claude code (Opus 5.5。統括 c-modernization-kit-c6 (session_01KJc53RXB6vnzTceeSeQ6NU) から起動したサブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧は次の 7 つです。`../past/261125-consumable-backlog-items-backlog.md` (BL-006、BL-008、BL-009)、`../../../../../framework/docsfw/docs/prompts/past/261125-docsfw-table-caption-backlog-backlog.md` (BL-001、BL-002)、`../../../../../framework/makefw/docs/prompts/past/261125-makefw-backlog-backlog.md` (BL-001、BL-002)、`../../../../cjson/docs/prompts/past/261128-cjson-patch-marker-backlog.md` (BL-001)、`../past/261022-test-assert-comment-followup3-backlog.md` (BL-003)、`../past/261024-test-assert-comment-followup4-backlog.md` (BL-002)、`../../../../porter/docs/prompts/past/261123-porter-remaining-backlog-phase2-backlog.md` (BL-014)。削除されている場合があります。
 下流文書: `261130-consumable-backlog-items-phase2-discussion.md` (検討用 Markdown)、`261130-consumable-backlog-items-phase2-lightadr.md` (簡易 ADR)、`261130-consumable-backlog-items-phase2-backlog.md` (残課題一覧)、`261130-consumable-backlog-items-phase2-design.md` (最終仕様)。未作成の場合や、削除されている場合があります。
@@ -53,37 +53,37 @@
     - ✅ 3.5. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート: 作業着手の合意。2026-12-02 に対話で承認。Git の書き込み操作 (パスを明示したコミットと push) は、統括の一括進行の規則として許可済み)
 - 🔄 4. 承認された最終仕様に従った作業の実施 (単位と段階は最終仕様の「作業の単位」と「統合の順序」)
     - ✅ 4.1. 対策元の 7 つの残課題一覧の「対応中」の記録 (U40 の前半。2026-12-02 に、対象の 8 件を「対応中」へ、followup3 の BL-003 と followup4 の BL-002 を「対策済み」へ更新し、経緯とメタ情報を記録した)
-    - 🔄 4.2. 段階 1
-        - 🔄 4.2.1. U01 docsfw の辞書の重複 (`90_local-katakana.json`、`test_text_style_jp_dictionaries.py`) ← **CURRENT**
-        - ⏸️ 4.2.2. U02 docsfw の引用の中のキャプション (`stage_livedocs.py`、`livedocs_quote_figure_hook.py`、`mkdocs.yml.in`、テスト、`codeblock-caption.md`)
-        - ⏸️ 4.2.3. U03 assert の検証コマンド (`app/general/docs/coding-guideline.md`)
-        - ⏸️ 4.2.4. U04 テストのタグの検査 (`check_test_comments.py`、`test_check_test_comments.py`、`about-test-phase.md`)
-    - ⏸️ 4.3. 段階 2: `errors=` の解消
-        - ⏸️ 4.3.1. U11 makefw
-        - ⏸️ 4.3.2. U12 testfw
-        - ⏸️ 4.3.3. U13 docsfw
-        - ⏸️ 4.3.4. U14 doxyfw
-        - ⏸️ 4.3.5. U15 親の `app/general`
-        - ⏸️ 4.3.6. U16 cjson と porter
-    - ⏸️ 4.4. 段階 3: U18 テストの実行の省略の判定 (makefw の案件のコミットの後に着手。Windows 側のセッションの検証を含む)
-    - ⏸️ 4.5. 段階 4: テスト ファイルのタグの補完と整形
-        - ⏸️ 4.5.1. U19 testfw の `mockSystemdTest`
-        - ⏸️ 4.5.2. U20 cplat の `socketTest.cc` (BL-006)
-        - ⏸️ 4.5.3. U21 cplat の prompt、string_catalog、argparser、hashtable、crypto、compress
-        - ⏸️ 4.5.4. U22 cplat の runtime、service、sync
-        - ⏸️ 4.5.5. U23 cplat の trace、crt、console
-        - ⏸️ 4.5.6. U24 cplat の bench 系と `compress-cliTest.cc`
-        - ⏸️ 4.5.7. U25 cplat の clock
-        - ⏸️ 4.5.8. U26 cplat の `etw-viewerTest.cc`
-        - ⏸️ 4.5.9. U27 cjson、openssl、sqlite、lua、zlib
-        - ⏸️ 4.5.10. U28 service-sample、string-catalog-sample、struct-meta
-    - ⏸️ 4.6. 段階 5: porter のテスト ファイル
-        - ⏸️ 4.6.1. U31 porter の integration (BL-008、BL-009)
-        - ⏸️ 4.6.2. U32 porter の libporter (a から o)
-        - ⏸️ 4.6.3. U33 porter の libporter (`potr*`)
-        - ⏸️ 4.6.4. U34 porter の libporter (p から z)
-        - ⏸️ 4.6.5. U35 porter の cmd
-    - ⏸️ 4.7. 段階 6 (後回し): U36 process-orchestration-sample (別の案件 `261130-process-orchestration-sample-remaining-backlog` の完了後)
+    - ✅ 4.2. 段階 1
+        - ✅ 4.2.1. U01 docsfw の辞書の重複 (`90_local-katakana.json`、`test_text_style_jp_dictionaries.py`)。同じ分類の中の重複の削除と検出のテストは docsfw 068a148。[Q-014](261130-consumable-backlog-items-phase2-discussion.md#q-014-生成された辞書の-no_space-と-add_space-の両方にある語) の回答 (A、2026-12-02 06:05) により、分類をまたぐ重複の検査を手作業の辞書へ適用 (生成された `10_microsoft.json` は対象外で、修正しない)。docsfw a56c030
+        - ✅ 4.2.2. U02 docsfw の引用の中のキャプション (`stage_livedocs.py`、`livedocs_quote_figure_hook.py`、`mkdocs.yml.in`、テスト、`codeblock-caption.md`)。docsfw 57184a3。docsfw の `make bin-test` は 11 群すべて成功
+        - ✅ 4.2.3. U03 assert の検証コマンド (`app/general/docs/coding-guideline.md`)。topdown の案件のコミット (a3baf21b) の後に実施し、ルート cc99c181 でコミット。2 本のコマンドはどちらも 0 件
+        - ✅ 4.2.4. U04 テストのタグの検査 (`check_test_comments.py`、`test_check_test_comments.py`、`about-test-phase.md`)。ルート b421a260、testfw 458bdd9。`text_style_jp.py` の辞書の規則の指摘 (規則名の後に辞書のファイル名が続く行) も読めるようにし、テストを加えた
+    - 🔄 4.3. 段階 2: `errors=` の解消
+        - 🔄 4.3.1. U11 makefw。makefw の案件のコミットの後に着手。`bin_test` の 17 か所は直した。`bin_internal` の 4 か所は実行中のビルドの後に直す
+        - 🔄 4.3.2. U12 testfw。編集は完了。`make bin-test` の検証と Windows 側の検証が残る
+        - ✅ 4.3.3. U13 docsfw。docsfw 4c68269。`pip cache dir` は分類 2 (OS の既定の文字コードで厳密に読む)。docsfw の `make bin-test` は成功
+        - 🔄 4.3.4. U14 doxyfw。編集は完了。`make bin-test` の検証待ち
+        - ✅ 4.3.5. U15 親の `app/general`。ルート 1c44129a。テスト、`check-nbsp.py` と `check_c_doxygen_marker.py app` の変更前後の一致を確認
+        - ✅ 4.3.6. U16 cjson と porter。cjson fca678a、porter 5d40bb9。各テストの成功を確認
+    - 🔄 4.4. 段階 3: U18 テストの実行の省略の判定。makefw の案件の完了の後に着手。ほかの担当の make への影響を避けるため、testfw と makefw の一時 worktree で実装中 (kiro-cli)。Windows 側のセッションの検証が残る
+    - 🔄 4.5. 段階 4: テスト ファイルのタグの補完と整形 ← **CURRENT**。整形のコミットは完了 (cplat の U20 から U26、cjson、openssl、sqlite、lua、zlib、ルートの U28)。タグの補完を委譲先 (Sonnet のサブエージェント 5 本) で実施中。cplat の `serviceLinuxTest.cc` と `serviceWindowsTest.cc` (U22) は clock-time-types の継続の案件が未コミットで変更中のため後回し
+        - 🔄 4.5.1. U19 testfw の `mockSystemdTest`。タグの補完は完了 (7 件)。testfw のコミットは U12 と U18 の後
+        - 🔄 4.5.2. U20 cplat の `socketTest.cc` (BL-006)。整形は cplat 17295679。タグの補完は 1 行目から約 2830 行目まで完了し、残りを kiro-cli で実施中
+        - 🔄 4.5.3. U21 cplat の prompt、string_catalog、argparser、hashtable、crypto、compress。整形は cplat b3ca9f74。18 本のうち 17 本の補完と検証が完了。`pinnedPromptTest.cc` を kiro-cli で実施中
+        - 🔄 4.5.4. U22 cplat の runtime、service、sync。整形は cplat adeb8cc8、タグの補完は cplat e0d4767d (11 本。[Q-015](261130-consumable-backlog-items-phase2-discussion.md#q-015-dodefault-だけを渡す-expect_call-の書き換え) の置き換え 4 か所を含む)。`serviceLinuxTest.cc` と `serviceWindowsTest.cc` は clock-time-types の継続の案件が変更中のため後回し。ビルドとテストは未実施
+        - 🔄 4.5.5. U23 cplat の trace、crt、console。整形は cplat 518cd173、タグの補完は cplat 18882bf9 (15 本。Q-015 の置き換え 10 か所を含む)。ビルドとテストは未実施
+        - 🔄 4.5.6. U24 cplat の bench 系と `compress-cliTest.cc`。整形は cplat c49eb239、タグの補完は cplat 29b9b736。ビルドとテストは未実施
+        - 🔄 4.5.7. U25 cplat の clock。整形は cplat 5eccd14d、タグの補完は cplat 37e0a988。ビルドとテストは未実施
+        - 🔄 4.5.8. U26 cplat の `etw-viewerTest.cc`。整形は cplat c770a344、タグの補完は cplat d5ef82e5。ビルドとテストは未実施
+        - 🔄 4.5.9. U27 cjson、openssl、sqlite、lua、zlib。整形は cjson 54e291c、openssl 5ba3a79、sqlite 87a35d1、lua 17d9080、zlib 5151b00。タグの補完は cjson af8c108、openssl f6a1809、sqlite 6eb5bbf、lua 7c2d238、zlib 209bb8a。ビルドとテストは未実施
+        - 🔄 4.5.10. U28 service-sample、string-catalog-sample、struct-meta。整形はルート 2d75578d、タグの補完はルート 79a52b3e。ビルドとテストは未実施
+    - 🔄 4.6. 段階 5: porter のテスト ファイル (clock-time-types の継続の案件の push の後に着手。タグの補完は kiro-cli 5 本で実施し、指摘 0 件、clang-format 済み、コードの不変を確認)
+        - 🔄 4.6.1. U31 porter の integration (BL-008、BL-009)。整形は porter cad0e7c。`certificateTest.cc` をスイートごとの 6 本と共通の補助 (`certificate_test_support.h`、`.cc`) へ分割し、テストの総数 (33) と名前の一致を `--gtest_list_tests` で確認。タグの補完と合わせて porter d2e25bf。porter の clean、build、test (Linux) は成功
+        - 🔄 4.6.2. U32 porter の libporter (a から o)。整形は porter e158759、タグの補完は porter 8af0928。porter の clean、build、test (Linux) は成功
+        - 🔄 4.6.3. U33 porter の libporter (`potr*`)。整形は porter a6693d9、タグの補完は porter cbeaa81。porter の clean、build、test (Linux) は成功
+        - 🔄 4.6.4. U34 porter の libporter (p から z)。整形は porter 114b810、タグの補完は porter 55a2664。porter の clean、build、test (Linux) は成功
+        - 🔄 4.6.5. U35 porter の cmd。整形は porter 77e7123、タグの補完は porter ab22dc9。porter の clean、build、test (Linux) は成功
+    - 🔄 4.7. 段階 6: U36 process-orchestration-sample。別の案件の作業が第 3 ゲートの手前まで進んだため着手。6 本、101 件。clang-format の差分はなし。タグの補完を kiro-cli で実施中
     - ⏸️ 4.8. 統合ごとの CI の確認 (`build-and-test-linux`、`build-and-test-windows`、`warnings-summary`、警告のまとめ)
     - ⏸️ 4.9. 正本ドキュメントおよびコード コメントへの永続的知見の反映の確認 (最終仕様の「知見の反映計画」)
     - ⏸️ 4.10. 受入条件への適合確認 (全作業の完了確認)
@@ -254,6 +254,8 @@ Table: 前提のずれと最終仕様への反映
 | [Q-011](261130-consumable-backlog-items-phase2-discussion.md#q-011-広げたテスト-ファイルへの-clang-format-の適用) | 広げたテスト ファイルへの clang-format の適用 | A: 117 本にも適用し、別のコミット | 解決済み (A) | Q-002、Q-003 | [LADR-005](261130-consumable-backlog-items-phase2-lightadr.md#ladr-005-テスト-ファイルへの-clang-format-の適用) |
 | [Q-012](261130-consumable-backlog-items-phase2-discussion.md#q-012-テストのタグの不足の再発を防ぐ検査) | テストのタグの不足の再発を防ぐ検査 | A: 検査を加えて CI で実行 | 解決済み (C: 検査を加え、任意実行) | Q-002、Q-004 | [LADR-013](261130-consumable-backlog-items-phase2-lightadr.md#ladr-013-テストのタグの不足を検出する任意実行の検査) |
 | [Q-013](261130-consumable-backlog-items-phase2-discussion.md#q-013-makefw-の-bl-002-を対策する案件) | makefw の BL-002 を対策する案件 | A: makefw の案件へ移し、U17 を取りやめる | 解決済み (A) | Q-007、Q-010 | [LADR-009](261130-consumable-backlog-items-phase2-lightadr.md#ladr-009-windows-の引き込みのコピーの作り直し)、[LADR-003](261130-consumable-backlog-items-phase2-lightadr.md#ladr-003-対策済みの課題の扱い) |
+| [Q-014](261130-consumable-backlog-items-phase2-discussion.md#q-014-生成された辞書の-no_space-と-add_space-の両方にある語) | 生成された辞書の no_space と add_space の両方にある語 (U01) | A: 手作業の辞書だけに求める | 解決済み (A) | Q-004 | [LADR-006](261130-consumable-backlog-items-phase2-lightadr.md#ladr-006-カタカナ辞書の重複の削除と検出) |
+| [Q-015](261130-consumable-backlog-items-phase2-discussion.md#q-015-dodefault-だけを渡す-expect_call-の書き換え) | DoDefault() だけを渡す EXPECT_CALL の書き換え (段階 4、5) | A: 規範どおり .Times(n) へ書き換える | 解決済み (A) | Q-012 | [LADR-014](261130-consumable-backlog-items-phase2-lightadr.md#ladr-014-dodefault-だけを渡す-expect_call-の書き換え) |
 
 ## 対策元の残課題一覧へ反映が必要な事項
 
@@ -299,6 +301,9 @@ Q-013 の回答 (A) により、makefw の BL-002 (Windows で inject ファイ�
 | 2026-12-01 19:09 | 版 3 の回答の記録と検証、第 1 ゲートの再確定、最終仕様の改訂 | Tetsuo Honda の回答 (2026-12-01 19:01:33 JST。[Q-013](261130-consumable-backlog-items-phase2-discussion.md#q-013-makefw-の-bl-002-を対策する案件) A、補足なし) を記録して検証し、簡易 ADR の [LADR-009](261130-consumable-backlog-items-phase2-lightadr.md#ladr-009-windows-の引き込みのコピーの作り直し) と [LADR-003](261130-consumable-backlog-items-phase2-lightadr.md#ladr-003-対策済みの課題の扱い) を変更。makefw の BL-002 の対策を makefw の案件 (`261201-makefw-test-src-copy-regeneration`) へ移管 (「makefw の案件への移管」)。Q-001 から Q-013 がすべて解決済みで、6 観点がすべて確認済みのため、版 3 を合意版として第 1 ゲートを再確定。最終仕様から U17 を取り除き、関連する表、U40、統合の順序、受入条件 8 を整合。この案件の残課題一覧に BL-003 を追加し、対策元の makefw の残課題一覧の BL-002 に移管を記録。作業 WBS 3.5 (第 2 ゲート: 最終仕様の承認待ち) で停止 |
 | 2026-12-01 19:35 | 対策元の残課題一覧の「検討中」への更新 | ユーザーの許可を受け、対策元の残課題一覧の対象項目を「検討中」へ更新 (`261125-consumable-backlog-items-backlog.md` の BL-006、BL-008、BL-009、`261125-docsfw-table-caption-backlog-backlog.md` の BL-001、BL-002、`261125-makefw-backlog-backlog.md` の BL-001、`261128-cjson-patch-marker-backlog.md` の BL-001、`261123-porter-remaining-backlog-phase2-backlog.md` の BL-014)。経緯、メタ情報、下流文書を記録。BL-006 の経緯には、前提 (Linux と共通の部分はタグ済み) が成り立たないことも記録。makefw の BL-002 は移管の記録のまま変更せず。followup3 の BL-003 と followup4 の BL-002 の「対策済み」への更新は許可の範囲の外のため、未反映 |
 | 2026-12-02 10:00 | 第 2 ゲートの通過と作業の着手 | ユーザーが最終仕様を承認 (2026-12-02、対話。統括の主セッションを経由)。作業 WBS 4 章を単位ごとの小項目へ詳細化。並行する別の案件 (clock-time-types の継続、makefw のテスト ソース複製、process-orchestration-sample の残課題、topdown) との重なりにより、該当する単位 (U03、U18、U22 と U33、U34 の一部、U36) は相手のコミットの後に着手する |
+| 2026-12-02 05:37 | 担当の引き継ぎと U01 の実施、Q-014 の追加 | 前の担当 (05:28 頃に停止) から引き継ぎ。docsfw に未コミットの変更はなく、U01 は未着手と判定。`90_local-katakana.json` の重複 2 語を削除し、`test_text_style_jp_dictionaries.py` を追加。生成された `10_microsoft.json` に分類をまたぐ重複が 69 語あり、最終仕様の U01 の手順 2 の前提と異なるため、[Q-014](261130-consumable-backlog-items-phase2-discussion.md#q-014-生成された辞書の-no_space-と-add_space-の両方にある語) を追加し、実辞書への分類をまたぐ検査を保留 |
+| 2026-12-02 06:10 | Q-014 の回答の記録と反映 | Tetsuo Honda の対話での回答 (2026-12-02 06:05 JST、統括を経由。A と補足「Microsoft の原本から生成される辞書は修正してはならない」) を検討用 Markdown へ記録して検証し、簡易 ADR の [LADR-006](261130-consumable-backlog-items-phase2-lightadr.md#ladr-006-カタカナ辞書の重複の削除と検出) に反映。U01 の保留部分 (手作業の辞書への分類をまたぐ検査) を実施 |
+| 2026-12-02 06:12 | Q-015 の追加と回答の反映 | 段階 4 のタグの補完で、`DoDefault()` だけを渡す `EXPECT_CALL` の指摘がコメントでは解消しないため [Q-015](261130-consumable-backlog-items-phase2-discussion.md#q-015-dodefault-だけを渡す-expect_call-の書き換え) を追加。Tetsuo Honda の対話での回答 (2026-12-02 06:10 JST、統括を経由。A) を記録し、簡易 ADR の [LADR-014](261130-consumable-backlog-items-phase2-lightadr.md#ladr-014-dodefault-だけを渡す-expect_call-の書き換え) を追加、最終仕様の「タグの補完の規則」に例外を追記 |
 
 ## 反映と検証の記録
 

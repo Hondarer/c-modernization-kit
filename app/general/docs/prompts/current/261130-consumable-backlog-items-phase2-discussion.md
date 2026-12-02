@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 検討用 Markdown (discussion)
-最終更新日時: 2026-12-01 19:08:12 JST
-最終更新エージェント: claude code (Fable。主セッション session_01KJc53SJRB158pcoMsVAZVz から起動したサブエージェント)
+最終更新日時: 2026-12-02 06:12:00 JST
+最終更新エージェント: claude code (Opus 5.5。統括 c-modernization-kit-c6 (session_01KJc53RXB6vnzTceeSeQ6NU) から起動したサブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: `261130-consumable-backlog-items-phase2-overview.md` (全体管理文書)。削除されている場合があります。
 下流文書: `261130-consumable-backlog-items-phase2-lightadr.md` (簡易 ADR)、`261130-consumable-backlog-items-phase2-design.md` (最終仕様)、`261130-consumable-backlog-items-phase2-backlog.md` (残課題一覧)。未作成の場合や、削除されている場合があります。
@@ -663,3 +663,110 @@ Windows で inject ファイルやフィルター ファイルを削除した後
 **Related**
 
 [Q-007](#q-007-windows-の引き込みのコピーの作り直しの方式)、[Q-010](#q-010-windows-での検証の方法)、簡易 ADR の LADR-009、makefw の案件 `261201-makefw-test-src-copy-regeneration` の LADR-001 と Q-004
+
+### Q-014 生成された辞書の no_space と add_space の両方にある語
+
+**Status**
+
+解決済み
+
+**Question**
+
+U01 の辞書の重複を検出するテストで、「同じ辞書の中で、`no_space` と `add_space` の両方に同じ語 (空白を除いた形) がないこと」を、Microsoft Terminology Collection から生成した `10_microsoft.json` にも求めますか。
+
+**Context**
+
+- **経緯と背景**: 最終仕様の U01 の手順 2 は、4 つの辞書すべてについて、同じ分類の中の重複と、`no_space` と `add_space` の両方にある語がないことを確かめると定めています。検討の時点の調査 (全体管理文書の「群 2」) は、同じ分類の中の重複だけを数えており、分類をまたぐ重複は調べていませんでした。
+- **調査結果** (2026-12-02、docsfw b18ad8d):
+    - `10_microsoft.json` には、`no_space` と `add_space` の両方にある語が 69 語あります (例: `ファイルシステム` と `ファイル システム`、`タイムスタンプ` と `タイム スタンプ`、`コマンドライン` と `コマンド ライン`)。`20_adverb-kana.json`、`30_testfw-keywords.json`、`90_local-katakana.json` にはありません。
+    - `10_microsoft.json` は、`.text_style_jp/tbx_to_dict.py` が JAPANESE.tbx から生成するファイルです。`no_space` は tbx に単独で登録されたカタカナ語、`add_space` は tbx の空白区切りの複合語から作るため、同じ語が両方に入ります。
+    - `text_style_jp_engine.py` の `load_dictionaries()` は、同じファイルの中では `add_space` が `no_space` に勝つ規則 (618 行目のコメント) で、両方にある語を `add_space` として扱います。このため、整形の結果は 69 語とも空白区切りの形です。
+    - 同じ分類の中の重複 (U01 の主目的) は、`90_local-katakana.json` の 2 語を削除した後、4 つの辞書のどれにもありません。
+- **暫定の扱い**: 同じ分類の中の重複の検出と、`90_local-katakana.json` の 2 語の削除は、この Q の回答を待たずに実施します。実際の辞書に対する検査では、分類をまたぐ重複を確かめず、一時的な辞書による検出のテストだけを置きます。回答に応じて、検査の範囲を改めます。
+- **各案の違い**:
+    - 手作業の辞書だけに求める案: `10_microsoft.json` を除く 3 つの辞書で、分類をまたぐ重複がないことを確かめます。生成器と生成物は変えません。手作業で登録した語の矛盾だけを検出します。
+    - 生成器を直してすべてに求める案: `tbx_to_dict.py` が `add_space` にある語を `no_space` へ出力しないように改め、`10_microsoft.json` を作り直します。読み込みの結果 (どちらの語が勝つか) は変わらない見込みですが、生成物の差分が 69 語分出ます。docsfw の別の作業として、生成の確認が要ります。
+    - 分類をまたぐ検査をやめる案: 同じ分類の中の重複だけを確かめます。読み込みの規則 (`add_space` が勝つ) を仕様として扱います。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [x] A: (推奨) 分類をまたぐ重複の検査は、手作業の辞書 (`10_microsoft.json` 以外) にだけ求めます。
+- [ ] B: `tbx_to_dict.py` を直して `10_microsoft.json` を作り直し、4 つの辞書すべてに求めます。
+- [ ] C: 分類をまたぐ重複の検査はやめ、同じ分類の中の重複だけを確かめます。
+- [ ] D: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+対話での回答の原文 (統括の主セッションを経由して受領): 「Q-014 について、microsoft の原本から生成される辞書は修正してはならず、「両方への重複を禁じる検査は、手作業で管理する辞書だけを対象にする。」とします。」
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-02 06:05 JST
+
+**Assessment**
+
+案 A (分類をまたぐ重複の検査は、手作業で管理する辞書だけに求める) の選択を、対話の回答の原文から確認しました。補足の「Microsoft の原本から生成される辞書は修正してはならない」は、生成器と生成物を変えない案 A の前提と一致し、案 B を明確に退けます。`10_microsoft.json` の 69 語には手を加えず、テストの実辞書の検査では、生成された辞書を分類をまたぐ検査から除きます。同じ分類の中の重複の検査は、生成された辞書を含む 4 つの辞書すべてに求めます (現在、どの辞書にも重複はありません)。手作業の辞書 3 つには分類をまたぐ重複がないため、検査を加えても既存の辞書は失敗しません。簡易 ADR の LADR-006 に反映しました。未解決事項はありません。
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 外部由来の生成物を手作業で変えない規範 (ルートの `AGENTS.md` の「共通の実装条件」) と、手作業の登録の誤りの検出を優先しました。  
+理由: 両方にある語は、生成器の作り方 (単独語と複合語を別に集める) から生じ、読み込みの規則で意図どおりに解決されています。手作業の辞書には分類をまたぐ重複がなく、検査を加えても既存の辞書は失敗しません。B は生成物の差分が大きく、BL-001 (手作業の辞書の重複) の範囲を超えます。
+
+**Related**
+
+[Q-004](#q-004-カタカナ辞書の重複の検出方法)、簡易 ADR の LADR-006、最終仕様の U01
+
+### Q-015 DoDefault() だけを渡す EXPECT_CALL の書き換え
+
+**Status**
+
+解決済み
+
+**Question**
+
+タグの補完で、`DoDefault()` だけを渡す `EXPECT_CALL` (`test-comment-expect-call-default-action` の指摘) を、規範どおり `.Times(n)` へ書き換えてよいですか。最終仕様の「タグの補完の規則」は「テストのコードは変えません。変えてよいのはコメントだけです」と定めています。
+
+**Context**
+
+- **経緯と背景**: 段階 4 のタグの補完 (U22) で、コメントの追加だけでは解消しない指摘が 4 件残りました (2026-12-02)。
+- **調査結果**:
+    - `app/cplat/test/src/libcplatTest/runtime/symLoaderInitTest/symLoaderInitTest.cc` の 2 か所 (`EXPECT_CALL(mock_cplat_, cplat_strdup(_)).WillRepeatedly(DoDefault())`)。
+    - `app/cplat/test/src/libcplatTest/sync/syncTest/syncAdditionalFailureTest.cc` の 2 か所 (`pthread_mutex_destroy` と `pthread_cond_destroy` の `.WillOnce(DoDefault())`)。
+    - [テスト フェーズ](../../../../../framework/testfw/docs/about-test-phase.md) の「動作を注入しない呼び出しの期待」は、`DoDefault()` だけを渡す `EXPECT_CALL` を `.Times(n)` で書くと定め、「`DoDefault()` だけの指定は回数の期待と同じ意味」と記載しています。Google Mock でも、`.WillOnce(DoDefault())` は `.Times(1)`、`.WillRepeatedly(DoDefault())` は `.Times(AnyNumber())` と同じ期待です。
+    - 段階 5 (porter) にも、同じ指摘が出る可能性があります。
+- **各案の違い**:
+    - 書き換える案: `.WillOnce(DoDefault())` を `.Times(1)`、`.WillRepeatedly(DoDefault())` を `.Times(AnyNumber())` に置き換えます。期待の意味は変わりません。同じ指摘が以降の単位で出た場合も、同じ置き換えだけを行います。
+    - 書き換えない案: 4 件を残し、受入条件 1 (指摘 0 件) の例外として残課題一覧に記録します。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [x] A: (推奨) 規範どおり `.Times(n)` へ書き換えます。この置き換えだけを、コメント以外の変更として認めます。
+- [ ] B: 書き換えず、例外として残課題一覧に記録します。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+対話での回答の原文 (統括の主セッションを経由して受領): 「consumable-phase2 の q-015 は A でよい」
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-02 06:10 JST
+
+**Assessment**
+
+案 A (規範どおり `.Times(n)` へ書き換え、この置き換えだけをコメント以外の変更として認める) の選択を確認しました。補足はありません。`.WillOnce(DoDefault())` は `.Times(1)` へ、`.WillRepeatedly(DoDefault())` は `.Times(AnyNumber())` へ置き換えます。`DoDefault()` と別の動作を組み合わせる `EXPECT_CALL` は対象外です (規範どおり `[Pre-Assert手順]` を書きます)。最終仕様の「タグの補完の規則」に例外として追記し、簡易 ADR に LADR-014 を追加しました。段階 4 と段階 5 の以降の単位でも、同じ置き換えだけを行います。未解決事項はありません。
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 正本の規範 (テスト フェーズ) への適合と、テストの動作を変えないことを優先しました。  
+理由: 置き換えは規範が同じ意味と明記する書き換えで、テストの期待と動作を変えません。最終仕様の「コメントだけ」の規則は、テストの動作を変えないことが目的です。
+
+**Related**
+
+[Q-012](#q-012-テストのタグの不足の再発を防ぐ検査)、最終仕様の「タグの補完の規則」
