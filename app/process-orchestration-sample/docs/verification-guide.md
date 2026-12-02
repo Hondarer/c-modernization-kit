@@ -94,20 +94,32 @@ $bench = "app/process-orchestration-sample/prod/cbin/orchestrator-bench.exe"
 & $bench --backend named_pipe --mode both --iterations 1000 --payload-size 65536 --connections 1
 ```
 
-### 計測結果の記録テンプレート
+### 計測結果
 
-Table: Windows トランスポート性能比較結果の記録欄
+計測の環境は、次のとおりです。各コマンドを 3 回実行し、モードごとに、スループットが中央値の回の値を記録しました。
+
+- Windows: 10.0.26300.10075 (DisplayVersion 26H2)
+- CPU: Intel(R) Xeon(R) Gold 6254 CPU @ 3.10GHz (論理プロセッサ 72)
+- メモリ: 127.7 [GiB]
+- ビルド構成: `Release`
+- 計測日: 2026-12-02
+
+Table: Windows トランスポート性能比較結果
 
 | バックエンド | モード | ペイロード [byte] | 並列接続数 | 反復回数 | avg [us] | p50 [us] | p95 [us] | p99 [us] | スループット [req/s] |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `af_unix` | `oneshot` | 256 | 1 | 2000 | - | - | - | - | - |
-| `af_unix` | `persistent` | 256 | 1 | 2000 | - | - | - | - | - |
-| `named_pipe` | `oneshot` | 256 | 1 | 2000 | - | - | - | - | - |
-| `named_pipe` | `persistent` | 256 | 1 | 2000 | - | - | - | - | - |
-| `af_unix` | `oneshot` | 65536 | 1 | 1000 | - | - | - | - | - |
-| `af_unix` | `persistent` | 65536 | 1 | 1000 | - | - | - | - | - |
-| `named_pipe` | `oneshot` | 65536 | 1 | 1000 | - | - | - | - | - |
-| `named_pipe` | `persistent` | 65536 | 1 | 1000 | - | - | - | - | - |
+| `af_unix` | `oneshot` | 256 | 1 | 2000 | 360.67 | 299.80 | 384.70 | 504.20 | 2728.0 |
+| `af_unix` | `persistent` | 256 | 1 | 2000 | 80.80 | 74.30 | 113.20 | 158.60 | 11572.6 |
+| `named_pipe` | `oneshot` | 256 | 1 | 2000 | 154.41 | 145.30 | 195.70 | 261.60 | 6213.5 |
+| `named_pipe` | `persistent` | 256 | 1 | 2000 | 87.27 | 82.80 | 107.80 | 128.00 | 10724.7 |
+| `af_unix` | `oneshot` | 256 | 4 | 4000 | 444.91 | 427.20 | 497.00 | 767.50 | 8427.8 |
+| `af_unix` | `persistent` | 256 | 4 | 4000 | 194.05 | 193.70 | 240.90 | 287.20 | 19734.0 |
+| `named_pipe` | `oneshot` | 256 | 4 | 4000 | 541.89 | 146.10 | 227.90 | 343.60 | 6039.7 |
+| `named_pipe` | `persistent` | 256 | 4 | 4000 | 180.88 | 179.30 | 235.00 | 308.10 | 20026.7 |
+| `af_unix` | `oneshot` | 65536 | 1 | 1000 | 875.19 | 349.20 | 632.00 | 17648.50 | 1133.4 |
+| `af_unix` | `persistent` | 65536 | 1 | 1000 | 114.67 | 98.60 | 183.90 | 216.10 | 8193.5 |
+| `named_pipe` | `oneshot` | 65536 | 1 | 1000 | 206.45 | 193.40 | 277.50 | 343.30 | 4692.7 |
+| `named_pipe` | `persistent` | 65536 | 1 | 1000 | 138.62 | 136.30 | 178.30 | 201.20 | 6877.0 |
 
 計測結果は、Windows の既定のトランスポートを決める根拠です (要件 `POS-IPC-COMP-002` <!-- pos-req: uuid=f19f4f3c-4976-490e-9f05-852ed5f9bfb2 -->)。
 
