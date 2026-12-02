@@ -369,7 +369,7 @@ static int resolve_unix_socket_path(const pos_ipc_endpoint *endpoint, const char
     /*
      * Windows の sockaddr_un.sun_path は 108 バイト上限 (終端 NUL 含む)。
      * 長すぎるパスは、Linux の抽象名と同じく引数不正とする。
-     * see: https://learn.microsoft.com/en-us/windows/win32/winsock/af-unix-comes-to-windows
+     * see: https://devblogs.microsoft.com/commandline/af_unix-comes-to-windows/
      */
     if (addr_len >= POS_IPC_UNIX_PATH_MAX)
     {
