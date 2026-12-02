@@ -172,6 +172,7 @@
 | 2026-12-02 04:59 | Windows 側の `make skills` の手順の明確化 | ユーザーの補足 (統括経由、「make skills は、それぞれの環境で pull してそれぞれで動作させる必要があるはず。」) により、最終仕様の U7 の注記と全体の受入条件、作業 WBS の項目 4.10 を、Windows 側のセッションが `git pull` (サブモジュールの更新を含む) の後に `make skills` を実行して結果を返信する手順に改めた |
 | 2026-12-02 05:23 | 作業の実施と検証 | U1 から U9 を実施し、受入条件を確認。`framework/docsfw` を 6752661 で、ワークスペースを 48068431 で push。CI と、Windows 側のセッションによる `make skills` の結果を確認中 |
 | 2026-12-02 05:24 | Windows 側の確認 | Windows 側のセッションが `git pull`、サブモジュールの更新、`make skills` を実行し、射影の差分がないことを返信。作業 WBS の項目 4 を完了とし、第 3 ゲートの承認待ち |
+| 2026-12-02 09:15 | CI の確認 | ワークスペース 48068431 の CI 46737036861 が全ジョブ成功 (build-and-test-linux の ol8・ol9・ol10、build-and-test-windows、docs、verify-gen、warnings-summary、deploy-pages)。warnings-summary の注釈と `*-warns` の成果物はなし。統括 (claude code、session_01KJc53RXB6vnzTceeSeQ6NU、Linux (WSL)) が確認し、第 3 ゲートの提示へ進めた |
 
 ## 反映と検証の記録
 
@@ -188,3 +189,5 @@
 | U9 | 変更した Markdown 13 ファイル | `text_style_jp.py --dry-run` の指摘なし。U1 から U8 の受入条件を再実行して満たすことを確認。変更ファイルは最終仕様の表と一致 |
 
 Windows 側の確認: Windows 側のセッションが、自身の作業ツリーをワークスペース 7017eb64 (48068431 を含む)、`framework/docsfw` 6752661 へ更新し、`make skills` を 1 回実行しました。終了コードは 0、最終行は `INFO: skills sync completed.` です。`select-delegation-agent` の `SKILL.md` が `.agents/skills/` と `.claude/skills/` の両方にあり、`name` の行を含みます。`fix-ci-warnings` に `ci-warning-remediation`、`review-japanese-doc` に `gemini-3.8-flash-medium` は含まれません。`git status --short` の出力はなく、射影の差分はありません。
+
+CI の確認: ワークスペース 48068431 の CI 46737036861 は全ジョブ成功です。warnings-summary の注釈と `*-warns` の成果物はありません。
