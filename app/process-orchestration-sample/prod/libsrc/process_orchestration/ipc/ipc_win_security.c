@@ -164,12 +164,24 @@ int pos_ipc_win_verify_process_user(DWORD process_id, cplat_error *detail_out)
         return CPLAT_ERR_PERMISSION_DENIED;
     }
 
-    if (OpenProcessToken(peer_process, TOKEN_QUERY, &peer_token) &&
-        (read_token_user(self_token, &self_user, detail_out) == CPLAT_OK) &&
-        (read_token_user(peer_token, &peer_user, detail_out) == CPLAT_OK) &&
-        EqualSid(self_user->User.Sid, peer_user->User.Sid))
+    if (OpenProcessToken(peer_process, TOKEN_QUERY, &peer_token))
     {
-        rc = CPLAT_OK;
+        /* メモリ確保の失敗は CPLAT_ERR_OUT_OF_MEMORY で返し、それ以外の失敗は確認できないものとして扱う。 */
+        int read_rc = read_token_user(self_token, &self_user, detail_out);
+
+        if (read_rc == CPLAT_OK)
+        {
+            read_rc = read_token_user(peer_token, &peer_user, detail_out);
+        }
+
+        if (read_rc == CPLAT_ERR_OUT_OF_MEMORY)
+        {
+            rc = CPLAT_ERR_OUT_OF_MEMORY;
+        }
+        else if ((read_rc == CPLAT_OK) && EqualSid(self_user->User.Sid, peer_user->User.Sid))
+        {
+            rc = CPLAT_OK;
+        }
     }
 
     free(peer_user);

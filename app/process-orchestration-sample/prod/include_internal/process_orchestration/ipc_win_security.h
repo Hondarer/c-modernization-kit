@@ -62,7 +62,8 @@ extern "C"
      *  @brief          指定したプロセスのユーザーが、呼び出しプロセスのユーザーと同じであることを確かめます。
      *  @param[in]      process_id 確認するプロセスのプロセス ID。
      *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
-     *  @return         同じなら `CPLAT_OK`、異なる場合や確認できない場合は `CPLAT_ERR_PERMISSION_DENIED` を返します。
+     *  @return         同じなら `CPLAT_OK`、メモリ確保に失敗した場合は `CPLAT_ERR_OUT_OF_MEMORY`、
+     *                  異なる場合や確認できない場合は `CPLAT_ERR_PERMISSION_DENIED` を返します。
      */
     int pos_ipc_win_verify_process_user(DWORD process_id, cplat_error *detail_out);
 

@@ -240,6 +240,15 @@ static int ensure_winsock_ready(void);
 static int set_nonblocking(SOCKET sock);
 
 /**
+ *  @brief          接続したソケットの相手のプロセスが、自身と同じユーザーであることを確かめます。
+ *  @param[in]      sock       接続したソケット。
+ *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
+ *  @return         同じなら `CPLAT_OK`、メモリ確保に失敗した場合は `CPLAT_ERR_OUT_OF_MEMORY`、
+ *                  異なる場合や確認できない場合は `CPLAT_ERR_PERMISSION_DENIED` を返します。
+ */
+static int verify_peer_user(SOCKET sock, cplat_error *detail_out);
+
+/**
  *  @brief          AF_UNIX のアドレスを組み立てます。長すぎる場合は CPLAT_ERR_INVALID_ARGUMENT を返します。
  *  @param[in]      path     対象のパス (UTF-8)。
  *  @param[out]     addr_out 組み立てたアドレスの格納先。
@@ -423,6 +432,14 @@ static int unix_win_client_connect(const pos_ipc_resolved_endpoint *resolved, po
             closesocket(sock);
             return map_wsa_result(err, detail_out);
         }
+    }
+
+    /* 接続先のサーバーが、自身と同じユーザーのプロセスであることを確かめる。 */
+    rc = verify_peer_user(sock, detail_out);
+    if (rc != CPLAT_OK)
+    {
+        closesocket(sock);
+        return rc;
     }
 
     conn = (pos_ipc_transport_conn *)calloc(1U, sizeof(*conn));
@@ -925,6 +942,13 @@ static int unix_win_reactor_wait(pos_ipc_transport_reactor *reactor, cplat_times
                 break;
             }
 
+            /* 接続してきたクライアントが、自身と同じユーザーのプロセスでなければ閉じる。 */
+            if (verify_peer_user(client_sock, NULL) != CPLAT_OK)
+            {
+                closesocket(client_sock);
+                continue;
+            }
+
             {
                 pos_ipc_transport_conn *accepted = (pos_ipc_transport_conn *)calloc(1U, sizeof(*accepted));
                 if (accepted == NULL)
@@ -1083,6 +1107,30 @@ static int set_nonblocking(SOCKET sock)
     }
 
     return CPLAT_OK;
+}
+
+/* Doxygen コメントは、宣言に記載 */
+
+static int verify_peer_user(SOCKET sock, cplat_error *detail_out)
+{
+    ULONG peer_pid = 0U;
+    DWORD bytes = 0U;
+
+    /*
+     * SIO_AF_UNIX_GETPEERPID は Windows SDK の afunix.h に定義があるが、Microsoft の公式文書に記載のない値である。
+     * 実機の調査で、両側・非ブロッキングのソケットで相手の PID を得られることを確かめた。
+     * 戻りの長さ (bytes) は 0 のままの場合があるため使わない。
+     * see: docs/verification-guide.md の「Windows の AF_UNIX の接続相手の確認」
+     * see: https://github.com/microsoft/WSL/issues/4676
+     */
+    if (WSAIoctl(sock, SIO_AF_UNIX_GETPEERPID, NULL, 0U, &peer_pid, (DWORD)sizeof(peer_pid), &bytes, NULL, NULL) ==
+        SOCKET_ERROR)
+    {
+        cplat_error_capture_windows_error(detail_out, (unsigned long)WSAGetLastError());
+        return CPLAT_ERR_PERMISSION_DENIED;
+    }
+
+    return pos_ipc_win_verify_process_user((DWORD)peer_pid, detail_out);
 }
 
 /* Doxygen コメントは、宣言に記載 */

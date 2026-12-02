@@ -69,6 +69,8 @@ struct pos_ipc_transport_reactor
     HANDLE accept_pipe;
     cplat_local_lock *lock;
     int accept_pending;
+    volatile LONG pending_reads; /* IOCP へ完了通知が届く読み込みのうち、まだ受け取っていない数 */
+    int draining;                /* reactor_drain を開始したら 1。受け付けを再開しない */
     int pad;
 };
 
@@ -674,7 +676,13 @@ static int pipe_win_reactor_add_conn(pos_ipc_transport_reactor *reactor, pos_ipc
 
     /* 完了通知が届くまで conn を解放できないことを、読み込みを投入する前に記録する。 */
     (void)InterlockedOr(&conn->state, POS_IPC_PIPE_STATE_READ_PENDING);
+    (void)InterlockedIncrement(&reactor->pending_reads);
 
+    /*
+     * パイプのハンドルに FILE_SKIP_COMPLETION_PORT_ON_SUCCESS を設定していないため、同期的に成功した読み込みにも
+     * 完了通知が IOCP に届く。このため、同期的な成功では pending_reads を戻さない。
+     * see: https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-setfilecompletionnotificationmodes
+     */
     if (!ReadFile(conn->handle, &conn->peek_byte, 1U, &nread, &conn->read_ov))
     {
         DWORD err = GetLastError();
@@ -682,6 +690,7 @@ static int pipe_win_reactor_add_conn(pos_ipc_transport_reactor *reactor, pos_ipc
         {
             /* 同期的に失敗した読み込みには、完了通知が届かない。 */
             (void)InterlockedAnd(&conn->state, ~POS_IPC_PIPE_STATE_READ_PENDING);
+            (void)InterlockedDecrement(&reactor->pending_reads);
             conn->read_armed = 0;
             cplat_local_lock_unlock(reactor->lock);
             return map_win32_result(err, detail_out);
@@ -782,7 +791,12 @@ static int pipe_win_reactor_wait(pos_ipc_transport_reactor *reactor, cplat_times
             CloseHandle(accepted_handle);
         }
 
-        (void)start_async_accept(reactor, INVALID_HANDLE_VALUE, NULL);
+        /* reactor_drain の開始後は、受け付けを再開しない。 */
+        if (reactor->draining == 0)
+        {
+            (void)start_async_accept(reactor, INVALID_HANDLE_VALUE, NULL);
+        }
+
         return CPLAT_OK;
     }
 
@@ -790,9 +804,12 @@ static int pipe_win_reactor_wait(pos_ipc_transport_reactor *reactor, cplat_times
         pos_ipc_transport_conn *conn = CONTAINING_RECORD(ov, pos_ipc_transport_conn, read_ov);
         int emit = 0;
         void *user_data = NULL;
+        const LONG previous = InterlockedAnd(&conn->state, ~POS_IPC_PIPE_STATE_READ_PENDING);
+
+        (void)InterlockedDecrement(&reactor->pending_reads);
 
         /* 取り消した読み込みを含め、完了通知を受け取った時点で、閉じられた接続を解放する。 */
-        if ((InterlockedAnd(&conn->state, ~POS_IPC_PIPE_STATE_READ_PENDING) & POS_IPC_PIPE_STATE_CLOSING) != 0)
+        if ((previous & POS_IPC_PIPE_STATE_CLOSING) != 0)
         {
             free(conn);
             return CPLAT_OK;
@@ -846,10 +863,84 @@ static void pipe_win_reactor_wakeup(pos_ipc_transport_reactor *reactor)
 static int pipe_win_reactor_drain(pos_ipc_transport_reactor *reactor, pos_ipc_deadline deadline,
                                   cplat_error *detail_out)
 {
-    /* 仮の実装。取り消した入出力の完了通知の受け取りは、別の作業の単位で実装する。 */
-    (void)reactor;
-    (void)deadline;
-    (void)detail_out;
+    /*
+     * CancelIoEx は取り消しの完了を待たないため、取り消した入出力の完了通知を受け取るまで、OVERLAPPED を含む
+     * 領域を解放しない。受け付けのパイプのハンドルも、完了通知を受け取った後に閉じる。
+     * see: https://learn.microsoft.com/en-us/windows/win32/fileio/cancelioex-func
+     */
+    if (reactor->draining == 0)
+    {
+        reactor->draining = 1;
+
+        if ((reactor->accept_pending != 0) && (reactor->accept_pipe != INVALID_HANDLE_VALUE))
+        {
+            (void)CancelIoEx(reactor->accept_pipe, &reactor->accept_ov);
+        }
+    }
+
+    while ((reactor->accept_pending != 0) || (InterlockedCompareExchange(&reactor->pending_reads, 0, 0) != 0))
+    {
+        DWORD bytes = 0U;
+        ULONG_PTR key = 0U;
+        LPOVERLAPPED ov = NULL;
+        const int remaining_ms = pos_ipc_deadline_remaining_ms(deadline);
+        const DWORD wait_ms = (remaining_ms < 0) ? INFINITE : (DWORD)remaining_ms;
+        BOOL ok;
+
+        /*
+         * 戻り値が偽で lpOverlapped が NULL の場合は、完了通知を取り出せなかったことを示す。
+         * 期限切れ (残り 0) の場合も、待たずに 1 回だけ取り出しを試みる。
+         * see: https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-getqueuedcompletionstatus
+         */
+        ok = GetQueuedCompletionStatus(reactor->iocp, &bytes, &key, &ov, wait_ms);
+        if ((!ok) && (ov == NULL))
+        {
+            const DWORD err = GetLastError();
+
+            if (err == WAIT_TIMEOUT)
+            {
+                return CPLAT_ERR_TIMEOUT;
+            }
+
+            return map_win32_result(err, detail_out);
+        }
+
+        if ((key == POS_IPC_IOCP_KEY_WAKEUP) || (ov == NULL))
+        {
+            continue;
+        }
+
+        if (ov == &reactor->accept_ov)
+        {
+            /* 受け付けが接続を確立していた場合も、受け付けを再開しない。 */
+            reactor->accept_pending = 0;
+
+            if (reactor->accept_pipe != INVALID_HANDLE_VALUE)
+            {
+                CloseHandle(reactor->accept_pipe);
+                reactor->accept_pipe = INVALID_HANDLE_VALUE;
+            }
+
+            continue;
+        }
+
+        {
+            pos_ipc_transport_conn *conn = CONTAINING_RECORD(ov, pos_ipc_transport_conn, read_ov);
+            const LONG previous = InterlockedAnd(&conn->state, ~POS_IPC_PIPE_STATE_READ_PENDING);
+
+            (void)InterlockedDecrement(&reactor->pending_reads);
+
+            if ((previous & POS_IPC_PIPE_STATE_CLOSING) != 0)
+            {
+                free(conn);
+            }
+            else
+            {
+                /* 閉じていない接続が残るのは契約違反のため、完了通知を読み捨てる。 */
+                conn->read_armed = 0;
+            }
+        }
+    }
 
     return CPLAT_OK;
 }
@@ -863,9 +954,14 @@ static void pipe_win_reactor_destroy(pos_ipc_transport_reactor *reactor)
         return;
     }
 
+    /* 未完了の入出力が残る場合は、OS が書き込みうる領域を解放しないため、何も解放せずに戻る。 */
+    if ((reactor->accept_pending != 0) || (InterlockedCompareExchange(&reactor->pending_reads, 0, 0) != 0))
+    {
+        return;
+    }
+
     if (reactor->accept_pipe != INVALID_HANDLE_VALUE)
     {
-        (void)CancelIoEx(reactor->accept_pipe, &reactor->accept_ov);
         CloseHandle(reactor->accept_pipe);
         reactor->accept_pipe = INVALID_HANDLE_VALUE;
     }

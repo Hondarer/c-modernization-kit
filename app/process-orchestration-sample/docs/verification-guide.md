@@ -51,6 +51,26 @@ Windows でだけ確認できる項目は、次のとおりです。
 - 名前付きパイプのアクセス制御 (作成ユーザーと LocalSystem だけに接続を許可し、リモートからの接続を拒否する) と、クライアントによるサーバーのユーザーの確認
 - `AF_UNIX` の二重起動の防止 (名前付きミューテックス) と、残ったソケット ファイルを種類を確かめてから削除すること
 - 受け付けたソケットが子プロセスへ継承されないこと
+- `AF_UNIX` のクライアントとサーバーの両方で、接続相手のプロセスのユーザーの SID を確かめること (`ipcTransportUnixWindowsTest` の `ClientRejectsServerOfDifferentUser` と `ServerRejectsClientOfDifferentUser`)
+
+## Windows の AF_UNIX の接続相手の確認
+
+Windows の `AF_UNIX` では、クライアントとサーバーの両方で、接続したソケットに `WSAIoctl` の `SIO_AF_UNIX_GETPEERPID` を呼んで相手のプロセス ID を得て、そのプロセスのユーザーの SID が自身と同じであることを確かめます。  
+`SIO_AF_UNIX_GETPEERPID` は Windows SDK の `afunix.h` に定義がありますが、Microsoft の公式文書には記載がありません。このため、実機で次のとおり使えることを確かめました。
+
+調査の環境は、次のとおりです。
+
+- Windows: 10.0.26300 (DisplayVersion 26H2)
+- Visual Studio: 18.3.0 (cl 19.50.35724、x64)
+- Windows SDK: 10.0.26100.0
+- 調査日: 2026-12-02
+
+調査の手順と結果は、次のとおりです。
+
+1. Windows SDK の `afunix.h` (`C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\shared\afunix.h` の 28 行目) に、`#define SIO_AF_UNIX_GETPEERPID _WSAIOR(IOC_VENDOR, 256)` の定義があることを確かめました。実行時の値は `0x58000100` です。
+2. サーバーとクライアントを別のプロセスで動かす調査のプログラムで、接続したソケットに両側から `WSAIoctl(sock, SIO_AF_UNIX_GETPEERPID, NULL, 0, &peer_pid, sizeof(peer_pid), &bytes, NULL, NULL)` を呼び、接続を 100 回繰り返しました。
+3. ブロッキングと非ブロッキング (`ioctlsocket` の `FIONBIO`) のソケットのそれぞれで、両側の 100 回すべてが成功 (戻り値 0) し、得たプロセス ID が相手のプロセスの `GetCurrentProcessId()` と一致しました。
+4. 戻りの長さ (`bytes`) は、成功した場合も常に 0 でした。このため、戻りの長さは使いません ([WSL の課題 #4676](https://github.com/microsoft/WSL/issues/4676) の報告と同じです)。
 
 ## Windows でのトランスポート性能比較ベンチマーク
 

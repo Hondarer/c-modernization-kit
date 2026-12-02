@@ -4,6 +4,7 @@
 
     #define _HAS_STD_BYTE 0
     #include <testfw.h>
+    #include <mock_stdlib.h>
     #include <mock_windows.h>
 
     #include <cplat/base/result.h>
@@ -11,8 +12,11 @@
     #include <cplat/runtime/process.h>
     #include <process_orchestration/ipc_transport.h>
 
+    #include <algorithm>
     #include <atomic>
     #include <cstdio>
+    #include <mutex>
+    #include <vector>
 
 using testing::_;
 using testing::InSequence;
@@ -24,6 +28,44 @@ namespace
 {
 
 std::atomic<uint32_t> g_pipe_seq{1U};
+
+// free に渡されたポインターを記録する。
+struct FreeRecord
+{
+    std::mutex mutex;
+    std::vector<void *> freed;
+
+    // 指定したポインターが free に渡された回数を返す。
+    size_t count(const void *ptr)
+    {
+        std::lock_guard<std::mutex> lock(mutex);
+        return static_cast<size_t>(std::count(freed.begin(), freed.end(), ptr));
+    }
+};
+
+// free を、渡されたポインターを記録してから実体へ委ねる動作にする。
+void record_free(NiceMock<Mock_stdlib> &mock, FreeRecord &record)
+{
+    ON_CALL(mock, free(_, _, _, _))
+        .WillByDefault(Invoke(
+            [&record](const char *file, const int line, const char *caller, void *ptr)
+            {
+                {
+                    std::lock_guard<std::mutex> lock(record.mutex);
+                    record.freed.push_back(ptr);
+                }
+
+                delegate_real_free(file, line, caller, ptr);
+            }));
+}
+
+// 完了通知を取り出せずに期限が切れた場合の GetQueuedCompletionStatus の結果を返す。
+BOOL gqcs_timed_out(const char *, const int, const char *, HANDLE, LPDWORD, PULONG_PTR, LPOVERLAPPED *overlapped, DWORD)
+{
+    *overlapped = NULL;
+    SetLastError(WAIT_TIMEOUT);
+    return FALSE;
+}
 
 cplat_timespan span_ms(int64_t milliseconds)
 {
@@ -58,8 +100,15 @@ class ipcTransportPipeWindowsTest : public ::testing::Test
             ops_->conn_close(client_);
         }
 
+        if (server_conn_ != nullptr)
+        {
+            ops_->conn_close(server_conn_);
+        }
+
         if (reactor_ != nullptr)
         {
+            // 取り消した入出力の完了通知を受け取ってから破棄する。
+            EXPECT_EQ(CPLAT_OK, ops_->reactor_drain(reactor_, deadline_after_ms(2000), nullptr));
             ops_->reactor_destroy(reactor_);
         }
 
@@ -69,11 +118,43 @@ class ipcTransportPipeWindowsTest : public ::testing::Test
         }
     }
 
+    // リスナーとリアクターを開く。
+    // [サブ手順 名前=ipcTransportPipeWindowsTest.open_listener]
+    void open_listener()
+    {
+        ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
+        // [状態確認] - 名前付きパイプのリスナーを開けること。
+        ASSERT_EQ(CPLAT_OK, ops_->reactor_create(listener_, 8U, &reactor_, nullptr));
+        // [状態確認] - リアクターを作れること (接続の受け付けを開始する)。
+    }
+
+    // [サブ手順終了]
+
+    // クライアントを接続し、サーバー側で受け付けた接続をリアクターで監視する。
+    // [サブ手順 名前=ipcTransportPipeWindowsTest.connect_and_watch]
+    void connect_and_watch()
+    {
+        ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_ms(2000), &client_, nullptr));
+        // [状態確認] - クライアントが接続できること。
+        pos_ipc_reactor_event events[4];
+        size_t count = 0U;
+        ASSERT_EQ(CPLAT_OK, ops_->reactor_wait(reactor_, span_ms(1000), events, 4U, &count, nullptr));
+        // [状態確認] - リアクターの待機が成功すること。
+        ASSERT_EQ(1U, count);                                    // [状態確認] - イベントが 1 件届くこと。
+        ASSERT_EQ(POS_IPC_REACTOR_EVENT_ACCEPT, events[0].kind); // [状態確認] - 受け付けのイベントであること。
+        server_conn_ = events[0].accepted_conn;
+        ASSERT_EQ(CPLAT_OK, ops_->reactor_add_conn(reactor_, server_conn_, nullptr, nullptr));
+        // [状態確認] - 受け付けた接続をリアクターで監視できること (読み込みを投入する)。
+    }
+
+    // [サブ手順終了]
+
     const pos_ipc_transport_ops *ops_ = nullptr;
     pos_ipc_resolved_endpoint resolved_{};
     pos_ipc_transport_listener *listener_ = nullptr;
     pos_ipc_transport_reactor *reactor_ = nullptr;
     pos_ipc_transport_conn *client_ = nullptr;
+    pos_ipc_transport_conn *server_conn_ = nullptr;
 };
 
 // 期限を過ぎた受信は、入出力を取り消し、完了を待ってから戻ることを確認する。
@@ -111,6 +192,94 @@ TEST_F(ipcTransportPipeWindowsTest, TimedOutReadWaitsForCancelledIoBeforeReturni
     // Assert
     EXPECT_EQ(CPLAT_ERR_TIMEOUT,
               rc); // [確認_異常系] - 取り消した入出力の完了を待ってから CPLAT_ERR_TIMEOUT を返すこと。
+}
+
+// 読み込みの完了通知が届いていない接続を閉じても、その時点では解放せず、reactor_drain が完了通知を受け取って
+// 1 回だけ解放することを確認する。
+// pos-req: id=POS-IPC-FUNC-006; uuid=2da5bf82-b153-4fcf-b007-f3665891eb22
+TEST_F(ipcTransportPipeWindowsTest, DrainReleasesClosedConnectionAfterCancelledRead)
+{
+    // Arrange
+    open_listener();     // [サブ手順参照 名前=ipcTransportPipeWindowsTest.open_listener]
+    connect_and_watch(); // [サブ手順参照 名前=ipcTransportPipeWindowsTest.connect_and_watch]
+    NiceMock<Mock_stdlib> mock_stdlib;
+    FreeRecord record;
+    record_free(mock_stdlib, record);
+    void *const conn_ptr = server_conn_;
+
+    // Act
+    ops_->conn_close(server_conn_);
+    server_conn_ = nullptr; // [手順] - 読み込みの完了通知が届いていない接続を閉じる。
+    const size_t freed_after_close = record.count(conn_ptr);
+    const int rc = ops_->reactor_drain(reactor_, deadline_after_ms(2000), nullptr);
+    const size_t freed_after_drain = record.count(conn_ptr);
+
+    // Assert
+    EXPECT_EQ(0U, freed_after_close); // [確認_正常系] - 閉じた時点では、接続の領域を解放しないこと。
+    EXPECT_EQ(CPLAT_OK, rc);          // [確認_正常系] - 取り消した入出力の完了通知をすべて受け取れること。
+    EXPECT_EQ(1U, freed_after_drain); // [確認_正常系] - reactor_drain の中で、接続の領域を 1 回だけ解放すること。
+}
+
+// 受け付けの待ちが残るリアクターで、reactor_drain が取り消した受け付けの完了を受け取り、2 回目も成功し、
+// 破棄の後に同じ名前でリスナーを開けることを確認する。
+// pos-req: id=POS-IPC-FUNC-006; uuid=2da5bf82-b153-4fcf-b007-f3665891eb22
+TEST_F(ipcTransportPipeWindowsTest, DrainWaitsForCancelledAccept)
+{
+    // Arrange
+    open_listener(); // [サブ手順参照 名前=ipcTransportPipeWindowsTest.open_listener]
+
+    // Act
+    const int first_rc = ops_->reactor_drain(reactor_, deadline_after_ms(2000), nullptr);
+    const int second_rc = ops_->reactor_drain(reactor_, deadline_after_ms(2000), nullptr);
+    ops_->reactor_destroy(reactor_);
+    reactor_ = nullptr; // [手順] - リアクターを破棄する。
+    pos_ipc_transport_listener *reopened = nullptr;
+    const int reopen_rc = ops_->listener_open(&resolved_, nullptr, &reopened, nullptr);
+    if (reopened != nullptr)
+    {
+        ops_->listener_close(reopened); // [手順] - 開き直したリスナーを閉じる。
+    }
+
+    // Assert
+    EXPECT_EQ(CPLAT_OK, first_rc);  // [確認_正常系] - 取り消した受け付けの完了通知を受け取れること。
+    EXPECT_EQ(CPLAT_OK, second_rc); // [確認_正常系] - 2 回目の reactor_drain も成功すること。
+    EXPECT_EQ(CPLAT_OK, reopen_rc); // [確認_正常系] - 受け付けのパイプが閉じられ、同じ名前でリスナーを開けること。
+}
+
+// 完了通知の待ちが期限切れになると、reactor_drain が CPLAT_ERR_TIMEOUT を返して接続を解放せず、
+// 2 回目の reactor_drain で続きを受け取って接続を解放することを確認する。
+// pos-req: id=POS-IPC-FUNC-006; uuid=2da5bf82-b153-4fcf-b007-f3665891eb22
+TEST_F(ipcTransportPipeWindowsTest, DrainTimesOutThenResumes)
+{
+    // Arrange
+    open_listener();     // [サブ手順参照 名前=ipcTransportPipeWindowsTest.open_listener]
+    connect_and_watch(); // [サブ手順参照 名前=ipcTransportPipeWindowsTest.connect_and_watch]
+    NiceMock<Mock_stdlib> mock_stdlib;
+    FreeRecord record;
+    record_free(mock_stdlib, record);
+    NiceMock<Mock_windows> mock_windows;
+    void *const conn_ptr = server_conn_;
+    ops_->conn_close(server_conn_);
+    server_conn_ = nullptr; // [手順] - 読み込みの完了通知が届いていない接続を閉じる。
+
+    // Pre-Assert
+    EXPECT_CALL(mock_windows, GetQueuedCompletionStatus(_, _, _, _, _, _, _, _))
+        .WillOnce(Invoke(gqcs_timed_out))
+        .WillRepeatedly(Invoke(delegate_real_GetQueuedCompletionStatus));
+    // [Pre-Assert確認_異常系] - GetQueuedCompletionStatus() が 1 回以上呼び出されること。
+    // [Pre-Assert手順] - 1 回目は完了通知を取り出せずに期限切れ (WAIT_TIMEOUT) を返し、以後は実体へ委ねる。
+
+    // Act
+    const int first_rc = ops_->reactor_drain(reactor_, deadline_after_ms(2000), nullptr);
+    const size_t freed_after_first = record.count(conn_ptr);
+    const int second_rc = ops_->reactor_drain(reactor_, deadline_after_ms(2000), nullptr);
+    const size_t freed_after_second = record.count(conn_ptr);
+
+    // Assert
+    EXPECT_EQ(CPLAT_ERR_TIMEOUT, first_rc); // [確認_異常系] - 期限までに受け取れなければ CPLAT_ERR_TIMEOUT を返すこと。
+    EXPECT_EQ(0U, freed_after_first);       // [確認_異常系] - 期限切れの時点では、接続の領域を解放しないこと。
+    EXPECT_EQ(CPLAT_OK, second_rc);         // [確認_正常系] - 2 回目の reactor_drain で続きを受け取れること。
+    EXPECT_EQ(1U, freed_after_second); // [確認_正常系] - 2 回目の reactor_drain で、接続の領域を 1 回だけ解放すること。
 }
 
 } // namespace
