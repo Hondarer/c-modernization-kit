@@ -15,14 +15,18 @@
     #include <algorithm>
     #include <atomic>
     #include <cstdio>
+    #include <memory>
     #include <mutex>
     #include <vector>
 
 using testing::_;
+using testing::AnyNumber;
+using testing::AtLeast;
 using testing::InSequence;
 using testing::Invoke;
 using testing::NiceMock;
 using testing::Return;
+using testing::StrEq;
 
 namespace
 {
@@ -65,6 +69,29 @@ BOOL gqcs_timed_out(const char *, const int, const char *, HANDLE, LPDWORD, PULO
     *overlapped = NULL;
     SetLastError(WAIT_TIMEOUT);
     return FALSE;
+}
+
+// 指定した関数の中の nth 回目 (1 始まり) の calloc だけを失敗させ、それ以外は実体へ委ねる。
+void fail_nth_calloc(NiceMock<Mock_stdlib> &mock, const char *func, int nth)
+{
+    auto count = std::make_shared<size_t>(0U);
+    const size_t target = static_cast<size_t>(nth);
+
+    // 対象の関数以外の calloc は、既定の動作 (実体への委譲) のまま何回でも許す。
+    EXPECT_CALL(mock, calloc(_, _, _, _, _)).Times(AnyNumber());
+    EXPECT_CALL(mock, calloc(_, _, StrEq(func), _, _))
+        .Times(AtLeast(nth))
+        .WillRepeatedly(Invoke(
+            [count, target](const char *file, const int line, const char *caller, size_t nmemb, size_t size) -> void *
+            {
+                *count += 1;
+                if (*count == target)
+                {
+                    return nullptr;
+                }
+
+                return delegate_real_calloc(file, line, caller, nmemb, size);
+            }));
 }
 
 cplat_timespan span_ms(int64_t milliseconds)
@@ -280,6 +307,107 @@ TEST_F(ipcTransportPipeWindowsTest, DrainTimesOutThenResumes)
     EXPECT_EQ(0U, freed_after_first);       // [確認_異常系] - 期限切れの時点では、接続の領域を解放しないこと。
     EXPECT_EQ(CPLAT_OK, second_rc);         // [確認_正常系] - 2 回目の reactor_drain で続きを受け取れること。
     EXPECT_EQ(1U, freed_after_second); // [確認_正常系] - 2 回目の reactor_drain で、接続の領域を 1 回だけ解放すること。
+}
+
+// 接続の領域の確保に失敗した場合に、CPLAT_ERR_OUT_OF_MEMORY を返し、接続ハンドルを返さないことを確認する。
+TEST_F(ipcTransportPipeWindowsTest, ClientConnectConnAllocationFailure)
+{
+    // Arrange
+    open_listener(); // [サブ手順参照 名前=ipcTransportPipeWindowsTest.open_listener]
+    NiceMock<Mock_stdlib> mock_stdlib;
+
+    // Pre-Assert
+    fail_nth_calloc(mock_stdlib, "pipe_win_client_connect", 1);
+    // [Pre-Assert確認_異常系] - pipe_win_client_connect() の中の calloc() が 1 回以上呼び出されること。
+    // [Pre-Assert手順] - 1 回目の calloc() は NULL を返す。
+
+    // Act
+    const int rc = ops_->client_connect(&resolved_, deadline_after_ms(2000), &client_, nullptr);
+
+    // Assert
+    EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc); // [確認_異常系] - 確保の失敗を CPLAT_ERR_OUT_OF_MEMORY で返すこと。
+    EXPECT_EQ(nullptr, client_);            // [確認_異常系] - 接続ハンドルを返さないこと。
+}
+
+// リスナーの領域の確保に失敗した場合に、CPLAT_ERR_OUT_OF_MEMORY を返し、最初のインスタンスを閉じることを確認する。
+TEST_F(ipcTransportPipeWindowsTest, ListenerOpenListenerAllocationFailure)
+{
+    // Arrange
+    NiceMock<Mock_stdlib> mock_stdlib;
+
+    // Pre-Assert
+    fail_nth_calloc(mock_stdlib, "pipe_win_listener_open", 1);
+    // [Pre-Assert確認_異常系] - pipe_win_listener_open() の中の calloc() が 1 回以上呼び出されること。
+    // [Pre-Assert手順] - 1 回目の calloc() は NULL を返す。
+
+    // Act
+    const int rc = ops_->listener_open(&resolved_, nullptr, &listener_, nullptr);
+    const int retry_rc = ops_->listener_open(&resolved_, nullptr, &listener_, nullptr);
+
+    // Assert
+    EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc); // [確認_異常系] - 確保の失敗を CPLAT_ERR_OUT_OF_MEMORY で返すこと。
+    EXPECT_EQ(CPLAT_OK, retry_rc); // [確認_異常系] - 最初のインスタンスが閉じられ、同じ名前で次のリスナーを開けること。
+}
+
+// リアクターの領域の確保に失敗した場合に、CPLAT_ERR_OUT_OF_MEMORY を返すことを確認する。
+TEST_F(ipcTransportPipeWindowsTest, ReactorCreateReactorAllocationFailure)
+{
+    // Arrange
+    ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
+    // [状態確認] - 名前付きパイプのリスナーを開けること。
+    NiceMock<Mock_stdlib> mock_stdlib;
+
+    // Pre-Assert
+    fail_nth_calloc(mock_stdlib, "pipe_win_reactor_create", 1);
+    // [Pre-Assert確認_異常系] - pipe_win_reactor_create() の中の calloc() が 1 回以上呼び出されること。
+    // [Pre-Assert手順] - 1 回目の calloc() は NULL を返す。
+
+    // Act
+    const int rc = ops_->reactor_create(listener_, 8U, &reactor_, nullptr);
+
+    // Assert
+    EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc); // [確認_異常系] - 確保の失敗を CPLAT_ERR_OUT_OF_MEMORY で返すこと。
+    EXPECT_EQ(nullptr, reactor_);           // [確認_異常系] - リアクターを返さないこと。
+}
+
+// 受け付けた接続の領域の確保に失敗した場合に、受け付けのイベントを返さずに接続を閉じ、
+// 次の接続は受け付けることを確認する。
+TEST_F(ipcTransportPipeWindowsTest, ReactorWaitConnAllocationFailure)
+{
+    // Arrange
+    open_listener(); // [サブ手順参照 名前=ipcTransportPipeWindowsTest.open_listener]
+    ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_ms(2000), &client_, nullptr));
+    // [状態確認] - クライアントが接続できること。
+    NiceMock<Mock_stdlib> mock_stdlib;
+
+    // Pre-Assert
+    fail_nth_calloc(mock_stdlib, "pipe_win_reactor_wait", 1);
+    // [Pre-Assert確認_異常系] - pipe_win_reactor_wait() の中の calloc() が 1 回以上呼び出されること。
+    // [Pre-Assert手順] - 1 回目の calloc() は NULL を返す。
+
+    // Act
+    pos_ipc_reactor_event events[4];
+    size_t count = 99U;
+    const int rc = ops_->reactor_wait(reactor_, span_ms(1000), events, 4U, &count, nullptr);
+    const int alive = ops_->conn_peer_alive(client_);
+    pos_ipc_transport_conn *second_client = nullptr;
+    ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_ms(2000), &second_client, nullptr));
+    // [状態確認] - 2 つ目のクライアントが接続できること。
+    size_t second_count = 0U;
+    const int second_rc = ops_->reactor_wait(reactor_, span_ms(1000), events, 4U, &second_count, nullptr);
+    if ((second_rc == CPLAT_OK) && (second_count == 1U) && (events[0].kind == POS_IPC_REACTOR_EVENT_ACCEPT))
+    {
+        server_conn_ = events[0].accepted_conn; // [手順] - 2 つ目の接続を取り出す。
+    }
+
+    ops_->conn_close(second_client);
+
+    // Assert
+    EXPECT_EQ(CPLAT_OK, rc);          // [確認_異常系] - 確保に失敗しても、リアクターの待機は成功すること。
+    EXPECT_EQ(0U, count);             // [確認_異常系] - 受け付けのイベントを返さないこと。
+    EXPECT_EQ(0, alive);              // [確認_異常系] - サーバーが接続を閉じ、クライアントが切断を観測すること。
+    EXPECT_EQ(CPLAT_OK, second_rc);   // [確認_正常系] - 次のリアクターの待機が成功すること。
+    EXPECT_NE(nullptr, server_conn_); // [確認_正常系] - 次の接続を受け付けること。
 }
 
 } // namespace
