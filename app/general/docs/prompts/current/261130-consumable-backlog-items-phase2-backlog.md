@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-03 10:40:00 JST
+最終更新日時: 2026-12-03 18:40:00 JST
 最終更新エージェント: claude code (Opus 5.5。一括進行の統括 c-modernization-kit-9e から起動したサブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: `261130-consumable-backlog-items-phase2-overview.md` (全体管理文書)、`261130-consumable-backlog-items-phase2-discussion.md` (検討用 Markdown)、`261130-consumable-backlog-items-phase2-lightadr.md` (簡易 ADR)、`261130-consumable-backlog-items-phase2-design.md` (最終仕様)。いずれも削除されている場合があります。
@@ -31,6 +31,7 @@
 | BL-005 | string-catalog-filter-sampleTest の worker_stops_when_wait_fails は、mock が呼び出しを横取りしないと終わらない | 作業中摘出 | 中 | 未着手 |
 | BL-006 | Windows の bin-test で、環境に依存するスキップが想定外のスキップとして失敗に数えられる | 作業中摘出 | 低 | 未着手 |
 | BL-007 | BOM のない PowerShell のスクリプトが残っている | 作業中摘出 | 低 | 未着手 |
+| BL-008 | cjson、lua、sqlite の test が libsrc と src の順序を定めず、clean の直後の make -j で mock のライブラリのリンクに失敗する | 作業中摘出 | 低 | 未着手 |
 
 ## BL-002 porterSendRecvTest の tcp_allocation_failure_test.cc のファイル名とスイート名が lowerCamelCase でない
 
@@ -170,3 +171,32 @@
 
 - **恒久対応案**: 2 本に BOM を付けます。あわせて、BOM のない ps1 を検出する検査を、既存の文字コードの検査に加えるかを検討します。
 - **参考情報**: `.editorconfig` の `[*.ps1]`、makefw b6defc6。
+
+## BL-008 cjson、lua、sqlite の test が libsrc と src の順序を定めず、clean の直後の make -j で mock のライブラリのリンクに失敗する
+
+### 概要と問題点
+
+- **現状の事象**: `app/cjson` で `make clean` の直後に `make -j4` を実行すると、`test/src/libcjsonTest/mockCjsonTest` のリンクが「`-lmock_cjson` が見つかりません」で失敗します (2026-12-03、Linux)。続けて `make test` を実行すると、ライブラリができているため成功します。
+- **本来あるべき姿**: clean の直後でも、`make -j` が 1 回で成功する状態です。
+
+### 経緯と見送り理由
+
+- **摘出契機**: この案件で makefw の clean のレシピを直した後の確認で、origin/main の一時ワークスペースで cjson の clean とビルドを実行しました。
+- **修正前の版でも起きることの根拠**: 同じワークスペースで、makefw の 4 本の makefile (`_msvc_compile.mk`、`makesrc_c_cpp.mk`、`makelibsrc_c_cpp.mk`、`_place_srcs.mk`) を修正前の 1b03060 の内容に戻しました。そのうえで `make -C app/cjson clean` と `make -j4 -C app/cjson` を実行すると、同じ「見つかりません」で失敗しました (makefw ac815a8 の変更とは無関係)。
+- **今回の見送り理由**: この案件の対象 (11 件) に含まれない、別の問題です。
+
+### 影響範囲とリスク
+
+- **影響対象**: `test/` に `makelocal.mk` がなく、`libsrc` と `src` の順序を定めていない app。2026-12-03 の時点では `app/cjson/test`、`app/lua/test`、`app/sqlite/test` です。いずれも `test/src` の末端が `LIBS += mock_*` で `test/libsrc` のライブラリをリンクします。
+- **放置した場合のリスク**: clean の後や新しい環境での並列ビルドが、順序の偶然で失敗します。CI はキャッシュの状態によっては再現しにくく、原因の特定に時間がかかります。
+
+### 推奨される対応策
+
+- **着手前の調査**:
+    - 推測される原因: `framework/makefw/makefiles/makemain.mk` は、`SUBDIRS` が未指定の場合、サブディレクトリを `$(wildcard */makefile)` で検出し、兄弟を独立とみなして並列に実行します。`SUBDIRS` を `makelocal.mk` または `makepart.mk` で明示した場合だけ、宣言の順に直列化します。`app/openssl/test` と `app/zlib/test` は `makelocal.mk` で `SUBDIRS := libsrc src` を明示していますが、cjson、lua、sqlite の `test/` には `makelocal.mk` がありません。そのため `libsrc` と `src` が並列に走り、`src` のリンクが `libsrc` のアーカイブの作成より先になることがあります。
+    - 確かめること: cjson、lua、sqlite それぞれで、clean の直後の `make -j4` が失敗することと、`SUBDIRS := libsrc src` を加えると成功することを確かめます。Windows でも同じ順序の問題が起きるかを確かめます。
+- **対策の選択肢**:
+    - A: cjson、lua、sqlite の `test/makelocal.mk` に、openssl と zlib と同じ `SUBDIRS := libsrc src` を加えます (各 app の変更だけで済みます)。
+    - B: makefw の `makemain.mk` で、`SUBDIRS` が未指定でも `libsrc` を `src` より先に処理する規則を設けます (同じ構成のすべての app に効きますが、makefw の変更になり、全 app のビルドの順序に影響します)。
+    - C: A に加え、`test/libsrc` と `test/src` を持つのに順序を定めていない構成を検出する検査を加えます。
+- **参考情報**: `app/zlib/test/makelocal.mk` (「ライブラリを先に構築し、並列 make でも利用側のリンクに間に合わせる。」)、`framework/makefw/makefiles/makemain.mk` の `_MAKEFW_SUBDIRS_ORDERED`。
