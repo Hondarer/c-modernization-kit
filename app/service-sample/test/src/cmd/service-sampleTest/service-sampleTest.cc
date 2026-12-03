@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <cstdlib>
+#include <cstdio>
 #include <cstring>
 #include <string>
 #include <vector>
@@ -905,7 +906,7 @@ TEST(serviceSampleTest, sample_callbacks_execute_cleanly)
     NiceMock<Mock_cplat> mock_cplat;
     cplat_service_event_info ev = {};
     ev.type = CPLAT_SERVICE_EVENT_SESSION_LOGON;
-    std::strcpy(ev.session_id.text, "100");
+    (void)std::snprintf(ev.session_id.text, sizeof(ev.session_id.text), "%s", "100");
 
     // Pre-Assert
     EXPECT_CALL(mock_cplat, cplat_service_wait_for_stop(Truly([](cplat_timespan timeout)
@@ -942,18 +943,18 @@ TEST(serviceSampleTest, on_event_traces_session_events_with_and_without_user)
     cplat_service_event_info without_user = {};
     cplat_service_event_info with_user = {};
     uint32_t uid = 1000U;
-    std::strcpy(without_user.session_id.text,
-                "100"); // [状態] - ユーザーのないセッション識別子 "100" のイベントを用意する。
-    std::strcpy(with_user.session_id.text,
-                "200"); // [状態] - ユーザーのあるセッション識別子 "200" のイベントを用意する。
+    (void)std::snprintf(without_user.session_id.text, sizeof(without_user.session_id.text), "%s",
+                        "100"); // [状態] - ユーザーのないセッション識別子 "100" のイベントを用意する。
+    (void)std::snprintf(with_user.session_id.text, sizeof(with_user.session_id.text), "%s",
+                        "200"); // [状態] - ユーザーのあるセッション識別子 "200" のイベントを用意する。
     with_user.user.kind = CPLAT_ACCOUNT_KIND_USER;
     with_user.user.size = 4U;
     std::memcpy(with_user.user.value, &uid, sizeof(uid)); // [状態] - uid 1000 のユーザーを設定する。
     ON_CALL(mock_cplat, cplat_account_id_to_string(_, _, _))
         .WillByDefault(Invoke(
-            [](char *text_out, size_t, const cplat_account_id *)
+            [](char *text_out, size_t text_size, const cplat_account_id *)
             {
-                std::strcpy(text_out, "1000");
+                (void)std::snprintf(text_out, text_size, "%s", "1000");
                 return CPLAT_OK;
             })); // [状態] - cplat_account_id_to_string() から、"1000" と CPLAT_OK を返すように既定動作を設定する。
 
