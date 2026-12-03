@@ -32,6 +32,8 @@
 | [LADR-011](#ladr-011-assert-の検証コマンド) | assert の検証コマンド | 2026-11-30 | [Q-009](261130-consumable-backlog-items-phase2-discussion.md#q-009-assert-の検証コマンドの直し方) |
 | [LADR-012](#ladr-012-windows-での検証の方法) | Windows での検証の方法 | 2026-11-30 | [Q-010](261130-consumable-backlog-items-phase2-discussion.md#q-010-windows-での検証の方法) |
 | [LADR-013](#ladr-013-テストのタグの不足を検出する任意実行の検査) | テストのタグの不足を検出する任意実行の検査 | 2026-11-30 | [Q-012](261130-consumable-backlog-items-phase2-discussion.md#q-012-テストのタグの不足の再発を防ぐ検査) |
+| [LADR-014](#ladr-014-dodefault-だけを渡す-expect_call-の書き換え) | DoDefault() だけを渡す EXPECT_CALL の書き換え | 2026-12-02 | [Q-015](261130-consumable-backlog-items-phase2-discussion.md#q-015-dodefault-だけを渡す-expect_call-の書き換え) |
+| [LADR-015](#ladr-015-ci-外のチェックで見つかった-clang-format-の違反の解消) | CI 外のチェックで見つかった clang-format の違反の解消 | 2026-12-03 | 統括の指示 (2026-12-03 対話) |
 
 ## LADR-001 案件の開始と対象の 11 件
 
@@ -394,3 +396,35 @@ Windows 側のセッションへ、読み取りと作業ツリーの中のビル
 | 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
 | --- | --- | --- | --- | --- |
 | 2026-12-02 06:10 | [Q-015](261130-consumable-backlog-items-phase2-discussion.md#q-015-dodefault-だけを渡す-expect_call-の書き換え) | A: 規範どおり書き換える | 「consumable-phase2 の q-015 は A でよい」 | 新規に決定 |
+
+## LADR-015 CI 外のチェックで見つかった clang-format の違反の解消
+
+決定者: Tetsuo Honda (統括の主セッションを経由した指示)。細部の扱いは、この案件の作業者が判断した  
+最終更新日: 2026-12-03
+
+### 背景と課題
+
+統括が Windows 側に CI 外のチェックを origin/main で実行させたところ、第一者の C/C++ 2,195 本のうち 184 本が `clang-format --dry-run --Werror` に合格しませんでした (2026-12-03)。多くは、段階 4 と段階 5 で整形の後にタグを補完した際に、行末のタグのコメントの揃えが崩れたものです。
+
+### 得られた事実
+
+- 対象 (`app/*/(prod|test)/` と `framework/testfw/` の C/C++。`framework/testfw/gtest/` を除く) のうち、`*_overrides.h` (cjson、lua、sqlite、zlib の 4 本) は、各 mock の `makelocal.mk` から testfw の `generate_shared_lib_mock_overrides.py` が生成する。
+- `*_api_table.h` は生成物ではなく、手で保守する X マクロの表で、1 行に 1 つの API を並べている。生成器は、表の行をマクロ名の正規表現で読み、コメントを無視する。
+- cplat の `mock_cplat.h`、`mock_cplat.cc`、`exportTest.cc` と、testfw の `mock_windows.h`、`mock_windows.cc` には、別の案件 (account-session) の未コミットの変更がある。
+- タグの検査は、`EXPECT_*`、`ASSERT_*`、`ON_CALL` のタグを同じ文の中か行末に置くことを求める。それ以外の文のタグは、文の直前の独立した行に置いてもよい。
+- 行末のタグのために 120 桁を超えると、clang-format は文の側を引数の途中で折り返す。
+
+### 決定
+
+- origin/main の一時 worktree で、違反のあるファイルに clang-format を適用します。テスト ファイルだけを対象とする最終仕様の範囲を超え、mock、テストの補助、製品のソース (porter の 2 本、zlib のサンプル) も含めます。
+- 確認のマクロを含まない文は、120 桁を超えるものと、複数行に折り返された文の行末のタグを、文の直前の行へ移します。確認のマクロを含む文のタグは移さず、折り返しの改善は残課題 BL-004 とします。
+- `*_api_table.h` は、`/* clang-format off */` と `/* clang-format on */` で表の部分を囲み、表の形を保ちます。
+- 生成物の `*_overrides.h` は対象外とします。API 表を変えた後に作り直しても内容が変わらないことを確かめます。
+- 別の案件の未コミットの変更と重なる 5 本は対象外とし、持ち主のコミットで整形します。
+- 整形の前後で、コメント、空白、マクロの行継続、隣り合う文字列リテラルの連結を除いたコードが同じであること、タグの検査の指摘が増えないことを確かめます。
+
+### 経緯
+
+| 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
+| --- | --- | --- | --- | --- |
+| 2026-12-03 02:00 頃 | 統括の指示 | 対処の依頼 | 段階 4 の「整形」の受入条件に関わるため、この案件で対処する。生成物は除外して根拠を記録する。折り返しの読みやすさを目視し、タグの検査が 0 件のままかを確かめる | 新規に決定 |

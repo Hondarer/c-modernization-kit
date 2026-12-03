@@ -35,10 +35,10 @@
 | BL-003 | porter-test の一時ファイルのパスの配列が固定長で、一時ディレクトリが長いと保存に失敗する | 作業中摘出 | 低 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-020) |
 | BL-004 | cplat_file_get_path_id() と cplat_file_get_id() が Windows で 64 ビットのファイル識別子を使い、ReFS で一意とは限らない | 作業中摘出 | 低 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-021) |
 | BL-005 | cplat_path_is_same_file() が Windows で、絶対化すると MAX_PATH を超える相対パスを「存在しない」と判定する | 作業中摘出 | 低 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-022) |
-| BL-006 | socketTest の既存の Windows 専用の待機のテストに、確認ごとのエビデンスのタグと TearDown の参照がない | 作業中摘出 | 低 | 対応中 (継続案件 `261130-consumable-backlog-items-phase2`) |
+| BL-006 | socketTest の既存の Windows 専用の待機のテストに、確認ごとのエビデンスのタグと TearDown の参照がない | 作業中摘出 | 低 | 対策済み (継続案件 `261130-consumable-backlog-items-phase2`。cplat 5fab17be) |
 | BL-007 | porter-test を子プロセスとして使う結合テストで、待ち受けの失敗の理由が出力に出ない | 作業中摘出 | 低 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-023) |
-| BL-008 | certificateTest.cc に複数のスイートがあり、エビデンスのタグがないテストがある | 作業中摘出 | 低 | 対応中 (継続案件 `261130-consumable-backlog-items-phase2`) |
-| BL-009 | nonblockingStopIntegrationTest と porterCancelFailureTest に、確認ごとのエビデンスのタグがない | 作業中摘出 | 低 | 対応中 (継続案件 `261130-consumable-backlog-items-phase2`) |
+| BL-008 | certificateTest.cc に複数のスイートがあり、エビデンスのタグがないテストがある | 作業中摘出 | 低 | 対策済み (継続案件 `261130-consumable-backlog-items-phase2`。porter f16921c) |
+| BL-009 | nonblockingStopIntegrationTest と porterCancelFailureTest に、確認ごとのエビデンスのタグがない | 作業中摘出 | 低 | 対策済み (継続案件 `261130-consumable-backlog-items-phase2`。porter f16921c) |
 | BL-010 | cplat の DLL に依存する実行ファイルを、MAX_PATH を超えるディレクトリから \\?\ なしで起動できない | 作業中摘出 | 中 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-024) |
 | BL-011 | mt -outputresource の単独指定が、既存のマニフェストの activeCodePage=UTF-8 を消す | 作業中摘出 | 低 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-025) |
 | BL-012 | testfw の allocateTestPort() が、Windows で新しいテストの実行ファイルごとに Windows Defender Firewall の確認画面を出させる | 作業中摘出 | 低 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-026) |
@@ -172,6 +172,7 @@
 - **継続作業での経緯と対処**:
     - 2026-12-01: 継続案件 `261130-consumable-backlog-items-phase2` (全体管理文書 `../current/261130-consumable-backlog-items-phase2-overview.md`) が、この課題を対象の 1 つとして検討を始めました。ユーザーの許可を受け、この課題の状態を「未着手」から「検討中」へ更新しました。 同案件の調査で、「現状の事象」の前提 (Linux と共通の部分のテストは確認ごとにタグを付けている) が現在は成り立たないことが分かりました。`socketTest.cc` では、この課題の作成後に追加されたテストや共通の部分のテストにもタグの不足があり、不足のあるテストは 28 件です。同案件は、補完の範囲を Windows 専用の 6 件に限らず、ファイル全体としています (同案件の検討用 Markdown の Q-001、選択肢 A)。
     - 2026-12-02: 継続案件 `261130-consumable-backlog-items-phase2` の最終仕様がユーザーに承認されました (2026-12-02、対話)。この課題の状態を「検討中」から「対応中」へ更新しました。対策は同案件の最終仕様の作業の単位 U20 で行います。
+    - 2026-12-03: 継続案件 `261130-consumable-backlog-items-phase2` の作業の単位 U20 で対策しました。`socketTest.cc` を clang-format で整形し (cplat 4596433c)、Windows 専用の待機のテストを含む全テストに、確認ごとのエビデンスのタグと TearDown の参照を補いました (86 件、cplat 5fab17be)。`check_test_comments.py` の指摘は 0 件です。cplat の Linux の `make test` は成功しました (origin/main の一時ワークスペース、cplat 45fda2fe)。
 
 ### 影響範囲とリスク
 
@@ -220,6 +221,7 @@
 - **継続作業での経緯と対処**:
     - 2026-12-01: 継続案件 `261130-consumable-backlog-items-phase2` (全体管理文書 `../current/261130-consumable-backlog-items-phase2-overview.md`) が、この課題を対象の 1 つとして検討を始めました。ユーザーの許可を受け、この課題の状態を「未着手」から「検討中」へ更新しました。
     - 2026-12-02: 継続案件 `261130-consumable-backlog-items-phase2` の最終仕様がユーザーに承認されました (2026-12-02、対話)。この課題の状態を「検討中」から「対応中」へ更新しました。対策は同案件の最終仕様の作業の単位 U31 で行います。
+    - 2026-12-03: 継続案件 `261130-consumable-backlog-items-phase2` の作業の単位 U31 で対策しました。`certificateTest.cc` を、スイートごとの 6 本 (`certificateTest.cc`、`certificateRejectionTest.cc`、`certificateOpenTest.cc`、`certificateGroupTest.cc`、`certificatePacketTest.cc`、`certificateStopTest.cc`) と共通の補助 (`certificate_test_support.h`、`.cc`) へ分け、タグを補完しました (porter f16921c)。整形は porter c4e657e と 5633735 です。分割の前後でテストの総数 (33) と名前が変わらないことを `--gtest_list_tests` で、porter の clean、build、test (Linux) の成功を確かめました。
 
 ### 影響範囲とリスク
 
@@ -245,6 +247,7 @@
 - **継続作業での経緯と対処**:
     - 2026-12-01: 継続案件 `261130-consumable-backlog-items-phase2` (全体管理文書 `../current/261130-consumable-backlog-items-phase2-overview.md`) が、この課題を対象の 1 つとして検討を始めました。ユーザーの許可を受け、この課題の状態を「未着手」から「検討中」へ更新しました。
     - 2026-12-02: 継続案件 `261130-consumable-backlog-items-phase2` の最終仕様がユーザーに承認されました (2026-12-02、対話)。この課題の状態を「検討中」から「対応中」へ更新しました。対策は同案件の最終仕様の作業の単位 U31 で行います。
+    - 2026-12-03: 継続案件 `261130-consumable-backlog-items-phase2` の作業の単位 U31 で、`nonblockingStopIntegrationTest.cc` と `porterCancelFailureTest.cc` のタグを補完しました (porter f16921c)。整形は porter c4e657e と 5633735 です。`check_test_comments.py` の指摘が 0 件であることと、porter の clean、build、test (Linux) の成功を確かめました。
 
 ### 影響範囲とリスク
 

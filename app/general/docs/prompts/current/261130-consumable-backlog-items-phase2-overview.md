@@ -56,39 +56,40 @@
     - ✅ 4.2. 段階 1
         - ✅ 4.2.1. U01 docsfw の辞書の重複 (`90_local-katakana.json`、`test_text_style_jp_dictionaries.py`)。同じ分類の中の重複の削除と検出のテストは docsfw 068a148。[Q-014](261130-consumable-backlog-items-phase2-discussion.md#q-014-生成された辞書の-no_space-と-add_space-の両方にある語) の回答 (A、2026-12-02 06:05) により、分類をまたぐ重複の検査を手作業の辞書へ適用 (生成された `10_microsoft.json` は対象外で、修正しない)。docsfw a56c030
         - ✅ 4.2.2. U02 docsfw の引用の中のキャプション (`stage_livedocs.py`、`livedocs_quote_figure_hook.py`、`mkdocs.yml.in`、テスト、`codeblock-caption.md`)。docsfw 57184a3。docsfw の `make bin-test` は 11 群すべて成功
-        - ✅ 4.2.3. U03 assert の検証コマンド (`app/general/docs/coding-guideline.md`)。topdown の案件のコミット (a3baf21b) の後に実施し、ルート cc99c181 でコミット。2 本のコマンドはどちらも 0 件
-        - ✅ 4.2.4. U04 テストのタグの検査 (`check_test_comments.py`、`test_check_test_comments.py`、`about-test-phase.md`)。ルート b421a260、testfw 458bdd9。`text_style_jp.py` の辞書の規則の指摘 (規則名の後に辞書のファイル名が続く行) も読めるようにし、テストを加えた
-    - 🔄 4.3. 段階 2: `errors=` の解消
-        - 🔄 4.3.1. U11 makefw。makefw の案件のコミットの後に着手。`bin_test` の 17 か所は直した。`bin_internal` の 4 か所は実行中のビルドの後に直す
-        - 🔄 4.3.2. U12 testfw。編集は完了。`make bin-test` の検証と Windows 側の検証が残る
+        - ✅ 4.2.3. U03 assert の検証コマンド (`app/general/docs/coding-guideline.md`)。topdown の案件のコミット (a3baf21b) の後に実施し、ルート 5700010e でコミット。2 本のコマンドはどちらも 0 件
+        - ✅ 4.2.4. U04 テストのタグの検査 (`check_test_comments.py`、`test_check_test_comments.py`、`about-test-phase.md`)。ルート 50a718be、testfw 9ba4335。`text_style_jp.py` の辞書の規則の指摘 (規則名の後に辞書のファイル名が続く行) も読めるようにし、テストを加えた
+    - ✅ 4.3. 段階 2: `errors=` の解消
+        - ✅ 4.3.1. U11 makefw。`bin_test` の 17 か所と `bin_internal` の 4 か所。makefw fe44317 (ルート 01035e05、CI 46934953287 は取り消し、確認は 46988012485)。makefw の `make bin-test` は Linux と Windows で成功 (Windows は 2026-12-03。以前からの `msvc_warning_selftest.ps1` の BOM の欠落を makefw b6defc6 で直した。cc のない環境のスキップは残課題 BL-006)
+        - ✅ 4.3.2. U12 testfw。testfw fd9f702。`make bin-test` で Shift_JIS の出力を扱う 3 件が失敗したため、該当する 2 か所は理由のコメント付きで `errors="replace"` に戻し (分類 3)、Linux と Windows で成功 (Windows のシンボリック リンクの試験のスキップは残課題 BL-006)
         - ✅ 4.3.3. U13 docsfw。docsfw 4c68269。`pip cache dir` は分類 2 (OS の既定の文字コードで厳密に読む)。docsfw の `make bin-test` は成功
-        - 🔄 4.3.4. U14 doxyfw。編集は完了。`make bin-test` の検証待ち
-        - ✅ 4.3.5. U15 親の `app/general`。ルート 1c44129a。テスト、`check-nbsp.py` と `check_c_doxygen_marker.py app` の変更前後の一致を確認
-        - ✅ 4.3.6. U16 cjson と porter。cjson fca678a、porter 5d40bb9。各テストの成功を確認
-    - 🔄 4.4. 段階 3: U18 テストの実行の省略の判定。makefw の案件の完了の後に着手。ほかの担当の make への影響を避けるため、testfw と makefw の一時 worktree で実装中 (kiro-cli)。Windows 側のセッションの検証が残る
-    - 🔄 4.5. 段階 4: テスト ファイルのタグの補完と整形 ← **CURRENT**。整形のコミットは完了 (cplat の U20 から U26、cjson、openssl、sqlite、lua、zlib、ルートの U28)。タグの補完を委譲先 (Sonnet のサブエージェント 5 本) で実施中。cplat の `serviceLinuxTest.cc` と `serviceWindowsTest.cc` (U22) は clock-time-types の継続の案件が未コミットで変更中のため後回し
-        - 🔄 4.5.1. U19 testfw の `mockSystemdTest`。タグの補完は完了 (7 件)。testfw のコミットは U12 と U18 の後
-        - 🔄 4.5.2. U20 cplat の `socketTest.cc` (BL-006)。整形は cplat 17295679。タグの補完は 1 行目から約 2830 行目まで完了し、残りを kiro-cli で実施中
-        - 🔄 4.5.3. U21 cplat の prompt、string_catalog、argparser、hashtable、crypto、compress。整形は cplat b3ca9f74。18 本のうち 17 本の補完と検証が完了。`pinnedPromptTest.cc` を kiro-cli で実施中
-        - 🔄 4.5.4. U22 cplat の runtime、service、sync。整形は cplat adeb8cc8、タグの補完は cplat e0d4767d (11 本。[Q-015](261130-consumable-backlog-items-phase2-discussion.md#q-015-dodefault-だけを渡す-expect_call-の書き換え) の置き換え 4 か所を含む)。`serviceLinuxTest.cc` と `serviceWindowsTest.cc` は clock-time-types の継続の案件が変更中のため後回し。ビルドとテストは未実施
-        - 🔄 4.5.5. U23 cplat の trace、crt、console。整形は cplat 518cd173、タグの補完は cplat 18882bf9 (15 本。Q-015 の置き換え 10 か所を含む)。ビルドとテストは未実施
-        - 🔄 4.5.6. U24 cplat の bench 系と `compress-cliTest.cc`。整形は cplat c49eb239、タグの補完は cplat 29b9b736。ビルドとテストは未実施
-        - 🔄 4.5.7. U25 cplat の clock。整形は cplat 5eccd14d、タグの補完は cplat 37e0a988。ビルドとテストは未実施
-        - 🔄 4.5.8. U26 cplat の `etw-viewerTest.cc`。整形は cplat c770a344、タグの補完は cplat d5ef82e5。ビルドとテストは未実施
-        - 🔄 4.5.9. U27 cjson、openssl、sqlite、lua、zlib。整形は cjson 54e291c、openssl 5ba3a79、sqlite 87a35d1、lua 17d9080、zlib 5151b00。タグの補完は cjson af8c108、openssl f6a1809、sqlite 6eb5bbf、lua 7c2d238、zlib 209bb8a。ビルドとテストは未実施
-        - 🔄 4.5.10. U28 service-sample、string-catalog-sample、struct-meta。整形はルート 2d75578d、タグの補完はルート 79a52b3e。ビルドとテストは未実施
-    - 🔄 4.6. 段階 5: porter のテスト ファイル (clock-time-types の継続の案件の push の後に着手。タグの補完は kiro-cli 5 本で実施し、指摘 0 件、clang-format 済み、コードの不変を確認)
-        - 🔄 4.6.1. U31 porter の integration (BL-008、BL-009)。整形は porter cad0e7c。`certificateTest.cc` をスイートごとの 6 本と共通の補助 (`certificate_test_support.h`、`.cc`) へ分割し、テストの総数 (33) と名前の一致を `--gtest_list_tests` で確認。タグの補完と合わせて porter d2e25bf。porter の clean、build、test (Linux) は成功
-        - 🔄 4.6.2. U32 porter の libporter (a から o)。整形は porter e158759、タグの補完は porter 8af0928。porter の clean、build、test (Linux) は成功
-        - 🔄 4.6.3. U33 porter の libporter (`potr*`)。整形は porter a6693d9、タグの補完は porter cbeaa81。porter の clean、build、test (Linux) は成功
-        - 🔄 4.6.4. U34 porter の libporter (p から z)。整形は porter 114b810、タグの補完は porter 55a2664。porter の clean、build、test (Linux) は成功
-        - 🔄 4.6.5. U35 porter の cmd。整形は porter 77e7123、タグの補完は porter ab22dc9。porter の clean、build、test (Linux) は成功
-    - 🔄 4.7. 段階 6: U36 process-orchestration-sample。別の案件の作業が第 3 ゲートの手前まで進んだため着手。6 本、101 件。clang-format の差分はなし。タグの補完を kiro-cli で実施中
-    - ⏸️ 4.8. 統合ごとの CI の確認 (`build-and-test-linux`、`build-and-test-windows`、`warnings-summary`、警告のまとめ)
-    - ⏸️ 4.9. 正本ドキュメントおよびコード コメントへの永続的知見の反映の確認 (最終仕様の「知見の反映計画」)
-    - ⏸️ 4.10. 受入条件への適合確認 (全作業の完了確認)
-    - ⏸️ 4.11. 簡易 ADR の最終確認
-    - ⏸️ 4.12. 残課題一覧の再構築と整理、および対策元の 7 つの残課題一覧の最終状態の確定 (U40 の後半)
+        - ✅ 4.3.4. U14 doxyfw。doxyfw bbb34d0。doxyfw の `make bin-test` は成功
+        - ✅ 4.3.5. U15 親の `app/general`。ルート 5af33ba7。テスト、`check-nbsp.py` と `check_c_doxygen_marker.py app` の変更前後の一致を確認
+        - ✅ 4.3.6. U16 cjson と porter。cjson 2e95d58、porter 3b92b21。各テストの成功を確認
+    - ✅ 4.4. 段階 3: U18 テストの実行の省略の判定。testfw と makefw の一時 worktree で実装 (kiro-cli) し、差分を確認。testfw c8ed7b7、makefw 693a6b8 (ルート 78e52fde、CI 46937326970 は取り消し、確認は 46988012485)。Windows で記録の位置 (obj/md) を前提にしていなかったテストを testfw 49a2c39 で直した (ルート e402b5d9、CI 46955316126 は取り消し、確認は 46988012485)。Linux と Windows で、`make test` の 2 回目の省略、再リンクの後に省略しないこと、`test_build_input_signature.py` の成功を確認
+    - ✅ 4.5. 段階 4: テスト ファイルのタグの補完と整形。cplat の整形とタグの補完は、統括が cplat 2cbf0b78 として push した。cjson、openssl、sqlite、lua、zlib、porter、ルートの U28 は push 済み
+        - ✅ 4.5.1. U19 testfw の `mockSystemdTest`。タグの補完 (7 件)。testfw 93db160
+        - ✅ 4.5.2. U20 cplat の `socketTest.cc` (BL-006)。整形は cplat 4596433c、タグの補完と TearDown の参照 (86 件) は cplat 5fab17be。origin/main の一時ワークスペース (cplat 45fda2fe) で、cplat の Linux の `make test` が成功し (2,516 件、2026-12-03)、内容のある `.warn` はない
+        - ✅ 4.5.3. U21 cplat の prompt、string_catalog、argparser、hashtable、crypto、compress。整形は cplat f4800fb3、タグの補完は cplat 832cc277。origin/main の一時ワークスペース (cplat 45fda2fe) で、cplat の Linux の `make test` が成功し (2,516 件、2026-12-03)、内容のある `.warn` はない
+        - ✅ 4.5.4. U22 cplat の runtime、service、sync。整形は cplat 21b63f8b と 9447bca5 (service)、タグの補完は cplat a78ebc99 と 2cbf0b78 (service)。[Q-015](261130-consumable-backlog-items-phase2-discussion.md#q-015-dodefault-だけを渡す-expect_call-の書き換え) の置き換え 4 か所を含む。origin/main の一時ワークスペース (cplat 45fda2fe) で、cplat の Linux の `make test` が成功し (2,516 件、2026-12-03)、内容のある `.warn` はない
+        - ✅ 4.5.5. U23 cplat の trace、crt、console。整形は cplat 265e97ce、タグの補完は cplat 27464f78 (Q-015 の置き換え 10 か所を含む)。置き換えで `consoleWriteDiagTest.cc` の 2 か所に `.Times(AnyNumber())` が二重に残り、Windows のビルドが失敗したため、cplat 45fda2fe で 1 つにした (ルート 998b2f3d、CI 46958258111 は取り消し、確認は 46988012485)。Windows で consoleTest の 36 件 (consoleWriteDiagTest の 2 件を含む) の成功と、内容のある `.warn` がないことを確認 (2026-12-03)。ほかの Windows 専用のファイルに同じ崩れがないことも確認した。origin/main の一時ワークスペース (cplat 45fda2fe) で、cplat の Linux の `make test` が成功し (2,516 件、2026-12-03)、内容のある `.warn` はない
+        - ✅ 4.5.6. U24 cplat の bench 系と `compress-cliTest.cc`。整形は cplat 12cd496e、タグの補完は cplat 203b2fda。origin/main の一時ワークスペース (cplat 45fda2fe) で、cplat の Linux の `make test` が成功し (2,516 件、2026-12-03)、内容のある `.warn` はない
+        - ✅ 4.5.7. U25 cplat の clock。整形は cplat ed6bfcf1、タグの補完は cplat 5152d7e1。origin/main の一時ワークスペース (cplat 45fda2fe) で、cplat の Linux の `make test` が成功し (2,516 件、2026-12-03)、内容のある `.warn` はない
+        - ✅ 4.5.8. U26 cplat の `etw-viewerTest.cc`。整形は cplat 3f460f7b、タグの補完は cplat 229a6a09。origin/main の一時ワークスペース (cplat 45fda2fe) で、cplat の Linux の `make test` が成功し (2,516 件、2026-12-03)、内容のある `.warn` はない
+        - ✅ 4.5.9. U27 cjson、openssl、sqlite、lua、zlib。整形は cjson d1ff31f、openssl 231d488、sqlite 1f4300a、lua ec9b63f、zlib af0981e。タグの補完は cjson 6966d44、openssl 7524793、sqlite 158272f、lua 3bdc85e、zlib f7de5ff。5 つの app のビルドとテストは成功
+        - ✅ 4.5.10. U28 service-sample、string-catalog-sample、struct-meta。整形はルート 4e10b663、タグの補完はルート 97d3c03d。service-sample と struct-meta のテストは成功。string-catalog-sample は、origin/main の一時ワークスペースで cplat を作り直した後に `string-catalog-filter-sampleTest` を実行し、成功 (停止の原因は残課題 BL-005)
+        - ✅ 4.5.11. 統括の CI 外のチェックで見つかった clang-format の違反 (184 本) の解消 (2026-12-03)。タグの補完の後の行末のタグのコメントの不揃いが主因。origin/main の一時 worktree で整形し、確認のマクロを含まない文の行末のタグを文の直前の行へ移した。API 表は `clang-format off` で表の形を保ち、生成物の `*_overrides.h` と、別の案件の未コミットの変更と重なる 5 本は対象外とした。sqlite b940ac4、lua cd84249、zlib a70413c、cjson 70b908b、openssl 7472a46、cplat 4b966274、porter 5633735、testfw ce1a866、ルート a972b46e と b69a8613 (CI 46933363867。Linux、docs、warnings-summary は成功し、警告の注釈はない。Windows は consoleWriteDiagTest の `.Times()` の重複で失敗し、998b2f3d で修正済み。最新の確認は 46988012485)。確認のタグの行末の規則による折り返しは残課題 BL-004
+    - ✅ 4.6. 段階 5: porter のテスト ファイル。タグの補完は kiro-cli 5 本で実施し、指摘 0 件、clang-format 済み、コードの不変を確認。porter 09a26f8 で push
+        - ✅ 4.6.1. U31 porter の integration (BL-008、BL-009)。整形は porter c4e657e。`certificateTest.cc` をスイートごとの 6 本と共通の補助 (`certificate_test_support.h`、`.cc`) へ分割し、テストの総数 (33) と名前の一致を `--gtest_list_tests` で確認。タグの補完と合わせて porter f16921c。porter の clean、build、test (Linux) は成功
+        - ✅ 4.6.2. U32 porter の libporter (a から o)。整形は porter b1464dc、タグの補完は porter 554eb8d。porter の clean、build、test (Linux) は成功
+        - ✅ 4.6.3. U33 porter の libporter (`potr*`)。整形は porter 1afe99c、タグの補完は porter 0685127。porter の clean、build、test (Linux) は成功
+        - ✅ 4.6.4. U34 porter の libporter (p から z)。整形は porter f610787、タグの補完は porter 0513ee1。porter の clean、build、test (Linux) は成功
+        - ✅ 4.6.5. U35 porter の cmd。整形は porter d010660、タグの補完は porter 09a26f8。porter の clean、build、test (Linux) は成功
+    - ✅ 4.7. 段階 6: U36 process-orchestration-sample。6 本、101 件を kiro-cli で補完。指摘 0 件、clang-format の差分なし、origin/main とのコードの一致を確認。ルート 327eda35 で push (CI 46924780334。Linux と warnings-summary は成功。Windows は、この案件の U23 による consoleWriteDiagTest の `.Times()` の重複で失敗し、998b2f3d で修正済み。最新の確認は 46988012485)
+    - 🔄 4.8. 統合ごとの CI の確認 (`build-and-test-linux`、`build-and-test-windows`、`warnings-summary`、警告のまとめ)。CI の実行を同時に 1 本までとする統括の指示 (2026-12-03) により、この案件の確認は 46988012485 (ルート 9332ff88) にまとめる ← **CURRENT**
+    - ✅ 4.9. 正本ドキュメントおよびコード コメントへの永続的知見の反映の確認 (最終仕様の「知見の反映計画」)。2026-12-03 に origin/main で、`about-test-phase.md` (`check_test_comments.py` の使い方、make と CI に組み込まないこと)、`coding-guideline.md` (assert の検証の 2 つのコマンド)、`codeblock-caption.md` (引用の中のキャプション)、`build-configurations.md` (入力の署名と実行ファイルのハッシュによる省略の判定) への反映を確認した。第一者の Python に残る `errors=` の 23 か所には、すべて直前に理由のコメントがある
+    - 🔄 4.10. 受入条件への適合確認 (全作業の完了確認)。2026-12-03 に origin/main で、条件 1 (タグの指摘は、別の案件 account-session の 9ae398c8 で加わった cplat の 6 本、86 件だけ)、条件 7 (`errors=` の 23 か所はすべて理由のコメント付き)、条件 10 (assert の検証の 2 つのコマンドはどちらも 0 件)、条件 3 (cplat、string-catalog-sample を含むすべての対象の Linux のテストが成功) を確認。条件 11 は CI 46988012485 の結果を待つ
+    - ✅ 4.11. 簡易 ADR の最終確認 (2026-12-03。LADR-001 から LADR-015 と、Q-001 から Q-015 の回答、最終仕様、実施の結果が一致することを確認)
+    - ✅ 4.12. 残課題一覧の再構築と整理、および対策元の 7 つの残課題一覧の最終状態の確定 (U40 の後半)。この案件の残課題一覧から、この案件で対策した BL-001 を除き、整理状態を「整理済み」にした。BL-003 は、受入条件 8 により移管の記録として残した。対策元の 10 件 (consumable の BL-006、BL-008、BL-009、docsfw の BL-001、BL-002、cjson の BL-001、makefw の BL-001、porter の BL-014、followup3 の BL-003、followup4 の BL-002) は「対策済み」、makefw の BL-002 は移管済み
 - ⏸️ 5. 成果物の承認の受付 (第 3 ゲート)
     - ⏸️ 5.1. 成果物・検証結果・残課題の提示
     - ⏸️ 5.2. 対話セッションにおける成果物の承認の受付 (「承認」または「完了」の受領によるスキル完了)
