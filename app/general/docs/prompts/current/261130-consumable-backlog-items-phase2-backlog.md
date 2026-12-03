@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-03 18:40:00 JST
+最終更新日時: 2026-12-04 08:04:00 JST
 最終更新エージェント: claude code (Opus 5.5。一括進行の統括 c-modernization-kit-9e から起動したサブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: `261130-consumable-backlog-items-phase2-overview.md` (全体管理文書)、`261130-consumable-backlog-items-phase2-discussion.md` (検討用 Markdown)、`261130-consumable-backlog-items-phase2-lightadr.md` (簡易 ADR)、`261130-consumable-backlog-items-phase2-design.md` (最終仕様)。いずれも削除されている場合があります。
@@ -32,6 +32,7 @@
 | BL-006 | Windows の bin-test で、環境に依存するスキップが想定外のスキップとして失敗に数えられる | 作業中摘出 | 低 | 未着手 |
 | BL-007 | BOM のない PowerShell のスクリプトが残っている | 作業中摘出 | 低 | 未着手 |
 | BL-008 | cjson、lua、sqlite の test が libsrc と src の順序を定めず、clean の直後の make -j で mock のライブラリのリンクに失敗する | 作業中摘出 | 低 | 未着手 |
+| BL-009 | Windows で一時ディレクトリのパスが長いと、testfw の test_long_add_srcs_keeps_recipes_short が MAX_PATH の制約で失敗する | 作業中摘出 | 低 | 未着手 |
 
 ## BL-002 porterSendRecvTest の tcp_allocation_failure_test.cc のファイル名とスイート名が lowerCamelCase でない
 
@@ -200,3 +201,38 @@
     - B: makefw の `makemain.mk` で、`SUBDIRS` が未指定でも `libsrc` を `src` より先に処理する規則を設けます (同じ構成のすべての app に効きますが、makefw の変更になり、全 app のビルドの順序に影響します)。
     - C: A に加え、`test/libsrc` と `test/src` を持つのに順序を定めていない構成を検出する検査を加えます。
 - **参考情報**: `app/zlib/test/makelocal.mk` (「ライブラリを先に構築し、並列 make でも利用側のリンクに間に合わせる。」)、`framework/makefw/makefiles/makemain.mk` の `_MAKEFW_SUBDIRS_ORDERED`。
+
+## BL-009 Windows で一時ディレクトリのパスが長いと、testfw の test_long_add_srcs_keeps_recipes_short が MAX_PATH の制約で失敗する
+
+### 概要と問題点
+
+- **現状の事象**: Windows で TEMP を 85 文字のパスにすると、testfw の `bin_test/test_build_input_signature.py` の `test_long_add_srcs_keeps_recipes_short` が失敗します (2026-12-04、z8g4、makefw fadf311 と testfw f1550a4)。メッセージは「`make[1]: *** No rule to make target '../longAddSrcsInputs/long_add_srcs_input_..._000.c'`」です。testfw の bin_test を一括で実行すると、133 件のうちこの 1 件だけが失敗します。TEMP が 40 文字 (CI の 39 文字とほぼ同じ) の場合と、通常の TEMP の場合は成功します。
+- **本来あるべき姿**: 一時ディレクトリの長さに左右されずにテストが成功するか、長すぎる場合に原因の分かるエラーで止まる状態です。
+
+### 経緯と見送り理由
+
+- **摘出契機**: CI 47164785105 の失敗 (makefw の `$(abspath)` が 260 文字以上の語を捨てる問題) を直した後、Windows で CI より長い TEMP を使って修正を確かめた際に見つかりました。
+- **今回の見送り理由**: `$(abspath)` の問題とは別の制約です。CI の TEMP では、`../` を含む同じ形のパスは 218 文字で、いまの CI には影響しません。統括の指示 (2026-12-04) により、今回の承認の範囲に含めず、残課題として扱います。
+
+### 影響範囲とリスク
+
+- **影響対象**: Windows で、ワークスペースや一時ディレクトリが深い場所にある環境。このテストに限らず、`../` を含むソースのパスが長くなる app のビルドも、同じ制約を受ける可能性があります。
+- **放置した場合のリスク**: 利用者の環境やランナーの TEMP が長くなると、ソースが見つからないという分かりにくいエラーで失敗します。原因がパスの長さだと気付くまでに時間がかかります。
+
+### 推奨される対応策
+
+- **着手前の調査**:
+    - 事象と原因の推測: `../` を含むソースの完全なパスは 264 文字です (`..` を畳むと 246 文字)。mingw の make.exe が、260 文字 (MAX_PATH) を超えるパスのファイルを見つけられないと考えられます。Windows の LongPathsEnabled は 1 ですが、長いパスを扱うには、プロセスのマニフェストの `longPathAware` も必要です。make.exe のマニフェストにこの指定があるかは未確認です。なお、make は相対パスを作業ディレクトリと連結してから OS に渡すため、OS が `..` を畳む前の長さで制限にかかる可能性があります。  
+      see: https://learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation
+    - 確かめること:
+        - make.exe (devbin-win と CI の Git for Windows の双方) のマニフェストに `longPathAware` があるか。`mt.exe -inputresource:make.exe;#1 -out:make.manifest` などで確認します。
+        - 失敗する長さの境界が、`..` を含む文字列の長さで決まるか、畳んだ後の長さで決まるか。
+        - MSVC の cl.exe と、PowerShell のスクリプトでも同じ長さで失敗するか。
+- **対策の選択肢**:
+    - A: テストのファイル名を短くし、本数を増やして、一覧の長さ (8,192 文字超) を保ちます。テストは TEMP の長さに左右されにくくなりますが、長いパスの制約は残ります。
+    - B: テストの一時ディレクトリを、短いパス (例: ドライブ直下) に作ります。CI とローカル環境で書き込める場所が異なる場合があります。
+    - C: makefw が、Windows でソースの完全なパスが上限を超える場合を検出し、パスと長さを示す明確なエラーで止めます。動作は変わりませんが、原因がすぐ分かります。上限の値は、調査の結果 (make.exe の長いパスへの対応) で決めます。
+    - D: 長いパスに対応した make.exe (マニフェストに `longPathAware` を持つもの) を使います。開発環境と CI コンテナー (Windows のランナー) の導入処理の変更になります。
+    - E: makefw が、`ADD_SRCS` と `TEST_SRCS` の引き込みで、ワークスペース内のパスを `..` を含まない形に正規化してから make に渡します。`..` を畳んだ長さで上限にかかるかが改善の範囲を決めます。
+- **推奨案**: C と A の組み合わせを推奨します。C は、どの環境でも原因が分かる形にする根本の改善です。A は、テストの目的 (レシピの長さ) を TEMP の長さから切り離します。調査で make.exe の対応が分かり、D で解消できる場合は、D を C の代わりに検討します。
+- **参考情報**: makefw fadf311 (`$(abspath)` をやめた修正)、この案件の全体管理文書の 4.8、porter の BL-014 の経緯。
