@@ -229,6 +229,7 @@ sample_filter_share_region_result sample_filter_share_lock_acquire(sample_filter
         {
             return result_of(ret);
         }
+
         ret = cplat_monotonic_time_add_timespan(&now, &timeout, &deadline);
         if (ret != CPLAT_OK)
         {
@@ -261,6 +262,7 @@ sample_filter_share_region_result sample_filter_share_lock_acquire(sample_filter
             cplat_local_lock_unlock(lock->local);
             return result_of(ret);
         }
+
         cplat_timespan zero = cplat_timespan_zero();
         ret = cplat_timespan_compare(&remaining, &zero, &order);
         if (ret != CPLAT_OK)
@@ -268,6 +270,7 @@ sample_filter_share_region_result sample_filter_share_lock_acquire(sample_filter
             cplat_local_lock_unlock(lock->local);
             return result_of(ret);
         }
+
         if (order < 0)
         {
             remaining = cplat_timespan_zero();

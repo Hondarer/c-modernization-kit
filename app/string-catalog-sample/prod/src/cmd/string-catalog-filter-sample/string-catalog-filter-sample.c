@@ -1109,6 +1109,7 @@ static void filter_sample_worker_thread_proc(void *arg)
             {
                 wait_result = cplat_condvar_wait(s_worker_condvar, s_worker_lock, timeout);
             }
+
             stop = s_worker_stop_requested;
         }
 
