@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 最終仕様 (design)
-最終更新日時: 2026-12-05 02:24:00 JST
+最終更新日時: 2026-12-05 08:40:00 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QawnvdanraeLsNLWw
 稼働 OS: Linux (WSL)
 上流文書: `261205-blank-line-migration-overview.md` (全体管理文書)、`261205-blank-line-migration-discussion.md` (検討用 Markdown、合意版 2)、`261205-blank-line-migration-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
@@ -34,7 +34,7 @@
 ### 機械的な確認 (app ごと)
 
 - `check_c_blank_lines.py` の指摘が 0 件であること。
-- `git diff -w` が空であること (空白以外の変更がないこと)。
+- `git diff -w --ignore-blank-lines` が空であること (空白と空行以外の変更がないこと)。手作業でコメントの位置を直した箇所は、個別に差分を確認します。
 - `clang-format --dry-run --Werror` の結果が、変更の前と比べて悪化しないこと (挿入した空行が `MaxEmptyLinesToKeep` の範囲で保持されること)。
 - `check_c_topdown.py` と `check_c_doxygen_marker.py` の結果が、変更の前と比べて悪化しないこと。
 
@@ -55,7 +55,7 @@
 ## 受入条件
 
 1. 対象の 11 の app で、Git 管理下の `prod` の `.c` と `.h` の指摘が 0 件です。
-2. 各 app のコミットで、`git diff -w` が空です。
+2. 各 app のコミットで、`git diff -w --ignore-blank-lines` が空です (手作業でコメントの位置を直した箇所を除く)。
 3. Linux の局所ビルドと局所テストが成功し、`.warn` に新しい警告がありません。
 4. CI (案件 `261205-makefw-windows-long-path` と共有の 1 回) の全ジョブが成功します。
 5. Windows 側のセッションへの cplat の取り込みの依頼が済んでいます。
