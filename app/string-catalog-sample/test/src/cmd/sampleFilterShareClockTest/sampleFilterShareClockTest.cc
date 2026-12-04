@@ -1,12 +1,24 @@
 #include <testfw.h>
 #include <mock_cplat.h>
 #include "sample_filter_share_region.h"
+
+#include <cplat/crt/path.h>
+#include <cplat/runtime/process.h>
+
+#include <string>
+
 using namespace testing;
 
 // ローカル ロック取得後の時計失敗でロックを解放することの確認
 TEST(sampleFilterShareClockTest, clock_failure_releases_local_lock)
 {
     // Arrange
+    char temp_dir[PLATFORM_PATH_MAX];
+    ASSERT_EQ(CPLAT_OK, cplat_path_get_temp_dir(temp_dir, sizeof(temp_dir), nullptr));
+    // [状態確認] - cplat_path_get_temp_dir() の戻り値が CPLAT_OK であること。
+    const std::string path =
+        std::string(temp_dir) + "/sampleFilterShareClockTest_" + std::to_string(cplat_process_get_pid()) + ".share";
+    const std::string lock_path = path + ".lock";
     NiceMock<Mock_cplat> mock;
     sample_filter_share_lock *lock = nullptr;
     auto *local = reinterpret_cast<cplat_local_lock *>(uintptr_t{1});
@@ -18,18 +30,19 @@ TEST(sampleFilterShareClockTest, clock_failure_releases_local_lock)
             DoAll(SetArgPointee<0>(local),
                   Return(CPLAT_OK))); // [Pre-Assert確認_正常系] - cplat_local_lock_create() が 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_local_lock_create() から、1 番目の引数が指す先に local を設定して CPLAT_OK を返す。
-    EXPECT_CALL(mock, cplat_interprocess_lock_open(_, _))
+    EXPECT_CALL(mock, cplat_interprocess_lock_open(StrEq(lock_path), _))
         .WillOnce(DoAll(
             SetArgPointee<1>(process),
-            Return(CPLAT_OK))); // [Pre-Assert確認_正常系] - cplat_interprocess_lock_open() が 1 回呼び出されること。
+            Return(
+                CPLAT_OK))); // [Pre-Assert確認_正常系] - cplat_interprocess_lock_open() が、一時ディレクトリの下の排他ファイルのパスを指定して 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_interprocess_lock_open() から、2 番目の引数が指す先に process を設定して CPLAT_OK を返す。
 
     // Act
     ASSERT_EQ(
         SAMPLE_FILTER_SHARE_REGION_OK,
         sample_filter_share_lock_create(
-            "test",
-            &lock)); // [手順] - 実 OS の資源を使用しない排他ハンドルを用意するため、"test" を指定して sample_filter_share_lock_create() を呼び出す。
+            path.c_str(),
+            &lock)); // [手順] - 実 OS の資源を使用しない排他ハンドルを用意するため、一時ディレクトリの下のパスを指定して sample_filter_share_lock_create() を呼び出す。
     // [状態確認] - sample_filter_share_lock_create() の戻り値が SAMPLE_FILTER_SHARE_REGION_OK であること。
 
     // Pre-Assert_2
