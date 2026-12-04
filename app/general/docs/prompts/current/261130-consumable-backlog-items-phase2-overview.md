@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-04 08:30:00 JST
-最終更新エージェント: claude code (Opus 5.5。一括進行の統括 c-modernization-kit-9e から起動したサブエージェント)
+最終更新日時: 2026-12-04 14:04:00 JST
+最終更新エージェント: claude code (Opus 5.5。一括進行の統括 session_01KJc53RVYNGgfcitng7LYAm)
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧は次の 7 つです。`../past/261125-consumable-backlog-items-backlog.md` (BL-006、BL-008、BL-009)、`../../../../../framework/docsfw/docs/prompts/past/261125-docsfw-table-caption-backlog-backlog.md` (BL-001、BL-002)、`../../../../../framework/makefw/docs/prompts/past/261125-makefw-backlog-backlog.md` (BL-001、BL-002)、`../../../../cjson/docs/prompts/past/261128-cjson-patch-marker-backlog.md` (BL-001)、`../past/261022-test-assert-comment-followup3-backlog.md` (BL-003)、`../past/261024-test-assert-comment-followup4-backlog.md` (BL-002)、`../../../../porter/docs/prompts/past/261123-porter-remaining-backlog-phase2-backlog.md` (BL-014)。削除されている場合があります。
 下流文書: `261130-consumable-backlog-items-phase2-discussion.md` (検討用 Markdown)、`261130-consumable-backlog-items-phase2-lightadr.md` (簡易 ADR)、`261130-consumable-backlog-items-phase2-backlog.md` (残課題一覧)、`261130-consumable-backlog-items-phase2-design.md` (最終仕様)。未作成の場合や、削除されている場合があります。
@@ -21,7 +21,7 @@
 
 検討用 Markdown の版: 3
 
-状態: 最終仕様の承認済み (2026-12-02、対話。第 2 ゲート通過)。最終仕様に従った作業を実施中
+状態: 完了 (2026-12-04、第 3 ゲート通過。ユーザーが対話で一括進行の 8 案件の成果物を承認)
 
 ## 作業 WBS と進捗管理
 
@@ -90,9 +90,9 @@
     - ✅ 4.10. 受入条件への適合確認 (全作業の完了確認)。2026-12-03 に origin/main で、条件 1 (origin/main で、タグの指摘は 0 件。別の案件 account-session の 9ae398c8 で加わった cplat の 6 本の 86 件は、同じ案件の cplat ee5d8dec (ルート 59a0e0d7) で解消済み)、条件 7 (`errors=` の 23 か所はすべて理由のコメント付き)、条件 10 (assert の検証の 2 つのコマンドはどちらも 0 件)、条件 3 (cplat、string-catalog-sample を含むすべての対象の Linux のテストが成功) を確認。条件 11 は、4.8 の CI 47219446999 (ルート 7f2932c0) がすべて成功し、警告のまとめも 0 件であることで確認した (2026-12-04)
     - ✅ 4.11. 簡易 ADR の最終確認 (2026-12-03。LADR-001 から LADR-015 と、Q-001 から Q-015 の回答、最終仕様、実施の結果が一致することを確認)
     - ✅ 4.12. 残課題一覧の再構築と整理、および対策元の 7 つの残課題一覧の最終状態の確定 (U40 の後半)。この案件の残課題一覧から、この案件で対策した BL-001 を除き、整理状態を「整理済み」にした。BL-003 は、受入条件 8 により移管の記録として残した。対策元の 10 件 (consumable の BL-006、BL-008、BL-009、docsfw の BL-001、BL-002、cjson の BL-001、makefw の BL-001、porter の BL-014、followup3 の BL-003、followup4 の BL-002) は「対策済み」、makefw の BL-002 は移管済み
-- 🔄 5. 成果物の承認の受付 (第 3 ゲート)
-    - 🔄 5.1. 成果物・検証結果・残課題の提示 (統括が、一括進行の全案件の完了時に一覧で提示する) ← **CURRENT**
-    - ⏸️ 5.2. 対話セッションにおける成果物の承認の受付 (「承認」または「完了」の受領によるスキル完了)
+- ✅ 5. 成果物の承認の受付 (第 3 ゲート)
+    - ✅ 5.1. 成果物・検証結果・残課題の提示 (統括が、一括進行の全案件の完了時に一覧で提示する)
+    - ✅ 5.2. 対話セッションにおける成果物の承認の受付 (「承認」または「完了」の受領によるスキル完了) (2026-12-04、ユーザーが対話で承認)
 
 ## 対象と参照資料
 

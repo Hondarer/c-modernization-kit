@@ -32,7 +32,7 @@
 | BL-006 | Windows の bin-test で、環境に依存するスキップが想定外のスキップとして失敗に数えられる | 作業中摘出 | 低 | 未着手 |
 | BL-007 | BOM のない PowerShell のスクリプトが残っている | 作業中摘出 | 低 | 未着手 |
 | BL-008 | cjson、lua、sqlite の test が libsrc と src の順序を定めず、clean の直後の make -j で mock のライブラリのリンクに失敗する | 作業中摘出 | 低 | 未着手 |
-| BL-009 | Windows で一時ディレクトリのパスが長いと、testfw の test_long_add_srcs_keeps_recipes_short が MAX_PATH の制約で失敗する | 作業中摘出 | 低 | 未着手 |
+| BL-009 | Windows で一時ディレクトリのパスが長いと、testfw の test_long_add_srcs_keeps_recipes_short が MAX_PATH の制約で失敗する | 作業中摘出 | 中 | 未着手 |
 
 ## BL-002 porterSendRecvTest の tcp_allocation_failure_test.cc のファイル名とスイート名が lowerCamelCase でない
 
@@ -213,6 +213,7 @@
 
 - **摘出契機**: CI 47164785105 の失敗 (makefw の `$(abspath)` が 260 文字以上の語を捨てる問題) を直した後、Windows で CI より長い TEMP を使って修正を確かめた際に見つかりました。
 - **今回の見送り理由**: `$(abspath)` の問題とは別の制約です。CI の TEMP では、`../` を含む同じ形のパスは 218 文字で、いまの CI には影響しません。統括の指示 (2026-12-04) により、今回の承認の範囲に含めず、残課題として扱います。
+- **優先度の見直し**: 2026-12-04 の第 3 ゲートで、ユーザーが優先度を低から中へ上げました。CI のワークスペースのパスは 45 文字で、上限までの余裕が 18 文字しかないためです。
 
 ### 影響範囲とリスク
 
