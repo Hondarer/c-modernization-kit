@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $scriptPath = Join-Path $PSScriptRoot '..\bin_internal\Start-VSCode-With-Env.ps1'
 $tokens = $null
 $errors = $null

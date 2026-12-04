@@ -87,6 +87,10 @@ jobs:
       - name: Check NBSP
         run: python3 app/general/bin/check-nbsp.py --force
 
+      # .editorconfig が charset = utf-8-bom と定めるファイル (ps1、mc) の BOM を確かめる。
+      - name: Check UTF-8 BOM
+        run: python3 app/general/bin/check-utf8-bom.py
+
       - name: Check app .gitignore
         run: python3 app/general/bin_internal/check-app-gitignore.py --check
 
@@ -114,6 +118,12 @@ jobs:
           set -o pipefail
           df -h "$GITHUB_WORKSPACE"
           make 2>&1 | tee logs/linux-${{ matrix.os-name }}-build.log
+
+      # Windows でルートが 100 文字のワークスペースでも、ビルドが開くパスが 260 文字の上限に収まることを、
+      # Linux のビルド後の作業ツリーで確かめる。
+      # see: framework/makefw/docs/path-restrictions.md
+      - name: Check Windows path budget
+        run: python3 framework/makefw/bin/check_windows_path_budget.py --workspace "$GITHUB_WORKSPACE" --root-length 100
 
       - name: Record build disk usage
         if: always()

@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-05 08:40:00 JST
+最終更新日時: 2026-12-05 08:15:00 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QawnvdanraeLsNLWw
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261203-past-backlog-inventory-backlog.md` (BL-027)。削除されている場合があります。
@@ -41,13 +41,13 @@
     - ✅ 3.1. `261205-blank-line-migration-design.md` の作成 (対策元 BL-027 の状態を「対応中」へ更新)
     - ✅ 3.2. 最終仕様における受入条件と整合性の確認
     - ✅ 3.3. 最終仕様の承認の受付 (第 2 ゲート。2026-12-05 02:27 に承認)
-- 🔄 4. 承認された最終仕様に従った作業の実施 (サブエージェント B が実施し、統括がレビューする)
+- 🚫 4. 承認された最終仕様に従った作業の実施 (サブエージェント B が実施し、統括がレビューする)
     - ✅ 4.1. app ごとの `--fix` の適用と手作業の修正 (porter、cplat、cjson、zlib、struct-meta、calc、service-sample、string-catalog-sample、override-sample、tutorial、subfolder-sample)
     - ✅ 4.2. app ごとの機械的な確認 (指摘 0 件、`git diff -w` が空、clang-format・topdown・doxygen-marker の悪化なし)
     - ✅ 4.3. app ごとの Linux の局所ビルドと局所テスト、`.warn` の確認
     - ✅ 4.4. 統括のレビュー
-    - 🔄 4.5. コミットと push (cplat を先に)、Windows 側のセッションへの cplat の取り込みの依頼 ← **CURRENT**
-    - ⏸️ 4.6. CI の確認 (案件 261205-makefw-windows-long-path と共有の 1 回)
+    - ✅ 4.5. コミットと push (cplat を先に)、Windows 側のセッションへの cplat の取り込みの依頼 (Windows 側は 2026-12-05 にルート 6284ce14、cplat 797d22a3 へ取り込み済み)
+    - 🚫 4.6. CI の確認 (案件 261205-makefw-windows-long-path と共有の 1 回) (案件 261205-makefw-windows-long-path の実装と Windows の検証の完了待ち) ← **CURRENT**
     - ⏸️ 4.7. 受入条件への適合確認
     - ⏸️ 4.8. 簡易 ADR の最終確認
     - ⏸️ 4.9. 残課題一覧の再構築と整理、対策元 BL-027 の最終状態の確定
@@ -123,7 +123,8 @@
 | 2026-12-05 02:18 | 回答の記録と第 1 ゲートの通過 | Q-001 から Q-005 の回答を記録し、全 Q を解決済みにした (Q-002 は推奨と異なる C: 手作業の運用のまま)。簡易 ADR に LADR-002 から LADR-005 を追加。検討用 Markdown の版を 2 とした |
 | 2026-12-05 02:25 | 最終仕様の作成 | `261205-blank-line-migration-design.md` を作成。第 2 ゲートの承認待ち |
 | 2026-12-05 02:27 | 第 2 ゲートの通過 | ユーザーが対話で「承認します。claude シリーズのサブエージェントで作業を進めてあなたは管理とレビュー。別 OS で待機している claude も用意してあります」と指示。作業 WBS の 4 を担当付きで詳細化 |
-| 2026-12-05 08:40 | 実装の完了と統括のレビュー | 担当 B が 11 app の移行と Linux の局所ビルドとテストを完了。統括のレビューで、porter の `potr_auth.c` の `comment-before-else` を空行の挿入で回避していたため、規範 (閉じ波括弧と `else` の間にコメントを置かない) に従ってコメントを `else if` のブロックの中へ移し、porter の prod を再ビルドした。最終仕様の確認の記述「`git diff -w` が空」は空行の挿入で満たせないため、「`git diff -w --ignore-blank-lines` が空」に訂正した (確認の意図は同じ)。チェッカーの検出漏れを残課題 BL-001 に記録 |
+| 2026-12-05 08:00 | 実装の完了と統括のレビュー | 担当 B が 11 app の移行と Linux の局所ビルドとテストを完了。統括のレビューで、porter の `potr_auth.c` の `comment-before-else` を空行の挿入で回避していたため、規範 (閉じ波括弧と `else` の間にコメントを置かない) に従ってコメントを `else if` のブロックの中へ移し、porter の prod を再ビルドした。最終仕様の確認の記述「`git diff -w` が空」は空行の挿入で満たせないため、「`git diff -w --ignore-blank-lines` が空」に訂正した (確認の意図は同じ)。チェッカーの検出漏れを残課題 BL-001 に記録 |
+| 2026-12-05 08:05 | コミットと push、Windows への取り込み | ユーザーがこのセッションのすべての git 操作を許可。cplat (先行)、porter 93bb7ca、cjson 9a2d518、zlib 582690d、ルートの 7 app のコミットとサブモジュールの参照の更新を push ([skip ci])。Windows 側のセッションが、ルート 6284ce14、cplat 797d22a3 へ取り込んだ |
 
 ## 反映と検証の記録
 
