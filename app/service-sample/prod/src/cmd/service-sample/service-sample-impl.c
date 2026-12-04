@@ -53,6 +53,7 @@ static int on_start(void *user_data)
     (void)user_data;
 
     (void)cplat_tracer_write(service_sample_get_tracer(), CPLAT_TRACE_LEVEL_INFO, NULL, "起動処理 開始");
+
     /* TODO: ここに初期化処理を書く */
     (void)cplat_tracer_write(service_sample_get_tracer(), CPLAT_TRACE_LEVEL_INFO, NULL, "起動処理 終了");
 
@@ -96,6 +97,7 @@ static int on_stop(void *user_data)
     (void)user_data;
 
     (void)cplat_tracer_write(service_sample_get_tracer(), CPLAT_TRACE_LEVEL_INFO, NULL, "停止処理 開始");
+
     /* TODO: ここに停止処理を書く */
     (void)cplat_tracer_write(service_sample_get_tracer(), CPLAT_TRACE_LEVEL_INFO, NULL, "停止処理 終了");
 
@@ -165,6 +167,7 @@ static void on_reload(void *user_data)
     (void)user_data;
 
     (void)cplat_tracer_write(service_sample_get_tracer(), CPLAT_TRACE_LEVEL_INFO, NULL, "設定再読込 開始");
+
     /* TODO: ここに設定再読込処理を書く */
     (void)cplat_tracer_write(service_sample_get_tracer(), CPLAT_TRACE_LEVEL_INFO, NULL, "設定再読込 終了");
 }

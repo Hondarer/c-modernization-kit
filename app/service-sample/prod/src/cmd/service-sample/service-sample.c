@@ -82,6 +82,7 @@ int main(int argc, char *argv[])
             (void)fprintf(stderr, "エラー: 使い方を標準出力へ書き込めませんでした。\n");
             return EXIT_FAILURE;
         }
+
         return EXIT_SUCCESS;
     }
 
@@ -138,6 +139,7 @@ int main(int argc, char *argv[])
     }
 
     tracer_close();
+
     return rc;
 }
 
@@ -193,6 +195,7 @@ static int tracer_open(const cplat_service_definition *def, const int enable_std
     if (start_result != CPLAT_OK)
     {
         (void)fprintf(stderr, "トレースを開始できませんでした (結果コード: %d)。\n", start_result);
+
         if (cplat_tracer_get_state(s_tracer) != CPLAT_TRACER_STATE_STARTED)
         {
             tracer_close();
