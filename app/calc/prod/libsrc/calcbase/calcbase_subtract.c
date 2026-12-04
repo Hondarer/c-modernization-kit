@@ -42,6 +42,7 @@ int calcbase_subtract(const int a, const int b, int *result)
         {
             return ret;
         }
+
         ret = calcbase_add(intermediate, 1, &difference);
     }
     else
@@ -55,5 +56,6 @@ int calcbase_subtract(const int a, const int b, int *result)
     }
 
     *result = difference;
+
     return CALC_OK;
 }
