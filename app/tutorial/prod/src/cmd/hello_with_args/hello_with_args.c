@@ -36,6 +36,7 @@ int main(int argc, char *argv[])
         (void)fprintf(stderr, "引数の解析の準備に失敗しました。\n");
         return EXIT_FAILURE;
     }
+
     cplat_argparser_register_flag("-h", "--help", "ヘルプを表示します。", &need_help);
     cplat_argparser_register_positional_string("message", "表示する文字列。", CPLAT_ARGPARSER_REQUIRED, &message);
 
