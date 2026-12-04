@@ -249,6 +249,7 @@ static int ensure_registry(void)
     config.value_type = CPLAT_HASHTABLE_FIELD_BINARY;
     config.value_size = sizeof(index_record);
     config.value_align = sizeof(void *);
+
     /*
      * 登録簿は永続化せず、削除済みのレコードを参照する処理がないため、解除したレコードを残さない。
      * 残すと、異なるアドレスの記述子の登録と解除を繰り返すたびに、登録簿が大きくなり続ける。
@@ -313,6 +314,7 @@ static int build_field_names(const struct_meta_descriptor *descriptor, cplat_has
     config.value_type = CPLAT_HASHTABLE_FIELD_BINARY;
     config.value_size = sizeof(size_t);
     config.value_align = sizeof(size_t);
+
     /*
      * 索引は構築後に削除しないため、lifetime は動作に影響しない。
      * 構成検査が 2 以上を求めるため、値を指定する。

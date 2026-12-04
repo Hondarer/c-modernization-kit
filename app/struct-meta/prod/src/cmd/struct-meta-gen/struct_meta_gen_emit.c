@@ -671,6 +671,7 @@ static int emit_struct(FILE *out, const struct_meta_descriptor *descriptor, emit
     {
         const struct_meta_field *field = &descriptor->fields[i];
         char symbol[STRUCT_META_GEN_EMIT_PATH_BYTES];
+
         if (formatted_fits(snprintf(symbol, sizeof(symbol), "%s_%s", descriptor->name, field->name), sizeof(symbol)) ==
             0)
         {
@@ -987,6 +988,7 @@ static int emit_catalog_index_image(FILE *out, const char *prefix, const struct_
     config.value_type = CPLAT_HASHTABLE_FIELD_BINARY;
     config.value_size = sizeof(size_t);
     config.value_align = sizeof(size_t); /* 返るポインターを size_t として参照する境界 */
+
     /*
      * 索引は構築後に削除しないため、lifetime は動作に影響しない。
      * 構成検査が 2 以上を求めるため、値を指定する。

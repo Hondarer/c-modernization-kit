@@ -279,6 +279,7 @@ static size_t max_name_bytes(const struct_meta_descriptor *const *descriptors, s
 static int create_index(struct_meta_catalog *catalog, struct_meta_diagnostic *diagnostic)
 {
     cplat_hashtable_config config = {0};
+
     /* 件数の STRUCT_META_INDEX_CAPACITY_FACTOR 倍とする。正本は app/struct-meta/docs/architecture.md の「索引の容量」節である。 */
     config.capacity = catalog->descriptor_count * STRUCT_META_INDEX_CAPACITY_FACTOR;
     config.key_type = CPLAT_HASHTABLE_FIELD_FIXED_STRING;
@@ -286,6 +287,7 @@ static int create_index(struct_meta_catalog *catalog, struct_meta_diagnostic *di
     config.value_type = CPLAT_HASHTABLE_FIELD_BINARY;
     config.value_size = sizeof(size_t);
     config.value_align = sizeof(size_t);
+
     /*
      * 索引は構築後に削除しないため、lifetime は動作に影響しない。
      * 構成検査が 2 以上を求めるため、値を指定する。

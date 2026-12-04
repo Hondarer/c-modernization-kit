@@ -192,6 +192,7 @@ static int print_element(const struct_meta_field *field, const unsigned char *el
         {
             return CPLAT_ERR_UNKNOWN;
         }
+
         return print_struct(field->nested, elem_ptr, out, indent + STRUCT_META_PRINT_INDENT);
     }
 
@@ -201,11 +202,13 @@ static int print_element(const struct_meta_field *field, const unsigned char *el
         {
             return CPLAT_ERR_INVALID_ENCODING;
         }
+
         if ((print_label(out, indent, field->name, has_index, index) != CPLAT_OK) ||
             (fprintf(out, " = \"%s\"\n", (const char *)elem_ptr) < 0) || (ferror(out) != 0))
         {
             return CPLAT_ERR_UNKNOWN;
         }
+
         return CPLAT_OK;
     }
 

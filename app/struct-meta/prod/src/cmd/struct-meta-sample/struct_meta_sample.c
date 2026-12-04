@@ -304,6 +304,7 @@ int main(int argc, char **argv)
             (void)fprintf(stderr, "struct-meta-sample: 使い方を標準出力へ書き込めません\n");
             return EXIT_FAILURE;
         }
+
         return EXIT_SUCCESS;
     }
 
@@ -818,6 +819,7 @@ static void cmd_savebin(const sample_target *target, const char *path)
     {
         (void)fprintf(stderr, "struct-meta-sample: savebin の出力ファイルへ書き込めません (結果コード %d): %s\n",
                       cplat_error_to_result(&error), path);
+
         /*
          * 既に書き込み失敗を報告した後の後始末であり、
          * ファイルを閉じる処理の成否で最初の失敗を上書きしないため、戻り値は明示的に破棄する。
@@ -855,6 +857,7 @@ static void cmd_loadbin(const sample_target *target, const char *path)
         (void)fprintf(stderr,
                       "struct-meta-sample: loadbin のファイルが小さすぎます (%s は %zu バイト必要、%zu バイト): %s\n",
                       target->descriptor->name, target->descriptor->size, read_count, path);
+
         /*
          * 既にサイズ不足を報告した後の後始末であり、
          * ファイルを閉じる処理の成否で最初の失敗を上書きしないため、戻り値は明示的に破棄する。
@@ -868,6 +871,7 @@ static void cmd_loadbin(const sample_target *target, const char *path)
     {
         (void)fprintf(stderr, "struct-meta-sample: loadbin のファイルが大きすぎます (%s は %zu バイト): %s\n",
                       target->descriptor->name, target->descriptor->size, path);
+
         /*
          * 既にサイズ超過を報告した後の後始末であり、
          * ファイルを閉じる処理の成否で最初の失敗を上書きしないため、戻り値は明示的に破棄する。
@@ -905,6 +909,7 @@ static void cmd_catjson(const char *path)
     {
         size_t read_count = cplat_fread(buffer, 1U, sizeof(buffer), stream, &error);
         cplat_error read_error = error;
+
         if (read_count == 0U)
         {
             if (cplat_error_is_set(&error) != 0)
@@ -924,6 +929,7 @@ static void cmd_catjson(const char *path)
             {
                 (void)fprintf(stderr, "struct-meta-sample: catjson の標準出力へ書き込めません (結果コード %d): %s\n",
                               cplat_error_to_result(&error), path);
+
                 /*
                  * 既に書き込み失敗を報告した後の後始末であり、
                  * ファイルを閉じる処理の成否で最初の失敗を上書きしないため、戻り値は明示的に破棄する。
@@ -958,6 +964,7 @@ static void cmd_catjson(const char *path)
         {
             (void)fprintf(stderr, "struct-meta-sample: catjson の最終改行を出力できません (結果コード %d): %s\n",
                           cplat_error_to_result(&error), path);
+
             /*
              * 既に書き込み失敗を報告した後の後始末であり、
              * ファイルを閉じる処理の成否で最初の失敗を上書きしないため、戻り値は明示的に破棄する。
@@ -1065,6 +1072,7 @@ static void cmd_catbin(const char *path)
     {
         const size_t read_count = cplat_fread(buffer, 1U, sizeof(buffer), stream, &error);
         cplat_error read_error = error;
+
         if (read_count == 0U)
         {
             if (cplat_error_is_set(&error) != 0)
