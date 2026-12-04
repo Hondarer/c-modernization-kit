@@ -271,7 +271,7 @@ Table: 前提のずれと最終仕様への反映
 
 ## makefw の案件への移管
 
-Q-013 の回答 (A) により、makefw の BL-002 (Windows で inject ファイルやフィルター ファイルを削除した後に古いコピーが使われる問題) の対策を、makefw の案件 [261201 テスト ソース複製の再生成](../../../../../framework/makefw/docs/prompts/current/261201-makefw-test-src-copy-regeneration-overview.md) へ移管しました。決定は [LADR-009](261130-consumable-backlog-items-phase2-lightadr.md#ladr-009-windows-の引き込みのコピーの作り直し) に記載しています。
+Q-013 の回答 (A) により、makefw の BL-002 (Windows で inject ファイルやフィルター ファイルを削除した後に古いコピーが使われる問題) の対策を、makefw の案件 [261201 テスト ソース複製の再生成](../../../../../framework/makefw/docs/prompts/past/261201-makefw-test-src-copy-regeneration-overview.md) へ移管しました。決定は [LADR-009](261130-consumable-backlog-items-phase2-lightadr.md#ladr-009-windows-の引き込みのコピーの作り直し) に記載しています。
 
 - この案件が行うこと: 最終仕様から U17 を取り除きます。対策元の残課題一覧の BL-002 と、この案件の残課題一覧の BL-003 に、移管を記録します (2026-12-01 に実施済み)。
 - 移管先の案件が行うこと: BL-002 の対策と確認 (inject ファイルとフィルター ファイルの削除の後に、Linux と Windows で複製が置き換わること) を、受入条件と局所テストに加えます。移管先の案件の文書の更新は、移管先の案件の担当が行います。この案件は移管先の文書を変更しません。

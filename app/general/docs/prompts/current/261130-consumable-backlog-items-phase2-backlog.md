@@ -1,11 +1,11 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-04 08:04:00 JST
-最終更新エージェント: claude code (Opus 5.5。一括進行の統括 c-modernization-kit-9e から起動したサブエージェント)
+最終更新日時: 2026-12-05 02:26:00 JST
+最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QawnvdanraeLsNLWw
 稼働 OS: Linux (WSL)
 上流文書: `261130-consumable-backlog-items-phase2-overview.md` (全体管理文書)、`261130-consumable-backlog-items-phase2-discussion.md` (検討用 Markdown)、`261130-consumable-backlog-items-phase2-lightadr.md` (簡易 ADR)、`261130-consumable-backlog-items-phase2-design.md` (最終仕様)。いずれも削除されている場合があります。
-下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。
+下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。継続案件 (BL-007、BL-008、BL-009): `../../../../../framework/makefw/docs/prompts/current/261205-makefw-windows-long-path-overview.md` (全体管理文書)、`../../../../../framework/makefw/docs/prompts/current/261205-makefw-windows-long-path-discussion.md` (検討用 Markdown)、`../../../../../framework/makefw/docs/prompts/current/261205-makefw-windows-long-path-design.md` (最終仕様)。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。「整理状態」が「随時追記中」であれば、案件の作業中です。気付いた事項を追記し、第 3 ゲートの前に文書を再構築して整理します。上流文書が存在する場合は、各課題の背景と見送りの判断を上流文書で確認します。存在しない場合は、この文書を単体の残課題一覧として扱います。このファイルの残課題を参照して新たな成果物の作成または更新を始めるときは、元案件の再開とは別の作業として扱います。その開始には agree-before-implement を原則として使い、新しい全体管理文書と検討用 Markdown から開始してください。継続作業によってこのファイルの残課題を対策する場合は、このファイルや各項目の記載を削除することなく、継続作業の開始時 (全体管理文書と検討用 Markdown の作成時) から検討・設計・実装・整理の各段階において、このファイルのメタ情報、各項目の状態、および経緯と対処を随時更新することを原則とします。また、フェーズ分けした対策で対処できていない項目がある場合は、当該継続作業の backlog にも必ず転記し、最新作業の backlog を見れば残件が把握できるようにしてください。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
 -->
 
@@ -30,9 +30,9 @@
 | BL-004 | 確認のタグを行末に置く規則のため、120 桁を超える確認の文が不自然に折り返される | 作業中摘出 | 低 | 未着手 |
 | BL-005 | string-catalog-filter-sampleTest の worker_stops_when_wait_fails は、mock が呼び出しを横取りしないと終わらない | 作業中摘出 | 中 | 未着手 |
 | BL-006 | Windows の bin-test で、環境に依存するスキップが想定外のスキップとして失敗に数えられる | 作業中摘出 | 低 | 未着手 |
-| BL-007 | BOM のない PowerShell のスクリプトが残っている | 作業中摘出 | 低 | 未着手 |
-| BL-008 | cjson、lua、sqlite の test が libsrc と src の順序を定めず、clean の直後の make -j で mock のライブラリのリンクに失敗する | 作業中摘出 | 低 | 未着手 |
-| BL-009 | Windows で一時ディレクトリのパスが長いと、testfw の test_long_add_srcs_keeps_recipes_short が MAX_PATH の制約で失敗する | 作業中摘出 | 中 | 未着手 |
+| BL-007 | BOM のない PowerShell のスクリプトが残っている | 作業中摘出 | 低 | 対応中 (継続案件 261205-makefw-windows-long-path) |
+| BL-008 | cjson、lua、sqlite の test が libsrc と src の順序を定めず、clean の直後の make -j で mock のライブラリのリンクに失敗する | 作業中摘出 | 低 | 対応中 (継続案件 261205-makefw-windows-long-path) |
+| BL-009 | Windows で一時ディレクトリのパスが長いと、testfw の test_long_add_srcs_keeps_recipes_short が MAX_PATH の制約で失敗する | 作業中摘出 | 中 | 対応中 (継続案件 261205-makefw-windows-long-path) |
 
 ## BL-002 porterSendRecvTest の tcp_allocation_failure_test.cc のファイル名とスイート名が lowerCamelCase でない
 
@@ -66,7 +66,7 @@
 ### 経緯と見送り理由
 
 - **摘出契機**: 過去 backlog からの転記 ([261125-makefw-backlog](../../../../../framework/makefw/docs/prompts/past/261125-makefw-backlog-backlog.md) の BL-002)。この案件の対象の 11 件の 1 つです。
-- **今回の見送り理由**: makefw の別の案件 [261201 テスト ソース複製の再生成](../../../../../framework/makefw/docs/prompts/current/261201-makefw-test-src-copy-regeneration-overview.md) が、同じ `generate_cp_src_rule` と `_collect_srcs.mk` の `_MAKEFW_FORCED_COPY_TARGETS` を作り直します。同じ規則を 2 つの案件で別の方式に作り直さないため、ユーザーの回答 (検討用 Markdown の Q-013、選択肢 A、2026-12-01 19:01:33) により、対策を makefw の案件へ移管しました。この案件では、Windows での再現の確認と対策を行っていません。
+- **今回の見送り理由**: makefw の別の案件 [261201 テスト ソース複製の再生成](../../../../../framework/makefw/docs/prompts/past/261201-makefw-test-src-copy-regeneration-overview.md) が、同じ `generate_cp_src_rule` と `_collect_srcs.mk` の `_MAKEFW_FORCED_COPY_TARGETS` を作り直します。同じ規則を 2 つの案件で別の方式に作り直さないため、ユーザーの回答 (検討用 Markdown の Q-013、選択肢 A、2026-12-01 19:01:33) により、対策を makefw の案件へ移管しました。この案件では、Windows での再現の確認と対策を行っていません。
 
 ### 影響範囲とリスク
 
@@ -162,6 +162,7 @@
 
 - **摘出契機**: この案件の Windows 側の検証で、`msvc_warning_selftest.ps1` の構文エラーの原因を調べた際に、ほかの ps1 も調べました。
 - **今回の見送り理由**: `msvc_output_filter.ps1` は、全 app のビルドとテストの署名の入力 (`list_signature_inputs.sh`) です。変えると全 app のビルドとテストが省略されずに再実行されるため、ほかの変更とまとめて行う時期を選びます。
+- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-makefw-windows-long-path` (`framework/makefw`) で検討を開始しました (状態: 検討中)。 2026-12-05 の最終仕様 (`../../../../../framework/makefw/docs/prompts/current/261205-makefw-windows-long-path-design.md`) で、BOM のない第一者の ps1 (4 本) に BOM を付け、`.editorconfig` が BOM 付きと定める拡張子の BOM の検査を CI に加えると決めました (状態: 対応中)。
 
 ### 影響範囲とリスク
 
@@ -185,6 +186,7 @@
 - **摘出契機**: この案件で makefw の clean のレシピを直した後の確認で、origin/main の一時ワークスペースで cjson の clean とビルドを実行しました。
 - **修正前の版でも起きることの根拠**: 同じワークスペースで、makefw の 4 本の makefile (`_msvc_compile.mk`、`makesrc_c_cpp.mk`、`makelibsrc_c_cpp.mk`、`_place_srcs.mk`) を修正前の 1b03060 の内容に戻しました。そのうえで `make -C app/cjson clean` と `make -j4 -C app/cjson` を実行すると、同じ「見つかりません」で失敗しました (makefw ac815a8 の変更とは無関係)。
 - **今回の見送り理由**: この案件の対象 (11 件) に含まれない、別の問題です。
+- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-makefw-windows-long-path` (`framework/makefw`) で検討を開始しました (状態: 検討中)。 2026-12-05 の最終仕様 (`../../../../../framework/makefw/docs/prompts/current/261205-makefw-windows-long-path-design.md`) で、makefw の `makemain.mk` で、`SUBDIRS` が未指定でも `libsrc` を `src` より先に処理すると決めました (状態: 対応中)。
 
 ### 影響範囲とリスク
 
@@ -214,6 +216,7 @@
 - **摘出契機**: CI 47164785105 の失敗 (makefw の `$(abspath)` が 260 文字以上の語を捨てる問題) を直した後、Windows で CI より長い TEMP を使って修正を確かめた際に見つかりました。
 - **今回の見送り理由**: `$(abspath)` の問題とは別の制約です。CI の TEMP では、`../` を含む同じ形のパスは 218 文字で、いまの CI には影響しません。統括の指示 (2026-12-04) により、今回の承認の範囲に含めず、残課題として扱います。
 - **優先度の見直し**: 2026-12-04 の第 3 ゲートで、ユーザーが優先度を低から中へ上げました。CI のワークスペースのパスは 45 文字で、上限までの余裕が 18 文字しかないためです。
+- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-makefw-windows-long-path` (`framework/makefw`) で検討を開始しました (状態: 検討中)。 2026-12-05 の最終仕様 (`../../../../../framework/makefw/docs/prompts/current/261205-makefw-windows-long-path-design.md`) で、Windows で INCDIR などを畳んだ絶対パスで渡し (空白を含むワークスペースは相対パスのまま)、ルートの長さ 100 文字を保証する検査と、260 文字以上のソースを止める検査を加え、testfw の試験のファイル名を短くすると決めました (状態: 対応中)。
 
 ### 影響範囲とリスク
 
