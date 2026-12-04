@@ -120,5 +120,6 @@ int base_sym_loader_shutdown(void)
     }
 
     shutdown_completed = 1;
+
     return BASE_OK;
 }

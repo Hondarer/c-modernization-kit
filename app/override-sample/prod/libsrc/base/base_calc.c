@@ -46,7 +46,9 @@ int base_calc(const int a, const int b, int *result)
     {
         return BASE_ERR_UNKNOWN;
     }
+
     base_console_output("base_calc: 差し替え実装が見つかりました。差し替え実装に移譲します\n");
     fp = (base_calc_fn)address;
+
     return fp(a, b, result);
 }
