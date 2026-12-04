@@ -1,11 +1,11 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-05 02:26:00 JST
-最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QawnvdanraeLsNLWw
+最終更新日時: 2026-12-05 08:40:00 JST
+最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: `261130-consumable-backlog-items-phase2-overview.md` (全体管理文書)、`261130-consumable-backlog-items-phase2-discussion.md` (検討用 Markdown)、`261130-consumable-backlog-items-phase2-lightadr.md` (簡易 ADR)、`261130-consumable-backlog-items-phase2-design.md` (最終仕様)。いずれも削除されている場合があります。
-下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。継続案件 (BL-007、BL-008、BL-009): `../../../../../framework/makefw/docs/prompts/current/261205-makefw-windows-long-path-overview.md` (全体管理文書)、`../../../../../framework/makefw/docs/prompts/current/261205-makefw-windows-long-path-discussion.md` (検討用 Markdown)、`../../../../../framework/makefw/docs/prompts/current/261205-makefw-windows-long-path-design.md` (最終仕様)。
+下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。継続案件 (BL-007、BL-008、BL-009): `../../../../../framework/makefw/docs/prompts/current/261205-makefw-windows-long-path-overview.md` (全体管理文書)、`../../../../../framework/makefw/docs/prompts/current/261205-makefw-windows-long-path-discussion.md` (検討用 Markdown)、`../../../../../framework/makefw/docs/prompts/current/261205-makefw-windows-long-path-design.md` (最終仕様)。 継続案件 (BL-002): `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-overview.md` (全体管理文書)、`../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-discussion.md` (検討用 Markdown)。 継続案件 (BL-004): `261205-test-tag-placement-overview.md` (全体管理文書)、`261205-test-tag-placement-discussion.md` (検討用 Markdown)。 継続案件 (BL-005、BL-006): `261205-test-hang-and-bin-test-skip-overview.md` (全体管理文書)、`261205-test-hang-and-bin-test-skip-discussion.md` (検討用 Markdown)。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。「整理状態」が「随時追記中」であれば、案件の作業中です。気付いた事項を追記し、第 3 ゲートの前に文書を再構築して整理します。上流文書が存在する場合は、各課題の背景と見送りの判断を上流文書で確認します。存在しない場合は、この文書を単体の残課題一覧として扱います。このファイルの残課題を参照して新たな成果物の作成または更新を始めるときは、元案件の再開とは別の作業として扱います。その開始には agree-before-implement を原則として使い、新しい全体管理文書と検討用 Markdown から開始してください。継続作業によってこのファイルの残課題を対策する場合は、このファイルや各項目の記載を削除することなく、継続作業の開始時 (全体管理文書と検討用 Markdown の作成時) から検討・設計・実装・整理の各段階において、このファイルのメタ情報、各項目の状態、および経緯と対処を随時更新することを原則とします。また、フェーズ分けした対策で対処できていない項目がある場合は、当該継続作業の backlog にも必ず転記し、最新作業の backlog を見れば残件が把握できるようにしてください。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
 -->
 
@@ -25,11 +25,11 @@
 
 | 課題 ID | 題名 | 区分 | 優先度 / 影響度 | 状態 |
 | --- | --- | --- | --- | --- |
-| BL-002 | porterSendRecvTest の tcp_allocation_failure_test.cc のファイル名とスイート名が lowerCamelCase でない | 作業中摘出 | 低 | 未着手 |
+| BL-002 | porterSendRecvTest の tcp_allocation_failure_test.cc のファイル名とスイート名が lowerCamelCase でない | 作業中摘出 | 低 | 検討中 (継続案件 261205-porter-test-diagnostics) |
 | BL-003 | Windows で inject ファイルやフィルター ファイルを削除しても、古いコピーが使われ続ける可能性がある (makefw の案件へ移管) | 過去 backlog からの転記 | 低 | 移管先で対策済み (makefw df3c627、記録 8eb591d) |
-| BL-004 | 確認のタグを行末に置く規則のため、120 桁を超える確認の文が不自然に折り返される | 作業中摘出 | 低 | 未着手 |
-| BL-005 | string-catalog-filter-sampleTest の worker_stops_when_wait_fails は、mock が呼び出しを横取りしないと終わらない | 作業中摘出 | 中 | 未着手 |
-| BL-006 | Windows の bin-test で、環境に依存するスキップが想定外のスキップとして失敗に数えられる | 作業中摘出 | 低 | 未着手 |
+| BL-004 | 確認のタグを行末に置く規則のため、120 桁を超える確認の文が不自然に折り返される | 作業中摘出 | 低 | 検討中 (継続案件 261205-test-tag-placement) |
+| BL-005 | string-catalog-filter-sampleTest の worker_stops_when_wait_fails は、mock が呼び出しを横取りしないと終わらない | 作業中摘出 | 中 | 検討中 (継続案件 261205-test-hang-and-bin-test-skip) |
+| BL-006 | Windows の bin-test で、環境に依存するスキップが想定外のスキップとして失敗に数えられる | 作業中摘出 | 低 | 検討中 (継続案件 261205-test-hang-and-bin-test-skip) |
 | BL-007 | BOM のない PowerShell のスクリプトが残っている | 作業中摘出 | 低 | 対応中 (継続案件 261205-makefw-windows-long-path) |
 | BL-008 | cjson、lua、sqlite の test が libsrc と src の順序を定めず、clean の直後の make -j で mock のライブラリのリンクに失敗する | 作業中摘出 | 低 | 対応中 (継続案件 261205-makefw-windows-long-path) |
 | BL-009 | Windows で一時ディレクトリのパスが長いと、testfw の test_long_add_srcs_keeps_recipes_short が MAX_PATH の制約で失敗する | 作業中摘出 | 中 | 対応中 (継続案件 261205-makefw-windows-long-path) |
@@ -45,6 +45,7 @@
 
 - **摘出契機**: この案件の BL-008 (`certificateTest.cc` のスイートの分割) のために、porter の結合テストのファイルとスイートの対応を調べた際に気付きました。
 - **今回の見送り理由**: この案件の対象の 11 件に含まれません。
+- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-porter-test-diagnostics` (全体管理文書 `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。
 
 ### 影響範囲とリスク
 
@@ -55,6 +56,16 @@
 
 - **恒久対応案**: ファイル名を `tcpAllocationFailureTest.cc`、スイート名を `tcpAllocationFailureTest` に改めます。テスト名の命名規則 (lowerCamelCase) を `how-to-test.md` に明記するかもあわせて判断します。
 - **参考情報**: `framework/testfw/docs/how-to-test.md` の「ディレクトリ名を対象ソースに一致させる」と「テスト ファイルとスイート名を一致させる」。
+
+### 着手前の調査 (2026-12-05)
+
+継続案件の検討文書の作成に伴う読み取りの調査です (ルート 6284ce14 の作業ツリー)。対策や検証を実行した結果ではありません。
+
+- **前提の確認結果**: 前提は成り立ちます (porter 93bb7ca)。`tcp_allocation_failure_test.cc` は、クラス名、`TEST_P`、`INSTANTIATE_TEST_SUITE_P` (2 か所)、サブ手順の名前 (`tcp_allocation_failure_test.SetUp` と `.TearDown`) が snake_case です。このファイル名は、makefile、makepart、CI、正本文書のどこからも参照されていません。
+- `how-to-test.md` (88〜105 行目) が明記するのは、ディレクトリ名の lowerCamelCase と、ファイル名とスイート名の一致です。ファイル名とスイート名の lowerCamelCase は、例から読み取れるだけです。
+- porter には、同じ形の不適合がほかに 3 か所あります。`test/src/libporter/auth_test/` (1 ファイルに 4 スイート。`data/` を `certificate_test_support.h`、`bin/interop_matrix.py`、`bin_test/test_interop_matrix.py`、`docs/interop-test.md` が参照)、`potr_peer_disconnect_test/` (スイート名 `potrDisconnectPeerTest` がファイル名と不一致)、`potr_service_send_test/` (スイート名 `potrSendTest` がファイル名と不一致) です。cplat に 4 件 (`trace_etwTest` など)、ルートの app にも (`libbase_lifecycleTest`、`param-test1.cc` など)、`_` や `-` を含む名前があります。
+- **対策の選択肢**: 案 A は porter の 4 か所をすべて直す。案 B は対象の 1 ファイルだけを直す。案 C は cplat とルートの app も直す。あわせて、`how-to-test.md` に規則を明記するかを決めます。
+- **検証の環境と方法**: Linux (WSL) で porter の該当のテストを局所ビルドして実行し、エビデンスのスイート名とサブ手順の検査 (`text_style_jp.py --mode cpp`) を確かめます。Windows は CI で確かめます。専用の実機は不要です。
 
 ## BL-003 Windows で inject ファイルやフィルター ファイルを削除しても、古いコピーが使われ続ける可能性がある (makefw の案件へ移管)
 
@@ -93,6 +104,7 @@
 
 - **摘出契機**: 統括の CI 外のチェックで clang-format の違反 (184 本) が見つかり、この案件で対処した際に気付きました。確認のマクロを含まない文は、タグを文の直前の行へ移して折り返しを避けました。確認のマクロを含む文は、検査の規則のため移せませんでした。
 - **今回の見送り理由**: 検査の規則 (docsfw の `text_style_jp_frontends.py`) と testfw のタグの規範の変更を伴い、この案件の対象の 11 件に含まれません。
+- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-test-tag-placement` (全体管理文書 `261205-test-tag-placement-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。
 
 ### 影響範囲とリスク
 
@@ -103,6 +115,16 @@
 
 - **恒久対応案**: 確認のタグを、確認の文の直前の独立したコメント行にも置けるよう、検査の規則とエビデンスの抽出 (`test_subprocedures.py` などのタグの対応付け) を拡張し、[テスト フェーズ](../../../../../framework/testfw/docs/about-test-phase.md) に置き場所の規則を記載します。拡張の後、折り返された確認の文のタグを前の行へ移し、文を 1 行に戻します。
 - **参考情報**: タグの移動に使った手順 (この案件の作業記録)。確認のマクロを含まない文で、120 桁を超えるものと、複数行に折り返されたものの行末のタグを、文の直前の行へ移しました。
+
+### 着手前の調査 (2026-12-05)
+
+継続案件の検討文書の作成に伴う読み取りの調査です (ルート 6284ce14 の作業ツリー)。対策や検証を実行した結果ではありません。
+
+- **前提の確認結果**: 折り返しは現在も成り立ちます。Git 管理下のテストの `.cc` と `.cpp` 1,221 本の走査 (概算) で、`EXPECT_*` または `ASSERT_*` (`EXPECT_CALL` を除く) で始まり、複数行に折り返され、最後の行の `;` の後ろに確認のタグがある文は約 7,930 文です。このうち、タグを除けば 120 桁以内の 1 行に収まる文は約 7,850 文です (cplat 約 6,260、porter 約 910、struct-meta 約 270、string-catalog-sample 約 170、cjson 約 70、process-orchestration-sample 約 50、そのほか約 110)。
+- 検査 (`framework/docsfw/bin_internal/text_style_jp_frontends.py` の `_find_cpp_test_comment_findings` 1482 行目から、`_find_associated_test_comment_end` 1199 行目から) は、文内、文末と同じ行、空行やコードを挟まない直後のコメント行のタグを数えます。直前の行のタグは数えません。正本は `framework/docsfw/docs/text_style_jp.md` の 462 行目です。
+- エビデンスの抽出 (`framework/testfw/bin_internal/test_summary.py` の `render_summary` 217 行目から) は、コメントを行ごとに読み、タグを出現順に並べるだけで、タグと文の対応は見ません。このため、恒久対応案の「エビデンスの抽出の拡張」は不要です。
+- **対策の選択肢**: 案 A は、直前のコメント行を検査が認めるよう拡張する。案 B は、すでに認められている直後のコメント行を使う (道具の変更なし)。案 C は現状維持。直前と直後の両方を認めると、連続する 2 つの確認が 1 つのタグを共有しても合格する見逃しが生じます。
+- **検証の環境と方法**: コメントを除いた差分が空であること、clang-format、`text_style_jp.py --mode cpp --dry-run` の 0 件、`test_summary.py` の出力の前後の一致を全ファイルで確かめます。Linux の局所テストと CI の Windows で確認でき、専用の実機は不要です。
 
 ## BL-005 string-catalog-filter-sampleTest の worker_stops_when_wait_fails は、mock が呼び出しを横取りしないと終わらない
 
@@ -115,6 +137,7 @@
 
 - **摘出契機**: この案件の段階 4 の検証で、string-catalog-sample の `make test` が止まり、原因を調べました。この案件の変更 (タグのコメントと clang-format) は、コメントと空白を除くとコードが同じです。
 - **今回の見送り理由**: テストの作りの変更で、この案件の対象の 11 件に含まれません。
+- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-test-hang-and-bin-test-skip` (全体管理文書 `261205-test-hang-and-bin-test-skip-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。
 
 ### 影響範囲とリスク
 
@@ -126,6 +149,16 @@
 - **恒久対応案**: 待機の呼び出しの既定の動作を、一定の回数の後に失敗を返すものにするか、テストの側で上限の時間を設けてワーカーを止め、失敗として報告します。
 - **参考情報**: mock のヘッダーを変更した後の運用 (mock_cplat を変えたら、提供元の app を make してから利用側の app をテストする)。
 - **確認済みの事項**: 2026-12-03 に origin/main の一時ワークスペースで cplat を作り直した後は、このテストは成功しました (string-catalog-filter-sampleTest、約 35 秒)。止まるのは mock が呼び出しを横取りしない場合に限られます。
+
+### 着手前の調査 (2026-12-05)
+
+継続案件の検討文書の作成に伴う読み取りの調査です (ルート 6284ce14 の作業ツリー)。対策や検証を実行した結果ではありません。
+
+- **前提の確認結果**: 現在も成り立ちます。テスト (`string-catalog-filter-sampleTest.cc` の 66 行目から) は、inject の `test_filter_sample_run_worker()` (`string-catalog-filter-sample.inject.c` の 17 行目から) で、ワーカーの本体 `filter_sample_worker_thread_proc` (`string-catalog-filter-sample.c` の 1090 行目から) をテストのスレッドで直接実行します。本体は、停止要求が立つか、`cplat_condvar_wait()` が `CPLAT_OK` と `CPLAT_ERR_TIMEOUT` 以外を返すまでループします。
+- 恒久対応案の「待機の既定の動作を、一定の回数の後に失敗を返すものにする」は、mock そのものが呼ばれない場合には効きません。mock に頼らない手段が必要です。
+- testfw の実行スクリプト (`framework/testfw/bin_internal/exec_test_c_cpp.sh`) には、テスト 1 件あたりの上限時間の仕組みがありません。
+- **対策の選択肢**: 案 A は、テストに見張りのスレッドを置き、上限時間の後に inject の停止用の関数 (新設) で停止要求を立て、失敗として報告する。案 B は、testfw の実行スクリプトにテスト 1 件あたりの上限時間を設ける (全 app に効く)。案 C は両方。
+- **検証の環境と方法**: 案 A は、mock の期待を外した一時的な変形で、有限の時間で失敗することを Linux で確かめます。案 B は、止まるテストを testfw の単体テストで模擬し、Linux と CI の Windows で確かめます。既定の値は、全テストの所要時間の最大値を集計して決めます (未測定)。専用の実機は不要です。
 
 ## BL-006 Windows の bin-test で、環境に依存するスキップが想定外のスキップとして失敗に数えられる
 
@@ -140,6 +173,7 @@
 
 - **摘出契機**: この案件の U11、U12、U18 の Windows 側の検証で見つかりました。どちらも、この案件で変えていないファイルで起きています。
 - **今回の見送り理由**: 以前からの問題で、この案件の対象の 11 件に含まれません。
+- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-test-hang-and-bin-test-skip` (全体管理文書 `261205-test-hang-and-bin-test-skip-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。
 
 ### 影響範囲とリスク
 
@@ -150,6 +184,18 @@
 
 - **恒久対応案**: `cc` を使う試験は、Windows では MSVC の `cl` を使うか、`BIN_TEST_PLATFORM` に相当する宣言で Linux だけの試験にします。シンボリック リンクの試験は、作成できない場合に想定どおりのスキップとして扱う仕組み (run-bin-tests.py の許可の一覧など) を検討します。
 - **参考情報**: `app/general/bin_internal/run-bin-tests.py` の想定外のスキップの判定。
+
+### 着手前の調査 (2026-12-05)
+
+継続案件の検討文書の作成に伴う読み取りの調査です (ルート 6284ce14 の作業ツリー)。対策や検証を実行した結果ではありません。
+
+- **前提の確認結果**: 現在も成り立ちます。`run-bin-tests.py` の `is_expected_skip` (142 行目から) は、理由が `[Linux]` または `[Windows]` で始まり、別の OS で起きたスキップだけを想定どおりとします。`test_ident_batch.py` は `setUp` で `cc` がなければ `skipTest('cc is not found')` (16〜17 行目) を呼びます。`test_subprocedure_reports.py` は、シンボリック リンクの作成が `OSError` なら `skipTest` (196〜200 行目) を呼びます。どちらもタグのない理由のため、想定外になります。
+- CI の Windows では失敗していません。run 47219446999 (2026-12-03) の Windows のログで、makefw は 68 件で成功 (スキップ 2 件)、testfw は 133 件で成功 (スキップ 2 件) で、想定外のスキップの記録はありません。ランナーに `cc` があり、シンボリック リンクを作れるためと見ています (`cc` の出どころは未確認)。問題は、`cc` も権限もない手元の Windows に限られ、CI では再現も効果の確認もできません。
+- `test_ident_batch.py` が確かめているのは `_ident.mk` の規則で、コンパイルの結果ではありません。`cc -MMD -c` は、オブジェクトと `.d` を書き出す偽のコンパイルに置き換えられます。
+- 手元でツールが不足する場合の回避として、`BIN_TEST_ARGS=--allow-skips` がすでにあります (ルートの `makefile` 124 行目、`workspace-agent-workflow.md` 92 行目)。ただし、すべての想定外のスキップを認めます。
+- ほかの bin_test (makefw の `subdir_build_selftest.py`、`link_objects_selftest.py`、`source_classification_selftest.py` など) にも、シンボリック リンクを使うテストがあります。手元の Windows での扱いは確かめていません。
+- **対策の選択肢**: `cc` の依存は、案 A: 偽のコンパイルへ置き換える、案 B: Windows は `cl` を使う、案 C: `--allow-skips` の運用のまま。シンボリック リンクは、案 A: 権限のタグを `run-bin-tests.py` に加え、手元は想定どおり、CI は失敗として扱う、案 B: `[Linux]` 限定にする、案 C: `--allow-skips` の運用のまま。
+- **検証の環境と方法**: Linux では `cc` を `PATH` から外した実行と、スキップの判定の単体テストで模擬します。効果の確認には、`cc` と権限のない Windows (Windows 側のセッション) での `make bin-test` の実行が要ります。CI の Windows は回帰の確認に使います。
 
 ## BL-007 BOM のない PowerShell のスクリプトが残っている
 

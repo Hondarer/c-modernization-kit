@@ -1,0 +1,131 @@
+<!--
+生成元: agree-before-implement スキル
+文書種別: 全体管理文書 (overview)
+最終更新日時: 2026-12-05 08:28:57 JST
+最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
+稼働 OS: Linux (WSL)
+上流文書: 対策元の残課題一覧 `261128-reorder-topdown-conditional-blocks-backlog.md` (BL-003、BL-004、BL-008) と `261205-blank-line-migration-backlog.md` (BL-001)。削除されている場合があります。
+下流文書: `261205-c-checker-followup-discussion.md` (検討用 Markdown)、`261205-c-checker-followup-lightadr.md` (簡易 ADR)、`261205-c-checker-followup-design.md` (最終仕様)、`261205-c-checker-followup-backlog.md` (残課題一覧)。未作成の場合や、削除されている場合があります。
+再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。この文書と、ユーザーが編集した最新の検討用 Markdown を読み直し、作業 WBS の `← **CURRENT**` の項目から再開します。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。`← **CURRENT**` の項目は処理が中止された項目である場合があり、どこまで進んでいたかは文書だけでは分かりません。対象成果物の内容を確認して実施済みの範囲を特定してから、作業を再開してください。`← **CURRENT**` がなく、作業 WBS がすべて完了 (✅) であれば、この案件の合意フローは完了しています。
+-->
+
+# 261205 C チェッカーの残課題対策 全体管理
+
+ファイル名: `261205-c-checker-followup-overview.md`
+
+この文書は、案件の識別、作業 WBS、対象範囲、確認状況、経緯を管理します。質問と回答の本文は検討用 Markdown (`261205-c-checker-followup-discussion.md`) に、決定事項は簡易 ADR (`261205-c-checker-followup-lightadr.md`) に記載し、この文書には重複して記載しません。
+
+## 案件の識別
+
+検討 ID: 261205-c-checker-followup
+
+検討用 Markdown の版: 1
+
+状態: 検討中
+
+## 作業 WBS と進捗管理
+
+小項目 (末端項目) 1 件ごとに、着手直前と完了直後にこの文書を更新します。決定事項は簡易 ADR に、見送り事項や範囲外の気付きは残課題一覧 (`261205-c-checker-followup-backlog.md`) に記録します。対策元の残課題一覧の状態と経緯も、進行に応じて随時更新します。項目 4 の作業対象は現時点の見込みで、回答に応じて見直します。
+
+凡例: ⏸️ 未着手、🔄 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる項目の末尾に `← **CURRENT**` を付けます。
+
+- 🚫 1. 検討用 Markdown のための情報収集と質問の実施
+    - ✅ 1.1. 前提条件と要求事項の調査 (`check_c_topdown.py`、`reorder_c_topdown.py`、`check_c_blank_lines.py`、規範の該当の節、該当する形の全件の走査。対策元の 4 項目を「検討中」へ更新し、継続案件の開始を記録)
+    - ✅ 1.2. 課題・論点の抽出と確認項目 ([Q-001](261205-c-checker-followup-discussion.md#q-001-関数定義を生成するマクロ呼び出しの扱い) から [Q-006](261205-c-checker-followup-discussion.md#q-006-空行を挟むコメントと-else-の検出)) の作成
+    - 🚫 1.3. Q&A ターンごとのユーザー回答の受付と記録。停止理由: [Q-001](261205-c-checker-followup-discussion.md#q-001-関数定義を生成するマクロ呼び出しの扱い) から [Q-006](261205-c-checker-followup-discussion.md#q-006-空行を挟むコメントと-else-の検出) の回答待ち ← **CURRENT**
+    - ⏸️ 1.4. 回答に基づく前提・制約の検証、簡易 ADR への決定事項の反映、WBS の見直し、対策元 backlog への合意方針の反映
+- ⏸️ 2. 前提合意と残懸念の解消 (第 1 ゲート: 最終仕様作成への着手)
+    - ⏸️ 2.1. 全論点に対する未解決事項および質問の解消確認
+    - ⏸️ 2.2. 方針・前提条件の合意確定
+- ⏸️ 3. 最終決定事項 (最終仕様) の作成と承認の受付
+    - ⏸️ 3.1. `261205-c-checker-followup-design.md` の作成 (対策元 backlog へ確定方針と状態を反映)
+    - ⏸️ 3.2. 最終仕様における受入条件と整合性の確認
+    - ⏸️ 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート)
+- ⏸️ 4. 承認された最終仕様に従った作業の実施
+    - ⏸️ 4.1. マクロ呼び出しの扱い (`app/general/bin/reorder_c_topdown.py`、`app/general/bin_test/test_reorder_c_topdown.py`。対策元 BL-003 を完了時に更新)
+    - ⏸️ 4.2. 混在の検出と規範 (`app/general/bin/check_c_topdown.py`、`reorder_c_topdown.py`、`app/general/bin_test/test_check_c_topdown.py`、`app/general/docs/coding-guideline.md` の「条件付きコンパイル」と「検証」。対策元 BL-004 を完了時に更新)
+    - ⏸️ 4.3. 停止のメッセージの表記 (`reorder_c_topdown.py` の `mixed_group_message`、単体テストの期待値。対策元 BL-008 を完了時に更新)
+    - ⏸️ 4.4. 空行を挟む `comment-before-else` の検出 (`app/general/bin/check_c_blank_lines.py`、`app/general/bin_test/test_check_c_blank_lines.py`。案件 261205-blank-line-migration の第 3 ゲートの後に着手。対策元 BL-001 を完了時に更新)
+    - ⏸️ 4.5. 正本ドキュメントおよびコード コメントへの永続的知見の反映
+    - ⏸️ 4.6. 局所テスト (`app/general` の bin-test の該当分)、全対象への 3 つのチェッカーの実行 (指摘の増減の確認)、`text_style_jp.py` の実施
+    - ⏸️ 4.7. 受入条件への適合確認
+    - ⏸️ 4.8. 簡易 ADR の最終確認
+    - ⏸️ 4.9. 残課題一覧の再構築と整理、対策元 backlog の最終状態の確定
+- ⏸️ 5. 成果物の承認の受付 (第 3 ゲート)
+    - ⏸️ 5.1. 成果物・検証結果・残課題の提示
+    - ⏸️ 5.2. 対話セッションにおける成果物の承認の受付
+
+## 対象と参照資料
+
+対象成果物: `app/general/bin/reorder_c_topdown.py`、`app/general/bin/check_c_topdown.py`、`app/general/bin/check_c_blank_lines.py`、対応する `app/general/bin_test/` の単体テスト、`app/general/docs/coding-guideline.md` の「関数の記載順と前方宣言」の「条件付きコンパイル」と「検証」。回答に応じて確定します。
+
+今回の対象範囲: `261128-reorder-topdown-conditional-blocks-backlog.md` の BL-003、BL-004、BL-008 と、`261205-blank-line-migration-backlog.md` の BL-001。チェッカーを実行する運用 (同 backlog の BL-005、BL-006、BL-007) は、案件 `261205-checker-run-workflow` で扱います。
+
+着手の前提:
+
+- 実装の着手は、いまのイテレーション (案件 261205-makefw-windows-long-path と 261205-blank-line-migration) の完了後です。
+- `261205-blank-line-migration-backlog.md` は、第 3 ゲートの前で「随時追記中」です。BL-001 に対応する作業 (WBS 4.4) は、案件 261205-blank-line-migration の第 3 ゲートの後に着手します。整理で課題 ID や内容が変わった場合は、この文書と検討用 Markdown の参照を合わせて更新します。
+
+自走の前提: 対象は Python のスクリプトと文書で、特別な実機、管理者権限、別のユーザーは不要です。Linux (WSL) で単体テストと全対象への実行を確認できます。Windows での確認は、CI の Windows のジョブの `make bin-test` で行います。Windows 側のセッションでの局所確認は必須にしません。
+
+並行する案件との書き込み先の関係:
+
+- 案件 `261205-checker-run-workflow` と、`app/general/docs/coding-guideline.md` を別の節で共有します (この案件は「条件付きコンパイル」と「検証」、相手は「実施の規則」と Doxygen の句読点の節)。同じファイルへの書き込みは直列にし、同時に編集しません。
+- `app/general/bin/` のチェッカーと `app/general/bin_test/` の該当のテストは、この案件だけが変更します。進行中の案件 261205-makefw-windows-long-path が追加する `app/general/bin/check-utf8-bom.py` とは別のファイルです。
+
+書き込み可能な検討文書: この文書、検討用 Markdown (`261205-c-checker-followup-discussion.md`)、簡易 ADR (`261205-c-checker-followup-lightadr.md`)
+
+参照資料と版: ルート 6284ce14 (2026-12-05)。サブモジュールは app/cplat 797d22a3、app/cjson 9a2d5188、app/porter 93bb7ca5、framework/docsfw 336659ea。規範は `app/general/docs/coding-guideline.md` の「処理を区切る空行」と「関数の記載順と前方宣言」。
+
+2026-12-05 の事前の確認 (読み取りと、一時ファイルへのチェッカーの実行だけ):
+
+- `check_c_topdown.py` の全対象は 278 ファイルで、エラー 0 件、警告 0 件です。
+- 全 278 ファイルへの `mixed_partial_groups` の実行で、混在は 0 件です。
+- 閉じ波括弧、空行、コメント、`else` の形は、Git 管理下の `app/*/prod` の `.c` と `.h` に見つかりません (簡易な走査)。
+- 閉じ波括弧とコメントの間に空行を置いた一時ファイルで、`check_c_blank_lines.py` の指摘が 0 件になることを再現しました。
+
+## 観点別の確認
+
+| 観点 | 状態 | 根拠・関連 Q |
+| --- | --- | --- |
+| 目的・利用者 | 確認済み | C ソースを編集する担当とエージェントが使うチェッカーと並べ替えツールの、検出の漏れと誤った移動を直す (対策元の 4 項目) |
+| 範囲・境界 | 未解決 | [Q-001](261205-c-checker-followup-discussion.md#q-001-関数定義を生成するマクロ呼び出しの扱い)、[Q-003](261205-c-checker-followup-discussion.md#q-003-混在する部分的な分岐の規範化と検出)、[Q-006](261205-c-checker-followup-discussion.md#q-006-空行を挟むコメントと-else-の検出) (ツールだけか、規範の変更まで含むか) |
+| 入力・根拠 | 確認済み | 対策元の「着手前の調査」と、2026-12-05 の事前の確認 |
+| 整合性・依存関係 | 未解決 | [Q-002](261205-c-checker-followup-discussion.md#q-002-等価性の検証でのマクロ呼び出しの移動の扱い)、[Q-004](261205-c-checker-followup-discussion.md#q-004-混在の検出の水準)、[Q-005](261205-c-checker-followup-discussion.md#q-005-停止のメッセージの要素の表記) (既存の水準と表記との整合)。案件 261205-checker-run-workflow と規範のファイルを共有 |
+| 実現性・例外 | 未解決 | [Q-001](261205-c-checker-followup-discussion.md#q-001-関数定義を生成するマクロ呼び出しの扱い) (マクロを展開しない解析の限界) |
+| 受入条件・検証 | 未解決 | 回答の後に最終仕様で確定 (単体テスト、全対象への実行で指摘の増減がないこと) |
+
+## 質問一覧
+
+各 Q の本文は検討用 Markdown にあります。
+
+| Q-ID | 論点 | 状態 | 依存・関連 | 反映先の決定 |
+| --- | --- | --- | --- | --- |
+| [Q-001](261205-c-checker-followup-discussion.md#q-001-関数定義を生成するマクロ呼び出しの扱い) | 関数定義を生成するマクロ呼び出しの扱い (BL-003) | 未回答 | Q-002 | 未反映 |
+| [Q-002](261205-c-checker-followup-discussion.md#q-002-等価性の検証でのマクロ呼び出しの移動の扱い) | 等価性の検証でのマクロ呼び出しの移動の扱い (BL-003) | 未回答 | Q-001 の回答に依存 | 未反映 |
+| [Q-003](261205-c-checker-followup-discussion.md#q-003-混在する部分的な分岐の規範化と検出) | 混在する部分的な分岐の規範化と検出 (BL-004) | 未回答 | Q-004、Q-005 | 未反映 |
+| [Q-004](261205-c-checker-followup-discussion.md#q-004-混在の検出の水準) | 混在の検出の水準 (BL-004) | 未回答 | Q-003 の回答に依存 | 未反映 |
+| [Q-005](261205-c-checker-followup-discussion.md#q-005-停止のメッセージの要素の表記) | 停止のメッセージの要素の表記 (BL-008) | 未回答 | Q-003 | 未反映 |
+| [Q-006](261205-c-checker-followup-discussion.md#q-006-空行を挟むコメントと-else-の検出) | 空行を挟むコメントと else の検出 (空行の移行の BL-001) | 未回答 | なし | 未反映 |
+
+## 対象成果物と合意版
+
+最終決定事項 (最終仕様) の設計書: `261205-c-checker-followup-design.md`
+
+検討用 Markdown の合意版 (第 1 ゲート): 未確定 (残懸念なし確認時に確定)
+
+最終仕様 (design.md) の合意版 (第 2 ゲート): 未承認
+
+更新予定の成果物: 未確定
+
+受入条件: 未確定
+
+## 経緯
+
+| 日時 (JST) | 出来事 | 内容・参照先 |
+| --- | --- | --- |
+| 2026-12-05 08:28 | 案件の開始 | 次のイテレーションに向けて、統括の指示で全体管理文書と検討用 Markdown を先行して作成。実装の着手は、いまのイテレーションの完了後 |
+
+## 反映と検証の記録
+
+未着手。作業後の対応箇所、検証結果、未完了項目を記録します。
