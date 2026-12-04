@@ -228,11 +228,71 @@
         - make.exe (devbin-win と CI の Git for Windows の双方) のマニフェストに `longPathAware` があるか。`mt.exe -inputresource:make.exe;#1 -out:make.manifest` などで確認します。
         - 失敗する長さの境界が、`..` を含む文字列の長さで決まるか、畳んだ後の長さで決まるか。
         - MSVC の cl.exe と、PowerShell のスクリプトでも同じ長さで失敗するか。
+    - 調査の結果 (2026-12-04、z8g4、Windows ビルド 26300、LongPathsEnabled は 1):
+        - 確定した根因: Windows の Win32 API は、長いパスを宣言していない (マニフェストに `longPathAware` がない) プロセスでは、相対パスを「作業ディレクトリ + `\` + 相対パス」に連結した文字列が 260 文字以上になると、`..` を畳む前の長さで開くことを拒みます。絶対パスも 260 文字以上で拒みます。make.exe は、前提条件の有無を `name_mtime` の `stat` で調べ、与えられた相対パスをそのまま渡すため、この制約を受けます。makefw は、ワークスペース内のパスを作業ディレクトリからの相対パス (`../` を含む形) に正規化して make と MSVC へ渡すので、畳んだ後が 260 文字未満でも失敗します。  
+          see: https://learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation (相対パスは常に MAX_PATH まで。長いパスにはレジストリとマニフェストの両方が必要)  
+          see: https://raw.githubusercontent.com/mirror/make/4.4.1/src/remake.c (`name_mtime`。`char tem[MAX_PATH+1]` へ長さを確かめずに複写してから `stat` を呼ぶ)  
+          see: https://raw.githubusercontent.com/mirror/make/4.4.1/src/dir.c (`find_directory`、`local_stat`)  
+          see: https://raw.githubusercontent.com/mirror/make/master/src/w32/utf8.manifest (上流の最新のマニフェストも `activeCodePage` だけで、`longPathAware` を持たない)
+        - マニフェストの実測: devbin-win の make.exe (GNU Make 4.4.1、x86_64-w64-mingw32、msvcrt.dll を使用) の埋め込みマニフェストは、mingw の既定のもの (`requestedExecutionLevel` と `supportedOS` だけ) で、`longPathAware` を持ちません。MSVC 14.44 の cl.exe、link.exe、lib.exe と、MSYS の sh.exe、cp.exe も持ちません。python.exe、cmd.exe、powershell.exe は持ちます。devbin-win の Git には make.exe が同梱されていません。CI の Windows のランナーの make も GNU Make 4.4.1 (x86_64-w64-mingw32) です (マニフェストは未確認)。
+        - 境界の実測 (小さな再現。ファイルの有無を各ツールで確かめた):
+
+          | 与え方 | 連結した長さ | 畳んだ長さ | make、cl (ソース、`/I`、`/Fo`) | link (入力) | Python、cmd、PowerShell、MSYS の sh |
+          |---|---|---|---|---|---|
+          | `../sib/<名前>` (相対) | 259 | 225 | 成功 | 成功 | 成功 |
+          | `../sib/<名前>` (相対) | 260 | 226 | 失敗 | 失敗 | 成功 |
+          | 同じファイルを畳んだ絶対パスで指定 | - | 226 から 236 | 成功 | 成功 | 成功 |
+          | 絶対パス (`..` なし) | - | 259 | 成功 | 成功 | 成功 |
+          | 絶対パス (`..` なし) | - | 260 | 失敗 | 成功 | 成功 |
+
+          境界は、畳む前の長さの 260 文字です (259 文字までは成功)。make の `$(wildcard)` も同じ長さで見つけられなくなります。MSYS のツールは NT のパスを直接使うため、制約を受けません。
+        - テストでの境界の実測 (ルート 264f49a7、makefw fadf311、testfw f1550a4。単独の実行): TEMP が 79 文字と 80 文字では合格し、81 文字と 82 文字では「No rule to make target」で失敗しました。連結した長さは「TEMP の長さ + 179」で、80 文字で 259、81 文字で 260 になり、上の境界と一致します。既定の TEMP (`C:\Users\<ユーザー名>\AppData\Local\Temp`) では、ユーザー名が 52 文字以上のときだけ失敗する計算です。
+        - 長いパスに対応させた make.exe の実測: make.exe の一時的な複製の埋め込みマニフェストを `longPathAware` 付きに書き換えると、連結した長さが 260 文字以上でも前提条件を見つけ、TEMP が 85 文字のテストも合格しました。ただし、TEMP が 100 文字では、ADD_SRCS の一覧の表示に「bash.exe: warning: could not find /tmp, please create!」が混ざって失敗しました (原因は未特定)。また、相対パスの文字列そのものが 259 から 262 文字のときに、書き換えた make.exe がアクセス違反 (0xc0000005) で止まりました。cl.exe と link.exe は Microsoft の署名付きの配布物で、同じ対応はできません。
+        - 影響範囲の見積もり (作業ツリーの makepart.mk とヘッダーの配置からの概算。Windows だけ): 実際の app では、make の前提条件より先に、cl.exe のインクルードが上限に当たります。Google Test のインクルード パスは `../../../../../../framework/testfw/gtest/include` の形で渡り、最も深いヘッダー (`gmock/internal/custom/gmock-generated-actions.h`) を連結した長さが最大になります。`process-orchestration-sample` の `ipcTransportUnixWindowsTest` と同じ配置で `#include <gmock/gmock.h>` を cl.exe に与えると、ワークスペースのルートが 63 文字までは成功し、64 文字から「C1083: Cannot open include file」で失敗しました。同じインクルード パスを畳んだ絶対パスで与えると、70 文字でも成功しました。
+
+          | app | 現状で通るルートの長さの上限 (インクルード) | 同 (TEST_SRCS、ADD_SRCS) | 畳んだパスで渡した場合の上限 (インクルード、ソース) |
+          |---|---|---|---|
+          | process-orchestration-sample | 63 | 81 | 180、159 |
+          | subfolder-sample | 72 | - | 180、- |
+          | cplat | 83 | 97 | 180、162 |
+          | string-catalog-sample | 89 | 99 | 180、158 |
+          | override-sample | 103 | 145 | 180、192 |
+          | porter、struct-meta | 106 | 136、140 | 180、193 と 185 |
+
+          CI のルート (`D:\a\c-modernization-kit\c-modernization-kit`) は 45 文字で、余裕は 18 文字です。テスト ディレクトリの名前が長くなるか階層が深くなると、CI でも同じ失敗が起きます (階層が 1 つ増えると、名前の長さに加えて `../` の 3 文字も増えます)。LIBSDIR、OUTPUT_DIR、`obj/` 配下の成果物も相対パスで渡るため、同じ制約を受けます (長さは未計測)。
+        - 選択肢の評価:
+
+          | 選択肢 | 利用者が普通の深さで当たる可能性への効果 | CI | 根本性 | 副作用 |
+          |---|---|---|---|---|
+          | A | なし (テストだけの対処) | 影響なし (CI の TEMP は 39 文字) | 低い。既定の TEMP ではユーザー名が 52 文字以上でないと起きない | 本数が増え、MSVC のコンパイルの時間が延びる |
+          | B | なし | 書き込める短い場所が環境ごとに異なる | 低い | テストが環境に依存する |
+          | C | 原因は分かるが、ビルドはできないまま | 余裕の縮小に早く気付ける | 中。診断の改善 | インクルードは、ヘッダーの長さが解析時に分からず、検出できない。make には文字数を数える関数がなく、シェルを使うと Windows の解析が遅くなる |
+          | D | なし。cl.exe と link.exe が先に上限に当たる | ランナーの make の差し替えが必要 | 低い | アクセス違反の事例があり、上流の対応もない。配布物の書き換えを保守することになる |
+          | E | 大きい。最も厳しい app で、ルートの上限が 63 文字から 150 文字台へ広がる見込み | 余裕が 18 文字から 110 文字以上へ広がる見込み | 高い。make と MSVC の双方に効く | 空白を含むワークスペースでは絶対パスを使えず、相対パスのままになる。コマンド ラインとログが長くなる |
+          | F (新規) | 上限を数値で示せる | 余裕の縮小を Linux の CI でも検出できる | 中。再発の防止 | 検査のスクリプトの保守 |
+
+          F は、リポジトリ内の makepart.mk とヘッダーの配置から、連結した長さの最大値と、通るルートの長さの上限を計算する検査です。保証するルートの長さを決め、下回ったら失敗させます。
+    - 推奨案 (調査後): E を主とし、F を加えます。C は、E の後も 260 文字以上になるソースを `$(error)` で止める形に絞ります。A は任意とし、D と B は採りません。
+        - E: Windows で、ワークスペースのパスが空白を含まない場合に、INCDIR、SYSTEM_INCDIR、LIBSDIR、TEST_SRCS、ADD_SRCS を、畳んだ絶対パスで make と MSVC へ渡します。畳んだ絶対パスの長さは、連結した長さを上回ることがありません。空白を含む場合は相対パスのままとし、制約を文書に書きます。
+        - このテスト自体は、ワークスペースのパスが空白を含むため、E では直りません。TEMP が 81 文字以上の環境を対象にする場合だけ、A (名前を 40 文字程度にし、本数を 135 本程度にする) を行います。
+        - 優先度は、CI の余裕が 18 文字であることから、「低」から「中」への見直しを提案します。
+    - 着手前に確かめる事項:
+        - 相対パスに正規化している理由 (空白を含むワークスペース、ログの再現性、PCH の共有、コマンド ラインの長さ) のうち、絶対パスにすると損なわれるものがあるか。
+        - 絶対パスにしたときの MSVC のコンパイルのレシピの長さが、MSYS の sh の切り詰め (約 8,186 文字) に達しないか。達する場合は、応答ファイルか環境変数 `INCLUDE` で渡す方法を検討します。
+        - 実際のワークスペースを長いルート (64 文字以上、100 文字、150 文字) に置いたビルドとテストで、インクルードのほかに先に上限に当たる箇所 (LIBSDIR、OUTPUT_DIR、`obj/` 配下、カバレッジのツール) があるか。
+        - CI のランナーの make.exe のマニフェスト。
+        - TEMP が長いときの「could not find /tmp」の原因。Linux 側から起動した確認では、標準の make.exe でも TEMP が 81 文字以上で同じ警告が出ました (PowerShell から `git\bin\bash.exe` を経由して起動。z8g4 の通常の環境では、81 文字と 82 文字で出ていません)。
+    - 検証の方法:
+        - makefw の bin_test に、連結した長さが 260 文字以上で、畳んだ長さが 260 文字未満になる TEST_SRCS、ADD_SRCS、INCDIR を持つ一時的なワークスペースを加えます。Windows で、修正前は失敗し、修正後は成功することを確かめます。
+        - Windows で、ルートが 64 文字以上のワークスペースに `process-orchestration-sample` を置き、`ipcTransportUnixWindowsTest` の make test が修正前は C1083 で失敗し、修正後は成功することを確かめます。
+        - testfw の `test_long_add_srcs_keeps_recipes_short` を、TEMP が 80 文字と 81 文字の双方で実行します (空白を含むパスのため、81 文字は A を行った場合だけ成功します)。
+        - Linux と Windows で、正規化後の INCDIR などの値と、既存の bin_test、全 app のビルドに差がないことを確かめます (全体のビルドは、コストを説明してから実行します)。
 - **対策の選択肢**:
     - A: テストのファイル名を短くし、本数を増やして、一覧の長さ (8,192 文字超) を保ちます。テストは TEMP の長さに左右されにくくなりますが、長いパスの制約は残ります。
     - B: テストの一時ディレクトリを、短いパス (例: ドライブ直下) に作ります。CI とローカル環境で書き込める場所が異なる場合があります。
     - C: makefw が、Windows でソースの完全なパスが上限を超える場合を検出し、パスと長さを示す明確なエラーで止めます。動作は変わりませんが、原因がすぐ分かります。上限の値は、調査の結果 (make.exe の長いパスへの対応) で決めます。
     - D: 長いパスに対応した make.exe (マニフェストに `longPathAware` を持つもの) を使います。開発環境と CI コンテナー (Windows のランナー) の導入処理の変更になります。
     - E: makefw が、`ADD_SRCS` と `TEST_SRCS` の引き込みで、ワークスペース内のパスを `..` を含まない形に正規化してから make に渡します。`..` を畳んだ長さで上限にかかるかが改善の範囲を決めます。
-- **推奨案**: C と A の組み合わせを推奨します。C は、どの環境でも原因が分かる形にする根本の改善です。A は、テストの目的 (レシピの長さ) を TEMP の長さから切り離します。調査で make.exe の対応が分かり、D で解消できる場合は、D を C の代わりに検討します。
+    - F: リポジトリ内の配置から、Windows で通るワークスペースのルートの長さの上限を計算し、保証する長さを下回ったら失敗させる検査を加えます (調査で追加)。
+- **推奨案**: 着手前の調査の「推奨案 (調査後)」のとおり、E を主とし、F と、対象を絞った C を加えます。調査の前は C と A の組み合わせを推奨していましたが、make.exe だけでなく cl.exe と link.exe も同じ制約を受け、実際の app ではインクルードが先に上限に当たると分かったため、改めました。
 - **参考情報**: makefw fadf311 (`$(abspath)` をやめた修正)、この案件の全体管理文書の 4.8、porter の BL-014 の経緯。
