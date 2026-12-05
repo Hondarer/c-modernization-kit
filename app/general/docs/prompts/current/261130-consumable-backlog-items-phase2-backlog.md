@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-05 17:10:00 JST
+最終更新日時: 2026-12-05 22:16:12 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: `261130-consumable-backlog-items-phase2-overview.md` (全体管理文書)、`261130-consumable-backlog-items-phase2-discussion.md` (検討用 Markdown)、`261130-consumable-backlog-items-phase2-lightadr.md` (簡易 ADR)、`261130-consumable-backlog-items-phase2-design.md` (最終仕様)。いずれも削除されている場合があります。
@@ -30,9 +30,9 @@
 | BL-004 | 確認のタグを行末に置く規則のため、120 桁を超える確認の文が不自然に折り返される | 作業中摘出 | 低 | 対応中 (継続案件 261205-test-tag-placement) |
 | BL-005 | string-catalog-filter-sampleTest の worker_stops_when_wait_fails は、mock が呼び出しを横取りしないと終わらない | 作業中摘出 | 中 | 対応中 (継続案件 261205-test-hang-and-bin-test-skip) |
 | BL-006 | Windows の bin-test で、環境に依存するスキップが想定外のスキップとして失敗に数えられる | 作業中摘出 | 低 | 対応中 (継続案件 261205-test-hang-and-bin-test-skip) |
-| BL-007 | BOM のない PowerShell のスクリプトが残っている | 作業中摘出 | 低 | 対応中 (継続案件 261205-makefw-windows-long-path) |
-| BL-008 | cjson、lua、sqlite の test が libsrc と src の順序を定めず、clean の直後の make -j で mock のライブラリのリンクに失敗する | 作業中摘出 | 低 | 対応中 (継続案件 261205-makefw-windows-long-path) |
-| BL-009 | Windows で一時ディレクトリのパスが長いと、testfw の test_long_add_srcs_keeps_recipes_short が MAX_PATH の制約で失敗する | 作業中摘出 | 中 | 対応中 (継続案件 261205-makefw-windows-long-path) |
+| BL-007 | BOM のない PowerShell のスクリプトが残っている | 作業中摘出 | 低 | 対策済み (継続案件 261205-makefw-windows-long-path) |
+| BL-008 | cjson、lua、sqlite の test が libsrc と src の順序を定めず、clean の直後の make -j で mock のライブラリのリンクに失敗する | 作業中摘出 | 低 | 対策済み (継続案件 261205-makefw-windows-long-path) |
+| BL-009 | Windows で一時ディレクトリのパスが長いと、testfw の test_long_add_srcs_keeps_recipes_short が MAX_PATH の制約で失敗する | 作業中摘出 | 中 | 対策済み (継続案件 261205-makefw-windows-long-path) |
 
 ## BL-002 porterSendRecvTest の tcp_allocation_failure_test.cc のファイル名とスイート名が lowerCamelCase でない
 

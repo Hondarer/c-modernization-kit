@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-05 17:10:00 JST
+最終更新日時: 2026-12-05 22:16:12 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: 転記元の過去の残課題一覧は次の 3 つです。`../past/261016-test-assert-comment-followup-backlog.md`、`../past/261123-remaining-backlog-items-backlog.md`、`../past/261125-consumable-backlog-items-backlog.md`。いずれも削除されている場合があります。
@@ -56,7 +56,7 @@
 | BL-024 | cplat の DLL に依存する実行ファイルを、`MAX_PATH` を超えるディレクトリから `\\?\` なしで起動できない | 261125 の BL-010 | 中 | 未着手 |
 | BL-025 | `mt -outputresource` の単独指定が、既存のマニフェストの `activeCodePage` を消す | 261125 の BL-011 | 低 | 未着手 |
 | BL-026 | testfw の `allocateTestPort()` が、Windows で新しいテストの実行ファイルごとに Firewall の確認画面を出させる | 261125 の BL-012 | 低 | 未着手 |
-| BL-027 | Git 管理下の製品のコードに、`check_c_blank_lines.py` の指摘が 2,789 件ある | 2026-12-03 の CI 外のチェックの一括実行 | 中 | 対応中 (継続案件 261205-blank-line-migration) |
+| BL-027 | Git 管理下の製品のコードに、`check_c_blank_lines.py` の指摘が 2,789 件ある | 2026-12-03 の CI 外のチェックの一括実行 | 中 | 対策済み (継続案件 261205-blank-line-migration) |
 
 ## BL-001 状態と手順の説明文の関数名に付ける () の診断が、「網羅的な点検」を保証していない
 
