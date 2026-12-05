@@ -187,7 +187,7 @@
 
 - **摘出契機**: 対策元の課題の転記 (review-fix の BL-009 の後半。261127 の BL-002 の後半)。
 - **今回の見送り理由**: [Q-001](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-001-今回の案件で扱う残課題の範囲) の回答 A で、別の案件に分けると決まりました。[Q-002](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-002-別案件にする共通サービス空間と-cplat-統合の順序) の回答 A で、共通サービス空間の案件の後に行うと決まりました。
-- **継続作業での経緯と対処**: 未着手。
+- **継続作業での経緯と対処**: 移設は未着手。2026-12-05 に、ユーザーから「libcplat から分離し、libcplat_service などの別 DLL にしたほうがよい」という提案があり、格納先の方針を継続案件 261205-process-orchestration-sample-backlog-phase3 の Q-014 から Q-017 で確認中です (`261205-process-orchestration-sample-backlog-phase3-discussion.md`)。
 
 ### 影響範囲とリスク
 
