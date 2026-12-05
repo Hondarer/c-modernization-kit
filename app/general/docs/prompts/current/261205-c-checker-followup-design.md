@@ -249,7 +249,7 @@ Table: 明示して指定したファイルの扱い
 
 - `app/general/docs/prompts/current/261205-c-checker-followup-overview.md` (作業 WBS、反映と検証の記録)
 - `app/general/docs/prompts/current/261128-reorder-topdown-conditional-blocks-backlog.md` (BL-003、BL-004、BL-008 の状態と経緯)
-- `app/general/docs/prompts/current/261205-blank-line-migration-backlog.md` (BL-001 の状態と経緯。案件 261205-blank-line-migration の第 3 ゲートの後に更新します。この案件の整理で課題 ID が変わった場合は、変更後の ID に合わせます)
+- `app/general/docs/prompts/past/261205-blank-line-migration-backlog.md` (BL-001 の状態と経緯。案件 261205-blank-line-migration の第 3 ゲートの後に更新します。この案件の整理で課題 ID が変わった場合は、変更後の ID に合わせます)
 
 ### 追加する単体テスト
 
