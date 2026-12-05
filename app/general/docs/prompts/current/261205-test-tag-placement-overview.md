@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-05 09:13:48 JST
+最終更新日時: 2026-12-05 15:53:10 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261130-consumable-backlog-items-phase2-backlog.md` (BL-004)、`261203-past-backlog-inventory-backlog.md` (BL-001)。削除されている場合があります。
@@ -19,36 +19,40 @@
 
 検討 ID: 261205-test-tag-placement
 
-検討用 Markdown の版: 1
+検討用 Markdown の版: 2
 
-状態: 検討中
+状態: 最終仕様の承認待ち
 
 ## 作業 WBS と進捗管理
 
 小項目 (末端項目) 1 件ごとに、着手直前と完了直後にこの文書を更新します。決定事項は簡易 ADR に、見送り事項や範囲外の気付きは残課題一覧 (`261205-test-tag-placement-backlog.md`) に記録します。対策元の残課題一覧 (phase2 の BL-004、general 棚卸しの BL-001) の状態と経緯も、進行に応じて随時更新します。
 
-項目 4 の作業対象は、現時点の見込みです。Q&A の回答に応じて見直します。
+項目 4 の作業対象は、2026-12-05 の回答に合わせて見直しました。
 
 凡例: ⏸️ 未着手、🔄 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる項目の末尾に `← **CURRENT**` を付けます。
 
-- 🔄 1. 検討用 Markdown のための情報収集と質問の実施
+- ✅ 1. 検討用 Markdown のための情報収集と質問の実施
     - ✅ 1.1. 前提条件と要求事項の調査 (docsfw のタグの検査、testfw のエビデンスの抽出、折り返された確認の文の件数の概算、`()` の診断の対象外の条件。対策元の BL-004 と BL-001 を「検討中」へ更新し、継続案件の開始を記録)
     - ✅ 1.2. 課題・論点の抽出と確認項目 ([Q-001](261205-test-tag-placement-discussion.md#q-001-確認のタグの置き場所の方式) から [Q-006](261205-test-tag-placement-discussion.md#q-006-診断を広げる場合の調査の対象)) の作成
     - ✅ 1.3. Q&A ターンごとのユーザー回答の受付と記録 (JST 日時、Git ユーザー名) (09:13 に回答を記録。全 Q が解決済み)
-    - 🔄 1.4. 回答に基づく前提・制約の検証、簡易 ADR への決定事項の反映、WBS の見直し、対策元 backlog への合意方針の反映 ← **CURRENT**
-- ⏸️ 2. 前提合意と残懸念の解消 (第 1 ゲート: 最終仕様作成への着手)
-    - ⏸️ 2.1. 全論点に対する未解決事項および質問の解消確認
-    - ⏸️ 2.2. 方針・前提条件の合意確定
-- ⏸️ 3. 最終仕様の作成と承認の受付
-    - ⏸️ 3.1. `261205-test-tag-placement-design.md` の作成 (対策元 backlog の状態を「対応中」へ更新)
-    - ⏸️ 3.2. 最終仕様における受入条件と整合性の確認
-    - ⏸️ 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート)
+    - ✅ 1.4. 回答に基づく前提・制約の検証、簡易 ADR への決定事項の反映、WBS の見直し、対策元 backlog への合意方針の反映 (LADR-001 から LADR-005 を記録。項目 4 を回答に合わせて見直し)
+- ✅ 2. 前提合意と残懸念の解消 (第 1 ゲート: 最終仕様作成への着手)
+    - ✅ 2.1. 全論点に対する未解決事項および質問の解消確認 (Q-001 から Q-006 がすべて解決済み。Q-002 の補足は選択 A と同じ内容であることを確認)
+    - ✅ 2.2. 方針・前提条件の合意確定 (簡易 ADR の 5 件の決定が各 Q の回答と一致。合意版は検討用 Markdown の版 1)
+- 🚫 3. 最終仕様の作成と承認の受付
+    - ✅ 3.1. `261205-test-tag-placement-design.md` の作成 (対策元 backlog の状態を「対応中」へ更新)
+    - ✅ 3.2. 最終仕様における受入条件と整合性の確認 (受入条件 AC-01 から AC-13 を検証の手段と対応づけ。簡易 ADR の 5 件の決定と一致)
+    - 🚫 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (ユーザーの承認待ち。承認の依頼は統括が行う。[Q-007](261205-test-tag-placement-discussion.md#q-007-直後のコメント行を認めない規則の適用範囲) が未回答で、回答が B の場合は最終仕様を改める) ← **CURRENT**
 - ⏸️ 4. 承認された最終仕様に従った作業の実施
-    - ⏸️ 4.1. タグの検査の拡張 (`framework/docsfw/bin_internal/text_style_jp_frontends.py` の `_find_cpp_test_comment_findings` と関連の関数) と、docsfw の単体テストの追加
-    - ⏸️ 4.2. 規則の正本の更新 (`framework/docsfw/docs/text_style_jp.md` のタグの置き場所の節、`framework/testfw/docs/about-test-phase.md` のタグの書き方)
-    - ⏸️ 4.3. 既存の折り返しの解消 (タグを移すスクリプトの適用と clang-format。ルートの app、cplat、porter、cjson、lua、sqlite、zlib、openssl、testfw のテスト。範囲は Q-003 の回答による。cplat は並行案件のコミットの後)
-    - ⏸️ 4.4. `()` の診断の保証範囲の対応 (Q-005 の回答による。正本への明記、または診断の拡張と単体テスト)
-    - ⏸️ 4.5. 機械的な確認 (コメントを除く差分が空、clang-format、`text_style_jp.py --mode cpp --dry-run`、`test_summary.py` の出力の前後の一致) と、局所テスト (範囲は Q-004 の回答による)、`.warn` の確認
+    - ⏸️ 4.1. タグの検査の変更 (`framework/docsfw/bin_internal/text_style_jp_frontends.py` の `_find_cpp_test_comment_findings` と関連の関数。確認の文は、直前のコメント行、文内、文末と同じ行だけを数える) と、docsfw の単体テスト (`framework/docsfw/bin_test/test_test_comment_subprocedures.py`) の追加
+    - ⏸️ 4.2. 規則の正本の更新 (`framework/docsfw/docs/text_style_jp.md` のタグの置き場所の段落と `test-comment-function-paren` の保証範囲、`framework/testfw/docs/about-test-phase.md` のタグの置き場所)
+    - ⏸️ 4.3. 既存のテストの移行 (折り返された文の行末のタグと、直後のコメント行のタグを、文の直前の行へ移す一時スクリプトの適用と clang-format。リポジトリごとに適用する)
+        - ⏸️ 4.3.1. ルートのリポジトリの app (案件 261205-porter-test-diagnostics の改名のコミットの後)
+        - ⏸️ 4.3.2. porter (同上)
+        - ⏸️ 4.3.3. cplat (案件 261204-managed-system と、案件 261205-porter-test-diagnostics の cplat の改名のコミットの後)
+        - ⏸️ 4.3.4. cjson、lua、sqlite、zlib、openssl、testfw
+    - ⏸️ 4.4. 機械的な確認 (コメントを除く差分が空、clang-format、`text_style_jp.py --mode cpp --dry-run`、`test_summary.py` の出力の前後の一致) を、変更した全ファイルに実施
+    - ⏸️ 4.5. Linux の局所テスト (docsfw の単体テスト、app ごとの `make test`。cplat は実施の前に所要時間を報告) と `.warn` の確認、CI (Linux と Windows) の確認
     - ⏸️ 4.6. 受入条件への適合確認
     - ⏸️ 4.7. 簡易 ADR の最終確認
     - ⏸️ 4.8. 残課題一覧の再構築と整理、対策元 backlog の最終状態の確定
@@ -82,12 +86,12 @@
 
 | 観点 | 状態 | 根拠・関連 Q |
 | --- | --- | --- |
-| 目的・利用者 | 未解決 | テストを読む開発者とレビュー担当。置き場所の方式は [Q-001](261205-test-tag-placement-discussion.md#q-001-確認のタグの置き場所の方式)、`()` の診断の完了条件は [Q-005](261205-test-tag-placement-discussion.md#q-005-関数名の括弧の診断の完了条件) |
-| 範囲・境界 | 未解決 | 既存の文を戻す範囲は [Q-003](261205-test-tag-placement-discussion.md#q-003-既存の折り返しを戻す範囲)、診断の対象は [Q-006](261205-test-tag-placement-discussion.md#q-006-診断を広げる場合の調査の対象)。`EXPECT_CALL` と `ON_CALL` の置き方は現状維持 |
-| 入力・根拠 | 確認済み | 検査の実装、規則の正本、エビデンスの抽出の実装、件数の概算を 2026-12-05 に確認 (検討用 Markdown の各 Context) |
-| 整合性・依存関係 | 未解決 | 直前の行と直後の行の併用による見逃しは [Q-002](261205-test-tag-placement-discussion.md#q-002-文の直後のコメント行に置く形式の扱い)。規範の変更と既存の一括の移行の方針は [Q-003](261205-test-tag-placement-discussion.md#q-003-既存の折り返しを戻す範囲) |
-| 実現性・例外 | 確認済み | エビデンスの抽出はタグの位置に依存せず、変更不要。発行 (Pandoc と MkDocs) の経路には影響しない |
-| 受入条件・検証 | 未解決 | [Q-004](261205-test-tag-placement-discussion.md#q-004-一括の変更の検証の範囲) |
+| 目的・利用者 | 確認済み | テストを読む開発者とレビュー担当。置き場所の方式は [Q-001](261205-test-tag-placement-discussion.md#q-001-確認のタグの置き場所の方式) の A (直前のコメント行を認める)、`()` の診断の完了条件は [Q-005](261205-test-tag-placement-discussion.md#q-005-関数名の括弧の診断の完了条件) の A (現在の範囲) |
+| 範囲・境界 | 確認済み | 既存の文は [Q-003](261205-test-tag-placement-discussion.md#q-003-既存の折り返しを戻す範囲) の A (全第一者のテストを一括)。診断は広げないため [Q-006](261205-test-tag-placement-discussion.md#q-006-診断を広げる場合の調査の対象) は使わない。`EXPECT_CALL` と `ON_CALL` の置き方は現状維持 |
+| 入力・根拠 | 確認済み | 検査の実装、規則の正本、エビデンスの抽出の実装を 2026-12-05 に確認 (検討用 Markdown の各 Context)。件数は同日に検査と同じ関数で数え直し、簡易 ADR の「得られた事実」に記録 |
+| 整合性・依存関係 | 確認済み | 直前の行と直後の行の併用による見逃しは [Q-002](261205-test-tag-placement-discussion.md#q-002-文の直後のコメント行に置く形式の扱い) の A (確認の文では直後のコメント行を数えない) で解消。規範の変更と既存の一括の移行は [Q-003](261205-test-tag-placement-discussion.md#q-003-既存の折り返しを戻す範囲) の A。並行する案件とのコミットの順序は最終仕様に記載 |
+| 実現性・例外 | 確認済み | エビデンスの抽出はタグの位置に依存せず、変更不要。発行 (Pandoc と MkDocs) の経路には影響しない。`EXPECT_CALL` の直後のコメント行に確認の文が続く 17 か所の扱いは最終仕様に記載 |
+| 受入条件・検証 | 確認済み | [Q-004](261205-test-tag-placement-discussion.md#q-004-一括の変更の検証の範囲) の A (機械的な確認を全ファイル、Linux の局所テスト、Windows は CI) |
 
 ## 質問一覧
 
@@ -95,24 +99,25 @@
 
 | Q-ID | 論点 | 状態 | 依存・関連 | 反映先の決定 |
 | --- | --- | --- | --- | --- |
-| [Q-001](261205-test-tag-placement-discussion.md#q-001-確認のタグの置き場所の方式) | 確認のタグの置き場所の方式 | 解決済み | Q-002、Q-003 の前提 | 未反映 |
-| [Q-002](261205-test-tag-placement-discussion.md#q-002-文の直後のコメント行に置く形式の扱い) | 文の直後のコメント行に置く形式の扱い | 解決済み | Q-001 が案 A の場合だけ有効 | 未反映 |
-| [Q-003](261205-test-tag-placement-discussion.md#q-003-既存の折り返しを戻す範囲) | 既存の折り返しを戻す範囲 | 解決済み | Q-001 が案 A または案 B の場合に有効 | 未反映 |
-| [Q-004](261205-test-tag-placement-discussion.md#q-004-一括の変更の検証の範囲) | 一括の変更の検証の範囲 | 解決済み | Q-003 | 未反映 |
-| [Q-005](261205-test-tag-placement-discussion.md#q-005-関数名の括弧の診断の完了条件) | 関数名の括弧の診断の完了条件 | 解決済み | Q-006 の前提 | 未反映 |
-| [Q-006](261205-test-tag-placement-discussion.md#q-006-診断を広げる場合の調査の対象) | 診断を広げる場合の調査の対象 | 解決済み | Q-005 が案 B の場合だけ有効 | 未反映 |
+| [Q-001](261205-test-tag-placement-discussion.md#q-001-確認のタグの置き場所の方式) | 確認のタグの置き場所の方式 | 解決済み | Q-002、Q-003 の前提 | LADR-001 |
+| [Q-002](261205-test-tag-placement-discussion.md#q-002-文の直後のコメント行に置く形式の扱い) | 文の直後のコメント行に置く形式の扱い | 解決済み | Q-001 が案 A の場合だけ有効 | LADR-002 |
+| [Q-003](261205-test-tag-placement-discussion.md#q-003-既存の折り返しを戻す範囲) | 既存の折り返しを戻す範囲 | 解決済み | Q-001 が案 A または案 B の場合に有効 | LADR-003 |
+| [Q-004](261205-test-tag-placement-discussion.md#q-004-一括の変更の検証の範囲) | 一括の変更の検証の範囲 | 解決済み | Q-003 | LADR-004 |
+| [Q-005](261205-test-tag-placement-discussion.md#q-005-関数名の括弧の診断の完了条件) | 関数名の括弧の診断の完了条件 | 解決済み | Q-006 の前提 | LADR-005 |
+| [Q-006](261205-test-tag-placement-discussion.md#q-006-診断を広げる場合の調査の対象) | 診断を広げる場合の調査の対象 | 解決済み | Q-005 が案 B の場合だけ有効 | LADR-005 |
+| [Q-007](261205-test-tag-placement-discussion.md#q-007-直後のコメント行を認めない規則の適用範囲) | 直後のコメント行を認めない規則の適用範囲 | 未回答 | Q-002 の補足の解釈 | 未反映 |
 
 ## 対象成果物と合意版
 
 最終決定事項 (最終仕様) の設計書: `261205-test-tag-placement-design.md`
 
-検討用 Markdown の合意版 (第 1 ゲート): 未確定 (残懸念なし確認時に確定)
+検討用 Markdown の合意版 (第 1 ゲート): 版 1 (2026-12-05 12:41 に残懸念なしを確認)
 
-最終仕様 (design.md) の合意版 (第 2 ゲート): 未承認
+最終仕様 (design.md) の合意版 (第 2 ゲート): 未承認 (2026-12-05 作成の版を承認待ち)
 
-更新予定の成果物: 未確定
+更新予定の成果物: docsfw の `bin_internal/text_style_jp_frontends.py`、`bin/text_style_jp.py` (組み込みのテスト)、`bin_test/test_test_comment_tag_placement.py` (新設)、`docs/text_style_jp.md`。testfw の `docs/about-test-phase.md` と `test/` の 4 本。ルートの app のテストの `.cc` 52 本、cplat 203 本、porter 70 本、cjson 5 本、lua 1 本、sqlite 2 本、zlib 2 本、openssl 1 本 (件数は 2026-12-05 の走査。着手の時点で数え直す)。一覧は最終仕様の「書き込み先のファイル」
 
-受入条件: 未確定
+受入条件: 最終仕様の AC-01 から AC-13。検査の単体テスト (AC-01 から AC-04)、全件の検査の 0 件 (AC-05)、移行の機械的な確認 (AC-06 から AC-09)、Linux の局所テスト (AC-10)、CI (AC-11)、正本と実装の照合 (AC-12、AC-13)。Windows 側のセッションへの依頼はなし
 
 ## 経緯
 
@@ -120,6 +125,10 @@
 | --- | --- | --- |
 | 2026-12-05 08:30 | 案件の開始 | 次のイテレーションに向けて、統括の指示で全体管理文書と検討用 Markdown を先行して作成。対策元は phase2 の BL-004 と general 棚卸しの BL-001。実装の着手は、いまのイテレーションの完了後 |
 | 2026-12-05 09:13 | ユーザーの回答の記録 | 全問とも推奨案。Q-006 は Q-005 が A のため使わない。一括の変更は案件 261205-porter-test-diagnostics の改名とコミットの順序を調整する。全 Q を解決済みとして記録 |
+| 2026-12-05 12:40 | 簡易 ADR の作成と作業 WBS の見直し | `261205-test-tag-placement-lightadr.md` に LADR-001 から LADR-005 を記録。件数を検査と同じ関数で数え直した (直後のコメント行だけにタグがある確認の文は 2,592 文)。項目 4 を回答に合わせて見直し |
+| 2026-12-05 12:41 | 第 1 ゲートの通過 | 全 Q が解決済みで、未解決の懸念がないことを確認。合意版は検討用 Markdown の版 1。最終仕様の作成に着手 |
+| 2026-12-05 12:42 | 最終仕様の作成 | `261205-test-tag-placement-design.md` を作成。対策元の残課題一覧 (phase2 の BL-004、general 棚卸しの BL-001) を「対応中」へ更新。並行する案件とのコミットの順序は統括の定めた既定に従って記載。第 2 ゲートの承認待ち |
+| 2026-12-05 15:53 | Q-007 の追加 | 統括の依頼で、Q-002 の補足の適用範囲を確かめる [Q-007](261205-test-tag-placement-discussion.md#q-007-直後のコメント行を認めない規則の適用範囲) を検討用 Markdown へ追記 (版 2)。最終仕様は A の解釈で作成済みのままとし、回答しだいで改める |
 
 ## 反映と検証の記録
 

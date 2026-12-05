@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 検討用 Markdown (discussion)
-最終更新日時: 2026-12-05 09:12:30 JST
+最終更新日時: 2026-12-05 15:53:10 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: `261205-test-tag-placement-overview.md` (全体管理文書)。削除されている場合があります。
@@ -147,7 +147,7 @@
 
 **Related**
 
-[Q-001](#q-001-確認のタグの置き場所の方式)
+[Q-001](#q-001-確認のタグの置き場所の方式)、[Q-007](#q-007-直後のコメント行を認めない規則の適用範囲)
 
 ### Q-003 既存の折り返しを戻す範囲
 
@@ -362,3 +362,83 @@
 **Related**
 
 [Q-005](#q-005-関数名の括弧の診断の完了条件)
+
+### Q-007 直後のコメント行を認めない規則の適用範囲
+
+**Status**
+
+未回答
+
+**Question**
+
+[Q-002](#q-002-文の直後のコメント行に置く形式の扱い) の補足の「直後のコメントのみ行は許容しない」を、`EXPECT_CALL` と `ON_CALL` にも適用しますか。
+
+**Context**
+
+- **経緯と背景**: [Q-002](#q-002-文の直後のコメント行に置く形式の扱い) の回答は A (確認の文では直前の行と行末だけを認め、直後のコメント行は数えない) で、次の補足が付いています。
+
+```text
+このルールを採用するのであれば、Q-001 のルールを直後のコメントのみ行は許容しないことにしたほうが、シンプルなのでは。
+```
+
+- [Q-002](#q-002-文の直後のコメント行に置く形式の扱い) の Context は、「`EXPECT_CALL` と `ON_CALL` の扱いは、この Q の対象外とし、現状を維持します」としていました。補足が、確認の文 (`EXPECT_*` と `ASSERT_*`) の規則だけを指すのか、`EXPECT_CALL` と `ON_CALL` を含むタグの規則の全体を指すのかは、文面からは決まりません。
+- **いまの最終仕様**: `261205-test-tag-placement-design.md` は、案 A の解釈で書いています。確認の文だけ直後のコメント行を数えず、`EXPECT_CALL` と `ON_CALL` は、文内、文末と同じ行、直後のコメント行を数える現在の扱いを維持します。
+- **件数 (2026-12-05、Git 管理下のテストの `.cc` 1,221 本を検査と同じ関数で走査)**: 直後のコメント行にタグを持つ `EXPECT_CALL` は 4,340 文のうち 3,691 文、`ON_CALL` は 1,415 文のうち 451 文です。案 B では、この合わせて 4,142 文の移行が加わります。いまの最終仕様の移行は、確認の文の 7,946 文と 2,592 文です。
+- **現状のコード引用** (`app/string-catalog-sample/test/src/cmd/string-catalog-filter-sampleTest/string-catalog-filter-sampleTest.cc` の 81〜86 行目):
+
+```cpp
+    EXPECT_CALL(mock_cplat,
+                cplat_condvar_wait(
+                    _, _, Truly([](cplat_timespan value) { return value.tv_sec == 0 && value.tv_nsec == 500000000; })))
+        .WillOnce(Return(CPLAT_ERR_UNKNOWN));
+    // [Pre-Assert確認_異常系] - cplat_condvar_wait() が間隔 500 ms を指定して 1 回だけ呼び出されること。(失敗の後に待機を繰り返さないことの確認)
+    // [Pre-Assert手順] - cplat_condvar_wait() から CPLAT_ERR_UNKNOWN を返す。
+```
+
+- **各案の具体例**:
+
+```cpp
+    // 案 A: EXPECT_CALL と ON_CALL は現状維持 (直後のコメント行を引き続き認める)
+    EXPECT_CALL(mock, Run()).WillOnce(Return(0));
+    // [Pre-Assert確認_正常系] - Run() が 1 回呼び出されること。
+    // [Pre-Assert手順] - Run() から 0 を返す。
+
+    // [確認_正常系] - start() の戻り値が 0 であること。
+    EXPECT_EQ(0, start());
+```
+
+```cpp
+    // 案 B: EXPECT_CALL と ON_CALL も、直前の行または行末に置く
+    // [Pre-Assert確認_正常系] - Run() が 1 回呼び出されること。
+    // [Pre-Assert手順] - Run() から 0 を返す。
+    EXPECT_CALL(mock, Run()).WillOnce(Return(0));
+
+    // [確認_正常系] - start() の戻り値が 0 であること。
+    EXPECT_EQ(0, start());
+```
+
+- **各案の違い**:
+    - 案 A: マクロの種類で規則が分かれます (確認の文は直前の行と行末、`EXPECT_CALL` と `ON_CALL` は行末と直後の行)。検査には、`EXPECT_CALL` または `ON_CALL` が直後の行として取り込んだコメントを、続く確認の文の直前のコメントに数えない条件が要ります (この並びは現在 17 か所)。最終仕様は変更不要です。
+    - 案 B: すべてのマクロで「タグは文の直前の行、または行末」の 1 つの規則になり、案 A の取り込みの条件は不要になります。検査は、`_find_associated_test_comment_end` (`framework/docsfw/bin_internal/text_style_jp_frontends.py` の 1199 行目から) による直後のコメント行の取り込みをやめ、`ON_CALL` (`test-comment-on-call-state`) と `EXPECT_CALL` (`test-comment-expect-call-check`、`test-comment-expect-call-step`、`test-comment-expect-call-step-without-action`) の判定も、直前のコメントの塊と行末を見る形へ変えます。正本は、`framework/docsfw/docs/text_style_jp.md` の 462 行目の段落と、`framework/testfw/docs/about-test-phase.md` の Pre-Assert フェーズの例を改めます。`text_style_jp.py` の組み込みのテストと docsfw の単体テストのうち、`EXPECT_CALL` の直後の行にタグを置く入力も書き換えます。受入条件は、`EXPECT_CALL` と `ON_CALL` の診断の結果が変わらないこと (AC-03) を、移行の後に直後のコメント行だけにタグを持つ `EXPECT_CALL` と `ON_CALL` が 0 文であることへ改め、移行の対象のファイルと文の件数を数え直します。
+- どちらの案でも、エビデンスの抽出 (`test_summary.py`) はタグの出現順だけを見るため、変更不要です。移行の等価性は、同じ機械的な確認 (コメントを除く差分、clang-format、検査の 0 件、`test_summary.py` の出力の一致) で確かめます。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) 確認の文 (`EXPECT_*`、`ASSERT_*`) だけに適用する。`EXPECT_CALL` と `ON_CALL` は現状を維持する。
+- [ ] B: `EXPECT_CALL` と `ON_CALL` も直後のコメント行を認めず、直前の行または行末へ移す。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 回答済みの Q の前提 (`EXPECT_CALL` と `ON_CALL` は対象外) との一致と、変更量の抑制を優先しました。規則の統一は次点としました。  
+理由: この案件の目的は、確認の文の折り返しの解消です。`EXPECT_CALL` は、動作の指定で文が複数行になることが多く、直後のコメント行の形式で折り返しの問題は生じていません。案 B は規則が 1 つになり、検査の実装も単純になりますが、移行が 4,142 文増え、`EXPECT_CALL` と `ON_CALL` の診断の 4 規則と正本の例の書き換えが加わります。規則の統一を重視する場合は、案 B を選んでください。
+
+**Related**
+
+[Q-002](#q-002-文の直後のコメント行に置く形式の扱い)、[Q-001](#q-001-確認のタグの置き場所の方式)

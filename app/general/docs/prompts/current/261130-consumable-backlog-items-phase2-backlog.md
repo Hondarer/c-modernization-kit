@@ -1,11 +1,11 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-05 08:40:00 JST
+最終更新日時: 2026-12-05 12:46:01 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: `261130-consumable-backlog-items-phase2-overview.md` (全体管理文書)、`261130-consumable-backlog-items-phase2-discussion.md` (検討用 Markdown)、`261130-consumable-backlog-items-phase2-lightadr.md` (簡易 ADR)、`261130-consumable-backlog-items-phase2-design.md` (最終仕様)。いずれも削除されている場合があります。
-下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。継続案件 (BL-007、BL-008、BL-009): `../../../../../framework/makefw/docs/prompts/current/261205-makefw-windows-long-path-overview.md` (全体管理文書)、`../../../../../framework/makefw/docs/prompts/current/261205-makefw-windows-long-path-discussion.md` (検討用 Markdown)、`../../../../../framework/makefw/docs/prompts/current/261205-makefw-windows-long-path-design.md` (最終仕様)。 継続案件 (BL-002): `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-overview.md` (全体管理文書)、`../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-discussion.md` (検討用 Markdown)。 継続案件 (BL-004): `261205-test-tag-placement-overview.md` (全体管理文書)、`261205-test-tag-placement-discussion.md` (検討用 Markdown)。 継続案件 (BL-005、BL-006): `261205-test-hang-and-bin-test-skip-overview.md` (全体管理文書)、`261205-test-hang-and-bin-test-skip-discussion.md` (検討用 Markdown)。
+下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。継続案件 (BL-007、BL-008、BL-009): `../../../../../framework/makefw/docs/prompts/current/261205-makefw-windows-long-path-overview.md` (全体管理文書)、`../../../../../framework/makefw/docs/prompts/current/261205-makefw-windows-long-path-discussion.md` (検討用 Markdown)、`../../../../../framework/makefw/docs/prompts/current/261205-makefw-windows-long-path-design.md` (最終仕様)。 継続案件 (BL-002): `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-overview.md` (全体管理文書)、`../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-discussion.md` (検討用 Markdown)。 継続案件 (BL-004): `261205-test-tag-placement-overview.md` (全体管理文書)、`261205-test-tag-placement-discussion.md` (検討用 Markdown)、`261205-test-tag-placement-lightadr.md` (簡易 ADR)、`261205-test-tag-placement-design.md` (最終仕様)。 継続案件 (BL-005、BL-006): `261205-test-hang-and-bin-test-skip-overview.md` (全体管理文書)、`261205-test-hang-and-bin-test-skip-discussion.md` (検討用 Markdown)、`261205-test-hang-and-bin-test-skip-lightadr.md` (簡易 ADR)、`261205-test-hang-and-bin-test-skip-design.md` (最終仕様)。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。「整理状態」が「随時追記中」であれば、案件の作業中です。気付いた事項を追記し、第 3 ゲートの前に文書を再構築して整理します。上流文書が存在する場合は、各課題の背景と見送りの判断を上流文書で確認します。存在しない場合は、この文書を単体の残課題一覧として扱います。このファイルの残課題を参照して新たな成果物の作成または更新を始めるときは、元案件の再開とは別の作業として扱います。その開始には agree-before-implement を原則として使い、新しい全体管理文書と検討用 Markdown から開始してください。継続作業によってこのファイルの残課題を対策する場合は、このファイルや各項目の記載を削除することなく、継続作業の開始時 (全体管理文書と検討用 Markdown の作成時) から検討・設計・実装・整理の各段階において、このファイルのメタ情報、各項目の状態、および経緯と対処を随時更新することを原則とします。また、フェーズ分けした対策で対処できていない項目がある場合は、当該継続作業の backlog にも必ず転記し、最新作業の backlog を見れば残件が把握できるようにしてください。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
 -->
 
@@ -27,9 +27,9 @@
 | --- | --- | --- | --- | --- |
 | BL-002 | porterSendRecvTest の tcp_allocation_failure_test.cc のファイル名とスイート名が lowerCamelCase でない | 作業中摘出 | 低 | 検討中 (継続案件 261205-porter-test-diagnostics) |
 | BL-003 | Windows で inject ファイルやフィルター ファイルを削除しても、古いコピーが使われ続ける可能性がある (makefw の案件へ移管) | 過去 backlog からの転記 | 低 | 移管先で対策済み (makefw df3c627、記録 8eb591d) |
-| BL-004 | 確認のタグを行末に置く規則のため、120 桁を超える確認の文が不自然に折り返される | 作業中摘出 | 低 | 検討中 (継続案件 261205-test-tag-placement) |
-| BL-005 | string-catalog-filter-sampleTest の worker_stops_when_wait_fails は、mock が呼び出しを横取りしないと終わらない | 作業中摘出 | 中 | 検討中 (継続案件 261205-test-hang-and-bin-test-skip) |
-| BL-006 | Windows の bin-test で、環境に依存するスキップが想定外のスキップとして失敗に数えられる | 作業中摘出 | 低 | 検討中 (継続案件 261205-test-hang-and-bin-test-skip) |
+| BL-004 | 確認のタグを行末に置く規則のため、120 桁を超える確認の文が不自然に折り返される | 作業中摘出 | 低 | 対応中 (継続案件 261205-test-tag-placement) |
+| BL-005 | string-catalog-filter-sampleTest の worker_stops_when_wait_fails は、mock が呼び出しを横取りしないと終わらない | 作業中摘出 | 中 | 対応中 (継続案件 261205-test-hang-and-bin-test-skip) |
+| BL-006 | Windows の bin-test で、環境に依存するスキップが想定外のスキップとして失敗に数えられる | 作業中摘出 | 低 | 対応中 (継続案件 261205-test-hang-and-bin-test-skip) |
 | BL-007 | BOM のない PowerShell のスクリプトが残っている | 作業中摘出 | 低 | 対応中 (継続案件 261205-makefw-windows-long-path) |
 | BL-008 | cjson、lua、sqlite の test が libsrc と src の順序を定めず、clean の直後の make -j で mock のライブラリのリンクに失敗する | 作業中摘出 | 低 | 対応中 (継続案件 261205-makefw-windows-long-path) |
 | BL-009 | Windows で一時ディレクトリのパスが長いと、testfw の test_long_add_srcs_keeps_recipes_short が MAX_PATH の制約で失敗する | 作業中摘出 | 中 | 対応中 (継続案件 261205-makefw-windows-long-path) |
@@ -45,7 +45,7 @@
 
 - **摘出契機**: この案件の BL-008 (`certificateTest.cc` のスイートの分割) のために、porter の結合テストのファイルとスイートの対応を調べた際に気付きました。
 - **今回の見送り理由**: この案件の対象の 11 件に含まれません。
-- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-porter-test-diagnostics` (全体管理文書 `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。
+- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-porter-test-diagnostics` (全体管理文書 `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 2026-12-05 09:05 の回答で、porter の 4 か所に加えて cplat とルートの app の不適合も直し、命名の規則を `framework/testfw/docs/how-to-test.md` に明記すると合意しました (簡易 ADR `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-lightadr.md` の LADR-001 と LADR-002)。その後の全件の走査で、質問の時点で件数を示していない形 (ハイフンを含む名前、先頭が大文字のスイート名、名前が適合していて複数のスイートを持つファイル) が見つかったため、直す範囲を追加の確認項目で確かめます。最終仕様は未作成です (状態: 検討中)。
 
 ### 影響範囲とリスク
 
@@ -104,7 +104,7 @@
 
 - **摘出契機**: 統括の CI 外のチェックで clang-format の違反 (184 本) が見つかり、この案件で対処した際に気付きました。確認のマクロを含まない文は、タグを文の直前の行へ移して折り返しを避けました。確認のマクロを含む文は、検査の規則のため移せませんでした。
 - **今回の見送り理由**: 検査の規則 (docsfw の `text_style_jp_frontends.py`) と testfw のタグの規範の変更を伴い、この案件の対象の 11 件に含まれません。
-- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-test-tag-placement` (全体管理文書 `261205-test-tag-placement-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。
+- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-test-tag-placement` (全体管理文書 `261205-test-tag-placement-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 2026-12-05 09:04 に方針を合意しました。確認のタグを文の直前のコメント行にも置けるよう検査と規則を拡張し、確認の文では直後のコメント行のタグを数えないことにします。すべての第一者のテストをこの案件で一括して移行し、機械的な確認を全ファイル、Linux の局所テスト、CI の Windows で検証します。エビデンスの抽出は変更しません。同日に最終仕様 `261205-test-tag-placement-design.md` を作成しました (状態: 対応中。最終仕様の承認待ち。実装の着手は、いまのイテレーションの完了と、案件 261204-managed-system および案件 261205-porter-test-diagnostics の該当のコミットの後です)。
 
 ### 影響範囲とリスク
 
@@ -137,7 +137,7 @@
 
 - **摘出契機**: この案件の段階 4 の検証で、string-catalog-sample の `make test` が止まり、原因を調べました。この案件の変更 (タグのコメントと clang-format) は、コメントと空白を除くとコードが同じです。
 - **今回の見送り理由**: テストの作りの変更で、この案件の対象の 11 件に含まれません。
-- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-test-hang-and-bin-test-skip` (全体管理文書 `261205-test-hang-and-bin-test-skip-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。
+- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-test-hang-and-bin-test-skip` (全体管理文書 `261205-test-hang-and-bin-test-skip-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 2026-12-05 09:06 の回答で、方針を合意しました (簡易 ADR `261205-test-hang-and-bin-test-skip-lightadr.md` の LADR-001 と LADR-002)。このテストに見張りのスレッドと停止用の関数を加える対策と、testfw の実行スクリプトにテスト 1 件あたりの上限時間を設ける対策の、両方を行います。上限時間は既定で有効にし、変数で延長と無効化ができるようにします。 2026-12-05 に最終仕様 (`261205-test-hang-and-bin-test-skip-design.md`) を作成しました (状態: 対応中。第 2 ゲートの承認待ち)。確定した方針は、テストに上限時間 10 秒の見張りのスレッドを置き、inject に停止用の関数 `test_filter_sample_request_worker_stop()` を追加することと、testfw の `exec_test_c_cpp.sh` に変数 `TESTFW_TEST_TIMEOUT` (既定で 300 秒、0 で無効) による上限時間を設けることです。
 
 ### 影響範囲とリスク
 
@@ -173,7 +173,7 @@
 
 - **摘出契機**: この案件の U11、U12、U18 の Windows 側の検証で見つかりました。どちらも、この案件で変えていないファイルで起きています。
 - **今回の見送り理由**: 以前からの問題で、この案件の対象の 11 件に含まれません。
-- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-test-hang-and-bin-test-skip` (全体管理文書 `261205-test-hang-and-bin-test-skip-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。
+- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-test-hang-and-bin-test-skip` (全体管理文書 `261205-test-hang-and-bin-test-skip-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 2026-12-05 09:06 の回答で、方針を合意しました (簡易 ADR `261205-test-hang-and-bin-test-skip-lightadr.md` の LADR-003 から LADR-005)。`test_ident_batch.py` は、偽のコンパイルへ置き換えて `cc` への依存とスキップをなくします。シンボリック リンクのスキップは、`run-bin-tests.py` に権限に依存するスキップのタグを加え、手元では想定どおり、CI では失敗として扱います。受入には、Windows 側のセッションでの実行の確認を必須にします。着手は、案件 `261205-makefw-windows-long-path` の完了の後です。 2026-12-05 に最終仕様 (`261205-test-hang-and-bin-test-skip-design.md`) を作成しました (状態: 対応中。第 2 ゲートの承認待ち)。確定した方針は、`test_ident_batch.py` のコンパイルの行を偽のコンパイルへ置き換えることと、`run-bin-tests.py` に `[Privilege]` のタグ (環境変数 `CI` が空でなければ失敗、手元では想定どおり) を加え、`test_subprocedure_reports.py` と `app/general/bin_test/test_check_c_topdown.py` のシンボリック リンクのスキップに適用することです。
 
 ### 影響範囲とリスク
 

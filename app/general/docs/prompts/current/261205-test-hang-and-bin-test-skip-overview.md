@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-05 09:13:48 JST
+最終更新日時: 2026-12-05 12:46:01 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261130-consumable-backlog-items-phase2-backlog.md` (BL-005、BL-006)。削除されている場合があります。
@@ -21,35 +21,35 @@
 
 検討用 Markdown の版: 1
 
-状態: 検討中
+状態: 最終仕様の承認待ち
 
 ## 作業 WBS と進捗管理
 
 小項目 (末端項目) 1 件ごとに、着手直前と完了直後にこの文書を更新します。決定事項は簡易 ADR に、見送り事項や範囲外の気付きは残課題一覧 (`261205-test-hang-and-bin-test-skip-backlog.md`) に記録します。対策元の残課題一覧 (phase2 の BL-005 と BL-006) の状態と経緯も、進行に応じて随時更新します。
 
-項目 4 の作業対象は、現時点の見込みです。Q&A の回答に応じて見直します。
+項目 4 の作業対象は、2026-12-05 の回答に合わせて見直しました。書き込み先のファイルの一覧は、最終仕様に記載します。
 
 凡例: ⏸️ 未着手、🔄 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる項目の末尾に `← **CURRENT**` を付けます。
 
-- 🔄 1. 検討用 Markdown のための情報収集と質問の実施
+- ✅ 1. 検討用 Markdown のための情報収集と質問の実施
     - ✅ 1.1. 前提条件と要求事項の調査 (止まるテストの作り、testfw の上限時間の有無、`run-bin-tests.py` のスキップの判定、2 つのテストのスキップの条件、CI の Windows のログ。対策元の BL-005 と BL-006 を「検討中」へ更新し、継続案件の開始を記録)
     - ✅ 1.2. 課題・論点の抽出と確認項目 ([Q-001](261205-test-hang-and-bin-test-skip-discussion.md#q-001-終わらないテストを有限の時間で失敗させる手段) から [Q-005](261205-test-hang-and-bin-test-skip-discussion.md#q-005-手元の-windows-での確認の要否)) の作成
     - ✅ 1.3. Q&A ターンごとのユーザー回答の受付と記録 (JST 日時、Git ユーザー名) (09:13 に回答を記録。全 Q が解決済み)
-    - 🔄 1.4. 回答に基づく前提・制約の検証、簡易 ADR への決定事項の反映、WBS の見直し、対策元 backlog への合意方針の反映 ← **CURRENT**
-- ⏸️ 2. 前提合意と残懸念の解消 (第 1 ゲート: 最終仕様作成への着手)
-    - ⏸️ 2.1. 全論点に対する未解決事項および質問の解消確認
-    - ⏸️ 2.2. 方針・前提条件の合意確定
-- ⏸️ 3. 最終仕様の作成と承認の受付
-    - ⏸️ 3.1. `261205-test-hang-and-bin-test-skip-design.md` の作成 (testfw の上限時間を設ける場合は、全テストの所要時間の最大値の集計と既定の値の提示を含む。対策元 backlog の状態を「対応中」へ更新)
-    - ⏸️ 3.2. 最終仕様における受入条件と整合性の確認
-    - ⏸️ 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート)
+    - ✅ 1.4. 回答に基づく前提・制約の検証、簡易 ADR への決定事項の反映、WBS の見直し、対策元 backlog への合意方針の反映 (LADR-001 から LADR-005 を記録。項目 4 を回答に合わせて見直し。対策元の BL-005 と BL-006 に合意した方針を追記)
+- ✅ 2. 前提合意と残懸念の解消 (第 1 ゲート: 最終仕様作成への着手)
+    - ✅ 2.1. 全論点に対する未解決事項および質問の解消確認 (Q-001 から Q-005 がすべて解決済み。追加の質問なし)
+    - ✅ 2.2. 方針・前提条件の合意確定 (簡易 ADR の 5 件の決定が、解決済みの Q の回答と一致することを確認。合意版は検討用 Markdown の版 1)
+- 🚫 3. 最終仕様の作成と承認の受付
+    - ✅ 3.1. `261205-test-hang-and-bin-test-skip-design.md` の作成 (CI の run 47219446999 の成果物から全テストの所要時間の最大値を集計し、既定の値として 300 秒を提示。対策元 backlog の状態を「対応中」へ更新)
+    - ✅ 3.2. 最終仕様における受入条件と整合性の確認 (受入条件 AC-01 から AC-12 を、Linux の局所テスト、Windows 側のセッションへの依頼、CI に対応づけた。書き込み先のファイルと行番号を、ルート 5b6312c5、testfw ccd54c1、makefw c7c82ae の作業ツリーで確認)
+    - 🚫 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (ユーザーの承認待ち。統括がほかの案件とまとめて承認を依頼する) ← **CURRENT**
 - ⏸️ 4. 承認された最終仕様に従った作業の実施
-    - ⏸️ 4.1. BL-005: `app/string-catalog-sample/test/src/cmd/string-catalog-filter-sampleTest/` の `string-catalog-filter-sampleTest.cc`、`string-catalog-filter-sample.inject.c`、`string-catalog-filter-sample.inject.h` の変更 (Q-001 が案 A または案 C の場合)
-    - ⏸️ 4.2. BL-005: testfw のテスト 1 件あたりの上限時間 (`framework/testfw/bin_internal/exec_test_c_cpp.sh` など、testfw の単体テスト、`framework/testfw/docs/how-to-test.md`) (Q-001 が案 B または案 C の場合)
-    - ⏸️ 4.3. BL-006: `framework/makefw/bin_test/test_ident_batch.py` の変更 (Q-003 の回答による)
-    - ⏸️ 4.4. BL-006: `framework/testfw/bin_test/test_subprocedure_reports.py`、`app/general/bin_internal/run-bin-tests.py` とその単体テスト、`app/general/docs/workspace-agent-workflow.md` の変更 (Q-004 の回答による)
-    - ⏸️ 4.5. 局所テスト (string-catalog-sample の `make test`、`make bin-test` の対象の群、testfw を変えた場合は testfw の局所テスト) と `.warn` の確認
-    - ⏸️ 4.6. Windows の確認 (CI の Windows の bin-test。Q-005 が案 A の場合は、Windows 側のセッションでの対象の `bin_test` の実行)
+    - ⏸️ 4.1. BL-005: `app/string-catalog-sample/test/src/cmd/string-catalog-filter-sampleTest/` の `string-catalog-filter-sampleTest.cc`、`string-catalog-filter-sample.inject.c`、`string-catalog-filter-sample.inject.h` の変更 (見張りのスレッドと停止用の関数)
+    - ⏸️ 4.2. BL-005: testfw のテスト 1 件あたりの上限時間 (`framework/testfw/bin_internal/exec_test_c_cpp.sh`、testfw の単体テスト `framework/testfw/bin_test/test_exec_timeout.py` の新設、`framework/testfw/docs/how-to-test.md`)
+    - ⏸️ 4.3. BL-006: `framework/makefw/bin_test/test_ident_batch.py` の偽のコンパイルへの置き換え (案件 `261205-makefw-windows-long-path` の完了後)
+    - ⏸️ 4.4. BL-006: 権限に依存するスキップのタグ (`app/general/bin_internal/run-bin-tests.py`、`app/general/bin_test/test_run_bin_tests_python.py`、`framework/testfw/bin_test/test_subprocedure_reports.py`、`app/general/bin_test/test_check_c_topdown.py`、`app/general/docs/workspace-agent-workflow.md`) (案件 `261205-makefw-windows-long-path` の完了後)
+    - ⏸️ 4.5. 局所テスト (string-catalog-sample の `make test`、testfw の局所テスト、`make bin-test` の対象の群) と `.warn` の確認
+    - ⏸️ 4.6. Windows の確認 (Windows 側のセッションへの依頼による対象の `bin_test` の実行と、CI の Windows の bin-test と通常のテスト)
     - ⏸️ 4.7. 受入条件への適合確認
     - ⏸️ 4.8. 簡易 ADR の最終確認
     - ⏸️ 4.9. 残課題一覧の再構築と整理、対策元 backlog の最終状態の確定
@@ -59,7 +59,7 @@
 
 ## 対象と参照資料
 
-対象成果物 (見込み): string-catalog-sample のテストの 3 ファイル、`framework/testfw/bin_internal/exec_test_c_cpp.sh` と testfw の文書、`framework/makefw/bin_test/test_ident_batch.py`、`framework/testfw/bin_test/test_subprocedure_reports.py`、`app/general/bin_internal/run-bin-tests.py`、`app/general/docs/workspace-agent-workflow.md`。回答により増減します。
+対象成果物: string-catalog-sample のテストの 3 ファイル、`framework/testfw/bin_internal/exec_test_c_cpp.sh`、`framework/testfw/bin_test/test_exec_timeout.py` (新規)、`framework/testfw/bin_test/test_subprocedure_reports.py`、`framework/testfw/docs/how-to-test.md`、`framework/makefw/bin_test/test_ident_batch.py`、`app/general/bin_internal/run-bin-tests.py`、`app/general/bin_test/test_run_bin_tests_python.py`、`app/general/bin_test/test_check_c_topdown.py`、`app/general/docs/workspace-agent-workflow.md`。
 
 今回の対象範囲: phase2 の BL-005 (mock が効かないと終わらないテスト) と BL-006 (Windows の bin-test の想定外のスキップ)。どちらも、テストの実行の結果が環境や構成の乱れで「終わらない」または「常に失敗」になる問題で、1 案件にまとめます。mock のヘッダーの変更の後に古いライブラリとリンクする原因そのもの (ビルドの依存関係) は、この案件の対象外です。
 
@@ -76,19 +76,22 @@
 並行する案件との書き込み先の関係:
 
 - 案件 `261205-makefw-windows-long-path`: `framework/makefw/bin_test` と `framework/testfw/bin_test` が重なります。上のとおり、完了後に着手します。
-- 同時に作成した案件 `261205-test-tag-placement`: `string-catalog-filter-sampleTest.cc` が重なります (相手は確認のタグの一括の移動)。この案件の変更を先に行います。testfw の変更先は、相手が docsfw の検査と testfw の文書、この案件が testfw の実行スクリプトで、ファイルは重なりません。
+- 同時に作成した案件 `261205-test-tag-placement`: `string-catalog-filter-sampleTest.cc` が重なります (相手は確認のタグの一括の移動)。統括が定めた順序に従い、相手を先にします。この案件が加える確認の行は、新しいタグの規則で書きます。testfw の変更先は、ファイルが重なりません。
+- 案件 `261205-porter-test-diagnostics`: `framework/testfw/docs/how-to-test.md` を別の節で共有します。相手を先にします。
+- 案件 `261205-checker-run-workflow`: `app/general/docs/workspace-agent-workflow.md` を別の節で共有します。同時に編集せず、直列にします。
+- 案件 `261205-c-checker-followup`: `app/general/bin_test/test_check_c_topdown.py` が重なります (この案件はスキップの理由の 1 行)。同時に編集せず、直列にします。
 - 案件 `261204-managed-system` (cplat) とは、書き込み先が重なりません。
 
 ## 観点別の確認
 
 | 観点 | 状態 | 根拠・関連 Q |
 | --- | --- | --- |
-| 目的・利用者 | 未解決 | make とテストを実行する開発者とエージェント。停止への対策の手段は [Q-001](261205-test-hang-and-bin-test-skip-discussion.md#q-001-終わらないテストを有限の時間で失敗させる手段) |
-| 範囲・境界 | 未解決 | 1 つのテストの修正と testfw の共通の対策の境界は [Q-001](261205-test-hang-and-bin-test-skip-discussion.md#q-001-終わらないテストを有限の時間で失敗させる手段)。スキップの扱いは [Q-003](261205-test-hang-and-bin-test-skip-discussion.md#q-003-test_ident_batch-の-cc-への依存の扱い) と [Q-004](261205-test-hang-and-bin-test-skip-discussion.md#q-004-シンボリック-リンクを作れない環境のスキップの扱い) |
-| 入力・根拠 | 確認済み | テストと製品のコード、`run-bin-tests.py`、2 つのテスト、CI のログを 2026-12-05 に確認 (検討用 Markdown の各 Context)。全テストの所要時間の最大値は未測定で、最終仕様の作成時に集計 |
-| 整合性・依存関係 | 未解決 | 「スキップを成功に見せない」方針 (`workspace-agent-workflow.md`) との整合は [Q-003](261205-test-hang-and-bin-test-skip-discussion.md#q-003-test_ident_batch-の-cc-への依存の扱い) と [Q-004](261205-test-hang-and-bin-test-skip-discussion.md#q-004-シンボリック-リンクを作れない環境のスキップの扱い)。上限時間の既定は [Q-002](261205-test-hang-and-bin-test-skip-discussion.md#q-002-testfw-の上限時間の既定の扱い) |
-| 実現性・例外 | 未解決 | 正常でも時間のかかるテストの扱いは [Q-002](261205-test-hang-and-bin-test-skip-discussion.md#q-002-testfw-の上限時間の既定の扱い)。CI では BL-006 が再現しない点は確認済み |
-| 受入条件・検証 | 未解決 | [Q-005](261205-test-hang-and-bin-test-skip-discussion.md#q-005-手元の-windows-での確認の要否) |
+| 目的・利用者 | 確認済み | make とテストを実行する開発者とエージェント。停止への対策の手段は [Q-001](261205-test-hang-and-bin-test-skip-discussion.md#q-001-終わらないテストを有限の時間で失敗させる手段) で決定 (LADR-001) |
+| 範囲・境界 | 確認済み | 1 つのテストの修正と testfw の共通の対策の両方を行う ([Q-001](261205-test-hang-and-bin-test-skip-discussion.md#q-001-終わらないテストを有限の時間で失敗させる手段))。スキップの扱いは [Q-003](261205-test-hang-and-bin-test-skip-discussion.md#q-003-test_ident_batch-の-cc-への依存の扱い) と [Q-004](261205-test-hang-and-bin-test-skip-discussion.md#q-004-シンボリック-リンクを作れない環境のスキップの扱い) で決定 (LADR-003、LADR-004)。同じ形のスキップは、全 `bin_test/` の検索で 2 件 (簡易 ADR の LADR-004 の「得られた事実」) |
+| 入力・根拠 | 確認済み | テストと製品のコード、`run-bin-tests.py`、2 つのテスト、CI のログを 2026-12-05 に確認 (検討用 Markdown の各 Context)。全テストの所要時間の最大値は、CI の run 47219446999 の成果物から集計 (簡易 ADR の LADR-002 の「得られた事実」) |
+| 整合性・依存関係 | 確認済み | 「スキップを成功に見せない」方針 (`workspace-agent-workflow.md`) との整合は [Q-003](261205-test-hang-and-bin-test-skip-discussion.md#q-003-test_ident_batch-の-cc-への依存の扱い) と [Q-004](261205-test-hang-and-bin-test-skip-discussion.md#q-004-シンボリック-リンクを作れない環境のスキップの扱い) で決定。上限時間の既定は [Q-002](261205-test-hang-and-bin-test-skip-discussion.md#q-002-testfw-の上限時間の既定の扱い) で決定 (LADR-002)。並行する案件との書き込み先とコミットの順序は最終仕様に記載 |
+| 実現性・例外 | 確認済み | 正常でも時間のかかるテストは、既定の値の余裕と、変数による延長と無効化で扱う ([Q-002](261205-test-hang-and-bin-test-skip-discussion.md#q-002-testfw-の上限時間の既定の扱い))。CI では BL-006 が再現しない点は確認済み |
+| 受入条件・検証 | 確認済み | Windows 側のセッションでの確認を必須とする ([Q-005](261205-test-hang-and-bin-test-skip-discussion.md#q-005-手元の-windows-での確認の要否)、LADR-005)。受入条件は最終仕様に記載 |
 
 ## 質問一覧
 
@@ -96,23 +99,23 @@
 
 | Q-ID | 論点 | 状態 | 依存・関連 | 反映先の決定 |
 | --- | --- | --- | --- | --- |
-| [Q-001](261205-test-hang-and-bin-test-skip-discussion.md#q-001-終わらないテストを有限の時間で失敗させる手段) | 終わらないテストを有限の時間で失敗させる手段 | 解決済み | Q-002 の前提 | 未反映 |
-| [Q-002](261205-test-hang-and-bin-test-skip-discussion.md#q-002-testfw-の上限時間の既定の扱い) | testfw の上限時間の既定の扱い | 解決済み | Q-001 が案 B または案 C の場合だけ有効 | 未反映 |
-| [Q-003](261205-test-hang-and-bin-test-skip-discussion.md#q-003-test_ident_batch-の-cc-への依存の扱い) | test_ident_batch の cc への依存の扱い | 解決済み | Q-005 | 未反映 |
-| [Q-004](261205-test-hang-and-bin-test-skip-discussion.md#q-004-シンボリック-リンクを作れない環境のスキップの扱い) | シンボリック リンクを作れない環境のスキップの扱い | 解決済み | Q-005 | 未反映 |
-| [Q-005](261205-test-hang-and-bin-test-skip-discussion.md#q-005-手元の-windows-での確認の要否) | 手元の Windows での確認の要否 | 解決済み | Q-003、Q-004 | 未反映 |
+| [Q-001](261205-test-hang-and-bin-test-skip-discussion.md#q-001-終わらないテストを有限の時間で失敗させる手段) | 終わらないテストを有限の時間で失敗させる手段 | 解決済み | Q-002 の前提 | LADR-001 |
+| [Q-002](261205-test-hang-and-bin-test-skip-discussion.md#q-002-testfw-の上限時間の既定の扱い) | testfw の上限時間の既定の扱い | 解決済み | Q-001 が案 B または案 C の場合だけ有効 | LADR-002 |
+| [Q-003](261205-test-hang-and-bin-test-skip-discussion.md#q-003-test_ident_batch-の-cc-への依存の扱い) | test_ident_batch の cc への依存の扱い | 解決済み | Q-005 | LADR-003 |
+| [Q-004](261205-test-hang-and-bin-test-skip-discussion.md#q-004-シンボリック-リンクを作れない環境のスキップの扱い) | シンボリック リンクを作れない環境のスキップの扱い | 解決済み | Q-005 | LADR-004 |
+| [Q-005](261205-test-hang-and-bin-test-skip-discussion.md#q-005-手元の-windows-での確認の要否) | 手元の Windows での確認の要否 | 解決済み | Q-003、Q-004 | LADR-005 |
 
 ## 対象成果物と合意版
 
 最終決定事項 (最終仕様) の設計書: `261205-test-hang-and-bin-test-skip-design.md`
 
-検討用 Markdown の合意版 (第 1 ゲート): 未確定 (残懸念なし確認時に確定)
+検討用 Markdown の合意版 (第 1 ゲート): 版 1 (2026-12-05 に残懸念なしを確認)
 
 最終仕様 (design.md) の合意版 (第 2 ゲート): 未承認
 
-更新予定の成果物: 未確定
+更新予定の成果物: ルートは、string-catalog-sample のテストの 3 ファイル (`string-catalog-filter-sampleTest.cc`、`string-catalog-filter-sample.inject.c`、`string-catalog-filter-sample.inject.h`)、`app/general/bin_internal/run-bin-tests.py`、`app/general/bin_test/test_run_bin_tests_python.py`、`app/general/bin_test/test_check_c_topdown.py`、`app/general/docs/workspace-agent-workflow.md`。framework/testfw は、`bin_internal/exec_test_c_cpp.sh`、`bin_test/test_exec_timeout.py` (新規)、`bin_test/test_subprocedure_reports.py`、`docs/how-to-test.md`。framework/makefw は、`bin_test/test_ident_batch.py`。詳細は最終仕様の「書き込み先のファイル」に記載
 
-受入条件: 未確定
+受入条件: 最終仕様の AC-01 から AC-12 (12 件)。Linux の局所テストが 9 件 (うち 2 件は CI でも確認)、Windows 側のセッションへの依頼が 1 件 (AC-10)、CI だけで確かめるものが 2 件 (AC-07、AC-11)
 
 ## 経緯
 
@@ -120,6 +123,10 @@
 | --- | --- | --- |
 | 2026-12-05 08:30 | 案件の開始 | 次のイテレーションに向けて、統括の指示で全体管理文書と検討用 Markdown を先行して作成。対策元は phase2 の BL-005 と BL-006。実装の着手は、いまのイテレーションの完了後 (BL-006 は案件 `261205-makefw-windows-long-path` の完了後) |
 | 2026-12-05 09:13 | ユーザーの回答の記録 | 全問とも推奨案 (Q-001 は C)。Q-005 で Windows 側のセッションでの確認が必須。全 Q を解決済みとして記録 |
+| 2026-12-05 12:42 | 簡易 ADR の作成と WBS の見直し | 回答の検証を終え、決定 5 件を `261205-test-hang-and-bin-test-skip-lightadr.md` に記録。項目 4 の作業対象を回答に合わせて見直し、対策元の BL-005 と BL-006 に合意した方針を追記 |
+| 2026-12-05 12:43 | 第 1 ゲートの通過 | 全 Q が解決済みで、未解決の懸念がないことを確認。観点別の確認をすべて確認済みとし、検討用 Markdown の合意版を版 1 として記録。最終仕様の作成に着手 |
+| 2026-12-05 12:46 | 最終仕様の作成 | `261205-test-hang-and-bin-test-skip-design.md` を作成。対策元の BL-005 と BL-006 を「対応中」へ更新 |
+| 2026-12-05 12:46 | 最終仕様の承認の依頼の準備 | 受入条件と整合性の確認を終え、第 2 ゲートの承認待ち。並行する案件との書き込み先の関係を、統括が定めた順序に合わせて更新 |
 
 ## 反映と検証の記録
 

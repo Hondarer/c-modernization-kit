@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 検討用 Markdown (discussion)
-最終更新日時: 2026-12-05 09:39:17 JST
-最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
+最終更新日時: 2026-12-05 15:58:00 JST
+最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: `261205-process-orchestration-sample-backlog-phase3-overview.md` (全体管理文書)。削除されている場合があります。
 下流文書: `261205-process-orchestration-sample-backlog-phase3-lightadr.md` (簡易 ADR)、`261205-process-orchestration-sample-backlog-phase3-design.md` (最終仕様)、`261205-process-orchestration-sample-backlog-phase3-backlog.md` (残課題一覧)。未作成の場合や、削除されている場合があります。
@@ -1196,3 +1196,315 @@ IPC の機能仕様 (`docs/functional-spec/ipc.md`) を cplat へ移す際、要
 **Related**
 
 [Q-020](#q-020-テストの分け方)
+
+### Q-022 移設の際のメモリの確保の関数の扱い
+
+**Status**
+
+未回答
+
+**Question**
+
+汎用 IPC のソースが直接呼ぶ `malloc`、`calloc`、`free` を、cplat の確保の関数 (`cplat_malloc` 系) へ置き換えますか。置き換える場合、いつ行いますか。
+
+**Context**
+
+- **経緯と背景**: 回答の検証 (2026-12-05) で、[Q-018](#q-018-移設と不具合の修正の順序) の回答 A「振る舞いを変えずに移す」と、cplat の規範の間に食い違いが見つかりました。行番号と件数は、ルート 5b6312c5、`app/cplat` 55a19892 で確かめたものです。
+- **前提**: [Q-019](#q-019-機能仕様の要件-id-と-uuid-の扱い) の補足「全体としては cplat であり、カテゴリ ipc のみ cplat のサブ DLL である」に従い、`cplat_ipc` を cplat のカテゴリの 1 つとして扱います。
+- **現状**:
+    - 移設の対象の IPC のソースは、`prod/libsrc/process_orchestration/ipc/` の `.c` の 9 ファイルです ([Q-014](#q-014-汎用-ipc-を-cplat-へ移す際の格納先) の Context の「8 ファイル」は、`ipc_win_security.c` を数えていませんでした。正しくは 9 ファイルです)。
+    - このうち 6 ファイルに、`malloc`、`calloc`、`free` の呼び出しを含む行が合計 72 行あります (`ipc_server.c` 18 行、`ipc_transport_unix_linux.c` 15 行、`ipc_transport_unix_windows.c` 15 行、`ipc_transport_pipe_windows.c` 12 行、`ipc_win_security.c` 7 行、`ipc_client.c` 5 行)。`realloc` はありません。
+    - `app/cplat/docs/coding-guideline.md` の標準関数の代替の表 (569 行から 571 行) は、`malloc` と `calloc` を `cplat_malloc`、`cplat_malloc_zerofill`、`cplat_calloc` へ、`free` を `cplat_free` へ置き換えると定めています。`free` の理由は、共有ライブラリの境界を越えた際の C ランタイムのヒープの不整合です。
+    - IPC のテストは、testfw の `mock_libc` で確保の失敗を注入しています (例: `test/src/libprocess_orchestrationTest/ipcServerTest/makepart.mk` の `LIBS += mock_libc` と `TESTFW_MOCK_STDLIB_FREE`)。`mock_cplat` には、`cplat_malloc`、`cplat_calloc`、`cplat_free` の mock があります (`app/cplat/test/include/mock_cplat.h` の 319 行から 324 行)。
+- **各案の違い**:
+    - 案 A: 移設と同じ変更で、`cplat_*` へ置き換えます。移設の差分に、名前の変更と、確保の関数の変更が混ざります。テストの失敗の注入先も、同じ変更で `mock_libc` から `mock_cplat` へ変えます。
+    - 案 B: 名前と配置だけを変えて移します。cplat の中に、規範に合わないコード (72 行) が入ります。置き換えは、残課題に記録します。
+    - 案 C: 移設の前に、この app の中で `cplat_*` へ置き換え、テストの注入先も変えて、合格を確かめます。その後の移設は、名前と配置の変更だけになります。cplat には、規範に合うコードだけが入ります。作業の段階が 1 つ増えます。
+- **どの案でも**: 確保に失敗した場合の結果コードと解放の順序は、変えません。Windows で `mock_cplat` を使うテストは、cplat のインポート ライブラリをリンクできないため ([Q-020](#q-020-テストの分け方) で移すテストのリンクの設定に影響します)、注入先を変えるテストの数だけ、リンクの設定の確認が増えます。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: 移設と同じ変更で、`cplat_*` へ置き換える。
+- [ ] B: 名前と配置だけを変えて移し、置き換えは残課題にする。
+- [ ] C: (推奨) 移設の前に、この app の中で置き換えてテストを通し、その後に移す。
+- [ ] D: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: C  
+優先した基準: 移設を「名前と配置の変更だけ」に保つこと ([Q-018](#q-018-移設と不具合の修正の順序) の回答 A) と、cplat に規範に合わないコードを入れないことを優先しました。次に、失敗の原因の切り分けやすさを考慮しました。  
+理由: 案 C は、置き換えの正しさを、この app の既存のテストで先に確かめられます。案 A は、移設の差分に振る舞いに関わる変更が混ざり、既存のテストの合格を移設の正しさの根拠にしにくくなります。案 B は、cplat の規範への不適合を cplat の中に残します。
+
+**Related**
+
+[Q-014](#q-014-汎用-ipc-を-cplat-へ移す際の格納先)、[Q-018](#q-018-移設と不具合の修正の順序)、[Q-020](#q-020-テストの分け方)、[Q-023](#q-023-公開関数の呼び出し規約)、[Q-024](#q-024-cplat-と重なる処理の整理)
+
+### Q-023 公開関数の呼び出し規約
+
+**Status**
+
+未回答
+
+**Question**
+
+`cplat_ipc` の公開関数の Windows の呼び出し規約を、cplat の `CPLAT_API` (`__stdcall`) に合わせますか。
+
+**Context**
+
+- **経緯と背景**: 回答の検証 (2026-12-05) で、現在の IPC の公開関数と cplat の公開関数で、Windows の呼び出し規約が異なることが分かりました。
+- **前提**: [Q-019](#q-019-機能仕様の要件-id-と-uuid-の扱い) の補足「全体としては cplat であり、カテゴリ ipc のみ cplat のサブ DLL である」に従い、`cplat_ipc` を cplat のカテゴリの 1 つとして扱います。
+- **現状**:
+    - IPC の公開関数は 9 個で、`POS_EXPORT int POS_API pos_ipc_call(...)` の形で宣言しています (`prod/include/process_orchestration/ipc.h` の 204 行から 347 行)。`POS_API` は、Windows で `__cdecl` です (`prod/include/process_orchestration/export.h` の 31 行)。
+    - cplat の公開関数は、`CPLAT_EXPORT int CPLAT_API cplat_xxx(...)` の形で宣言します。`CPLAT_API` は、Windows で `__stdcall` です (`app/cplat/prod/include/cplat/cplat_export.h` の 50 行から 56 行の説明)。
+    - cplat の公開のコールバック型 (例: `app/cplat/prod/include/cplat/service/service.h` の 81 行の `cplat_service_on_start_fn`) は、呼び出し規約を付けていません。IPC のハンドラーの型 (`ipc.h` の 154 行の `pos_ipc_handler_fn`) も、付けていません。
+    - Linux では、どちらのマクロも空に展開されます。
+- **各案の違い**:
+    - 案 A: `cplat_ipc` の公開関数を、cplat と同じ規約 (`__stdcall`) で宣言します。エクスポートの制御と規約のマクロは、cplat の仕組み (`cplat/base/dll_exports.h`) で `cplat_ipc` 用に定義します。ハンドラーの型は、cplat のコールバック型と同じく、規約を付けません。Windows の 32 ビットのビルドでは、関数の装飾名が変わります。
+    - 案 B: `__cdecl` を維持します。cplat のカテゴリの中で、ipc だけ規約が異なります。
+- **どの案でも**: `cplat_ipc` は libcplat と別の DLL のため、エクスポートの制御のマクロ (`CPLAT_EXPORTS` に相当するもの) は、libcplat と別に設けます。これは、別の DLL にする決定 ([Q-014](#q-014-汎用-ipc-を-cplat-へ移す際の格納先)) から決まる事項で、この質問の対象ではありません。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) cplat の `CPLAT_API` と同じ規約 (`__stdcall`) にする。
+- [ ] B: `__cdecl` を維持する。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: cplat の公開 API の設計の統一を優先しました。  
+理由: [Q-019](#q-019-機能仕様の要件-id-と-uuid-の扱い) の補足のとおり、ipc を cplat のカテゴリとして扱うなら、利用者から見た宣言の形は、ほかのカテゴリと同じであるほうが一貫します。この app の外に `pos_ipc_*` の利用者はなく (2026-12-05 に `app/` を検索して確認)、規約の変更の影響は、この app の呼び出し側の再コンパイルに限られます。
+
+**Related**
+
+[Q-014](#q-014-汎用-ipc-を-cplat-へ移す際の格納先)、[Q-019](#q-019-機能仕様の要件-id-と-uuid-の扱い)、[Q-022](#q-022-移設の際のメモリの確保の関数の扱い)
+
+### Q-024 cplat と重なる処理の整理
+
+**Status**
+
+未回答
+
+**Question**
+
+汎用 IPC の内部の処理のうち、cplat の既存の処理と目的が重なるもの (期限の計算、ユーザーの取得と比較) を、移設の際に cplat の処理へ寄せますか。
+
+**Context**
+
+- **経緯と背景**: 対策元の BL-005 の着手前の調査 (2026-12-03) は、「期限処理、アカウントの取得と比較には、cplat の既存処理との整理が必要」と指摘していました。回答済みの Q は、この点を扱っていません。
+- **前提**: [Q-019](#q-019-機能仕様の要件-id-と-uuid-の扱い) の補足「全体としては cplat であり、カテゴリ ipc のみ cplat のサブ DLL である」に従い、`cplat_ipc` を cplat のカテゴリの 1 つとして扱います。
+- **現状**:
+    - 移設の対象の IPC のソースは、`prod/libsrc/process_orchestration/ipc/` の `.c` の 9 ファイルです ([Q-014](#q-014-汎用-ipc-を-cplat-へ移す際の格納先) の Context の「8 ファイル」は、`ipc_win_security.c` を数えていませんでした。正しくは 9 ファイルです)。
+    - 期限の計算: `prod/libsrc/process_orchestration/ipc/ipc_deadline.c` (155 行) は、時間幅の検査、単調時計の期限の計算、OS の待機の値への変換を持ちます。cplat には、同じ目的の `app/cplat/prod/include_internal/cplat/base/wait_deadline.h` があります。これは cplat の内部ヘッダーで、`static inline` の関数だけを持ち、cplat の公開の時計の関数を呼びます。
+    - ユーザーの取得と比較: `prod/libsrc/process_orchestration/ipc/ipc_win_security.c` (239 行) は、自プロセスと相手のプロセス (PID から `OpenProcess` で開く。159 行) のトークンのユーザーを `GetTokenInformation` で取得して比べます。cplat の公開の `app/cplat/prod/include/cplat/account/account.h` には、現在のプロセスのアカウントの取得 (`cplat_account_get_current`、117 行) と比較 (`cplat_account_id_equals`、252 行) があります。PID を指定して別のプロセスのアカウントを取得する公開の関数があるかは、未確認です。
+    - [Q-014](#q-014-汎用-ipc-を-cplat-へ移す際の格納先) の Context は、「IPC は libcplat の公開 API だけを使い、cplat の内部ヘッダーには依存しない」ことを、別の DLL にできる根拠にしていました。
+- **各案の違い**:
+    - 案 A: そのまま移します。`cplat_ipc` の中に、cplat と目的が重なる処理が残ります。重なりの整理は、残課題に記録します。移設は、名前と配置の変更だけに保てます。
+    - 案 B: cplat の公開 API で置き換えられる部分だけ、置き換えます。対象は、公開 API で表せるユーザーの取得と比較に限ります。期限の計算は、内部ヘッダーのため対象外です。置き換えられる範囲の調査が、着手の前に要ります。
+    - 案 C: `cplat_ipc` のビルドに、cplat の内部ヘッダー (`prod/include_internal/`) の利用を認め、期限の計算を `wait_deadline.h` へ寄せます。同じ cplat の中の DLL として、内部ヘッダーを共有します。「公開 API だけに依存する」という [Q-014](#q-014-汎用-ipc-を-cplat-へ移す際の格納先) の前提が変わります。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) そのまま移し、重なりの整理は残課題にする。
+- [ ] B: cplat の公開 API で置き換えられる部分だけ、置き換える。
+- [ ] C: `cplat_ipc` に cplat の内部ヘッダーの利用を認め、期限の計算も寄せる。
+- [ ] D: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 移設で振る舞いを変えないこと ([Q-018](#q-018-移設と不具合の修正の順序) の回答 A) と、「公開 API だけに依存する」という境界 ([Q-014](#q-014-汎用-ipc-を-cplat-へ移す際の格納先)) の維持を優先しました。  
+理由: 案 B と案 C は、移設の差分に処理の置き換えが混ざります。案 B は、相手のプロセスのアカウントを公開 API で取得できるかが未確認で、置き換えられる範囲を現時点で示せません。案 C は、内部ヘッダーの `static inline` の関数を取り込むだけで実現できますが、依存の境界の考え方を変えます。cplat の中に重なりを残さないことを優先する場合は、案 C が合います。
+
+**Related**
+
+[Q-014](#q-014-汎用-ipc-を-cplat-へ移す際の格納先)、[Q-018](#q-018-移設と不具合の修正の順序)、[Q-022](#q-022-移設の際のメモリの確保の関数の扱い)
+
+### Q-025 cplat_ipc の公開関数の mock の置き場所
+
+**Status**
+
+未回答
+
+**Question**
+
+`cplat_ipc` の公開関数の mock を、どこに用意しますか。
+
+**Context**
+
+- **経緯と背景**: cplat の規則は、公開関数の追加と同じ変更で mock を加えることを求めています。`cplat_ipc` は libcplat と別の DLL のため、既存の `mock_cplat` にそのまま加えてよいかが決まっていません。
+- **前提**: [Q-019](#q-019-機能仕様の要件-id-と-uuid-の扱い) の補足「全体としては cplat であり、カテゴリ ipc のみ cplat のサブ DLL である」に従い、`cplat_ipc` を cplat のカテゴリの 1 つとして扱います。
+- **現状**:
+    - `app/cplat/AGENTS.md` の「app 固有の規則」は、「公開関数を追加する場合は、`mock_cplat` にも同じ変更で mock を追加してください」と定めています。
+    - `mock_cplat` は、mock が未注入の場合に、実 libcplat の関数を `resolveSharedSymbolOrExit()` で解決して委譲します (`app/cplat/docs/mock-cplat-guideline.md` の「既定動作」)。`app/cplat/test/libsrc/makepart.mk` は、`LIBS += cplat` を指定しています。
+    - 追加の対象の公開関数は 9 個です (`prod/include/process_orchestration/ipc.h` の 204 行から 347 行)。
+    - この app のオーケストレーターのテスト (`orchestratorClientTest`) は、現在、IPC の mock を使っていません。この app に `mock_process_orchestration` はありません。
+- **各案の違い**:
+    - 案 A: `mock_cplat` に、ipc のカテゴリとして加えます (`app/cplat/test/libsrc/mock_cplat/ipc/`)。`mock_cplat.h` が 1 つのまま保たれます。委譲先が libcplat と `libcplat_ipc` の 2 つになり、`mock_cplat` をリンクするすべてのテスト (ほかの app を含む) のリンクと実行時の探索に、`libcplat_ipc` が関わる可能性があります。その影響の範囲は、未確認です。
+    - 案 B: 別の mock ライブラリ `mock_cplat_ipc` (`app/cplat/test/include/mock_cplat_ipc.h`、`app/cplat/test/libsrc/mock_cplat_ipc/`) を新設します。委譲先は `libcplat_ipc` だけで、`mock_cplat` と既存のテストに影響しません。`app/cplat/AGENTS.md` の規則に、「`cplat_ipc` の公開関数は `mock_cplat_ipc` へ加える」を追記します。
+    - 案 C: この案件では mock を用意せず、残課題にします。`app/cplat/AGENTS.md` の規則に対する例外になります。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: 既存の `mock_cplat` に、ipc のカテゴリとして加える。
+- [ ] B: (推奨) 別の mock ライブラリ `mock_cplat_ipc` を新設する。
+- [ ] C: この案件では mock を用意せず、残課題にする。
+- [ ] D: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: B  
+優先した基準: DLL の単位と mock の単位の一致と、既存の `mock_cplat` の利用者に影響しないことを優先しました。  
+理由: 案 B は、製品の構成 (libcplat と `cplat_ipc`) と mock の構成が対応し、委譲先が 1 つに保たれます。案 A は、影響の範囲が未確認で、すべての `mock_cplat` の利用者の確認が要ります。案 C は、cplat の規則を満たしません。
+
+**Related**
+
+[Q-014](#q-014-汎用-ipc-を-cplat-へ移す際の格納先)、[Q-019](#q-019-機能仕様の要件-id-と-uuid-の扱い)、[Q-020](#q-020-テストの分け方)
+
+### Q-026 libcplat_ipc の実行時の配置
+
+**Status**
+
+未回答
+
+**Question**
+
+`libcplat_ipc` を、cplat の実行時ライブラリの配置の仕組みで、cplat を使うすべての app へ配りますか。
+
+**Context**
+
+- **経緯と背景**: [Q-014](#q-014-汎用-ipc-を-cplat-へ移す際の格納先) の Context は、別の DLL にする欠点として「配布と実行時の探索の対象の DLL が 1 つ増える」を挙げていました。配り方は決まっていません。
+- **前提**: [Q-019](#q-019-機能仕様の要件-id-と-uuid-の扱い) の補足「全体としては cplat であり、カテゴリ ipc のみ cplat のサブ DLL である」に従い、`cplat_ipc` を cplat のカテゴリの 1 つとして扱います。
+- **現状**:
+    - `app/cplat/prod/runtime-bundle.mk` (50 行) の `cplat-runtime-bundle` は、`libcplat`、`libcjson_app`、`libzlib_app`、Linux の `libcrypto_app.so.3`、Windows の `libcplat_eventlog_messages.dll` を、app の `prod/cbin` へ複製します。
+    - この断片は、5 つの app の `prod/makelocal.mk` が取り込みます (`app/cplat`、`app/process-orchestration-sample`、`app/service-sample`、`app/struct-meta`、`app/tutorial`)。
+    - IPC を使う app は、現在、`app/process-orchestration-sample` だけです。
+- **各案の違い**:
+    - 案 A: `cplat-runtime-bundle` に `libcplat_ipc` を加え、常に複製します。利用側の設定は要りません。IPC を使わない 4 つの app の `prod/cbin` にも、`libcplat_ipc` が置かれます。
+    - 案 B: `libcplat_ipc` の複製は、利用する app が選びます (例: `runtime-bundle.mk` を取り込む前に、app の `prod/makelocal.mk` で変数を定義する)。IPC を使わない app には配りません。[Q-014](#q-014-汎用-ipc-を-cplat-へ移す際の格納先) の利点「IPC を使わない利用者は、IPC のコードと依存を読み込まない」と合います。利用側に 1 行の設定が要ります。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: 常に複製する。
+- [ ] B: (推奨) 利用する app だけが選んで複製する。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: B  
+優先した基準: 別の DLL にした目的 (IPC を使わない利用者に IPC の依存を負わせない) との整合を優先しました。  
+理由: 案 A は、設定は楽ですが、使わない DLL を 4 つの app へ配ります。案 B の変数の名前と書き方は、最終仕様で示します。
+
+**Related**
+
+[Q-014](#q-014-汎用-ipc-を-cplat-へ移す際の格納先)、[Q-027](#q-027-一括のヘッダーへの取り込み)
+
+### Q-027 一括のヘッダーへの取り込み
+
+**Status**
+
+未回答
+
+**Question**
+
+cplat の一括のヘッダー `cplat.h` に、`cplat/ipc/ipc.h` を含めますか。
+
+**Context**
+
+- **経緯と背景**: ipc を cplat のカテゴリとして扱う一方で、DLL は別です。一括のヘッダーの扱いが決まっていません。
+- **前提**: [Q-019](#q-019-機能仕様の要件-id-と-uuid-の扱い) の補足「全体としては cplat であり、カテゴリ ipc のみ cplat のサブ DLL である」に従い、`cplat_ipc` を cplat のカテゴリの 1 つとして扱います。
+- **現状**:
+    - `app/cplat/prod/include/cplat.h` (268 行) は、cplat のカテゴリの公開ヘッダーを、58 行の `#include <cplat/...>` でまとめて取り込みます。
+    - `cplat.h` を取り込む利用者は、現在、libcplat だけをリンクすれば足ります。
+- **各案の違い**:
+    - 案 A: `cplat.h` に `cplat/ipc/ipc.h` を含めます。「全体としては cplat」という扱いが、ヘッダーにも表れます。`cplat.h` だけを取り込んで `cplat_ipc_*` を呼んだ利用者は、`cplat_ipc` をリンクしていないと、リンクの失敗になります。`cplat_ipc_*` を呼ばない利用者には、影響しません。
+    - 案 B: `cplat.h` には含めません。ipc を使う利用者は、`cplat/ipc/ipc.h` を個別に取り込み、`cplat_ipc` をリンクします。取り込むヘッダーと、リンクするライブラリが対応します。`cplat.h` のファイル コメントと `docs/api-cheatsheet.md` に、ipc は別に取り込むことを書きます。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: `cplat.h` に含める。
+- [ ] B: (推奨) `cplat.h` には含めず、利用側が個別に取り込む。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: B  
+優先した基準: 取り込むヘッダーとリンクするライブラリの対応の明確さを優先しました。  
+理由: 案 B は、「`cplat.h` を取り込めば libcplat で足りる」という現在の関係を保ちます。[Q-026](#q-026-libcplat_ipc-の実行時の配置) で「利用する app だけが選ぶ」を選ぶ場合とも、考え方がそろいます。[Q-019](#q-019-機能仕様の要件-id-と-uuid-の扱い) の補足の「全体としては cplat」をヘッダーにも表すことを優先する場合は、案 A が合います。
+
+**Related**
+
+[Q-019](#q-019-機能仕様の要件-id-と-uuid-の扱い)、[Q-026](#q-026-libcplat_ipc-の実行時の配置)
+
+### Q-028 最終仕様の段階の分け方
+
+**Status**
+
+未回答
+
+**Question**
+
+この案件の最終仕様を、「修正の段階」と「移設の段階」に分け、修正の段階の最終仕様を先に作成して承認を受けますか。
+
+**Context**
+
+- **経緯と背景**: 回答の検証 (2026-12-05) で、移設に未決の事項 ([Q-022](#q-022-移設の際のメモリの確保の関数の扱い) から [Q-027](#q-027-一括のヘッダーへの取り込み)) が見つかり、第 1 ゲートを通過できていません。一方、不具合の修正と条件網羅の充足 (対策元の BL-003、BL-007、BL-008、BL-009、BL-010) は、Q-001 から Q-013 の回答だけで仕様を書けます。
+- **現状**:
+    - [Q-018](#q-018-移設と不具合の修正の順序) の回答 A で、「先にこの app の中で不具合を直し、その後に移す」と決まっています。作業の順序は、もともと 2 段階です。
+    - 修正の段階の書き込み先は、`app/process-orchestration-sample/` の中だけです。移設の段階は、サブモジュール `app/cplat` へ書き込み、cplat へ書き込むほかの案件 (261204-managed-system など) の後に、コミットの順序を合わせます。
+    - 修正の段階は、いまのイテレーションの完了の後、cplat の順番を待たずに着手できます。
+- **各案の違い**:
+    - 案 A: 最終仕様を 2 つの段階に分けます。修正の段階の最終仕様を先に作成し、第 2 ゲートの承認を受けて着手します。移設の段階は、[Q-022](#q-022-移設の際のメモリの確保の関数の扱い) から [Q-027](#q-027-一括のヘッダーへの取り込み) の回答の後に、最終仕様へ追記し、あらためて承認を受けます。承認が 2 回になります。
+    - 案 B: 分けません。[Q-022](#q-022-移設の際のメモリの確保の関数の扱い) から [Q-027](#q-027-一括のヘッダーへの取り込み) の回答の後に、1 つの最終仕様を作成し、1 回の承認を受けます。修正の段階の着手は、これらの回答を待ちます。
+- **案 A の場合の文書**: 最終仕様のファイルは 1 つ (`261205-process-orchestration-sample-backlog-phase3-design.md`) のままとし、段階ごとの章と、段階ごとの合意版を全体管理文書に記録します。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) 2 つの段階に分け、修正の段階の最終仕様を先に作成して承認を受ける。
+- [ ] B: 分けず、すべての回答の後に 1 つの最終仕様で承認を受ける。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 回答がそろった範囲から着手できることと、ほかの案件との依存の分離を優先しました。  
+理由: 修正の段階は、移設の未決の事項にも、cplat のコミットの順序にも依存しません。[Q-022](#q-022-移設の際のメモリの確保の関数の扱い) で案 C を選ぶ場合は、確保の関数の置き換えが「移設の前に、この app の中で行う作業」として加わるため、修正の段階と移設の段階の間に置きます。
+
+**Related**
+
+[Q-017](#q-017-この案件で扱う範囲)、[Q-018](#q-018-移設と不具合の修正の順序)、[Q-022](#q-022-移設の際のメモリの確保の関数の扱い)、[Q-023](#q-023-公開関数の呼び出し規約)、[Q-024](#q-024-cplat-と重なる処理の整理)、[Q-025](#q-025-cplat_ipc-の公開関数の-mock-の置き場所)、[Q-026](#q-026-libcplat_ipc-の実行時の配置)、[Q-027](#q-027-一括のヘッダーへの取り込み)
