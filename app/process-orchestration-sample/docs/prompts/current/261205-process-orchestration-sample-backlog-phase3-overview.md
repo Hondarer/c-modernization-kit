@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-05 09:34:09 JST
+最終更新日時: 2026-12-05 09:39:17 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261130-process-orchestration-sample-remaining-backlog-backlog.md` (BL-003、BL-007、BL-008、BL-010。BL-009 は Q-012 の回答による)。削除されている場合があります。
@@ -31,11 +31,11 @@
 
 凡例: ⏸️ 未着手、🔄 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる項目の末尾に `← **CURRENT**` を付けます。
 
-- 🚫 1. 検討用 Markdown のための情報収集と質問の実施
+- 🔄 1. 検討用 Markdown のための情報収集と質問の実施
     - ✅ 1.1. 前提条件と要求事項の調査 (対策元の BL-003、BL-007、BL-008、BL-009、BL-010 の読解と、現行のコードでの行と事実の確認。対策元の状態の「検討中」への更新と継続案件の開始の記録は、統括が行う)
     - ✅ 1.2. 課題・論点の抽出と確認項目 ([Q-001](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-001-受け付けの再開に失敗した場合の回復の方針) から [Q-013](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-013-到達できない条件の扱い)) の作成
-    - 🚫 1.3. Q&A ターンごとのユーザー回答の受付と記録。停止理由: Q-001 から Q-017 は解決済み。Q-017 の回答 B (この案件で `cplat_ipc` へ移す) を受けて追加した [Q-018](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-018-移設と不具合の修正の順序) から [Q-021](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-021-windows-の検証の範囲) の回答待ち ← **CURRENT**
-    - ⏸️ 1.4. 回答に基づく前提・制約の検証、簡易 ADR (`261205-process-orchestration-sample-backlog-phase3-lightadr.md`) への決定事項の反映、WBS の見直し、対策元の残課題一覧への合意方針の反映
+    - ✅ 1.3. Q&A ターンごとのユーザー回答の受付と記録 (2026-12-05 09:23 から 09:38 に保存された回答を記録。全 Q が解決済み)
+    - 🔄 1.4. 回答に基づく前提・制約の検証、簡易 ADR (`261205-process-orchestration-sample-backlog-phase3-lightadr.md`) への決定事項の反映、WBS の見直し、対策元の残課題一覧への合意方針の反映 ← **CURRENT**
 - ⏸️ 2. 前提合意と残懸念の解消 (第 1 ゲート: 最終仕様作成への着手)
     - ⏸️ 2.1. 全論点に対する未解決事項および質問の解消確認
     - ⏸️ 2.2. 方針・前提条件の合意確定
@@ -135,10 +135,10 @@ Table: 対策元の項目と扱い
 | [Q-015](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-015-別の-dll-に収める範囲) | 別の DLL に収める範囲 | 解決済み | Q-014、Q-016 | 未反映 |
 | [Q-016](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-016-別の-dll-の名前) | 別の DLL の名前 | 解決済み | Q-015 | 未反映 |
 | [Q-017](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-017-この案件で扱う範囲) | この案件で扱う範囲 | 解決済み | Q-014 | 未反映 |
-| [Q-018](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-018-移設と不具合の修正の順序) | 移設と不具合の修正の順序 | 未回答 | Q-017、Q-020 | 未反映 |
-| [Q-019](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-019-機能仕様の要件-id-と-uuid-の扱い) | 機能仕様の要件 ID と UUID の扱い | 未回答 | Q-020 | 未反映 |
-| [Q-020](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-020-テストの分け方) | テストの分け方 | 未回答 | Q-018、Q-021 | 未反映 |
-| [Q-021](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-021-windows-の検証の範囲) | Windows の検証の範囲 | 未回答 | Q-020 | 未反映 |
+| [Q-018](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-018-移設と不具合の修正の順序) | 移設と不具合の修正の順序 | 解決済み | Q-017、Q-020 | 未反映 |
+| [Q-019](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-019-機能仕様の要件-id-と-uuid-の扱い) | 機能仕様の要件 ID と UUID の扱い | 解決済み | Q-020 | 未反映 |
+| [Q-020](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-020-テストの分け方) | テストの分け方 | 解決済み | Q-018、Q-021 | 未反映 |
+| [Q-021](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-021-windows-の検証の範囲) | Windows の検証の範囲 | 解決済み | Q-020 | 未反映 |
 
 ## 対象成果物と合意版
 
@@ -159,6 +159,7 @@ Table: 対策元の項目と扱い
 | 2026-12-05 08:55 | 案件の開始 | 次のイテレーションに向けて、統括の指示で全体管理文書と検討用 Markdown を先行して作成。実装の着手は、いまのイテレーションの完了後 |
 | 2026-12-05 09:26 | 回答の記録と追加の Q | Q-001 から Q-013 の回答 (Q-003 と Q-008 を含め、すべて A または推奨の B) を記録し、解決済みとした。ユーザーの提案「このサブ機能は libcplat から分離し、libcplat_service などの別 DLL にしたほうがよい」を受け、Q-014 (格納先)、Q-015 (収める範囲)、Q-016 (名前)、Q-017 (この案件で扱う範囲) を追加し、検討用 Markdown を版 2 にした |
 | 2026-12-05 09:34 | 提案の Q の回答と追加の Q | Q-014 A (別の DLL。補足: libsrc のサブフォルダーで別のコンポーネントにする)、Q-015 A (IPC だけ)、Q-016 A (`cplat_ipc`)、Q-017 B (この案件で移設まで行う。推奨は A) を記録。BL-005 を対象に加え、過去の決定 (BL-004 の後に統合) を変更。移設の未決の事項として Q-018 から Q-021 を追加し、検討用 Markdown を版 3 にした。cplat への書き込みは、案件 261204-managed-system とコミットの順序を調整する |
+| 2026-12-05 09:39 | 移設の Q の回答 | Q-018 A (修正の後に移す)、Q-019 A (補足: 全体としては cplat で、カテゴリ ipc だけが cplat のサブ DLL という概念で扱う)、Q-020 A、Q-021 A を記録。全 Q が解決済み |
 
 ## 反映と検証の記録
 

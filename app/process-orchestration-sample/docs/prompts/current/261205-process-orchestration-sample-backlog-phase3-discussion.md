@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 検討用 Markdown (discussion)
-最終更新日時: 2026-12-05 09:33:42 JST
+最終更新日時: 2026-12-05 09:39:17 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: `261205-process-orchestration-sample-backlog-phase3-overview.md` (全体管理文書)。削除されている場合があります。
@@ -1005,7 +1005,7 @@ Windows 10 の 1809 など、接続相手の確認の可否が未確認の版で
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -1022,12 +1022,23 @@ Windows 10 の 1809 など、接続相手の確認の可否が未確認の版で
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) 先に、この app の中で不具合を直し、その後に振る舞いを変えずに移す。
+- [x] A: (推奨) 先に、この app の中で不具合を直し、その後に振る舞いを変えずに移す。
 - [ ] B: 先に移し、cplat の中で不具合を直す。
 - [ ] C: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-05 09:38:52 JST
+
+**Assessment**
+
+選択は A (推奨) です。不具合の修正をこの app の中で終え、テストの合格を確かめてから、振る舞いを変えずに `cplat_ipc` へ移します。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-05 09:38: 回答 (A)。解決済み。
 
 **Recommendation**
 
@@ -1043,7 +1054,7 @@ Windows 10 の 1809 など、接続相手の確認の可否が未確認の版で
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -1060,12 +1071,23 @@ IPC の機能仕様 (`docs/functional-spec/ipc.md`) を cplat へ移す際、要
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) cplat の側で新しく採番し、この app の仕様は cplat の仕様を参照する。
+- [x] A: (推奨) cplat の側で新しく採番し、この app の仕様は cplat の仕様を参照する。
 - [ ] B: UUID を引き継ぎ、要件 ID だけを cplat の体系に合わせる。
 - [ ] C: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
-その他の回答 / 補足:
+その他の回答 / 補足: 全体としては cplat であり、カテゴリ ipc のみ cplat のサブ DLL である。という概念で扱うこと。
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-05 09:38:52 JST
+
+**Assessment**
+
+選択は A (推奨) です。補足「全体としては cplat であり、カテゴリ ipc のみ cplat のサブ DLL である、という概念で扱うこと」に従い、ipc を cplat の機能のカテゴリの 1 つとして扱います。機能仕様は cplat の `docs/functional-spec/` に、ほかのカテゴリ (`account.md` など) と同列の `ipc.md` として置き、cplat の体系で採番します。公開ヘッダー (`cplat/ipc/ipc.h`)、接頭辞 (`cplat_ipc_*`)、`api-cheatsheet.md` も、cplat のカテゴリとして扱います。DLL が別であることは、リンクと配置の説明 (README や機能仕様のカテゴリの冒頭) にだけ記載します。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-05 09:38: 回答 (A)。補足を cplat のカテゴリとしての扱いの方針として記録。解決済み。
 
 **Recommendation**
 
@@ -1081,7 +1103,7 @@ IPC の機能仕様 (`docs/functional-spec/ipc.md`) を cplat へ移す際、要
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -1098,12 +1120,23 @@ IPC の機能仕様 (`docs/functional-spec/ipc.md`) を cplat へ移す際、要
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) IPC のテストを cplat の `libcplat_ipcTest` へ移し、この app にはオーケストレーターと結合のテストを残す。
+- [x] A: (推奨) IPC のテストを cplat の `libcplat_ipcTest` へ移し、この app にはオーケストレーターと結合のテストを残す。
 - [ ] B: テストは、この app に残す。
 - [ ] C: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-05 09:38:52 JST
+
+**Assessment**
+
+選択は A (推奨) です。IPC のテストは、サブ DLL の単位で cplat の `test/src/libcplat_ipcTest/` へ移します。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-05 09:38: 回答 (A)。解決済み。
 
 **Recommendation**
 
@@ -1119,7 +1152,7 @@ IPC の機能仕様 (`docs/functional-spec/ipc.md`) を cplat へ移す際、要
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -1136,12 +1169,23 @@ IPC の機能仕様 (`docs/functional-spec/ipc.md`) を cplat へ移す際、要
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) `cplat_ipc` のテスト、`exportTest`、この app のテストだけを実行し、全体は CI に任せる。
+- [x] A: (推奨) `cplat_ipc` のテスト、`exportTest`、この app のテストだけを実行し、全体は CI に任せる。
 - [ ] B: 加えて、cplat の Windows の全体テストを 1 回行う。
 - [ ] C: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-05 09:38:52 JST
+
+**Assessment**
+
+選択は A (推奨) です。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-05 09:38: 回答 (A)。解決済み。
 
 **Recommendation**
 
