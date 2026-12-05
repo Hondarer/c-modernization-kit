@@ -27,9 +27,9 @@ Table: 引き継ぐ残課題
 
 | 課題 ID | 引き継ぐ内容 | 状態 |
 | --- | --- | --- |
-| BL-008 | 理由の根拠を確認できなかった 162 項目 | 未対処 (`261113-source-comment-bl029-backlog.md` の BL-002 へ転記) |
-| BL-024 | Windows の対話操作を含む実機検証 | 未対処 (`261113-source-comment-bl029-backlog.md` の BL-003 へ転記) |
-| BL-025 | TCP 双方向 N:1 通信の実施要否と実装 | 未対処 (`261113-source-comment-bl029-backlog.md` の BL-004 へ転記) |
+| BL-008 | 理由の根拠を確認できなかった 162 項目 | 対策済み (261120-source-comment-bl003-remaining-57-backlog.md までの連鎖で全件対処。実機確認と原因調査の残件は ../current/261203-past-backlog-inventory-backlog.md の BL-009、BL-013 へ移管済)。それまでの状態: 未対処 (`261113-source-comment-bl029-backlog.md` の BL-002 へ転記) |
+| BL-024 | Windows の対話操作を含む実機検証 | 対策済み (261113-source-comment-bl029-backlog.md の BL-003)。それまでの状態: 未対処 (`261113-source-comment-bl029-backlog.md` の BL-003 へ転記) |
+| BL-025 | TCP 双方向 N:1 通信の実施要否と実装 | 完了 (実施しない。261113-source-comment-bl029-backlog.md の BL-004 を経て、porter の 261123-porter-remaining-backlog-phase2-backlog.md の BL-001 で 2026-12-01 にユーザーが判断)。それまでの状態: 未対処 (`261113-source-comment-bl029-backlog.md` の BL-004 へ転記) |
 | BL-029 | 今回の作業中に見つけた、対象範囲外の規範との差 4 件 | 対応済み (案件 `source-comment-bl029-20261113`) |
 
 ## BL-008 確認できない設計理由を推測で補わず引き継ぐ

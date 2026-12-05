@@ -26,7 +26,7 @@ Table: 引き継ぐ残課題
 | BL-002 | Windows の Run tests ステップの時間の確認 | 対応済み (ばらつきとして閉じた) |
 | BL-003 | app の中の時間の内訳を読み取れない点 | 対応済み (経過時間の表示を追加) |
 | BL-004 | コンパイル結果のキャッシュとジョブの分割 | 対応済み (行わずに閉じた) |
-| BL-005 | `docs` ジョブの `make docs` の時間の短縮 | 次フェーズへ転記 (`261112-ci-parallelism-evaluation-backlog.md` の BL-001) |
+| BL-005 | `docs` ジョブの `make docs` の時間の短縮 | 完了 (261112-ci-parallelism-evaluation-backlog.md の BL-001 で現状を許容)。それまでの状態: 次フェーズへ転記 (`261112-ci-parallelism-evaluation-backlog.md` の BL-001) |
 | BL-006 | doxyfw のテストの失敗 (実行 42978073210) | 対応済み (原因不明として閉じた) |
 
 ## BL-001 並列度の引き上げの効果の評価

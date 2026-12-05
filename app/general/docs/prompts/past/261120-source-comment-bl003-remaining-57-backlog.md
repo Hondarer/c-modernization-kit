@@ -33,11 +33,11 @@ Table: 残課題の一覧
 
 | 課題 ID | 題名 | 区分 | 優先度 / 影響度 | 状態 |
 | --- | --- | --- | --- | --- |
-| BL-001 | Windows の `cplat_module_get_path` が、長いパスと非 ASCII のパスで失敗する | 作業中摘出 | 中 | 対応済み (実機確認待ち) |
-| BL-006 | 別のアカウントで昇格した場合に、出力パイプの接続が失敗する可能性がある | 作業中摘出 | 中 | 対応済み (実機確認待ち) |
-| BL-007 | service-sample の Linux で、イベント監視スレッドの起動に失敗すると再起動を繰り返す可能性がある | 作業中摘出 | 中 | 対応済み (実機確認待ち) |
-| BL-008 | service-sample の Linux で、切り離したイベント監視スレッドが解放済みの資源を参照する可能性がある | 作業中摘出 | 中 | 対応済み (実機確認待ち) |
-| BL-009 | `WriteConsoleU` が、入力の途中の NUL 以降を出力せずに全量を書いた扱いにする | 作業中摘出 | 低 | 対応済み (実機確認待ち) |
+| BL-001 | Windows の `cplat_module_get_path` が、長いパスと非 ASCII のパスで失敗する | 作業中摘出 | 中 | 対策済み (261123-remaining-backlog-items-backlog.md の BL-020)。それまでの状態: 対応済み (実機確認待ち) |
+| BL-006 | 別のアカウントで昇格した場合に、出力パイプの接続が失敗する可能性がある | 作業中摘出 | 中 | 移管済 (261123-remaining-backlog-items-backlog.md の BL-021 を経て ../current/261203-past-backlog-inventory-backlog.md の BL-010)。それまでの状態: 対応済み (実機確認待ち) |
+| BL-007 | service-sample の Linux で、イベント監視スレッドの起動に失敗すると再起動を繰り返す可能性がある | 作業中摘出 | 中 | 移管済 (261123-remaining-backlog-items-backlog.md の BL-022 を経て ../current/261203-past-backlog-inventory-backlog.md の BL-011)。それまでの状態: 対応済み (実機確認待ち) |
+| BL-008 | service-sample の Linux で、切り離したイベント監視スレッドが解放済みの資源を参照する可能性がある | 作業中摘出 | 中 | 移管済 (261123-remaining-backlog-items-backlog.md の BL-023 を経て ../current/261203-past-backlog-inventory-backlog.md の BL-012)。それまでの状態: 対応済み (実機確認待ち) |
+| BL-009 | `WriteConsoleU` が、入力の途中の NUL 以降を出力せずに全量を書いた扱いにする | 作業中摘出 | 低 | 対策済み (261123-remaining-backlog-items-backlog.md の BL-024)。それまでの状態: 対応済み (実機確認待ち) |
 | BL-011 | コンソールへの再接続の後に書き込みが失敗する事象の原因が、未特定である | 検討時見送り | 中 | 対応済み |
 | BL-023 | `file_api.c` の U 版のラッパーが、メモリ不足を `ERROR_INVALID_PARAMETER` で返す | 作業中摘出 | 低 | 対応済み |
 | BL-024 | `tcpServer_windows.c` が、`GetModuleFileNameU` の切り詰めを検査しない | 作業中摘出 | 低 | 対応済み |

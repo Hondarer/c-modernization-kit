@@ -27,8 +27,8 @@ Table: 残課題の一覧
 
 | 課題 ID | 題名 | 区分 | 優先度 / 影響度 | 状態 |
 | --- | --- | --- | --- | --- |
-| [BL-001](#bl-001-共通サービス空間-system-スコープの異ユーザー権限適用と実機検証) | 共通サービス空間 (`SYSTEM` スコープ) の異ユーザー権限適用と実機検証 | 検討時見送り | 中 | 次フェーズへ転記 |
-| [BL-002](#bl-002-windows-実機でのトランスポート性能比較と-cplat-への汎用-ipc-統合) | Windows 実機でのトランスポート性能比較と `cplat` への汎用 IPC 統合 | 検討時見送り | 中 | 次フェーズへ転記 |
+| [BL-001](#bl-001-共通サービス空間-system-スコープの異ユーザー権限適用と実機検証) | 共通サービス空間 (`SYSTEM` スコープ) の異ユーザー権限適用と実機検証 | 検討時見送り | 中 | 移管済 (261128-process-orchestration-sample-review-fix-backlog.md の BL-008 を経て ../current/261130-process-orchestration-sample-remaining-backlog-backlog.md の BL-004)。それまでの状態: 次フェーズへ転記 |
+| [BL-002](#bl-002-windows-実機でのトランスポート性能比較と-cplat-への汎用-ipc-統合) | Windows 実機でのトランスポート性能比較と `cplat` への汎用 IPC 統合 | 検討時見送り | 中 | 前半は対策済み、後半は移管済 (261128-process-orchestration-sample-review-fix-backlog.md の BL-009 を経て ../current/261130-process-orchestration-sample-remaining-backlog-backlog.md の BL-005)。それまでの状態: 次フェーズへ転記 |
 | [BL-003](#bl-003-持続接続のタイムアウト後に要求と応答の対応がずれる) | 持続接続のタイムアウト後に要求と応答の対応がずれる | 完了後のレビューで摘出 | 高 | 対応済み |
 | [BL-004](#bl-004-windows-名前付きパイプのアイドル切断で解放済みの接続を参照する) | Windows 名前付きパイプのアイドル切断で解放済みの接続を参照する | 完了後のレビューで摘出 | 高 | 対応済み |
 | [BL-005](#bl-005-windows-の期限超過時に取り消した入出力の完了を待たない) | Windows の期限超過時に取り消した入出力の完了を待たない | 完了後のレビューで摘出 | 高 | 対応済み |

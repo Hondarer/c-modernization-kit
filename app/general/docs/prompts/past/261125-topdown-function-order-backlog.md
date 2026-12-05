@@ -25,9 +25,9 @@
 
 | 課題 ID | 題名 | 区分 | 優先度 / 影響度 | 状態 |
 | --- | --- | --- | --- | --- |
-| BL-001 | 移行前のファイルを部分的に編集する場合のチェッカーの扱い | 検討時見送り | 中 | 次フェーズへ転記 (BL-005) |
-| BL-002 | 並行案件の変更へのトップ ダウン規則の適用 | 検討時見送り | 中 | 次フェーズへ転記 (BL-006) |
-| BL-003 | エージェントに編集時のチェッカー実行を発火させる手段 | 検討時見送り | 中 | 次フェーズへ転記 (BL-007) |
+| BL-001 | 移行前のファイルを部分的に編集する場合のチェッカーの扱い | 検討時見送り | 中 | 移管済 (../current/261128-reorder-topdown-conditional-blocks-backlog.md の BL-005)。それまでの状態: 次フェーズへ転記 (BL-005) |
+| BL-002 | 並行案件の変更へのトップ ダウン規則の適用 | 検討時見送り | 中 | 移管済 (../current/261128-reorder-topdown-conditional-blocks-backlog.md の BL-006)。それまでの状態: 次フェーズへ転記 (BL-006) |
+| BL-003 | エージェントに編集時のチェッカー実行を発火させる手段 | 検討時見送り | 中 | 移管済 (../current/261128-reorder-topdown-conditional-blocks-backlog.md の BL-007)。それまでの状態: 次フェーズへ転記 (BL-007) |
 | BL-004 | 複数の分岐にそれぞれ完全な実装を持つファイルとチェッカーの判定 | 作業中判明 | 中 | 対策済み (継続案件 261128-reorder-topdown-conditional-blocks) |
 | BL-005 | Doxygen の誘導マーカーと定義側のコメントの全件の精査、static 関数の前方宣言への Doxygen コメントの付与 | 作業中判明 | 中 | 対応済み (継続案件 261129-doxygen-marker-audit で完了。その残件 BL-001〜BL-005 は継続案件 261130-doxygen-marker-followup で対処済み) |
 | BL-006 | reorder_c_topdown.py が、条件付きコンパイルの分岐の中の #include、マクロ、型の定義を主たる関数の後ろへ移す | 作業中判明 | 高 | 対策済み (継続案件 261128-reorder-topdown-conditional-blocks) |

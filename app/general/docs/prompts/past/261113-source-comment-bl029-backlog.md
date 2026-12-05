@@ -31,7 +31,7 @@ Table: BL-029 対策で残す課題
 
 | 課題 ID | 題名 | 区分 | 優先度 / 影響度 | 状態 |
 | --- | --- | --- | --- | --- |
-| BL-002 | 確認できない設計理由 162 項目 | 過去 backlog からの転記 (BL-008) | 中 | 次フェーズへ転記 (第 1 バッチで 10 項目解消、152 項目を `261114-source-comment-bl002-batch1-backlog.md` へ転記) |
+| BL-002 | 確認できない設計理由 162 項目 | 過去 backlog からの転記 (BL-008) | 中 | 対策済み (261120-source-comment-bl003-remaining-57-backlog.md までの連鎖で全件対処。実機確認と原因調査の残件は ../current/261203-past-backlog-inventory-backlog.md の BL-009、BL-013 へ移管済)。それまでの状態: 次フェーズへ転記 (第 1 バッチで 10 項目解消、152 項目を `261114-source-comment-bl002-batch1-backlog.md` へ転記) |
 | BL-003 | Windows 実機の ABI と実資源 | 過去 backlog からの転記 (BL-024) | 中 | 対応済み |
 | BL-004 | TCP 双方向 N:1 通信 | 過去 backlog からの転記 (BL-025) | 低 | 完了 (`app/porter/docs/prompts/past/261115-porter-tcp-bidir-n1-backlog.md` の BL-001 へ移管) |
 

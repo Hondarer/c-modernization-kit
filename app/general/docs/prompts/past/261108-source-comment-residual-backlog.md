@@ -26,17 +26,17 @@ Table: 今回の作業から引き継ぐ残課題
 | --- | --- | --- |
 | BL-003 | cplat の map_wait_rc() が EACCES を使用中に対応付ける理由が不明 | 後続案件で対処済み |
 | BL-004 | struct-meta の find_doc_tag_last() が最後の @brief を採る理由が文書化されていない | 後続案件で対処済み |
-| BL-008 | 理由を確認できず実装コメントを記述しなかった箇所がある | 未対処 |
-| BL-011 | Doxygen コメントの配置や表記が規則に従っていない箇所がある | 未対処 |
-| BL-014 | 到達しない分岐や冗長な実装がある | 未対処 |
-| BL-015 | 出力引数の名前が命名規則に従っていない | 未対処 |
-| BL-016 | 書式の規範に従っていない箇所がある | 未対処 |
-| BL-017 | 定義側の値渡し引数に const がない | 未対処 |
-| BL-018 | メモリ確保の書き方や標準関数の直接使用が規範に従っていない | 未対処 |
-| BL-019 | 識別子の命名やマジック ナンバーが規範に従っていない | 未対処 |
-| BL-021 | サンプル app の記述が規範と異なる箇所がある | 未対処 |
-| BL-024 | Windows 実機で変更した ABI とソケット受け渡しを検証する | 未対処 |
-| BL-025 | TCP 双方向 N:1 通信の実施要否を判断する | 未対処 |
+| BL-008 | 理由を確認できず実装コメントを記述しなかった箇所がある | 対策済み (261120-source-comment-bl003-remaining-57-backlog.md までの連鎖で全件対処。実機確認と原因調査の残件は ../current/261203-past-backlog-inventory-backlog.md の BL-009、BL-013 へ移管済)。それまでの状態: 未対処 |
+| BL-011 | Doxygen コメントの配置や表記が規則に従っていない箇所がある | 対策済み (261109-source-comment-backlog-followup-backlog.md の 2026-11-10 の対処結果)。それまでの状態: 未対処 |
+| BL-014 | 到達しない分岐や冗長な実装がある | 対策済み (261109-source-comment-backlog-followup-backlog.md の 2026-11-10 の対処結果)。それまでの状態: 未対処 |
+| BL-015 | 出力引数の名前が命名規則に従っていない | 対策済み (261109-source-comment-backlog-followup-backlog.md の 2026-11-10 の対処結果)。それまでの状態: 未対処 |
+| BL-016 | 書式の規範に従っていない箇所がある | 対策済み (261109-source-comment-backlog-followup-backlog.md の 2026-11-10 の対処結果)。それまでの状態: 未対処 |
+| BL-017 | 定義側の値渡し引数に const がない | 対策済み (261109-source-comment-backlog-followup-backlog.md の 2026-11-10 の対処結果)。それまでの状態: 未対処 |
+| BL-018 | メモリ確保の書き方や標準関数の直接使用が規範に従っていない | 対策済み (261109-source-comment-backlog-followup-backlog.md の 2026-11-10 の対処結果)。それまでの状態: 未対処 |
+| BL-019 | 識別子の命名やマジック ナンバーが規範に従っていない | 対策済み (261109-source-comment-backlog-followup-backlog.md の 2026-11-10 の対処結果)。それまでの状態: 未対処 |
+| BL-021 | サンプル app の記述が規範と異なる箇所がある | 対策済み (261109-source-comment-backlog-followup-backlog.md の 2026-11-10 の対処結果)。それまでの状態: 未対処 |
+| BL-024 | Windows 実機で変更した ABI とソケット受け渡しを検証する | 対策済み (261113-source-comment-bl029-backlog.md の BL-003)。それまでの状態: 未対処 |
+| BL-025 | TCP 双方向 N:1 通信の実施要否を判断する | 完了 (実施しない。261113-source-comment-bl029-backlog.md の BL-004 を経て、porter の 261123-porter-remaining-backlog-phase2-backlog.md の BL-001 で 2026-12-01 にユーザーが判断)。それまでの状態: 未対処 |
 | BL-028 | 過去の検討文書の要件 ID 参照へ UUID を併記する | 後続案件で対処済み |
 
 ## BL-003 cplat の map_wait_rc() が EACCES を使用中に対応付ける理由が不明

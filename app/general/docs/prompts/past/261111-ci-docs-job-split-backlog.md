@@ -20,8 +20,8 @@ Table: 引き継ぐ残課題
 
 | 課題 ID | 引き継ぐ内容 | 状態 |
 | --- | --- | --- |
-| BL-001 | テストのビルドと実行の時間の短縮 | 対処済み (効果は未確認。評価を引き継ぎ) |
-| BL-002 | `docs` ジョブの `make docs` の時間の短縮 | 未対処 (引き継ぎ) |
+| BL-001 | テストのビルドと実行の時間の短縮 | 対策済み (効果の評価は 261111-ci-time-backlog-followup-backlog.md の BL-001 で完了)。それまでの状態: 対処済み (効果は未確認。評価を引き継ぎ) |
+| BL-002 | `docs` ジョブの `make docs` の時間の短縮 | 完了 (261111-ci-time-backlog-followup-backlog.md の BL-005 を経て、261112-ci-parallelism-evaluation-backlog.md の BL-001 で現状を許容)。それまでの状態: 未対処 (引き継ぎ) |
 | BL-003 | 生成漏れの照合の対象範囲 | 対処済み |
 | BL-004 | `cc` がない Windows PC での `test_ident_batch` の失敗 | 対処済み |
 

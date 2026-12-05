@@ -23,7 +23,7 @@
 | BL-001 | 状態と手順の説明文の書き方の規則化 | 検討時見送り | 中 | 対策済み (2026-12-03 の棚卸しで確認。testfw `514a14f`、cplat `97db0931`、porter `46f94e5`) |
 | BL-002 | 状態と手順の説明文の NULL の表記 | 作業中摘出 | 低 | 対策済み (2026-12-03 の棚卸しで確認。testfw `514a14f`、cplat `97db0931`。`261016-test-assert-comment-followup2-design.md`) |
 | BL-003 | 関数名を動詞として使う説明文 | 作業中摘出 | 低 | 対策済み (2026-12-03 の棚卸しで確認。cplat `97db0931`。`261016-test-assert-comment-followup2-design.md`) |
-| BL-004 | スマート ポインターをそのまま条件にする書き方 | 作業中摘出 | 低 | 要ユーザー確認 |
+| BL-004 | スマート ポインターをそのまま条件にする書き方 | 作業中摘出 | 低 | 対策済み (261016-test-assert-comment-followup2 で、coding-guideline.md にスマート ポインターを明記し、10 か所を修正)。それまでの状態: 要ユーザー確認 |
 | BL-005 | コメント中の単独の波括弧の誤検出 | 作業中摘出 | 低 | 対策済み (2026-12-03 の棚卸しで確認。`framework/testfw/docs/about-test-phase.md` の記載と cplat の stringCatalogRenderTest.cc の修正) |
 | BL-006 | 空ポインターの規範の検証コマンドの精度 | 作業中摘出 | 低 | 移管済 (`261016-test-assert-comment-followup2-backlog.md` の BL-002 から `261022-test-assert-comment-followup3-backlog.md` の BL-001、`261024-test-assert-comment-followup4-backlog.md` の BL-001 を経て、最終の `261024-test-assert-comment-followup5-backlog.md` の BL-001 (実施中止)) |
 | BL-007 | 関数名の () の付け忘れの網羅的な点検 | 作業中摘出 | 低 | 移管済 (`../current/261203-past-backlog-inventory-backlog.md` の BL-001) |
