@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 最終仕様 (design)
-最終更新日時: 2026-12-05 16:41:53 JST
+最終更新日時: 2026-12-05 22:15:20 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: `261205-test-tag-placement-overview.md` (全体管理文書)、`261205-test-tag-placement-discussion.md` (検討用 Markdown)、`261205-test-tag-placement-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
@@ -126,7 +126,7 @@ Table: リポジトリごとの移行の対象
 この置き方は、確認のマクロを含まない文の `[状態]` と `[手順]` のタグの置き方 (行末、または文の直前の行) と同じ向きです。
 
 > [!IMPORTANT]
-> 行末に `[Pre-Assert確認_*]` を置き、次の行に桁をそろえて `[Pre-Assert手順]` を続ける形は、これまでの `about-test-phase.md` の例の形です。この形は、直後のコメント行を使うため、廃止します。既存の 1,914 文は、2 つのタグを順序を保ったまま文の直前へ移します。
+> 行末のコメントにタグを置き、次の行に桁をそろえた継続行で別のタグを続ける形は、これまでの `about-test-phase.md` の例の形です (`EXPECT_CALL` の行末の `[Pre-Assert確認_*]` と次の行の `[Pre-Assert手順]`、`ASSERT_*` の行末の `[状態]` と次の行の `[状態確認]`)。継続行は直後のコメント行にあたるため、この形は廃止します。桁をそろえた継続行を例外として認めることはしません。既存の `EXPECT_CALL` の 1,914 文を含め、該当する文は、すべてのタグを順序を保ったまま文の直前へ移します。
 
 ### 検査の仕様
 
