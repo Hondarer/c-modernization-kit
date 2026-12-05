@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-05 15:58:00 JST
+最終更新日時: 2026-12-05 16:33:52 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261130-process-orchestration-sample-remaining-backlog-backlog.md` (BL-003、BL-005、BL-007、BL-008、BL-009、BL-010)。削除されている場合があります。
@@ -31,11 +31,11 @@
 
 凡例: ⏸️ 未着手、🔄 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる項目の末尾に `← **CURRENT**` を付けます。
 
-- 🚫 1. 検討用 Markdown のための情報収集と質問の実施
+- 🔄 1. 検討用 Markdown のための情報収集と質問の実施
     - ✅ 1.1. 前提条件と要求事項の調査 (対策元の BL-003、BL-007、BL-008、BL-009、BL-010 の読解と、現行のコードでの行と事実の確認。対策元の状態の「検討中」への更新と継続案件の開始の記録は、統括が行う)
     - ✅ 1.2. 課題・論点の抽出と確認項目 ([Q-001](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-001-受け付けの再開に失敗した場合の回復の方針) から [Q-013](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-013-到達できない条件の扱い)) の作成
-    - 🚫 1.3. Q&A ターンごとのユーザー回答の受付と記録 (2026-12-05 09:23 から 09:38 に保存された Q-001 から Q-021 の回答を記録済み)。停止理由: 追加の確認項目 [Q-022](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-022-移設の際のメモリの確保の関数の扱い)、[Q-023](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-023-公開関数の呼び出し規約)、[Q-024](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-024-cplat-と重なる処理の整理)、[Q-025](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-025-cplat_ipc-の公開関数の-mock-の置き場所)、[Q-026](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-026-libcplat_ipc-の実行時の配置)、[Q-027](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-027-一括のヘッダーへの取り込み)、[Q-028](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-028-最終仕様の段階の分け方) の回答待ち ← **CURRENT**
-    - 🔄 1.4. 回答に基づく前提・制約の検証、簡易 ADR (`261205-process-orchestration-sample-backlog-phase3-lightadr.md`) への決定事項の反映、WBS の見直し、対策元の残課題一覧への合意方針の反映 (Q-001 から Q-021 の分は 2026-12-05 に実施済み。簡易 ADR は LADR-001 から LADR-007。Q-022 から Q-028 の分は、回答の後に行う)
+    - ✅ 1.3. Q&A ターンごとのユーザー回答の受付と記録 (2026-12-05 09:23 から 09:38 に保存された Q-001 から Q-021 の回答を記録済み) (2026-12-05 16:33 に追加の Q の回答を記録。全 Q が解決済み)
+    - 🔄 1.4. 回答に基づく前提・制約の検証、簡易 ADR (`261205-process-orchestration-sample-backlog-phase3-lightadr.md`) への決定事項の反映、WBS の見直し、対策元の残課題一覧への合意方針の反映 (Q-001 から Q-021 の分は 2026-12-05 に実施済み。簡易 ADR は LADR-001 から LADR-007。Q-022 から Q-028 の分は、回答の後に行う) ← **CURRENT**
 - ⏸️ 2. 前提合意と残懸念の解消 (第 1 ゲート: 最終仕様作成への着手)
     - ⏸️ 2.1. 全論点に対する未解決事項および質問の解消確認
     - ⏸️ 2.2. 方針・前提条件の合意確定
@@ -156,13 +156,13 @@ Table: 移設に関する未決の事項
 | [Q-019](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-019-機能仕様の要件-id-と-uuid-の扱い) | 機能仕様の要件 ID と UUID の扱い | 解決済み | Q-020 | LADR-007 |
 | [Q-020](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-020-テストの分け方) | テストの分け方 | 解決済み | Q-018、Q-021 | LADR-007 |
 | [Q-021](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-021-windows-の検証の範囲) | Windows の検証の範囲 | 解決済み | Q-020 | LADR-007 |
-| [Q-022](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-022-移設の際のメモリの確保の関数の扱い) | 移設の際のメモリの確保の関数の扱い | 未回答 | Q-014、Q-018、Q-020 | 未反映 |
-| [Q-023](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-023-公開関数の呼び出し規約) | 公開関数の呼び出し規約 | 未回答 | Q-014、Q-019 | 未反映 |
-| [Q-024](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-024-cplat-と重なる処理の整理) | cplat と重なる処理の整理 | 未回答 | Q-014、Q-018 | 未反映 |
-| [Q-025](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-025-cplat_ipc-の公開関数の-mock-の置き場所) | cplat_ipc の公開関数の mock の置き場所 | 未回答 | Q-014、Q-019、Q-020 | 未反映 |
-| [Q-026](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-026-libcplat_ipc-の実行時の配置) | libcplat_ipc の実行時の配置 | 未回答 | Q-014、Q-027 | 未反映 |
-| [Q-027](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-027-一括のヘッダーへの取り込み) | 一括のヘッダーへの取り込み | 未回答 | Q-019、Q-026 | 未反映 |
-| [Q-028](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-028-最終仕様の段階の分け方) | 最終仕様の段階の分け方 | 未回答 | Q-017、Q-018、Q-022 から Q-027 | 未反映 |
+| [Q-022](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-022-移設の際のメモリの確保の関数の扱い) | 移設の際のメモリの確保の関数の扱い | 解決済み | Q-014、Q-018、Q-020 | 未反映 |
+| [Q-023](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-023-公開関数の呼び出し規約) | 公開関数の呼び出し規約 | 解決済み | Q-014、Q-019 | 未反映 |
+| [Q-024](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-024-cplat-と重なる処理の整理) | cplat と重なる処理の整理 | 解決済み | Q-014、Q-018 | 未反映 |
+| [Q-025](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-025-cplat_ipc-の公開関数の-mock-の置き場所) | cplat_ipc の公開関数の mock の置き場所 | 解決済み | Q-014、Q-019、Q-020 | 未反映 |
+| [Q-026](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-026-libcplat_ipc-の実行時の配置) | libcplat_ipc の実行時の配置 | 解決済み | Q-014、Q-027 | 未反映 |
+| [Q-027](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-027-一括のヘッダーへの取り込み) | 一括のヘッダーへの取り込み | 解決済み | Q-019、Q-026 | 未反映 |
+| [Q-028](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-028-最終仕様の段階の分け方) | 最終仕様の段階の分け方 | 解決済み | Q-017、Q-018、Q-022 から Q-027 | 未反映 |
 
 ## 対象成果物と合意版
 
@@ -186,6 +186,7 @@ Table: 移設に関する未決の事項
 | 2026-12-05 09:39 | 移設の Q の回答 | Q-018 A (修正の後に移す)、Q-019 A (補足: 全体としては cplat で、カテゴリ ipc だけが cplat のサブ DLL という概念で扱う)、Q-020 A、Q-021 A を記録。全 Q が解決済み |
 | 2026-12-05 12:45 | 回答の検証と作業の中断 | 簡易 ADR を作成し、Q-001 から Q-021 を LADR-001 から LADR-007 に記録。作業 WBS の項目 4 を見直し、対策元の残課題一覧へ合意した方針を反映。回答の検証で、`cplat_ipc` への移設に、回答の範囲を超える判断が 6 件見つかったため (「対象と参照資料」の「回答の検証で見つかった未決の事項」)、第 1 ゲートを通過させず、最終仕様を作成せずに 1.4 で停止。追加の Q の文案を統括へ報告 |
 | 2026-12-05 15:58 | 追加の Q の起票 | 統括の指示で、未決の事項の 6 件を Q-022 から Q-027 として、最終仕様の段階の分け方を Q-028 として検討用 Markdown の末尾へ追記し、版 4 にした。作業 WBS の停止位置を 1.3 (回答待ち) へ移した |
+| 2026-12-05 16:33 | 追加の Q の回答の記録 | Q-022 C、Q-023 A、Q-024 B (補足あり)、Q-025 B、Q-026 B、Q-027 B、Q-028 A。修正の段階の最終仕様を先に作成する |
 
 ## 反映と検証の記録
 

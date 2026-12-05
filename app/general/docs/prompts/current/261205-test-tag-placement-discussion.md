@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 検討用 Markdown (discussion)
-最終更新日時: 2026-12-05 15:53:10 JST
+最終更新日時: 2026-12-05 16:33:36 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: `261205-test-tag-placement-overview.md` (全体管理文書)。削除されている場合があります。
@@ -367,7 +367,7 @@
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -427,11 +427,22 @@
 選択方式: 単一選択
 
 - [ ] A: (推奨) 確認の文 (`EXPECT_*`、`ASSERT_*`) だけに適用する。`EXPECT_CALL` と `ON_CALL` は現状を維持する。
-- [ ] B: `EXPECT_CALL` と `ON_CALL` も直後のコメント行を認めず、直前の行または行末へ移す。
+- [x] B: `EXPECT_CALL` と `ON_CALL` も直後のコメント行を認めず、直前の行または行末へ移す。
 - [ ] C: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-05 16:32:40 JST
+
+**Assessment**
+
+選択は B です。`EXPECT_CALL` と `ON_CALL` も、直後のコメント行を認めず、確認のタグを直前の行または行末へ移します。承認待ちの最終仕様 (`261205-test-tag-placement-design.md`) の対象と受入条件に、`EXPECT_CALL` と `ON_CALL` の移動を加えて改版します。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-05 16:32: 回答 (B)。解決済み。
 
 **Recommendation**
 

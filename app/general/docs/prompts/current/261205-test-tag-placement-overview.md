@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-05 15:53:10 JST
+最終更新日時: 2026-12-05 16:33:52 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261130-consumable-backlog-items-phase2-backlog.md` (BL-004)、`261203-past-backlog-inventory-backlog.md` (BL-001)。削除されている場合があります。
@@ -42,7 +42,7 @@
 - 🚫 3. 最終仕様の作成と承認の受付
     - ✅ 3.1. `261205-test-tag-placement-design.md` の作成 (対策元 backlog の状態を「対応中」へ更新)
     - ✅ 3.2. 最終仕様における受入条件と整合性の確認 (受入条件 AC-01 から AC-13 を検証の手段と対応づけ。簡易 ADR の 5 件の決定と一致)
-    - 🚫 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (ユーザーの承認待ち。承認の依頼は統括が行う。[Q-007](261205-test-tag-placement-discussion.md#q-007-直後のコメント行を認めない規則の適用範囲) が未回答で、回答が B の場合は最終仕様を改める) ← **CURRENT**
+    - 🚫 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (Q-007 の回答 B により、最終仕様に `EXPECT_CALL` と `ON_CALL` の移動を加えて改版してから、承認を依頼する) ← **CURRENT**
 - ⏸️ 4. 承認された最終仕様に従った作業の実施
     - ⏸️ 4.1. タグの検査の変更 (`framework/docsfw/bin_internal/text_style_jp_frontends.py` の `_find_cpp_test_comment_findings` と関連の関数。確認の文は、直前のコメント行、文内、文末と同じ行だけを数える) と、docsfw の単体テスト (`framework/docsfw/bin_test/test_test_comment_subprocedures.py`) の追加
     - ⏸️ 4.2. 規則の正本の更新 (`framework/docsfw/docs/text_style_jp.md` のタグの置き場所の段落と `test-comment-function-paren` の保証範囲、`framework/testfw/docs/about-test-phase.md` のタグの置き場所)
@@ -105,7 +105,7 @@
 | [Q-004](261205-test-tag-placement-discussion.md#q-004-一括の変更の検証の範囲) | 一括の変更の検証の範囲 | 解決済み | Q-003 | LADR-004 |
 | [Q-005](261205-test-tag-placement-discussion.md#q-005-関数名の括弧の診断の完了条件) | 関数名の括弧の診断の完了条件 | 解決済み | Q-006 の前提 | LADR-005 |
 | [Q-006](261205-test-tag-placement-discussion.md#q-006-診断を広げる場合の調査の対象) | 診断を広げる場合の調査の対象 | 解決済み | Q-005 が案 B の場合だけ有効 | LADR-005 |
-| [Q-007](261205-test-tag-placement-discussion.md#q-007-直後のコメント行を認めない規則の適用範囲) | 直後のコメント行を認めない規則の適用範囲 | 未回答 | Q-002 の補足の解釈 | 未反映 |
+| [Q-007](261205-test-tag-placement-discussion.md#q-007-直後のコメント行を認めない規則の適用範囲) | 直後のコメント行を認めない規則の適用範囲 | 解決済み | Q-002 の補足の解釈 | 未反映 |
 
 ## 対象成果物と合意版
 
@@ -129,6 +129,7 @@
 | 2026-12-05 12:41 | 第 1 ゲートの通過 | 全 Q が解決済みで、未解決の懸念がないことを確認。合意版は検討用 Markdown の版 1。最終仕様の作成に着手 |
 | 2026-12-05 12:42 | 最終仕様の作成 | `261205-test-tag-placement-design.md` を作成。対策元の残課題一覧 (phase2 の BL-004、general 棚卸しの BL-001) を「対応中」へ更新。並行する案件とのコミットの順序は統括の定めた既定に従って記載。第 2 ゲートの承認待ち |
 | 2026-12-05 15:53 | Q-007 の追加 | 統括の依頼で、Q-002 の補足の適用範囲を確かめる [Q-007](261205-test-tag-placement-discussion.md#q-007-直後のコメント行を認めない規則の適用範囲) を検討用 Markdown へ追記 (版 2)。最終仕様は A の解釈で作成済みのままとし、回答しだいで改める |
+| 2026-12-05 16:33 | Q-007 の回答の記録 | Q-007 B (`EXPECT_CALL` と `ON_CALL` も直後のコメント行を認めない)。推奨と異なるため、最終仕様と簡易 ADR を改版する |
 
 ## 反映と検証の記録
 

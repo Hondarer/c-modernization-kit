@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-05 16:04:49 JST
+最終更新日時: 2026-12-05 16:33:52 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261128-reorder-topdown-conditional-blocks-backlog.md` (BL-005、BL-006、BL-007) と `../../../../cplat/docs/prompts/current/261130-cplat-account-session-backlog.md` (BL-003)。削除されている場合があります。
@@ -29,11 +29,11 @@
 
 凡例: ⏸️ 未着手、🔄 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる項目の末尾に `← **CURRENT**` を付けます。
 
-- 🚫 1. 検討用 Markdown のための情報収集と質問の実施
+- 🔄 1. 検討用 Markdown のための情報収集と質問の実施
     - ✅ 1.1. 前提条件と要求事項の調査 (規範の「実施の規則」と Doxygen の句読点の節、`check-coding-guideline` と `maintain-doxygen-comment` のスキル正本、`doxygen-comment-guideline.md`、作業ガイド、空行の移行の案件の Q-002 の回答。対策元の 4 項目を「検討中」へ更新し、継続案件の開始を記録)
     - ✅ 1.2. 課題・論点の抽出と確認項目 ([Q-001](261205-checker-run-workflow-discussion.md#q-001-既存の違反を含むファイルを部分的に編集する場合の扱い) から [Q-006](261205-checker-run-workflow-discussion.md#q-006-ソースへの-text_style_jp-の実行を-agentsmd-に書くか)) の作成
-    - 🚫 1.3. Q&A ターンごとのユーザー回答の受付と記録。停止理由: Q-003 の補足の確認で見つかった、追跡されていない新規のファイルの扱いを問う [Q-007](261205-checker-run-workflow-discussion.md#q-007-追跡されていない新規の-c-ファイルの編集時の扱い) の回答待ち (Q-003 は未解決へ戻した) ← **CURRENT**
-    - 🚫 1.4. 回答に基づく前提・制約の検証、簡易 ADR への決定事項の反映、WBS の見直し、対策元 backlog への合意方針の反映 (簡易 ADR の LADR-001 から LADR-006 と、対策元 backlog への合意方針の反映は実施済み。停止理由: [Q-003](261205-checker-run-workflow-discussion.md#q-003-エージェントに編集時のチェッカーの実行を促す手段) の補足で求められた確認の結果、追跡されていない新規の `.c` を `check_c_topdown.py` が検査しないことが分かり、編集時の扱いにユーザーの判断が必要。追加の Q の提示と回答待ち。確認の結果は簡易 ADR の LADR-003 の「得られた事実」)
+    - ✅ 1.3. Q&A ターンごとのユーザー回答の受付と記録 (2026-12-05 16:33 に追加の Q の回答を記録。全 Q が解決済み)
+    - 🔄 1.4. 回答に基づく前提・制約の検証、簡易 ADR への決定事項の反映、WBS の見直し、対策元 backlog への合意方針の反映 (簡易 ADR の LADR-001 から LADR-006 と、対策元 backlog への合意方針の反映は実施済み。停止理由: [Q-003](261205-checker-run-workflow-discussion.md#q-003-エージェントに編集時のチェッカーの実行を促す手段) の補足で求められた確認の結果、追跡されていない新規の `.c` を `check_c_topdown.py` が検査しないことが分かり、編集時の扱いにユーザーの判断が必要。追加の Q の提示と回答待ち。確認の結果は簡易 ADR の LADR-003 の「得られた事実」) ← **CURRENT**
 - ⏸️ 2. 前提合意と残懸念の解消 (第 1 ゲート: 最終仕様作成への着手)
     - ⏸️ 2.1. 全論点に対する未解決事項および質問の解消確認
     - ⏸️ 2.2. 方針・前提条件の合意確定
@@ -103,11 +103,11 @@
 | --- | --- | --- | --- | --- |
 | [Q-001](261205-checker-run-workflow-discussion.md#q-001-既存の違反を含むファイルを部分的に編集する場合の扱い) | 既存の違反を含むファイルを部分的に編集する場合の扱い (BL-005) | 解決済み | Q-002 | [LADR-001](261205-checker-run-workflow-lightadr.md#ladr-001-既存の違反を含むファイルを編集する場合の扱い) |
 | [Q-002](261205-checker-run-workflow-discussion.md#q-002-並行案件や長期ブランチを統合する際の検査) | 並行案件や長期ブランチを統合する際の検査 (BL-006) | 解決済み | Q-001、Q-003 | [LADR-002](261205-checker-run-workflow-lightadr.md#ladr-002-統合の前の検査の手段) |
-| [Q-003](261205-checker-run-workflow-discussion.md#q-003-エージェントに編集時のチェッカーの実行を促す手段) | エージェントに編集時のチェッカーの実行を促す手段 (BL-007) | 未解決 | Q-004、Q-006 | [LADR-003](261205-checker-run-workflow-lightadr.md#ladr-003-エージェントに実行を促す記載の置き場所) (補足の確認で生じた論点は未反映) |
+| [Q-003](261205-checker-run-workflow-discussion.md#q-003-エージェントに編集時のチェッカーの実行を促す手段) | エージェントに編集時のチェッカーの実行を促す手段 (BL-007) | 解決済み | Q-004、Q-006 | [LADR-003](261205-checker-run-workflow-lightadr.md#ladr-003-エージェントに実行を促す記載の置き場所) (補足の確認で生じた論点は未反映) |
 | [Q-004](261205-checker-run-workflow-discussion.md#q-004-スキルに記載するチェッカーの範囲) | スキルに記載するチェッカーの範囲 (BL-007) | 解決済み | Q-003 の回答に依存 | [LADR-004](261205-checker-run-workflow-lightadr.md#ladr-004-スキルに挙げるチェッカーの範囲) |
 | [Q-005](261205-checker-run-workflow-discussion.md#q-005-doxygen-の句読点の規則を手順へ組み込む範囲) | Doxygen の句読点の規則を手順へ組み込む範囲 (cplat の BL-003) | 解決済み | Q-006 | [LADR-005](261205-checker-run-workflow-lightadr.md#ladr-005-doxygen-の句読点の規則を手順へ組み込む範囲) |
 | [Q-006](261205-checker-run-workflow-discussion.md#q-006-ソースへの-text_style_jp-の実行を-agentsmd-に書くか) | ソースへの text_style_jp の実行を AGENTS.md に書くか (cplat の BL-003) | 解決済み | Q-005、Q-003 | [LADR-006](261205-checker-run-workflow-lightadr.md#ladr-006-ソースへの-text_style_jp-の実行の-agentsmd-への記載) |
-| [Q-007](261205-checker-run-workflow-discussion.md#q-007-追跡されていない新規の-c-ファイルの編集時の扱い) | 追跡されていない新規の .c ファイルの編集時の扱い | 未回答 | Q-003、Q-004 | 未反映 |
+| [Q-007](261205-checker-run-workflow-discussion.md#q-007-追跡されていない新規の-c-ファイルの編集時の扱い) | 追跡されていない新規の .c ファイルの編集時の扱い | 解決済み | Q-003、Q-004 | 未反映 |
 
 ## 対象成果物と合意版
 
@@ -130,6 +130,7 @@
 | 2026-12-05 12:40 | 簡易 ADR の作成 | 回答を LADR-001 から LADR-006 として `261205-checker-run-workflow-lightadr.md` に記録。対策元の残課題一覧 (BL-005、BL-006、BL-007、cplat の BL-003) の経緯に合意した方針を追記 |
 | 2026-12-05 12:45 | 作業の中断 (WBS 1.4) | Q-003 の補足で求められた確認 (各ツールがファイル単位の検査に対応しているか) を実施。全ツールがファイル単位に対応する一方、追跡されていない新規の `.c` を `check_c_topdown.py` が検査しないことが分かり、編集時の扱いにユーザーの判断が必要なため、第 1 ゲートへ進まず停止。最終仕様は未作成。確認の結果は LADR-003 の「得られた事実」 |
 | 2026-12-05 16:04 | Q-003 の補足の確認と追加の Q | Q-003 の補足 (ファイル単位の検査への対応) を確かめた。3 つのチェッカーはファイルの指定に対応するが、`check_c_topdown.py` は追跡されていない新規の `.c` を検査しない。統括は 2026-12-05 の回答の記録の際に補足の確認を見落とし、Q-003 を解決済みとしていたため、未解決へ戻し、Q-007 を追加して検討用 Markdown を版 2 にした |
+| 2026-12-05 16:33 | 追加の Q の回答の記録 | Q-007 A。これにより Q-003 を解決済みへ戻した。Q-007 の変更は c-checker-followup の最終仕様の改版で扱う |
 
 ## 反映と検証の記録
 

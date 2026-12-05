@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 検討用 Markdown (discussion)
-最終更新日時: 2026-12-05 15:58:00 JST
+最終更新日時: 2026-12-05 16:33:36 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: `261205-process-orchestration-sample-backlog-phase3-overview.md` (全体管理文書)。削除されている場合があります。
@@ -1201,7 +1201,7 @@ IPC の機能仕様 (`docs/functional-spec/ipc.md`) を cplat へ移す際、要
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -1228,11 +1228,22 @@ IPC の機能仕様 (`docs/functional-spec/ipc.md`) を cplat へ移す際、要
 
 - [ ] A: 移設と同じ変更で、`cplat_*` へ置き換える。
 - [ ] B: 名前と配置だけを変えて移し、置き換えは残課題にする。
-- [ ] C: (推奨) 移設の前に、この app の中で置き換えてテストを通し、その後に移す。
+- [x] C: (推奨) 移設の前に、この app の中で置き換えてテストを通し、その後に移す。
 - [ ] D: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-05 16:31:51 JST
+
+**Assessment**
+
+選択は C (推奨) です。移設の前に、この app の中でメモリの確保の関数を `cplat_*` へ置き換えてテストを通し、その後に移します。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-05 16:31: 回答 (C)。解決済み。
 
 **Recommendation**
 
@@ -1248,7 +1259,7 @@ IPC の機能仕様 (`docs/functional-spec/ipc.md`) を cplat へ移す際、要
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -1272,12 +1283,23 @@ IPC の機能仕様 (`docs/functional-spec/ipc.md`) を cplat へ移す際、要
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) cplat の `CPLAT_API` と同じ規約 (`__stdcall`) にする。
+- [x] A: (推奨) cplat の `CPLAT_API` と同じ規約 (`__stdcall`) にする。
 - [ ] B: `__cdecl` を維持する。
 - [ ] C: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-05 16:31:51 JST
+
+**Assessment**
+
+選択は A (推奨) です。cplat_ipc の公開関数は、cplat の `CPLAT_API` と同じ規約 (`__stdcall`) にします。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-05 16:31: 回答 (A)。解決済み。
 
 **Recommendation**
 
@@ -1293,7 +1315,7 @@ IPC の機能仕様 (`docs/functional-spec/ipc.md`) を cplat へ移す際、要
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -1318,12 +1340,23 @@ IPC の機能仕様 (`docs/functional-spec/ipc.md`) を cplat へ移す際、要
 選択方式: 単一選択
 
 - [ ] A: (推奨) そのまま移し、重なりの整理は残課題にする。
-- [ ] B: cplat の公開 API で置き換えられる部分だけ、置き換える。
+- [x] B: cplat の公開 API で置き換えられる部分だけ、置き換える。
 - [ ] C: `cplat_ipc` に cplat の内部ヘッダーの利用を認め、期限の計算も寄せる。
 - [ ] D: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
-その他の回答 / 補足:
+その他の回答 / 補足: cplat + cplat_ipc = 全機能であり、cplat の公開関数のみを利用すべきだから。ただし、公開関数に不足があるなど、最終的に整理が必要な課題が残る場合は、残課題とする。
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-05 16:31:51 JST
+
+**Assessment**
+
+選択は B です。補足は「cplat + cplat_ipc = 全機能であり、cplat の公開関数のみを利用すべきだから。ただし、公開関数に不足があるなど、最終的に整理が必要な課題が残る場合は、残課題とする。」です。cplat と重なる処理のうち、cplat の公開 API で置き換えられる部分は移設の際に置き換えます。公開関数の不足などで置き換えられない部分は、残課題一覧へ送ります。置き換えの対象の一覧 (期限の計算、ユーザーの取得と比較など) と、公開関数の有無の確認の結果は、最終仕様の案で示します。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-05 16:31: 回答 (B、補足あり)。解決済み。
 
 **Recommendation**
 
@@ -1339,7 +1372,7 @@ IPC の機能仕様 (`docs/functional-spec/ipc.md`) を cplat へ移す際、要
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -1364,12 +1397,23 @@ IPC の機能仕様 (`docs/functional-spec/ipc.md`) を cplat へ移す際、要
 選択方式: 単一選択
 
 - [ ] A: 既存の `mock_cplat` に、ipc のカテゴリとして加える。
-- [ ] B: (推奨) 別の mock ライブラリ `mock_cplat_ipc` を新設する。
+- [x] B: (推奨) 別の mock ライブラリ `mock_cplat_ipc` を新設する。
 - [ ] C: この案件では mock を用意せず、残課題にする。
 - [ ] D: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-05 16:31:51 JST
+
+**Assessment**
+
+選択は B (推奨) です。cplat_ipc の公開関数の mock は、別の mock ライブラリ `mock_cplat_ipc` として新設します。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-05 16:31: 回答 (B)。解決済み。
 
 **Recommendation**
 
@@ -1385,7 +1429,7 @@ IPC の機能仕様 (`docs/functional-spec/ipc.md`) を cplat へ移す際、要
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -1408,11 +1452,22 @@ IPC の機能仕様 (`docs/functional-spec/ipc.md`) を cplat へ移す際、要
 選択方式: 単一選択
 
 - [ ] A: 常に複製する。
-- [ ] B: (推奨) 利用する app だけが選んで複製する。
+- [x] B: (推奨) 利用する app だけが選んで複製する。
 - [ ] C: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-05 16:31:51 JST
+
+**Assessment**
+
+選択は B (推奨) です。libcplat_ipc の実行時の配置は、利用する app だけが選んで複製します。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-05 16:31: 回答 (B)。解決済み。
 
 **Recommendation**
 
@@ -1428,7 +1483,7 @@ IPC の機能仕様 (`docs/functional-spec/ipc.md`) を cplat へ移す際、要
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -1450,11 +1505,22 @@ cplat の一括のヘッダー `cplat.h` に、`cplat/ipc/ipc.h` を含めます
 選択方式: 単一選択
 
 - [ ] A: `cplat.h` に含める。
-- [ ] B: (推奨) `cplat.h` には含めず、利用側が個別に取り込む。
+- [x] B: (推奨) `cplat.h` には含めず、利用側が個別に取り込む。
 - [ ] C: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-05 16:31:51 JST
+
+**Assessment**
+
+選択は B (推奨) です。`cplat.h` には含めず、利用側が `cplat/ipc/ipc.h` を個別に取り込みます。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-05 16:31: 回答 (B)。解決済み。
 
 **Recommendation**
 
@@ -1470,7 +1536,7 @@ cplat の一括のヘッダー `cplat.h` に、`cplat/ipc/ipc.h` を含めます
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -1492,12 +1558,23 @@ cplat の一括のヘッダー `cplat.h` に、`cplat/ipc/ipc.h` を含めます
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) 2 つの段階に分け、修正の段階の最終仕様を先に作成して承認を受ける。
+- [x] A: (推奨) 2 つの段階に分け、修正の段階の最終仕様を先に作成して承認を受ける。
 - [ ] B: 分けず、すべての回答の後に 1 つの最終仕様で承認を受ける。
 - [ ] C: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-05 16:31:51 JST
+
+**Assessment**
+
+選択は A (推奨) です。修正の段階と移設の段階に分け、修正の段階の最終仕様を先に作成して承認を受けます。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-05 16:31: 回答 (A)。解決済み。
 
 **Recommendation**
 
