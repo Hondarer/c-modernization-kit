@@ -27,7 +27,7 @@
 | [BL-002](#bl-002-テストのコメントと検証手順書が過去の課題-id-を参照する) | テストのコメントと検証手順書が過去の課題 ID を参照する | 作業中摘出 | 低 | 対策済み |
 | [BL-003](#bl-003-名前付きパイプのリアクターが受け付けの再開に失敗すると以後の接続を受け付けない) | 名前付きパイプのリアクターが受け付けの再開に失敗すると以後の接続を受け付けない | 作業中摘出 | 中 | 検討中 (継続案件 261205-process-orchestration-sample-backlog-phase3) |
 | [BL-004](#bl-004-共通サービス空間の実装と異ユーザーの実機検証) | 共通サービス空間の実装と異ユーザーの実機検証 | 見送り | 中 | 未着手 |
-| [BL-005](#bl-005-cplat-への汎用-ipc-の統合) | cplat への汎用 IPC の統合 | 見送り | 中 | 未着手 |
+| [BL-005](#bl-005-cplat-への汎用-ipc-の統合) | cplat への汎用 IPC の統合 | 見送り | 中 | 検討中 (継続案件 261205-process-orchestration-sample-backlog-phase3) |
 | [BL-006](#bl-006-製品のソースに空行の規則の指摘が-11-件ある) | 製品のソースに空行の規則の指摘が 11 件ある | 作業中摘出 | 低 | 対策済み |
 | [BL-007](#bl-007-テスト全体の-libs-が-cplat-のインポート-ライブラリを加えるため-windows-で-mock_cplat-を使うテストが個別に除く必要がある) | テスト全体の LIBS が cplat のインポート ライブラリを加えるため、Windows で mock_cplat を使うテストが個別に除く必要がある | 作業中摘出 | 低 | 検討中 (継続案件 261205-process-orchestration-sample-backlog-phase3) |
 | [BL-008](#bl-008-windows-の-af_unix-の接続相手の確認が使えない版では既定のトランスポートの接続がすべて拒否される) | Windows の AF_UNIX の接続相手の確認が使えない版では既定のトランスポートの接続がすべて拒否される | 作業中摘出 | 中 | 検討中 (継続案件 261205-process-orchestration-sample-backlog-phase3) |
@@ -187,7 +187,7 @@
 
 - **摘出契機**: 対策元の課題の転記 (review-fix の BL-009 の後半。261127 の BL-002 の後半)。
 - **今回の見送り理由**: [Q-001](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-001-今回の案件で扱う残課題の範囲) の回答 A で、別の案件に分けると決まりました。[Q-002](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-002-別案件にする共通サービス空間と-cplat-統合の順序) の回答 A で、共通サービス空間の案件の後に行うと決まりました。
-- **継続作業での経緯と対処**: 移設は未着手。2026-12-05 に、ユーザーから「libcplat から分離し、libcplat_service などの別 DLL にしたほうがよい」という提案があり、格納先の方針を継続案件 261205-process-orchestration-sample-backlog-phase3 の Q-014 から Q-017 で確認中です (`261205-process-orchestration-sample-backlog-phase3-discussion.md`)。
+- **継続作業での経緯と対処**: 移設は未着手。2026-12-05 に、ユーザーから「libcplat から分離し、libcplat_service などの別 DLL にしたほうがよい」という提案があり、同日、継続案件 261205-process-orchestration-sample-backlog-phase3 の Q-014 から Q-017 の回答で、libcplat とは別の DLL `cplat_ipc` (IPC だけを収める) とし、その案件で移設まで行うと決まりました (BL-004 の後に統合するという過去の決定を変更) (`261205-process-orchestration-sample-backlog-phase3-discussion.md`)。
 
 ### 影響範囲とリスク
 

@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 検討用 Markdown (discussion)
-最終更新日時: 2026-12-05 09:26:38 JST
+最終更新日時: 2026-12-05 09:33:42 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: `261205-process-orchestration-sample-backlog-phase3-overview.md` (全体管理文書)。削除されている場合があります。
@@ -788,7 +788,7 @@ Windows 10 の 1809 など、接続相手の確認の可否が未確認の版で
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -818,12 +818,23 @@ Windows 10 の 1809 など、接続相手の確認の可否が未確認の版で
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) cplat のリポジトリの中の、libcplat とは別の DLL にする。
+- [x] A: (推奨) cplat のリポジトリの中の、libcplat とは別の DLL にする。
 - [ ] B: libcplat の中に統合する。
 - [ ] C: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
-その他の回答 / 補足:
+その他の回答 / 補足: libsrc のサブフォルダーはサポート済みであり、抽象化ではあるが、ややアプリケーション寄りの ipc は別のコンポーネントにしておいたほうがよいだろう。
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-05 09:32:30 JST
+
+**Assessment**
+
+選択は A (推奨) です。補足「libsrc のサブフォルダーはサポート済みであり、抽象化ではあるが、ややアプリケーション寄りの ipc は別のコンポーネントにしておいたほうがよい」は、cplat の `prod/libsrc/` に `cplat_ipc` のサブディレクトリを加える構成 (makefw のサブディレクトリの走査) と解釈します。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-05 09:32: 回答 (A)。補足を構成の方針として記録。解決済み。
 
 **Recommendation**
 
@@ -839,7 +850,7 @@ Windows 10 の 1809 など、接続相手の確認の可否が未確認の版で
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -861,13 +872,24 @@ Windows 10 の 1809 など、接続相手の確認の可否が未確認の版で
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) 汎用 IPC だけを収める。
+- [x] A: (推奨) 汎用 IPC だけを収める。
 - [ ] B: 汎用 IPC に加え、cplat のサービスの機能も libcplat から移す。
 - [ ] C: 汎用 IPC に加え、オーケストレーターも cplat へ移す。
 - [ ] D: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-05 09:32:30 JST
+
+**Assessment**
+
+選択は A (推奨) です。cplat のサービスの機能とオーケストレーターは移しません。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-05 09:32: 回答 (A)。解決済み。
 
 **Recommendation**
 
@@ -883,7 +905,7 @@ Windows 10 の 1809 など、接続相手の確認の可否が未確認の版で
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -901,12 +923,23 @@ Windows 10 の 1809 など、接続相手の確認の可否が未確認の版で
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) `cplat_ipc` (接頭辞 `cplat_ipc_*`、ヘッダー `cplat/ipc/ipc.h`) にする。
+- [x] A: (推奨) `cplat_ipc` (接頭辞 `cplat_ipc_*`、ヘッダー `cplat/ipc/ipc.h`) にする。
 - [ ] B: `cplat_service` にする。
 - [ ] C: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-05 09:32:30 JST
+
+**Assessment**
+
+選択は A (推奨) です。Q-015 が A のため、名前と中身が一致します。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-05 09:32: 回答 (A)。解決済み。
 
 **Recommendation**
 
@@ -922,7 +955,7 @@ Windows 10 の 1809 など、接続相手の確認の可否が未確認の版で
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -941,11 +974,22 @@ Windows 10 の 1809 など、接続相手の確認の可否が未確認の版で
 選択方式: 単一選択
 
 - [ ] A: (推奨) この案件では移設せず、BL-005 の方針を改めるだけにする。
-- [ ] B: この案件で、別の DLL への移設まで行う。
+- [x] B: この案件で、別の DLL への移設まで行う。
 - [ ] C: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-05 09:32:30 JST
+
+**Assessment**
+
+選択は B です (推奨は A)。この案件で `cplat_ipc` への移設まで行います。過去の決定 (`261130-process-orchestration-sample-remaining-backlog-discussion.md` の Q-002 の回答 A: BL-004 の後に統合) を、この回答で変更します。BL-004 (共通サービス空間) の API が後で確定した際は、`cplat_ipc` の公開 API に追加または変更が生じる可能性があり、BL-004 の残課題に記録します。cplat への書き込みは、新しいサブディレクトリ (`prod/libsrc/cplat_ipc/`、`prod/include/cplat/ipc/`、`test/src/libcplat_ipcTest/`) が中心で、案件 261204-managed-system とは、`prod/libsrc/makelocal.mk` や `api-cheatsheet.md` などの共有のファイルだけが重なるため、コミットの順序で調整します。移設に伴う未決の事項 (順序、要件 ID、テストの分け方、Windows の検証) を Q-018 から Q-021 に追加したため、この Q 自体は解決済みとします。
+
+**History**
+
+- 2026-12-05 09:32: 回答 (B)。過去の決定の変更と、追加の Q (Q-018 から Q-021) を記録。解決済み。
 
 **Recommendation**
 
@@ -956,3 +1000,155 @@ Windows 10 の 1809 など、接続相手の確認の可否が未確認の版で
 **Related**
 
 [Q-014](#q-014-汎用-ipc-を-cplat-へ移す際の格納先)
+
+### Q-018 移設と不具合の修正の順序
+
+**Status**
+
+未回答
+
+**Question**
+
+[Q-017](#q-017-この案件で扱う範囲) の回答 B で、この案件で汎用 IPC を `cplat_ipc` へ移します。不具合の修正 (BL-003、BL-008、BL-010、BL-009) と移設の、どちらを先に行いますか。
+
+**Context**
+
+- **経緯と背景**: 修正の対象の 3 ファイル (`ipc_server.c`、`ipc_transport_pipe_windows.c`、`ipc_transport_unix_windows.c`) は、すべて移設の対象です。
+- **各案の違い**:
+    - 案 A: この app の中で不具合を直し、テストが通ってから、振る舞いを変えずに `cplat_ipc` へ移します。移設の受入条件を「移した後も、同じテストが期待値を変えずに通る」にできます。差分は、修正と移設 (ファイルの移動と名前の変更) に分かれます。
+    - 案 B: 先に `cplat_ipc` へ移し、cplat の中で不具合を直します。この app の中の修正の手間は省けますが、移設と修正が同じ期間に重なり、テストの失敗の原因を切り分けにくくなります。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) 先に、この app の中で不具合を直し、その後に振る舞いを変えずに移す。
+- [ ] B: 先に移し、cplat の中で不具合を直す。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 失敗の原因の切り分けやすさと、レビューのしやすさを優先しました。  
+理由: 移設を「振る舞いを変えない変更」にできるため、既存のテストの合格がそのまま移設の正しさの根拠になります。修正の間は cplat に書き込まないため、案件 261204-managed-system との競合の期間も短くなります。
+
+**Related**
+
+[Q-017](#q-017-この案件で扱う範囲)、[Q-020](#q-020-テストの分け方)
+
+### Q-019 機能仕様の要件 ID と UUID の扱い
+
+**Status**
+
+未回答
+
+**Question**
+
+IPC の機能仕様 (`docs/functional-spec/ipc.md`) を cplat へ移す際、要件 ID と UUID をどう扱いますか。
+
+**Context**
+
+- **現状**: この app の `docs/functional-spec/ipc.md` に、IPC の要件があります (UUID の記載は 18 か所)。cplat の機能仕様は、`app/cplat/docs/functional-spec/` に機能のカテゴリごとのファイル (`account.md`、`base.md` など) があります。規範は `docs/functional-spec-guideline.md` (各 app) です。
+- **各案の違い**:
+    - 案 A: cplat の側で要件 ID と UUID を新しく採番し (`cplat_ipc.md` などの新しいファイル)、この app の仕様は cplat の仕様を参照する形にします (BL-005 の調査の推奨)。
+    - 案 B: UUID を引き継ぎ、要件 ID だけを cplat の体系に合わせます。テストのエビデンスなどから、移設の前後の要件を UUID で追跡できます。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) cplat の側で新しく採番し、この app の仕様は cplat の仕様を参照する。
+- [ ] B: UUID を引き継ぎ、要件 ID だけを cplat の体系に合わせる。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: cplat の機能仕様の体系の一貫性を優先しました。  
+理由: 要件の主体が sample から cplat の公開 API に変わるため、cplat の体系で採番するほうが、cplat の利用者にとって分かりやすくなります。追跡が必要な場合は、移設のコミットと、この案件の記録で対応を示せます。UUID による追跡を重視する場合は案 B です。
+
+**Related**
+
+[Q-020](#q-020-テストの分け方)
+
+### Q-020 テストの分け方
+
+**Status**
+
+未回答
+
+**Question**
+
+この app の IPC のテストを、cplat へどう移しますか。
+
+**Context**
+
+- **現状**: この app の `test/src/libprocess_orchestrationTest/` に、IPC のテストが 7 ディレクトリ (`ipcClientTest`、`ipcServerTest`、`ipcTransportPipeWindowsTest`、`ipcTransportUnixLinuxTest`、`ipcTransportUnixWindowsTest`、`ipcUnitTest`、`ipcWinSecurityTest`) と、オーケストレーターのテスト (`orchestratorClientTest`) があります。結合テストは `test/src/integration/` にあります。cplat の単体テストは `app/cplat/test/src/libcplatTest/` にあり、公開シンボルの確認は `libcplatTest/exportTest` です。
+- **各案の違い**:
+    - 案 A: IPC の 7 ディレクトリを cplat の `test/src/libcplat_ipcTest/` へ移し、`cplat_ipc` の公開シンボルの確認 (exportTest に相当) を加えます。この app には、`orchestratorClientTest` と結合テストを残します (BL-005 の調査の推奨)。[Q-012](#q-012-単体テストの条件網羅の充足の範囲) の条件網羅の記録も、移した先で引き継ぎます。
+    - 案 B: テストは、この app に残します。cplat には、公開シンボルの確認だけを加えます。cplat の単独の変更では IPC のテストが実行されず、退行に気付きにくくなります。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) IPC のテストを cplat の `libcplat_ipcTest` へ移し、この app にはオーケストレーターと結合のテストを残す。
+- [ ] B: テストは、この app に残す。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: テストと実装の所在の一致を優先しました。  
+理由: 実装を持つリポジトリでテストを実行できれば、cplat の変更での退行を cplat の中で検出できます。この app の結合テストは、移した後の `cplat_ipc` を実際に使う確認として残ります。
+
+**Related**
+
+[Q-018](#q-018-移設と不具合の修正の順序)、[Q-021](#q-021-windows-の検証の範囲)
+
+### Q-021 Windows の検証の範囲
+
+**Status**
+
+未回答
+
+**Question**
+
+移設の後、Windows でどこまで検証しますか。
+
+**Context**
+
+- **現状**: 移設は libcplat のソースを変えません (別の DLL を加えるだけ)。cplat の Windows の全体テストは約 2 時間かかります。IPC の Windows のテストは、Windows 専用のコードのため、WSL ではコンパイルできません。
+- **各案の違い**:
+    - 案 A: Windows 側のセッションで、`cplat_ipc` のテスト、cplat の `exportTest`、この app のテストだけを実行します。libcplat の全体テストは、CI に任せます。
+    - 案 B: 加えて、cplat の Windows の全体テスト (約 2 時間) を Windows 側のセッションで 1 回行います。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) `cplat_ipc` のテスト、`exportTest`、この app のテストだけを実行し、全体は CI に任せる。
+- [ ] B: 加えて、cplat の Windows の全体テストを 1 回行う。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 影響の範囲に見合う検証と、Windows 側のセッションの時間の節約を優先しました。  
+理由: libcplat のソースは変わらないため、影響は新しい DLL とその利用者に限られます。cplat の makefile の構成 (サブディレクトリの追加) の影響は、CI の全体のビルドとテストで確かめられます。
+
+**Related**
+
+[Q-020](#q-020-テストの分け方)

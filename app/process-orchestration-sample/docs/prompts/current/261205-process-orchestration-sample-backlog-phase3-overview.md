@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-05 09:26:53 JST
+最終更新日時: 2026-12-05 09:34:09 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261130-process-orchestration-sample-remaining-backlog-backlog.md` (BL-003、BL-007、BL-008、BL-010。BL-009 は Q-012 の回答による)。削除されている場合があります。
@@ -19,7 +19,7 @@
 
 検討 ID: 261205-process-orchestration-sample-backlog-phase3
 
-検討用 Markdown の版: 2
+検討用 Markdown の版: 3
 
 状態: 検討中
 
@@ -34,7 +34,7 @@
 - 🚫 1. 検討用 Markdown のための情報収集と質問の実施
     - ✅ 1.1. 前提条件と要求事項の調査 (対策元の BL-003、BL-007、BL-008、BL-009、BL-010 の読解と、現行のコードでの行と事実の確認。対策元の状態の「検討中」への更新と継続案件の開始の記録は、統括が行う)
     - ✅ 1.2. 課題・論点の抽出と確認項目 ([Q-001](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-001-受け付けの再開に失敗した場合の回復の方針) から [Q-013](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-013-到達できない条件の扱い)) の作成
-    - 🚫 1.3. Q&A ターンごとのユーザー回答の受付と記録。停止理由: Q-001 から Q-013 は解決済み (09:26 に記録)。ユーザーの提案 (汎用 IPC を libcplat とは別の DLL にする) を受けて追加した [Q-014](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-014-汎用-ipc-を-cplat-へ移す際の格納先) から [Q-017](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-017-この案件で扱う範囲) の回答待ち ← **CURRENT**
+    - 🚫 1.3. Q&A ターンごとのユーザー回答の受付と記録。停止理由: Q-001 から Q-017 は解決済み。Q-017 の回答 B (この案件で `cplat_ipc` へ移す) を受けて追加した [Q-018](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-018-移設と不具合の修正の順序) から [Q-021](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-021-windows-の検証の範囲) の回答待ち ← **CURRENT**
     - ⏸️ 1.4. 回答に基づく前提・制約の検証、簡易 ADR (`261205-process-orchestration-sample-backlog-phase3-lightadr.md`) への決定事項の反映、WBS の見直し、対策元の残課題一覧への合意方針の反映
 - ⏸️ 2. 前提合意と残懸念の解消 (第 1 ゲート: 最終仕様作成への着手)
     - ⏸️ 2.1. 全論点に対する未解決事項および質問の解消確認
@@ -76,7 +76,7 @@ Table: 対策元の項目と扱い
 | BL-010 | 版の不一致の応答の後に未読のデータを残して閉じると Windows で応答が失われる場合がある | 対象 | Q-010、Q-011 |
 | BL-009 | 新設した単体テストのディレクトリで条件網羅 (C2) を満たしていない | 範囲に含めるかを確認 | Q-012、Q-013 |
 | BL-004 | 共通サービス空間の実装と異ユーザーの実機検証 | 対象外。Windows の別の一般ユーザーと管理者権限が要り、現在の環境では検証できない | なし |
-| BL-005 | cplat への汎用 IPC の統合 | 移設は対象外。格納先の方針 (別の DLL) を Q-014 から Q-017 で確認する。全ファイルを cplat へ移す大規模な案件で、BL-004 と BL-008 の確定が前提。cplat は並行する案件が変更中 | Q-014、Q-015、Q-016、Q-017 |
+| BL-005 | cplat への汎用 IPC の統合 | 対象 (Q-017 の回答 B)。libcplat とは別の DLL `cplat_ipc` として cplat へ移す。BL-004 の確定の後に統合するという過去の決定を変更 | Q-014、Q-015、Q-016、Q-017 |
 
 書き込み可能な検討文書: この文書、検討用 Markdown (`261205-process-orchestration-sample-backlog-phase3-discussion.md`)、簡易 ADR (`261205-process-orchestration-sample-backlog-phase3-lightadr.md`)
 
@@ -131,10 +131,14 @@ Table: 対策元の項目と扱い
 | [Q-011](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-011-版の不一致の応答の後の読み捨ての期限) | 版の不一致の応答の後の読み捨ての期限 | 解決済み | Q-010 | 未反映 |
 | [Q-012](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-012-単体テストの条件網羅の充足の範囲) | 単体テストの条件網羅の充足の範囲 | 解決済み | Q-013 | 未反映 |
 | [Q-013](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-013-到達できない条件の扱い) | 到達できない条件の扱い | 解決済み | Q-012 | 未反映 |
-| [Q-014](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-014-汎用-ipc-を-cplat-へ移す際の格納先) | 汎用 IPC を cplat へ移す際の格納先 | 未回答 | Q-015、Q-016、Q-017 | 未反映 |
-| [Q-015](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-015-別の-dll-に収める範囲) | 別の DLL に収める範囲 | 未回答 | Q-014、Q-016 | 未反映 |
-| [Q-016](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-016-別の-dll-の名前) | 別の DLL の名前 | 未回答 | Q-015 | 未反映 |
-| [Q-017](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-017-この案件で扱う範囲) | この案件で扱う範囲 | 未回答 | Q-014 | 未反映 |
+| [Q-014](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-014-汎用-ipc-を-cplat-へ移す際の格納先) | 汎用 IPC を cplat へ移す際の格納先 | 解決済み | Q-015、Q-016、Q-017 | 未反映 |
+| [Q-015](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-015-別の-dll-に収める範囲) | 別の DLL に収める範囲 | 解決済み | Q-014、Q-016 | 未反映 |
+| [Q-016](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-016-別の-dll-の名前) | 別の DLL の名前 | 解決済み | Q-015 | 未反映 |
+| [Q-017](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-017-この案件で扱う範囲) | この案件で扱う範囲 | 解決済み | Q-014 | 未反映 |
+| [Q-018](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-018-移設と不具合の修正の順序) | 移設と不具合の修正の順序 | 未回答 | Q-017、Q-020 | 未反映 |
+| [Q-019](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-019-機能仕様の要件-id-と-uuid-の扱い) | 機能仕様の要件 ID と UUID の扱い | 未回答 | Q-020 | 未反映 |
+| [Q-020](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-020-テストの分け方) | テストの分け方 | 未回答 | Q-018、Q-021 | 未反映 |
+| [Q-021](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-021-windows-の検証の範囲) | Windows の検証の範囲 | 未回答 | Q-020 | 未反映 |
 
 ## 対象成果物と合意版
 
@@ -154,6 +158,7 @@ Table: 対策元の項目と扱い
 | --- | --- | --- |
 | 2026-12-05 08:55 | 案件の開始 | 次のイテレーションに向けて、統括の指示で全体管理文書と検討用 Markdown を先行して作成。実装の着手は、いまのイテレーションの完了後 |
 | 2026-12-05 09:26 | 回答の記録と追加の Q | Q-001 から Q-013 の回答 (Q-003 と Q-008 を含め、すべて A または推奨の B) を記録し、解決済みとした。ユーザーの提案「このサブ機能は libcplat から分離し、libcplat_service などの別 DLL にしたほうがよい」を受け、Q-014 (格納先)、Q-015 (収める範囲)、Q-016 (名前)、Q-017 (この案件で扱う範囲) を追加し、検討用 Markdown を版 2 にした |
+| 2026-12-05 09:34 | 提案の Q の回答と追加の Q | Q-014 A (別の DLL。補足: libsrc のサブフォルダーで別のコンポーネントにする)、Q-015 A (IPC だけ)、Q-016 A (`cplat_ipc`)、Q-017 B (この案件で移設まで行う。推奨は A) を記録。BL-005 を対象に加え、過去の決定 (BL-004 の後に統合) を変更。移設の未決の事項として Q-018 から Q-021 を追加し、検討用 Markdown を版 3 にした。cplat への書き込みは、案件 261204-managed-system とコミットの順序を調整する |
 
 ## 反映と検証の記録
 
