@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-05 12:41:27 JST
+最終更新日時: 2026-12-05 16:38:54 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261128-reorder-topdown-conditional-blocks-backlog.md` (BL-003、BL-004、BL-008) と `261205-blank-line-migration-backlog.md` (BL-001)。削除されている場合があります。
@@ -40,37 +40,39 @@
 - 🚫 3. 最終決定事項 (最終仕様) の作成と承認の受付
     - ✅ 3.1. `261205-c-checker-followup-design.md` の作成 (対策元の BL-003、BL-004、BL-008 を「対応中」へ更新。`261205-blank-line-migration-backlog.md` の BL-001 は、進行中の案件のファイルのため未更新)
     - ✅ 3.2. 最終仕様における受入条件と整合性の確認 (受入条件 AC-01 から AC-11 を、検証の手段と対応づけた。記載した行番号、関数名、件数は、ルート 5b6312c5 の作業ツリーで確認)
-    - 🚫 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (ユーザーの承認待ち。承認の依頼は統括が行う) ← **CURRENT**
+    - 🚫 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (ユーザーの承認待ち。対象は、項目 6 を追加して改版した最終仕様。承認の依頼は統括が行う) ← **CURRENT**
 - ⏸️ 4. 承認された最終仕様に従った作業の実施
     - ⏸️ 4.1. マクロ呼び出しの扱い (最終仕様の項目 1 と項目 2。`app/general/bin/reorder_c_topdown.py`、`app/general/bin_test/test_reorder_c_topdown.py`。対策元 BL-003 を完了時に更新)
     - ⏸️ 4.2. 混在の検出と規範 (最終仕様の項目 3。判定を `check_c_topdown.py` へ移す。`app/general/bin/check_c_topdown.py`、`reorder_c_topdown.py`、`app/general/bin_test/test_check_c_topdown.py`、`app/general/docs/coding-guideline.md` の「条件付きコンパイル」と「検証」。対策元 BL-004 を完了時に更新)
     - ⏸️ 4.3. 停止のメッセージの表記 (最終仕様の項目 4。4.2 で `check_c_topdown.py` へ移した `mixed_group_message`、単体テストの期待値。対策元 BL-008 を完了時に更新)
-    - ⏸️ 4.4. 空行を挟む `comment-before-else` の検出 (最終仕様の項目 5。別のコミットにする。`app/general/bin/check_c_blank_lines.py`、`app/general/bin_test/test_check_c_blank_lines.py`。案件 261205-blank-line-migration の第 3 ゲートの後に着手。対策元 BL-001 を完了時に更新)
-    - ⏸️ 4.5. 正本ドキュメントおよびコード コメントへの永続的知見の反映
-    - ⏸️ 4.6. 局所テスト (`app/general` の bin-test の該当分)、全対象への 3 つのチェッカーの実行 (指摘の増減の確認)、`text_style_jp.py` の実施
-    - ⏸️ 4.7. 受入条件への適合確認
-    - ⏸️ 4.8. 簡易 ADR の最終確認
-    - ⏸️ 4.9. 残課題一覧の再構築と整理、対策元 backlog の最終状態の確定
+    - ⏸️ 4.4. 明示して指定した、追跡されていないファイルの検査 (最終仕様の項目 6。`app/general/bin/check_c_topdown.py` の `TargetSelector`、`collect_targets`、`main`、`app/general/bin_test/test_check_c_topdown.py`、`test_reorder_c_topdown.py`、`coding-guideline.md` の「適用範囲」。4.1 から 4.3 と同じコミット 1 に含める。決定は LADR-006)
+    - ⏸️ 4.5. 空行を挟む `comment-before-else` の検出 (最終仕様の項目 5。別のコミットにする。`app/general/bin/check_c_blank_lines.py`、`app/general/bin_test/test_check_c_blank_lines.py`。案件 261205-blank-line-migration の第 3 ゲートの後に着手。対策元 BL-001 を完了時に更新)
+    - ⏸️ 4.6. 正本ドキュメントおよびコード コメントへの永続的知見の反映
+    - ⏸️ 4.7. 局所テスト (`app/general` の bin-test の該当分)、全対象への 3 つのチェッカーの実行 (指摘の増減の確認)、`text_style_jp.py` の実施
+    - ⏸️ 4.8. 受入条件への適合確認
+    - ⏸️ 4.9. 簡易 ADR の最終確認
+    - ⏸️ 4.10. 残課題一覧の再構築と整理、対策元 backlog の最終状態の確定
 - ⏸️ 5. 成果物の承認の受付 (第 3 ゲート)
     - ⏸️ 5.1. 成果物・検証結果・残課題の提示
     - ⏸️ 5.2. 対話セッションにおける成果物の承認の受付
 
 ## 対象と参照資料
 
-対象成果物: `app/general/bin/reorder_c_topdown.py`、`app/general/bin/check_c_topdown.py`、`app/general/bin/check_c_blank_lines.py`、対応する `app/general/bin_test/` の単体テスト、`app/general/docs/coding-guideline.md` の「関数の記載順と前方宣言」の「条件付きコンパイル」と「検証」。回答に応じて確定します。
+対象成果物: `app/general/bin/reorder_c_topdown.py`、`app/general/bin/check_c_topdown.py`、`app/general/bin/check_c_blank_lines.py`、対応する `app/general/bin_test/` の単体テスト、`app/general/docs/coding-guideline.md` の「関数の記載順と前方宣言」の「適用範囲」、「条件付きコンパイル」、「検証」と、「処理を区切る空行」の「検証」の表。
 
-今回の対象範囲: `261128-reorder-topdown-conditional-blocks-backlog.md` の BL-003、BL-004、BL-008 と、`261205-blank-line-migration-backlog.md` の BL-001。チェッカーを実行する運用 (同 backlog の BL-005、BL-006、BL-007) は、案件 `261205-checker-run-workflow` で扱います。
+今回の対象範囲: `261128-reorder-topdown-conditional-blocks-backlog.md` の BL-003、BL-004、BL-008 と、`261205-blank-line-migration-backlog.md` の BL-001。チェッカーを実行する運用 (同 backlog の BL-005、BL-006、BL-007) は、案件 `261205-checker-run-workflow` で扱います。あわせて、案件 `261205-checker-run-workflow` の Q-007 の回答で決まった、`check_c_topdown.py` が明示して指定した追跡されていない `.c` を検査する変更 (ツール、単体テスト、規範の「適用範囲」) を、この案件の範囲に加えます (LADR-006)。
 
 着手の前提:
 
 - 実装の着手は、いまのイテレーション (案件 261205-makefw-windows-long-path と 261205-blank-line-migration) の完了後です。
-- `261205-blank-line-migration-backlog.md` は、第 3 ゲートの前で「随時追記中」です。BL-001 に対応する作業 (WBS 4.4) は、案件 261205-blank-line-migration の第 3 ゲートの後に着手します。整理で課題 ID や内容が変わった場合は、この文書と検討用 Markdown の参照を合わせて更新します。
+- `261205-blank-line-migration-backlog.md` は、第 3 ゲートの前で「随時追記中」です。BL-001 に対応する作業 (WBS 4.5) は、案件 261205-blank-line-migration の第 3 ゲートの後に着手します。整理で課題 ID や内容が変わった場合は、この文書と検討用 Markdown の参照を合わせて更新します。
 
 自走の前提: 対象は Python のスクリプトと文書で、特別な実機、管理者権限、別のユーザーは不要です。Linux (WSL) で単体テストと全対象への実行を確認できます。Windows での確認は、CI の Windows のジョブの `make bin-test` で行います。Windows 側のセッションでの局所確認は必須にしません。
 
 並行する案件との書き込み先の関係:
 
-- 案件 `261205-checker-run-workflow` と、`app/general/docs/coding-guideline.md` を別の節で共有します (この案件は「条件付きコンパイル」と「検証」、相手は「実施の規則」と Doxygen の句読点の節)。同じファイルへの書き込みは直列にし、同時に編集しません。
+- 案件 `261205-checker-run-workflow` と、`app/general/docs/coding-guideline.md` を別の節で共有します (この案件は「適用範囲」、「条件付きコンパイル」、「検証」と、「処理を区切る空行」の「検証」の表。相手は「実施の規則」と Doxygen の句読点の節)。同じファイルへの書き込みは直列にし、同時に編集しません。この案件のコミット 1 (最終仕様の項目 1 から 4 と項目 6) を先にし、案件 `261205-checker-run-workflow` の着手はその後にします。相手が定める編集の時点の検査が、新規に作成したファイルにも働くには、項目 6 が必要なためです。
+- 案件 `261205-test-hang-and-bin-test-skip` と、`app/general/bin_test/test_check_c_topdown.py` を共有します (この案件はテストの追加、相手は既存のスキップの理由の 1 行の変更)。書き込みは直列にし、順序は問いません。
 - `app/general/bin/` のチェッカーと `app/general/bin_test/` の該当のテストは、この案件だけが変更します。ただし `app/general/bin_test/test_check_c_topdown.py` は、案件 `261205-test-hang-and-bin-test-skip` がスキップの理由の 1 行を変更するため、書き込みを直列にします (順序は問いません)。進行中の案件 261205-makefw-windows-long-path が追加する `app/general/bin/check-utf8-bom.py` とは別のファイルです。
 
 書き込み可能な検討文書: この文書、検討用 Markdown (`261205-c-checker-followup-discussion.md`)、簡易 ADR (`261205-c-checker-followup-lightadr.md`)
@@ -114,11 +116,11 @@
 
 検討用 Markdown の合意版 (第 1 ゲート): 版 1 (2026-12-05 12:39 に残懸念なしを確認)
 
-最終仕様 (design.md) の合意版 (第 2 ゲート): 未承認 (2026-12-05 に作成した版の承認待ち)
+最終仕様 (design.md) の合意版 (第 2 ゲート): 未承認 (2026-12-05 16:39 に改版した版 (項目 6 を追加) の承認待ち)
 
-更新予定の成果物: `app/general/bin/check_c_topdown.py`、`app/general/bin/reorder_c_topdown.py`、`app/general/bin/check_c_blank_lines.py`、`app/general/bin_test/test_check_c_topdown.py`、`app/general/bin_test/test_reorder_c_topdown.py`、`app/general/bin_test/test_check_c_blank_lines.py`、`app/general/docs/coding-guideline.md` (「関数の記載順と前方宣言」の「条件付きコンパイル」と「検証」、「処理を区切る空行」の「検証」の表)。サブモジュールへの書き込みはありません。
+更新予定の成果物: `app/general/bin/check_c_topdown.py`、`app/general/bin/reorder_c_topdown.py`、`app/general/bin/check_c_blank_lines.py`、`app/general/bin_test/test_check_c_topdown.py`、`app/general/bin_test/test_reorder_c_topdown.py`、`app/general/bin_test/test_check_c_blank_lines.py`、`app/general/docs/coding-guideline.md` (「関数の記載順と前方宣言」の「適用範囲」、「条件付きコンパイル」、「検証」と、「処理を区切る空行」の「検証」の表)。サブモジュールへの書き込みはありません。
 
-受入条件: 最終仕様の「受入条件」の AC-01 から AC-11。単体テストの追加分と既存分の合格 (Linux の局所テスト)、全対象への `check_c_topdown.py` の実行でエラー 0 件・警告 0 件、`check_c_blank_lines.py` の変更の前後で規範の対象のソースに増えた指摘がないこと、規範の更新と `text_style_jp.py` の指摘 0 件、CI の Linux と Windows のジョブの `make bin-test` の合格。Windows 側のセッションへの依頼は不要です。
+受入条件: 最終仕様の「受入条件」の AC-01 から AC-14。単体テストの追加分と既存分の合格 (Linux の局所テスト)、全対象への `check_c_topdown.py` の実行でエラー 0 件・警告 0 件、`check_c_blank_lines.py` の変更の前後で規範の対象のソースに増えた指摘がないこと、規範の更新と `text_style_jp.py` の指摘 0 件、明示して指定した追跡されていない `.c` の検査 (ignore 対象とシンボリック リンクは対象外。ディレクトリの指定と引数の省略の対象は不変。`reorder_c_topdown.py` の対象は不変)、CI の Linux と Windows のジョブの `make bin-test` の合格。Windows 側のセッションへの依頼は不要です。
 
 ## 経緯
 
@@ -129,6 +131,7 @@
 | 2026-12-05 12:38 | 決定事項の記録 | 簡易 ADR (`261205-c-checker-followup-lightadr.md`) を作成し、LADR-001 から LADR-005 を記録。対策元の BL-003、BL-004、BL-008 へ合意した方針を反映 |
 | 2026-12-05 12:39 | 第 1 ゲートの通過 | 全 Q が解決済みで、未解決の懸念がないことを確認。最終仕様の作成に着手 |
 | 2026-12-05 12:41 | 最終仕様の作成 | `261205-c-checker-followup-design.md` を作成。作業 WBS の項目 4 に最終仕様の項目の番号を対応づけた。対策元の BL-003、BL-004、BL-008 を「対応中」へ更新。第 2 ゲートの承認待ち |
+| 2026-12-05 16:39 | 最終仕様の改版 (承認の前) | 統括の指示により、案件 261205-checker-run-workflow の Q-007 の回答 (2026-12-05 16:27、A) で決まった変更を、最終仕様の項目 6 として追加。簡易 ADR に LADR-006 を追加。受入条件に AC-12 から AC-14 を追加し、作業 WBS に 4.4 を追加して以降の番号を繰り下げた。改版した最終仕様が第 2 ゲートの承認待ち |
 
 ## 反映と検証の記録
 

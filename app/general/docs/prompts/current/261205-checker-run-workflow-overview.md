@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-05 16:33:52 JST
+最終更新日時: 2026-12-05 17:00:00 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261128-reorder-topdown-conditional-blocks-backlog.md` (BL-005、BL-006、BL-007) と `../../../../cplat/docs/prompts/current/261130-cplat-account-session-backlog.md` (BL-003)。削除されている場合があります。
@@ -21,7 +21,7 @@
 
 検討用 Markdown の版: 2
 
-状態: 検討中
+状態: 最終仕様の承認待ち
 
 ## 作業 WBS と進捗管理
 
@@ -29,25 +29,25 @@
 
 凡例: ⏸️ 未着手、🔄 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる項目の末尾に `← **CURRENT**` を付けます。
 
-- 🔄 1. 検討用 Markdown のための情報収集と質問の実施
+- ✅ 1. 検討用 Markdown のための情報収集と質問の実施
     - ✅ 1.1. 前提条件と要求事項の調査 (規範の「実施の規則」と Doxygen の句読点の節、`check-coding-guideline` と `maintain-doxygen-comment` のスキル正本、`doxygen-comment-guideline.md`、作業ガイド、空行の移行の案件の Q-002 の回答。対策元の 4 項目を「検討中」へ更新し、継続案件の開始を記録)
     - ✅ 1.2. 課題・論点の抽出と確認項目 ([Q-001](261205-checker-run-workflow-discussion.md#q-001-既存の違反を含むファイルを部分的に編集する場合の扱い) から [Q-006](261205-checker-run-workflow-discussion.md#q-006-ソースへの-text_style_jp-の実行を-agentsmd-に書くか)) の作成
     - ✅ 1.3. Q&A ターンごとのユーザー回答の受付と記録 (2026-12-05 16:33 に追加の Q の回答を記録。全 Q が解決済み)
-    - 🔄 1.4. 回答に基づく前提・制約の検証、簡易 ADR への決定事項の反映、WBS の見直し、対策元 backlog への合意方針の反映 (簡易 ADR の LADR-001 から LADR-006 と、対策元 backlog への合意方針の反映は実施済み。停止理由: [Q-003](261205-checker-run-workflow-discussion.md#q-003-エージェントに編集時のチェッカーの実行を促す手段) の補足で求められた確認の結果、追跡されていない新規の `.c` を `check_c_topdown.py` が検査しないことが分かり、編集時の扱いにユーザーの判断が必要。追加の Q の提示と回答待ち。確認の結果は簡易 ADR の LADR-003 の「得られた事実」) ← **CURRENT**
-- ⏸️ 2. 前提合意と残懸念の解消 (第 1 ゲート: 最終仕様作成への着手)
-    - ⏸️ 2.1. 全論点に対する未解決事項および質問の解消確認
-    - ⏸️ 2.2. 方針・前提条件の合意確定
-- ⏸️ 3. 最終決定事項 (最終仕様) の作成と承認の受付
-    - ⏸️ 3.1. `261205-checker-run-workflow-design.md` の作成 (対策元 backlog へ確定方針と状態を反映)
-    - ⏸️ 3.2. 最終仕様における受入条件と整合性の確認
-    - ⏸️ 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート)
+    - ✅ 1.4. 回答に基づく前提・制約の検証、簡易 ADR への決定事項の反映、WBS の見直し、対策元 backlog への合意方針の反映 (LADR-001 から LADR-007。Q-007 の回答により、ツールの変更は案件 261205-c-checker-followup が行い、この案件の WBS 4 は文書とスキルだけのまま)
+- ✅ 2. 前提合意と残懸念の解消 (第 1 ゲート: 最終仕様作成への着手)
+    - ✅ 2.1. 全論点に対する未解決事項および質問の解消確認 (Q-001 から Q-007 の 7 件がすべて解決済み。追加の質問なし)
+    - ✅ 2.2. 方針・前提条件の合意確定 (LADR-001 から LADR-007 が、各 Q の最終の回答と一致することを確認)
+- 🚫 3. 最終決定事項 (最終仕様) の作成と承認の受付
+    - ✅ 3.1. `261205-checker-run-workflow-design.md` の作成 (対策元 backlog へ確定方針と状態を反映。対策元の 4 項目を「対応中」へ更新)
+    - ✅ 3.2. 最終仕様における受入条件と整合性の確認 (AC-01 から AC-11 を、LADR-001 から LADR-007 と照合。ツールの変更は案件 261205-c-checker-followup の最終仕様に委ね、この案件はそのコミットの後に着手)
+    - 🚫 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (ユーザーの承認待ち。承認の依頼は統括が行う) ← **CURRENT**
 - ⏸️ 4. 承認された最終仕様に従った作業の実施
-    - ⏸️ 4.1. 規範の「関数の記載順と前方宣言」の「実施の規則」の更新 (`app/general/docs/coding-guideline.md`。対策元 BL-005 を完了時に更新)
-    - ⏸️ 4.2. 統合の前の検査の手順 (`app/general/docs/workspace-agent-workflow.md` の「ソースの変更」。CI を選んだ場合は `.github/workflows/ci.yml` と規範の方針の記載。対策元 BL-006 を完了時に更新)
-    - ⏸️ 4.3. `check-coding-guideline` スキルの正本の更新 (`app/general/.agents/skills/check-coding-guideline/SKILL.md`。回答によりルートの `AGENTS.md`。対策元 BL-007 を完了時に更新)
+    - ⏸️ 4.1. 規範の「関数の記載順と前方宣言」の「実施の規則」の更新 (`app/general/docs/coding-guideline.md`。案件 261205-c-checker-followup のコミットの後に着手。対策元 BL-005 を完了時に更新)
+    - ⏸️ 4.2. 統合の前の検査の手順 (`app/general/docs/workspace-agent-workflow.md` の「ソースの変更」。対策元 BL-006 を完了時に更新)
+    - ⏸️ 4.3. `check-coding-guideline` スキルの正本の更新 (`app/general/.agents/skills/check-coding-guideline/SKILL.md`。対策元 BL-007 を完了時に更新)
     - ⏸️ 4.4. Doxygen の句読点の規則の案内と手順 (`app/general/.agents/skills/maintain-doxygen-comment/SKILL.md`、`app/general/docs/doxygen-comment-guideline.md`、`coding-guideline.md` の「Doxygen コメントの @p などコマンド引数と日本語句読点の間隔」。対策元の cplat の BL-003 を完了時に更新)
     - ⏸️ 4.5. スキルの同期 (`make skills`。`app/general/docs/skill-sync.md` の手順) と、射影先の確認
-    - ⏸️ 4.6. 機械的検証 (変更した Markdown への `text_style_jp.py`、スキルの frontmatter の確認、修正前の `account.h` の写しでの検出の確認)
+    - ⏸️ 4.6. 機械的検証 (変更した Markdown への `text_style_jp.py`、スキルの frontmatter の確認、修正前の `account.h` の写しでの検出の確認、追跡されていない新規の `.c` を指定した `check_c_topdown.py` の実行の確認、引数なしの全件の検査)
     - ⏸️ 4.7. 受入条件への適合確認
     - ⏸️ 4.8. 簡易 ADR の最終確認
     - ⏸️ 4.9. 残課題一覧の再構築と整理、対策元 backlog の最終状態の確定
@@ -57,7 +57,7 @@
 
 ## 対象と参照資料
 
-対象成果物: `app/general/docs/coding-guideline.md` (「関数の記載順と前方宣言」の「実施の規則」、「Doxygen コメントの @p などコマンド引数と日本語句読点の間隔」)、`app/general/docs/workspace-agent-workflow.md`、`app/general/docs/doxygen-comment-guideline.md`、スキルの正本 `app/general/.agents/skills/check-coding-guideline/SKILL.md` と `app/general/.agents/skills/maintain-doxygen-comment/SKILL.md`。回答により、ルートの `AGENTS.md`、`.github/workflows/ci.yml` も対象になります。
+対象成果物: `app/general/docs/coding-guideline.md` (「関数の記載順と前方宣言」の「実施の規則」、「Doxygen コメントの @p などコマンド引数と日本語句読点の間隔」)、`app/general/docs/workspace-agent-workflow.md`、`app/general/docs/doxygen-comment-guideline.md`、スキルの正本 `app/general/.agents/skills/check-coding-guideline/SKILL.md` と `app/general/.agents/skills/maintain-doxygen-comment/SKILL.md`。回答により、ルートの `AGENTS.md` と `.github/workflows/ci.yml` は対象外です。
 
 今回の対象範囲: `261128-reorder-topdown-conditional-blocks-backlog.md` の BL-005、BL-006、BL-007 と、`app/cplat/docs/prompts/current/261130-cplat-account-session-backlog.md` の BL-003。チェッカーと並べ替えツールの実装の変更 (同 backlog の BL-003、BL-004、BL-008) は、案件 `261205-c-checker-followup` で扱います。
 
@@ -92,8 +92,8 @@
 | 範囲・境界 | 確認済み | 回答はスキルの正本だけ (ルートの `AGENTS.md` は変えない)、チェッカーは 3 つ。[Q-003](261205-checker-run-workflow-discussion.md#q-003-エージェントに編集時のチェッカーの実行を促す手段)、[Q-004](261205-checker-run-workflow-discussion.md#q-004-スキルに記載するチェッカーの範囲)、[Q-006](261205-checker-run-workflow-discussion.md#q-006-ソースへの-text_style_jp-の実行を-agentsmd-に書くか) |
 | 入力・根拠 | 確認済み | 対策元の「着手前の調査」と、2026-12-05 の事前の確認 |
 | 整合性・依存関係 | 確認済み | 回答は手作業の運用の維持で、規範の「make と CI には組み込みません」と、空行の移行の Q-002 の回答に整合。[Q-002](261205-checker-run-workflow-discussion.md#q-002-並行案件や長期ブランチを統合する際の検査)、[Q-005](261205-checker-run-workflow-discussion.md#q-005-doxygen-の句読点の規則を手順へ組み込む範囲) |
-| 実現性・例外 | 未解決 | [Q-001](261205-checker-run-workflow-discussion.md#q-001-既存の違反を含むファイルを部分的に編集する場合の扱い) は回答 A で確認済み。[Q-003](261205-checker-run-workflow-discussion.md#q-003-エージェントに編集時のチェッカーの実行を促す手段) の補足の確認で、追跡されていない新規の `.c` を `check_c_topdown.py` が検査しない (終了コード 0) ことが分かり、編集時の扱いが未決。追加の Q で確認する |
-| 受入条件・検証 | 未解決 | 追加の Q の回答の後に、最終仕様で確定 |
+| 実現性・例外 | 確認済み | [Q-001](261205-checker-run-workflow-discussion.md#q-001-既存の違反を含むファイルを部分的に編集する場合の扱い) (既存の違反を含むファイルは、並べ替えを別の差分に分ける)、[Q-007](261205-checker-run-workflow-discussion.md#q-007-追跡されていない新規の-c-ファイルの編集時の扱い) (追跡されていない新規の `.c` は、明示して指定すれば検査する。ツールの変更は案件 261205-c-checker-followup) |
+| 受入条件・検証 | 確認済み | 最終仕様の「受入条件」(AC-01 から AC-11)。検証は Linux の局所確認と CI。Windows 側のセッションへの依頼は不要 |
 
 ## 質問一覧
 
@@ -103,23 +103,23 @@
 | --- | --- | --- | --- | --- |
 | [Q-001](261205-checker-run-workflow-discussion.md#q-001-既存の違反を含むファイルを部分的に編集する場合の扱い) | 既存の違反を含むファイルを部分的に編集する場合の扱い (BL-005) | 解決済み | Q-002 | [LADR-001](261205-checker-run-workflow-lightadr.md#ladr-001-既存の違反を含むファイルを編集する場合の扱い) |
 | [Q-002](261205-checker-run-workflow-discussion.md#q-002-並行案件や長期ブランチを統合する際の検査) | 並行案件や長期ブランチを統合する際の検査 (BL-006) | 解決済み | Q-001、Q-003 | [LADR-002](261205-checker-run-workflow-lightadr.md#ladr-002-統合の前の検査の手段) |
-| [Q-003](261205-checker-run-workflow-discussion.md#q-003-エージェントに編集時のチェッカーの実行を促す手段) | エージェントに編集時のチェッカーの実行を促す手段 (BL-007) | 解決済み | Q-004、Q-006 | [LADR-003](261205-checker-run-workflow-lightadr.md#ladr-003-エージェントに実行を促す記載の置き場所) (補足の確認で生じた論点は未反映) |
+| [Q-003](261205-checker-run-workflow-discussion.md#q-003-エージェントに編集時のチェッカーの実行を促す手段) | エージェントに編集時のチェッカーの実行を促す手段 (BL-007) | 解決済み | Q-004、Q-006、Q-007 | [LADR-003](261205-checker-run-workflow-lightadr.md#ladr-003-エージェントに実行を促す記載の置き場所) |
 | [Q-004](261205-checker-run-workflow-discussion.md#q-004-スキルに記載するチェッカーの範囲) | スキルに記載するチェッカーの範囲 (BL-007) | 解決済み | Q-003 の回答に依存 | [LADR-004](261205-checker-run-workflow-lightadr.md#ladr-004-スキルに挙げるチェッカーの範囲) |
 | [Q-005](261205-checker-run-workflow-discussion.md#q-005-doxygen-の句読点の規則を手順へ組み込む範囲) | Doxygen の句読点の規則を手順へ組み込む範囲 (cplat の BL-003) | 解決済み | Q-006 | [LADR-005](261205-checker-run-workflow-lightadr.md#ladr-005-doxygen-の句読点の規則を手順へ組み込む範囲) |
 | [Q-006](261205-checker-run-workflow-discussion.md#q-006-ソースへの-text_style_jp-の実行を-agentsmd-に書くか) | ソースへの text_style_jp の実行を AGENTS.md に書くか (cplat の BL-003) | 解決済み | Q-005、Q-003 | [LADR-006](261205-checker-run-workflow-lightadr.md#ladr-006-ソースへの-text_style_jp-の実行の-agentsmd-への記載) |
-| [Q-007](261205-checker-run-workflow-discussion.md#q-007-追跡されていない新規の-c-ファイルの編集時の扱い) | 追跡されていない新規の .c ファイルの編集時の扱い | 解決済み | Q-003、Q-004 | 未反映 |
+| [Q-007](261205-checker-run-workflow-discussion.md#q-007-追跡されていない新規の-c-ファイルの編集時の扱い) | 追跡されていない新規の .c ファイルの編集時の扱い | 解決済み | Q-003、Q-004 | [LADR-007](261205-checker-run-workflow-lightadr.md#ladr-007-追跡されていない新規の-c-ファイルの編集時の検査)、[LADR-003](261205-checker-run-workflow-lightadr.md#ladr-003-エージェントに実行を促す記載の置き場所) |
 
 ## 対象成果物と合意版
 
 最終決定事項 (最終仕様) の設計書: `261205-checker-run-workflow-design.md`
 
-検討用 Markdown の合意版 (第 1 ゲート): 未確定 (残懸念なし確認時に確定)
+検討用 Markdown の合意版 (第 1 ゲート): 版 2 (2026-12-05 16:47 JST に残懸念なしを確認)
 
-最終仕様 (design.md) の合意版 (第 2 ゲート): 未承認
+最終仕様 (design.md) の合意版 (第 2 ゲート): 未承認 (2026-12-05 17:00 JST に作成した版を提示。ユーザーの承認待ち)
 
-更新予定の成果物: 未確定
+更新予定の成果物: `app/general/docs/coding-guideline.md` (「実施の規則」と、句読点の節の注記)、`app/general/docs/workspace-agent-workflow.md` (「ソースの変更」)、`app/general/docs/doxygen-comment-guideline.md` (「整形と生成確認」)、`app/general/.agents/skills/check-coding-guideline/SKILL.md`、`app/general/.agents/skills/maintain-doxygen-comment/SKILL.md`。すべてルートのリポジトリです。チェッカーの実装、単体テスト、規範の「適用範囲」は、案件 261205-c-checker-followup が変更します。
 
-受入条件: 未確定
+受入条件: 最終仕様の AC-01 から AC-11。規範、作業ガイド、Doxygen の規範、2 つのスキルが仕様の内容を記載していること (差分の確認)、追跡されていない新規の `.c` を指定した検査と、修正前の `account.h` の写しでの 5 件の検出 (Linux の局所確認)、`make skills` の後の射影先の一致、`text_style_jp.py --dry-run` の指摘 0 件、対象外のファイルに差分がないことと CI の成功。Windows 側のセッションへの依頼は不要です。
 
 ## 経緯
 
@@ -131,6 +131,9 @@
 | 2026-12-05 12:45 | 作業の中断 (WBS 1.4) | Q-003 の補足で求められた確認 (各ツールがファイル単位の検査に対応しているか) を実施。全ツールがファイル単位に対応する一方、追跡されていない新規の `.c` を `check_c_topdown.py` が検査しないことが分かり、編集時の扱いにユーザーの判断が必要なため、第 1 ゲートへ進まず停止。最終仕様は未作成。確認の結果は LADR-003 の「得られた事実」 |
 | 2026-12-05 16:04 | Q-003 の補足の確認と追加の Q | Q-003 の補足 (ファイル単位の検査への対応) を確かめた。3 つのチェッカーはファイルの指定に対応するが、`check_c_topdown.py` は追跡されていない新規の `.c` を検査しない。統括は 2026-12-05 の回答の記録の際に補足の確認を見落とし、Q-003 を解決済みとしていたため、未解決へ戻し、Q-007 を追加して検討用 Markdown を版 2 にした |
 | 2026-12-05 16:33 | 追加の Q の回答の記録 | Q-007 A。これにより Q-003 を解決済みへ戻した。Q-007 の変更は c-checker-followup の最終仕様の改版で扱う |
+| 2026-12-05 16:45 | 簡易 ADR の更新 | Q-007 の回答を LADR-007 として記録し、LADR-003 の未決の記載を置き換えた |
+| 2026-12-05 16:47 | 第 1 ゲートの通過 | Q-001 から Q-007 がすべて解決済みで、残懸念なしを確認。検討用 Markdown の合意版は版 2。最終仕様の作成に着手 |
+| 2026-12-05 17:00 | 最終仕様の作成 | `261205-checker-run-workflow-design.md` を作成し、対策元の 4 項目を「対応中」へ更新。第 2 ゲートの承認待ち (承認の依頼は統括が行う)。着手は、いまのイテレーションと案件 261205-c-checker-followup のコミットの後 |
 
 ## 反映と検証の記録
 

@@ -1,11 +1,11 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-05 12:42:12 JST
+最終更新日時: 2026-12-05 17:10:00 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: 転記元の過去の残課題一覧は次の 3 つです。`../past/261016-test-assert-comment-followup-backlog.md`、`../past/261123-remaining-backlog-items-backlog.md`、`../past/261125-consumable-backlog-items-backlog.md`。いずれも削除されている場合があります。
-下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。継続案件 (BL-027): `261205-blank-line-migration-overview.md` (全体管理文書)、`261205-blank-line-migration-discussion.md` (検討用 Markdown)、`261205-blank-line-migration-design.md` (最終仕様)。 継続案件 (BL-001): `261205-test-tag-placement-overview.md` (全体管理文書)、`261205-test-tag-placement-discussion.md` (検討用 Markdown)、`261205-test-tag-placement-lightadr.md` (簡易 ADR)、`261205-test-tag-placement-design.md` (最終仕様)。 継続案件 (BL-004、BL-005、BL-006、BL-009、BL-011、BL-012、BL-015): `../../../../cplat/docs/prompts/current/261205-systemd-live-verification-overview.md` (全体管理文書)、`../../../../cplat/docs/prompts/current/261205-systemd-live-verification-discussion.md` (検討用 Markdown)、`../../../../cplat/docs/prompts/current/261205-systemd-live-verification-lightadr.md` (簡易 ADR)、`../../../../cplat/docs/prompts/current/261205-systemd-live-verification-design.md` (最終仕様)。 継続案件 (BL-023): `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-overview.md` (全体管理文書)、`../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-discussion.md` (検討用 Markdown)。
+下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。継続案件 (BL-027): `261205-blank-line-migration-overview.md` (全体管理文書)、`261205-blank-line-migration-discussion.md` (検討用 Markdown)、`261205-blank-line-migration-design.md` (最終仕様)。 継続案件 (BL-001): `261205-test-tag-placement-overview.md` (全体管理文書)、`261205-test-tag-placement-discussion.md` (検討用 Markdown)、`261205-test-tag-placement-lightadr.md` (簡易 ADR)、`261205-test-tag-placement-design.md` (最終仕様)。 継続案件 (BL-004、BL-005、BL-006、BL-009、BL-011、BL-012、BL-015): `../../../../cplat/docs/prompts/current/261205-systemd-live-verification-overview.md` (全体管理文書)、`../../../../cplat/docs/prompts/current/261205-systemd-live-verification-discussion.md` (検討用 Markdown)、`../../../../cplat/docs/prompts/current/261205-systemd-live-verification-lightadr.md` (簡易 ADR)、`../../../../cplat/docs/prompts/current/261205-systemd-live-verification-design.md` (最終仕様)。 継続案件 (BL-023): `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-overview.md` (全体管理文書)、`../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-discussion.md` (検討用 Markdown)、`../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-design.md` (最終仕様)。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。「整理状態」が「随時追記中」であれば、案件の作業中です。気付いた事項を追記し、第 3 ゲートの前に文書を再構築して整理します。上流文書が存在する場合は、各課題の背景と見送りの判断を上流文書で確認します。存在しない場合は、この文書を単体の残課題一覧として扱います。このファイルの残課題を参照して新たな成果物の作成または更新を始めるときは、元案件の再開とは別の作業として扱います。その開始には agree-before-implement を原則として使い、新しい全体管理文書と検討用 Markdown から開始してください。継続作業によってこのファイルの残課題を対策する場合は、このファイルや各項目の記載を削除することなく、継続作業の開始時 (全体管理文書と検討用 Markdown の作成時) から検討・設計・実装・整理の各段階において、このファイルのメタ情報、各項目の状態、および経緯と対処を随時更新することを原則とします。また、フェーズ分けした対策で対処できていない項目がある場合は、当該継続作業の backlog にも必ず転記し、最新作業の backlog を見れば残件が把握できるようにしてください。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
 -->
 
@@ -52,7 +52,7 @@
 | BL-020 | porter-test の一時ファイルのパスの配列が固定長で、一時ディレクトリが長いと保存に失敗する | 261125 の BL-003 | 低 | 未着手 |
 | BL-021 | `cplat_file_get_path_id()` と `cplat_file_get_id()` が、Windows で 64 ビットのファイル識別子を使い、ReFS で一意とは限らない | 261125 の BL-004 | 低 | 未着手 |
 | BL-022 | `cplat_path_is_same_file()` が、絶対化すると `MAX_PATH` を超える相対パスを「存在しない」と判定する | 261125 の BL-005 | 低 | 未着手 |
-| BL-023 | porter-test を子プロセスとして使う結合テストで、待ち受けの失敗の理由が出力に出ない | 261125 の BL-007 | 低 | 検討中 (継続案件 261205-porter-test-diagnostics) |
+| BL-023 | porter-test を子プロセスとして使う結合テストで、待ち受けの失敗の理由が出力に出ない | 261125 の BL-007 | 低 | 対応中 (継続案件 261205-porter-test-diagnostics) |
 | BL-024 | cplat の DLL に依存する実行ファイルを、`MAX_PATH` を超えるディレクトリから `\\?\` なしで起動できない | 261125 の BL-010 | 中 | 未着手 |
 | BL-025 | `mt -outputresource` の単独指定が、既存のマニフェストの `activeCodePage` を消す | 261125 の BL-011 | 低 | 未着手 |
 | BL-026 | testfw の `allocateTestPort()` が、Windows で新しいテストの実行ファイルごとに Firewall の確認画面を出させる | 261125 の BL-012 | 低 | 未着手 |
@@ -896,7 +896,7 @@
 
 - **摘出契機**: 実装作業中に発見 (261125 の U10、2026-11-26)。標準エラー出力を検査するテストへ ERROR の行が混ざる可能性があり、テストごとの判断が要るため、当時は見送った。
 - **転記元**: `../past/261125-consumable-backlog-items-backlog.md` の BL-007 (2026-12-03 の棚卸しで転記)
-- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-porter-test-diagnostics` (全体管理文書 `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 2026-12-05 09:05 の回答で、テストの診断だけを改善すると合意しました。子プロセスの起動に `-l ERROR` を指定し、待機の失敗時に子プロセスの標準出力と標準エラーを示す補助関数を、porter のテストの共通ヘッダー (`app/porter/test/include/`) に置きます。`porter-test` の出力の契約と testfw のプロセス制御は変えません (簡易 ADR `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-lightadr.md` の LADR-003 と LADR-004)。同じ案件の命名の範囲に追加の確認項目が要るため、最終仕様は未作成です (状態: 検討中)。
+- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-porter-test-diagnostics` (全体管理文書 `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 2026-12-05 09:05 の回答で、テストの診断だけを改善すると合意しました。子プロセスの起動に `-l ERROR` を指定し、待機の失敗時に子プロセスの標準出力と標準エラーを示す補助関数を、porter のテストの共通ヘッダー (`app/porter/test/include/`) に置きます。`porter-test` の出力の契約と testfw のプロセス制御は変えません (簡易 ADR `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-lightadr.md` の LADR-003 と LADR-004)。同じ案件の命名の範囲に追加の確認項目が要るため、最終仕様は未作成です (状態: 検討中)。 2026-12-05 の最終仕様 (`../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-design.md`) で、`app/porter/test/include/porter_child_process_test.h` に補助関数 `waitForChildOutput()` を新設し、`porterSendRecvTest.cc` の `"受信待機中"` を待つ 23 か所を置き換え、受信側の起動に `-l ERROR` を加えると決めました。最終仕様の承認待ちです (状態: 対応中)。
 
 ### 着手前の調査 (2026-12-03)
 

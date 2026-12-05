@@ -1,11 +1,11 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-05 12:46:01 JST
+最終更新日時: 2026-12-05 17:10:00 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: `261130-consumable-backlog-items-phase2-overview.md` (全体管理文書)、`261130-consumable-backlog-items-phase2-discussion.md` (検討用 Markdown)、`261130-consumable-backlog-items-phase2-lightadr.md` (簡易 ADR)、`261130-consumable-backlog-items-phase2-design.md` (最終仕様)。いずれも削除されている場合があります。
-下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。継続案件 (BL-007、BL-008、BL-009): `../../../../../framework/makefw/docs/prompts/current/261205-makefw-windows-long-path-overview.md` (全体管理文書)、`../../../../../framework/makefw/docs/prompts/current/261205-makefw-windows-long-path-discussion.md` (検討用 Markdown)、`../../../../../framework/makefw/docs/prompts/current/261205-makefw-windows-long-path-design.md` (最終仕様)。 継続案件 (BL-002): `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-overview.md` (全体管理文書)、`../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-discussion.md` (検討用 Markdown)。 継続案件 (BL-004): `261205-test-tag-placement-overview.md` (全体管理文書)、`261205-test-tag-placement-discussion.md` (検討用 Markdown)、`261205-test-tag-placement-lightadr.md` (簡易 ADR)、`261205-test-tag-placement-design.md` (最終仕様)。 継続案件 (BL-005、BL-006): `261205-test-hang-and-bin-test-skip-overview.md` (全体管理文書)、`261205-test-hang-and-bin-test-skip-discussion.md` (検討用 Markdown)、`261205-test-hang-and-bin-test-skip-lightadr.md` (簡易 ADR)、`261205-test-hang-and-bin-test-skip-design.md` (最終仕様)。
+下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。継続案件 (BL-007、BL-008、BL-009): `../../../../../framework/makefw/docs/prompts/current/261205-makefw-windows-long-path-overview.md` (全体管理文書)、`../../../../../framework/makefw/docs/prompts/current/261205-makefw-windows-long-path-discussion.md` (検討用 Markdown)、`../../../../../framework/makefw/docs/prompts/current/261205-makefw-windows-long-path-design.md` (最終仕様)。 継続案件 (BL-002): `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-overview.md` (全体管理文書)、`../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-discussion.md` (検討用 Markdown)、`../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-design.md` (最終仕様)。 継続案件 (BL-004): `261205-test-tag-placement-overview.md` (全体管理文書)、`261205-test-tag-placement-discussion.md` (検討用 Markdown)、`261205-test-tag-placement-lightadr.md` (簡易 ADR)、`261205-test-tag-placement-design.md` (最終仕様)。 継続案件 (BL-005、BL-006): `261205-test-hang-and-bin-test-skip-overview.md` (全体管理文書)、`261205-test-hang-and-bin-test-skip-discussion.md` (検討用 Markdown)、`261205-test-hang-and-bin-test-skip-lightadr.md` (簡易 ADR)、`261205-test-hang-and-bin-test-skip-design.md` (最終仕様)。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。「整理状態」が「随時追記中」であれば、案件の作業中です。気付いた事項を追記し、第 3 ゲートの前に文書を再構築して整理します。上流文書が存在する場合は、各課題の背景と見送りの判断を上流文書で確認します。存在しない場合は、この文書を単体の残課題一覧として扱います。このファイルの残課題を参照して新たな成果物の作成または更新を始めるときは、元案件の再開とは別の作業として扱います。その開始には agree-before-implement を原則として使い、新しい全体管理文書と検討用 Markdown から開始してください。継続作業によってこのファイルの残課題を対策する場合は、このファイルや各項目の記載を削除することなく、継続作業の開始時 (全体管理文書と検討用 Markdown の作成時) から検討・設計・実装・整理の各段階において、このファイルのメタ情報、各項目の状態、および経緯と対処を随時更新することを原則とします。また、フェーズ分けした対策で対処できていない項目がある場合は、当該継続作業の backlog にも必ず転記し、最新作業の backlog を見れば残件が把握できるようにしてください。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
 -->
 
@@ -25,7 +25,7 @@
 
 | 課題 ID | 題名 | 区分 | 優先度 / 影響度 | 状態 |
 | --- | --- | --- | --- | --- |
-| BL-002 | porterSendRecvTest の tcp_allocation_failure_test.cc のファイル名とスイート名が lowerCamelCase でない | 作業中摘出 | 低 | 検討中 (継続案件 261205-porter-test-diagnostics) |
+| BL-002 | porterSendRecvTest の tcp_allocation_failure_test.cc のファイル名とスイート名が lowerCamelCase でない | 作業中摘出 | 低 | 対応中 (継続案件 261205-porter-test-diagnostics) |
 | BL-003 | Windows で inject ファイルやフィルター ファイルを削除しても、古いコピーが使われ続ける可能性がある (makefw の案件へ移管) | 過去 backlog からの転記 | 低 | 移管先で対策済み (makefw df3c627、記録 8eb591d) |
 | BL-004 | 確認のタグを行末に置く規則のため、120 桁を超える確認の文が不自然に折り返される | 作業中摘出 | 低 | 対応中 (継続案件 261205-test-tag-placement) |
 | BL-005 | string-catalog-filter-sampleTest の worker_stops_when_wait_fails は、mock が呼び出しを横取りしないと終わらない | 作業中摘出 | 中 | 対応中 (継続案件 261205-test-hang-and-bin-test-skip) |
@@ -45,7 +45,7 @@
 
 - **摘出契機**: この案件の BL-008 (`certificateTest.cc` のスイートの分割) のために、porter の結合テストのファイルとスイートの対応を調べた際に気付きました。
 - **今回の見送り理由**: この案件の対象の 11 件に含まれません。
-- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-porter-test-diagnostics` (全体管理文書 `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 2026-12-05 09:05 の回答で、porter の 4 か所に加えて cplat とルートの app の不適合も直し、命名の規則を `framework/testfw/docs/how-to-test.md` に明記すると合意しました (簡易 ADR `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-lightadr.md` の LADR-001 と LADR-002)。その後の全件の走査で、質問の時点で件数を示していない形 (ハイフンを含む名前、先頭が大文字のスイート名、名前が適合していて複数のスイートを持つファイル) が見つかったため、直す範囲を追加の確認項目で確かめます。最終仕様は未作成です (状態: 検討中)。
+- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-porter-test-diagnostics` (全体管理文書 `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 2026-12-05 09:05 の回答で、porter の 4 か所に加えて cplat とルートの app の不適合も直し、命名の規則を `framework/testfw/docs/how-to-test.md` に明記すると合意しました (簡易 ADR `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-lightadr.md` の LADR-001 と LADR-002)。その後の全件の走査で、質問の時点で件数を示していない形 (ハイフンを含む名前、先頭が大文字のスイート名、名前が適合していて複数のスイートを持つファイル) が見つかったため、直す範囲を追加の確認項目で確かめます。最終仕様は未作成です (状態: 検討中)。 2026-12-05 16:26 の追加の回答で、ハイフンを含むコマンドのテストは改名せず規則を明記すること、先頭が大文字のスイート名、複数のスイートを持つファイル、例示用のテストもこの案件で直すことが決まりました。2026-12-05 の最終仕様 (`../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-design.md`) で、`tcp_allocation_failure_test.cc` を `tcpAllocationFailureTest.cc` (スイートも同名) に改めることを含め、10 ディレクトリとスイート 25 個の改名、20 本の分割、`how-to-test.md` への規則の明記を決めました。最終仕様の承認待ちです (状態: 対応中)。
 
 ### 影響範囲とリスク
 
@@ -104,7 +104,7 @@
 
 - **摘出契機**: 統括の CI 外のチェックで clang-format の違反 (184 本) が見つかり、この案件で対処した際に気付きました。確認のマクロを含まない文は、タグを文の直前の行へ移して折り返しを避けました。確認のマクロを含む文は、検査の規則のため移せませんでした。
 - **今回の見送り理由**: 検査の規則 (docsfw の `text_style_jp_frontends.py`) と testfw のタグの規範の変更を伴い、この案件の対象の 11 件に含まれません。
-- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-test-tag-placement` (全体管理文書 `261205-test-tag-placement-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 2026-12-05 09:04 に方針を合意しました。確認のタグを文の直前のコメント行にも置けるよう検査と規則を拡張し、確認の文では直後のコメント行のタグを数えないことにします。すべての第一者のテストをこの案件で一括して移行し、機械的な確認を全ファイル、Linux の局所テスト、CI の Windows で検証します。エビデンスの抽出は変更しません。同日に最終仕様 `261205-test-tag-placement-design.md` を作成しました (状態: 対応中。最終仕様の承認待ち。実装の着手は、いまのイテレーションの完了と、案件 261204-managed-system および案件 261205-porter-test-diagnostics の該当のコミットの後です)。
+- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-test-tag-placement` (全体管理文書 `261205-test-tag-placement-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 2026-12-05 09:04 に方針を合意しました。確認のタグを文の直前のコメント行にも置けるよう検査と規則を拡張し、確認の文では直後のコメント行のタグを数えないことにします。すべての第一者のテストをこの案件で一括して移行し、機械的な確認を全ファイル、Linux の局所テスト、CI の Windows で検証します。エビデンスの抽出は変更しません。同日に最終仕様 `261205-test-tag-placement-design.md` を作成しました (状態: 対応中。最終仕様の承認待ち。実装の着手は、いまのイテレーションの完了と、案件 261204-managed-system および案件 261205-porter-test-diagnostics の該当のコミットの後です)。 2026-12-05 16:32 の追加の回答で、`EXPECT_CALL` と `ON_CALL` も直後のコメント行を認めず、直前の行または行末へ移すことになりました。最終仕様を改版し、移行の対象に `EXPECT_CALL` 3,691 文と `ON_CALL` 447 文を加えました (状態: 対応中。改版後の最終仕様の承認待ち)。
 
 ### 影響範囲とリスク
 

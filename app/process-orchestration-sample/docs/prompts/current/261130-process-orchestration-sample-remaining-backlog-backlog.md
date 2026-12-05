@@ -1,11 +1,11 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-05 12:50:00 JST
+最終更新日時: 2026-12-05 17:12:00 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: `261130-process-orchestration-sample-remaining-backlog-overview.md` (全体管理文書)、`261130-process-orchestration-sample-remaining-backlog-design.md` (最終仕様)、`261130-process-orchestration-sample-remaining-backlog-discussion.md` (検討用 Markdown)、`261130-process-orchestration-sample-remaining-backlog-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
-下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。 継続案件 (BL-003、BL-007、BL-008、BL-009、BL-010): `261205-process-orchestration-sample-backlog-phase3-overview.md` (全体管理文書)、`261205-process-orchestration-sample-backlog-phase3-discussion.md` (検討用 Markdown)、`261205-process-orchestration-sample-backlog-phase3-lightadr.md` (簡易 ADR)。BL-005 も同じ継続案件で扱います。
+下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。 継続案件 (BL-003、BL-007、BL-008、BL-009、BL-010): `261205-process-orchestration-sample-backlog-phase3-overview.md` (全体管理文書)、`261205-process-orchestration-sample-backlog-phase3-discussion.md` (検討用 Markdown)、`261205-process-orchestration-sample-backlog-phase3-lightadr.md` (簡易 ADR)、`261205-process-orchestration-sample-backlog-phase3-design.md` (最終仕様。修正の段階)、`261205-process-orchestration-sample-backlog-phase3-backlog.md` (残課題一覧)。BL-005 も同じ継続案件で扱います。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。「整理状態」が「随時追記中」であれば、案件の作業中です。気付いた事項を追記し、第 3 ゲートの前に文書を再構築して整理します。上流文書が存在する場合は、各課題の背景と見送りの判断を上流文書で確認します。存在しない場合は、この文書を単体の残課題一覧として扱います。このファイルの残課題を参照して新たな成果物の作成または更新を始めるときは、元案件の再開とは別の作業として扱います。その開始には agree-before-implement を原則として使い、新しい全体管理文書と検討用 Markdown から開始してください。継続作業によってこのファイルの残課題を対策する場合は、このファイルや各項目の記載を削除することなく、継続作業の開始時 (全体管理文書と検討用 Markdown の作成時) から検討・設計・実装・整理の各段階において、このファイルのメタ情報、各項目の状態、および経緯と対処を随時更新することを原則とします。また、フェーズ分けした対策で対処できていない項目がある場合は、当該継続作業の backlog にも必ず転記し、最新作業の backlog を見れば残件が把握できるようにしてください。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
 -->
 
@@ -25,14 +25,14 @@
 | --- | --- | --- | --- | --- |
 | [BL-001](#bl-001-名前付きパイプのリアクターの破棄で受け付けの-overlapped-を完了の前に解放する) | 名前付きパイプのリアクターの破棄で受け付けの OVERLAPPED を完了の前に解放する | 作業中摘出 | 高 | 対策済み |
 | [BL-002](#bl-002-テストのコメントと検証手順書が過去の課題-id-を参照する) | テストのコメントと検証手順書が過去の課題 ID を参照する | 作業中摘出 | 低 | 対策済み |
-| [BL-003](#bl-003-名前付きパイプのリアクターが受け付けの再開に失敗すると以後の接続を受け付けない) | 名前付きパイプのリアクターが受け付けの再開に失敗すると以後の接続を受け付けない | 作業中摘出 | 中 | 検討中 (継続案件 261205-process-orchestration-sample-backlog-phase3) |
+| [BL-003](#bl-003-名前付きパイプのリアクターが受け付けの再開に失敗すると以後の接続を受け付けない) | 名前付きパイプのリアクターが受け付けの再開に失敗すると以後の接続を受け付けない | 作業中摘出 | 中 | 対応中 (継続案件 261205-process-orchestration-sample-backlog-phase3) |
 | [BL-004](#bl-004-共通サービス空間の実装と異ユーザーの実機検証) | 共通サービス空間の実装と異ユーザーの実機検証 | 見送り | 中 | 未着手 |
 | [BL-005](#bl-005-cplat-への汎用-ipc-の統合) | cplat への汎用 IPC の統合 | 見送り | 中 | 検討中 (継続案件 261205-process-orchestration-sample-backlog-phase3) |
 | [BL-006](#bl-006-製品のソースに空行の規則の指摘が-11-件ある) | 製品のソースに空行の規則の指摘が 11 件ある | 作業中摘出 | 低 | 対策済み |
-| [BL-007](#bl-007-テスト全体の-libs-が-cplat-のインポート-ライブラリを加えるため-windows-で-mock_cplat-を使うテストが個別に除く必要がある) | テスト全体の LIBS が cplat のインポート ライブラリを加えるため、Windows で mock_cplat を使うテストが個別に除く必要がある | 作業中摘出 | 低 | 検討中 (継続案件 261205-process-orchestration-sample-backlog-phase3) |
-| [BL-008](#bl-008-windows-の-af_unix-の接続相手の確認が使えない版では既定のトランスポートの接続がすべて拒否される) | Windows の AF_UNIX の接続相手の確認が使えない版では既定のトランスポートの接続がすべて拒否される | 作業中摘出 | 中 | 検討中 (継続案件 261205-process-orchestration-sample-backlog-phase3) |
-| [BL-009](#bl-009-新設した単体テストのディレクトリで対象のソースの条件網羅-c2-を満たしていない) | 新設した単体テストのディレクトリで、対象のソースの条件網羅 (C2) を満たしていない | 検討時見送り | 低 | 検討中 (継続案件 261205-process-orchestration-sample-backlog-phase3) |
-| [BL-010](#bl-010-版の不一致の応答の後に未読のデータを残して閉じると-windows-で応答が失われる場合がある) | 版の不一致の応答の後に、未読のデータを残して閉じると、Windows で応答が失われる場合がある | 作業中摘出 | 低 | 検討中 (継続案件 261205-process-orchestration-sample-backlog-phase3) |
+| [BL-007](#bl-007-テスト全体の-libs-が-cplat-のインポート-ライブラリを加えるため-windows-で-mock_cplat-を使うテストが個別に除く必要がある) | テスト全体の LIBS が cplat のインポート ライブラリを加えるため、Windows で mock_cplat を使うテストが個別に除く必要がある | 作業中摘出 | 低 | 対応中 (継続案件 261205-process-orchestration-sample-backlog-phase3) |
+| [BL-008](#bl-008-windows-の-af_unix-の接続相手の確認が使えない版では既定のトランスポートの接続がすべて拒否される) | Windows の AF_UNIX の接続相手の確認が使えない版では既定のトランスポートの接続がすべて拒否される | 作業中摘出 | 中 | 対応中 (継続案件 261205-process-orchestration-sample-backlog-phase3) |
+| [BL-009](#bl-009-新設した単体テストのディレクトリで対象のソースの条件網羅-c2-を満たしていない) | 新設した単体テストのディレクトリで、対象のソースの条件網羅 (C2) を満たしていない | 検討時見送り | 低 | 対応中 (継続案件 261205-process-orchestration-sample-backlog-phase3) |
+| [BL-010](#bl-010-版の不一致の応答の後に未読のデータを残して閉じると-windows-で応答が失われる場合がある) | 版の不一致の応答の後に、未読のデータを残して閉じると、Windows で応答が失われる場合がある | 作業中摘出 | 低 | 対応中 (継続案件 261205-process-orchestration-sample-backlog-phase3) |
 
 ## BL-001 名前付きパイプのリアクターの破棄で受け付けの OVERLAPPED を完了の前に解放する
 
@@ -91,7 +91,7 @@
 
 - **摘出契機**: 最終仕様の作成時の調査 (2026-11-30)。`pipe_win_reactor_wait` の受け付けの処理を確かめる中で見つけました。
 - **今回の見送り理由**: 今回の範囲 ([Q-001](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-001-今回の案件で扱う残課題の範囲)) の外の新しい指摘で、承認された最終仕様 (2026-12-02) の作業の単位に含まれないため、今回は対策しません。
-- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-process-orchestration-sample-backlog-phase3` (全体管理文書 `261205-process-orchestration-sample-backlog-phase3-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 同日、方針に合意しました (`261205-process-orchestration-sample-backlog-phase3-lightadr.md` の LADR-001): 受け付けの停止を記録して次の `reactor_wait` で再試行する。`PostQueuedCompletionStatus` の失敗も同じ回復の経路で扱う。利用側へは知らせず、公開 API は変えない。最終仕様は未作成です (同じ案件の移設の未決の事項の回答待ち)。
+- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-process-orchestration-sample-backlog-phase3` (全体管理文書 `261205-process-orchestration-sample-backlog-phase3-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 同日、方針に合意しました (`261205-process-orchestration-sample-backlog-phase3-lightadr.md` の LADR-001): 受け付けの停止を記録して次の `reactor_wait` で再試行する。`PostQueuedCompletionStatus` の失敗も同じ回復の経路で扱う。利用側へは知らせず、公開 API は変えない。最終仕様は未作成です (同じ案件の移設の未決の事項の回答待ち)。 2026-12-05 に、修正の段階の最終仕様 (`261205-process-orchestration-sample-backlog-phase3-design.md`) を作成しました (状態: 対応中。第 2 ゲートの承認待ち) 失敗の注入のため、testfw に `ConnectNamedPipe` と `PostQueuedCompletionStatus` の mock を追加します。
 
 ### 影響範囲とリスク
 
@@ -187,7 +187,7 @@
 
 - **摘出契機**: 対策元の課題の転記 (review-fix の BL-009 の後半。261127 の BL-002 の後半)。
 - **今回の見送り理由**: [Q-001](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-001-今回の案件で扱う残課題の範囲) の回答 A で、別の案件に分けると決まりました。[Q-002](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-002-別案件にする共通サービス空間と-cplat-統合の順序) の回答 A で、共通サービス空間の案件の後に行うと決まりました。
-- **継続作業での経緯と対処**: 移設は未着手。2026-12-05 に、ユーザーから「libcplat から分離し、libcplat_service などの別 DLL にしたほうがよい」という提案があり、同日、継続案件 261205-process-orchestration-sample-backlog-phase3 の Q-014 から Q-017 の回答で、libcplat とは別の DLL `cplat_ipc` (IPC だけを収める) とし、その案件で移設まで行うと決まりました (BL-004 の後に統合するという過去の決定を変更) (`261205-process-orchestration-sample-backlog-phase3-discussion.md`)。 同日、移設の進め方にも合意しました (`261205-process-orchestration-sample-backlog-phase3-lightadr.md` の LADR-006、LADR-007): 不具合の修正の後に、振る舞いを変えずに移す。全体としては cplat で、カテゴリ ipc だけが cplat のサブ DLL という概念で扱う。機能仕様は cplat の側で新しく採番する。IPC のテストは cplat の `test/src/libcplat_ipcTest/` へ移す。Windows の検証は、`cplat_ipc` のテスト、`exportTest`、この app のテストに限り、全体は CI に任せる。回答の検証で、移設の際の cplat の規範への適合 (確保関数、呼び出し規約、重なる処理)、mock の置き場所、実行時の配置、一括のヘッダーの扱いが未決と分かり、追加の確認の回答待ちです (全体管理文書の「回答の検証で見つかった未決の事項」)。最終仕様は未作成です。
+- **継続作業での経緯と対処**: 移設は未着手。2026-12-05 に、ユーザーから「libcplat から分離し、libcplat_service などの別 DLL にしたほうがよい」という提案があり、同日、継続案件 261205-process-orchestration-sample-backlog-phase3 の Q-014 から Q-017 の回答で、libcplat とは別の DLL `cplat_ipc` (IPC だけを収める) とし、その案件で移設まで行うと決まりました (BL-004 の後に統合するという過去の決定を変更) (`261205-process-orchestration-sample-backlog-phase3-discussion.md`)。 同日、移設の進め方にも合意しました (`261205-process-orchestration-sample-backlog-phase3-lightadr.md` の LADR-006、LADR-007): 不具合の修正の後に、振る舞いを変えずに移す。全体としては cplat で、カテゴリ ipc だけが cplat のサブ DLL という概念で扱う。機能仕様は cplat の側で新しく採番する。IPC のテストは cplat の `test/src/libcplat_ipcTest/` へ移す。Windows の検証は、`cplat_ipc` のテスト、`exportTest`、この app のテストに限り、全体は CI に任せる。回答の検証で、移設の際の cplat の規範への適合 (確保関数、呼び出し規約、重なる処理)、mock の置き場所、実行時の配置、一括のヘッダーの扱いが未決と分かり、追加の確認の回答待ちです (全体管理文書の「回答の検証で見つかった未決の事項」)。最終仕様は未作成です。 2026-12-05 16:31 に、追加の確認の回答を得ました (`261205-process-orchestration-sample-backlog-phase3-lightadr.md` の LADR-006 から LADR-009): 確保の関数は移設の前にこの app の中で `cplat_*` へ置き換える。呼び出し規約は `__stdcall`。cplat と重なる処理は公開 API で置き換えられる部分だけ置き換え、公開関数の不足は残課題にする (`261205-process-orchestration-sample-backlog-phase3-backlog.md` の BL-001 から BL-003)。mock は `mock_cplat_ipc` を新設する。実行時の配置は利用する app だけが選ぶ。`cplat.h` には含めない。最終仕様は修正の段階と移設の段階に分け、移設の段階の最終仕様は後で作成します (状態: 検討中)。
 
 ### 影響範囲とリスク
 
@@ -256,7 +256,7 @@
 
 - **摘出契機**: U4 (名前付きパイプの保護のテスト) の Windows の実装 (2026-12-02)。
 - **今回の見送り理由**: テスト全体の構成の変更は、すべてのテストのディレクトリのリンクに影響し、U4 の範囲を超えるためです。個別の除外は、ほかの app の構成と同じ考え方 (mock_cplat を使うテストは `cplat` のインポート ライブラリをリンクしない) に沿っています。
-- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-process-orchestration-sample-backlog-phase3` (全体管理文書 `261205-process-orchestration-sample-backlog-phase3-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 同日、方針に合意しました (`261205-process-orchestration-sample-backlog-phase3-lightadr.md` の LADR-002): `test/makepart.mk` から実ライブラリの指定を外し、実ライブラリが要るテストごとに指定する。変更はこの app のテストの設定の中に限る。最終仕様は未作成です (同じ案件の移設の未決の事項の回答待ち)。
+- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-process-orchestration-sample-backlog-phase3` (全体管理文書 `261205-process-orchestration-sample-backlog-phase3-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 同日、方針に合意しました (`261205-process-orchestration-sample-backlog-phase3-lightadr.md` の LADR-002): `test/makepart.mk` から実ライブラリの指定を外し、実ライブラリが要るテストごとに指定する。変更はこの app のテストの設定の中に限る。最終仕様は未作成です (同じ案件の移設の未決の事項の回答待ち)。 2026-12-05 に、修正の段階の最終仕様 (`261205-process-orchestration-sample-backlog-phase3-design.md`) を作成しました (状態: 対応中。第 2 ゲートの承認待ち)。
 
 ### 影響範囲とリスク
 
@@ -303,7 +303,7 @@
 
 - **摘出契機**: U8 の実装の後の統括の確認 (2026-12-02)。確認済みの版は、Windows 10.0.26300 (26H2) だけです。
 - **今回の見送り理由**: ほかの版の実機がなく、この案件の範囲 (U7 の調査は 1 つの環境) を超えるためです。既定は [Q-012](261130-process-orchestration-sample-remaining-backlog-discussion.md#q-012-計測の結果が条件で分かれた場合の-windows-の既定のトランスポート) の回答 A で `AF_UNIX` のままと決まりました。
-- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-process-orchestration-sample-backlog-phase3` (全体管理文書 `261205-process-orchestration-sample-backlog-phase3-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 同日、方針に合意しました (`261205-process-orchestration-sample-backlog-phase3-lightadr.md` の LADR-003): 接続の拒否を維持する。`WSAIoctl` のすべての失敗で `CPLAT_ERR_UNSUPPORTED` を返す。機能仕様は 1903 以降を対象とし、実機の確認、公開の報告、未確認の版を分けて記載する。古い版での実機の確認は行わない。最終仕様は未作成です (同じ案件の移設の未決の事項の回答待ち)。
+- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-process-orchestration-sample-backlog-phase3` (全体管理文書 `261205-process-orchestration-sample-backlog-phase3-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 同日、方針に合意しました (`261205-process-orchestration-sample-backlog-phase3-lightadr.md` の LADR-003): 接続の拒否を維持する。`WSAIoctl` のすべての失敗で `CPLAT_ERR_UNSUPPORTED` を返す。機能仕様は 1903 以降を対象とし、実機の確認、公開の報告、未確認の版を分けて記載する。古い版での実機の確認は行わない。最終仕様は未作成です (同じ案件の移設の未決の事項の回答待ち)。 2026-12-05 に、修正の段階の最終仕様 (`261205-process-orchestration-sample-backlog-phase3-design.md`) を作成しました (状態: 対応中。第 2 ゲートの承認待ち)。
 
 ### 影響範囲とリスク
 
@@ -353,7 +353,7 @@
 
 - **摘出契機**: 最終仕様の作成 (2026-11-30)。最終仕様の「対象外」に、残る未到達の条件をこの一覧に記録すると定めました。
 - **今回の見送り理由**: この案件の目的は、確保の失敗の検証とリアクターの破棄の修正であり、ソース全体の網羅は範囲の外とする最終仕様が承認されたためです (2026-12-02)。
-- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-process-orchestration-sample-backlog-phase3` (全体管理文書 `261205-process-orchestration-sample-backlog-phase3-overview.md`) で検討を開始しました (状態: 検討中。範囲に含めるかを確認中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 同日、方針に合意しました (`261205-process-orchestration-sample-backlog-phase3-lightadr.md` の LADR-005): Linux で計測できる 4 つ (`ipcServerTest`、`ipcClientTest`、`orchestratorClientTest`、`ipcTransportUnixLinuxTest`) を継続案件で充足し、Windows 専用の 3 つは継続案件の残課題に残す。到達できない条件は、製品のソースを変えず、理由を記録する。最終仕様は未作成です (同じ案件の移設の未決の事項の回答待ち)。
+- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-process-orchestration-sample-backlog-phase3` (全体管理文書 `261205-process-orchestration-sample-backlog-phase3-overview.md`) で検討を開始しました (状態: 検討中。範囲に含めるかを確認中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 同日、方針に合意しました (`261205-process-orchestration-sample-backlog-phase3-lightadr.md` の LADR-005): Linux で計測できる 4 つ (`ipcServerTest`、`ipcClientTest`、`orchestratorClientTest`、`ipcTransportUnixLinuxTest`) を継続案件で充足し、Windows 専用の 3 つは継続案件の残課題に残す。到達できない条件は、製品のソースを変えず、理由を記録する。最終仕様は未作成です (同じ案件の移設の未決の事項の回答待ち)。 2026-12-05 に、修正の段階の最終仕様 (`261205-process-orchestration-sample-backlog-phase3-design.md`) を作成しました (状態: 対応中。第 2 ゲートの承認待ち)。
 
 ### 影響範囲とリスク
 
@@ -396,7 +396,7 @@
 
 - **摘出契機**: CI 46913374712 (ルート `7471f5b2`、Windows) の `ipcServerTest.FinishHeaderPayloadAllocationFailure` の失敗の調査 (2026-12-03)。同じ原因の確保の失敗の経路は、ペイロードを読み捨ててから応答する形に直しました。
 - **今回の見送り理由**: 版が異なる要求は、ヘッダーの長さとペイロード長の位置を信頼できないため、読み捨てる量を決められません。版の不一致のテスト (`VersionMismatchIsReportedThenClosed`) は Linux だけで、Windows での失敗は観測していません。
-- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-process-orchestration-sample-backlog-phase3` (全体管理文書 `261205-process-orchestration-sample-backlog-phase3-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 同日、方針に合意しました (`261205-process-orchestration-sample-backlog-phase3-lightadr.md` の LADR-004): 応答の後に送信側を閉じ、既存の `io_timeout` を期限として読み捨ててから閉じる。送信側を閉じる操作を 3 つのトランスポートに実装する。最終仕様は未作成です (同じ案件の移設の未決の事項の回答待ち)。
+- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-process-orchestration-sample-backlog-phase3` (全体管理文書 `261205-process-orchestration-sample-backlog-phase3-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 同日、方針に合意しました (`261205-process-orchestration-sample-backlog-phase3-lightadr.md` の LADR-004): 応答の後に送信側を閉じ、既存の `io_timeout` を期限として読み捨ててから閉じる。送信側を閉じる操作を 3 つのトランスポートに実装する。最終仕様は未作成です (同じ案件の移設の未決の事項の回答待ち)。 2026-12-05 に、修正の段階の最終仕様 (`261205-process-orchestration-sample-backlog-phase3-design.md`) を作成しました (状態: 対応中。第 2 ゲートの承認待ち)。
 
 ### 影響範囲とリスク
 

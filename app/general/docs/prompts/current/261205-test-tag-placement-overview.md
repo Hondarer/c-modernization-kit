@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-05 16:33:52 JST
+最終更新日時: 2026-12-05 16:42:33 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261130-consumable-backlog-items-phase2-backlog.md` (BL-004)、`261203-past-backlog-inventory-backlog.md` (BL-001)。削除されている場合があります。
@@ -27,7 +27,7 @@
 
 小項目 (末端項目) 1 件ごとに、着手直前と完了直後にこの文書を更新します。決定事項は簡易 ADR に、見送り事項や範囲外の気付きは残課題一覧 (`261205-test-tag-placement-backlog.md`) に記録します。対策元の残課題一覧 (phase2 の BL-004、general 棚卸しの BL-001) の状態と経緯も、進行に応じて随時更新します。
 
-項目 4 の作業対象は、2026-12-05 の回答に合わせて見直しました。
+項目 4 の作業対象は、2026-12-05 の回答 (Q-007 を含む) に合わせて見直しました。
 
 凡例: ⏸️ 未着手、🔄 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる項目の末尾に `← **CURRENT**` を付けます。
 
@@ -41,12 +41,12 @@
     - ✅ 2.2. 方針・前提条件の合意確定 (簡易 ADR の 5 件の決定が各 Q の回答と一致。合意版は検討用 Markdown の版 1)
 - 🚫 3. 最終仕様の作成と承認の受付
     - ✅ 3.1. `261205-test-tag-placement-design.md` の作成 (対策元 backlog の状態を「対応中」へ更新)
-    - ✅ 3.2. 最終仕様における受入条件と整合性の確認 (受入条件 AC-01 から AC-13 を検証の手段と対応づけ。簡易 ADR の 5 件の決定と一致)
-    - 🚫 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (Q-007 の回答 B により、最終仕様に `EXPECT_CALL` と `ON_CALL` の移動を加えて改版してから、承認を依頼する) ← **CURRENT**
+    - ✅ 3.2. 最終仕様における受入条件と整合性の確認 (改版後の受入条件 AC-01 から AC-15 を検証の手段と対応づけ。簡易 ADR の 5 件の決定と一致)
+    - 🚫 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (ユーザーの承認待ち。[Q-007](261205-test-tag-placement-discussion.md#q-007-直後のコメント行を認めない規則の適用範囲) の回答 B を反映して改版した最終仕様の承認を、統括が依頼する) ← **CURRENT**
 - ⏸️ 4. 承認された最終仕様に従った作業の実施
-    - ⏸️ 4.1. タグの検査の変更 (`framework/docsfw/bin_internal/text_style_jp_frontends.py` の `_find_cpp_test_comment_findings` と関連の関数。確認の文は、直前のコメント行、文内、文末と同じ行だけを数える) と、docsfw の単体テスト (`framework/docsfw/bin_test/test_test_comment_subprocedures.py`) の追加
-    - ⏸️ 4.2. 規則の正本の更新 (`framework/docsfw/docs/text_style_jp.md` のタグの置き場所の段落と `test-comment-function-paren` の保証範囲、`framework/testfw/docs/about-test-phase.md` のタグの置き場所)
-    - ⏸️ 4.3. 既存のテストの移行 (折り返された文の行末のタグと、直後のコメント行のタグを、文の直前の行へ移す一時スクリプトの適用と clang-format。リポジトリごとに適用する)
+    - ⏸️ 4.1. タグの検査の変更 (`framework/docsfw/bin_internal/text_style_jp_frontends.py` の `_find_cpp_test_comment_findings`、`_find_cpp_phase_comment_findings`、`_find_associated_test_comment_end` の置き換え。`EXPECT_*`、`ASSERT_*`、`EXPECT_CALL`、`ON_CALL` のすべてで、直前のコメントの塊、文内、文末と同じ行だけを数える) と、docsfw の単体テスト (`bin_test/test_test_comment_tag_placement.py` の新設、`bin_test/test_test_comment_subprocedures.py` と `bin/text_style_jp.py` の組み込みのテストの書き換え)
+    - ⏸️ 4.2. 規則の正本と例の更新 (`framework/docsfw/docs/text_style_jp.md` のタグの置き場所の段落と `test-comment-function-paren` の保証範囲、`framework/testfw/docs/about-test-phase.md` の置き場所の規則と 4 か所の例、`app/general/docs/testing-tutorial.md` の 2 か所の例)
+    - ⏸️ 4.3. 既存のテストの移行 (折り返された確認の文の行末のタグと、`EXPECT_*`、`ASSERT_*`、`EXPECT_CALL`、`ON_CALL` の直後のコメント行のタグを、文の直前の行へ移す一時スクリプトの適用と clang-format。リポジトリごとに適用する)
         - ⏸️ 4.3.1. ルートのリポジトリの app (案件 261205-porter-test-diagnostics の改名のコミットの後)
         - ⏸️ 4.3.2. porter (同上)
         - ⏸️ 4.3.3. cplat (案件 261204-managed-system と、案件 261205-porter-test-diagnostics の cplat の改名のコミットの後)
@@ -87,10 +87,10 @@
 | 観点 | 状態 | 根拠・関連 Q |
 | --- | --- | --- |
 | 目的・利用者 | 確認済み | テストを読む開発者とレビュー担当。置き場所の方式は [Q-001](261205-test-tag-placement-discussion.md#q-001-確認のタグの置き場所の方式) の A (直前のコメント行を認める)、`()` の診断の完了条件は [Q-005](261205-test-tag-placement-discussion.md#q-005-関数名の括弧の診断の完了条件) の A (現在の範囲) |
-| 範囲・境界 | 確認済み | 既存の文は [Q-003](261205-test-tag-placement-discussion.md#q-003-既存の折り返しを戻す範囲) の A (全第一者のテストを一括)。診断は広げないため [Q-006](261205-test-tag-placement-discussion.md#q-006-診断を広げる場合の調査の対象) は使わない。`EXPECT_CALL` と `ON_CALL` の置き方は現状維持 |
+| 範囲・境界 | 確認済み | 既存の文は [Q-003](261205-test-tag-placement-discussion.md#q-003-既存の折り返しを戻す範囲) の A (全第一者のテストを一括)。診断は広げないため [Q-006](261205-test-tag-placement-discussion.md#q-006-診断を広げる場合の調査の対象) は使わない。`EXPECT_CALL` と `ON_CALL` も直後のコメント行を認めず、移行の対象に含める ([Q-007](261205-test-tag-placement-discussion.md#q-007-直後のコメント行を認めない規則の適用範囲) の B) |
 | 入力・根拠 | 確認済み | 検査の実装、規則の正本、エビデンスの抽出の実装を 2026-12-05 に確認 (検討用 Markdown の各 Context)。件数は同日に検査と同じ関数で数え直し、簡易 ADR の「得られた事実」に記録 |
-| 整合性・依存関係 | 確認済み | 直前の行と直後の行の併用による見逃しは [Q-002](261205-test-tag-placement-discussion.md#q-002-文の直後のコメント行に置く形式の扱い) の A (確認の文では直後のコメント行を数えない) で解消。規範の変更と既存の一括の移行は [Q-003](261205-test-tag-placement-discussion.md#q-003-既存の折り返しを戻す範囲) の A。並行する案件とのコミットの順序は最終仕様に記載 |
-| 実現性・例外 | 確認済み | エビデンスの抽出はタグの位置に依存せず、変更不要。発行 (Pandoc と MkDocs) の経路には影響しない。`EXPECT_CALL` の直後のコメント行に確認の文が続く 17 か所の扱いは最終仕様に記載 |
+| 整合性・依存関係 | 確認済み | 直前の行と直後の行の併用による見逃しは [Q-002](261205-test-tag-placement-discussion.md#q-002-文の直後のコメント行に置く形式の扱い) の A と [Q-007](261205-test-tag-placement-discussion.md#q-007-直後のコメント行を認めない規則の適用範囲) の B (すべての対象のマクロで直後のコメント行を数えない) で解消。規範の変更と既存の一括の移行は [Q-003](261205-test-tag-placement-discussion.md#q-003-既存の折り返しを戻す範囲) の A。並行する案件とのコミットの順序は最終仕様に記載 |
+| 実現性・例外 | 確認済み | エビデンスの抽出はタグの位置に依存せず、変更不要。発行 (Pandoc と MkDocs) の経路には影響しない。どのマクロも直後のコメント行を取り込まないため、1 つのコメント行を 2 つの文で共有する形は生じない。行末と次の行に 2 つのタグを置く `EXPECT_CALL` の形 (1,914 文) は、2 つとも直前の行へ移す (最終仕様に記載) |
 | 受入条件・検証 | 確認済み | [Q-004](261205-test-tag-placement-discussion.md#q-004-一括の変更の検証の範囲) の A (機械的な確認を全ファイル、Linux の局所テスト、Windows は CI) |
 
 ## 質問一覧
@@ -105,19 +105,19 @@
 | [Q-004](261205-test-tag-placement-discussion.md#q-004-一括の変更の検証の範囲) | 一括の変更の検証の範囲 | 解決済み | Q-003 | LADR-004 |
 | [Q-005](261205-test-tag-placement-discussion.md#q-005-関数名の括弧の診断の完了条件) | 関数名の括弧の診断の完了条件 | 解決済み | Q-006 の前提 | LADR-005 |
 | [Q-006](261205-test-tag-placement-discussion.md#q-006-診断を広げる場合の調査の対象) | 診断を広げる場合の調査の対象 | 解決済み | Q-005 が案 B の場合だけ有効 | LADR-005 |
-| [Q-007](261205-test-tag-placement-discussion.md#q-007-直後のコメント行を認めない規則の適用範囲) | 直後のコメント行を認めない規則の適用範囲 | 解決済み | Q-002 の補足の解釈 | 未反映 |
+| [Q-007](261205-test-tag-placement-discussion.md#q-007-直後のコメント行を認めない規則の適用範囲) | 直後のコメント行を認めない規則の適用範囲 | 解決済み | Q-002 の補足の解釈 | LADR-001、LADR-002、LADR-003 |
 
 ## 対象成果物と合意版
 
 最終決定事項 (最終仕様) の設計書: `261205-test-tag-placement-design.md`
 
-検討用 Markdown の合意版 (第 1 ゲート): 版 1 (2026-12-05 12:41 に残懸念なしを確認)
+検討用 Markdown の合意版 (第 1 ゲート): 版 2 (2026-12-05 12:41 に版 1 で残懸念なしを確認。Q-007 の追加と回答の後、2026-12-05 16:42 に版 2 で残懸念なしを再確認)
 
-最終仕様 (design.md) の合意版 (第 2 ゲート): 未承認 (2026-12-05 作成の版を承認待ち)
+最終仕様 (design.md) の合意版 (第 2 ゲート): 未承認 (2026-12-05 に Q-007 の回答 B を反映して改版した版を承認待ち)
 
-更新予定の成果物: docsfw の `bin_internal/text_style_jp_frontends.py`、`bin/text_style_jp.py` (組み込みのテスト)、`bin_test/test_test_comment_tag_placement.py` (新設)、`docs/text_style_jp.md`。testfw の `docs/about-test-phase.md` と `test/` の 4 本。ルートの app のテストの `.cc` 52 本、cplat 203 本、porter 70 本、cjson 5 本、lua 1 本、sqlite 2 本、zlib 2 本、openssl 1 本 (件数は 2026-12-05 の走査。着手の時点で数え直す)。一覧は最終仕様の「書き込み先のファイル」
+更新予定の成果物: docsfw の `bin_internal/text_style_jp_frontends.py`、`bin/text_style_jp.py` (組み込みのテスト)、`bin_test/test_test_comment_tag_placement.py` (新設)、`bin_test/test_test_comment_subprocedures.py`、`docs/text_style_jp.md`。testfw の `docs/about-test-phase.md` と `test/` の 4 本。ルートの `app/general/docs/testing-tutorial.md` と、app のテストの `.cc` 55 本。cplat 208 本、porter 74 本、cjson 5 本、lua 2 本、sqlite 2 本、zlib 3 本、openssl 1 本 (合わせて 354 本。件数は 2026-12-05 の走査。着手の時点で数え直す)。一覧は最終仕様の「書き込み先のファイル」
 
-受入条件: 最終仕様の AC-01 から AC-13。検査の単体テスト (AC-01 から AC-04)、全件の検査の 0 件 (AC-05)、移行の機械的な確認 (AC-06 から AC-09)、Linux の局所テスト (AC-10)、CI (AC-11)、正本と実装の照合 (AC-12、AC-13)。Windows 側のセッションへの依頼はなし
+受入条件: 最終仕様の AC-01 から AC-15。検査の単体テスト (AC-01 から AC-05。`EXPECT_CALL` と `ON_CALL` の直後のコメント行の指摘と、Cleanup の `EXPECT_CALL` の扱いを含む)、全件の検査の 0 件 (AC-06)、移行の機械的な確認 (AC-07 から AC-10)、Linux の局所テスト (AC-11)、CI (AC-12)、正本と例と実装の照合 (AC-13 から AC-15)。Windows 側のセッションへの依頼はなし
 
 ## 経緯
 
@@ -130,6 +130,7 @@
 | 2026-12-05 12:42 | 最終仕様の作成 | `261205-test-tag-placement-design.md` を作成。対策元の残課題一覧 (phase2 の BL-004、general 棚卸しの BL-001) を「対応中」へ更新。並行する案件とのコミットの順序は統括の定めた既定に従って記載。第 2 ゲートの承認待ち |
 | 2026-12-05 15:53 | Q-007 の追加 | 統括の依頼で、Q-002 の補足の適用範囲を確かめる [Q-007](261205-test-tag-placement-discussion.md#q-007-直後のコメント行を認めない規則の適用範囲) を検討用 Markdown へ追記 (版 2)。最終仕様は A の解釈で作成済みのままとし、回答しだいで改める |
 | 2026-12-05 16:33 | Q-007 の回答の記録 | Q-007 B (`EXPECT_CALL` と `ON_CALL` も直後のコメント行を認めない)。推奨と異なるため、最終仕様と簡易 ADR を改版する |
+| 2026-12-05 16:42 | 最終仕様の改版 | Q-007 の回答 B を簡易 ADR (LADR-001、LADR-002、LADR-003) と最終仕様へ反映。検査と移行の対象に `EXPECT_CALL` (3,691 文) と `ON_CALL` (447 文) を加え、対象のファイルは 354 本、受入条件は AC-01 から AC-15。合意版は検討用 Markdown の版 2。項目 4 を見直し。改版後の最終仕様の承認待ち |
 
 ## 反映と検証の記録
 

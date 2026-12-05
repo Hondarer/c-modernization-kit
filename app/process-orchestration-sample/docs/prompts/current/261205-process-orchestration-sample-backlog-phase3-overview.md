@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-05 16:33:52 JST
+最終更新日時: 2026-12-05 17:12:00 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261130-process-orchestration-sample-remaining-backlog-backlog.md` (BL-003、BL-005、BL-007、BL-008、BL-009、BL-010)。削除されている場合があります。
@@ -27,43 +27,55 @@
 
 小項目 (末端項目) 1 件ごとに、着手直前と完了直後にこの文書を更新します。決定事項は簡易 ADR に、見送り事項や範囲外の気付きは残課題一覧 (`261205-process-orchestration-sample-backlog-phase3-backlog.md`) に記録します。対策元の残課題一覧 (`261130-process-orchestration-sample-remaining-backlog-backlog.md`) の状態と経緯も、進行に応じて随時更新します。
 
-項目 4 の作業対象は、Q-001 から Q-021 の回答に基づいて 2026-12-05 に見直しました。4.8 と 4.9 (移設) の小項目は、未決の事項の回答の後に確定します。パスは `app/process-orchestration-sample/` からの相対パスです。
+作業 WBS は、Q-028 の回答 (最終仕様を修正の段階と移設の段階に分ける) に基づいて、2026-12-05 に見直しました。項目 3 から 5 が修正の段階、項目 6 から 8 が移設の段階です。パスは、断りがない限り `app/process-orchestration-sample/` からの相対パスです。
 
 凡例: ⏸️ 未着手、🔄 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる項目の末尾に `← **CURRENT**` を付けます。
 
-- 🔄 1. 検討用 Markdown のための情報収集と質問の実施
+- ✅ 1. 検討用 Markdown のための情報収集と質問の実施
     - ✅ 1.1. 前提条件と要求事項の調査 (対策元の BL-003、BL-007、BL-008、BL-009、BL-010 の読解と、現行のコードでの行と事実の確認。対策元の状態の「検討中」への更新と継続案件の開始の記録は、統括が行う)
     - ✅ 1.2. 課題・論点の抽出と確認項目 ([Q-001](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-001-受け付けの再開に失敗した場合の回復の方針) から [Q-013](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-013-到達できない条件の扱い)) の作成
     - ✅ 1.3. Q&A ターンごとのユーザー回答の受付と記録 (2026-12-05 09:23 から 09:38 に保存された Q-001 から Q-021 の回答を記録済み) (2026-12-05 16:33 に追加の Q の回答を記録。全 Q が解決済み)
-    - 🔄 1.4. 回答に基づく前提・制約の検証、簡易 ADR (`261205-process-orchestration-sample-backlog-phase3-lightadr.md`) への決定事項の反映、WBS の見直し、対策元の残課題一覧への合意方針の反映 (Q-001 から Q-021 の分は 2026-12-05 に実施済み。簡易 ADR は LADR-001 から LADR-007。Q-022 から Q-028 の分は、回答の後に行う) ← **CURRENT**
-- ⏸️ 2. 前提合意と残懸念の解消 (第 1 ゲート: 最終仕様作成への着手)
-    - ⏸️ 2.1. 全論点に対する未解決事項および質問の解消確認
-    - ⏸️ 2.2. 方針・前提条件の合意確定
-- ⏸️ 3. 最終決定事項 (最終仕様) の作成と承認の受付
-    - ⏸️ 3.1. `261205-process-orchestration-sample-backlog-phase3-design.md` の作成 (対策元の対象の項目の状態を「対応中」へ更新)
-    - ⏸️ 3.2. 最終仕様における受入条件と整合性の確認
-    - ⏸️ 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート)
-- ⏸️ 4. 承認された最終仕様に従った作業の実施
-    - ⏸️ 4.1. テストのリンクの構成の変更 (BL-007。`test/makepart.mk` と、各テストの `makepart.mk`。`ipcUnitTest` と `orchestrationE2ETest` には `makepart.mk` を新設)。ほかの項目のテストの追加より先に行う
-    - ⏸️ 4.2. 名前付きパイプの受け付けの再開の回復 (BL-003。`prod/libsrc/process_orchestration/ipc/ipc_transport_pipe_windows.c`、`test/src/libprocess_orchestrationTest/ipcTransportPipeWindowsTest/`)
-    - ⏸️ 4.3. 接続相手の確認が使えない場合の結果コードと診断 (BL-008。`prod/libsrc/process_orchestration/ipc/ipc_transport_unix_windows.c`、`test/src/libprocess_orchestrationTest/ipcTransportUnixWindowsTest/`、`prod/include/process_orchestration/ipc.h`)
-    - ⏸️ 4.4. 版の不一致の応答の後の閉じ方の変更 (BL-010。`prod/include_internal/process_orchestration/ipc_transport.h`、`prod/libsrc/process_orchestration/ipc/ipc_server.c`、3 つのトランスポートのソース、`test/src/libprocess_orchestrationTest/ipcUnitTest/` と `ipcServerTest/`、Windows の版の不一致のテスト)
-    - ⏸️ 4.5. 機能仕様と検証手順書の更新 (`docs/functional-spec/ipc.md` の「前提と制約」、`docs/verification-guide.md`)
-    - ⏸️ 4.6. 単体テストの条件網羅の充足 (BL-009。`ipcServerTest`、`ipcClientTest`、`orchestratorClientTest`、`ipcTransportUnixLinuxTest`。到達できない条件は理由を記録)
-    - ⏸️ 4.7. 修正の段階の検証 (Linux の局所ビルドと局所テスト、`.warn` の確認、機械的検証。Windows のコードは Windows 側のセッションへの依頼、または CI)
-    - ⏸️ 4.8. 汎用 IPC の `cplat_ipc` への移設 (BL-005。`app/cplat` の `prod/libsrc/cplat_ipc/`、`prod/include/cplat/ipc/`、`test/src/libcplat_ipcTest/`、`docs/functional-spec/ipc.md` などの新設と、この app からの削除と参照の切り替え)。小項目は、未決の事項の回答の後に確定する。cplat への書き込みは、案件 261204-managed-system、porter-test-diagnostics の改名、test-tag-placement の cplat への適用、service-dispatcher-testfw-mock のコミットの後に行う
-    - ⏸️ 4.9. 移設の後の検証 (Linux の cplat とこの app の局所テスト。Windows 側のセッションで `cplat_ipc` のテスト、cplat の `exportTest`、この app のテスト。libcplat の全体テストは CI)
-    - ⏸️ 4.10. 正本ドキュメントおよびコード コメントへの永続的知見の反映
-    - ⏸️ 4.11. 受入条件への適合確認
-    - ⏸️ 4.12. 簡易 ADR の最終確認
-    - ⏸️ 4.13. 残課題一覧 (`261205-process-orchestration-sample-backlog-phase3-backlog.md`) の再構築と整理 (対策元の BL-004 と、BL-009 の Windows 専用の 3 つ、古い Windows の版での未確認の事項の転記、対策元の最終状態の確定)
-- ⏸️ 5. 成果物の承認の受付 (第 3 ゲート)
-    - ⏸️ 5.1. 成果物・検証結果・残課題の提示
+    - ✅ 1.4. 回答に基づく前提・制約の検証、簡易 ADR (`261205-process-orchestration-sample-backlog-phase3-lightadr.md`) への決定事項の反映、WBS の見直し、対策元の残課題一覧への合意方針の反映 (簡易 ADR は LADR-001 から LADR-009。公開関数の不足は残課題一覧の BL-001 から BL-003 に記録)
+- ✅ 2. 前提合意と残懸念の解消 (第 1 ゲート: 最終仕様作成への着手)
+    - ✅ 2.1. 全論点に対する未解決事項および質問の解消確認 (Q-001 から Q-028 がすべて解決済み。修正の段階に未解決の事項なし。移設の段階に残る確認は「観点別の確認」に記載)
+    - ✅ 2.2. 方針・前提条件の合意確定 (簡易 ADR の LADR-001 から LADR-009 と、各 Q の回答の一致を確認)
+- 🚫 3. 最終決定事項 (最終仕様) の作成と承認の受付 (修正の段階)
+    - ✅ 3.1. `261205-process-orchestration-sample-backlog-phase3-design.md` の作成 (修正の段階。対策元の BL-003、BL-007、BL-008、BL-009、BL-010 の状態を「対応中」へ更新)
+    - ✅ 3.2. 最終仕様における受入条件と整合性の確認 (受入条件は AC-01 から AC-19。簡易 ADR の LADR-001 から LADR-005 と一致)
+    - 🚫 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート。修正の段階)。停止理由: ユーザーの承認待ち。関連する Q は [Q-028](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-028-最終仕様の段階の分け方) (段階を分け、修正の段階を先に承認する) ← **CURRENT**
+- ⏸️ 4. 承認された最終仕様に従った作業の実施 (修正の段階)
+    - ⏸️ 4.1. テストのリンクの構成の変更 (F1、BL-007。`test/makepart.mk` と、各テストの `makepart.mk`。`ipcUnitTest` と `orchestrationE2ETest` には `makepart.mk` を新設)。ほかの項目のテストの追加より先に行う
+    - ⏸️ 4.2. testfw の mock の追加 (F2 の前提。`framework/testfw/include/mock_windows.h` と対応する実装へ、`ConnectNamedPipe` と `PostQueuedCompletionStatus` を追加)。testfw へ書き込むほかの案件のコミットの後に行う
+    - ⏸️ 4.3. 名前付きパイプの受け付けの再開の回復 (F2、BL-003。`prod/libsrc/process_orchestration/ipc/ipc_transport_pipe_windows.c`、`test/src/libprocess_orchestrationTest/ipcTransportPipeWindowsTest/`)
+    - ⏸️ 4.4. 接続相手を確認できない場合の結果コードと案内 (F3、BL-008。`prod/libsrc/process_orchestration/ipc/ipc_transport_unix_windows.c`、`test/src/libprocess_orchestrationTest/ipcTransportUnixWindowsTest/`、`prod/include/process_orchestration/ipc.h` の Doxygen コメント、`docs/functional-spec/ipc.md` の「前提と制約」、`docs/verification-guide.md`)
+    - ⏸️ 4.5. 版の不一致の応答の後の閉じ方の変更 (F4、BL-010。`prod/include_internal/process_orchestration/ipc_transport.h`、`prod/libsrc/process_orchestration/ipc/ipc_server.c`、3 つのトランスポートのソース、`test/src/libprocess_orchestrationTest/ipcUnitTest/` と `ipcServerTest/`)。`ipcUnitTest.cc` は、porter-test-diagnostics のコミットの後に編集する
+    - ⏸️ 4.6. 単体テストの条件網羅の充足 (F5、BL-009。`ipcServerTest`、`ipcClientTest`、`orchestratorClientTest`、`ipcTransportUnixLinuxTest`。到達できない条件は理由を記録)
+    - ⏸️ 4.7. 正本ドキュメントおよびコード コメントへの永続的知見の反映 (最終仕様の「知見の反映計画」)
+    - ⏸️ 4.8. Linux の局所ビルドと局所テスト、`.warn` の確認、機械的検証 (`check_c_topdown.py`、`check_c_blank_lines.py`、`clang-format`、`text_style_jp.py`、`check_functional_spec.py`)
+    - ⏸️ 4.9. Windows の局所ビルドと局所テスト (Windows 側のセッションへの依頼。`dumpbin /imports` の確認を含む) と、CI
+    - ⏸️ 4.10. 受入条件 (AC-01 から AC-19) への適合確認
+- ⏸️ 5. 修正の段階の成果物の承認の受付 (第 3 ゲート。全案件の完了時にまとめて提示する場合は、統括の指示に従う)
+    - ⏸️ 5.1. 成果物・検証結果の提示
     - ⏸️ 5.2. 対話セッションにおける成果物の承認の受付
+- ⏸️ 6. 移設の段階の最終仕様の作成と承認の受付
+    - ⏸️ 6.1. 移設の事前の調査 (cplat と重なる処理の網羅の調査、置き換えの候補の書式の一致の確認、`.vscode`、CI、Doxygen の設定への影響)
+    - ⏸️ 6.2. `261205-process-orchestration-sample-backlog-phase3-design.md` への移設の段階の追記 (LADR-006 から LADR-009 に基づく。対策元の BL-005 の状態を「対応中」へ更新)
+    - ⏸️ 6.3. 最終仕様における受入条件と整合性の確認
+    - ⏸️ 6.4. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート。移設の段階)
+- ⏸️ 7. 承認された最終仕様に従った作業の実施 (移設の段階)
+    - ⏸️ 7.1. メモリの確保の関数の `cplat_*` への置き換え (この app の中で行い、テストの注入先を `mock_cplat` へ変えて合格を確かめる)
+    - ⏸️ 7.2. 汎用 IPC の `cplat_ipc` への移設 (`app/cplat`。小項目は 6.2 で確定する)。cplat への書き込みは、261204-managed-system、porter-test-diagnostics の改名、test-tag-placement の cplat への適用、service-dispatcher-testfw-mock のコミットの後に行う
+    - ⏸️ 7.3. 移設の後の検証 (Linux の cplat とこの app の局所テスト。Windows 側のセッションで `cplat_ipc` のテスト、cplat の `exportTest`、この app のテスト。libcplat の全体テストは CI)
+    - ⏸️ 7.4. 受入条件への適合確認
+    - ⏸️ 7.5. 簡易 ADR の最終確認
+    - ⏸️ 7.6. 残課題一覧 (`261205-process-orchestration-sample-backlog-phase3-backlog.md`) の再構築と整理 (対策元の BL-004 と、BL-009 の Windows 専用の 3 つ、古い Windows の版での未確認の事項の転記、対策元の最終状態の確定)
+- ⏸️ 8. 移設の段階の成果物の承認の受付 (第 3 ゲート)
+    - ⏸️ 8.1. 成果物・検証結果・残課題の提示
+    - ⏸️ 8.2. 対話セッションにおける成果物の承認の受付
 
 ## 対象と参照資料
 
-対象成果物: 不具合の修正と条件網羅の充足 (BL-003、BL-007、BL-008、BL-009、BL-010) の対象は、作業 WBS の 4.1 から 4.6 のとおりです。移設 (BL-005) の対象は、未決の事項の回答の後に確定します。
+対象成果物: 修正の段階 (BL-003、BL-007、BL-008、BL-009、BL-010) の対象は、最終仕様の「書き込み先のファイル」のとおりです (この app の 26 行のファイルと、`framework/testfw` の mock)。移設の段階 (BL-005) の対象は、移設の段階の最終仕様で確定します。
 
 今回の対象範囲: 対策元 `261130-process-orchestration-sample-remaining-backlog-backlog.md` の、次の項目です。
 
@@ -98,14 +110,16 @@ Table: 対策元の項目と扱い
 
 並行する案件との関係:
 
-- 不具合の修正と条件網羅の充足 (作業 WBS の 4.1 から 4.7) の書き込み先は、`app/process-orchestration-sample/` の中に限ります。ほかの案件と書き込み先が重なりません。
-- 移設 (4.8) は、サブモジュール `app/cplat` へ書き込みます。cplat への書き込みは、(1) 261204-managed-system、(2) porter-test-diagnostics の cplat のテストの改名、(3) test-tag-placement の cplat への適用、(4) service-dispatcher-testfw-mock、(5) この案件の `cplat_ipc` の新設、(6) systemd-live-verification の手順書の順に、コミットを直列にします。この案件が加える新しいディレクトリのほかに、既存のファイル (`prod/libsrc/makelocal.mk`、`docs/api-cheatsheet.md`、`docs/functional-spec/README.md`、`docs/functional-spec-guideline.md` など) を変更するため、先行する案件のコミットの後の内容に対して書き込みます。
+- 修正の段階 (作業 WBS の項目 4) の書き込み先は、`app/process-orchestration-sample/` と、サブモジュール `framework/testfw` (`ConnectNamedPipe` と `PostQueuedCompletionStatus` の mock の追加) です。testfw への書き込みは、261204-managed-system、porter-test-diagnostics、test-tag-placement、test-hang-and-bin-test-skip、service-dispatcher-testfw-mock のコミットの後に行います。
+- `test/src/libprocess_orchestrationTest/ipcUnitTest/ipcUnitTest.cc` は、porter-test-diagnostics がスイート名を直します。porter-test-diagnostics のコミットを先にします。
+- この案件が追加・変更するテストは、test-tag-placement のタグの一括の移動 (`EXPECT_CALL` と `ON_CALL` のタグを含む) の後に書き、新しい規則に従います。
+- 移設 (作業 WBS の 7.2) は、サブモジュール `app/cplat` へ書き込みます。cplat への書き込みは、(1) 261204-managed-system、(2) porter-test-diagnostics の cplat のテストの改名、(3) test-tag-placement の cplat への適用、(4) service-dispatcher-testfw-mock、(5) この案件の `cplat_ipc` の新設、(6) systemd-live-verification の手順書の順に、コミットを直列にします。この案件が加える新しいディレクトリのほかに、既存のファイル (`prod/libsrc/makelocal.mk`、`docs/api-cheatsheet.md`、`docs/functional-spec/README.md`、`docs/functional-spec-guideline.md` など) を変更するため、先行する案件のコミットの後の内容に対して書き込みます。
 - 移設で cplat へ移すテストは、test-tag-placement のタグの一括の移動より後に書き込むため、新しいタグの規則で書きます。
 - 実装の着手は、いまのイテレーション (261205-makefw-windows-long-path、261205-blank-line-migration) の完了とコミットの後です。
 - テストは `libcplat` と `mock_cplat` をリンクします。並行する案件が cplat の `mock_cplat.h` を変更した場合は、cplat を作り直してから、この app をテストします。cplat の make とこの app の make は、直列に行います。
 - この案件の中では、`ipc_server.c` を BL-010 と BL-009 が、`ipc_transport_pipe_windows.c` を BL-003 と BL-010 が変更するため、項目の間は直列に進めます。
 
-回答の検証で見つかった未決の事項 (2026-12-05。事実はルート 5b6312c5、`app/cplat` 55a19892 で確認。検討用 Markdown の Q-022 から Q-027 として起票済み。最終仕様の段階の分け方は [Q-028](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-028-最終仕様の段階の分け方)):
+回答の検証で見つかった未決の事項 (2026-12-05。事実はルート 5b6312c5、`app/cplat` 55a19892 で確認。検討用 Markdown の Q-022 から Q-027 として起票済み。最終仕様の段階の分け方は [Q-028](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-028-最終仕様の段階の分け方))。2026-12-05 16:31 の回答で、すべて解決済み:
 
 Table: 移設に関する未決の事項
 
@@ -123,11 +137,11 @@ Table: 移設に関する未決の事項
 | 観点 | 状態 | 根拠・関連 Q |
 | --- | --- | --- |
 | 目的・利用者 | 確認済み | 対策元の各項目の「本来あるべき姿」。利用者は IPC 層の利用側と保守者。移設の後は cplat の利用者 ([Q-014](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-014-汎用-ipc-を-cplat-へ移す際の格納先)) |
-| 範囲・境界 | 未解決 | 不具合の修正の範囲は確認済み ([Q-002](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-002-完了通知の投入の失敗の扱い)、[Q-005](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-005-リンクの構成の変更の範囲)、[Q-012](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-012-単体テストの条件網羅の充足の範囲)、[Q-015](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-015-別の-dll-に収める範囲)、[Q-017](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-017-この案件で扱う範囲))。移設の際の規範への適合の範囲 (未決の事項の 1 から 3) が未解決 |
-| 入力・根拠 | 確認済み | [Q-009](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-009-古い-windows-の版での実機確認) (古い版は未確認と明記して進める)。そのほかは、対策元の残課題一覧と現行のコードで確認済み |
-| 整合性・依存関係 | 未解決 | 不具合の修正は確認済み ([Q-003](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-003-受け付けの失敗を利用側へ知らせる手段)、[Q-006](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-006-接続相手の確認が使えない-windows-の版での扱い)、[Q-011](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-011-版の不一致の応答の後の読み捨ての期限)、[Q-013](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-013-到達できない条件の扱い))。移設は、cplat の規範 (`app/cplat/AGENTS.md` の mock の規則、`app/cplat/docs/coding-guideline.md` の標準関数の代替) との整合が未解決 (未決の事項の 1、2、4)。並行する案件とのコミットの順序は「並行する案件との関係」のとおり |
-| 実現性・例外 | 未解決 | 不具合の修正は確認済み ([Q-001](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-001-受け付けの再開に失敗した場合の回復の方針)、[Q-008](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-008-接続相手の確認の失敗の結果コード)、[Q-010](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-010-版の不一致の応答を確実に届ける方式))。移設は、実行時の配置と一括のヘッダーの扱い (未決の事項の 5、6) が未解決 |
-| 受入条件・検証 | 確認済み | [Q-007](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-007-対応する-windows-の版の記載)、[Q-012](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-012-単体テストの条件網羅の充足の範囲)、[Q-018](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-018-移設と不具合の修正の順序) (移設の後も同じテストが期待値を変えずに通る)、[Q-021](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-021-windows-の検証の範囲)。受入条件は最終仕様で確定する |
+| 範囲・境界 | 確認済み | 修正の段階の範囲: [Q-002](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-002-完了通知の投入の失敗の扱い)、[Q-005](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-005-リンクの構成の変更の範囲)、[Q-012](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-012-単体テストの条件網羅の充足の範囲)。段階の境界: [Q-028](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-028-最終仕様の段階の分け方)、[Q-022](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-022-移設の際のメモリの確保の関数の扱い) (確保の関数の置き換えは、移設の段階の最初に行う)。移設の範囲: [Q-015](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-015-別の-dll-に収める範囲)、[Q-017](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-017-この案件で扱う範囲)、[Q-024](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-024-cplat-と重なる処理の整理) |
+| 入力・根拠 | 確認済み | [Q-009](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-009-古い-windows-の版での実機確認) (古い版は未確認と明記して進める)。そのほかは、対策元の残課題一覧と現行のコードで確認済み。移設の段階では、cplat と重なる処理の網羅の調査と、置き換えの候補の書式の一致の確認を、最終仕様の作成の前に行う (作業 WBS の 6.1) |
+| 整合性・依存関係 | 確認済み | [Q-003](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-003-受け付けの失敗を利用側へ知らせる手段)、[Q-006](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-006-接続相手の確認が使えない-windows-の版での扱い)、[Q-011](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-011-版の不一致の応答の後の読み捨ての期限)、[Q-013](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-013-到達できない条件の扱い)。cplat の規範との整合: [Q-022](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-022-移設の際のメモリの確保の関数の扱い)、[Q-023](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-023-公開関数の呼び出し規約)、[Q-025](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-025-cplat_ipc-の公開関数の-mock-の置き場所)。並行する案件とのコミットの順序は「並行する案件との関係」のとおり |
+| 実現性・例外 | 確認済み | [Q-001](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-001-受け付けの再開に失敗した場合の回復の方針)、[Q-008](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-008-接続相手の確認の失敗の結果コード)、[Q-010](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-010-版の不一致の応答を確実に届ける方式)、[Q-026](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-026-libcplat_ipc-の実行時の配置)、[Q-027](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-027-一括のヘッダーへの取り込み)。cplat の公開関数の不足で置き換えられない処理は、残課題一覧の BL-001 から BL-003 ([Q-024](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-024-cplat-と重なる処理の整理) の補足)。修正の段階の実装の時点で確かめる事項は、最終仕様の「未確認の事項」 |
+| 受入条件・検証 | 確認済み | [Q-007](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-007-対応する-windows-の版の記載)、[Q-012](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-012-単体テストの条件網羅の充足の範囲)、[Q-018](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-018-移設と不具合の修正の順序)、[Q-021](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-021-windows-の検証の範囲)。修正の段階の受入条件は、最終仕様の AC-01 から AC-19。移設の段階の受入条件は、移設の段階の最終仕様で確定する |
 
 ## 質問一覧
 
@@ -156,25 +170,32 @@ Table: 移設に関する未決の事項
 | [Q-019](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-019-機能仕様の要件-id-と-uuid-の扱い) | 機能仕様の要件 ID と UUID の扱い | 解決済み | Q-020 | LADR-007 |
 | [Q-020](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-020-テストの分け方) | テストの分け方 | 解決済み | Q-018、Q-021 | LADR-007 |
 | [Q-021](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-021-windows-の検証の範囲) | Windows の検証の範囲 | 解決済み | Q-020 | LADR-007 |
-| [Q-022](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-022-移設の際のメモリの確保の関数の扱い) | 移設の際のメモリの確保の関数の扱い | 解決済み | Q-014、Q-018、Q-020 | 未反映 |
-| [Q-023](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-023-公開関数の呼び出し規約) | 公開関数の呼び出し規約 | 解決済み | Q-014、Q-019 | 未反映 |
-| [Q-024](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-024-cplat-と重なる処理の整理) | cplat と重なる処理の整理 | 解決済み | Q-014、Q-018 | 未反映 |
-| [Q-025](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-025-cplat_ipc-の公開関数の-mock-の置き場所) | cplat_ipc の公開関数の mock の置き場所 | 解決済み | Q-014、Q-019、Q-020 | 未反映 |
-| [Q-026](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-026-libcplat_ipc-の実行時の配置) | libcplat_ipc の実行時の配置 | 解決済み | Q-014、Q-027 | 未反映 |
-| [Q-027](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-027-一括のヘッダーへの取り込み) | 一括のヘッダーへの取り込み | 解決済み | Q-019、Q-026 | 未反映 |
-| [Q-028](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-028-最終仕様の段階の分け方) | 最終仕様の段階の分け方 | 解決済み | Q-017、Q-018、Q-022 から Q-027 | 未反映 |
+| [Q-022](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-022-移設の際のメモリの確保の関数の扱い) | 移設の際のメモリの確保の関数の扱い | 解決済み | Q-014、Q-018、Q-020 | LADR-008 |
+| [Q-023](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-023-公開関数の呼び出し規約) | 公開関数の呼び出し規約 | 解決済み | Q-014、Q-019 | LADR-006 |
+| [Q-024](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-024-cplat-と重なる処理の整理) | cplat と重なる処理の整理 | 解決済み | Q-014、Q-018 | LADR-008 |
+| [Q-025](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-025-cplat_ipc-の公開関数の-mock-の置き場所) | cplat_ipc の公開関数の mock の置き場所 | 解決済み | Q-014、Q-019、Q-020 | LADR-009 |
+| [Q-026](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-026-libcplat_ipc-の実行時の配置) | libcplat_ipc の実行時の配置 | 解決済み | Q-014、Q-027 | LADR-006 |
+| [Q-027](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-027-一括のヘッダーへの取り込み) | 一括のヘッダーへの取り込み | 解決済み | Q-019、Q-026 | LADR-006 |
+| [Q-028](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-028-最終仕様の段階の分け方) | 最終仕様の段階の分け方 | 解決済み | Q-017、Q-018、Q-022 から Q-027 | LADR-007 |
 
 ## 対象成果物と合意版
 
-最終決定事項 (最終仕様) の設計書: `261205-process-orchestration-sample-backlog-phase3-design.md` (未作成)
+最終決定事項 (最終仕様) の設計書: `261205-process-orchestration-sample-backlog-phase3-design.md` (修正の段階を作成済み。移設の段階は未作成で、同じファイルへ追記する予定)
 
-検討用 Markdown の合意版 (第 1 ゲート): 未確定 (残懸念なし確認時に確定)
+検討用 Markdown の合意版 (第 1 ゲート): 版 4 (2026-12-05 16:33 に全 Q が解決済み。修正の段階について残懸念なし)
 
-最終仕様 (design.md) の合意版 (第 2 ゲート): 未承認
+最終仕様 (design.md) の合意版 (第 2 ゲート): 修正の段階は未承認 (承認待ち)。移設の段階は未作成
 
-更新予定の成果物: 不具合の修正と条件網羅の充足は、作業 WBS の 4.1 から 4.6 のとおり。移設は未確定 (未決の事項の回答の後に確定)
+更新予定の成果物 (修正の段階): `app/process-orchestration-sample/` の、テストの `makepart.mk` (変更 8、新設 2)、IPC の製品のソース 4 ファイルと内部ヘッダー 1 ファイル、公開ヘッダー `ipc.h` (Doxygen コメントだけ)、テストのソース 7 ファイル、`docs/functional-spec/ipc.md`、`docs/verification-guide.md`。`framework/testfw` の `mock_windows` (`ConnectNamedPipe` と `PostQueuedCompletionStatus` の mock の追加)。一覧は最終仕様の「書き込み先のファイル」
 
-受入条件: 未確定
+受入条件 (修正の段階): 最終仕様の AC-01 から AC-19。要約は次のとおりです。
+
+- テストのリンクの構成: 共通の設定に実ライブラリの指定がなく、両 OS で全テストがリンクでき合格する。Windows で、mock を使うテストが `libcplat.dll` をインポートしない (AC-01 から AC-03)
+- 受け付けの再開: 失敗を注入しても、次の `reactor_wait` で回復する (AC-04 から AC-06)
+- 接続相手の確認: `WSAIoctl` の失敗は `CPLAT_ERR_UNSUPPORTED`、別のユーザーは `CPLAT_ERR_PERMISSION_DENIED`。文書を更新する (AC-07 から AC-09)
+- 版の不一致: 両 OS、3 つのトランスポートで応答が届き、相手が閉じない場合は `io_timeout` で閉じる (AC-10 から AC-12)
+- 条件網羅: Linux の 4 つのディレクトリで充足する (AC-13)
+- 退行と機械的な検査、`.warn`、testfw の mock、CI (AC-14 から AC-19)
 
 ## 経緯
 
@@ -187,6 +208,9 @@ Table: 移設に関する未決の事項
 | 2026-12-05 12:45 | 回答の検証と作業の中断 | 簡易 ADR を作成し、Q-001 から Q-021 を LADR-001 から LADR-007 に記録。作業 WBS の項目 4 を見直し、対策元の残課題一覧へ合意した方針を反映。回答の検証で、`cplat_ipc` への移設に、回答の範囲を超える判断が 6 件見つかったため (「対象と参照資料」の「回答の検証で見つかった未決の事項」)、第 1 ゲートを通過させず、最終仕様を作成せずに 1.4 で停止。追加の Q の文案を統括へ報告 |
 | 2026-12-05 15:58 | 追加の Q の起票 | 統括の指示で、未決の事項の 6 件を Q-022 から Q-027 として、最終仕様の段階の分け方を Q-028 として検討用 Markdown の末尾へ追記し、版 4 にした。作業 WBS の停止位置を 1.3 (回答待ち) へ移した |
 | 2026-12-05 16:33 | 追加の Q の回答の記録 | Q-022 C、Q-023 A、Q-024 B (補足あり)、Q-025 B、Q-026 B、Q-027 B、Q-028 A。修正の段階の最終仕様を先に作成する |
+| 2026-12-05 16:50 | 追加の回答の検証 | Q-022 から Q-028 を簡易 ADR に反映 (LADR-006 と LADR-007 を補足、LADR-008 と LADR-009 を追加)。Q-024 の調査で、cplat の公開関数の不足を 3 件確かめ、残課題一覧 (`261205-process-orchestration-sample-backlog-phase3-backlog.md`) を作成して BL-001 から BL-003 に記録 |
+| 2026-12-05 17:05 | 第 1 ゲートの通過 | 全 Q が解決済みで、修正の段階に残懸念がないことを確認。検討用 Markdown の合意版は版 4 |
+| 2026-12-05 17:12 | 最終仕様の作成と作業 WBS の見直し | 修正の段階の最終仕様 (`261205-process-orchestration-sample-backlog-phase3-design.md`) を作成。作業 WBS を、修正の段階 (項目 3 から 5) と移設の段階 (項目 6 から 8) に分けた。修正の段階で `framework/testfw` に mock を 2 つ追加することが分かり、並行する案件との関係に反映。対策元の BL-003、BL-007、BL-008、BL-009、BL-010 を「対応中」に更新。第 2 ゲート (修正の段階) の承認待ち |
 
 ## 反映と検証の記録
 
