@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 最終仕様 (design)
-最終更新日時: 2026-12-05 16:38:31 JST
+最終更新日時: 2026-12-05 23:32:00 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: `261205-c-checker-followup-overview.md` (全体管理文書)、`261205-c-checker-followup-discussion.md` (検討用 Markdown)、`261205-c-checker-followup-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
@@ -118,7 +118,8 @@ C ソースの検査と並べ替えに使う 3 つのスクリプトについて
 
 - 判定の範囲は、`reorder_c_topdown.py` の現在の `mixed_partial_groups` と同じです。関数定義を含む要素が 1 つの分岐だけである並びでは、その分岐を「ファイル全体を囲む条件」とみなして各区間の内側を調べ、それ以外の並びでは、関数定義を含む分岐を 1 つずつ判定します。
 - 指摘は、混在する分岐 1 つにつき 1 件です。行番号は、分岐の先頭の指令 (`#if`、`#ifdef`、`#ifndef`) の行です。
-- メッセージは、`reorder_c_topdown.py` の混在の停止のメッセージと同じ文字列です (表示名の表記は項目 4)。
+- メッセージは、`reorder_c_topdown.py` の混在の停止のメッセージと同じ文字列です (表示名の表記は項目 4)。判定を共有するため、文字列も共有します。
+- 指摘の書式は、ほかの種別と同じです (`Finding.format` の `{パス}:{行}: {レベル}: [{種別}] {メッセージ}`)。種別ごとに書式を変える仕組みはありません。
 
   ```text
   sample.c:4: warning: [mixed-partial-group] 4 行目の条件付きコンパイルの分岐に、関数定義と関数定義以外の要素が混在しています (5 行目の #include)
@@ -135,6 +136,9 @@ C ソースの検査と並べ替えに使う 3 つのスクリプトについて
 - `reorder_c_topdown.py` の並べ替えの時点の停止 (`make_units` の中での `mixed_group_message` による停止) は変えません。
 
 #### 並べ替えの要否の判定
+
+> [!IMPORTANT]
+> この項は未決定です。検討用 Markdown の確認項目 Q-008 の回答で確定します。以下は、推奨の案 (これまでの動作を保つ) の形です。
 
 `Reorderer.run` は、`check_text` の指摘が 1 件もないファイルを並べ替えずに返します。`mixed-partial-group` の追加で、この動作を変えません。
 
@@ -158,9 +162,10 @@ C ソースの検査と並べ替えに使う 3 つのスクリプトについて
 
 対象は `check_c_blank_lines.py` の `find_gaps` です。
 
-- 閉じ波括弧だけの行と `else` で始まる行の間に、空行とコメントの行だけがあり、コメントが 1 つ以上ある場合は、`comment-before-else` を報告します。閉じ波括弧とコメントの間、コメント同士の間、コメントと `else` の間の空行の有無は問いません。
-- 報告は、`else` 1 つにつき 1 件です。報告する行は、閉じ波括弧と `else` の間の最初のコメントの開始行です。
-- 閉じ波括弧の直後にコメントが続く場合 (空行を挟まない場合) の報告は、これまでと同じです。
+- 現在の判定は、コメントの開始行について、後ろへ空行とコメントの行を読み飛ばし、最初に現れるコードの行が `else` で始まる場合に、その開始行を `comment-before-else` として報告します。ただし、直前の行が空行であるコメントの開始行は、判定の前に読み飛ばされます (`find_gaps` の、隣り合う 2 行のどちらかが空行であれば検査しない処理)。
+- この判定を、直前の行が空行であるコメントの開始行にも、同じ条件で適用します。判定の条件そのものは変えません。
+- 報告の単位も、これまでと同じです。条件に当たるコメントの開始行ごとに 1 件を報告します。コメントが複数ある場合は、空行の有無にかかわらず、それぞれの開始行を報告します。
+- 直前の行が空行でない場合の報告は、これまでと同じです。
 - `comment-before-else` は、これまでどおり `--fix` で直さない種別です (`NO_FIX_KINDS`)。
 - 規範の記載 (閉じ波括弧と `else` の間にはコメントを置かない) は変えません。
 
@@ -177,7 +182,7 @@ C ソースの検査と並べ替えに使う 3 つのスクリプトについて
       }
   ```
 
-既存のソースへの影響: 検出の条件を一時的なスクリプトで再現し、`app/*/prod` の `.c`、`.h`、`.cc` の 794 ファイルを走査しました。新しく該当する箇所は 25 件で、すべて外部 OSS のソースです (`app/sqlite/prod/libsrc/sqlite3/sqlite3.c` に 21 件、`app/zlib/prod/libsrc/zlib/gzread.c` に 4 件)。外部 OSS は「処理を区切る空行」の規範の対象外のため、対応は不要です。規範の対象のソースに、新しい指摘は生じません。
+既存のソースへの影響: 検出の条件を一時的なスクリプトで再現し、`app/*/prod` の `.c`、`.h`、`.cc` の 795 ファイルを走査しました (ルート 71e500cb の作業ツリー)。新しく該当する箇所は 27 件で、すべて外部 OSS のソースです (`app/sqlite/prod/libsrc/sqlite3/sqlite3.c` に 21 件、`app/zlib/prod/libsrc/zlib/gzread.c` に 6 件)。外部 OSS は「処理を区切る空行」の規範の対象外のため、対応は不要です。規範の対象のソースに、新しい指摘は生じません。
 
 ### 項目 6: 明示して指定した、追跡されていないファイルの検査
 
@@ -274,8 +279,8 @@ Table: 明示して指定したファイルの扱い
 | `test_check_c_topdown.py` | `main` 経由で、追跡されていない `.c` を明示して指定すると、指摘を表示し、エラーがあれば終了コードが 1 である |
 | `test_reorder_c_topdown.py` | `main` 経由で、追跡されていない `.c` を明示して指定すると、「対象外のため処理しません (Git で追跡されていません)」と表示し、ファイルを変更しない |
 | `test_check_c_blank_lines.py` | 閉じ波括弧、空行、コメント、`else` の並びを、コメントの行の `comment-before-else` として報告し、`--fix` で変更しない |
-| `test_check_c_blank_lines.py` | 閉じ波括弧と `else` の間にコメントが複数あり、空行を挟む場合に、最初のコメントの行だけを 1 件報告する |
-| `test_check_c_blank_lines.py` | 閉じ波括弧の後に空行とコメントがあり、次の行が `else` でない場合は、`comment-before-else` を報告しない |
+| `test_check_c_blank_lines.py` | 閉じ波括弧と `else` の間にコメントが 2 つあり、コメントの間に空行がある場合に、それぞれの開始行を報告する |
+| `test_check_c_blank_lines.py` | 閉じ波括弧の後に空行とコメントがあり、次のコードの行が `else` でない場合は、`comment-before-else` を報告しない |
 
 既存のテストは、表示名の期待値 (1 か所) を除いて、変更せずに合格する状態を保ちます。`test_only_tracked_regular_files_under_app_prod` (724 行目) の、既定の指定での `exclusion_reason` が「Git で追跡されていません」を返す確認も、そのまま残します。
 
@@ -332,7 +337,7 @@ Table: 明示して指定したファイルの扱い
 | AC-04 | `check_c_topdown.py` が、混在する部分的な分岐を `warning` の `mixed-partial-group` として報告し、警告だけの場合の終了コードが 0 である | Linux の局所テスト (`test_check_c_topdown.py` の追加分) |
 | AC-05 | `check_c_topdown.py` が `reorder_c_topdown.py` を import せず、`reorder_c_topdown.mixed_partial_groups` が同じ判定の結果を返す | Linux の局所テスト (既存の `MixedPartialGroupsTest` が合格)、および差分の確認 |
 | AC-06 | 混在のメッセージが、`#` で始まる表示名の前にだけ空白を入れる | Linux の局所テスト (`test_reorder_c_topdown.py` の期待値) |
-| AC-07 | `check_c_blank_lines.py` が、閉じ波括弧、空行、コメント、`else` の並びを `comment-before-else` として 1 件報告し、`--fix` で変更しない | Linux の局所テスト (`test_check_c_blank_lines.py` の追加分) |
+| AC-07 | `check_c_blank_lines.py` が、閉じ波括弧、空行、コメント、`else` の並びを、コメントの開始行の `comment-before-else` として報告し、`--fix` で変更しない | Linux の局所テスト (`test_check_c_blank_lines.py` の追加分) |
 | AC-08 | `check_c_topdown.py` の全対象への実行 (引数なし) で、エラー 0 件、警告 0 件である。変更の前後で対象のファイル数が変わらない | Linux の局所確認 (変更の前後に実行して比べる) |
 | AC-09 | `check_c_blank_lines.py` を `app/*/prod` の各ディレクトリへ実行した結果を変更の前後で比べ、増えた指摘が `comment-before-else` だけで、規範の対象のソース (外部 OSS とビルド生成物を除く) に増えた指摘がない | Linux の局所確認 (変更の前後の出力の差分) |
 | AC-10 | `coding-guideline.md` が、「知見の反映計画」の内容を含み、`text_style_jp.py --dry-run` の指摘が 0 件である | Linux の局所確認 |
@@ -346,7 +351,7 @@ Table: 明示して指定したファイルの扱い
 
 ## 未確認の事項
 
-- 項目 5 の既存のソースへの影響 (25 件、すべて外部 OSS) は、検出の条件を再現した一時的なスクリプトによる走査の結果です。実装したチェッカーでの件数は、AC-09 で確かめます。
+- 項目 5 の既存のソースへの影響 (27 件、すべて外部 OSS) は、検出の条件を再現した一時的なスクリプトによる走査の結果です。実装したチェッカーでの件数は、AC-09 で確かめます。
 - AC-09 の変更前の指摘の件数は、案件 261205-blank-line-migration の完了で変わるため、着手の時点で取り直します。
 - 項目 6 の、追跡されていないファイルの ignore の判定に使う Git のコマンド (`git check-ignore` を想定) が、CI の Windows の Git でも同じ結果を返すことは、AC-11 の CI で確かめます。
 - 案件 261205-blank-line-migration の残課題一覧の整理で、対策元の課題 ID (現在は BL-001) や内容が変わるかどうかは、同案件の第 3 ゲートの後に確かめます。

@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-05 12:46:01 JST
+最終更新日時: 2026-12-06 06:50:20 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261130-consumable-backlog-items-phase2-backlog.md` (BL-005、BL-006)。削除されている場合があります。
@@ -19,9 +19,9 @@
 
 検討 ID: 261205-test-hang-and-bin-test-skip
 
-検討用 Markdown の版: 1
+検討用 Markdown の版: 2
 
-状態: 最終仕様の承認待ち
+状態: 検討中 (追加の確認項目の回答待ち)
 
 ## 作業 WBS と進捗管理
 
@@ -42,7 +42,7 @@
 - 🚫 3. 最終仕様の作成と承認の受付
     - ✅ 3.1. `261205-test-hang-and-bin-test-skip-design.md` の作成 (CI の run 47219446999 の成果物から全テストの所要時間の最大値を集計し、既定の値として 300 秒を提示。対策元 backlog の状態を「対応中」へ更新)
     - ✅ 3.2. 最終仕様における受入条件と整合性の確認 (受入条件 AC-01 から AC-12 を、Linux の局所テスト、Windows 側のセッションへの依頼、CI に対応づけた。書き込み先のファイルと行番号を、ルート 5b6312c5、testfw ccd54c1、makefw c7c82ae の作業ツリーで確認)
-    - 🚫 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (ユーザーの承認待ち。統括がほかの案件とまとめて承認を依頼する) ← **CURRENT**
+    - 🚫 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (追加した [Q-006](261205-test-hang-and-bin-test-skip-discussion.md#q-006-上限時間の既定の値) から [Q-015](261205-test-hang-and-bin-test-skip-discussion.md#q-015-想定どおりとした権限のスキップの表示) の回答待ち。回答を最終仕様に反映してから承認を依頼する) ← **CURRENT**
 - ⏸️ 4. 承認された最終仕様に従った作業の実施
     - ⏸️ 4.1. BL-005: `app/string-catalog-sample/test/src/cmd/string-catalog-filter-sampleTest/` の `string-catalog-filter-sampleTest.cc`、`string-catalog-filter-sample.inject.c`、`string-catalog-filter-sample.inject.h` の変更 (見張りのスレッドと停止用の関数)
     - ⏸️ 4.2. BL-005: testfw のテスト 1 件あたりの上限時間 (`framework/testfw/bin_internal/exec_test_c_cpp.sh`、testfw の単体テスト `framework/testfw/bin_test/test_exec_timeout.py` の新設、`framework/testfw/docs/how-to-test.md`)
@@ -87,10 +87,10 @@
 | 観点 | 状態 | 根拠・関連 Q |
 | --- | --- | --- |
 | 目的・利用者 | 確認済み | make とテストを実行する開発者とエージェント。停止への対策の手段は [Q-001](261205-test-hang-and-bin-test-skip-discussion.md#q-001-終わらないテストを有限の時間で失敗させる手段) で決定 (LADR-001) |
-| 範囲・境界 | 確認済み | 1 つのテストの修正と testfw の共通の対策の両方を行う ([Q-001](261205-test-hang-and-bin-test-skip-discussion.md#q-001-終わらないテストを有限の時間で失敗させる手段))。スキップの扱いは [Q-003](261205-test-hang-and-bin-test-skip-discussion.md#q-003-test_ident_batch-の-cc-への依存の扱い) と [Q-004](261205-test-hang-and-bin-test-skip-discussion.md#q-004-シンボリック-リンクを作れない環境のスキップの扱い) で決定 (LADR-003、LADR-004)。同じ形のスキップは、全 `bin_test/` の検索で 2 件 (簡易 ADR の LADR-004 の「得られた事実」) |
+| 範囲・境界 | 未解決 | 追加の確認項目が未回答 ([Q-008](261205-test-hang-and-bin-test-skip-discussion.md#q-008-dotnet-のテストへの上限時間の適用)、[Q-009](261205-test-hang-and-bin-test-skip-discussion.md#q-009-上限時間を指定する単位))。1 つのテストの修正と testfw の共通の対策の両方を行う ([Q-001](261205-test-hang-and-bin-test-skip-discussion.md#q-001-終わらないテストを有限の時間で失敗させる手段))。スキップの扱いは [Q-003](261205-test-hang-and-bin-test-skip-discussion.md#q-003-test_ident_batch-の-cc-への依存の扱い) と [Q-004](261205-test-hang-and-bin-test-skip-discussion.md#q-004-シンボリック-リンクを作れない環境のスキップの扱い) で決定 (LADR-003、LADR-004)。同じ形のスキップは、全 `bin_test/` の検索で 2 件 (簡易 ADR の LADR-004 の「得られた事実」) |
 | 入力・根拠 | 確認済み | テストと製品のコード、`run-bin-tests.py`、2 つのテスト、CI のログを 2026-12-05 に確認 (検討用 Markdown の各 Context)。全テストの所要時間の最大値は、CI の run 47219446999 の成果物から集計 (簡易 ADR の LADR-002 の「得られた事実」) |
-| 整合性・依存関係 | 確認済み | 「スキップを成功に見せない」方針 (`workspace-agent-workflow.md`) との整合は [Q-003](261205-test-hang-and-bin-test-skip-discussion.md#q-003-test_ident_batch-の-cc-への依存の扱い) と [Q-004](261205-test-hang-and-bin-test-skip-discussion.md#q-004-シンボリック-リンクを作れない環境のスキップの扱い) で決定。上限時間の既定は [Q-002](261205-test-hang-and-bin-test-skip-discussion.md#q-002-testfw-の上限時間の既定の扱い) で決定 (LADR-002)。並行する案件との書き込み先とコミットの順序は最終仕様に記載 |
-| 実現性・例外 | 確認済み | 正常でも時間のかかるテストは、既定の値の余裕と、変数による延長と無効化で扱う ([Q-002](261205-test-hang-and-bin-test-skip-discussion.md#q-002-testfw-の上限時間の既定の扱い))。CI では BL-006 が再現しない点は確認済み |
+| 整合性・依存関係 | 未解決 | 追加の確認項目が未回答 ([Q-010](261205-test-hang-and-bin-test-skip-discussion.md#q-010-上限時間の変数の名前)、[Q-013](261205-test-hang-and-bin-test-skip-discussion.md#q-013-権限に依存するスキップのタグの名前)、[Q-014](261205-test-hang-and-bin-test-skip-discussion.md#q-014-ci-の実行の判定の手段)、[Q-015](261205-test-hang-and-bin-test-skip-discussion.md#q-015-想定どおりとした権限のスキップの表示))。「スキップを成功に見せない」方針 (`workspace-agent-workflow.md`) との整合は [Q-003](261205-test-hang-and-bin-test-skip-discussion.md#q-003-test_ident_batch-の-cc-への依存の扱い) と [Q-004](261205-test-hang-and-bin-test-skip-discussion.md#q-004-シンボリック-リンクを作れない環境のスキップの扱い) で決定。上限時間の既定は [Q-002](261205-test-hang-and-bin-test-skip-discussion.md#q-002-testfw-の上限時間の既定の扱い) で決定 (LADR-002)。並行する案件との書き込み先とコミットの順序は最終仕様に記載 |
+| 実現性・例外 | 未解決 | 追加の確認項目が未回答 ([Q-006](261205-test-hang-and-bin-test-skip-discussion.md#q-006-上限時間の既定の値)、[Q-007](261205-test-hang-and-bin-test-skip-discussion.md#q-007-一括実行への上限時間の適用)、[Q-011](261205-test-hang-and-bin-test-skip-discussion.md#q-011-上限時間の不正な値の扱い)、[Q-012](261205-test-hang-and-bin-test-skip-discussion.md#q-012-見張りのスレッドの上限時間))。正常でも時間のかかるテストは、既定の値の余裕と、変数による延長と無効化で扱う ([Q-002](261205-test-hang-and-bin-test-skip-discussion.md#q-002-testfw-の上限時間の既定の扱い))。CI では BL-006 が再現しない点は確認済み |
 | 受入条件・検証 | 確認済み | Windows 側のセッションでの確認を必須とする ([Q-005](261205-test-hang-and-bin-test-skip-discussion.md#q-005-手元の-windows-での確認の要否)、LADR-005)。受入条件は最終仕様に記載 |
 
 ## 質問一覧
@@ -104,6 +104,16 @@
 | [Q-003](261205-test-hang-and-bin-test-skip-discussion.md#q-003-test_ident_batch-の-cc-への依存の扱い) | test_ident_batch の cc への依存の扱い | 解決済み | Q-005 | LADR-003 |
 | [Q-004](261205-test-hang-and-bin-test-skip-discussion.md#q-004-シンボリック-リンクを作れない環境のスキップの扱い) | シンボリック リンクを作れない環境のスキップの扱い | 解決済み | Q-005 | LADR-004 |
 | [Q-005](261205-test-hang-and-bin-test-skip-discussion.md#q-005-手元の-windows-での確認の要否) | 手元の Windows での確認の要否 | 解決済み | Q-003、Q-004 | LADR-005 |
+| [Q-006](261205-test-hang-and-bin-test-skip-discussion.md#q-006-上限時間の既定の値) | 上限時間の既定の値 | 未回答 | Q-002、Q-007 | 未反映 |
+| [Q-007](261205-test-hang-and-bin-test-skip-discussion.md#q-007-一括実行への上限時間の適用) | 一括実行への上限時間の適用 | 未回答 | Q-001、Q-002、Q-006 | 未反映 |
+| [Q-008](261205-test-hang-and-bin-test-skip-discussion.md#q-008-dotnet-のテストへの上限時間の適用) | dotnet のテストへの上限時間の適用 | 未回答 | Q-001 | 未反映 |
+| [Q-009](261205-test-hang-and-bin-test-skip-discussion.md#q-009-上限時間を指定する単位) | 上限時間を指定する単位 | 未回答 | Q-002、Q-007、Q-010 | 未反映 |
+| [Q-010](261205-test-hang-and-bin-test-skip-discussion.md#q-010-上限時間の変数の名前) | 上限時間の変数の名前 | 未回答 | Q-002、Q-011 | 未反映 |
+| [Q-011](261205-test-hang-and-bin-test-skip-discussion.md#q-011-上限時間の不正な値の扱い) | 上限時間の不正な値の扱い | 未回答 | Q-010 | 未反映 |
+| [Q-012](261205-test-hang-and-bin-test-skip-discussion.md#q-012-見張りのスレッドの上限時間) | 見張りのスレッドの上限時間 | 未回答 | Q-001、Q-006 | 未反映 |
+| [Q-013](261205-test-hang-and-bin-test-skip-discussion.md#q-013-権限に依存するスキップのタグの名前) | 権限に依存するスキップのタグの名前 | 未回答 | Q-004、Q-014 | 未反映 |
+| [Q-014](261205-test-hang-and-bin-test-skip-discussion.md#q-014-ci-の実行の判定の手段) | CI の実行の判定の手段 | 未回答 | Q-004、Q-013 | 未反映 |
+| [Q-015](261205-test-hang-and-bin-test-skip-discussion.md#q-015-想定どおりとした権限のスキップの表示) | 想定どおりとした権限のスキップの表示 | 未回答 | Q-004、Q-013 | 未反映 |
 
 ## 対象成果物と合意版
 
@@ -127,6 +137,7 @@
 | 2026-12-05 12:43 | 第 1 ゲートの通過 | 全 Q が解決済みで、未解決の懸念がないことを確認。観点別の確認をすべて確認済みとし、検討用 Markdown の合意版を版 1 として記録。最終仕様の作成に着手 |
 | 2026-12-05 12:46 | 最終仕様の作成 | `261205-test-hang-and-bin-test-skip-design.md` を作成。対策元の BL-005 と BL-006 を「対応中」へ更新 |
 | 2026-12-05 12:46 | 最終仕様の承認の依頼の準備 | 受入条件と整合性の確認を終え、第 2 ゲートの承認待ち。並行する案件との書き込み先の関係を、統括が定めた順序に合わせて更新 |
+| 2026-12-05 23:35 | 追加の確認項目の作成 | 最終仕様の案を監査し、回答から一意に決まらない判断 10 件を Q-006 から Q-015 として検討用 Markdown に追記 (版 2)。該当する 3 つの観点を未解決へ戻し、最終仕様の該当箇所に未決定の注記を追加。回答を最終仕様に反映してから、第 2 ゲートの承認を依頼する |
 
 ## 反映と検証の記録
 

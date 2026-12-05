@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 最終仕様 (design)
-最終更新日時: 2026-12-05 17:05:00 JST
+最終更新日時: 2026-12-05 23:50:00 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: `261205-process-orchestration-sample-backlog-phase3-overview.md` (全体管理文書)、`261205-process-orchestration-sample-backlog-phase3-discussion.md` (検討用 Markdown)、`261205-process-orchestration-sample-backlog-phase3-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
@@ -48,7 +48,7 @@ Table: 修正の段階の対象
 
 ### 対象外
 
-- **移設の段階**: 汎用 IPC の `cplat_ipc` への移設 (対策元の BL-005) は、この最終仕様の範囲外です。後で別の最終仕様を作成し、あらためて承認を受けます。次の作業は、移設の段階に含めます。
+- **移設の段階**: 汎用 IPC の `cplat_ipc` への移設 (対策元の BL-005) は、この最終仕様の範囲外です。後で、この文書に移設の段階の仕様を追記し、あらためて承認を受けます (最終仕様の文書は、検討 ID ごとに 1 つのためです)。次の作業は、移設の段階に含めます。
     - メモリの確保の関数 (`malloc`、`calloc`、`free`) の `cplat_*` への置き換え。移設の段階の最初に、この app の中で行い、テストを通してから移します。
     - cplat の公開関数で置き換えられる処理の置き換え。
     - 公開関数の改名 (`cplat_ipc_*`)、呼び出し規約の変更、機能仕様の要件 ID の採番、テストの移設、`mock_cplat_ipc` の新設、実行時の配置。
@@ -58,8 +58,8 @@ Table: 修正の段階の対象
 - **公開 API の変更**: `prod/include/process_orchestration/ipc.h` の関数と型のシグネチャは変えません。変更は Doxygen コメントだけです。
 - **makefw とほかの app の変更**: 行いません。
 
-> [!NOTE]
-> メモリの確保の関数の置き換えを移設の段階に置くため、修正の段階で追加する確保の失敗のテスト (F5 を含む) は、現在と同じく testfw の `mock_libc` で失敗を注入します。置き換えの際に、注入先を `mock_cplat` へ変えます。
+> [!WARNING]
+> 未決定。検討用 Markdown の確認項目 Q-029 の回答で確定する。メモリの確保の関数の置き換えの時期 (移設の段階の最初か、修正の段階の中か) は決まっていません。この文書は、移設の段階の最初に置く案で書いています。この案では、修正の段階で追加する確保の失敗のテスト (F5 を含む) は、現在と同じく testfw の `mock_libc` で失敗を注入し、置き換えの際に注入先を `mock_cplat` へ変えます。修正の段階の中で置き換える回答の場合は、対象と範囲、F5、作業の順序、書き込み先のファイル、受入条件を改めます。
 
 ## 仕様
 
@@ -92,6 +92,9 @@ Table: 修正の段階の対象
 
 - パイプのインスタンスの作成の失敗は、`mock_cplat` の `CreateNamedPipeU` で注入します。
 - `ERROR_PIPE_CONNECTED` と `PostQueuedCompletionStatus` の失敗は、testfw の `mock_windows` に `ConnectNamedPipe` と `PostQueuedCompletionStatus` の mock を追加して注入します。いまの testfw に、この 2 つの mock はありません。
+
+> [!WARNING]
+> 未決定。検討用 Markdown の確認項目 Q-030 の回答で確定する。testfw へ mock を追加するか (修正の段階の書き込み先を testfw へ広げるか) は決まっていません。この文書は、追加する案で書いています。追加しない回答の場合は、`PostQueuedCompletionStatus` の失敗のテスト、書き込み先の testfw の表、testfw に関わるコミットの順序、対応する受入条件を改めます。F5 で不足する mock の扱いも、同じ回答に合わせます。
 
 ### F3 接続相手を確認できない場合の結果コードと案内
 
@@ -135,6 +138,9 @@ Table: 送信側を閉じる操作のトランスポートごとの実装
 | Linux の Unix ドメイン ソケット | `prod/libsrc/process_orchestration/ipc/ipc_transport_unix_linux.c` | ソケットの送信側の `shutdown` |
 | Windows の Unix ドメイン ソケット | `prod/libsrc/process_orchestration/ipc/ipc_transport_unix_windows.c` | ソケットの送信側の `shutdown` |
 | Windows の名前付きパイプ | `prod/libsrc/process_orchestration/ipc/ipc_transport_pipe_windows.c` | 何もせずに成功を返す。OS に送信側だけを閉じる操作がないため、読み捨てだけを行う |
+
+> [!WARNING]
+> 未決定。検討用 Markdown の確認項目 Q-031 の回答で確定する。名前付きパイプの実装 (読み捨てだけにするか、`FlushFileBuffers` で相手の読み取りを待つか、対策を行わないか) は決まっていません。上の表の名前付きパイプの行は、読み捨てだけにする案です。
 
 - サーバー (`prod/libsrc/process_orchestration/ipc/ipc_server.c`) は、版だけが異なる要求 (829 行から 843 行) に版の不一致の応答を返した後、接続をすぐに閉じず、次のとおり扱います。
     1. 送信側を閉じます。
@@ -220,9 +226,9 @@ Table: 書き込み先のファイル (framework/testfw)
 ## 並行する案件との関係とコミットの順序
 
 - **着手の前提**: 案件 261205-makefw-windows-long-path と 261205-blank-line-migration の完了とコミットの後に着手します。
-- **`test/src/libprocess_orchestrationTest/ipcUnitTest/ipcUnitTest.cc`**: 案件 porter-test-diagnostics が、このファイルのテストのスイート名を直します。porter-test-diagnostics のコミットを先にし、この案件は、その後の内容に対して F4 のテストを加えます。
+- **`test/src/libprocess_orchestrationTest/ipcUnitTest/ipcUnitTest.cc`**: 案件 porter-test-diagnostics が、このファイルのテストのスイート名を直し (`IpcBackendTest` を `ipcBackendTest`、`IpcLinuxRawTest` を `ipcLinuxRawTest`)、同じディレクトリの 3 本 (`ipcUnitTest.cc`、`ipcBackendTest.cc`、`ipcLinuxRawTest.cc`) に分割します。porter-test-diagnostics のコミットを先にし、この案件は、分割の後のファイルを編集します。この文書が `ipcUnitTest.cc` と書いている F4 のテストは、分割の後は、対象のスイートを収めるファイル (Linux の既存のテストは `ipcLinuxRawTest.cc`) に加えます。`makepart.mk` の新設 (F1) は、ディレクトリの単位のため、分割の影響を受けません。
 - **テストの確認のタグ**: 案件 test-tag-placement が、確認のタグの置き場所の規則を変え、既存のテストのタグを一括で移します (`EXPECT_CALL` と `ON_CALL` のタグを含む)。この案件が追加・変更するテストは、test-tag-placement のコミットの後に書き、新しい規則に従います。
-- **framework/testfw**: testfw への書き込みは、(1) 261204-managed-system、(2) porter-test-diagnostics、(3) test-tag-placement、(4) test-hang-and-bin-test-skip、(5) service-dispatcher-testfw-mock の後に、この案件の mock の追加を行います。`include/mock_windows.h` をほかの案件が変更する場合は、そのコミットの後の内容に対して追加します。
+- **framework/testfw**: testfw への書き込みは、(1) 261204-managed-system、(2) porter-test-diagnostics、(3) test-tag-placement、(4) test-hang-and-bin-test-skip、(5) service-dispatcher-testfw-mock の後に、この案件の mock の追加を行います。最後に置く理由は、この案件の追加が新しい mock の 2 つだけで、ほかの案件の変更に依存されないことと、ほかの案件が同じファイルを変更した後の内容へ足すほうが、衝突の解消が要らないことです。`include/mock_windows.h` をほかの案件が変更する場合は、そのコミットの後の内容に対して追加します。
 - **app/cplat**: 修正の段階は cplat に書き込まないため、cplat へ書き込む案件のコミットの順序を待ちません。ただし、テストは `libcplat` と `mock_cplat` をリンクします。ほかの案件が `mock_cplat.h` を変更した場合は、cplat を作り直してから、この app をテストします。cplat の make とこの app の make は、直列に行います。
 - **コミットの単位**: testfw の mock の追加 (サブモジュール) を先にコミットし、ルートのリポジトリの参照の更新と、この app の変更を後にします。
 
@@ -281,9 +287,9 @@ Windows 側のセッションへ依頼する範囲は、この app の局所ビ�
 
 - **`makepart.mk` の評価の順序**: テスト共通の `test/makepart.mk` と各テストの `makepart.mk` のどちらが先に評価されるかは、確かめていません。F1 で、リンクの順序が現在と同じになる書き方を、着手の時点で makefw の文書とビルドの出力で確かめます。
 - **F2 の排他**: 受け付けの状態 (`accept_pending`、`accept_pipe`) を読み書きする箇所の排他の範囲は、行単位では確かめていません。追加する状態は、既存の受け付けの状態と同じ排他の下で読み書きします。
-- **名前付きパイプでの版の不一致の応答の欠落**: 名前付きパイプで、未読のデータを残して閉じた場合に応答が失われるかは、未確認です。AC-11 のテストで、読み捨ての後に応答が届くことだけを確かめます。
+- **名前付きパイプでの版の不一致の応答の欠落**: 名前付きパイプで、未読のデータを残して閉じた場合に応答が失われるかは、未確認です。AC-11 のテストで、読み捨ての後に応答が届くことだけを確かめます。名前付きパイプの実装の方法は未決定です (検討用 Markdown の確認項目 Q-031)。
 - **`conn_recv_some` が相手の切断を返す形**: 読み捨て中に相手の切断を検出する条件 (戻り値と受信の長さ) は、3 つのトランスポートで確かめていません。着手の時点で確かめ、F4 の実装に反映します。
-- **確認が使えない Windows の版**: 実在するか、その版で `WSAIoctl` が返すエラー番号、1803 と 1809 での可否は、未確認です。実機がないため、この案件では確かめません。
+- **確認が使えない Windows の版**: 実在するか、その版で `WSAIoctl` が返すエラー番号、1803 と 1809 での可否は、未確認です。実機がないため、この案件では確かめません。F3 は、`WSAIoctl` のすべての失敗を同じ結果コードにするため、この確認の結果で仕様は変わりません。
 - **条件網羅の現在の値**: 2026-12-02 の計測の後、計測し直していません。F1 から F4 の変更で、未到達の分岐の数は変わります。
-- **F5 で不足する mock**: Linux の OS の API の失敗の注入に、testfw の既存の mock で足りるかは、条件ごとに確かめていません。
-- **porter-test-diagnostics と test-tag-placement の変更の内容**: 相手の案件の最終仕様で確かめていません。この文書の記載は、統括から伝えられた範囲 (スイート名の修正、タグの規則の変更) によります。
+- **F5 で不足する mock**: Linux の OS の API の失敗の注入に、testfw の既存の mock で足りるかは、条件ごとに確かめていません。不足した場合に testfw へ追加するかは未決定です (検討用 Markdown の確認項目 Q-030)。
+- **porter-test-diagnostics と test-tag-placement の変更の内容**: porter-test-diagnostics の `ipcUnitTest.cc` の扱い (スイート名の修正と 3 本への分割) は、同案件の最終仕様で確かめました。test-tag-placement の変更の内容は、相手の案件の最終仕様で確かめていません (伝えられた範囲は、タグの規則の変更と一括の移動)。
