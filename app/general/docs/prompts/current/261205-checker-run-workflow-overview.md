@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-05 08:28:57 JST
+最終更新日時: 2026-12-05 09:13:48 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261128-reorder-topdown-conditional-blocks-backlog.md` (BL-005、BL-006、BL-007) と `../../../../cplat/docs/prompts/current/261130-cplat-account-session-backlog.md` (BL-003)。削除されている場合があります。
@@ -29,11 +29,11 @@
 
 凡例: ⏸️ 未着手、🔄 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる項目の末尾に `← **CURRENT**` を付けます。
 
-- 🚫 1. 検討用 Markdown のための情報収集と質問の実施
+- 🔄 1. 検討用 Markdown のための情報収集と質問の実施
     - ✅ 1.1. 前提条件と要求事項の調査 (規範の「実施の規則」と Doxygen の句読点の節、`check-coding-guideline` と `maintain-doxygen-comment` のスキル正本、`doxygen-comment-guideline.md`、作業ガイド、空行の移行の案件の Q-002 の回答。対策元の 4 項目を「検討中」へ更新し、継続案件の開始を記録)
     - ✅ 1.2. 課題・論点の抽出と確認項目 ([Q-001](261205-checker-run-workflow-discussion.md#q-001-既存の違反を含むファイルを部分的に編集する場合の扱い) から [Q-006](261205-checker-run-workflow-discussion.md#q-006-ソースへの-text_style_jp-の実行を-agentsmd-に書くか)) の作成
-    - 🚫 1.3. Q&A ターンごとのユーザー回答の受付と記録。停止理由: [Q-001](261205-checker-run-workflow-discussion.md#q-001-既存の違反を含むファイルを部分的に編集する場合の扱い) から [Q-006](261205-checker-run-workflow-discussion.md#q-006-ソースへの-text_style_jp-の実行を-agentsmd-に書くか) の回答待ち ← **CURRENT**
-    - ⏸️ 1.4. 回答に基づく前提・制約の検証、簡易 ADR への決定事項の反映、WBS の見直し、対策元 backlog への合意方針の反映
+    - ✅ 1.3. Q&A ターンごとのユーザー回答の受付と記録 (09:13 に回答を記録。全 Q が解決済み)
+    - 🔄 1.4. 回答に基づく前提・制約の検証、簡易 ADR への決定事項の反映、WBS の見直し、対策元 backlog への合意方針の反映 ← **CURRENT**
 - ⏸️ 2. 前提合意と残懸念の解消 (第 1 ゲート: 最終仕様作成への着手)
     - ⏸️ 2.1. 全論点に対する未解決事項および質問の解消確認
     - ⏸️ 2.2. 方針・前提条件の合意確定
@@ -101,12 +101,12 @@
 
 | Q-ID | 論点 | 状態 | 依存・関連 | 反映先の決定 |
 | --- | --- | --- | --- | --- |
-| [Q-001](261205-checker-run-workflow-discussion.md#q-001-既存の違反を含むファイルを部分的に編集する場合の扱い) | 既存の違反を含むファイルを部分的に編集する場合の扱い (BL-005) | 未回答 | Q-002 | 未反映 |
-| [Q-002](261205-checker-run-workflow-discussion.md#q-002-並行案件や長期ブランチを統合する際の検査) | 並行案件や長期ブランチを統合する際の検査 (BL-006) | 未回答 | Q-001、Q-003 | 未反映 |
-| [Q-003](261205-checker-run-workflow-discussion.md#q-003-エージェントに編集時のチェッカーの実行を促す手段) | エージェントに編集時のチェッカーの実行を促す手段 (BL-007) | 未回答 | Q-004、Q-006 | 未反映 |
-| [Q-004](261205-checker-run-workflow-discussion.md#q-004-スキルに記載するチェッカーの範囲) | スキルに記載するチェッカーの範囲 (BL-007) | 未回答 | Q-003 の回答に依存 | 未反映 |
-| [Q-005](261205-checker-run-workflow-discussion.md#q-005-doxygen-の句読点の規則を手順へ組み込む範囲) | Doxygen の句読点の規則を手順へ組み込む範囲 (cplat の BL-003) | 未回答 | Q-006 | 未反映 |
-| [Q-006](261205-checker-run-workflow-discussion.md#q-006-ソースへの-text_style_jp-の実行を-agentsmd-に書くか) | ソースへの text_style_jp の実行を AGENTS.md に書くか (cplat の BL-003) | 未回答 | Q-005、Q-003 | 未反映 |
+| [Q-001](261205-checker-run-workflow-discussion.md#q-001-既存の違反を含むファイルを部分的に編集する場合の扱い) | 既存の違反を含むファイルを部分的に編集する場合の扱い (BL-005) | 解決済み | Q-002 | 未反映 |
+| [Q-002](261205-checker-run-workflow-discussion.md#q-002-並行案件や長期ブランチを統合する際の検査) | 並行案件や長期ブランチを統合する際の検査 (BL-006) | 解決済み | Q-001、Q-003 | 未反映 |
+| [Q-003](261205-checker-run-workflow-discussion.md#q-003-エージェントに編集時のチェッカーの実行を促す手段) | エージェントに編集時のチェッカーの実行を促す手段 (BL-007) | 解決済み | Q-004、Q-006 | 未反映 |
+| [Q-004](261205-checker-run-workflow-discussion.md#q-004-スキルに記載するチェッカーの範囲) | スキルに記載するチェッカーの範囲 (BL-007) | 解決済み | Q-003 の回答に依存 | 未反映 |
+| [Q-005](261205-checker-run-workflow-discussion.md#q-005-doxygen-の句読点の規則を手順へ組み込む範囲) | Doxygen の句読点の規則を手順へ組み込む範囲 (cplat の BL-003) | 解決済み | Q-006 | 未反映 |
+| [Q-006](261205-checker-run-workflow-discussion.md#q-006-ソースへの-text_style_jp-の実行を-agentsmd-に書くか) | ソースへの text_style_jp の実行を AGENTS.md に書くか (cplat の BL-003) | 解決済み | Q-005、Q-003 | 未反映 |
 
 ## 対象成果物と合意版
 
@@ -125,6 +125,7 @@
 | 日時 (JST) | 出来事 | 内容・参照先 |
 | --- | --- | --- |
 | 2026-12-05 08:28 | 案件の開始 | 次のイテレーションに向けて、統括の指示で全体管理文書と検討用 Markdown を先行して作成。実装の着手は、いまのイテレーションの完了後 |
+| 2026-12-05 09:13 | ユーザーの回答の記録 | 全問とも推奨案。全 Q を解決済みとして記録 |
 
 ## 反映と検証の記録
 
