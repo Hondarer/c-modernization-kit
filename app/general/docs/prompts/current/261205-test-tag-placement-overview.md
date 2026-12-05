@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-05 16:42:33 JST
+最終更新日時: 2026-12-05 16:52:18 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261130-consumable-backlog-items-phase2-backlog.md` (BL-004)、`261203-past-backlog-inventory-backlog.md` (BL-001)。削除されている場合があります。
@@ -19,7 +19,7 @@
 
 検討 ID: 261205-test-tag-placement
 
-検討用 Markdown の版: 2
+検討用 Markdown の版: 3
 
 状態: 最終仕様の承認待ち
 
@@ -42,7 +42,7 @@
 - 🚫 3. 最終仕様の作成と承認の受付
     - ✅ 3.1. `261205-test-tag-placement-design.md` の作成 (対策元 backlog の状態を「対応中」へ更新)
     - ✅ 3.2. 最終仕様における受入条件と整合性の確認 (改版後の受入条件 AC-01 から AC-15 を検証の手段と対応づけ。簡易 ADR の 5 件の決定と一致)
-    - 🚫 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (ユーザーの承認待ち。[Q-007](261205-test-tag-placement-discussion.md#q-007-直後のコメント行を認めない規則の適用範囲) の回答 B を反映して改版した最終仕様の承認を、統括が依頼する) ← **CURRENT**
+    - 🚫 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (ユーザーの承認待ち。[Q-007](261205-test-tag-placement-discussion.md#q-007-直後のコメント行を認めない規則の適用範囲) の回答 B を反映して改版した最終仕様の承認を、統括が依頼する)。停止理由: 追加した [Q-008](261205-test-tag-placement-discussion.md#q-008-1-つの文に複数のタグを付ける場合の置き場所) の回答待ち。回答を最終仕様に反映してから承認を依頼する ← **CURRENT**
 - ⏸️ 4. 承認された最終仕様に従った作業の実施
     - ⏸️ 4.1. タグの検査の変更 (`framework/docsfw/bin_internal/text_style_jp_frontends.py` の `_find_cpp_test_comment_findings`、`_find_cpp_phase_comment_findings`、`_find_associated_test_comment_end` の置き換え。`EXPECT_*`、`ASSERT_*`、`EXPECT_CALL`、`ON_CALL` のすべてで、直前のコメントの塊、文内、文末と同じ行だけを数える) と、docsfw の単体テスト (`bin_test/test_test_comment_tag_placement.py` の新設、`bin_test/test_test_comment_subprocedures.py` と `bin/text_style_jp.py` の組み込みのテストの書き換え)
     - ⏸️ 4.2. 規則の正本と例の更新 (`framework/docsfw/docs/text_style_jp.md` のタグの置き場所の段落と `test-comment-function-paren` の保証範囲、`framework/testfw/docs/about-test-phase.md` の置き場所の規則と 4 か所の例、`app/general/docs/testing-tutorial.md` の 2 か所の例)
@@ -106,6 +106,7 @@
 | [Q-005](261205-test-tag-placement-discussion.md#q-005-関数名の括弧の診断の完了条件) | 関数名の括弧の診断の完了条件 | 解決済み | Q-006 の前提 | LADR-005 |
 | [Q-006](261205-test-tag-placement-discussion.md#q-006-診断を広げる場合の調査の対象) | 診断を広げる場合の調査の対象 | 解決済み | Q-005 が案 B の場合だけ有効 | LADR-005 |
 | [Q-007](261205-test-tag-placement-discussion.md#q-007-直後のコメント行を認めない規則の適用範囲) | 直後のコメント行を認めない規則の適用範囲 | 解決済み | Q-002 の補足の解釈 | LADR-001、LADR-002、LADR-003 |
+| [Q-008](261205-test-tag-placement-discussion.md#q-008-1-つの文に複数のタグを付ける場合の置き場所) | 1 つの文に複数のタグを付ける場合の置き場所 | 未回答 | Q-002、Q-007 | 未反映 |
 
 ## 対象成果物と合意版
 
@@ -131,6 +132,7 @@
 | 2026-12-05 15:53 | Q-007 の追加 | 統括の依頼で、Q-002 の補足の適用範囲を確かめる [Q-007](261205-test-tag-placement-discussion.md#q-007-直後のコメント行を認めない規則の適用範囲) を検討用 Markdown へ追記 (版 2)。最終仕様は A の解釈で作成済みのままとし、回答しだいで改める |
 | 2026-12-05 16:33 | Q-007 の回答の記録 | Q-007 B (`EXPECT_CALL` と `ON_CALL` も直後のコメント行を認めない)。推奨と異なるため、最終仕様と簡易 ADR を改版する |
 | 2026-12-05 16:42 | 最終仕様の改版 | Q-007 の回答 B を簡易 ADR (LADR-001、LADR-002、LADR-003) と最終仕様へ反映。検査と移行の対象に `EXPECT_CALL` (3,691 文) と `ON_CALL` (447 文) を加え、対象のファイルは 354 本、受入条件は AC-01 から AC-15。合意版は検討用 Markdown の版 2。項目 4 を見直し。改版後の最終仕様の承認待ち |
+| 2026-12-05 16:52 | 追加の Q | Q-007 の回答 B の反映で、いまの正本の例の形 (行末のタグに続く桁をそろえた継続行) が認められなくなり、複数のタグの置き場所を確かめる必要があると分かったため、Q-008 を追加し、検討用 Markdown を版 3 にした (ユーザーが追加を許可) |
 
 ## 反映と検証の記録
 
