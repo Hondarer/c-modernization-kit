@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-05 17:00:00 JST
+最終更新日時: 2026-12-06 12:23:17 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: `261128-reorder-topdown-conditional-blocks-overview.md` (全体管理文書)、`261128-reorder-topdown-conditional-blocks-design.md` (最終仕様)、`261128-reorder-topdown-conditional-blocks-discussion.md` (検討用 Markdown)、`261128-reorder-topdown-conditional-blocks-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
@@ -25,12 +25,12 @@
 
 | 課題 ID | 題名 | 区分 | 優先度 / 影響度 | 状態 |
 | --- | --- | --- | --- | --- |
-| BL-003 | `reorder_c_topdown.py` が、関数定義を生成するマクロ呼び出しを変数の区分として移す | 作業中摘出 | 低 | 対応中 (継続案件 261205-c-checker-followup。最終仕様の承認待ち) |
-| BL-004 | 混在する部分条件分岐を禁止する規範の記載と、継続して検出する手段がない | 作業中摘出 | 低 | 対応中 (継続案件 261205-c-checker-followup。最終仕様の承認待ち) |
+| BL-003 | `reorder_c_topdown.py` が、関数定義を生成するマクロ呼び出しを変数の区分として移す | 作業中摘出 | 低 | 対策済み (継続案件 261205-c-checker-followup のコミット 1) |
+| BL-004 | 混在する部分条件分岐を禁止する規範の記載と、継続して検出する手段がない | 作業中摘出 | 低 | 対策済み (継続案件 261205-c-checker-followup のコミット 1) |
 | BL-005 | 移行前のファイルを部分的に編集する場合のチェッカーの扱い | 対策元から転記 | 中 | 対応中 (継続案件 261205-checker-run-workflow) |
 | BL-006 | 並行案件の変更へのトップ ダウン規則の適用 | 対策元から転記 | 中 | 対応中 (継続案件 261205-checker-run-workflow) |
 | BL-007 | エージェントに編集時のチェッカー実行を発火させる手段 | 対策元から転記 | 中 | 対応中 (継続案件 261205-checker-run-workflow) |
-| BL-008 | 停止のメッセージで、日本語の表示名の前に空白が入る | 作業中摘出 | 低 | 対応中 (継続案件 261205-c-checker-followup。最終仕様の承認待ち) |
+| BL-008 | 停止のメッセージで、日本語の表示名の前に空白が入る | 作業中摘出 | 低 | 対策済み (継続案件 261205-c-checker-followup のコミット 1) |
 | BL-009 | `app/cplat` の `syncTest` が CI の ol8 で一過性のセグメンテーション違反を起こした | 作業中摘出 | 低 | 未着手 (再発したら調査) |
 
 ## BL-003 reorder_c_topdown.py が、関数定義を生成するマクロ呼び出しを変数の区分として移す

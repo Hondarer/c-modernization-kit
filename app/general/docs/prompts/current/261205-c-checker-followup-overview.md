@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-06 11:35:00 JST
+最終更新日時: 2026-12-06 12:23:17 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261128-reorder-topdown-conditional-blocks-backlog.md` (BL-003、BL-004、BL-008) と `261205-blank-line-migration-backlog.md` (BL-001)。削除されている場合があります。
@@ -37,16 +37,16 @@
 - ✅ 2. 前提合意と残懸念の解消 (第 1 ゲート: 最終仕様作成への着手)
     - ✅ 2.1. 全論点に対する未解決事項および質問の解消確認 (Q-001 から Q-006 がすべて解決済み。追加の質問なし)
     - ✅ 2.2. 方針・前提条件の合意確定 (簡易 ADR の LADR-001 から LADR-005 が、各 Q の回答と一致することを確認)
-- 🚫 3. 最終決定事項 (最終仕様) の作成と承認の受付
+- ✅ 3. 最終決定事項 (最終仕様) の作成と承認の受付
     - ✅ 3.1. `261205-c-checker-followup-design.md` の作成 (対策元の BL-003、BL-004、BL-008 を「対応中」へ更新。`261205-blank-line-migration-backlog.md` の BL-001 は、進行中の案件のファイルのため未更新)
     - ✅ 3.2. 最終仕様における受入条件と整合性の確認 (受入条件 AC-01 から AC-11 を、検証の手段と対応づけた。記載した行番号、関数名、件数は、ルート 5b6312c5 の作業ツリーで確認)
-    - 🚫 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (停止理由: 回答を反映した最終仕様の承認待ち。承認の依頼は統括が行う) ← **CURRENT**
-- ⏸️ 4. 承認された最終仕様に従った作業の実施
-    - ⏸️ 4.1. マクロ呼び出しの扱い (最終仕様の項目 1 と項目 2。`app/general/bin/reorder_c_topdown.py`、`app/general/bin_test/test_reorder_c_topdown.py`。対策元 BL-003 を完了時に更新)
-    - ⏸️ 4.2. 混在の検出と規範 (最終仕様の項目 3。判定を `check_c_topdown.py` へ移す。`app/general/bin/check_c_topdown.py`、`reorder_c_topdown.py`、`app/general/bin_test/test_check_c_topdown.py`、`app/general/docs/coding-guideline.md` の「条件付きコンパイル」と「検証」。対策元 BL-004 を完了時に更新)
-    - ⏸️ 4.3. 停止のメッセージの表記 (最終仕様の項目 4。4.2 で `check_c_topdown.py` へ移した `mixed_group_message`、単体テストの期待値。対策元 BL-008 を完了時に更新)
-    - ⏸️ 4.4. 明示して指定した、追跡されていないファイルの検査 (最終仕様の項目 6。`app/general/bin/check_c_topdown.py` の `TargetSelector`、`collect_targets`、`main`、`app/general/bin_test/test_check_c_topdown.py`、`test_reorder_c_topdown.py`、`coding-guideline.md` の「適用範囲」。4.1 から 4.3 と同じコミット 1 に含める。決定は LADR-006)
-    - ⏸️ 4.5. 空行を挟む `comment-before-else` の検出 (最終仕様の項目 5。別のコミットにする。`app/general/bin/check_c_blank_lines.py`、`app/general/bin_test/test_check_c_blank_lines.py`。案件 261205-blank-line-migration の第 3 ゲートの後に着手。対策元 BL-001 を完了時に更新)
+    - ✅ 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (2026-12-06 12:14 にユーザーが承認)
+- 🔄 4. 承認された最終仕様に従った作業の実施
+    - ✅ 4.1. マクロ呼び出しの扱い (最終仕様の項目 1 と項目 2。`app/general/bin/reorder_c_topdown.py`、`app/general/bin_test/test_reorder_c_topdown.py`。対策元 BL-003 を完了時に更新)
+    - ✅ 4.2. 混在の検出と規範 (最終仕様の項目 3。判定を `check_c_topdown.py` へ移す。`app/general/bin/check_c_topdown.py`、`reorder_c_topdown.py`、`app/general/bin_test/test_check_c_topdown.py`、`app/general/docs/coding-guideline.md` の「条件付きコンパイル」と「検証」。対策元 BL-004 を完了時に更新)
+    - ✅ 4.3. 停止のメッセージの表記 (最終仕様の項目 4。4.2 で `check_c_topdown.py` へ移した `mixed_group_message`、単体テストの期待値。対策元 BL-008 を完了時に更新)
+    - ✅ 4.4. 明示して指定した、追跡されていないファイルの検査 (最終仕様の項目 6。`app/general/bin/check_c_topdown.py` の `TargetSelector`、`collect_targets`、`main`、`app/general/bin_test/test_check_c_topdown.py`、`test_reorder_c_topdown.py`、`coding-guideline.md` の「適用範囲」。4.1 から 4.3 と同じコミット 1 に含める。決定は LADR-006)
+    - 🔄 4.5. 空行を挟む `comment-before-else` の検出 (最終仕様の項目 5。別のコミットにする。`app/general/bin/check_c_blank_lines.py`、`app/general/bin_test/test_check_c_blank_lines.py`。案件 261205-blank-line-migration の第 3 ゲートの後に着手。対策元 BL-001 を完了時に更新) ← **CURRENT**
     - ⏸️ 4.6. 正本ドキュメントおよびコード コメントへの永続的知見の反映
     - ⏸️ 4.7. 局所テスト (`app/general` の bin-test の該当分)、全対象への 3 つのチェッカーの実行 (指摘の増減の確認)、`text_style_jp.py` の実施
     - ⏸️ 4.8. 受入条件への適合確認
@@ -140,6 +140,8 @@
 | 2026-12-05 23:32 | 追加の Q (最終仕様の案の監査) | 統括の指示により、最終仕様の案に、Q の回答で決まっていない自明でない判断が残っていないかを監査。並べ替えの要否の判定から `mixed-partial-group` を除く点を Q-008 として追加し、検討用 Markdown を版 3 にした。最終仕様の該当の項に未決定の注記を付けた。あわせて、最終仕様の項目 5 を、既存の判定と報告の単位をそのまま空行の後のコメントへ適用する形に改め、既存のソースへの影響を数え直した (27 件、すべて外部 OSS) |
 | 2026-12-06 11:30 | 追加の Q の回答の記録 | 追加の Q 1 件の回答を記録した。簡易 ADR と最終仕様へ反映する |
 | 2026-12-06 11:35 | 決定事項の記録と最終仕様の改版 (承認の前) | Q-008 A を簡易 ADR の LADR-003 の決定と経緯へ反映。最終仕様の「並べ替えの要否の判定」の未決定の注記を除き、受入条件 AC-02 に混在だけがあるファイルを明記した。最終仕様と簡易 ADR に、回答や規範から一意に導けない判断が残っていないことを点検し、追加の Q はなし。最終仕様の承認待ち (承認の依頼は統括が行う) |
+| 2026-12-06 12:14 | 最終仕様の承認 (第 2 ゲート) | ユーザーが最終仕様を承認。先行して着手する。実装は kiro-cli (コミット 1: 項目 1〜4、6) と grok (項目 5 のスクリプトと単体テスト) へ委譲し、統括がレビュー、検証、文書の更新、コミットを行う |
+| 2026-12-06 12:23 | 項目 1〜4、6 の実装 (コミット 1) | kiro-cli (auto) が実装し、統括がレビュー。単体テスト `test_check_c_topdown` と `test_reorder_c_topdown` の 85 件、`app/general/bin_test` 全体が Linux で合格。`check_c_topdown.py` の全対象の実行は 278 ファイル、エラー 0 件、警告 0 件 (AC-08)。対策元の BL-003、BL-004、BL-008 を対策済みへ更新 |
 
 ## 反映と検証の記録
 

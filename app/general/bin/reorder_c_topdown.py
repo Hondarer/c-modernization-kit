@@ -15,6 +15,8 @@
     前方プロトタイプ宣言は同じ条件の分岐に入れて宣言の区分に置く。
     関数定義を含む部分的な分岐に、関数定義以外の要素 (前処理指令、型、変数、プロトタイプ宣言など) が
     入れ子の分岐の中を含めて 1 つでもある場合は、並べ替えない。
+    関数定義の間 (最初の関数定義より後ろ) にマクロ呼び出しがある場合も並べ替えない。マクロを展開しない解析では、
+    マクロ呼び出しが関数定義を生成するかを確定できないためである。関数定義を生成しないマクロ呼び出しでも停止する。
     自動で並べ替えられない構造を検出した場合は、ファイルを変更せずに理由と行番号を表示し、終了コード 1 を返す。
 
 等価性の検証 (--verify、および --in-place の書き込み前):
@@ -28,6 +30,8 @@
       同じことを確かめる
     - 上記の要素のうち変数以外の要素 (#include、マクロ、型の定義、静的表明、#pragma など) が、改修後に
       ファイル内補助関数の前方プロトタイプ宣言より後ろへ移っていない
+    - 改修前に最初の関数定義より後ろにあったマクロ呼び出しが、改修後も、同じ範囲の各関数定義との前後関係を
+      変えていない
     - 同じ前処理の条件の下にある、関数定義と変数以外の要素 (#include、マクロ、型の定義など。
       ファイル内補助関数の前方プロトタイプ宣言を除く) 同士の順序が、改修前後で同じである
     - 同じ前処理の条件の下にある変数同士の順序が、改修前後で同じである
@@ -95,65 +99,12 @@ def node_stop(node) -> int:
     return node.end if isinstance(node, topdown.Item) else node.stop
 
 
-def other_elements(group: Group) -> list[topdown.Item]:
-    """分岐の中の、関数定義と条件付きコンパイルの指令以外の要素を出現順に返す。"""
-    return [
-        item for item in node_items(group)
-        if item.kind != "function" and not (item.kind == "directive" and item.directive in CONDITIONAL_DIRECTIVES)
-    ]
-
-
-def element_label(item: topdown.Item, source: topdown.Source) -> str:
-    """要素の種別の表示名を返す。"""
-    if item.kind == "directive":
-        return f"#{item.directive}"
-    if item.is_function_declaration:
-        return "プロトタイプ宣言"
-    code = source.code[item.start:item.end]
-    if topdown.MACRO_INVOCATION_RE.fullmatch(code.strip()):
-        return "マクロ呼び出し"
-    if is_variable(code):
-        return "変数"
-    return "型の定義または静的表明"
-
-
-def mixed_group_message(group: Group, source: topdown.Source) -> str | None:
-    """関数定義と関数定義以外の要素が混在する分岐であれば、停止の理由を返す。"""
-    if not definitions_in(group):
-        return None
-    others = other_elements(group)
-    if not others:
-        return None
-    labels = "、".join(f"{item.line} 行目の {element_label(item, source)}" for item in others[:5])
-    if len(others) > 5:
-        labels += f"、ほか {len(others) - 5} 件"
-    return (
-        f"{group.branches[0].directive.line} 行目の条件付きコンパイルの分岐に、"
-        f"関数定義と関数定義以外の要素が混在しています ({labels})"
-    )
-
-
 def mixed_partial_groups(text: str) -> list[str]:
     """ファイルの内容から、関数定義と関数定義以外の要素が混在する部分的な分岐のメッセージを出現順に返す。"""
     parsed = topdown.scan(text)
     if parsed.error is not None:
         raise Unsupported(parsed.error)
-    messages: list[str] = []
-
-    def visit(nodes: list) -> None:
-        holders = [node for node in nodes if definitions_in(node)]
-        if len(holders) == 1 and isinstance(holders[0], Group):
-            for branch in holders[0].branches:
-                visit(branch.nodes)
-            return
-        for node in holders:
-            if isinstance(node, Group):
-                message = mixed_group_message(node, parsed.source)
-                if message is not None:
-                    messages.append(message)
-
-    visit(build_tree(parsed.items))
-    return messages
+    return [message for _, message in topdown.mixed_partial_branches(build_tree(parsed.items), parsed.source)]
 
 
 class Reorderer:
@@ -167,7 +118,8 @@ class Reorderer:
         self.contexts = item_contexts(self.parsed.items, self.source)
 
     def run(self) -> str:
-        if not topdown.check_text(self.text, ""):
+        # 混在する部分的な分岐の検出は check_c_topdown.py の役割であり、並べ替えの要否に含めない
+        if not any(finding.rule != "mixed-partial-group" for finding in topdown.check_text(self.text, "")):
             return self.text
         result = self.text
         regions = find_regions(self.tree, 0, len(self.text))
@@ -196,6 +148,10 @@ class Reorderer:
         for unit in units[first_definition:]:
             if unit.kind in ("other", "variable"):
                 for item in node_items(unit.node):
+                    # マクロを展開しないため、マクロ呼び出しが関数定義を生成するかを確定できない。
+                    # 生成する場合に関数定義の位置を変えないよう、関数定義の間にあれば停止する。
+                    if topdown.is_macro_invocation_item(item, self.source):
+                        raise Unsupported(f"{item.line} 行目のマクロ呼び出しが関数定義の間にあります")
                     if (item.kind == "directive" and item.directive not in MOVABLE_DIRECTIVES
                             and item.directive not in CONDITIONAL_DIRECTIVES):
                         raise Unsupported(f"{item.line} 行目の前処理指令 #{item.directive} が関数定義の間にあります")
@@ -260,7 +216,7 @@ class Reorderer:
             if node_start(node) < position:
                 raise Unsupported(f"{self.source.line_of(node_start(node))} 行目で、複数の要素が同じ行にあります")
             if isinstance(node, Group):
-                message = mixed_group_message(node, self.source)
+                message = topdown.mixed_group_message(node, self.source)
                 if message is not None:
                     raise Unsupported(message)
             if isinstance(node, Group) and len({item.is_static for item in definitions_in(node)}) > 1:
@@ -333,7 +289,7 @@ class Reorderer:
         if isinstance(node, topdown.Item) and node.kind == "declaration":
             if node.is_function_declaration and node.is_static:
                 return Unit("proto", text, node)
-            if is_variable(self.source.code[node.start:node.end]) and not node.is_function_declaration:
+            if topdown.is_variable(self.source.code[node.start:node.end]) and not node.is_function_declaration:
                 return Unit("variable", text, node)
         return Unit("other", text, node)
 
@@ -421,27 +377,6 @@ def starts_with_comment(text: str) -> bool:
 
 def strip_leading_blank_lines(text: str) -> str:
     return re.sub(r"\A(?:[ \t]*\n)+", "", text)
-
-
-def is_variable(code: str) -> bool:
-    """関数宣言でない宣言が、変数 (型の定義や静的表明でない) であるかを判定する。"""
-    tokens = topdown.tokenize(code)
-    if not tokens or tokens[0] in ("typedef", "static_assert", "_Static_assert"):
-        return False
-    if tokens[0] in ("struct", "union", "enum") and len(tokens) > 1:
-        if len(tokens) <= 3 and tokens[-1] == ";":
-            return False
-        brace = 1 if tokens[1] == "{" else 2 if len(tokens) > 2 and tokens[2] == "{" else -1
-        if brace >= 0:
-            depth = 0
-            for index in range(brace, len(tokens)):
-                if tokens[index] == "{":
-                    depth += 1
-                elif tokens[index] == "}":
-                    depth -= 1
-                    if depth == 0:
-                        return tokens[index + 1:] != [";"]
-    return True
 
 
 def item_contexts(items: list[topdown.Item], source: topdown.Source) -> dict[int, tuple]:
@@ -565,7 +500,7 @@ def element_category(element: Element, parsed: topdown.Parsed) -> str:
     if topdown.is_static_prototype(item):
         return "prototype"
     if (item.kind == "declaration" and not item.is_function_declaration
-            and is_variable(parsed.source.code[item.start:item.end])):
+            and topdown.is_variable(parsed.source.code[item.start:item.end])):
         return "variable"
     return "other"
 
@@ -607,6 +542,18 @@ def order_problems(
             continue
         first = min(definitions)
         first_after = min(moved[position] for position in definitions)
+        # 検査 5: 関数定義の間にあったマクロ呼び出しと、各関数定義との前後関係
+        for position in members:
+            if position <= first or not topdown.is_macro_invocation_item(
+                before_elements[position].item, before_parsed.source
+            ):
+                continue
+            if any((position < definition) != (moved[position] < moved[definition]) for definition in definitions):
+                element = before_elements[position]
+                problems.append(
+                    f"改修前の {element.line} 行目のマクロ呼び出しが、改修後に関数定義との前後関係を変えています: "
+                    f"{summary(element)}"
+                )
         for position in members:
             if position >= first or before_kinds[position] not in ("variable", "other"):
                 continue

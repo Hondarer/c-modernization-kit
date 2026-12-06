@@ -712,6 +712,112 @@ def run_git(root: Path, *arguments: str) -> None:
     subprocess.run(["git", "-C", str(root), *arguments], check=True, capture_output=True)
 
 
+class MixedPartialGroupTest(unittest.TestCase):
+    def test_mixed_partial_condition_is_reported_as_warning(self) -> None:
+        text = """
+            #include "sample.h"
+
+            #if defined(PLATFORM_LINUX)
+            #include <unistd.h>
+            int sample_linux(void)
+            {
+                return 1;
+            }
+            #endif
+
+            int sample_run(void)
+            {
+                return 0;
+            }
+            """
+        self.assertEqual(findings(text), [(3, "warning", "mixed-partial-group")])
+        result = CHECKER.check_text(source(text), "sample.c")
+        self.assertEqual(
+            result[0].format(),
+            "sample.c:3: warning: [mixed-partial-group] 3 行目の条件付きコンパイルの分岐に、"
+            "関数定義と関数定義以外の要素が混在しています (4 行目の #include)",
+        )
+
+    def test_pure_partial_condition_and_whole_file_condition_are_not_reported(self) -> None:
+        pure = """
+            #include "sample.h"
+
+            #if defined(PLATFORM_LINUX)
+            int sample_value(void)
+            {
+                return 2;
+            }
+            #else
+            int sample_value(void)
+            {
+                return 1;
+            }
+            #endif
+
+            int sample_run(void)
+            {
+                return sample_value();
+            }
+            """
+        whole = """
+            #if defined(PLATFORM_LINUX)
+            #include <unistd.h>
+            int sample_run(void)
+            {
+                return 0;
+            }
+            #endif
+            """
+        self.assertEqual(findings(pure), [])
+        self.assertEqual(findings(whole), [])
+
+    def test_element_in_nested_condition_is_reported_for_outer_condition(self) -> None:
+        text = """
+            #if defined(PLATFORM_LINUX)
+            int sample_linux(void)
+            {
+                return 1;
+            }
+            #  if defined(SAMPLE_DEBUG)
+            #define SAMPLE_TAG 1
+            #  endif
+            #endif
+
+            int sample_run(void)
+            {
+                return 0;
+            }
+            """
+        self.assertEqual(findings(text), [(1, "warning", "mixed-partial-group")])
+        result = CHECKER.check_text(source(text), "sample.c")
+        self.assertIn("7 行目の #define", result[0].message)
+
+    def test_main_returns_zero_for_warning_only(self) -> None:
+        text = source(
+            """
+            #if defined(PLATFORM_LINUX)
+            #include <unistd.h>
+            int sample_linux(void)
+            {
+                return 1;
+            }
+            #endif
+
+            int sample_run(void)
+            {
+                return 0;
+            }
+            """
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            root = make_repository(Path(directory), {"app/sample/prod/src/sample.c": text})
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(CHECKER.main([str(root / "app/sample/prod/src/sample.c")]), 0)
+            self.assertIn("[mixed-partial-group]", output.getvalue())
+            self.assertIn("対象 1 ファイル、エラー 0 件、警告 1 件", output.getvalue())
+
+
 class TargetSelectionTest(unittest.TestCase):
     BAD = source(
         """
@@ -774,6 +880,70 @@ class TargetSelectionTest(unittest.TestCase):
                 "最初の関数定義より前にありません",
                 output.getvalue(),
             )
+            self.assertIn("対象 1 ファイル、エラー 1 件、警告 0 件", output.getvalue())
+
+
+    def test_untracked_file_is_target_only_when_explicitly_allowed(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = make_repository(Path(directory), {
+                "app/sample/prod/src/tracked.c": self.BAD,
+                ".gitignore": "ignored.c\n",
+            })
+            prod = root / "app/sample/prod/src"
+            (prod / "new.c").write_text(self.BAD, encoding="utf-8")
+            selector = CHECKER.TargetSelector()
+            targets, excluded = CHECKER.collect_targets([str(prod / "new.c")], selector, allow_untracked=True)
+            self.assertEqual([path.name for path in targets], ["new.c"])
+            self.assertEqual(excluded, [])
+            targets, excluded = CHECKER.collect_targets([str(prod / "new.c")], selector)
+            self.assertEqual(targets, [])
+            self.assertEqual(excluded, [(prod / "new.c", "Git で追跡されていません")])
+
+    def test_untracked_ignored_file_is_excluded(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = make_repository(Path(directory), {
+                "app/sample/prod/src/tracked.c": self.BAD,
+                ".gitignore": "ignored.c\n",
+            })
+            prod = root / "app/sample/prod/src"
+            (prod / "ignored.c").write_text(self.BAD, encoding="utf-8")
+            targets, excluded = CHECKER.collect_targets(
+                [str(prod / "ignored.c")], CHECKER.TargetSelector(), allow_untracked=True,
+            )
+            self.assertEqual(targets, [])
+            self.assertEqual(excluded, [(prod / "ignored.c", "ignore 対象です")])
+
+    def test_directory_does_not_include_untracked_file_even_if_allowed(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = make_repository(Path(directory), {"app/sample/prod/src/tracked.c": self.BAD})
+            prod = root / "app/sample/prod/src"
+            (prod / "new.c").write_text(self.BAD, encoding="utf-8")
+            targets, excluded = CHECKER.collect_targets([str(prod)], CHECKER.TargetSelector(), allow_untracked=True)
+            self.assertEqual([path.name for path in targets], ["tracked.c"])
+            self.assertEqual(excluded, [])
+
+    def test_untracked_symbolic_link_is_excluded(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = make_repository(Path(directory), {"app/sample/prod/src/real.c": self.BAD})
+            link = root / "app/sample/prod/lib/link.c"
+            link.parent.mkdir(parents=True)
+            try:
+                os.symlink(root / "app/sample/prod/src/real.c", link)
+            except OSError as error:
+                self.skipTest(f"[Windows] シンボリック リンクを作成できません: {error}")
+            targets, excluded = CHECKER.collect_targets([str(link)], CHECKER.TargetSelector(), allow_untracked=True)
+            self.assertEqual(targets, [])
+            self.assertEqual(excluded, [(link, "シンボリック リンクです")])
+
+    def test_main_checks_explicit_untracked_file(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = make_repository(Path(directory), {"app/sample/prod/src/tracked.c": self.BAD})
+            path = root / "app/sample/prod/src/new.c"
+            path.write_text(self.BAD, encoding="utf-8")
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(CHECKER.main([str(path)]), 1)
+            self.assertIn("new.c:1: error: [missing-prototype]", output.getvalue())
             self.assertIn("対象 1 ファイル、エラー 1 件、警告 0 件", output.getvalue())
 
 

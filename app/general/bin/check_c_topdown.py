@@ -9,6 +9,9 @@
     non-topdown-order  (error)   static でない関数の定義が、最初の static 関数の定義より後にある。
                                  または、入口関数 (main、wmain) がほかの関数定義より後にある
     order-mismatch     (warning) static 関数の前方プロトタイプ宣言の順序と、定義の順序が一致しない
+    mixed-partial-group (warning) 関数定義を含む部分的な条件付きコンパイルの分岐に、関数定義以外の要素
+                                 (#include、#define、型、変数、プロトタイプ宣言、マクロ呼び出しなど) が、
+                                 入れ子の分岐の中を含めて 1 つでもある。ファイル全体を囲む分岐は対象にしない
     parse-error        (error)   波括弧や丸括弧、または条件付きコンパイルの指令の対応がとれず、
                                  ファイル スコープを解析できない
 
@@ -19,10 +22,13 @@
 それ以外のファイルは、すべての分岐を 1 つの並びとして扱う。
 
 対象は app/<name>/prod/ 配下の .c のうち、ファイルを含む Git リポジトリで追跡され、
-ignore 対象でもシンボリック リンクでもないファイルである。引数を省略した場合は、ワークスペースの
-app/*/prod/ 全体を走査する。エラーが 1 件以上あれば終了コード 1 を返す。
+ignore 対象でもシンボリック リンクでもないファイルである。引数を省略した場合とディレクトリを指定した場合は、
+追跡されているファイルだけを走査する。ファイルを明示して指定した場合は、Git で追跡されていなくても、
+ほかの条件を満たせば検査する (新規に作成したファイルを編集の時点で検査するため)。
+引数を省略した場合は、ワークスペースの app/*/prod/ 全体を走査する。エラーが 1 件以上あれば終了コード 1 を返す。
 
-字句と構文の解析処理、および前処理の分岐の木の構築と範囲の分割は、同じディレクトリの reorder_c_topdown.py と共有する。
+字句と構文の解析処理、前処理の分岐の木の構築と範囲の分割、および混在する分岐の判定は、
+同じディレクトリの reorder_c_topdown.py と共有する (判定は本ファイルに置き、reorder_c_topdown.py が参照する)。
 """
 
 from __future__ import annotations
@@ -429,6 +435,99 @@ def is_static_prototype(item: Item) -> bool:
     return item.kind == "declaration" and item.is_function_declaration and item.is_static
 
 
+def is_variable(code: str) -> bool:
+    """関数宣言でない宣言が、変数 (型の定義や静的表明でない) であるかを判定する。"""
+    tokens = tokenize(code)
+    if not tokens or tokens[0] in ("typedef", "static_assert", "_Static_assert"):
+        return False
+    if tokens[0] in ("struct", "union", "enum") and len(tokens) > 1:
+        if len(tokens) <= 3 and tokens[-1] == ";":
+            return False
+        brace = 1 if tokens[1] == "{" else 2 if len(tokens) > 2 and tokens[2] == "{" else -1
+        if brace >= 0:
+            depth = 0
+            for index in range(brace, len(tokens)):
+                if tokens[index] == "{":
+                    depth += 1
+                elif tokens[index] == "}":
+                    depth -= 1
+                    if depth == 0:
+                        return tokens[index + 1:] != [";"]
+    return True
+
+
+def is_macro_invocation_item(item: Item, source: Source) -> bool:
+    """scanner が名前のない宣言として区切った要素が、マクロ呼び出しの要素であるかを返す。
+
+    コメントを除いた文字列の全体が MACRO_INVOCATION_RE に一致する要素を指す。
+    """
+    return (
+        item.kind == "declaration" and not item.is_function_declaration
+        and MACRO_INVOCATION_RE.fullmatch(source.code[item.start:item.end].strip()) is not None
+    )
+
+
+def other_elements(group: Group) -> list[Item]:
+    """分岐の中の、関数定義と条件付きコンパイルの指令以外の要素を出現順に返す。"""
+    return [
+        item for item in node_items(group)
+        if item.kind != "function" and not (item.kind == "directive" and item.directive in CONDITIONAL_DIRECTIVES)
+    ]
+
+
+def element_label(item: Item, source: Source) -> str:
+    """要素の種別の表示名を返す。"""
+    if item.kind == "directive":
+        return f"#{item.directive}"
+    if item.is_function_declaration:
+        return "プロトタイプ宣言"
+    if is_macro_invocation_item(item, source):
+        return "マクロ呼び出し"
+    if is_variable(source.code[item.start:item.end]):
+        return "変数"
+    return "型の定義または静的表明"
+
+
+def mixed_group_message(group: Group, source: Source) -> str | None:
+    """関数定義と関数定義以外の要素が混在する分岐であれば、停止または警告の理由を返す。"""
+    if not definitions_in(group):
+        return None
+    others = other_elements(group)
+    if not others:
+        return None
+    # 表示名が # で始まる場合だけ、「行目の」との間に空白を入れる
+    labels = "、".join(
+        f"{item.line} 行目の{' ' if label.startswith('#') else ''}{label}"
+        for item, label in ((item, element_label(item, source)) for item in others[:5])
+    )
+    if len(others) > 5:
+        labels += f"、ほか {len(others) - 5} 件"
+    return (
+        f"{group.branches[0].directive.line} 行目の条件付きコンパイルの分岐に、"
+        f"関数定義と関数定義以外の要素が混在しています ({labels})"
+    )
+
+
+def mixed_partial_branches(nodes: list, source: Source) -> list[tuple[int, str]]:
+    """分岐の木から、混在する部分的な分岐の (先頭の指令の行番号, メッセージ) を出現順に返す。
+
+    関数定義を含む要素が 1 つの分岐だけである並びでは、その分岐を「ファイル全体を囲む条件」とみなして
+    各区間の内側を調べる。それ以外の並びでは、関数定義を含む分岐を 1 つずつ判定する。
+    """
+    result: list[tuple[int, str]] = []
+    holders = [node for node in nodes if definitions_in(node)]
+    if len(holders) == 1 and isinstance(holders[0], Group):
+        for branch in holders[0].branches:
+            result.extend(mixed_partial_branches(branch.nodes, source))
+        return result
+    for node in holders:
+        if isinstance(node, Group):
+            message = mixed_group_message(node, source)
+            if message is not None:
+                result.append((node.branches[0].directive.line, message))
+    return result
+
+
 def evaluation_regions(nodes: list, outer: list[Item]) -> list[tuple[list, list[Item]]]:
     """検査する範囲と、その範囲から見える外側の static 関数のプロトタイプ宣言の組を求める。
 
@@ -463,6 +562,8 @@ def check_text(text: str, path: str) -> list[Finding]:
     findings: list[Finding] = []
     for nodes, outer in evaluation_regions(tree, []):
         findings.extend(check_region(nodes, outer, path))
+    for line, message in mixed_partial_branches(tree, parsed.source):
+        findings.append(Finding(path, line, "warning", "mixed-partial-group", message))
     findings.sort(key=lambda finding: (finding.line, finding.rule))
     return findings
 
@@ -526,14 +627,24 @@ def check_region(nodes: list, outer: list[Item], path: str) -> list[Finding]:
 
 
 class TargetSelector:
-    """対象ファイルの条件 (app/<name>/prod/ 配下、追跡済み、ignore 対象外、シンボリック リンクでない) を判定する。"""
+    """対象ファイルの条件 (app/<name>/prod/ 配下、追跡済み、ignore 対象外、シンボリック リンクでない) を判定する。
+
+    exclusion_reason の allow_untracked を真にすると、Git で追跡されていないファイルも、ほかの条件
+    (ignore 対象外、シンボリック リンクでない) を満たせば対象にする。新規に作成したファイルを編集の時点で
+    検査するための指定であり、ファイルを明示して指定した場合にだけ使う。ディレクトリの走査では認めない。
+    ディレクトリの走査で認めると、配布物から展開した第三者のソースと生成器の出力が対象に入るためである。
+    追跡されていないファイルの ignore の判定は、Git 自身の判定 (git check-ignore) を使う。
+    """
 
     def __init__(self) -> None:
         self._repositories: dict[str, Path | None] = {}
         self._tracked: dict[Path, tuple[dict[str, str], set[str]]] = {}
 
-    def exclusion_reason(self, path: Path) -> str | None:
-        """対象外であればその理由を、対象であれば None を返す。"""
+    def exclusion_reason(self, path: Path, allow_untracked: bool = False) -> str | None:
+        """対象外であればその理由を、対象であれば None を返す。
+
+        allow_untracked が真であれば、追跡されていないファイルを対象外にしない。既定は偽である。
+        """
         absolute = Path(os.path.abspath(path))
         if absolute.suffix != ".c":
             return ".c ファイルではありません"
@@ -547,12 +658,23 @@ class TargetSelector:
         modes, ignored = self._tracked_files(repository)
         relative = absolute.relative_to(repository).as_posix()
         if relative not in modes:
-            return "Git で追跡されていません"
+            if not allow_untracked:
+                return "Git で追跡されていません"
+            if self._is_ignored(repository, relative):
+                return "ignore 対象です"
+            return None
         if modes[relative] == "120000":
             return "シンボリック リンクです"
         if relative in ignored:
             return "ignore 対象です"
         return None
+
+    def _is_ignored(self, repository: Path, relative: str) -> bool:
+        """追跡されていないファイルが、リポジトリの ignore の規則で除外されるかを Git に問い合わせる。"""
+        completed = subprocess.run(
+            ["git", "-C", str(repository), "check-ignore", "-q", "--", relative], capture_output=True,
+        )
+        return completed.returncode == 0
 
     def _repository_of(self, directory: Path) -> Path | None:
         key = str(directory)
@@ -593,8 +715,14 @@ def is_under_app_prod(path: Path) -> bool:
     return False
 
 
-def collect_targets(paths: list[str], selector: TargetSelector) -> tuple[list[Path], list[tuple[Path, str]]]:
-    """対象ファイルと、明示的に指定された対象外のファイル (理由付き) を返す。"""
+def collect_targets(
+    paths: list[str], selector: TargetSelector, allow_untracked: bool = False,
+) -> tuple[list[Path], list[tuple[Path, str]]]:
+    """対象ファイルと、明示的に指定された対象外のファイル (理由付き) を返す。
+
+    allow_untracked が真であれば、明示して指定したファイルに限り、追跡されていないファイルを認める。
+    ディレクトリの走査では、この指定にかかわらず認めない。
+    """
     if not paths:
         app_root = WORKSPACE_ROOT / "app"
         paths = [str(app / "prod") for app in sorted(app_root.iterdir()) if (app / "prod").is_dir()]
@@ -610,7 +738,7 @@ def collect_targets(paths: list[str], selector: TargetSelector) -> tuple[list[Pa
                     if candidate.suffix == ".c" and selector.exclusion_reason(candidate) is None:
                         targets.append(candidate)
             continue
-        reason = selector.exclusion_reason(path) if path.exists() or path.is_symlink() else "存在しません"
+        reason = selector.exclusion_reason(path, allow_untracked) if path.exists() or path.is_symlink() else "存在しません"
         if reason is None:
             targets.append(path)
         else:
@@ -623,7 +751,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("paths", nargs="*", help="対象のファイルまたはディレクトリ (省略時はワークスペースの app/*/prod/)")
     args = parser.parse_args(argv)
 
-    targets, excluded = collect_targets(args.paths, TargetSelector())
+    targets, excluded = collect_targets(args.paths, TargetSelector(), allow_untracked=True)
     for path, reason in excluded:
         print(f"{path}: 対象外のため検査しません ({reason})")
     errors = 0

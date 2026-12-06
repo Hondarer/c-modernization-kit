@@ -642,7 +642,7 @@ class UnsupportedTest(unittest.TestCase):
             ("#pragma pack(push, 1)", "6 行目の #pragma"),
             ("#undef SAMPLE_LIMIT", "6 行目の #undef"),
             ("#ifndef SAMPLE_LIMIT\n#define SAMPLE_LIMIT 4\n#endif", "7 行目の #define"),
-            ("static void platform_helper(void);", "6 行目の プロトタイプ宣言"),
+            ("static void platform_helper(void);", "6 行目のプロトタイプ宣言"),
         )
         for element, expected in cases:
             with self.subTest(element=element):
@@ -1100,6 +1100,219 @@ class MainTest(unittest.TestCase):
             self.assertIn("自動で並べ替えられません", output.getvalue())
             self.assertIn("混在しています", output.getvalue())
             self.assertEqual(path.read_text(encoding="utf-8"), text)
+
+
+class MacroInvocationTest(ReorderTestCase):
+    GETTER = "#define SAMPLE_GETTER(name) int name(void) { return 1; }\n\n"
+
+    def test_macro_invocation_between_functions_is_unsupported(self) -> None:
+        text = source(
+            """
+            #define SAMPLE_GETTER(name) int name(void) { return 1; }
+
+            static void helper(void)
+            {
+            }
+
+            SAMPLE_GETTER(sample_get)
+
+            void sample_run(void)
+            {
+                helper();
+            }
+            """
+        )
+        with self.assertRaises(REORDER.Unsupported) as context:
+            REORDER.reorder_text(text)
+        self.assertIn("7 行目のマクロ呼び出しが関数定義の間にあります", str(context.exception))
+
+    def test_macro_invocation_before_first_function_is_kept(self) -> None:
+        after = self.reorder(
+            """
+            #define SAMPLE_GETTER(name) int name(void) { return 1; }
+
+            SAMPLE_GETTER(sample_get)
+
+            static void helper(void)
+            {
+            }
+
+            void sample_run(void)
+            {
+                helper();
+            }
+            """
+        )
+        self.assertLess(after.index("SAMPLE_GETTER(sample_get)"), after.index("static void helper(void)\n{"))
+
+    def test_compliant_file_with_macro_invocation_is_unchanged(self) -> None:
+        text = source(
+            """
+            #define SAMPLE_GETTER(name) int name(void) { return 1; }
+
+            static void helper(void);
+
+            void sample_run(void)
+            {
+                helper();
+            }
+
+            SAMPLE_GETTER(sample_get)
+
+            static void helper(void)
+            {
+            }
+            """
+        )
+        self.assertEqual(REORDER.reorder_text(text), text)
+
+    def test_main_stops_without_changing_file(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "app/sample/prod/src/sample.c"
+            path.parent.mkdir(parents=True)
+            text = source(
+                """
+                #define SAMPLE_GETTER(name) int name(void) { return 1; }
+
+                static void helper(void)
+                {
+                }
+
+                SAMPLE_GETTER(sample_get)
+
+                void sample_run(void)
+                {
+                    helper();
+                }
+                """
+            )
+            path.write_text(text, encoding="utf-8")
+            subprocess.run(["git", "-C", directory, "init", "-q"], check=True, capture_output=True)
+            subprocess.run(["git", "-C", directory, "add", "-f", "app"], check=True, capture_output=True)
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(REORDER.main(["--in-place", str(path)]), 1)
+            self.assertIn("sample.c: 自動で並べ替えられません: 7 行目のマクロ呼び出しが関数定義の間にあります", output.getvalue())
+            self.assertEqual(path.read_text(encoding="utf-8"), text)
+
+
+class VerifyMacroInvocationTest(unittest.TestCase):
+    BEFORE = source(
+        """
+        #define SAMPLE_GETTER(name) int name(void) { return 1; }
+
+        int sample_run(void)
+        {
+            return 0;
+        }
+
+        SAMPLE_GETTER(sample_get)
+
+        static int helper(void)
+        {
+            return 1;
+        }
+        """
+    )
+    MACRO = "SAMPLE_GETTER(sample_get)\n\n"
+
+    def test_macro_moved_before_function_is_detected(self) -> None:
+        after = self.BEFORE.replace(self.MACRO, "").replace("int sample_run(void)", self.MACRO + "int sample_run(void)")
+        problems = REORDER.verify_texts(self.BEFORE, after)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("改修前の 8 行目のマクロ呼び出しが、改修後に関数定義との前後関係を変えています", problems[0])
+        self.assertIn("SAMPLE_GETTER ( sample_get )", problems[0])
+
+    def test_macro_moved_behind_another_function_is_detected(self) -> None:
+        after = self.BEFORE.replace(self.MACRO, "") + "\n" + self.MACRO.rstrip("\n") + "\n"
+        problems = REORDER.verify_texts(self.BEFORE, after)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("改修前の 8 行目のマクロ呼び出しが、改修後に関数定義との前後関係を変えています", problems[0])
+
+    def test_adding_prototype_is_accepted(self) -> None:
+        after = self.BEFORE.replace("int sample_run(void)", "static int helper(void);\n\nint sample_run(void)", 1)
+        self.assertEqual(REORDER.verify_texts(self.BEFORE, after), [])
+
+
+class MixedMessageTest(unittest.TestCase):
+    def test_space_only_before_directive_label(self) -> None:
+        text = source(
+            """
+            #if defined(PLATFORM_LINUX)
+            #include <unistd.h>
+            static int s_count = 0;
+            static void helper(void);
+            int sample_linux(void)
+            {
+                return 1;
+            }
+            #endif
+
+            int sample_run(void)
+            {
+                return 0;
+            }
+            """
+        )
+        messages = REORDER.mixed_partial_groups(text)
+        self.assertEqual(len(messages), 1)
+        self.assertIn("(2 行目の #include、3 行目の変数、4 行目のプロトタイプ宣言)", messages[0])
+
+    def test_compliant_file_with_only_mixed_condition_is_unchanged(self) -> None:
+        text = source(
+            """
+            #if defined(PLATFORM_LINUX)
+            #include <unistd.h>
+            int sample_linux(void)
+            {
+                return 1;
+            }
+            #endif
+
+            int sample_run(void)
+            {
+                return 0;
+            }
+            """
+        )
+        self.assertEqual(REORDER.reorder_text(text), text)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "app/sample/prod/src/sample.c"
+            path.parent.mkdir(parents=True)
+            path.write_text(text, encoding="utf-8")
+            subprocess.run(["git", "-C", directory, "init", "-q"], check=True, capture_output=True)
+            subprocess.run(["git", "-C", directory, "add", "-f", "app"], check=True, capture_output=True)
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(REORDER.main(["--in-place", str(path)]), 0)
+            self.assertEqual(path.read_text(encoding="utf-8"), text)
+
+
+class UntrackedFileTest(unittest.TestCase):
+    def test_main_does_not_process_explicit_untracked_file(self) -> None:
+        bottom_up = source(
+            """
+            static void helper(void)
+            {
+            }
+
+            void sample_run(void)
+            {
+                helper();
+            }
+            """
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "app/sample/prod/src/new.c"
+            path.parent.mkdir(parents=True)
+            path.write_text(bottom_up, encoding="utf-8")
+            subprocess.run(["git", "-C", directory, "init", "-q"], check=True, capture_output=True)
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(REORDER.main(["--in-place", str(path)]), 0)
+            self.assertIn("対象外のため処理しません (Git で追跡されていません)", output.getvalue())
+            self.assertEqual(path.read_text(encoding="utf-8"), bottom_up)
+
 
 if __name__ == "__main__":
     unittest.main()
