@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 最終仕様 (design)
-最終更新日時: 2026-12-06 11:55:00 JST
+最終更新日時: 2026-12-06 13:20:00 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: `261205-test-hang-and-bin-test-skip-overview.md` (全体管理文書)、`261205-test-hang-and-bin-test-skip-discussion.md` (検討用 Markdown)、`261205-test-hang-and-bin-test-skip-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
@@ -175,8 +175,7 @@ CI の run 47219446999 (2026-12-03、ルート 7f2932c0) の成果物の `result
 
 #### 適用の方法
 
-> [!IMPORTANT]
-> 未決定。.NET のテストへの上限時間の適用の方法は、検討用 Markdown の確認項目 Q-016 の回答で確定します。この文書は、`dotnet test` の実行の全体に C/C++ の一括実行と同じ式を適用する案で書いています。
+.NET のテストには、C/C++ の一括実行と同じ式の上限時間を、`dotnet test` の実行の全体に適用します。`dotnet test` の `--blame-hang-timeout` (テスト 1 件ごとの上限) は使いません。
 
 `run_all_tests_batch` の `dotnet test` の 1 回の実行の全体に、次の上限時間を適用します。
 

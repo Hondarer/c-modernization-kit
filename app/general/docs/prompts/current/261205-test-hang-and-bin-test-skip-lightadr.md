@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 簡易 ADR (lightadr)
-最終更新日時: 2026-12-06 12:00:00 JST
+最終更新日時: 2026-12-06 13:20:00 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: `261205-test-hang-and-bin-test-skip-overview.md` (全体管理文書)、`261205-test-hang-and-bin-test-skip-discussion.md` (検討用 Markdown)。いずれも削除されている場合があります。
@@ -26,7 +26,7 @@
 | [LADR-005](#ladr-005-手元の-windows-での確認) | 手元の Windows での確認 | 2026-12-05 | [Q-005](261205-test-hang-and-bin-test-skip-discussion.md#q-005-手元の-windows-での確認の要否) |
 | [LADR-006](#ladr-006-上限時間の変数の名前と不正な値) | 上限時間の変数の名前と不正な値 | 2026-12-06 | [Q-010](261205-test-hang-and-bin-test-skip-discussion.md#q-010-上限時間の変数の名前)、[Q-011](261205-test-hang-and-bin-test-skip-discussion.md#q-011-上限時間の不正な値の扱い) |
 | [LADR-007](#ladr-007-一括実行への上限時間の適用) | 一括実行への上限時間の適用 | 2026-12-06 | [Q-007](261205-test-hang-and-bin-test-skip-discussion.md#q-007-一括実行への上限時間の適用) |
-| [LADR-008](#ladr-008-net-のテストへの上限時間の適用) | .NET のテストへの上限時間の適用 | 2026-12-06 | [Q-008](261205-test-hang-and-bin-test-skip-discussion.md#q-008-dotnet-のテストへの上限時間の適用) |
+| [LADR-008](#ladr-008-net-のテストへの上限時間の適用) | .NET のテストへの上限時間の適用 | 2026-12-06 | [Q-008](261205-test-hang-and-bin-test-skip-discussion.md#q-008-dotnet-のテストへの上限時間の適用)、[Q-016](261205-test-hang-and-bin-test-skip-discussion.md#q-016-dotnet-のテストへの上限時間の適用の方法) |
 
 ## LADR-001 終わらないテストを有限の時間で失敗させる手段
 
@@ -230,10 +230,13 @@ testfw の上限時間を、C/C++ のテストだけでなく .NET のテスト�
 
 ### 決定
 
-.NET のテストにも、C/C++ と同じ変数 (`TESTFW_TEST_TIMEOUT_SEC`) で上限時間を設けます。対象に、`exec_test_dotnet.sh` による `dotnet test` の実行の経路を加えます。適用の方法は、[Q-016](261205-test-hang-and-bin-test-skip-discussion.md#q-016-dotnet-のテストへの上限時間の適用の方法) の回答で決めます。
+.NET のテストにも、C/C++ と同じ変数 (`TESTFW_TEST_TIMEOUT_SEC`) で上限時間を設けます。対象に、`exec_test_dotnet.sh` による `dotnet test` の実行の経路を加えます。
+
+適用の方法は、C/C++ の一括実行 (LADR-007) と同じです。`dotnet test` の 1 回の実行の全体に「`TESTFW_TEST_TIMEOUT_SEC` + `dotnet test --list-tests` が列挙したテストの件数 × 1 秒」の上限時間を適用し、超えた場合は C/C++ と同じ手段で、`dotnet` とその子孫のプロセス (テストのホスト `testhost` など) をプロセス ツリーごと止めます。止めた後の記録は、`dotnet test` が非 0 で終わった場合の既存の動作に従い、サマリーに上限時間を超えたことを示す行を加えます。テストの一覧の取得 (`dotnet test --list-tests`) には上限時間を適用しません。`dotnet test` の `--blame-hang-timeout` は使いません。
 
 ### 経緯
 
 | 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
 | --- | --- | --- | --- | --- |
 | 2026-12-06 11:19 | [Q-008](261205-test-hang-and-bin-test-skip-discussion.md#q-008-dotnet-のテストへの上限時間の適用) | B: .NET にも上限時間を設ける (推奨の A とは異なる) | なし | 新規に決定 |
+| 2026-12-06 13:05 | [Q-016](261205-test-hang-and-bin-test-skip-discussion.md#q-016-dotnet-のテストへの上限時間の適用の方法) | A: `dotnet test` の実行の全体に、C/C++ の一括実行と同じ式の上限時間を適用し、プロセス ツリーごと止める | なし | 決定を補足 (適用の方法を確定) |
