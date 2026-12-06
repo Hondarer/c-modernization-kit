@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-06 13:20:00 JST
-最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
+最終更新日時: 2026-12-07 08:32:00 JST
+最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261130-consumable-backlog-items-phase2-backlog.md` (BL-005、BL-006)。削除されている場合があります。
 下流文書: `261205-test-hang-and-bin-test-skip-discussion.md` (検討用 Markdown)、`261205-test-hang-and-bin-test-skip-lightadr.md` (簡易 ADR)、`261205-test-hang-and-bin-test-skip-design.md` (最終仕様)、`261205-test-hang-and-bin-test-skip-backlog.md` (残課題一覧)。未作成の場合や、削除されている場合があります。
@@ -21,7 +21,7 @@
 
 検討用 Markdown の版: 3
 
-状態: 検討中 (追加の確認項目の回答待ち)
+状態: 作業中 (最終仕様は承認済み)
 
 ## 作業 WBS と進捗管理
 
@@ -39,15 +39,15 @@
 - ✅ 2. 前提合意と残懸念の解消 (第 1 ゲート: 最終仕様作成への着手)
     - ✅ 2.1. 全論点に対する未解決事項および質問の解消確認 (Q-001 から Q-005 がすべて解決済み。追加の質問なし)
     - ✅ 2.2. 方針・前提条件の合意確定 (簡易 ADR の 5 件の決定が、解決済みの Q の回答と一致することを確認。合意版は検討用 Markdown の版 1)
-- 🚫 3. 最終仕様の作成と承認の受付
+- ✅ 3. 最終仕様の作成と承認の受付
     - ✅ 3.1. `261205-test-hang-and-bin-test-skip-design.md` の作成 (CI の run 47219446999 の成果物から全テストの所要時間の最大値を集計し、既定の値として 300 秒を提示。対策元 backlog の状態を「対応中」へ更新)
     - ✅ 3.2. 最終仕様における受入条件と整合性の確認 (受入条件 AC-01 から AC-12 を、Linux の局所テスト、Windows 側のセッションへの依頼、CI に対応づけた。書き込み先のファイルと行番号を、ルート 5b6312c5、testfw ccd54c1、makefw c7c82ae の作業ツリーで確認)
-    - 🚫 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (停止理由: 回答を反映した最終仕様の承認待ち。承認の依頼は統括が行う) ← **CURRENT**
-- ⏸️ 4. 承認された最終仕様に従った作業の実施
+    - ✅ 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (2026-12-07 08:25 にユーザーが対話で承認)
+- 🔄 4. 承認された最終仕様に従った作業の実施
     - ⏸️ 4.1. BL-005: `app/string-catalog-sample/test/src/cmd/string-catalog-filter-sampleTest/` の `string-catalog-filter-sampleTest.cc`、`string-catalog-filter-sample.inject.c`、`string-catalog-filter-sample.inject.h` の変更 (見張りのスレッドと停止用の関数)
     - ⏸️ 4.2. BL-005: testfw のテスト 1 件あたりの上限時間 (`framework/testfw/bin_internal/exec_test_c_cpp.sh`、.NET のテストの `framework/testfw/bin_internal/exec_test_dotnet.sh`、testfw の単体テスト `framework/testfw/bin_test/test_exec_timeout.py` の新設、`framework/testfw/docs/how-to-test.md`)
-    - ⏸️ 4.3. BL-006: `framework/makefw/bin_test/test_ident_batch.py` の偽のコンパイルへの置き換え (案件 `261205-makefw-windows-long-path` の完了後)
-    - ⏸️ 4.4. BL-006: 権限に依存するスキップのタグ (`app/general/bin_internal/run-bin-tests.py`、`app/general/bin_test/test_run_bin_tests_python.py`、`framework/testfw/bin_test/test_subprocedure_reports.py`、`app/general/bin_test/test_check_c_topdown.py`、`app/general/docs/workspace-agent-workflow.md`) (案件 `261205-makefw-windows-long-path` の完了後)
+    - 🔄 4.3. BL-006: `framework/makefw/bin_test/test_ident_batch.py` の偽のコンパイルへの置き換え (案件 `261205-makefw-windows-long-path` の完了後) ← **CURRENT**
+    - 🔄 4.4. BL-006: 権限に依存するスキップのタグ (`app/general/bin_internal/run-bin-tests.py`、`app/general/bin_test/test_run_bin_tests_python.py`、`framework/testfw/bin_test/test_subprocedure_reports.py`、`app/general/bin_test/test_check_c_topdown.py`、`app/general/docs/workspace-agent-workflow.md`) (案件 `261205-makefw-windows-long-path` の完了後)
     - ⏸️ 4.5. 局所テスト (string-catalog-sample の `make test`、testfw の局所テスト、`make bin-test` の対象の群) と `.warn` の確認
     - ⏸️ 4.6. Windows の確認 (Windows 側のセッションへの依頼による対象の `bin_test` の実行と、CI の Windows の bin-test と通常のテスト)
     - ⏸️ 4.7. 受入条件への適合確認
@@ -143,6 +143,7 @@
 | 2026-12-06 12:05 | 決定事項の記録、最終仕様の改版 (承認の前)、追加の Q | Q-006 から Q-015 の回答を簡易 ADR へ反映 (LADR-001、LADR-002、LADR-004 を更新し、LADR-006 から LADR-008 を追加)。最終仕様の未決定の注記を除き、変数の表記を `TESTFW_TEST_TIMEOUT_SEC` に改め、Q-008 B に合わせて .NET のテストの実行の経路 (`makemain.mk` の `test` から `makesrc_dotnet.mk` の `_test_main`、`exec_test_dotnet.sh` の `dotnet test`) を対象に加え、受入条件に AC-13 を追加。適用の方法は回答から一意に導けないため Q-016 を追加し、検討用 Markdown を版 3 にした |
 | 2026-12-06 13:08 | 追加の Q の回答の記録 | 追加の Q 1 件の回答を記録した。簡易 ADR と最終仕様へ反映する |
 | 2026-12-06 13:20 | 追加の Q の回答の反映 | Q-016 A を簡易 ADR の LADR-008 に反映 (適用の方法を確定)。最終仕様の「.NET のテストの上限時間」の未決定の注記を、決定の記述に置き換えた。最終仕様と簡易 ADR に、回答や規範から一意に導けない判断が残っていないことを点検し、追加の Q はない。最終仕様の承認待ち |
+| 2026-12-07 08:25 | 最終仕様の承認 (第 2 ゲート) | ユーザーが対話で、承認待ちの案件をすべて承認した (「承認待ちの案件をすべて承認します。Windows, wsl で分担して順次進めてください」)。統括 (WSL 側の c-mod-wsl) が作業順を立て、委譲先と Windows 側のセッション (c-mod-win) と連携して進める |
 
 ## 反映と検証の記録
 
