@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 検討用 Markdown (discussion)
-最終更新日時: 2026-12-05 23:27:00 JST
+最終更新日時: 2026-12-06 11:29:52 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: `261205-c-checker-followup-overview.md` (全体管理文書)。削除されている場合があります。
@@ -438,7 +438,7 @@
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -479,12 +479,23 @@
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) これまでどおり「変更なし」(終了コード 0) にする。並べ替えの要否の判定から `mixed-partial-group` を除く。
+- [x] A: (推奨) これまでどおり「変更なし」(終了コード 0) にする。並べ替えの要否の判定から `mixed-partial-group` を除く。
 - [ ] B: 混在だけがあるファイルでも停止する (終了コード 1)。
 - [ ] C: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-06 11:28:51 JST
+
+**Assessment**
+
+選択は A (推奨) です。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-06 11:28: 回答 (A)。解決済み。
 
 **Recommendation**
 
