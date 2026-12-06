@@ -25,7 +25,7 @@
 
 | 課題 ID | 題名 | 区分 | 優先度 / 影響度 | 状態 |
 | --- | --- | --- | --- | --- |
-| BL-001 | 閉じ波括弧と else の間のコメントの前に空行があると、comment-before-else を検出しない | 作業中摘出 | 低 | 移管済 (案件 261205-c-checker-followup) |
+| BL-001 | 閉じ波括弧と else の間のコメントの前に空行があると、comment-before-else を検出しない | 作業中摘出 | 低 | 移管済 (案件 261205-c-checker-followup。同案件のコミット 2 で対策済み) |
 
 ## BL-001 閉じ波括弧と else の間のコメントの前に空行があると、comment-before-else を検出しない
 

@@ -456,7 +456,7 @@ Table: check_c_blank_lines.py の検出種別
 | `before-block` | 通常の文の後に、同じ字下げでブロックが続く | 空行を挿入 |
 | `comment` | 前置コメントの直前が空行でない | 空行を挿入 |
 | `final-return` | 関数末尾の `return` の直前が空行でない | 空行を挿入 |
-| `comment-before-else` | 閉じ波括弧と `else` の間にコメントがある | 直さない |
+| `comment-before-else` | 閉じ波括弧と `else` の間にコメントがある。コメントの前後に空行がある場合を含む | 直さない |
 | `doxygen-marker-blank` | Doxygen の誘導マーカーの次の行が空行でない | 空行を挿入 |
 | `comment-before-marker` | Doxygen の誘導マーカーの直前に通常のブロック コメントがある | 直さない |
 

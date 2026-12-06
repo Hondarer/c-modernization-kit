@@ -9,7 +9,7 @@ Doxygen の誘導マーカーの規則の正本は app/general/docs/doxygen-comm
     before-block           通常の文の後に、同じ字下げでブロックが続く
     comment                前置コメントの直前が空行でない
     final-return           関数末尾の return の直前が空行でない
-    comment-before-else    閉じ波括弧と else の間にコメントがある (--fix では直さない)
+    comment-before-else    閉じ波括弧と else の間にコメントがある。間に空行がある場合を含む (--fix では直さない)
     doxygen-marker-blank   Doxygen の誘導マーカーの次の行が空行でない
     comment-before-marker  Doxygen の誘導マーカーの直前に通常のブロック コメントがある (--fix では直さない)
 
@@ -333,6 +333,29 @@ def is_doxygen_marker(line: Line) -> bool:
     )
 
 
+def is_comment_before_else(lines: list[Line], index: int) -> bool:
+    """コメントの開始行の後ろの最初のコード行が else で始まるかを返す。
+
+    直前の行が空行であるかは見ない。空行を挟む場合も、挟まない場合と同じ条件で判定する。
+    """
+    cur = lines[index]
+    prev = lines[index - 1]
+    if not cur.text.strip() or is_doxygen_marker(prev):
+        return False
+    if cur.is_preprocessor or prev.is_preprocessor or cur.starts_in_comment:
+        return False
+    if not is_comment_start(cur):
+        return False
+    if is_doxygen_marker(cur) and prev.ends_regular_block_comment:
+        return False
+    if cur.paren_depth_at_start > 0:
+        return False
+    following = index
+    while following < len(lines) and (is_comment_line(lines[following]) or not lines[following].text.strip()):
+        following += 1
+    return following < len(lines) and re.match(r"^else\b", lines[following].code) is not None
+
+
 def find_gaps(text: str) -> list[tuple[int, str]]:
     """空行を挿入すべき位置 (挿入後に空行の次になる行の 0 始まりの番号) と種別を返す。"""
     analysis = analyze(text)
@@ -348,6 +371,10 @@ def find_gaps(text: str) -> list[tuple[int, str]]:
         cur = lines[index]
         prev = lines[index - 1]
         if not cur.text.strip() or not prev.text.strip():
+            # 隣り合う 2 行のどちらかが空行のときは、comment-before-else 以外を検査しない。
+            # 直前が空行のコメント開始行も、空行を挟まない場合と同じ条件で報告する。
+            if not prev.text.strip() and is_comment_before_else(lines, index):
+                add(index, "comment-before-else")
             continue
         if is_doxygen_marker(prev):
             add(index, "doxygen-marker-blank")
@@ -364,11 +391,8 @@ def find_gaps(text: str) -> list[tuple[int, str]]:
                 continue
             if cur.paren_depth_at_start > 0:
                 continue
-            # 閉じ波括弧と else の間のコメントは、空行の挿入では直せないため別の種別とする
-            following = index
-            while following < len(lines) and (is_comment_line(lines[following]) or not lines[following].text.strip()):
-                following += 1
-            if following < len(lines) and re.match(r"^else\b", lines[following].code):
+            # 閉じ波括弧と else の間のコメントは、間に空行があっても、空行の挿入では直せないため別の種別とする。
+            if is_comment_before_else(lines, index):
                 add(index, "comment-before-else")
                 continue
             if is_comment_line(prev) or prev.code.endswith("{") or LABEL_RE.match(prev.code):

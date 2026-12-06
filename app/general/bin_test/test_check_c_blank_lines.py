@@ -206,6 +206,66 @@ class GapDetectionTest(unittest.TestCase):
         self.assertEqual([(index + 1, kind) for index, kind in CHECKER.find_gaps(text)], [(7, "comment-before-else")])
         self.assertEqual(CHECKER.insert_gaps(text, CHECKER.find_gaps(text)), text)
 
+    def test_comment_before_else_across_blank_line_is_reported_and_not_fixed(self) -> None:
+        text = source(
+            """
+            void f(int a)
+            {
+                if (a)
+                {
+                    g();
+                }
+
+                /* else 側の説明 */
+                else
+                {
+                    g();
+                }
+            }
+            """
+        )
+        self.assertEqual([(index + 1, kind) for index, kind in CHECKER.find_gaps(text)], [(8, "comment-before-else")])
+        self.assertEqual(CHECKER.insert_gaps(text, CHECKER.find_gaps(text)), text)
+
+    def test_comment_before_else_reports_each_comment_separated_by_blank(self) -> None:
+        text = source(
+            """
+            void f(int a)
+            {
+                if (a)
+                {
+                    g();
+                }
+                /* 1 つ目の説明 */
+
+                /* 2 つ目の説明 */
+                else
+                {
+                    g();
+                }
+            }
+            """
+        )
+        self.assertEqual(
+            [(index + 1, kind) for index, kind in CHECKER.find_gaps(text)],
+            [(7, "comment-before-else"), (9, "comment-before-else")],
+        )
+
+    def test_blank_line_and_comment_before_other_statement_is_not_comment_before_else(self) -> None:
+        text = """
+            void f(int a)
+            {
+                if (a)
+                {
+                    g();
+                }
+
+                /* 次の処理の説明 */
+                g();
+            }
+            """
+        self.assertEqual(kinds(text), [])
+
     def test_comment_inside_parentheses_is_exempt(self) -> None:
         text = """
             void f(void)
