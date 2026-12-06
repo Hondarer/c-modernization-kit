@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 検討用 Markdown (discussion)
-最終更新日時: 2026-12-06 11:29:52 JST
-最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
+最終更新日時: 2026-12-06 11:50:00 JST
+最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: `261205-test-hang-and-bin-test-skip-overview.md` (全体管理文書)。削除されている場合があります。
 下流文書: `261205-test-hang-and-bin-test-skip-lightadr.md` (簡易 ADR)、`261205-test-hang-and-bin-test-skip-design.md` (最終仕様)、`261205-test-hang-and-bin-test-skip-backlog.md` (残課題一覧)。未作成の場合や、削除されている場合があります。
@@ -836,3 +836,55 @@ testfw の上限時間を、.NET のテストにも設けますか。
 **Related**
 
 [Q-004](#q-004-シンボリック-リンクを作れない環境のスキップの扱い)、[Q-013](#q-013-権限に依存するスキップのタグの名前)
+
+### Q-016 dotnet のテストへの上限時間の適用の方法
+
+**Status**
+
+未回答
+
+**Question**
+
+.NET のテストの上限時間を、どの方法で適用しますか。
+
+**Context**
+
+- **経緯と背景**: [Q-008](#q-008-dotnet-のテストへの上限時間の適用) の回答 (B) で、.NET のテストにも上限時間を設けることが決まりました。回答は「設けるかどうか」を決めたもので、適用の方法は決まっていません。方法には、次の 2 つの合理的な選択肢があり、回答から一意には導けません。
+- **.NET のテストの実行の経路**: `make test` と `make quicktest` は、どちらも `framework/makefw/makefiles/makemain.mk` の 2 フェーズの入口 (203 行目から) から `_test_run` を呼びます。.NET のテスト ディレクトリでは、`framework/makefw/makefiles/makesrc_dotnet.mk` の `_test_main` (78 行目から) が、`TESTSH` (14 行目。`$(TESTFW_HOME)/bin_internal/exec_test_dotnet.sh`) を起動します。`exec_test_dotnet.sh` は、`make test` と `make quicktest` を区別せず、常に一括で実行します。`list_tests` (51 行目から) で `dotnet test --list-tests` を実行してテストの一覧を得た後、`run_all_tests_batch` の中で `dotnet test` を 1 回だけ実行し (98〜102 行目)、TRX (テストの結果の XML) を解析してテストごとの結果を記録します。`dotnet test` が非 0 で終わった場合は、テストごとの記録を作らず、出力の全体とエラーの行をサマリーへ残して FAILED とします (106〜118 行目)。対象のプロジェクトは、`app/calc.net/test/src/CalcLib.Tests` の 1 件です。
+- **C/C++ との関係**: [Q-007](#q-007-一括実行への上限時間の適用) の回答 (A) で、C/C++ の一括実行 (`make quicktest`) には、実行の全体に「`TESTFW_TEST_TIMEOUT_SEC` + 選択したテストの件数 × 1 秒」を適用し、超えた場合はプロセス ツリーごと止めると決まっています。
+- **各案の違い**:
+    - 案 A: `dotnet test` の 1 回の実行の全体に、C/C++ の一括実行と同じ式の上限時間を適用します。件数は、`dotnet test --list-tests` が列挙したテストの数です。超えた場合は、C/C++ と同じ手段でプロセス ツリー (`dotnet` とテストのホスト `testhost`) ごと止めます。止めた後の記録は、`dotnet test` が非 0 で終わった場合の既存の動作に従い、サマリーに上限時間を超えたことを示す行を加えます。C/C++ と同じ停止の手段を共有でき、.NET の SDK の動作に依存しません。一方、テスト 1 件ごとの上限にはならず、テストごとの記録も作られません。
+
+      ```text
+      Error: dotnet test timed out after 305 seconds (TESTFW_TEST_TIMEOUT_SEC=300, 5 tests).
+      ```
+
+    - 案 B: `dotnet test` に `--blame-hang-timeout <TESTFW_TEST_TIMEOUT_SEC>s` を渡し、テスト 1 件が上限時間を超えたら、.NET の SDK がテストのホストを止めます ([dotnet test](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-test))。テスト 1 件あたりの上限という意味は、C/C++ の個別実行と一致します。一方、止めた後の TRX の内容、ダンプの生成の抑止 (`--blame-hang-dump-type none`)、既存の結果の集計との整合は、この環境では確かめていません。`dotnet` のプロセス自体が応答しなくなった場合は止まりません。
+
+      ```text
+      dotnet test --no-build ... --blame-hang-timeout 300s --blame-hang-dump-type none
+      ```
+
+- どちらの案でも、変数の名前、既定の値、無効化 (0)、不正な値の扱い、指定の単位は、C/C++ と同じです。テストの一覧の取得 (`dotnet test --list-tests`) には、C/C++ の一覧の取得 (`--gtest_list_tests`) と同じく上限時間を適用しません。
+- 最終仕様の案 (`261205-test-hang-and-bin-test-skip-design.md` の「.NET のテストの上限時間」) は、案 A の形で書いてあります。この Q の回答で確定します。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) `dotnet test` の実行の全体に、C/C++ の一括実行と同じ式の上限時間を適用し、プロセス ツリーごと止める。
+- [ ] B: `dotnet test` の `--blame-hang-timeout` で、テスト 1 件ごとに上限時間を適用する。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 動作を確かめられる手段であることと、C/C++ との仕組みの共有を優先しました。テスト 1 件ごとの上限という意味の一致は次点としました。  
+理由: `exec_test_dotnet.sh` は常に一括で実行するため、C/C++ の一括実行と同じ扱いにするのが既存の作りに合います。停止の手段 (プロセス ツリーの停止) は C/C++ のために実装するもので、.NET でも同じ手段を使えます。案 B は、SDK のオプションの動作と結果の集計への影響を確かめておらず、`dotnet` のプロセス自体の停止を防げません。
+
+**Related**
+
+[Q-006](#q-006-上限時間の既定の値)、[Q-007](#q-007-一括実行への上限時間の適用)、[Q-008](#q-008-dotnet-のテストへの上限時間の適用)、[Q-010](#q-010-上限時間の変数の名前)

@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 最終仕様 (design)
-最終更新日時: 2026-12-05 23:32:00 JST
-最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
+最終更新日時: 2026-12-06 11:33:00 JST
+最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: `261205-c-checker-followup-overview.md` (全体管理文書)、`261205-c-checker-followup-discussion.md` (検討用 Markdown)、`261205-c-checker-followup-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。上流文書の全体管理文書が存在する場合は、その再開手順に従って進行位置を確認し、決定事項を簡易 ADR で、判断の経緯を検討用 Markdown の Q&A で確認します。存在しない場合は、この文書を単体の最終仕様として扱います。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
@@ -137,13 +137,11 @@ C ソースの検査と並べ替えに使う 3 つのスクリプトについて
 
 #### 並べ替えの要否の判定
 
-> [!IMPORTANT]
-> この項は未決定です。検討用 Markdown の確認項目 Q-008 の回答で確定します。以下は、推奨の案 (これまでの動作を保つ) の形です。
-
 `Reorderer.run` は、`check_text` の指摘が 1 件もないファイルを並べ替えずに返します。`mixed-partial-group` の追加で、この動作を変えません。
 
 - 並べ替えの要否は、`mixed-partial-group` を除いた指摘の有無で判定します。
 - トップ ダウンの順に適合していて混在だけがあるファイルは、これまでどおり変更なし (終了コード 0) として扱います。混在は、`check_c_topdown.py` の警告で知らせます。
+- 並べ替えのツールは、並べ替える必要がないファイルを作業の対象にしません。混在の検出は `check_c_topdown.py` の役割とし、並べ替えの要否と関係のない理由で `reorder_c_topdown.py` の終了コードを変えません。
 
 既存のソースへの影響: 全対象 278 ファイルの混在は 0 件です (検討の時点で `mixed_partial_groups` を全ファイルへ実行して確認)。新しい警告は生じません。
 
@@ -332,7 +330,7 @@ Table: 明示して指定したファイルの扱い
 | ID | 受入条件 | 検証の手段 |
 | --- | --- | --- |
 | AC-01 | 最初の関数定義より後ろにマクロ呼び出しがあり、並べ替えが必要なファイルで、`reorder_c_topdown.py` がファイルを変更せずに停止し、終了コード 1 と、行番号を含む理由を表示する | Linux の局所テスト (`test_reorder_c_topdown.py` の追加分) |
-| AC-02 | 関数定義より前にだけマクロ呼び出しがあるファイルと、トップ ダウンの順に適合しているファイルで、`reorder_c_topdown.py` の動作が変わらない | Linux の局所テスト (同上、および既存のテストが変更なしで合格) |
+| AC-02 | 関数定義より前にだけマクロ呼び出しがあるファイルと、トップ ダウンの順に適合しているファイル (混在する部分的な分岐だけがあるファイルを含みます) で、`reorder_c_topdown.py` の動作が変わらない (混在だけがあるファイルは変更なし、終了コード 0) | Linux の局所テスト (同上、および既存のテストが変更なしで合格) |
 | AC-03 | `--verify` が、関数定義の間にあったマクロ呼び出しと関数定義の前後関係が変わった場合を不合格にし、変わらない場合を合格にする | Linux の局所テスト (`test_reorder_c_topdown.py` の追加分) |
 | AC-04 | `check_c_topdown.py` が、混在する部分的な分岐を `warning` の `mixed-partial-group` として報告し、警告だけの場合の終了コードが 0 である | Linux の局所テスト (`test_check_c_topdown.py` の追加分) |
 | AC-05 | `check_c_topdown.py` が `reorder_c_topdown.py` を import せず、`reorder_c_topdown.mixed_partial_groups` が同じ判定の結果を返す | Linux の局所テスト (既存の `MixedPartialGroupsTest` が合格)、および差分の確認 |

@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-06 11:30:06 JST
-最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
+最終更新日時: 2026-12-06 11:35:00 JST
+最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261128-reorder-topdown-conditional-blocks-backlog.md` (BL-003、BL-004、BL-008) と `261205-blank-line-migration-backlog.md` (BL-001)。削除されている場合があります。
 下流文書: `261205-c-checker-followup-discussion.md` (検討用 Markdown)、`261205-c-checker-followup-lightadr.md` (簡易 ADR)、`261205-c-checker-followup-design.md` (最終仕様)、`261205-c-checker-followup-backlog.md` (残課題一覧)。未作成の場合や、削除されている場合があります。
@@ -40,7 +40,7 @@
 - 🚫 3. 最終決定事項 (最終仕様) の作成と承認の受付
     - ✅ 3.1. `261205-c-checker-followup-design.md` の作成 (対策元の BL-003、BL-004、BL-008 を「対応中」へ更新。`261205-blank-line-migration-backlog.md` の BL-001 は、進行中の案件のファイルのため未更新)
     - ✅ 3.2. 最終仕様における受入条件と整合性の確認 (受入条件 AC-01 から AC-11 を、検証の手段と対応づけた。記載した行番号、関数名、件数は、ルート 5b6312c5 の作業ツリーで確認)
-    - 🚫 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (停止理由: 2026-12-06 11:30 に記録した追加の Q の回答を、簡易 ADR と最終仕様へ反映中。反映の後に統括が承認を依頼する) ← **CURRENT**
+    - 🚫 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (停止理由: 回答を反映した最終仕様の承認待ち。承認の依頼は統括が行う) ← **CURRENT**
 - ⏸️ 4. 承認された最終仕様に従った作業の実施
     - ⏸️ 4.1. マクロ呼び出しの扱い (最終仕様の項目 1 と項目 2。`app/general/bin/reorder_c_topdown.py`、`app/general/bin_test/test_reorder_c_topdown.py`。対策元 BL-003 を完了時に更新)
     - ⏸️ 4.2. 混在の検出と規範 (最終仕様の項目 3。判定を `check_c_topdown.py` へ移す。`app/general/bin/check_c_topdown.py`、`reorder_c_topdown.py`、`app/general/bin_test/test_check_c_topdown.py`、`app/general/docs/coding-guideline.md` の「条件付きコンパイル」と「検証」。対策元 BL-004 を完了時に更新)
@@ -110,7 +110,7 @@
 | [Q-005](261205-c-checker-followup-discussion.md#q-005-停止のメッセージの要素の表記) | 停止のメッセージの要素の表記 (BL-008) | 解決済み | Q-003 | LADR-004 |
 | [Q-006](261205-c-checker-followup-discussion.md#q-006-空行を挟むコメントと-else-の検出) | 空行を挟むコメントと else の検出 (空行の移行の BL-001) | 解決済み | なし | LADR-005 |
 | [Q-007](261205-c-checker-followup-discussion.md#q-007-並べ替えのツールでの追跡されていないファイルの扱い) | 並べ替えのツールでの、追跡されていないファイルの扱い | 解決済み | なし | LADR-006 |
-| [Q-008](261205-c-checker-followup-discussion.md#q-008-混在だけがあるファイルへの並べ替えのツールの動作) | 混在だけがあるファイルへの並べ替えのツールの動作 | 解決済み | Q-003、Q-004 | 未反映 |
+| [Q-008](261205-c-checker-followup-discussion.md#q-008-混在だけがあるファイルへの並べ替えのツールの動作) | 混在だけがあるファイルへの並べ替えのツールの動作 | 解決済み | Q-003、Q-004 | LADR-003 |
 
 ## 対象成果物と合意版
 
@@ -118,7 +118,7 @@
 
 検討用 Markdown の合意版 (第 1 ゲート): 版 1 (2026-12-05 12:39 に残懸念なしを確認)
 
-最終仕様 (design.md) の合意版 (第 2 ゲート): 未承認 (2026-12-05 16:39 に改版した版 (項目 6 を追加) の承認待ち)
+最終仕様 (design.md) の合意版 (第 2 ゲート): 未承認 (2026-12-06 11:33 に Q-008 の回答を反映した版の承認待ち)
 
 更新予定の成果物: `app/general/bin/check_c_topdown.py`、`app/general/bin/reorder_c_topdown.py`、`app/general/bin/check_c_blank_lines.py`、`app/general/bin_test/test_check_c_topdown.py`、`app/general/bin_test/test_reorder_c_topdown.py`、`app/general/bin_test/test_check_c_blank_lines.py`、`app/general/docs/coding-guideline.md` (「関数の記載順と前方宣言」の「適用範囲」、「条件付きコンパイル」、「検証」と、「処理を区切る空行」の「検証」の表)。サブモジュールへの書き込みはありません。
 
@@ -139,6 +139,7 @@
 | 2026-12-05 22:15 | 決定事項の記録 | Q-007 の回答を、簡易 ADR の LADR-006 の決定と経緯へ反映。最終仕様の「reorder_c_topdown.py の扱い」は回答と一致しており、変更なし |
 | 2026-12-05 23:32 | 追加の Q (最終仕様の案の監査) | 統括の指示により、最終仕様の案に、Q の回答で決まっていない自明でない判断が残っていないかを監査。並べ替えの要否の判定から `mixed-partial-group` を除く点を Q-008 として追加し、検討用 Markdown を版 3 にした。最終仕様の該当の項に未決定の注記を付けた。あわせて、最終仕様の項目 5 を、既存の判定と報告の単位をそのまま空行の後のコメントへ適用する形に改め、既存のソースへの影響を数え直した (27 件、すべて外部 OSS) |
 | 2026-12-06 11:30 | 追加の Q の回答の記録 | 追加の Q 1 件の回答を記録した。簡易 ADR と最終仕様へ反映する |
+| 2026-12-06 11:35 | 決定事項の記録と最終仕様の改版 (承認の前) | Q-008 A を簡易 ADR の LADR-003 の決定と経緯へ反映。最終仕様の「並べ替えの要否の判定」の未決定の注記を除き、受入条件 AC-02 に混在だけがあるファイルを明記した。最終仕様と簡易 ADR に、回答や規範から一意に導けない判断が残っていないことを点検し、追加の Q はなし。最終仕様の承認待ち (承認の依頼は統括が行う) |
 
 ## 反映と検証の記録
 

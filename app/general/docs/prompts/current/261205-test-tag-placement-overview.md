@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-06 11:30:06 JST
-最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
+最終更新日時: 2026-12-06 12:30:00 JST
+最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261130-consumable-backlog-items-phase2-backlog.md` (BL-004)、`261203-past-backlog-inventory-backlog.md` (BL-001)。削除されている場合があります。
 下流文書: `261205-test-tag-placement-discussion.md` (検討用 Markdown)、`261205-test-tag-placement-lightadr.md` (簡易 ADR)、`261205-test-tag-placement-design.md` (最終仕様)、`261205-test-tag-placement-backlog.md` (残課題一覧)。未作成の場合や、削除されている場合があります。
@@ -42,15 +42,16 @@
 - 🚫 3. 最終仕様の作成と承認の受付
     - ✅ 3.1. `261205-test-tag-placement-design.md` の作成 (対策元 backlog の状態を「対応中」へ更新)
     - ✅ 3.2. 最終仕様における受入条件と整合性の確認 (改版後の受入条件 AC-01 から AC-15 を検証の手段と対応づけ。簡易 ADR の 5 件の決定と一致)
-    - 🚫 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (停止理由: 2026-12-06 11:30 に記録した追加の Q の回答を、簡易 ADR と最終仕様へ反映中。反映の後に統括が承認を依頼する) ← **CURRENT**
+    - 🚫 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (停止理由: 回答を反映した最終仕様の承認待ち。承認の依頼は統括が行う) ← **CURRENT**
 - ⏸️ 4. 承認された最終仕様に従った作業の実施
     - ⏸️ 4.1. タグの検査の変更 (`framework/docsfw/bin_internal/text_style_jp_frontends.py` の `_find_cpp_test_comment_findings`、`_find_cpp_phase_comment_findings`、`_find_associated_test_comment_end` の置き換え。`EXPECT_*`、`ASSERT_*`、`EXPECT_CALL`、`ON_CALL` のすべてで、直前のコメントの塊、文内、文末と同じ行だけを数える) と、docsfw の単体テスト (`bin_test/test_test_comment_tag_placement.py` の新設、`bin_test/test_test_comment_subprocedures.py` と `bin/text_style_jp.py` の組み込みのテストの書き換え)
     - ⏸️ 4.2. 規則の正本と例の更新 (`framework/docsfw/docs/text_style_jp.md` のタグの置き場所の段落と `test-comment-function-paren` の保証範囲、`framework/testfw/docs/about-test-phase.md` の置き場所の規則と 4 か所の例、`app/general/docs/testing-tutorial.md` の 2 か所の例)
-    - ⏸️ 4.3. 既存のテストの移行 (折り返された確認の文の行末のタグと、`EXPECT_*`、`ASSERT_*`、`EXPECT_CALL`、`ON_CALL` の直後のコメント行のタグを、文の直前の行へ移す一時スクリプトの適用と clang-format。リポジトリごとに適用する)
-        - ⏸️ 4.3.1. ルートのリポジトリの app (案件 261205-porter-test-diagnostics の改名のコミットの後)
-        - ⏸️ 4.3.2. porter (同上)
-        - ⏸️ 4.3.3. cplat (案件 261204-managed-system と、案件 261205-porter-test-diagnostics の cplat の改名のコミットの後)
-        - ⏸️ 4.3.4. cjson、lua、sqlite、zlib、openssl、testfw
+    - ⏸️ 4.3. 既存のテストの移行 (折り返された確認の文の行末のタグと、`EXPECT_*`、`ASSERT_*`、`EXPECT_CALL`、`ON_CALL` の直後のコメント行のタグ、連鎖の途中の行のタグ (移行 4) を、文の直前の行へ移す一時スクリプトの適用と clang-format。行末のタグに続く 67 か所 (移行 3) は判断の結果に従って移す。リポジトリごとに適用する)
+        - ⏸️ 4.3.1. 移行 3 の 67 か所の列挙と判断 (`agy --dangerously-skip-permissions` の `gemini-4-hydrogen-high` へ判断だけを委譲。委譲の前に select-delegation-agent スキルで残量を確認。統括が全件を確かめ、判断が異なる箇所はユーザーに確認。一覧を「反映と検証の記録」に残す)
+        - ⏸️ 4.3.2. ルートのリポジトリの app (案件 261205-porter-test-diagnostics の改名のコミットの後)
+        - ⏸️ 4.3.3. porter (同上)
+        - ⏸️ 4.3.4. cplat (案件 261204-managed-system と、案件 261205-porter-test-diagnostics の cplat の改名のコミットの後)
+        - ⏸️ 4.3.5. cjson、lua、sqlite、zlib、openssl、testfw
     - ⏸️ 4.4. 機械的な確認 (コメントを除く差分が空、clang-format、`text_style_jp.py --mode cpp --dry-run`、`test_summary.py` の出力の前後の一致) を、変更した全ファイルに実施
     - ⏸️ 4.5. Linux の局所テスト (docsfw の単体テスト、app ごとの `make test`。cplat は実施の前に所要時間を報告) と `.warn` の確認、CI (Linux と Windows) の確認
     - ⏸️ 4.6. 受入条件への適合確認
@@ -107,9 +108,9 @@
 | [Q-006](261205-test-tag-placement-discussion.md#q-006-診断を広げる場合の調査の対象) | 診断を広げる場合の調査の対象 | 解決済み | Q-005 が案 B の場合だけ有効 | LADR-005 |
 | [Q-007](261205-test-tag-placement-discussion.md#q-007-直後のコメント行を認めない規則の適用範囲) | 直後のコメント行を認めない規則の適用範囲 | 解決済み | Q-002 の補足の解釈 | LADR-001、LADR-002、LADR-003 |
 | [Q-008](261205-test-tag-placement-discussion.md#q-008-1-つの文に複数のタグを付ける場合の置き場所) | 1 つの文に複数のタグを付ける場合の置き場所 | 解決済み | Q-002、Q-007 | LADR-006 |
-| [Q-009](261205-test-tag-placement-discussion.md#q-009-行末に収まるタグの置き場所の定め方) | 行末に収まるタグの置き場所の定め方 | 解決済み | Q-001、Q-008 | 未反映 |
-| [Q-010](261205-test-tag-placement-discussion.md#q-010-行末にタグを持つ文の直後に続くタグ付きのコメント行の扱い) | 行末にタグを持つ文の直後に続くタグ付きのコメント行の扱い | 解決済み | Q-002、Q-007、Q-008 | 未反映 |
-| [Q-011](261205-test-tag-placement-discussion.md#q-011-連鎖の途中の行に置いたタグの扱い) | 連鎖の途中の行に置いたタグの扱い | 解決済み | Q-002、Q-008 | 未反映 |
+| [Q-009](261205-test-tag-placement-discussion.md#q-009-行末に収まるタグの置き場所の定め方) | 行末に収まるタグの置き場所の定め方 | 解決済み | Q-001、Q-008 | LADR-007 |
+| [Q-010](261205-test-tag-placement-discussion.md#q-010-行末にタグを持つ文の直後に続くタグ付きのコメント行の扱い) | 行末にタグを持つ文の直後に続くタグ付きのコメント行の扱い | 解決済み | Q-002、Q-007、Q-008 | LADR-008 |
+| [Q-011](261205-test-tag-placement-discussion.md#q-011-連鎖の途中の行に置いたタグの扱い) | 連鎖の途中の行に置いたタグの扱い | 解決済み | Q-002、Q-008 | LADR-006 |
 
 ## 対象成果物と合意版
 
@@ -117,11 +118,11 @@
 
 検討用 Markdown の合意版 (第 1 ゲート): 版 2 (2026-12-05 12:41 に版 1 で残懸念なしを確認。Q-007 の追加と回答の後、2026-12-05 16:42 に版 2 で残懸念なしを再確認)
 
-最終仕様 (design.md) の合意版 (第 2 ゲート): 未承認 (2026-12-05 に Q-007 の回答 B を反映して改版した版を承認待ち)
+最終仕様 (design.md) の合意版 (第 2 ゲート): 未承認 (2026-12-06 12:30 に Q-009 から Q-011 の回答を反映して改版した版を承認待ち)
 
 更新予定の成果物: docsfw の `bin_internal/text_style_jp_frontends.py`、`bin/text_style_jp.py` (組み込みのテスト)、`bin_test/test_test_comment_tag_placement.py` (新設)、`bin_test/test_test_comment_subprocedures.py`、`docs/text_style_jp.md`。testfw の `docs/about-test-phase.md` と `test/` の 4 本。ルートの `app/general/docs/testing-tutorial.md` と、app のテストの `.cc` 55 本。cplat 208 本、porter 74 本、cjson 5 本、lua 2 本、sqlite 2 本、zlib 3 本、openssl 1 本 (合わせて 354 本。件数は 2026-12-05 の走査。着手の時点で数え直す)。一覧は最終仕様の「書き込み先のファイル」
 
-受入条件: 最終仕様の AC-01 から AC-15。検査の単体テスト (AC-01 から AC-05。`EXPECT_CALL` と `ON_CALL` の直後のコメント行の指摘と、Cleanup の `EXPECT_CALL` の扱いを含む)、全件の検査の 0 件 (AC-06)、移行の機械的な確認 (AC-07 から AC-10)、Linux の局所テスト (AC-11)、CI (AC-12)、正本と例と実装の照合 (AC-13 から AC-15)。Windows 側のセッションへの依頼はなし
+受入条件: 最終仕様の AC-01 から AC-17。検査の単体テスト (AC-01 から AC-05。`EXPECT_CALL` と `ON_CALL` の直後のコメント行の指摘と、Cleanup の `EXPECT_CALL` の扱いを含む)、全件の検査の 0 件 (AC-06)、移行の機械的な確認 (AC-07 から AC-10)、Linux の局所テスト (AC-11)、CI (AC-12)、正本と例と実装の照合 (AC-13 から AC-15)、行末のタグに続く 67 か所の判断と適用 (AC-16)、連鎖の途中の行のタグの移行 (AC-17)。Windows 側のセッションへの依頼はなし
 
 ## 経緯
 
@@ -139,6 +140,7 @@
 | 2026-12-05 17:05 | 追加の Q の回答の記録 | Q-008 A (すべて直前の行)。最終仕様の案のとおりで、簡易 ADR へ記録する (LADR-006 を新設。最終仕様は、継続行の形の廃止の注記を補った) |
 | 2026-12-05 23:28 | 追加の Q (最終仕様の監査) | 統括の依頼で、最終仕様の案に残る、回答で決まっていない判断を監査。行末に収まるタグの置き場所の定め方、行末にタグを持つ文の直後に続くタグ付きのコメント行 (67 か所) の扱い、連鎖の途中の行のタグ (5 文) の扱いを、Q-009 から Q-011 として検討用 Markdown へ追記 (版 4)。最終仕様の該当箇所に未決定の注記を置いた。回答を最終仕様に反映してから承認を依頼する |
 | 2026-12-06 11:30 | 追加の Q の回答の記録 | 追加の Q 3 件の回答を記録した。簡易 ADR と最終仕様へ反映する |
+| 2026-12-06 12:30 | 決定事項の記録と最終仕様の改版 (承認の前)、WBS の見直し | Q-009 A を LADR-007、Q-010 B を LADR-008 として追加し、Q-011 B を LADR-006 へ反映。最終仕様の未決定の注記を除き、移行 3 (67 か所を判断して移す。判断は agy の `gemini-4-hydrogen-high` に委譲し、統括が確かめる) と移行 4 (連鎖の途中の行のタグの 5 文) を加え、受入条件に AC-16 と AC-17 を追加。作業 WBS に 4.3.1 (移行 3 の判断) を加え、以降の番号を繰り下げた。回答や規範から一意に導けない判断が残っていないことを点検し、追加の Q はなし。最終仕様の承認待ち (承認の依頼は統括が行う) |
 
 ## 反映と検証の記録
 

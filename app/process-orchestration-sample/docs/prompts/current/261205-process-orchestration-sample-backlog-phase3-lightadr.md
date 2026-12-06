@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 簡易 ADR (lightadr)
-最終更新日時: 2026-12-05 16:50:00 JST
-最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
+最終更新日時: 2026-12-06 11:55:00 JST
+最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: `261205-process-orchestration-sample-backlog-phase3-overview.md` (全体管理文書)、`261205-process-orchestration-sample-backlog-phase3-discussion.md` (検討用 Markdown)。いずれも削除されている場合があります。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。上流文書の全体管理文書が存在する場合は、その再開手順に従って進行位置を確認します。存在しない場合は、この文書を単体の決定事項の記録として扱います。この文書は正式な ADR ではありません。正式な ADR への転記はユーザーが必要時に行うため、エージェントは依頼なしに転記や正式な ADR の作成・更新を行わないでください。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
@@ -21,20 +21,20 @@
 
 | 決定 ID | 題名 | 最終更新日 | 源泉 |
 | --- | --- | --- | --- |
-| [LADR-001](#ladr-001-名前付きパイプの受け付けの再開の失敗からの回復) | 名前付きパイプの受け付けの再開の失敗からの回復 | 2026-12-05 | [Q-001](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-001-受け付けの再開に失敗した場合の回復の方針)、[Q-002](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-002-完了通知の投入の失敗の扱い)、[Q-003](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-003-受け付けの失敗を利用側へ知らせる手段) |
+| [LADR-001](#ladr-001-名前付きパイプの受け付けの再開の失敗からの回復) | 名前付きパイプの受け付けの再開の失敗からの回復 | 2026-12-06 | [Q-001](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-001-受け付けの再開に失敗した場合の回復の方針)、[Q-002](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-002-完了通知の投入の失敗の扱い)、[Q-003](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-003-受け付けの失敗を利用側へ知らせる手段)、[Q-030](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-030-完了通知の投入の失敗を注入する手段) |
 | [LADR-002](#ladr-002-テストのリンクの構成) | テストのリンクの構成 | 2026-12-05 | [Q-004](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-004-mock-を使うテストと実ライブラリのリンクの構成)、[Q-005](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-005-リンクの構成の変更の範囲) |
 | [LADR-003](#ladr-003-接続相手の確認が使えない-windows-の版の扱い) | 接続相手の確認が使えない Windows の版の扱い | 2026-12-05 | [Q-006](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-006-接続相手の確認が使えない-windows-の版での扱い)、[Q-007](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-007-対応する-windows-の版の記載)、[Q-008](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-008-接続相手の確認の失敗の結果コード)、[Q-009](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-009-古い-windows-の版での実機確認) |
-| [LADR-004](#ladr-004-版の不一致の応答の届け方) | 版の不一致の応答の届け方 | 2026-12-05 | [Q-010](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-010-版の不一致の応答を確実に届ける方式)、[Q-011](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-011-版の不一致の応答の後の読み捨ての期限) |
+| [LADR-004](#ladr-004-版の不一致の応答の届け方) | 版の不一致の応答の届け方 | 2026-12-06 | [Q-010](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-010-版の不一致の応答を確実に届ける方式)、[Q-011](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-011-版の不一致の応答の後の読み捨ての期限)、[Q-031](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-031-名前付きパイプで版の不一致の応答を届ける方法) |
 | [LADR-005](#ladr-005-単体テストの条件網羅の充足の範囲) | 単体テストの条件網羅の充足の範囲 | 2026-12-05 | [Q-012](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-012-単体テストの条件網羅の充足の範囲)、[Q-013](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-013-到達できない条件の扱い) |
 | [LADR-006](#ladr-006-汎用-ipc-の-cplat_ipc-への移設) | 汎用 IPC の cplat_ipc への移設 | 2026-12-05 | [Q-014](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-014-汎用-ipc-を-cplat-へ移す際の格納先)、[Q-015](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-015-別の-dll-に収める範囲)、[Q-016](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-016-別の-dll-の名前)、[Q-017](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-017-この案件で扱う範囲)、[Q-023](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-023-公開関数の呼び出し規約)、[Q-026](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-026-libcplat_ipc-の実行時の配置)、[Q-027](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-027-一括のヘッダーへの取り込み) |
-| [LADR-007](#ladr-007-移設の進め方と検証の範囲) | 移設の進め方と検証の範囲 | 2026-12-05 | [Q-018](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-018-移設と不具合の修正の順序)、[Q-019](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-019-機能仕様の要件-id-と-uuid-の扱い)、[Q-020](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-020-テストの分け方)、[Q-021](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-021-windows-の検証の範囲)、[Q-028](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-028-最終仕様の段階の分け方) |
-| [LADR-008](#ladr-008-移設の前に行う-cplat-の規範への適合) | 移設の前に行う cplat の規範への適合 | 2026-12-05 | [Q-022](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-022-移設の際のメモリの確保の関数の扱い)、[Q-024](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-024-cplat-と重なる処理の整理) |
+| [LADR-007](#ladr-007-移設の進め方と検証の範囲) | 移設の進め方と検証の範囲 | 2026-12-06 | [Q-018](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-018-移設と不具合の修正の順序)、[Q-019](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-019-機能仕様の要件-id-と-uuid-の扱い)、[Q-020](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-020-テストの分け方)、[Q-021](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-021-windows-の検証の範囲)、[Q-028](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-028-最終仕様の段階の分け方)、[Q-032](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-032-成果物の承認の単位) |
+| [LADR-008](#ladr-008-移設の前に行う-cplat-の規範への適合) | 移設の前に行う cplat の規範への適合 | 2026-12-06 | [Q-022](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-022-移設の際のメモリの確保の関数の扱い)、[Q-024](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-024-cplat-と重なる処理の整理)、[Q-029](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-029-メモリの確保の関数を置き換える時期) |
 | [LADR-009](#ladr-009-cplat_ipc-の公開関数の-mock) | cplat_ipc の公開関数の mock | 2026-12-05 | [Q-025](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-025-cplat_ipc-の公開関数の-mock-の置き場所) |
 
 ## LADR-001 名前付きパイプの受け付けの再開の失敗からの回復
 
 決定者: Tetsuo Honda  
-最終更新日: 2026-12-05
+最終更新日: 2026-12-06
 
 ### 背景と課題
 
@@ -46,12 +46,14 @@ Windows の名前付きパイプのサーバーは、接続を 1 つ受け付け
 - 同じ関数の `ERROR_PIPE_CONNECTED` の経路 (同 1062 行) は、`PostQueuedCompletionStatus` の戻り値を検査しません。この投入が失敗した場合に受け付けが止まることは、コードの読み取りからの推測で、実際の発生は未確認です。
 - I/O スレッドは、`reactor_wait` を 100 ミリ秒の区切り (`k_idle_sweep_slice`) で繰り返し呼びます (`prod/libsrc/process_orchestration/ipc/ipc_server.c` の 640 行)。詳細エラーの受け取り先には `NULL` を渡します。
 - IPC 層 (`ipc_server.c`、`ipc_transport_pipe_windows.c`) には、トレースやログを出力する経路がありません。公開ヘッダー `prod/include/process_orchestration/ipc.h` のサーバーのオプションは、エラーを通知するコールバックを持ちません。
+- パイプのインスタンスの作成の失敗は、`mock_cplat` の `CreateNamedPipeU` で注入できます。`PostQueuedCompletionStatus` の失敗の経路へ入るのに要る `ConnectNamedPipe` と `PostQueuedCompletionStatus` の mock は、testfw にありません (ルート 71e500cb で確認)。
 
 ### 決定
 
 - リアクターに「受け付けが止まっている」状態を持たせ、次の `reactor_wait` の先頭で受け付けの再開を再試行します。既存の接続は維持します。`reactor_drain` の開始後は受け付けを再開しない、という既存の契約は維持します。
 - `PostQueuedCompletionStatus` の失敗も、この案件の範囲に含めます。失敗を検査し、受け付けの再開の失敗と同じ回復の経路 (パイプを閉じ、受け付けが止まった状態として再試行する) で扱います。
 - 受け付けの失敗は、利用側へ知らせません。公開 API は変えません。
+- `PostQueuedCompletionStatus` の失敗からの回復は、testfw の `mock_windows` に `ConnectNamedPipe` と `PostQueuedCompletionStatus` の mock を追加し、テストで確かめます。testfw への書き込みは、testfw へ書き込むほかの案件のコミットの後に行います。条件網羅の充足 (LADR-005) で、OS の API の失敗の注入に足りない mock が見つかった場合も、同じ規則で testfw へ追加します。
 
 ### 経緯
 
@@ -60,6 +62,7 @@ Windows の名前付きパイプのサーバーは、接続を 1 つ受け付け
 | 2026-12-05 09:23 | [Q-001](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-001-受け付けの再開に失敗した場合の回復の方針) | A: 受け付けの停止を記録し、次の `reactor_wait` で再試行する。既存の接続は維持する (推奨) | なし | 新規に決定 |
 | 2026-12-05 09:23 | [Q-002](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-002-完了通知の投入の失敗の扱い) | A: この案件に含め、受け付けの再開の失敗と同じ回復の経路で扱う (推奨) | なし | 決定を補足 (完了通知の投入の失敗を範囲に追加) |
 | 2026-12-05 09:23 | [Q-003](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-003-受け付けの失敗を利用側へ知らせる手段) | A: 利用側へは知らせず、再試行による回復だけにする。公開 API は変えない (この Q に推奨はなし) | なし | 決定を補足 (通知の手段を追加しないことを追加) |
+| 2026-12-06 11:25 | [Q-030](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-030-完了通知の投入の失敗を注入する手段) | A: testfw に `ConnectNamedPipe` と `PostQueuedCompletionStatus` の mock を追加し、テストで確かめる (推奨) | なし | 決定を補足 (失敗の注入の手段と、不足する mock の扱いを追加) |
 
 ## LADR-002 テストのリンクの構成
 
@@ -126,7 +129,7 @@ Windows の既定のトランスポートは Unix ドメイン ソケットで�
 ## LADR-004 版の不一致の応答の届け方
 
 決定者: Tetsuo Honda  
-最終更新日: 2026-12-05
+最終更新日: 2026-12-06
 
 ### 背景と課題
 
@@ -139,12 +142,13 @@ Windows の既定のトランスポートは Unix ドメイン ソケットで�
 - 版の不一致のテスト (`IpcLinuxRawTest.VersionMismatchIsReportedThenClosed`) は Linux だけで、Windows での失敗は観測していません。名前付きパイプで同じ事象が起きるかは未確認です。
 - トランスポートの操作の表 (`prod/include_internal/process_orchestration/ipc_transport.h`) には、送信側だけを閉じる操作がありません。
 - サーバーには、1 要求の送受信の期限 `io_timeout` (既定 5 秒) があり、超えた接続は I/O スレッドの見回りで閉じられます。
+- 名前付きパイプには、送信側だけを閉じる OS の操作がありません。名前付きパイプの接続を閉じる処理 (`ipc_transport_pipe_windows.c` の `pipe_win_conn_close`) は、`CancelIoEx` の後に `CloseHandle` を呼び、`FlushFileBuffers` と `DisconnectNamedPipe` は呼びません。サーバーの受信は、I/O スレッドの 1 本が全接続を扱います。
 - 未読のデータを残して閉じた場合の動作の根拠は、[RFC 2525 の 2.17](https://www.rfc-editor.org/rfc/rfc2525#section-2.17) と [Graceful Shutdown, Linger Options, and Socket Closure](https://learn.microsoft.com/en-us/windows/win32/winsock/graceful-shutdown-linger-options-and-socket-closure-2) です。
 
 ### 決定
 
 - 版の不一致の応答の後に、送信側だけを閉じ、相手が閉じるか期限が来るまで受信を読み捨ててから、接続を閉じます。
-- トランスポートの操作の表に、送信側を閉じる操作を追加し、3 つのトランスポート (Linux の Unix ドメイン ソケット、Windows の Unix ドメイン ソケット、名前付きパイプ) に実装します。
+- トランスポートの操作の表に、送信側を閉じる操作を追加し、3 つのトランスポート (Linux の Unix ドメイン ソケット、Windows の Unix ドメイン ソケット、名前付きパイプ) に実装します。名前付きパイプの送信側を閉じる操作は、何もせずに成功を返し、期限付きの読み捨てだけを行います。`FlushFileBuffers` による相手の読み取りの待機は行いません。
 - 読み捨ての期限は、既存の `io_timeout` を使います。新しい設定と公開 API の変更は加えません。
 - Windows の版の不一致のテストを加えて確かめます。
 
@@ -154,6 +158,7 @@ Windows の既定のトランスポートは Unix ドメイン ソケットで�
 | --- | --- | --- | --- | --- |
 | 2026-12-05 09:23 | [Q-010](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-010-版の不一致の応答を確実に届ける方式) | A: 応答の後に送信側を閉じ、期限付きで読み捨ててから閉じる。3 つのトランスポートに実装する (推奨) | なし | 新規に決定 |
 | 2026-12-05 09:23 | [Q-011](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-011-版の不一致の応答の後の読み捨ての期限) | A: 既存の `io_timeout` を使う (推奨) | なし | 決定を補足 (読み捨ての期限を追加) |
+| 2026-12-06 11:25 | [Q-031](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-031-名前付きパイプで版の不一致の応答を届ける方法) | A: 送信側を閉じる操作は何もせず、期限付きの読み捨てだけを行う (推奨) | なし | 決定を補足 (名前付きパイプの実装を追加) |
 
 ## LADR-005 単体テストの条件網羅の充足の範囲
 
@@ -228,7 +233,7 @@ Windows の既定のトランスポートは Unix ドメイン ソケットで�
 ## LADR-007 移設の進め方と検証の範囲
 
 決定者: Tetsuo Honda  
-最終更新日: 2026-12-05
+最終更新日: 2026-12-06
 
 ### 背景と課題
 
@@ -245,7 +250,8 @@ Windows の既定のトランスポートは Unix ドメイン ソケットで�
 ### 決定
 
 - 先に、この app の中で不具合を直し、テストの合格を確かめます。その後に、振る舞いを変えずに `cplat_ipc` へ移します。
-- 最終仕様は、「修正の段階」(不具合の修正と条件網羅の充足) と「移設の段階」の 2 つに分けます。修正の段階の最終仕様を先に作成して承認を受け、移設の段階の最終仕様は後で作成して、あらためて承認を受けます。
+- 最終仕様は、「修正の段階」(不具合の修正、メモリの確保の関数の置き換え、条件網羅の充足) と「移設の段階」の 2 つに分けます。修正の段階の最終仕様を先に作成して承認を受け、移設の段階の最終仕様は後で作成して、あらためて承認を受けます。
+- 成果物の承認 (第 3 ゲート) は 1 回にまとめ、移設の段階の完了時に、案件全体 (修正の段階と移設の段階) の成果物について受けます。修正の段階の完了時には成果物の承認を受けず、対策元の項目の状態は、移設の段階の完了まで「対応中」のままにします。
 - 全体としては cplat であり、カテゴリ ipc だけが cplat のサブ DLL である、という概念で扱います。
 - 機能仕様の要件 ID と UUID は、cplat の側で新しく採番します。この app の仕様は、cplat の仕様を参照する形にします。
 - IPC のテストの 7 ディレクトリを cplat の `test/src/libcplat_ipcTest/` へ移し、`cplat_ipc` の公開シンボルの確認を加えます。この app には、`orchestratorClientTest` と結合テストを残します。
@@ -260,11 +266,12 @@ Windows の既定のトランスポートは Unix ドメイン ソケットで�
 | 2026-12-05 09:38 | [Q-020](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-020-テストの分け方) | A: IPC のテストを cplat の `libcplat_ipcTest` へ移し、この app にはオーケストレーターと結合のテストを残す (推奨) | なし | 決定を補足 (テストの分け方を追加) |
 | 2026-12-05 09:38 | [Q-021](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-021-windows-の検証の範囲) | A: `cplat_ipc` のテスト、`exportTest`、この app のテストだけを実行し、全体は CI に任せる (推奨) | なし | 決定を補足 (Windows の検証の範囲を追加) |
 | 2026-12-05 16:31 | [Q-028](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-028-最終仕様の段階の分け方) | A: 2 つの段階に分け、修正の段階の最終仕様を先に作成して承認を受ける (推奨) | なし | 決定を補足 (最終仕様の段階の分け方を追加) |
+| 2026-12-06 11:25 | [Q-032](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-032-成果物の承認の単位) | B: 1 回にまとめ、移設の段階の完了時に、案件全体の成果物の承認を受ける (推奨は A: 2 回に分ける) | なし | 決定を補足 (成果物の承認の単位を追加) |
 
 ## LADR-008 移設の前に行う cplat の規範への適合
 
 決定者: Tetsuo Honda  
-最終更新日: 2026-12-05
+最終更新日: 2026-12-06
 
 ### 背景と課題
 
@@ -293,10 +300,12 @@ Table: cplat と重なる処理と置き換え先
 | 所有者だけに許可するセキュリティ属性の作成 (Windows) | `ipc_win_security.c` の `pos_ipc_win_make_owner_security` (90 行)。呼び出しは `ipc_transport_pipe_windows.c` の 1003 行、`ipc_transport_unix_windows.c` の 1351 行 | なし | 置き換えない。残課題 |
 
 - 上の表のほかに重なる処理があるかの網羅の調査は、行っていません。
+- 確保の失敗の注入に関わる記述は、IPC とオーケストレーターのテストの 7 ディレクトリに約 49 行あります (検索による概算)。Windows では、`mock_cplat` を使うテストは cplat のインポート ライブラリをリンクできず、`ipcTransportPipeWindowsTest` と同じ形 (IPC のソースの直接の取り込みと `/DCPLAT_STATIC`) にする必要があります。
+- オーケストレーターのソース (`prod/libsrc/process_orchestration/orchestrator/orchestrator_client.c`) にも確保の関数の呼び出しを含む行が 2 行ありますが、移設の対象ではありません。
 
 ### 決定
 
-- メモリの確保の関数は、移設の前に、この app の中で `cplat_*` へ置き換えてテストを通し、その後に移します。
+- メモリの確保の関数は、移設の前に、この app の中で `cplat_*` へ置き換えてテストを通し、その後に移します。置き換えは修正の段階の中で、不具合の修正 (BL-003、BL-008、BL-010) の後、条件網羅の充足 (BL-009) の前に行います。条件網羅の充足で書く確保の失敗のテストは、最初から `mock_cplat` で注入します。
 - cplat と重なる処理は、cplat の公開 API で置き換えられる部分だけ、移設の際に置き換えます。`cplat_ipc` は cplat の公開関数だけを利用し、cplat の内部ヘッダーは使いません。
 - 公開関数の不足などで置き換えられない部分は、残課題とします (`261205-process-orchestration-sample-backlog-phase3-backlog.md` の BL-001 から BL-003)。
 
@@ -306,6 +315,7 @@ Table: cplat と重なる処理と置き換え先
 | --- | --- | --- | --- | --- |
 | 2026-12-05 16:31 | [Q-022](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-022-移設の際のメモリの確保の関数の扱い) | C: 移設の前に、この app の中で置き換えてテストを通し、その後に移す (推奨) | なし | 新規に決定 |
 | 2026-12-05 16:31 | [Q-024](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-024-cplat-と重なる処理の整理) | B: cplat の公開 API で置き換えられる部分だけ、置き換える (推奨は A: そのまま移し、重なりの整理は残課題にする) | 「cplat + cplat_ipc = 全機能であり、cplat の公開関数のみを利用すべきだから。ただし、公開関数に不足があるなど、最終的に整理が必要な課題が残る場合は、残課題とする。」 | 決定を補足 (重なる処理の置き換えと、置き換えられない部分の残課題への記録を追加) |
+| 2026-12-06 11:25 | [Q-029](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-029-メモリの確保の関数を置き換える時期) | B: 修正の段階の中で、不具合の修正の後、条件網羅の充足の前に行う (推奨) | なし | 決定を補足 (置き換えの時期を追加) |
 
 ## LADR-009 cplat_ipc の公開関数の mock
 
