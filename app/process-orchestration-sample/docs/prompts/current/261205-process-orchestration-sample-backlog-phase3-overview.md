@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-05 23:50:00 JST
+最終更新日時: 2026-12-06 11:31:20 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261130-process-orchestration-sample-remaining-backlog-backlog.md` (BL-003、BL-005、BL-007、BL-008、BL-009、BL-010)。削除されている場合があります。
@@ -42,7 +42,7 @@
 - 🚫 3. 最終決定事項 (最終仕様) の作成と承認の受付 (修正の段階)
     - ✅ 3.1. `261205-process-orchestration-sample-backlog-phase3-design.md` の作成 (修正の段階。対策元の BL-003、BL-007、BL-008、BL-009、BL-010 の状態を「対応中」へ更新)
     - ✅ 3.2. 最終仕様における受入条件と整合性の確認 (受入条件は AC-01 から AC-19。簡易 ADR の LADR-001 から LADR-005 と一致)
-    - 🚫 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート。修正の段階)。停止理由: 追加した [Q-029](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-029-メモリの確保の関数を置き換える時期) から [Q-032](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-032-成果物の承認の単位) の回答待ち。回答を最終仕様に反映してから承認を依頼する ← **CURRENT**
+    - 🚫 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート。修正の段階) (停止理由: 2026-12-06 11:31 に記録した追加の Q の回答を、簡易 ADR と最終仕様へ反映中。反映の後に統括が承認を依頼する) ← **CURRENT**
 - ⏸️ 4. 承認された最終仕様に従った作業の実施 (修正の段階)
     - ⏸️ 4.1. テストのリンクの構成の変更 (F1、BL-007。`test/makepart.mk` と、各テストの `makepart.mk`。`ipcUnitTest` と `orchestrationE2ETest` には `makepart.mk` を新設)。ほかの項目のテストの追加より先に行う
     - ⏸️ 4.2. testfw の mock の追加 (F2 の前提。`framework/testfw/include/mock_windows.h` と対応する実装へ、`ConnectNamedPipe` と `PostQueuedCompletionStatus` を追加)。testfw へ書き込むほかの案件のコミットの後に行う
@@ -177,10 +177,10 @@ Table: 移設に関する未決の事項
 | [Q-026](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-026-libcplat_ipc-の実行時の配置) | libcplat_ipc の実行時の配置 | 解決済み | Q-014、Q-027 | LADR-006 |
 | [Q-027](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-027-一括のヘッダーへの取り込み) | 一括のヘッダーへの取り込み | 解決済み | Q-019、Q-026 | LADR-006 |
 | [Q-028](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-028-最終仕様の段階の分け方) | 最終仕様の段階の分け方 | 解決済み | Q-017、Q-018、Q-022 から Q-027 | LADR-007 |
-| [Q-029](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-029-メモリの確保の関数を置き換える時期) | メモリの確保の関数を置き換える時期 | 未回答 | Q-004、Q-012、Q-018、Q-022、Q-028 | 未反映 |
-| [Q-030](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-030-完了通知の投入の失敗を注入する手段) | 完了通知の投入の失敗を注入する手段 | 未回答 | Q-001、Q-002、Q-005 | 未反映 |
-| [Q-031](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-031-名前付きパイプで版の不一致の応答を届ける方法) | 名前付きパイプで版の不一致の応答を届ける方法 | 未回答 | Q-010、Q-011 | 未反映 |
-| [Q-032](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-032-成果物の承認の単位) | 成果物の承認の単位 | 未回答 | Q-028 | 未反映 |
+| [Q-029](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-029-メモリの確保の関数を置き換える時期) | メモリの確保の関数を置き換える時期 | 解決済み | Q-004、Q-012、Q-018、Q-022、Q-028 | 未反映 |
+| [Q-030](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-030-完了通知の投入の失敗を注入する手段) | 完了通知の投入の失敗を注入する手段 | 解決済み | Q-001、Q-002、Q-005 | 未反映 |
+| [Q-031](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-031-名前付きパイプで版の不一致の応答を届ける方法) | 名前付きパイプで版の不一致の応答を届ける方法 | 解決済み | Q-010、Q-011 | 未反映 |
+| [Q-032](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-032-成果物の承認の単位) | 成果物の承認の単位 | 解決済み | Q-028 | 未反映 |
 
 ## 対象成果物と合意版
 
@@ -216,6 +216,7 @@ Table: 移設に関する未決の事項
 | 2026-12-05 17:05 | 第 1 ゲートの通過 | 全 Q が解決済みで、修正の段階に残懸念がないことを確認。検討用 Markdown の合意版は版 4 |
 | 2026-12-05 17:12 | 最終仕様の作成と作業 WBS の見直し | 修正の段階の最終仕様 (`261205-process-orchestration-sample-backlog-phase3-design.md`) を作成。作業 WBS を、修正の段階 (項目 3 から 5) と移設の段階 (項目 6 から 8) に分けた。修正の段階で `framework/testfw` に mock を 2 つ追加することが分かり、並行する案件との関係に反映。対策元の BL-003、BL-007、BL-008、BL-009、BL-010 を「対応中」に更新。第 2 ゲート (修正の段階) の承認待ち |
 | 2026-12-05 23:50 | 最終仕様の監査と追加の Q | ユーザーの指示「自明なもののみ承認時に扱えます。Q の作成を」を受け、修正の段階の最終仕様の案を監査。回答から一意に決まらない判断を 4 件見つけ、Q-029 (メモリの確保の関数を置き換える時期)、Q-030 (完了通知の投入の失敗を注入する手段)、Q-031 (名前付きパイプで版の不一致の応答を届ける方法)、Q-032 (成果物の承認の単位) として追記し、検討用 Markdown を版 5 にした。最終仕様の該当箇所に、未決定の注記を付けた。案件 porter-test-diagnostics が `ipcUnitTest.cc` を 3 本に分割することを、最終仕様の並行する案件との関係に反映。移設の段階だけに関わる未決の判断は、作業 WBS の 6.1 に一覧で残した |
+| 2026-12-06 11:31 | 追加の Q の回答の記録 | 追加の Q 4 件の回答を記録した。簡易 ADR と最終仕様へ反映する |
 
 ## 反映と検証の記録
 
