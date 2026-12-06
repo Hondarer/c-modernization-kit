@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-06 13:28:40 JST
+最終更新日時: 2026-12-06 13:51:35 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261128-reorder-topdown-conditional-blocks-backlog.md` (BL-005、BL-006、BL-007) と `../../../../cplat/docs/prompts/current/261130-cplat-account-session-backlog.md` (BL-003)。削除されている場合があります。
@@ -108,6 +108,9 @@
 | [Q-005](261205-checker-run-workflow-discussion.md#q-005-doxygen-の句読点の規則を手順へ組み込む範囲) | Doxygen の句読点の規則を手順へ組み込む範囲 (cplat の BL-003) | 解決済み | Q-006 | [LADR-005](261205-checker-run-workflow-lightadr.md#ladr-005-doxygen-の句読点の規則を手順へ組み込む範囲) |
 | [Q-006](261205-checker-run-workflow-discussion.md#q-006-ソースへの-text_style_jp-の実行を-agentsmd-に書くか) | ソースへの text_style_jp の実行を AGENTS.md に書くか (cplat の BL-003) | 解決済み | Q-005、Q-003 | [LADR-006](261205-checker-run-workflow-lightadr.md#ladr-006-ソースへの-text_style_jp-の実行の-agentsmd-への記載) |
 | [Q-007](261205-checker-run-workflow-discussion.md#q-007-追跡されていない新規の-c-ファイルの編集時の扱い) | 追跡されていない新規の .c ファイルの編集時の扱い | 解決済み | Q-003、Q-004 | [LADR-007](261205-checker-run-workflow-lightadr.md#ladr-007-追跡されていない新規の-c-ファイルの編集時の検査)、[LADR-003](261205-checker-run-workflow-lightadr.md#ladr-003-エージェントに実行を促す記載の置き場所) |
+| [Q-008](261205-checker-run-workflow-discussion.md#q-008-追跡されていないファイルの検査を実施の規則にも書くか) | 追跡されていないファイルの検査を「実施の規則」にも書くか | 解決済み | Q-007 | 未反映 |
+| [Q-009](261205-checker-run-workflow-discussion.md#q-009-ソースへの-text_style_jp-の合格の基準) | ソースへの text_style_jp の合格の基準 | 解決済み | Q-005 | 未反映 |
+| [Q-010](261205-checker-run-workflow-discussion.md#q-010-ソースに残る句読点の規則の既存の指摘の扱い) | ソースに残る句読点の規則の既存の指摘の扱い (cplat の BL-003) | 解決済み | Q-009 | 未反映 |
 
 ## 対象成果物と合意版
 
@@ -137,6 +140,7 @@
 | 2026-12-06 06:51 | 承認の際の判断の点検 | ユーザーの指示 (承認の際に扱えるのは自明なものだけ) により、最終仕様の案に回答で決まっていない判断が残っていないかを点検した。項目 1 から項目 5 の内容、文案の要素、コミットの順序は、いずれも Q-001 から Q-007 の回答と規範から導けるため、追加の Q はない |
 | 2026-12-06 13:20 | 最終仕様の承認 (第 2 ゲート) | ユーザーが最終仕様を承認。前提の案件 261205-c-checker-followup のコミット 1 (1122439c) は済んでいる。規範とスキルの文書の変更を grok へ委譲し、統括がレビュー、検証、コミットを行う |
 | 2026-12-06 13:28 | 規範とスキルの変更と機械的検証 | grok (grok コマンド) が 5 ファイルを変更し、統括がレビュー。項目 3 は、要件の「「検証」と「実施の規則」を参照させる」に合わせ、文案に「実施の規則」を加えた (文案は「検証」だけを挙げていた)。AC-03 (追跡されていない違反のある新規の `.c` でエラー 3 件、終了コード 1)、AC-04 (全件で 278 ファイル、エラー 0 件、警告 0 件、終了コード 0)、AC-08 (修正前の `account.h` で 5 件、現在 0 件)、AC-09 (`make skills` の後、射影先と正本が一致)、AC-10 (5 ファイルの指摘 0 件) を確認。対策元の BL-005、BL-006、BL-007 (`261128-reorder-topdown-conditional-blocks-backlog.md`) と BL-003 (`261130-cplat-account-session-backlog.md`) を対策済みへ更新。残課題一覧を作成 (範囲外の気付きなし)。AC-11 のため CI を起動 |
+| 2026-12-06 13:51 | 追加の Q の回答の記録 | Q-008 から Q-010 の回答を記録した (0 件)。この 3 問は、最終仕様の案の点検で追加した後に回答を得ないまま、統括が最終仕様を承認できる状態と誤って報告し、承認と実装 (2787f2af) まで進めていた。Q-008 A は実装した文 (案 B) の削除、Q-009 B は実装と一致、Q-010 B は範囲の拡大 (全 app と framework のソースの句読点の指摘の修正) になる。簡易 ADR と最終仕様へ反映し、範囲の変わった最終仕様の承認を改めて依頼する |
 
 ## 反映と検証の記録
 
