@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 最終仕様 (design)
-最終更新日時: 2026-12-05 16:55:00 JST
+最終更新日時: 2026-12-06 14:53:39 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: `261205-checker-run-workflow-overview.md` (全体管理文書)、`261205-checker-run-workflow-discussion.md` (検討用 Markdown)、`261205-checker-run-workflow-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
@@ -80,21 +80,18 @@ Table: 対策する残課題
 規範の「実施の規則」に、次の内容を加えます。ファイル全体を適合させる現行の規則 (エラーと警告を 0 件にする) は変えません。
 
 - `check_c_topdown.py` の既存の違反を含むファイルを編集する場合は、並べ替えを先に行い、機能の変更と別の差分 (別のコミット) に分ける。
-- 新規に作成して Git で追跡されていないファイルも、ファイルを明示して指定して検査する (項目 3 の前提と同じ内容を、規則の側にも示す)。
+- 1 項目めは、「そのファイルを指定して」実行することだけを明確にします。追跡されていない新規のファイルの扱いは、規範の「適用範囲」(案件 261205-c-checker-followup が記載) の 1 か所で管理し、「実施の規則」には書きません ([Q-008](261205-checker-run-workflow-discussion.md#q-008-追跡されていないファイルの検査を実施の規則にも書くか) の回答 A)。
 
 文案 (「実施の規則」の 1 項目めの差し替えと、項目の追加):
 
 ```markdown
-- 対象の `.c` ファイルを新規作成または編集した場合は、そのファイルを指定して `check_c_topdown.py` を実行し、エラーと警告を 0 件にします。新規に作成して Git で追跡されていないファイルも、ファイルを指定すれば検査されます。
+- 対象の `.c` ファイルを新規作成または編集した場合は、そのファイルを指定して `check_c_topdown.py` を実行し、エラーと警告を 0 件にします。
 - 既存の違反を含むファイルを編集する場合は、並べ替えを先に行い、機能の変更とは別の差分 (別のコミット) に分けます。
 ```
 
 > [!NOTE]
 > 並べ替えの差分は `reorder_c_topdown.py --verify` で等価性を機械的に確かめられます。機能の変更と分けると、レビューでは機能の変更だけを読めば済みます。  
 > コミットの実行そのものは、従来どおりユーザーの指示に従います。この項目は、差分の分け方だけを定めます。
-
-> [!IMPORTANT]
-> 「追跡されていないファイルも、ファイルを指定すれば検査されます」は、案件 261205-c-checker-followup が行う `check_c_topdown.py` の変更 (明示して指定したファイルは、Git で追跡されていなくても、ignore の対象でなくシンボリック リンクでもなければ検査する) を前提にします。この文は、その変更のコミットの後に書き込みます。
 
 ### 項目 2: 統合の前の全件の検査
 
@@ -190,6 +187,8 @@ Doxygen コメントを作成・変更したソースとヘッダーには、`do
 > [!NOTE]
 > この手順は `--dry-run` による検出だけを定めます。指摘があった場合は、規則に従ってコメントを直します。
 
+合格の基準は、すべてのルールの指摘が 0 件であることです ([Q-009](261205-checker-run-workflow-discussion.md#q-009-ソースへの-text_style_jp-の合格の基準) の回答 B)。Doxygen コメントを変えたファイルでは、句読点以外のルール (括弧の内側の空白、辞書による置き換えなど) の既存の指摘も、その担当が直します。
+
 ### 項目 5: スキルの同期
 
 2 つのスキルの正本を変更した後、`app/general/docs/skill-sync.md` の「追加と更新」の手順に従います。
@@ -200,19 +199,41 @@ Doxygen コメントを作成・変更したソースとヘッダーには、`do
 
 生成されたルート側のファイルは、直接編集しません。Windows のコピーは、Windows 側で `make skills` を実行した時点で更新されます。
 
+### 項目 6: 句読点の規則の既存の指摘の修正
+
+[Q-010](261205-checker-run-workflow-discussion.md#q-010-ソースに残る句読点の規則の既存の指摘の扱い) の回答 B により、統合ワークスペースとすべてのサブモジュールの、Git で追跡されているソースとヘッダーを走査し、`doxygen-inline-arg-punctuation-spacing` の指摘をすべて直します。
+
+Table: 句読点の規則の既存の指摘 (2026-12-06 に、統合ワークスペースとサブモジュールの Git で追跡されているソースとヘッダー 2,310 ファイルへ、1 ファイルずつ `text_style_jp.py --dry-run` を実行した結果)
+
+| ファイル | 件数 | リポジトリ |
+| --- | --- | --- |
+| `app/cplat/prod/libsrc/cplat/account/account_lsa_windows.c` | 2 | app/cplat |
+| `app/cplat/prod/libsrc/cplat/service/service_linux.c` | 2 | app/cplat |
+| `app/cplat/prod/include_internal/cplat/base/wait_deadline.h` | 1 | app/cplat |
+| `app/string-catalog-sample/prod/src/cmd/string-catalog-library-sample/string-catalog-library-sample.c` | 2 | ルート |
+
+- 修正は、`@p` などのコマンドの引数と日本語の句読点の間への半角空白の挿入だけです。`text_style_jp.py --in-place` の対象のファイルの、ほかのルールの指摘も 0 件にします (項目 4 の合格の基準と同じ。上の 4 ファイルは、ほかのルールの指摘がありません)。
+- 外部由来の配布物 (外部 OSS など) とビルドが生成する成果物は、ルートの `AGENTS.md` の「共通の実装条件」により手動変更の対象外のため、直しません。上の走査では、該当するファイルに指摘はありませんでした。
+- `service_linux.c` は、案件 261204-managed-system が作業 4.8 で置き換えます。この 2 件は、同案件の置き換えの後に、置き換えた後のファイルで走査し直して直します (同案件の作業中は書き込みません)。
+- 修正の後に、同じ走査をやり直し、指摘が 0 件であることを確かめます。
+
 ## 書き込み先のファイル
 
-すべてルートのリポジトリのファイルです。サブモジュールへの書き込みはありません。
+項目 1 から 5 はルートのリポジトリのファイルです。項目 6 は、ルートの `app/string-catalog-sample` と、サブモジュール `app/cplat` のソースとヘッダーに書き込みます。
 
 Table: 書き込み先のファイル
 
 | ファイル | 種別 | 変更の内容 | 項目 |
 | --- | --- | --- | --- |
-| `app/general/docs/coding-guideline.md` | 変更 | 「関数の記載順と前方宣言」の「実施の規則」(1 項目めの差し替えと 1 項目の追加)、句読点の節の `[!WARNING]` の注記 | 1、4 |
+| `app/general/docs/coding-guideline.md` | 変更 | 「関数の記載順と前方宣言」の「実施の規則」(1 項目めの「そのファイルを指定して」への変更と 1 項目の追加)、句読点の節の `[!WARNING]` の注記 | 1、4 |
 | `app/general/docs/workspace-agent-workflow.md` | 変更 | 「ソースの変更」への、統合の前の全件の検査の追加 | 2 |
 | `app/general/docs/doxygen-comment-guideline.md` | 変更 | 「整形と生成確認」への 1 項目の追加 | 4 |
 | `app/general/.agents/skills/check-coding-guideline/SKILL.md` | 変更 | 実行の契機の追加 | 3 |
 | `app/general/.agents/skills/maintain-doxygen-comment/SKILL.md` | 変更 | 案内と手順の追加 | 4 |
+| `app/cplat/prod/libsrc/cplat/account/account_lsa_windows.c` | 変更 | Doxygen コメントの句読点の前の半角空白 | 6 |
+| `app/cplat/prod/libsrc/cplat/service/service_linux.c` | 変更 | 同上 (案件 261204-managed-system の置き換えの後) | 6 |
+| `app/cplat/prod/include_internal/cplat/base/wait_deadline.h` | 変更 | 同上 | 6 |
+| `app/string-catalog-sample/prod/src/cmd/string-catalog-library-sample/string-catalog-library-sample.c` | 変更 | 同上 | 6 |
 
 検討文書と残課題一覧 (この案件の全体管理文書、簡易 ADR、対策元の 2 つの残課題一覧) は、進行に応じて更新します。対策元の `261130-cplat-account-session-backlog.md` は `app/cplat` のサブモジュールにあり、状態と経緯の更新だけを行います。
 
@@ -243,13 +264,17 @@ Table: 並行する案件と重なるファイル
 
 このため、案件 261205-c-checker-followup のコミットを先にし、この案件はその後に着手します。先にこの案件を書き込むと、規範とスキルが、まだ存在しない動作を述べることになります。
 
+### 項目 6 の書き込みの順序
+
+`app/cplat` の 3 ファイルは、案件 261204-managed-system が並行して `app/cplat` に書き込むため、同案件の作業 4.8 (`service_linux.c` の置き換え) の後に書き込み、`app/cplat` のコミットは同案件のコミットと直列にします。`string-catalog-sample` の 1 ファイルは、ほかの案件と重ならないため、順序は問いません。
+
 ### 関係しない書き込み
 
-この案件は、`app/cplat`、`framework/testfw`、各 app のテストのファイル、`.github/workflows/ci.yml`、ルートの `AGENTS.md`、`app/general/bin/`、`app/general/bin_test/` に書き込みません。これらを変更するほかの案件との順序の制約はありません。
+この案件は、項目 6 の 4 ファイルを除き、`app/cplat`、`framework/testfw`、各 app のテストのファイル、`.github/workflows/ci.yml`、ルートの `AGENTS.md`、`app/general/bin/`、`app/general/bin_test/` に書き込みません。これらを変更するほかの案件との順序の制約はありません。
 
 ### コミットの単位
 
-ルートのコミット 1 件にまとめます (5 つのファイルと、検討文書、対策元の残課題一覧)。対策元の `261130-cplat-account-session-backlog.md` の更新は `app/cplat` のサブモジュールのコミットになるため、`app/cplat` に書き込むほかの案件のコミットと同時に編集しません。変更は残課題一覧の状態と経緯だけで、`app/cplat` のコードの案件との順序は問いません。
+項目 1 から 5 は、ルートのコミット 1 件にまとめました (2787f2af)。項目 6 は、`app/cplat` のサブモジュールのコミット 1 件と、ルートのコミット 1 件 (`string-catalog-sample` とサブモジュールの参照) に分けます。対策元の `261130-cplat-account-session-backlog.md` の更新は `app/cplat` のサブモジュールのコミットになるため、`app/cplat` に書き込むほかの案件のコミットと同時に編集しません。変更は残課題一覧の状態と経緯だけで、`app/cplat` のコードの案件との順序は問いません。
 
 ## 知見の反映計画
 
@@ -259,7 +284,7 @@ Table: 知見の反映先
 
 | 反映先 | 反映する内容 |
 | --- | --- |
-| `coding-guideline.md` の「実施の規則」 | 既存の違反を含むファイルでは、並べ替えと機能の変更を別の差分に分けること。追跡されていない新規のファイルも、指定すれば検査されること |
+| `coding-guideline.md` の「実施の規則」 | 既存の違反を含むファイルでは、並べ替えと機能の変更を別の差分に分けること。そのファイルを指定して実行すること |
 | `coding-guideline.md` の句読点の節の注記 | `@ref` は参照を解決できない警告を出し、`@p` などの書式のコマンドは警告を出さないこと |
 | `workspace-agent-workflow.md` の「ソースの変更」 | 統合の前に、引数なしの全件の検査を実行すること |
 | `doxygen-comment-guideline.md` の「整形と生成確認」 | Doxygen コメントを変えたソースとヘッダーに、ファイルごとに `text_style_jp.py --dry-run` を実行すること |
@@ -277,7 +302,7 @@ Table: 受入条件と検証の手段
 | ID | 受入条件 | 検証の手段 |
 | --- | --- | --- |
 | AC-01 | `coding-guideline.md` の「実施の規則」が、既存の違反を含むファイルでは並べ替えを先に行い、機能の変更と別の差分 (別のコミット) に分けることを定めている。ファイル全体でエラーと警告を 0 件にする規則と、`make` と CI に組み込まない方針は変わっていない | Linux の局所確認 (差分の確認) |
-| AC-02 | `coding-guideline.md` の「実施の規則」が、追跡されていない新規のファイルも、ファイルを指定すれば検査されることを述べている | Linux の局所確認 (差分の確認) |
+| AC-02 | `coding-guideline.md` の「実施の規則」の 1 項目めが、そのファイルを指定して実行することを述べ、追跡されていないファイルの扱いを述べていない (「適用範囲」の 1 か所で管理する) | Linux の局所確認 (差分の確認) |
 | AC-03 | 違反を含む、Git で追跡されていない新規の `.c` を `app/<name>/prod/` 配下に置き、ファイルを指定して `check_c_topdown.py` を実行すると、エラーを報告して終了コード 1 を返す (AC-02 と AC-05 の記載が、実際の動作と一致する) | Linux の局所確認 (セッション用の一時ディレクトリに作った Git リポジトリで実行。案件 261205-c-checker-followup のコミットの後) |
 | AC-04 | `workspace-agent-workflow.md` の「ソースの変更」が、統合の前に `check_c_topdown.py` を引数なしで実行し、エラーと警告が 0 件であることを確かめる手順を記載している。記載のコマンドを実行すると、エラー 0 件、警告 0 件で終了コード 0 を返す | Linux の局所確認 (差分の確認と、コマンドの実行) |
 | AC-05 | `check-coding-guideline` スキルの正本が、`.c` または `.h` の作成・変更を契機に、変更したファイルを指定して 3 つのチェッカーを実行することと、調査やレビューだけの依頼では並べ替えを実行しないことを記載している。対象の条件と合格の基準を複製していない。frontmatter が変わっていない | Linux の局所確認 (差分の確認) |
@@ -285,8 +310,10 @@ Table: 受入条件と検証の手段
 | AC-07 | `coding-guideline.md` の句読点の節の注記が、`@ref` は参照を解決できない警告を出すことと、`@p` などの書式のコマンドは警告を出さないことを書き分けている | Linux の局所確認 (差分の確認) |
 | AC-08 | AC-06 の手順のコマンドを、修正前の `account.h` (cplat の 918c321f の親) の写しに実行すると、`doxygen-inline-arg-punctuation-spacing` の指摘が 5 件出る。現在の `account.h` では 0 件である | Linux の局所確認 (セッション用の一時ディレクトリの写しに実行) |
 | AC-09 | `make skills` の後、ルートの射影先 (`.agents/skills/` と `.claude/skills` の 2 つのスキル) の `SKILL.md` の内容が、正本と一致する | Linux の局所確認 (`make skills` の実行と、内容の比較) |
-| AC-10 | 変更した 5 つの Markdown への `text_style_jp.py --dry-run` の指摘が 0 件である | Linux の局所確認 |
+| AC-10 | 変更した Markdown への `text_style_jp.py --dry-run` の指摘が 0 件である | Linux の局所確認 |
 | AC-11 | ルートの `AGENTS.md`、`.github/workflows/ci.yml`、`makefile`、`app/general/bin/`、`app/general/bin_test/` に、この案件による差分がない。CI が成功し、`docs-warns` などの警告のアーティファクトに、この案件の変更に起因する警告がない | Linux の局所確認 (差分の確認)、CI (Linux と Windows の各ジョブ、ドキュメントの生成) |
+| AC-12 | 統合ワークスペースとサブモジュールの Git で追跡されているソースとヘッダーへの `text_style_jp.py --dry-run` で、`doxygen-inline-arg-punctuation-spacing` の指摘が 0 件である。項目 6 で変えた 4 ファイルは、ほかのルールの指摘も 0 件である | Linux の局所確認 (全件の走査) |
+| AC-13 | 項目 6 で変えたファイルを含む app (`app/cplat` と `app/string-catalog-sample`) の `make` が成功し、内容のある `.warn` がない。`app/cplat` の `make doxy` の警告に、変えたコメントに起因するものがない。CI が成功する | Linux の局所確認、CI |
 
 - Windows 側のセッションへの依頼は不要です。変更は文書とスキルだけで、OS に依存する処理を加えないためです。Windows でのスキルの射影 (コピー) とドキュメントの生成は、AC-11 の CI で確かめます。
 - ビルドと単体テストの対象になるコードは変更しないため、`make` と `make test` の局所の実行は不要です。
