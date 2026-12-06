@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-06 12:25:10 JST
+最終更新日時: 2026-12-06 17:17:24 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261128-reorder-topdown-conditional-blocks-backlog.md` (BL-003、BL-004、BL-008) と `261205-blank-line-migration-backlog.md` (BL-001)。削除されている場合があります。
@@ -41,7 +41,7 @@
     - ✅ 3.1. `261205-c-checker-followup-design.md` の作成 (対策元の BL-003、BL-004、BL-008 を「対応中」へ更新。`261205-blank-line-migration-backlog.md` の BL-001 は、進行中の案件のファイルのため未更新)
     - ✅ 3.2. 最終仕様における受入条件と整合性の確認 (受入条件 AC-01 から AC-11 を、検証の手段と対応づけた。記載した行番号、関数名、件数は、ルート 5b6312c5 の作業ツリーで確認)
     - ✅ 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (2026-12-06 12:14 にユーザーが承認)
-- 🔄 4. 承認された最終仕様に従った作業の実施
+- ✅ 4. 承認された最終仕様に従った作業の実施
     - ✅ 4.1. マクロ呼び出しの扱い (最終仕様の項目 1 と項目 2。`app/general/bin/reorder_c_topdown.py`、`app/general/bin_test/test_reorder_c_topdown.py`。対策元 BL-003 を完了時に更新)
     - ✅ 4.2. 混在の検出と規範 (最終仕様の項目 3。判定を `check_c_topdown.py` へ移す。`app/general/bin/check_c_topdown.py`、`reorder_c_topdown.py`、`app/general/bin_test/test_check_c_topdown.py`、`app/general/docs/coding-guideline.md` の「条件付きコンパイル」と「検証」。対策元 BL-004 を完了時に更新)
     - ✅ 4.3. 停止のメッセージの表記 (最終仕様の項目 4。4.2 で `check_c_topdown.py` へ移した `mixed_group_message`、単体テストの期待値。対策元 BL-008 を完了時に更新)
@@ -49,12 +49,12 @@
     - ✅ 4.5. 空行を挟む `comment-before-else` の検出 (最終仕様の項目 5。別のコミットにする。`app/general/bin/check_c_blank_lines.py`、`app/general/bin_test/test_check_c_blank_lines.py`。案件 261205-blank-line-migration の第 3 ゲートの後に着手。対策元 BL-001 を完了時に更新)
     - ✅ 4.6. 正本ドキュメントおよびコード コメントへの永続的知見の反映
     - ✅ 4.7. 局所テスト (`app/general` の bin-test の該当分)、全対象への 3 つのチェッカーの実行 (指摘の増減の確認)、`text_style_jp.py` の実施
-    - 🔄 4.8. 受入条件への適合確認 (AC-11 の Windows は CI の結果待ち) ← **CURRENT**
-    - ⏸️ 4.9. 簡易 ADR の最終確認
-    - ⏸️ 4.10. 残課題一覧の再構築と整理、対策元 backlog の最終状態の確定
-- ⏸️ 5. 成果物の承認の受付 (第 3 ゲート)
-    - ⏸️ 5.1. 成果物・検証結果・残課題の提示
-    - ⏸️ 5.2. 対話セッションにおける成果物の承認の受付
+    - ✅ 4.8. 受入条件への適合確認
+    - ✅ 4.9. 簡易 ADR の最終確認
+    - ✅ 4.10. 残課題一覧の再構築と整理、対策元 backlog の最終状態の確定
+- 🔄 5. 成果物の承認の受付 (第 3 ゲート)
+    - ✅ 5.1. 成果物・検証結果・残課題の提示
+    - 🚫 5.2. 対話セッションにおける成果物の承認の受付 (停止理由: ユーザーの承認待ち) ← **CURRENT**
 
 ## 対象と参照資料
 
@@ -144,6 +144,7 @@
 | 2026-12-06 12:23 | 項目 1〜4、6 の実装 (コミット 1) | kiro-cli (auto) が実装し、統括がレビュー。単体テスト `test_check_c_topdown` と `test_reorder_c_topdown` の 85 件、`app/general/bin_test` 全体が Linux で合格。`check_c_topdown.py` の全対象の実行は 278 ファイル、エラー 0 件、警告 0 件 (AC-08)。対策元の BL-003、BL-004、BL-008 を対策済みへ更新 |
 | 2026-12-06 12:24 | 項目 5 の実装 (コミット 2) | grok (grok コマンド) が実装し、統括がレビュー。`test_check_c_blank_lines` の 32 件が合格。`comment-before-else` の増分は 27 件で、すべて外部 OSS (`sqlite3.c` 21 件、`gzread.c` 6 件)。それ以外の 763 ファイルの指摘は変化なし (AC-09)。`coding-guideline.md` の「処理を区切る空行」の表を更新 |
 | 2026-12-06 12:25 | 知見の反映と局所検証 | 知見の反映計画の全行を反映済みと確認 (4.6)。局所テスト、3 つのチェッカーの実行、`text_style_jp.py` を実施 (4.7)。残課題一覧を作成 (範囲外の気付きなし)。AC-11 の Windows の確認のため CI を起動 |
+| 2026-12-06 17:17 | 受入条件の確認と成果物の提示 | CI (run 47603167195) が全ジョブ成功。注釈と `*-warns` の成果物はなし (AC-11)。受入条件 AC-01 から AC-14 をすべて満たすことを確認。簡易 ADR の LADR-001 から LADR-006 が成果物と一致することを確認。残課題一覧は範囲外の気付きなしで整理済み。第 3 ゲートの承認待ち |
 
 ## 反映と検証の記録
 
