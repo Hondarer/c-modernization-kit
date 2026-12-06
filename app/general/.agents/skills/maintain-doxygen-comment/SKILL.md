@@ -19,4 +19,6 @@ description: app の C/C++ Doxygen コメントを作成・変更・レビュー
 
 タグ、参照、公開契約、出力構造を変更した場合は対象 app の `make doxy` で警告と生成結果を確認してください。  
 誤字や字下げだけの修正は差分確認を基本とし、レビューでは必要な場合に生成してください。  
-生成済み Doxybook2 Markdown は直接編集しないでください。
+生成済み Doxybook2 Markdown は直接編集しないでください。  
+Doxygen コメントを作成・変更したソースとヘッダーには、`doxygen-comment-guideline.md` の「整形と生成確認」に従い、ファイルごとに `text_style_jp.py --dry-run` を実行してください。  
+コマンド引数と日本語の句読点の間隔の規則は、`coding-guideline.md` の該当の節を参照してください。

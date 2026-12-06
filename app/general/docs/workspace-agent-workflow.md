@@ -132,3 +132,10 @@ python framework/docsfw/bin/text_style_jp.py <対象ファイル> --in-place
 整形後は、Doxygen コメントの字下げも確認します。
 
 C/C++ の規範は [コーディング規範](coding-guideline.md)、テストの規範は [テスト方法](../../../framework/testfw/docs/how-to-test.md) を参照してください。
+
+並行案件や長期ブランチの変更を統合する場合は、統合の前に `check_c_topdown.py` を引数なしで実行し、全件のエラーと警告が 0 件であることを確かめます。  
+検査の内容は [コーディング規範](coding-guideline.md) の「関数の記載順と前方宣言」を参照してください。
+
+```bash
+python3 app/general/bin/check_c_topdown.py
+```

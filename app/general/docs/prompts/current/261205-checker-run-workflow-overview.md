@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-06 13:20:52 JST
+最終更新日時: 2026-12-06 13:28:40 JST
 最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261128-reorder-topdown-conditional-blocks-backlog.md` (BL-005、BL-006、BL-007) と `../../../../cplat/docs/prompts/current/261130-cplat-account-session-backlog.md` (BL-003)。削除されている場合があります。
@@ -42,13 +42,13 @@
     - ✅ 3.2. 最終仕様における受入条件と整合性の確認 (AC-01 から AC-11 を、LADR-001 から LADR-007 と照合。ツールの変更は案件 261205-c-checker-followup の最終仕様に委ね、この案件はそのコミットの後に着手)
     - ✅ 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (2026-12-06 13:20 にユーザーが承認)
 - 🔄 4. 承認された最終仕様に従った作業の実施
-    - 🔄 4.1. 規範の「関数の記載順と前方宣言」の「実施の規則」の更新 (`app/general/docs/coding-guideline.md`。案件 261205-c-checker-followup のコミットの後に着手。対策元 BL-005 を完了時に更新) ← **CURRENT**
-    - ⏸️ 4.2. 統合の前の検査の手順 (`app/general/docs/workspace-agent-workflow.md` の「ソースの変更」。対策元 BL-006 を完了時に更新)
-    - ⏸️ 4.3. `check-coding-guideline` スキルの正本の更新 (`app/general/.agents/skills/check-coding-guideline/SKILL.md`。対策元 BL-007 を完了時に更新)
-    - ⏸️ 4.4. Doxygen の句読点の規則の案内と手順 (`app/general/.agents/skills/maintain-doxygen-comment/SKILL.md`、`app/general/docs/doxygen-comment-guideline.md`、`coding-guideline.md` の「Doxygen コメントの @p などコマンド引数と日本語句読点の間隔」。対策元の cplat の BL-003 を完了時に更新)
-    - ⏸️ 4.5. スキルの同期 (`make skills`。`app/general/docs/skill-sync.md` の手順) と、射影先の確認
-    - ⏸️ 4.6. 機械的検証 (変更した Markdown への `text_style_jp.py`、スキルの frontmatter の確認、修正前の `account.h` の写しでの検出の確認、追跡されていない新規の `.c` を指定した `check_c_topdown.py` の実行の確認、引数なしの全件の検査)
-    - ⏸️ 4.7. 受入条件への適合確認
+    - ✅ 4.1. 規範の「関数の記載順と前方宣言」の「実施の規則」の更新 (`app/general/docs/coding-guideline.md`。案件 261205-c-checker-followup のコミットの後に着手。対策元 BL-005 を完了時に更新)
+    - ✅ 4.2. 統合の前の検査の手順 (`app/general/docs/workspace-agent-workflow.md` の「ソースの変更」。対策元 BL-006 を完了時に更新)
+    - ✅ 4.3. `check-coding-guideline` スキルの正本の更新 (`app/general/.agents/skills/check-coding-guideline/SKILL.md`。対策元 BL-007 を完了時に更新)
+    - ✅ 4.4. Doxygen の句読点の規則の案内と手順 (`app/general/.agents/skills/maintain-doxygen-comment/SKILL.md`、`app/general/docs/doxygen-comment-guideline.md`、`coding-guideline.md` の「Doxygen コメントの @p などコマンド引数と日本語句読点の間隔」。対策元の cplat の BL-003 を完了時に更新)
+    - ✅ 4.5. スキルの同期 (`make skills`。`app/general/docs/skill-sync.md` の手順) と、射影先の確認
+    - ✅ 4.6. 機械的検証 (変更した Markdown への `text_style_jp.py`、スキルの frontmatter の確認、修正前の `account.h` の写しでの検出の確認、追跡されていない新規の `.c` を指定した `check_c_topdown.py` の実行の確認、引数なしの全件の検査)
+    - 🔄 4.7. 受入条件への適合確認 (AC-11 の CI の結果待ち) ← **CURRENT**
     - ⏸️ 4.8. 簡易 ADR の最終確認
     - ⏸️ 4.9. 残課題一覧の再構築と整理、対策元 backlog の最終状態の確定
 - ⏸️ 5. 成果物の承認の受付 (第 3 ゲート)
@@ -136,6 +136,7 @@
 | 2026-12-05 17:00 | 最終仕様の作成 | `261205-checker-run-workflow-design.md` を作成し、対策元の 4 項目を「対応中」へ更新。第 2 ゲートの承認待ち (承認の依頼は統括が行う)。着手は、いまのイテレーションと案件 261205-c-checker-followup のコミットの後 |
 | 2026-12-06 06:51 | 承認の際の判断の点検 | ユーザーの指示 (承認の際に扱えるのは自明なものだけ) により、最終仕様の案に回答で決まっていない判断が残っていないかを点検した。項目 1 から項目 5 の内容、文案の要素、コミットの順序は、いずれも Q-001 から Q-007 の回答と規範から導けるため、追加の Q はない |
 | 2026-12-06 13:20 | 最終仕様の承認 (第 2 ゲート) | ユーザーが最終仕様を承認。前提の案件 261205-c-checker-followup のコミット 1 (1122439c) は済んでいる。規範とスキルの文書の変更を grok へ委譲し、統括がレビュー、検証、コミットを行う |
+| 2026-12-06 13:28 | 規範とスキルの変更と機械的検証 | grok (grok コマンド) が 5 ファイルを変更し、統括がレビュー。項目 3 は、要件の「「検証」と「実施の規則」を参照させる」に合わせ、文案に「実施の規則」を加えた (文案は「検証」だけを挙げていた)。AC-03 (追跡されていない違反のある新規の `.c` でエラー 3 件、終了コード 1)、AC-04 (全件で 278 ファイル、エラー 0 件、警告 0 件、終了コード 0)、AC-08 (修正前の `account.h` で 5 件、現在 0 件)、AC-09 (`make skills` の後、射影先と正本が一致)、AC-10 (5 ファイルの指摘 0 件) を確認。対策元の BL-005、BL-006、BL-007 (`261128-reorder-topdown-conditional-blocks-backlog.md`) と BL-003 (`261130-cplat-account-session-backlog.md`) を対策済みへ更新。残課題一覧を作成 (範囲外の気付きなし)。AC-11 のため CI を起動 |
 
 ## 反映と検証の記録
 

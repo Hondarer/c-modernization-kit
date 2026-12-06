@@ -98,3 +98,4 @@ int sample_open_paths(sample_context *ctx, const sample_role role)
 - **タグの桁揃え**: タグ (`@file`、`@brief`、`@param[in]`、`@retval`、`@par` など) は、開始位置から 16 桁幅で説明や引数名を揃えます。
 - **生成確認**: タグ、参照、公開契約、Doxyfile、出力構造を変更した場合は、対象 app で `make doxy` を実行し、警告ログ (`.warn`) と生成結果を確認します。
 - **生成物の直接編集禁止**: `doxyfw` が出力した生成物 (Doxybook2 Markdown 等) は直接編集しません。修正が必要な場合は、生成元であるヘッダー、ソース、Doxyfile、または変換スクリプトを修正します。
+- **句読点の間隔の確認**: Doxygen コメントを作成または変更したソースとヘッダーには、ファイルごとに `python3 framework/docsfw/bin/text_style_jp.py --dry-run <対象ファイル>` を実行し、指摘が 0 件であることを確かめます。`@ref` や `@p` の引数の直後に日本語の句読点を続けない規則は、[コーディング規範](coding-guideline.md) の「Doxygen コメントの @p などコマンド引数と日本語句読点の間隔」を参照してください。
