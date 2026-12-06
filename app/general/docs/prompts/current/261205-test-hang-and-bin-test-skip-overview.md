@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-06 12:05:00 JST
+最終更新日時: 2026-12-06 13:08:04 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261130-consumable-backlog-items-phase2-backlog.md` (BL-005、BL-006)。削除されている場合があります。
@@ -42,7 +42,7 @@
 - 🚫 3. 最終仕様の作成と承認の受付
     - ✅ 3.1. `261205-test-hang-and-bin-test-skip-design.md` の作成 (CI の run 47219446999 の成果物から全テストの所要時間の最大値を集計し、既定の値として 300 秒を提示。対策元 backlog の状態を「対応中」へ更新)
     - ✅ 3.2. 最終仕様における受入条件と整合性の確認 (受入条件 AC-01 から AC-12 を、Linux の局所テスト、Windows 側のセッションへの依頼、CI に対応づけた。書き込み先のファイルと行番号を、ルート 5b6312c5、testfw ccd54c1、makefw c7c82ae の作業ツリーで確認)
-    - 🚫 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (停止理由: 追加した [Q-016](261205-test-hang-and-bin-test-skip-discussion.md#q-016-dotnet-のテストへの上限時間の適用の方法) の回答待ち) ← **CURRENT**
+    - 🚫 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (停止理由: 2026-12-06 13:08 に記録した追加の Q の回答を、簡易 ADR と最終仕様へ反映中。反映の後に統括が承認を依頼する) ← **CURRENT**
 - ⏸️ 4. 承認された最終仕様に従った作業の実施
     - ⏸️ 4.1. BL-005: `app/string-catalog-sample/test/src/cmd/string-catalog-filter-sampleTest/` の `string-catalog-filter-sampleTest.cc`、`string-catalog-filter-sample.inject.c`、`string-catalog-filter-sample.inject.h` の変更 (見張りのスレッドと停止用の関数)
     - ⏸️ 4.2. BL-005: testfw のテスト 1 件あたりの上限時間 (`framework/testfw/bin_internal/exec_test_c_cpp.sh`、.NET のテストの `framework/testfw/bin_internal/exec_test_dotnet.sh`、testfw の単体テスト `framework/testfw/bin_test/test_exec_timeout.py` の新設、`framework/testfw/docs/how-to-test.md`)
@@ -114,7 +114,7 @@
 | [Q-013](261205-test-hang-and-bin-test-skip-discussion.md#q-013-権限に依存するスキップのタグの名前) | 権限に依存するスキップのタグの名前 | 解決済み | Q-004、Q-014 | LADR-004 |
 | [Q-014](261205-test-hang-and-bin-test-skip-discussion.md#q-014-ci-の実行の判定の手段) | CI の実行の判定の手段 | 解決済み | Q-004、Q-013 | LADR-004 |
 | [Q-015](261205-test-hang-and-bin-test-skip-discussion.md#q-015-想定どおりとした権限のスキップの表示) | 想定どおりとした権限のスキップの表示 | 解決済み | Q-004、Q-013 | LADR-004 |
-| [Q-016](261205-test-hang-and-bin-test-skip-discussion.md#q-016-dotnet-のテストへの上限時間の適用の方法) | dotnet のテストへの上限時間の適用の方法 | 未回答 | Q-007、Q-008 | 未反映 |
+| [Q-016](261205-test-hang-and-bin-test-skip-discussion.md#q-016-dotnet-のテストへの上限時間の適用の方法) | dotnet のテストへの上限時間の適用の方法 | 解決済み | Q-007、Q-008 | 未反映 |
 
 ## 対象成果物と合意版
 
@@ -141,6 +141,7 @@
 | 2026-12-05 23:35 | 追加の確認項目の作成 | 最終仕様の案を監査し、回答から一意に決まらない判断 10 件を Q-006 から Q-015 として検討用 Markdown に追記 (版 2)。該当する 3 つの観点を未解決へ戻し、最終仕様の該当箇所に未決定の注記を追加。回答を最終仕様に反映してから、第 2 ゲートの承認を依頼する |
 | 2026-12-06 11:30 | 追加の Q の回答の記録 | 追加の Q 10 件の回答を記録した。簡易 ADR と最終仕様へ反映する |
 | 2026-12-06 12:05 | 決定事項の記録、最終仕様の改版 (承認の前)、追加の Q | Q-006 から Q-015 の回答を簡易 ADR へ反映 (LADR-001、LADR-002、LADR-004 を更新し、LADR-006 から LADR-008 を追加)。最終仕様の未決定の注記を除き、変数の表記を `TESTFW_TEST_TIMEOUT_SEC` に改め、Q-008 B に合わせて .NET のテストの実行の経路 (`makemain.mk` の `test` から `makesrc_dotnet.mk` の `_test_main`、`exec_test_dotnet.sh` の `dotnet test`) を対象に加え、受入条件に AC-13 を追加。適用の方法は回答から一意に導けないため Q-016 を追加し、検討用 Markdown を版 3 にした |
+| 2026-12-06 13:08 | 追加の Q の回答の記録 | 追加の Q 1 件の回答を記録した。簡易 ADR と最終仕様へ反映する |
 
 ## 反映と検証の記録
 
