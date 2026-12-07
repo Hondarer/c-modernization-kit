@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-07 18:49:09 JST
+最終更新日時: 2026-12-07 18:49:44 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261130-process-orchestration-sample-remaining-backlog-backlog.md` (BL-003、BL-005、BL-007、BL-008、BL-009、BL-010)。削除されている場合があります。
@@ -45,7 +45,7 @@
     - ✅ 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート。修正の段階) (2026-12-07 08:25 にユーザーが対話で承認)
 - 🔄 4. 承認された最終仕様に従った作業の実施 (修正の段階)
     - ✅ 4.1. テストのリンクの構成の変更 (F1、BL-007。`test/makepart.mk` と、各テストの `makepart.mk`。`ipcUnitTest` と `orchestrationE2ETest` には `makepart.mk` を新設)。ほかの項目のテストの追加より先に行う (18:34 委譲 (kiro opus、pos1。4.1 と 4.5)。テスト ディレクトリは porter-test-diagnostics の改名・分割の後の名前で読み替える) (18:38 委譲先が完了。test/makepart.mk から実ライブラリを外し、8 ディレクトリの makepart.mk の先頭へ追加。ipcTransportPipeTest の filter-out を削除し、実ライブラリは Linux だけ。Linux の test の make と make test が合格 (Windows は 4.10))
-    - ⏸️ 4.2. testfw の mock の追加 (F2 の前提。`framework/testfw/include/mock_windows.h` と対応する実装へ、`ConnectNamedPipe` と `PostQueuedCompletionStatus` を追加)。testfw へ書き込むほかの案件のコミットの後に行う
+    - 🔄 4.2. testfw の mock の追加 (F2 の前提。`framework/testfw/include/mock_windows.h` と対応する実装へ、`ConnectNamedPipe` と `PostQueuedCompletionStatus` を追加)。testfw へ書き込むほかの案件のコミットの後に行う (18:49 4.1 と 4.5 をコミット (ルート d1ab45e1)。4.2〜4.4 と AC-11 の Windows のテストを c-mod-win に依頼 (THS と SDM の確認の後)) ← **CURRENT**
     - ⏸️ 4.3. 名前付きパイプの受け付けの再開の回復 (F2、BL-003。`prod/libsrc/process_orchestration/ipc/ipc_transport_pipe_windows.c`、`test/src/libprocess_orchestrationTest/ipcTransportPipeWindowsTest/`)
     - ⏸️ 4.4. 接続相手を確認できない場合の結果コードと案内 (F3、BL-008。`prod/libsrc/process_orchestration/ipc/ipc_transport_unix_windows.c`、`test/src/libprocess_orchestrationTest/ipcTransportUnixWindowsTest/`、`prod/include/process_orchestration/ipc.h` の Doxygen コメント、`docs/functional-spec/ipc.md` の「前提と制約」、`docs/verification-guide.md`)
     - ⚠️ 4.5. 版の不一致の応答の後の閉じ方の変更 (F4、BL-010。`prod/include_internal/process_orchestration/ipc_transport.h`、`prod/libsrc/process_orchestration/ipc/ipc_server.c`、3 つのトランスポートのソース、`test/src/libprocess_orchestrationTest/ipcUnitTest/` と `ipcServerTest/`)。`ipcUnitTest.cc` は、porter-test-diagnostics のコミットの後に編集する (18:48 委譲先が完了。トランスポートの操作に conn_shutdown_send を追加 (Linux と Windows の Unix ドメイン ソケットは shutdown、名前付きパイプは何もせず成功)、ipc_server.c で版の不一致の応答の後に送信側を閉じて読み捨てに入る。ipcServerTest に 2 件追加。Linux で合格。未了: AC-11 の Windows のテスト。旧 ipcUnitTest は integration/ipcIntegrationTest に改名・分割済みで、Linux の版の不一致のテストは ipcIntegrationLinuxRawTest.cc にあるため、統括の判断で、OS ごとに分ける命名の規則に従い同じディレクトリの ipcIntegrationWindowsRawTest.cc に置く。Windows の作成と試験は c-mod-win に依頼する (4.10 と合わせる))
