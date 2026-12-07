@@ -216,9 +216,15 @@ class FakeServer
         thread_ = std::thread([this, flags32, status_code]() { serve(static_cast<uint16_t>(flags32), status_code); });
     }
 
-    // 応答ヘッダーを送り終えたかを返す。
-    bool replied() const
+    // 応答の処理のスレッドの終了を待ち、応答ヘッダーを送り終えたかを返す。
+    // クライアントが応答を受け取った時点では、送信側のスレッドが送信の結果をまだ記録していない場合があるため、終了を待つ。
+    bool replied()
     {
+        if (thread_.joinable())
+        {
+            thread_.join();
+        }
+
         return replied_.load() != 0;
     }
 
