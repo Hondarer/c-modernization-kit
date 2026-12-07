@@ -134,6 +134,18 @@ static int pipe_win_conn_recv_some(pos_ipc_transport_conn *conn, void *buf, size
 static int pipe_win_conn_peer_alive(pos_ipc_transport_conn *conn);
 
 /**
+ *  @brief          接続の送信側だけを閉じる操作です。名前付きパイプでは、何もせずに成功を返します。
+ *  @param[in]      conn       対象の接続。
+ *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
+ *  @return         常に `CPLAT_OK` を返します。
+ *
+ *  @details        名前付きパイプには、送信側だけを閉じる操作がありません。
+ *                  呼び出し側は、受信したデータの読み捨てだけを行います。
+ *                  `FlushFileBuffers` による相手の読み取りの待機は、I/O スレッドを止めるため行いません。
+ */
+static int pipe_win_conn_shutdown_send(pos_ipc_transport_conn *conn, cplat_error *detail_out);
+
+/**
  *  @brief          接続を閉じ、ハンドルを解放します。
  *  @param[in]      conn 対象の接続。
  *
@@ -284,10 +296,10 @@ static int wait_overlapped_io(HANDLE handle, OVERLAPPED *ov, DWORD *transferred_
 static int map_win32_result(DWORD err, cplat_error *detail_out);
 
 static const pos_ipc_transport_ops g_pipe_win_ops = {
-    pipe_win_client_connect,  pipe_win_conn_send_all,    pipe_win_conn_recv_all,       pipe_win_conn_recv_some,
-    pipe_win_conn_peer_alive, pipe_win_conn_close,       pipe_win_listener_open,       pipe_win_listener_close,
-    pipe_win_reactor_create,  pipe_win_reactor_add_conn, pipe_win_reactor_remove_conn, pipe_win_reactor_wait,
-    pipe_win_reactor_wakeup,  pipe_win_reactor_drain,    pipe_win_reactor_destroy};
+    pipe_win_client_connect,  pipe_win_conn_send_all,      pipe_win_conn_recv_all,    pipe_win_conn_recv_some,
+    pipe_win_conn_peer_alive, pipe_win_conn_shutdown_send, pipe_win_conn_close,       pipe_win_listener_open,
+    pipe_win_listener_close,  pipe_win_reactor_create,     pipe_win_reactor_add_conn, pipe_win_reactor_remove_conn,
+    pipe_win_reactor_wait,    pipe_win_reactor_wakeup,     pipe_win_reactor_drain,    pipe_win_reactor_destroy};
 
 /* Doxygen コメントは、宣言に記載 */
 
@@ -508,6 +520,16 @@ static int pipe_win_conn_peer_alive(pos_ipc_transport_conn *conn)
     }
 
     return (available == 0U) ? 1 : 0;
+}
+
+/* Doxygen コメントは、宣言に記載 */
+
+static int pipe_win_conn_shutdown_send(pos_ipc_transport_conn *conn, cplat_error *detail_out)
+{
+    (void)conn;
+    (void)detail_out;
+
+    return CPLAT_OK;
 }
 
 /* Doxygen コメントは、宣言に記載 */

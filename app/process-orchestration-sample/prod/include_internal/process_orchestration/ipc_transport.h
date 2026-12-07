@@ -97,7 +97,14 @@ extern "C"
      *  `reactor_destroy` は、`reactor_drain` が `CPLAT_OK` を返した後、または非同期の入出力を
      *  1 つも開始していないリアクターに対して呼びます。
      *
+     *  `conn_shutdown_send` は、接続の送信側だけを閉じ、受信側は開いたままにします。
+     *  未読のデータを残して接続を閉じると、接続のリセットとなり、先に送った応答が相手で失われる場合があります。
+     *  応答の後に送信側を閉じ、相手が閉じるまで受信したデータを読み捨ててから閉じるために使います。
+     *  送信側だけを閉じる操作を OS が持たないトランスポートは、何もせずに `CPLAT_OK` を返します。
+     *
      *  see: https://learn.microsoft.com/en-us/windows/win32/fileio/cancelioex-func
+     *  see: https://www.rfc-editor.org/rfc/rfc2525#section-2.17
+     *  see: https://learn.microsoft.com/en-us/windows/win32/winsock/graceful-shutdown-linger-options-and-socket-closure-2
      */
     typedef struct pos_ipc_transport_ops
     {
@@ -110,6 +117,7 @@ extern "C"
         int (*conn_recv_some)(pos_ipc_transport_conn *conn, void *buf, size_t capacity, size_t *received_out,
                               cplat_error *detail_out);
         int (*conn_peer_alive)(pos_ipc_transport_conn *conn);
+        int (*conn_shutdown_send)(pos_ipc_transport_conn *conn, cplat_error *detail_out);
         void (*conn_close)(pos_ipc_transport_conn *conn);
 
         int (*listener_open)(const pos_ipc_resolved_endpoint *resolved, const pos_ipc_access_policy *policy,

@@ -134,6 +134,14 @@ static int unix_win_conn_recv_some(pos_ipc_transport_conn *conn, void *buf, size
 static int unix_win_conn_peer_alive(pos_ipc_transport_conn *conn);
 
 /**
+ *  @brief          接続の送信側だけを閉じます。受信側は開いたままにします。
+ *  @param[in]      conn       対象の接続。
+ *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
+static int unix_win_conn_shutdown_send(pos_ipc_transport_conn *conn, cplat_error *detail_out);
+
+/**
  *  @brief          接続を閉じ、ハンドルを解放します。
  *  @param[in]      conn 対象の接続。
  */
@@ -346,10 +354,10 @@ static uint64_t fnv1a_64_bytes(const char *text, uint64_t seed);
 static int map_wsa_result(int wsa_err, cplat_error *detail_out);
 
 static const pos_ipc_transport_ops g_unix_win_ops = {
-    unix_win_client_connect,  unix_win_conn_send_all,    unix_win_conn_recv_all,       unix_win_conn_recv_some,
-    unix_win_conn_peer_alive, unix_win_conn_close,       unix_win_listener_open,       unix_win_listener_close,
-    unix_win_reactor_create,  unix_win_reactor_add_conn, unix_win_reactor_remove_conn, unix_win_reactor_wait,
-    unix_win_reactor_wakeup,  unix_win_reactor_drain,    unix_win_reactor_destroy};
+    unix_win_client_connect,  unix_win_conn_send_all,      unix_win_conn_recv_all,    unix_win_conn_recv_some,
+    unix_win_conn_peer_alive, unix_win_conn_shutdown_send, unix_win_conn_close,       unix_win_listener_open,
+    unix_win_listener_close,  unix_win_reactor_create,     unix_win_reactor_add_conn, unix_win_reactor_remove_conn,
+    unix_win_reactor_wait,    unix_win_reactor_wakeup,     unix_win_reactor_drain,    unix_win_reactor_destroy};
 
 /* Doxygen コメントは、宣言に記載 */
 
@@ -604,6 +612,18 @@ static int unix_win_conn_peer_alive(pos_ipc_transport_conn *conn)
     }
 
     return 0;
+}
+
+/* Doxygen コメントは、宣言に記載 */
+
+static int unix_win_conn_shutdown_send(pos_ipc_transport_conn *conn, cplat_error *detail_out)
+{
+    if (shutdown(conn->sock, SD_SEND) == SOCKET_ERROR)
+    {
+        return map_wsa_result(WSAGetLastError(), detail_out);
+    }
+
+    return CPLAT_OK;
 }
 
 /* Doxygen コメントは、宣言に記載 */

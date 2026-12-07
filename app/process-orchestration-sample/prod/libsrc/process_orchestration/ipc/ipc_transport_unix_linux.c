@@ -118,6 +118,14 @@ static int unix_linux_conn_recv_some(pos_ipc_transport_conn *conn, void *buf, si
 static int unix_linux_conn_peer_alive(pos_ipc_transport_conn *conn);
 
 /**
+ *  @brief          接続の送信側だけを閉じます。受信側は開いたままにします。
+ *  @param[in]      conn       対象の接続。
+ *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
+ *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+ */
+static int unix_linux_conn_shutdown_send(pos_ipc_transport_conn *conn, cplat_error *detail_out);
+
+/**
  *  @brief          接続を閉じ、ハンドルを解放します。
  *  @param[in]      conn 対象の接続。
  */
@@ -259,10 +267,12 @@ static int wait_fd_ready(int fd, short events, pos_ipc_deadline deadline, cplat_
 static int map_errno_result(int err, cplat_error *detail_out);
 
 static const pos_ipc_transport_ops g_unix_linux_ops = {
-    unix_linux_client_connect,  unix_linux_conn_send_all,    unix_linux_conn_recv_all,       unix_linux_conn_recv_some,
-    unix_linux_conn_peer_alive, unix_linux_conn_close,       unix_linux_listener_open,       unix_linux_listener_close,
-    unix_linux_reactor_create,  unix_linux_reactor_add_conn, unix_linux_reactor_remove_conn, unix_linux_reactor_wait,
-    unix_linux_reactor_wakeup,  unix_linux_reactor_drain,    unix_linux_reactor_destroy};
+    unix_linux_client_connect, unix_linux_conn_send_all,    unix_linux_conn_recv_all,
+    unix_linux_conn_recv_some, unix_linux_conn_peer_alive,  unix_linux_conn_shutdown_send,
+    unix_linux_conn_close,     unix_linux_listener_open,    unix_linux_listener_close,
+    unix_linux_reactor_create, unix_linux_reactor_add_conn, unix_linux_reactor_remove_conn,
+    unix_linux_reactor_wait,   unix_linux_reactor_wakeup,   unix_linux_reactor_drain,
+    unix_linux_reactor_destroy};
 
 /* Doxygen コメントは、宣言に記載 */
 
@@ -526,6 +536,18 @@ static int unix_linux_conn_peer_alive(pos_ipc_transport_conn *conn)
     }
 
     return 0;
+}
+
+/* Doxygen コメントは、宣言に記載 */
+
+static int unix_linux_conn_shutdown_send(pos_ipc_transport_conn *conn, cplat_error *detail_out)
+{
+    if (shutdown(conn->fd, SHUT_WR) != 0)
+    {
+        return map_errno_result(errno, detail_out);
+    }
+
+    return CPLAT_OK;
 }
 
 /* Doxygen コメントは、宣言に記載 */

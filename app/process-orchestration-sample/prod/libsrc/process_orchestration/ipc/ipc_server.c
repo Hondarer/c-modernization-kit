@@ -53,6 +53,8 @@ typedef struct pos_ipc_conn_slot
     int in_use;
     int in_worker;
     int reject_status; /* 受信中の要求へ返す IPC 層の判定。CPLAT_OK 以外の間は、ペイロードを読み捨てる。 */
+    int discarding;    /* 版の不一致の応答を送り、送信側を閉じた後は 1。相手が閉じるまで受信を読み捨てる。 */
+    int pad;           /* 明示的なアラインメント。 */
 } pos_ipc_conn_slot;
 
 typedef struct pos_ipc_worker_ctx
@@ -130,6 +132,8 @@ static void handle_readable_event(pos_ipc_server *server, pos_ipc_conn_slot *slo
  *
  *  @details        失敗した接続は、呼び出し側が閉じます。
  *                  拒否した要求は、ペイロードを最後まで読み捨ててから判定の応答を送り、その判定を返します。
+ *                  版だけが異なる要求は、版の不一致の応答を送って送信側を閉じ、接続を読み捨て中にします。
+ *                  読み捨て中の接続は、受信したデータを解釈せずに捨て、相手が閉じたことか受信の失敗を返します。
  */
 static int receive_frame_step(pos_ipc_server *server, pos_ipc_conn_slot *slot, int *complete_out);
 
@@ -202,6 +206,7 @@ static void release_slot_locked(pos_ipc_server *server, pos_ipc_conn_slot *slot)
  *  @param[in,out]  server 対象のサーバー。
  *
  *  @details        受信中でない接続は `idle_timeout`、受信が始まったのにフレームがそろわない接続は `io_timeout` で、I/O スレッドが閉じます。
+ *                  版の不一致の応答の後に読み捨て中の接続も、受信の開始から `io_timeout` で閉じます。
  *                  ワーカーが処理中の接続は対象外です。
  */
 static void sweep_idle_connections(pos_ipc_server *server);
@@ -804,6 +809,14 @@ static int receive_frame_step(pos_ipc_server *server, pos_ipc_conn_slot *slot, i
         size_t got = 0U;
         int rc;
 
+        if (slot->discarding != 0)
+        {
+            uint8_t discard_buf[POS_IPC_DISCARD_CHUNK_SIZE];
+
+            /* 1 回の通知で 1 回だけ受け取り、送り続ける相手が I/O スレッドを占有しないようにする。 */
+            return server->ops->conn_recv_some(slot->conn, discard_buf, sizeof(discard_buf), &got, NULL);
+        }
+
         if (slot->header_done == 0)
         {
             rc = server->ops->conn_recv_some(slot->conn, &slot->header_raw[slot->header_got],
@@ -832,8 +845,19 @@ static int receive_frame_step(pos_ipc_server *server, pos_ipc_conn_slot *slot, i
                 rc = pos_ipc_frame_check_prefix(slot->header_raw);
                 if (rc == CPLAT_ERR_VERSION_MISMATCH)
                 {
-                    /* 版だけが異なる要求には、自身の版で版の不一致を 1 つ返してから閉じる。 */
+                    /*
+                     * 版だけが異なる要求には、自身の版で版の不一致を 1 つ返す。
+                     * 未読のデータを残して閉じると、接続のリセットとなり、先に送った応答が相手で失われる場合がある。
+                     * このため、すぐには閉じず、送信側を閉じてから、相手が閉じるまで受信を読み捨てる。
+                     * 相手が閉じない場合は、受信の開始から io_timeout の経過で、見回りが閉じる。
+                     * 送信側を閉じられなかった場合も、読み捨てと見回りで閉じるため、失敗は扱わない。
+                     * see: https://www.rfc-editor.org/rfc/rfc2525#section-2.17
+                     * see: https://learn.microsoft.com/en-us/windows/win32/winsock/graceful-shutdown-linger-options-and-socket-closure-2
+                     */
                     send_ipc_result(server, slot, 0U, 0U, CPLAT_ERR_VERSION_MISMATCH);
+                    (void)server->ops->conn_shutdown_send(slot->conn, NULL);
+                    slot->discarding = 1;
+                    continue;
                 }
 
                 if (rc != CPLAT_OK)
@@ -1057,6 +1081,7 @@ static void reset_rx_state(pos_ipc_conn_slot *slot)
     slot->header_done = 0;
     slot->prefix_checked = 0;
     slot->reject_status = CPLAT_OK;
+    slot->discarding = 0;
     memset(&slot->header, 0, sizeof(slot->header));
 }
 

@@ -16,6 +16,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -23,6 +24,7 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
 
 using testing::_;
@@ -51,6 +53,12 @@ std::atomic<size_t> g_server_received{0U};
 // サーバーが最初の接続を閉じた時点の g_server_received。閉じる前は SIZE_MAX。
 std::atomic<size_t> g_received_at_first_close{SIZE_MAX};
 
+// counting_echo_handler の呼び出し回数。
+std::atomic<int> g_handler_calls{0};
+
+// 版 1 の要求ヘッダー (24 バイト): magic "POSI"、version 1、flags 要求。
+const uint8_t kV1RequestHeader[24] = {0x50U, 0x4FU, 0x53U, 0x49U, 0x00U, 0x01U, 0x00U, 0x01U};
+
 cplat_timespan span_ms(int64_t milliseconds)
 {
     cplat_timespan value{};
@@ -78,6 +86,45 @@ int echo_handler(uint32_t method_id, const void *request_data, size_t request_si
     *response_size_out = request_size;
 
     return CPLAT_OK;
+}
+
+// 呼び出し回数を数えてから、echo_handler へ委ねる。
+int counting_echo_handler(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
+                          size_t response_capacity, size_t *response_size_out, void *user_context)
+{
+    g_handler_calls.fetch_add(1);
+
+    return echo_handler(method_id, request_data, request_size, response_buffer, response_capacity, response_size_out,
+                        user_context);
+}
+
+// 経過時間 [ms] を返す。
+int64_t elapsed_ms_since(std::chrono::steady_clock::time_point start)
+{
+    return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
+}
+
+// 要求が成功するか、limit_ms [ms] が過ぎるまで、20 [ms] ごとに要求を繰り返し、最後の結果コードを返す。
+int call_until_ok(const pos_ipc_endpoint &ep, int64_t limit_ms)
+{
+    const auto start = std::chrono::steady_clock::now();
+    int rc = CPLAT_ERR_TIMEOUT;
+
+    while (elapsed_ms_since(start) < limit_ms)
+    {
+        char response[16] = {};
+        size_t response_len = 0U;
+        rc = pos_ipc_call(&ep, kMethodEcho, "x", 1U, response, sizeof(response), &response_len, nullptr, span_ms(500),
+                          nullptr);
+        if (rc == CPLAT_OK)
+        {
+            break;
+        }
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    }
+
+    return rc;
 }
 
 // 委譲した確保が返したポインターと、まだ free に渡されていないポインターを記録する。
@@ -224,6 +271,7 @@ class ipcServerTest : public ::testing::Test
         g_drain_calls.store(0);
         g_server_received.store(0U);
         g_received_at_first_close.store(SIZE_MAX);
+        g_handler_calls.store(0);
     }
 
     void TearDown() override
@@ -504,6 +552,131 @@ TEST_F(ipcServerTest, FinishHeaderPayloadAllocationFailure)
     EXPECT_EQ(POS_IPC_FRAME_HEADER_SIZE + large_request.size(), g_received_at_first_close.load());
     EXPECT_EQ(CPLAT_OK, retry_rc);            // [確認_正常系] - 接続の枠が解放され、次の要求が成功すること。
     EXPECT_EQ(sizeof(request), response_len); // [確認_正常系] - 次の要求の応答長が一致すること。
+
+    pos_ipc_server_dispose(server);
+}
+
+// 版の不一致の応答の後、読み捨て中の接続が受信を処理側へ渡さずにスロットを占有し、相手が閉じた時点で解放することを確認する。
+TEST_F(ipcServerTest, VersionMismatchDiscardReleasesSlotWhenPeerCloses)
+{
+    // Arrange
+    const pos_ipc_endpoint ep = make_endpoint("vdclose");
+    pos_ipc_server_options options{};
+    options.max_connections = 1U;
+    pos_ipc_server *server = nullptr;
+    const pos_ipc_transport_ops *ops = nullptr;
+    pos_ipc_resolved_endpoint resolved{};
+    pos_ipc_deadline deadline{};
+    pos_ipc_transport_conn *conn = nullptr;
+    // [状態確認] - サーバー生成が成功すること。
+    ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&ep, &options, &server, nullptr));
+    // [状態確認] - pos_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodEcho, counting_echo_handler, nullptr));
+    ASSERT_EQ(CPLAT_OK, pos_ipc_server_start(server, nullptr)); // [状態確認] - サーバー起動が成功すること。
+    // [状態確認] - pos_ipc_transport_get_ops() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, pos_ipc_transport_get_ops(POS_IPC_BACKEND_AF_UNIX, &ops, nullptr));
+    // [状態確認] - pos_ipc_endpoint_resolve() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, pos_ipc_endpoint_resolve(&ep, &resolved, nullptr));
+    // [状態確認] - pos_ipc_deadline_from_timeout() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, pos_ipc_deadline_from_timeout(span_ms(2000), &deadline));
+    // [状態] - トランスポートの操作で、サーバーへ接続する。
+    // [状態確認] - client_connect() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, ops->client_connect(&resolved, deadline, &conn, nullptr));
+
+    pos_ipc_frame_header request{};
+    request.magic = POS_IPC_FRAME_MAGIC;
+    request.version = POS_IPC_FRAME_VERSION;
+    request.flags = POS_IPC_FRAME_FLAG_REQUEST;
+    request.request_id = 7U;
+    request.method_id = kMethodEcho;
+
+    // Act
+    // [手順] - 版 1 の要求ヘッダーを送る。
+    const int send_rc = ops->conn_send_all(conn, kV1RequestHeader, sizeof(kV1RequestHeader), deadline, nullptr);
+    uint8_t raw_response[POS_IPC_FRAME_HEADER_SIZE] = {};
+    const int recv_rc = ops->conn_recv_all(conn, raw_response, sizeof(raw_response), deadline, nullptr);
+    pos_ipc_frame_header response{};
+    pos_ipc_frame_decode_header(raw_response, &response);
+    // [手順] - 読み捨て中の接続へ、現在の版の正しい要求を送る。
+    const int discard_send_rc = pos_ipc_frame_send(ops, conn, &request, nullptr, deadline, nullptr);
+    std::this_thread::sleep_for(std::chrono::milliseconds(200)); // [手順] - サーバーが読み捨てるまで待機する。
+    char response_buf[16] = {};
+    size_t response_len = 0U;
+    // [手順] - 読み捨て中の接続がスロットを占有している間に、別の接続で要求する。
+    const int occupied_rc = pos_ipc_call(&ep, kMethodEcho, "x", 1U, response_buf, sizeof(response_buf), &response_len,
+                                         nullptr, span_ms(500), nullptr);
+    ops->conn_close(conn); // [手順] - クライアントが接続を閉じる。
+    const int released_rc = call_until_ok(ep, 2000);
+
+    // Assert
+    EXPECT_EQ(CPLAT_OK, send_rc); // [確認_異常系] - 版 1 の要求ヘッダーを送れること。
+    EXPECT_EQ(CPLAT_OK, recv_rc); // [確認_異常系] - 応答ヘッダーを 1 つ受け取れること。
+    // [確認_異常系] - 応答の版が、サーバー自身の版であること。
+    EXPECT_EQ(static_cast<uint16_t>(POS_IPC_FRAME_VERSION), response.version);
+    // [確認_異常系] - 応答の結果コードが CPLAT_ERR_VERSION_MISMATCH であること。
+    EXPECT_EQ(CPLAT_ERR_VERSION_MISMATCH, response.status_code);
+    EXPECT_EQ(CPLAT_OK, discard_send_rc); // [確認_異常系] - 送信側を閉じた後も、サーバーが受信を続けること。
+    // [確認_異常系] - 読み捨て中の接続が、最大接続数のスロットを占有すること。
+    EXPECT_NE(CPLAT_OK, occupied_rc);
+    // [確認_異常系] - 相手が閉じた後、io_timeout (既定 5 秒) を待たずにスロットが解放され、次の要求が成功すること。
+    EXPECT_EQ(CPLAT_OK, released_rc);
+    // [確認_異常系] - 読み捨てた要求を処理側へ渡さず、処理側の呼び出しが解放の後の要求の 1 回だけであること。
+    EXPECT_EQ(1, g_handler_calls.load());
+
+    pos_ipc_server_dispose(server);
+}
+
+// 版の不一致の応答の後、相手が閉じない接続を、受信の開始から io_timeout の経過で閉じ、スロットを解放することを確認する。
+TEST_F(ipcServerTest, VersionMismatchDiscardReleasesSlotAfterIoTimeout)
+{
+    // Arrange
+    const pos_ipc_endpoint ep = make_endpoint("vdtimeout");
+    pos_ipc_server_options options{};
+    options.max_connections = 1U;
+    options.io_timeout.control = CPLAT_TIMESPAN_CONTROL_VALUE; // [状態] - io_timeout を「値」にする。
+    options.io_timeout.value = span_ms(300);                   // [状態] - io_timeout を 300 ミリ秒にする。
+    pos_ipc_server *server = nullptr;
+    const pos_ipc_transport_ops *ops = nullptr;
+    pos_ipc_resolved_endpoint resolved{};
+    pos_ipc_deadline deadline{};
+    pos_ipc_transport_conn *conn = nullptr;
+    // [状態確認] - サーバー生成が成功すること。
+    ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&ep, &options, &server, nullptr));
+    // [状態確認] - pos_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodEcho, counting_echo_handler, nullptr));
+    ASSERT_EQ(CPLAT_OK, pos_ipc_server_start(server, nullptr)); // [状態確認] - サーバー起動が成功すること。
+    // [状態確認] - pos_ipc_transport_get_ops() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, pos_ipc_transport_get_ops(POS_IPC_BACKEND_AF_UNIX, &ops, nullptr));
+    // [状態確認] - pos_ipc_endpoint_resolve() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, pos_ipc_endpoint_resolve(&ep, &resolved, nullptr));
+    // [状態確認] - pos_ipc_deadline_from_timeout() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, pos_ipc_deadline_from_timeout(span_ms(2000), &deadline));
+    // [状態] - トランスポートの操作で、サーバーへ接続する。
+    // [状態確認] - client_connect() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, ops->client_connect(&resolved, deadline, &conn, nullptr));
+
+    // Act
+    const auto start = std::chrono::steady_clock::now();
+    // [手順] - 版 1 の要求ヘッダーを送る。
+    const int send_rc = ops->conn_send_all(conn, kV1RequestHeader, sizeof(kV1RequestHeader), deadline, nullptr);
+    uint8_t raw_response[POS_IPC_FRAME_HEADER_SIZE] = {};
+    const int recv_rc = ops->conn_recv_all(conn, raw_response, sizeof(raw_response), deadline, nullptr);
+    pos_ipc_frame_header response{};
+    pos_ipc_frame_decode_header(raw_response, &response);
+    // [手順] - クライアントは接続を閉じずに、別の接続で要求が成功するまで繰り返す。
+    const int released_rc = call_until_ok(ep, 3000);
+    const int64_t elapsed = elapsed_ms_since(start);
+    ops->conn_close(conn); // [手順] - クライアントが接続を閉じる。
+
+    // Assert
+    EXPECT_EQ(CPLAT_OK, send_rc); // [確認_異常系] - 版 1 の要求ヘッダーを送れること。
+    EXPECT_EQ(CPLAT_OK, recv_rc); // [確認_異常系] - 応答ヘッダーを 1 つ受け取れること。
+    // [確認_異常系] - 応答の結果コードが CPLAT_ERR_VERSION_MISMATCH であること。
+    EXPECT_EQ(CPLAT_ERR_VERSION_MISMATCH, response.status_code);
+    // [確認_異常系] - 相手が閉じなくても、io_timeout の経過でスロットが解放され、次の要求が成功すること。
+    EXPECT_EQ(CPLAT_OK, released_rc);
+    EXPECT_GE(elapsed, 300); // [確認_異常系] - 受信の開始から io_timeout (300 ミリ秒) が過ぎるまで解放されないこと。
+    EXPECT_EQ(1, g_handler_calls.load()); // [確認_異常系] - 処理側の呼び出しが、解放の後の要求の 1 回だけであること。
 
     pos_ipc_server_dispose(server);
 }
