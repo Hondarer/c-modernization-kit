@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-05 22:16:12 JST
-最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
+最終更新日時: 2026-12-07 09:30:00 JST
+最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt
 稼働 OS: Linux (WSL)
 上流文書: `261130-consumable-backlog-items-phase2-overview.md` (全体管理文書)、`261130-consumable-backlog-items-phase2-discussion.md` (検討用 Markdown)、`261130-consumable-backlog-items-phase2-lightadr.md` (簡易 ADR)、`261130-consumable-backlog-items-phase2-design.md` (最終仕様)。いずれも削除されている場合があります。
 下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。継続案件 (BL-007、BL-008、BL-009): `../../../../../framework/makefw/docs/prompts/past/261205-makefw-windows-long-path-overview.md` (全体管理文書)、`../../../../../framework/makefw/docs/prompts/past/261205-makefw-windows-long-path-discussion.md` (検討用 Markdown)、`../../../../../framework/makefw/docs/prompts/past/261205-makefw-windows-long-path-design.md` (最終仕様)。 継続案件 (BL-002): `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-overview.md` (全体管理文書)、`../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-discussion.md` (検討用 Markdown)、`../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-design.md` (最終仕様)。 継続案件 (BL-004): `261205-test-tag-placement-overview.md` (全体管理文書)、`261205-test-tag-placement-discussion.md` (検討用 Markdown)、`261205-test-tag-placement-lightadr.md` (簡易 ADR)、`261205-test-tag-placement-design.md` (最終仕様)。 継続案件 (BL-005、BL-006): `261205-test-hang-and-bin-test-skip-overview.md` (全体管理文書)、`261205-test-hang-and-bin-test-skip-discussion.md` (検討用 Markdown)、`261205-test-hang-and-bin-test-skip-lightadr.md` (簡易 ADR)、`261205-test-hang-and-bin-test-skip-design.md` (最終仕様)。
@@ -25,7 +25,7 @@
 
 | 課題 ID | 題名 | 区分 | 優先度 / 影響度 | 状態 |
 | --- | --- | --- | --- | --- |
-| BL-002 | porterSendRecvTest の tcp_allocation_failure_test.cc のファイル名とスイート名が lowerCamelCase でない | 作業中摘出 | 低 | 対応中 (継続案件 261205-porter-test-diagnostics) |
+| BL-002 | porterSendRecvTest の tcp_allocation_failure_test.cc のファイル名とスイート名が lowerCamelCase でない | 作業中摘出 | 低 | 対応済み (継続案件 261205-porter-test-diagnostics) |
 | BL-003 | Windows で inject ファイルやフィルター ファイルを削除しても、古いコピーが使われ続ける可能性がある (makefw の案件へ移管) | 過去 backlog からの転記 | 低 | 移管先で対策済み (makefw df3c627、記録 8eb591d) |
 | BL-004 | 確認のタグを行末に置く規則のため、120 桁を超える確認の文が不自然に折り返される | 作業中摘出 | 低 | 対応中 (継続案件 261205-test-tag-placement) |
 | BL-005 | string-catalog-filter-sampleTest の worker_stops_when_wait_fails は、mock が呼び出しを横取りしないと終わらない | 作業中摘出 | 中 | 対応中 (継続案件 261205-test-hang-and-bin-test-skip) |
@@ -45,7 +45,7 @@
 
 - **摘出契機**: この案件の BL-008 (`certificateTest.cc` のスイートの分割) のために、porter の結合テストのファイルとスイートの対応を調べた際に気付きました。
 - **今回の見送り理由**: この案件の対象の 11 件に含まれません。
-- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-porter-test-diagnostics` (全体管理文書 `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 2026-12-05 09:05 の回答で、porter の 4 か所に加えて cplat とルートの app の不適合も直し、命名の規則を `framework/testfw/docs/how-to-test.md` に明記すると合意しました (簡易 ADR `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-lightadr.md` の LADR-001 と LADR-002)。その後の全件の走査で、質問の時点で件数を示していない形 (ハイフンを含む名前、先頭が大文字のスイート名、名前が適合していて複数のスイートを持つファイル) が見つかったため、直す範囲を追加の確認項目で確かめます。最終仕様は未作成です (状態: 検討中)。 2026-12-05 16:26 の追加の回答で、ハイフンを含むコマンドのテストは改名せず規則を明記すること、先頭が大文字のスイート名、複数のスイートを持つファイル、例示用のテストもこの案件で直すことが決まりました。2026-12-05 の最終仕様 (`../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-design.md`) で、`tcp_allocation_failure_test.cc` を `tcpAllocationFailureTest.cc` (スイートも同名) に改めることを含め、10 ディレクトリとスイート 25 個の改名、20 本の分割、`how-to-test.md` への規則の明記を決めました。最終仕様の承認待ちです (状態: 対応中)。
+- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-porter-test-diagnostics` (全体管理文書 `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 2026-12-05 09:05 の回答で、porter の 4 か所に加えて cplat とルートの app の不適合も直し、命名の規則を `framework/testfw/docs/how-to-test.md` に明記すると合意しました (簡易 ADR `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-lightadr.md` の LADR-001 と LADR-002)。その後の全件の走査で、質問の時点で件数を示していない形 (ハイフンを含む名前、先頭が大文字のスイート名、名前が適合していて複数のスイートを持つファイル) が見つかったため、直す範囲を追加の確認項目で確かめます。最終仕様は未作成です (状態: 検討中)。 2026-12-05 16:26 の追加の回答で、ハイフンを含むコマンドのテストは改名せず規則を明記すること、先頭が大文字のスイート名、複数のスイートを持つファイル、例示用のテストもこの案件で直すことが決まりました。2026-12-05 の最終仕様 (`../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-design.md`) で、`tcp_allocation_failure_test.cc` を `tcpAllocationFailureTest.cc` (スイートも同名) に改めることを含め、10 ディレクトリとスイート 25 個の改名、20 本の分割、`how-to-test.md` への規則の明記を決めました。最終仕様の承認待ちです (状態: 対応中)。 2026-12-07: 継続案件 261205-porter-test-diagnostics で、porterSendRecvTest のファイル名とスイート名を命名の規則に合わせて改名した (porter 684be75 ほか)。CI (ルート 98512ca9) で確認済み。
 
 ### 影響範囲とリスク
 

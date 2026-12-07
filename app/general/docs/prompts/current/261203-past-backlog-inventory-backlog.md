@@ -52,7 +52,7 @@
 | BL-020 | porter-test の一時ファイルのパスの配列が固定長で、一時ディレクトリが長いと保存に失敗する | 261125 の BL-003 | 低 | 未着手 |
 | BL-021 | `cplat_file_get_path_id()` と `cplat_file_get_id()` が、Windows で 64 ビットのファイル識別子を使い、ReFS で一意とは限らない | 261125 の BL-004 | 低 | 未着手 |
 | BL-022 | `cplat_path_is_same_file()` が、絶対化すると `MAX_PATH` を超える相対パスを「存在しない」と判定する | 261125 の BL-005 | 低 | 未着手 |
-| BL-023 | porter-test を子プロセスとして使う結合テストで、待ち受けの失敗の理由が出力に出ない | 261125 の BL-007 | 低 | 対応中 (継続案件 261205-porter-test-diagnostics) |
+| BL-023 | porter-test を子プロセスとして使う結合テストで、待ち受けの失敗の理由が出力に出ない | 261125 の BL-007 | 低 | 対応済み (継続案件 261205-porter-test-diagnostics) |
 | BL-024 | cplat の DLL に依存する実行ファイルを、`MAX_PATH` を超えるディレクトリから `\\?\` なしで起動できない | 261125 の BL-010 | 中 | 未着手 |
 | BL-025 | `mt -outputresource` の単独指定が、既存のマニフェストの `activeCodePage` を消す | 261125 の BL-011 | 低 | 未着手 |
 | BL-026 | testfw の `allocateTestPort()` が、Windows で新しいテストの実行ファイルごとに Firewall の確認画面を出させる | 261125 の BL-012 | 低 | 未着手 |
@@ -896,7 +896,7 @@
 
 - **摘出契機**: 実装作業中に発見 (261125 の U10、2026-11-26)。標準エラー出力を検査するテストへ ERROR の行が混ざる可能性があり、テストごとの判断が要るため、当時は見送った。
 - **転記元**: `../past/261125-consumable-backlog-items-backlog.md` の BL-007 (2026-12-03 の棚卸しで転記)
-- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-porter-test-diagnostics` (全体管理文書 `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 2026-12-05 09:05 の回答で、テストの診断だけを改善すると合意しました。子プロセスの起動に `-l ERROR` を指定し、待機の失敗時に子プロセスの標準出力と標準エラーを示す補助関数を、porter のテストの共通ヘッダー (`app/porter/test/include/`) に置きます。`porter-test` の出力の契約と testfw のプロセス制御は変えません (簡易 ADR `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-lightadr.md` の LADR-003 と LADR-004)。同じ案件の命名の範囲に追加の確認項目が要るため、最終仕様は未作成です (状態: 検討中)。 2026-12-05 の最終仕様 (`../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-design.md`) で、`app/porter/test/include/porter_child_process_test.h` に補助関数 `waitForChildOutput()` を新設し、`porterSendRecvTest.cc` の `"受信待機中"` を待つ 23 か所を置き換え、受信側の起動に `-l ERROR` を加えると決めました。最終仕様の承認待ちです (状態: 対応中)。
+- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-porter-test-diagnostics` (全体管理文書 `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 2026-12-05 09:05 の回答で、テストの診断だけを改善すると合意しました。子プロセスの起動に `-l ERROR` を指定し、待機の失敗時に子プロセスの標準出力と標準エラーを示す補助関数を、porter のテストの共通ヘッダー (`app/porter/test/include/`) に置きます。`porter-test` の出力の契約と testfw のプロセス制御は変えません (簡易 ADR `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-lightadr.md` の LADR-003 と LADR-004)。同じ案件の命名の範囲に追加の確認項目が要るため、最終仕様は未作成です (状態: 検討中)。 2026-12-05 の最終仕様 (`../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-design.md`) で、`app/porter/test/include/porter_child_process_test.h` に補助関数 `waitForChildOutput()` を新設し、`porterSendRecvTest.cc` の `"受信待機中"` を待つ 23 か所を置き換え、受信側の起動に `-l ERROR` を加えると決めました。最終仕様の承認待ちです (状態: 対応中)。 2026-12-07: 継続案件 261205-porter-test-diagnostics で、結合テストの子プロセスの待機を app/porter/test/include/porter_child_process_test.h に置き換え、待ち受けの失敗時に子プロセスの標準出力、標準エラー、OS のエラーを含むトレースの行が出るようにした (AC-13 で確認)。CI (ルート 98512ca9) で確認済み。
 
 ### 着手前の調査 (2026-12-03)
 
