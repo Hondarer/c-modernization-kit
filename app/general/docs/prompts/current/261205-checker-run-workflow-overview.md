@@ -1,11 +1,11 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-07 08:32:00 JST
+最終更新日時: 2026-12-07 11:07:09 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261128-reorder-topdown-conditional-blocks-backlog.md` (BL-005、BL-006、BL-007) と `../../../../cplat/docs/prompts/current/261130-cplat-account-session-backlog.md` (BL-003)。削除されている場合があります。
-下流文書: `261205-checker-run-workflow-discussion.md` (検討用 Markdown)、`261205-checker-run-workflow-lightadr.md` (簡易 ADR)、`261205-checker-run-workflow-design.md` (最終仕様)、`261205-checker-run-workflow-backlog.md` (残課題一覧)。未作成の場合や、削除されている場合があります。
+下流文書: `261205-checker-run-workflow-discussion.md` (検討用 Markdown)、`261205-checker-run-workflow-lightadr.md` (簡易 ADR)、`261205-checker-run-workflow-design.md` (最終仕様)、`261205-checker-run-workflow-backlog.md` (残課題一覧。残渣がないため削除)。未作成の場合や、削除されている場合があります。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。この文書と、ユーザーが編集した最新の検討用 Markdown を読み直し、作業 WBS の `← **CURRENT**` の項目から再開します。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。`← **CURRENT**` の項目は処理が中止された項目である場合があり、どこまで進んでいたかは文書だけでは分かりません。対象成果物の内容を確認して実施済みの範囲を特定してから、作業を再開してください。`← **CURRENT**` がなく、作業 WBS がすべて完了 (✅) であれば、この案件の合意フローは完了しています。
 -->
 
@@ -50,9 +50,9 @@
     - ✅ 4.5. スキルの同期 (`make skills`。`app/general/docs/skill-sync.md` の手順) と、射影先の確認
     - ✅ 4.6. 機械的検証 (変更した Markdown への `text_style_jp.py`、スキルの frontmatter の確認、修正前の `account.h` の写しでの検出の確認、追跡されていない新規の `.c` を指定した `check_c_topdown.py` の実行の確認、引数なしの全件の検査)
     - ✅ 4.7. 句読点の規則の既存の指摘の修正 (最終仕様の項目 6。`app/string-catalog-sample` の 1 ファイルと `app/cplat` の 3 ファイル。`service_linux.c` は案件 261204-managed-system の作業 4.8 の後。修正の後に全件を走査し直す) (2026-12-07 08:40 完了。3 ファイル 5 件を修正。service_linux.c は managed-system の置き換えで指摘なし。2,312 ファイルの再走査で 0 件)
-    - 🔄 4.8. 受入条件への適合確認 ← **CURRENT**
-    - ⏸️ 4.9. 簡易 ADR の最終確認
-    - ⏸️ 4.10. 残課題一覧の再構築と整理、対策元 backlog の最終状態の確定
+    - ⚠️ 4.8. 受入条件への適合確認 (11:3x AC-01 から AC-10 は作業 4.6 までに確認済み。AC-12 は 2,312 ファイルの走査で 0 件。AC-13 の make (cplat/prod、string-catalog-sample/prod) と cplat の make doxy で、変えたコメントに起因する警告なし。未確認: AC-11 と AC-13 の CI (ルート a9aa57cd))
+    - ✅ 4.9. 簡易 ADR の最終確認 (11:3x LADR-001 から LADR-010 が案件終了時点の決定であることを確認)
+    - ✅ 4.10. 残課題一覧の再構築と整理、対策元 backlog の最終状態の確定 (11:4x 残渣なしのため、この案件の残課題一覧を削除。対策元 4 項目は対策済みのまま、cplat の BL-003 に既存の指摘の修正を追記)
 - ⏸️ 5. 成果物の承認の受付 (第 3 ゲート)
     - ⏸️ 5.1. 成果物・検証結果・残課題の提示
     - ⏸️ 5.2. 対話セッションにおける成果物の承認の受付

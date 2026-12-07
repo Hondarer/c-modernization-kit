@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-07 08:52:17 JST
+最終更新日時: 2026-12-07 09:32:31 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261130-consumable-backlog-items-phase2-backlog.md` (BL-005、BL-006)。削除されている場合があります。
@@ -43,9 +43,9 @@
     - ✅ 3.1. `261205-test-hang-and-bin-test-skip-design.md` の作成 (CI の run 47219446999 の成果物から全テストの所要時間の最大値を集計し、既定の値として 300 秒を提示。対策元 backlog の状態を「対応中」へ更新)
     - ✅ 3.2. 最終仕様における受入条件と整合性の確認 (受入条件 AC-01 から AC-12 を、Linux の局所テスト、Windows 側のセッションへの依頼、CI に対応づけた。書き込み先のファイルと行番号を、ルート 5b6312c5、testfw ccd54c1、makefw c7c82ae の作業ツリーで確認)
     - ✅ 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (2026-12-07 08:25 にユーザーが対話で承認)
-- 🔄 4. 承認された最終仕様に従った作業の実施
-    - ⏸️ 4.1. BL-005: `app/string-catalog-sample/test/src/cmd/string-catalog-filter-sampleTest/` の `string-catalog-filter-sampleTest.cc`、`string-catalog-filter-sample.inject.c`、`string-catalog-filter-sample.inject.h` の変更 (見張りのスレッドと停止用の関数) (test-tag-placement のタグの移動の後に着手)
-    - 🔄 4.2. BL-005: testfw のテスト 1 件あたりの上限時間 (`framework/testfw/bin_internal/exec_test_c_cpp.sh`、.NET のテストの `framework/testfw/bin_internal/exec_test_dotnet.sh`、testfw の単体テスト `framework/testfw/bin_test/test_exec_timeout.py` の新設、`framework/testfw/docs/how-to-test.md`) (委譲先 kiro opus。testfw のコミットは test-tag-placement の後) ← **CURRENT**
+- 🚫 4. 承認された最終仕様に従った作業の実施
+    - 🚫 4.1. BL-005: `app/string-catalog-sample/test/src/cmd/string-catalog-filter-sampleTest/` の `string-catalog-filter-sampleTest.cc`、`string-catalog-filter-sample.inject.c`、`string-catalog-filter-sample.inject.h` の変更 (見張りのスレッドと停止用の関数) (test-tag-placement のタグの移動の後に着手) (停止理由: test-tag-placement のタグの移動のコミット待ち (最終仕様の重なるファイルの順序)) ← **CURRENT**
+    - ✅ 4.2. BL-005: testfw のテスト 1 件あたりの上限時間 (`framework/testfw/bin_internal/exec_test_c_cpp.sh`、.NET のテストの `framework/testfw/bin_internal/exec_test_dotnet.sh`、testfw の単体テスト `framework/testfw/bin_test/test_exec_timeout.py` の新設、`framework/testfw/docs/how-to-test.md`) (委譲先 kiro opus。testfw のコミットは test-tag-placement の後) (09:32 委譲先 (kiro opus) が完了し、統括がレビュー。TESTFW_TEST_TIMEOUT_SEC (既定 300、0 で無効)。test_exec_timeout.py 9 件、app/calc の addTest が合格。Windows の動作は 4.6 で確認。testfw のコミットは test-tag-placement の後)
     - ✅ 4.3. BL-006: `framework/makefw/bin_test/test_ident_batch.py` の偽のコンパイルへの置き換え (案件 `261205-makefw-windows-long-path` の完了後) (08:32 委譲先 (kiro auto) が完了。統括がレビューし、test_ident_batch.py の合格を確認)
     - ✅ 4.4. BL-006: 権限に依存するスキップのタグ (`app/general/bin_internal/run-bin-tests.py`、`app/general/bin_test/test_run_bin_tests_python.py`、`framework/testfw/bin_test/test_subprocedure_reports.py`、`app/general/bin_test/test_check_c_topdown.py`、`app/general/docs/workspace-agent-workflow.md`) (案件 `261205-makefw-windows-long-path` の完了後) (08:32 委譲先が完了。同じ形のスキップ 2 件目 (test_untracked_symbolic_link_is_excluded) にも適用 (最終仕様の洗い出しの方針どおり)。統括がレビューし、3 つの bin_test の合格を確認)
     - ⏸️ 4.5. 局所テスト (string-catalog-sample の `make test`、testfw の局所テスト、`make bin-test` の対象の群) と `.warn` の確認
