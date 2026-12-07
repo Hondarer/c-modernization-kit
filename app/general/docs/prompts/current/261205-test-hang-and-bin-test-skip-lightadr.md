@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 簡易 ADR (lightadr)
-最終更新日時: 2026-12-06 13:20:00 JST
-最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
+最終更新日時: 2026-12-08 00:52:17 JST
+最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt
 稼働 OS: Linux (WSL)
 上流文書: `261205-test-hang-and-bin-test-skip-overview.md` (全体管理文書)、`261205-test-hang-and-bin-test-skip-discussion.md` (検討用 Markdown)。いずれも削除されている場合があります。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。上流文書の全体管理文書が存在する場合は、その再開手順に従って進行位置を確認します。存在しない場合は、この文書を単体の決定事項の記録として扱います。この文書は正式な ADR ではありません。正式な ADR への転記はユーザーが必要時に行うため、エージェントは依頼なしに転記や正式な ADR の作成・更新を行わないでください。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
@@ -139,6 +139,7 @@ testfw の `bin_test/test_subprocedure_reports.py` は、シンボリック リ�
 | 2026-12-06 11:19 | [Q-013](261205-test-hang-and-bin-test-skip-discussion.md#q-013-権限に依存するスキップのタグの名前) | A: タグの名前を `[Privilege]` にする | なし | 決定を補足 (タグの名前を確定) |
 | 2026-12-06 11:19 | [Q-014](261205-test-hang-and-bin-test-skip-discussion.md#q-014-ci-の実行の判定の手段) | A: 環境変数 `CI` が空でない場合を、CI の実行とする | なし | 決定を補足 (CI の判定の手段を確定) |
 | 2026-12-06 11:19 | [Q-015](261205-test-hang-and-bin-test-skip-discussion.md#q-015-想定どおりとした権限のスキップの表示) | A: 想定どおりとした権限のスキップを、群の結果に行として出す | なし | 決定を補足 (表示を追記) |
+| 2026-12-08 00:52 | 実施の結果 (作業 4.4、4.6) | なし (ユーザーの判断を要しない記録) | なし | 決定は変えない。最終仕様の作成の後に案件 261205-c-checker-followup (ルート 1122439c) が追加した `test_untracked_symbolic_link_is_excluded` の同じ形のスキップにも、決定の「同じ形のスキップに同じタグを適用する」に従って `[Privilege]` を付けた。最終仕様が列挙した 2 件より 1 件多い (第 3 ゲートで提示する) |
 
 ## LADR-005 手元の Windows での確認
 

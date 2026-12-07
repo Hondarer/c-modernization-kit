@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-07 19:00:34 JST
+最終更新日時: 2026-12-08 00:52:27 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261130-consumable-backlog-items-phase2-backlog.md` (BL-005、BL-006)。削除されている場合があります。
@@ -51,7 +51,7 @@
     - ✅ 4.5. 局所テスト (string-catalog-sample の `make test`、testfw の局所テスト、`make bin-test` の対象の群) と `.warn` の確認 (18:32 string-catalog-filter-sampleTest の make test 3 件合格、.warn は空 (4.1)。make bin-test (framework/testfw、framework/makefw、app/general) の 10 群がすべて PASSED (想定外のスキップ 0))
     - ⚠️ 4.6. Windows の確認 (Windows 側のセッションへの依頼による対象の `bin_test` の実行と、CI の Windows の bin-test と通常のテスト) (19:00 c-mod-win の報告: 権限のない Windows で makefw、testfw、app/general の bin-test がすべて PASSED、想定外のスキップ 0 (AC-10)。privilege skip は 3 件で、最終仕様の想定の 2 件より 1 件多い。増えた 1 件は、最終仕様の作成の後に案件 261205-c-checker-followup (1122439c) が追加した test_untracked_symbolic_link_is_excluded で、委譲先が同じ理由の [Windows] のタグを [Privilege] へ変えたもの (最終仕様の範囲を 1 行超える。第 3 ゲートで報告)。理由の文言の語尾の違い (できない、できません) は、最終仕様が元の文言を保つと定めたとおり。CI の bin-test (AC-03、04、11、13) は CI の枠が空き次第)
     - ⏸️ 4.7. 受入条件への適合確認
-    - ⏸️ 4.8. 簡易 ADR の最終確認
+    - ✅ 4.8. 簡易 ADR の最終確認 (00:52 LADR-001 から 005 の決定と実施を照合。LADR-004 の経緯に、最終仕様の列挙より 1 件多く [Privilege] を付けたことを記録。4.7 と 4.9 は CI 47837139636 の結果の後)
     - ⏸️ 4.9. 残課題一覧の再構築と整理、対策元 backlog の最終状態の確定
 - ⏸️ 5. 成果物の承認の受付 (第 3 ゲート)
     - ⏸️ 5.1. 成果物・検証結果・残課題の提示
