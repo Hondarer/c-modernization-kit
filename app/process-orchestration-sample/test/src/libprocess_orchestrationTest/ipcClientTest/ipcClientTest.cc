@@ -252,8 +252,16 @@ class FakeServer
         if (ok)
         {
             pos_ipc_frame_decode_header(raw, &request);
-            std::vector<uint8_t> payload(request.payload_size);
-            ok = payload.empty() || raw_recv_exact(fd, payload.data(), payload.size(), 5000);
+            // 要求の本体は使わないため、固定長の領域へ読み捨てる。
+            // std::vector で受けると、GCC 14 が誤って -Wfree-nonheap-object を出す。
+            uint8_t discard[256];
+            size_t remaining = request.payload_size;
+            while (ok && (remaining > 0U))
+            {
+                const size_t chunk = (remaining < sizeof(discard)) ? remaining : sizeof(discard);
+                ok = raw_recv_exact(fd, discard, chunk, 5000);
+                remaining -= chunk;
+            }
         }
 
         if (ok)
