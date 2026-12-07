@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 検討用 Markdown (discussion)
-最終更新日時: 2026-12-06 11:29:52 JST
-最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
+最終更新日時: 2026-12-08 00:00:30 JST
+最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt
 稼働 OS: Linux (WSL)
 上流文書: `261205-test-tag-placement-overview.md` (全体管理文書)。削除されている場合があります。
 下流文書: `261205-test-tag-placement-lightadr.md` (簡易 ADR)、`261205-test-tag-placement-design.md` (最終仕様)、`261205-test-tag-placement-backlog.md` (残課題一覧)。未作成の場合や、削除されている場合があります。
@@ -750,3 +750,75 @@
 **Related**
 
 [Q-002](#q-002-文の直後のコメント行に置く形式の扱い)、[Q-008](#q-008-1-つの文に複数のタグを付ける場合の置き場所)
+
+### Q-012 前の文の説明でも次のコードの説明でもないコメント行の置き場所
+
+**Status**
+
+未回答
+
+**Question**
+
+移行 3 の 67 か所のうち、続くコメント行が「前の文の説明」でも「次のコードの説明」でもない 4 か所 (M3-56 から M3-59) を、どう扱いますか。
+
+**Context**
+
+- **経緯と背景**: 最終仕様の移行 3 は、文末と同じ行にタグを持ち、直後のコメント行にもタグ付きのコメントが続く 67 文を、1 か所ずつ判断します。続くコメント行が前の文の説明なら前の文の直前へ移し、次のコードの説明なら変更しません。判断は agy (gemini-4-hydrogen-high) に委ね、統括が全件を確かめました。63 か所は両者の判断が一致し、9 か所を移し (うち 3 か所はエビデンスの出力が変わるため元に戻した)、54 か所は変更していません。
+- **判断が分かれた 4 か所**: agy は 4 か所とも「前の文の説明」としました。統括は、4 か所とも 2 択のどちらにも当たらないと判断し、移していません。
+    - M3-56 (`app/porter/test/src/libporter/potrConnectThreadTest/potrConnectThreadTest.cc` の 559 行目) と M3-57 (同 616 行目): `// [状態] - 管理スレッド本体を実スレッドを生成せずに捕捉する。` は、2 つ前の文 (`cplat_thread_create()` の `ON_CALL`) から始まるまとまりの総括です。前の文 (`cplat_local_lock_unlock()` の `ON_CALL`) の直前へ移すと、`cplat_local_lock_lock()` と `cplat_local_lock_unlock()` の `ON_CALL` の間に入り、`cplat_local_lock_unlock()` の説明として読まれます。
+    - M3-58 (`app/porter/test/src/libporter/potrFlowControlTest/potrFlowControlBufferTest.cc` の 885 行目) と M3-59 (同 1437 行目): `// [状態] - multicast の送信者で、経路 2 本、再送周期 200 [ms] とする。` などは、Arrange の冒頭にある `ctx` の設定の説明です。前の文 (`potr_internal_packet_build_flow_control_list()` の `ON_CALL`) の説明ではなく、次の行は `// Pre-Assert` です。
+- **現状のコード引用** (M3-56):
+
+    ```cpp
+                }); // [状態] - cplat_thread_create() から、スレッド本体を捕捉して CPLAT_OK を返すように既定動作を設定する。
+        ON_CALL(mock_cplat, cplat_local_lock_lock(_, _))
+            .WillByDefault(Return(CPLAT_OK)); // [状態] - cplat_local_lock_lock() が何もしないように既定動作を設定する。
+        ON_CALL(mock_cplat, cplat_local_lock_unlock(_))
+            .WillByDefault(Return()); // [状態] - cplat_local_lock_unlock() が何もしないように既定動作を設定する。
+        // [状態] - 管理スレッド本体を実スレッドを生成せずに捕捉する。
+        ON_CALL(mock_porter, thread_connect_with_timeout(&ctx, 0, _, _))
+    ```
+
+- **各案の具体例** (M3-56):
+
+    ```cpp
+    // 案 A: 説明の対象のまとまりの先頭 (cplat_thread_create() の ON_CALL) の直前へ移す
+        // [状態] - 管理スレッド本体を実スレッドを生成せずに捕捉する。
+        ON_CALL(mock_cplat, cplat_thread_create(_, _, _, _))
+            ...
+    // M3-58、M3-59 は、Arrange の冒頭の ctx の設定の直前へ移す。
+
+    // 案 B: 変更しない (現状のまま。ON_CALL の後ろの独立した行として残る)
+
+    // 案 C: agy の判断どおり、前の文 (cplat_local_lock_unlock() の ON_CALL) の直前へ移す
+        ON_CALL(mock_cplat, cplat_local_lock_lock(_, _))
+            .WillByDefault(Return(CPLAT_OK)); // [状態] - ...
+        // [状態] - 管理スレッド本体を実スレッドを生成せずに捕捉する。
+        ON_CALL(mock_cplat, cplat_local_lock_unlock(_))
+    ```
+
+    - 案 A は、コメントが説明の対象の直前に来ます。最終仕様の 2 択の外の移し方のため、最終仕様に追記します。エビデンス (`results.md`) の `[状態]` の順序が変わる場合があり、移した後に `test_summary.py` の出力を比べ、変わる場合は内容を示して確認します。
+    - 案 B は、検査の指摘は出ません (`[状態]` だけのコメント行は、移行 3 の対象の形として残っても検査に合格します)。読み手には、どの文の説明かが分かりにくいままです。
+    - 案 C は、`cplat_local_lock_unlock()` の説明として読まれる位置に入り、意味がずれます。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) 説明の対象のまとまりの先頭の直前へ移す。
+- [ ] B: 変更しない。
+- [ ] C: agy の判断どおり、前の文の直前へ移す。
+- [ ] D: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: コメントがどの文を説明しているかを、読み手が位置から正しく読めることを優先しました。  
+理由: 4 か所のコメントは、離れた位置にある設定のまとまりを説明しています。対象の直前に置けば、移行の目的 (タグを説明の対象の直前に置く) に合います。案 C は意味がずれるため勧めません。変更量を抑えることを優先する場合は案 B です。
+
+**Related**
+
+[Q-010](#q-010-行末にタグを持つ文の直後に続くタグ付きのコメント行の扱い)
