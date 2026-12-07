@@ -33,14 +33,15 @@ TEST_F(addTest, normal)
     const char *argv[] = {"addTest", "1", "2"}; // [状態] - main() に与える引数を、"1", "2" とする。
 
     // Pre-Assert
+    // [Pre-Assert確認_正常系] - calcbase_add() が 1、2 を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - calcbase_add() から、result に 3 を設定して CALC_OK を返す。
     EXPECT_CALL(mock_calcbase, calcbase_add(1, 2, _))
         .WillOnce(
             [](int, int, int *result)
             {
                 *result = 3;
                 return CALC_OK;
-            }); // [Pre-Assert確認_正常系] - calcbase_add() が 1、2 を指定して 1 回呼び出されること。
-                // [Pre-Assert手順] - calcbase_add() から、result に 3 を設定して CALC_OK を返す。
+            });
     EXPECT_CALL(mock_stdio, printf(_, _, _, StrEq("3\n")))
         .Times(1); // [Pre-Assert確認_正常系] - printf() が "3\n" と等しい文字列を指定して 1 回呼び出されること。
 
@@ -61,14 +62,15 @@ TEST_F(addTest, negative_operands)
     const char *argv[] = {"addTest", "-4", "-5"}; // [状態] - 負の整数を位置引数に指定する。
 
     // Pre-Assert
+    // [Pre-Assert確認_正常系] - calcbase_add() が -4、-5 を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - calcbase_add() から、result に -9 を設定して CALC_OK を返す。
     EXPECT_CALL(mock_calcbase, calcbase_add(-4, -5, _))
         .WillOnce(
             [](int, int, int *result)
             {
                 *result = -9;
                 return CALC_OK;
-            }); // [Pre-Assert確認_正常系] - calcbase_add() が -4、-5 を指定して 1 回呼び出されること。
-                // [Pre-Assert手順] - calcbase_add() から、result に -9 を設定して CALC_OK を返す。
+            });
 
     // Act
     int actual_ret = __real_main(3, (char **)&argv); // [手順] - 負の位置整数を指定して __real_main() を呼び出す。

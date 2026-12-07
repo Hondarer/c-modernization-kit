@@ -155,15 +155,12 @@ TEST(decodeTest, RejectsValueOutsideFieldWidth)
                       &sample); // [手順] - int16_t の範囲を超える値を含む JSON を指定して decode_widths() を呼び出す。
 
     // Assert
-    EXPECT_EQ(
-        CPLAT_ERR_OUT_OF_RANGE,
-        over); // [確認_異常系] - uint8_t の上限を超える値に対する decode_widths() の戻り値が CPLAT_ERR_OUT_OF_RANGE であること。
-    EXPECT_EQ(
-        CPLAT_ERR_OUT_OF_RANGE,
-        negative); // [確認_異常系] - 符号なしへの負値に対する decode_widths() の戻り値が CPLAT_ERR_OUT_OF_RANGE であること。
-    EXPECT_EQ(
-        CPLAT_ERR_OUT_OF_RANGE,
-        wide); // [確認_異常系] - int16_t の範囲外の値に対する decode_widths() の戻り値が CPLAT_ERR_OUT_OF_RANGE であること。
+    // [確認_異常系] - uint8_t の上限を超える値に対する decode_widths() の戻り値が CPLAT_ERR_OUT_OF_RANGE であること。
+    EXPECT_EQ(CPLAT_ERR_OUT_OF_RANGE, over);
+    // [確認_異常系] - 符号なしへの負値に対する decode_widths() の戻り値が CPLAT_ERR_OUT_OF_RANGE であること。
+    EXPECT_EQ(CPLAT_ERR_OUT_OF_RANGE, negative);
+    // [確認_異常系] - int16_t の範囲外の値に対する decode_widths() の戻り値が CPLAT_ERR_OUT_OF_RANGE であること。
+    EXPECT_EQ(CPLAT_ERR_OUT_OF_RANGE, wide);
 }
 
 // 小数や表現不可能な巨大数値が整数フィールドへのデコード時に拒否されることの確認
@@ -182,11 +179,10 @@ TEST(decodeTest, RejectsNonIntegerAndUnrepresentableNumber)
                       &sample); // [手順] - double の範囲の巨大値を含む JSON を指定して decode_widths() を呼び出す。
 
     // Assert
-    EXPECT_EQ(CPLAT_ERR_OUT_OF_RANGE,
-              fraction); // [確認_異常系] - 小数に対する decode_widths() の戻り値が CPLAT_ERR_OUT_OF_RANGE であること。
-    EXPECT_EQ(
-        CPLAT_ERR_OUT_OF_RANGE,
-        huge); // [確認_異常系] - 表現できない巨大値に対する decode_widths() の戻り値が CPLAT_ERR_OUT_OF_RANGE であること。
+    // [確認_異常系] - 小数に対する decode_widths() の戻り値が CPLAT_ERR_OUT_OF_RANGE であること。
+    EXPECT_EQ(CPLAT_ERR_OUT_OF_RANGE, fraction);
+    // [確認_異常系] - 表現できない巨大値に対する decode_widths() の戻り値が CPLAT_ERR_OUT_OF_RANGE であること。
+    EXPECT_EQ(CPLAT_ERR_OUT_OF_RANGE, huge);
 }
 
 // 64 ビット整数の全境界値が JSON から正確にデコードされることの確認
@@ -207,8 +203,8 @@ TEST(decodeTest, decodes_64_bit_integer_limits_exactly)
     ASSERT_EQ(CPLAT_OK, actual);          // [確認_正常系] - decode_integer64_limits() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(INT64_MIN, sample.minimum); // [確認_正常系] - sample.minimum が INT64_MIN であること。
     EXPECT_EQ(INT64_MAX, sample.maximum); // [確認_正常系] - sample.maximum が INT64_MAX であること。
-    EXPECT_EQ(UINT64_MAX,
-              sample.unsigned_maximum); // [確認_正常系] - sample.unsigned_maximum が UINT64_MAX であること。
+    // [確認_正常系] - sample.unsigned_maximum が UINT64_MAX であること。
+    EXPECT_EQ(UINT64_MAX, sample.unsigned_maximum);
 }
 
 // 64 ビット整数の範囲外の値が拒否され他のフィールドが保護されることの確認
@@ -231,26 +227,18 @@ TEST(decodeTest, rejects_values_outside_64_bit_integer_ranges)
         &sample); // [手順] - 符号なし上限を超える値を含む JSON を指定して decode_integer64_limits() を呼び出す。
 
     // Assert
-    EXPECT_EQ(
-        CPLAT_ERR_OUT_OF_RANGE,
-        signed_over); // [確認_異常系] - 符号付き上限を超える値に対する decode_integer64_limits() の戻り値が CPLAT_ERR_OUT_OF_RANGE であること。
-    EXPECT_EQ(
-        CPLAT_ERR_OUT_OF_RANGE,
-        unsigned_negative); // [確認_異常系] - 符号なしフィールドの負値に対する decode_integer64_limits() の戻り値が CPLAT_ERR_OUT_OF_RANGE であること。
-    EXPECT_EQ(
-        CPLAT_ERR_OUT_OF_RANGE,
-        unsigned_over); // [確認_異常系] - 符号なし上限を超える値に対する decode_integer64_limits() の戻り値が CPLAT_ERR_OUT_OF_RANGE であること。
-    EXPECT_EQ(
-        1,
-        sample.minimum); // [確認_異常系] - sample.minimum が 1 であること。(無関係なフィールドを変更しないことの確認)
-    EXPECT_EQ(
-        2,
-        sample
-            .maximum); // [確認_異常系] - sample.maximum が 2 であること。(失敗した符号付きフィールドを変更しないことの確認)
-    EXPECT_EQ(
-        3U,
-        sample
-            .unsigned_maximum); // [確認_異常系] - sample.unsigned_maximum が 3U であること。(失敗した符号なしフィールドを変更しないことの確認)
+    // [確認_異常系] - 符号付き上限を超える値に対する decode_integer64_limits() の戻り値が CPLAT_ERR_OUT_OF_RANGE であること。
+    EXPECT_EQ(CPLAT_ERR_OUT_OF_RANGE, signed_over);
+    // [確認_異常系] - 符号なしフィールドの負値に対する decode_integer64_limits() の戻り値が CPLAT_ERR_OUT_OF_RANGE であること。
+    EXPECT_EQ(CPLAT_ERR_OUT_OF_RANGE, unsigned_negative);
+    // [確認_異常系] - 符号なし上限を超える値に対する decode_integer64_limits() の戻り値が CPLAT_ERR_OUT_OF_RANGE であること。
+    EXPECT_EQ(CPLAT_ERR_OUT_OF_RANGE, unsigned_over);
+    // [確認_異常系] - sample.minimum が 1 であること。(無関係なフィールドを変更しないことの確認)
+    EXPECT_EQ(1, sample.minimum);
+    // [確認_異常系] - sample.maximum が 2 であること。(失敗した符号付きフィールドを変更しないことの確認)
+    EXPECT_EQ(2, sample.maximum);
+    // [確認_異常系] - sample.unsigned_maximum が 3U であること。(失敗した符号なしフィールドを変更しないことの確認)
+    EXPECT_EQ(3U, sample.unsigned_maximum);
 }
 
 // json.name 属性で指定された別名キーからフィールド値が正しく読み込まれることの確認
@@ -271,10 +259,8 @@ TEST(decodeTest, UsesGenericJsonAttributes)
     // Assert
     EXPECT_EQ(CPLAT_OK, actual); // [確認_正常系] - struct_meta_json_decode() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(42, sample.id);    // [確認_正常系] - sample.id が 42 であること。
-    EXPECT_EQ(
-        9,
-        sample
-            .optional); // [確認_正常系] - sample.optional が 9 であること。(指定のないフィールドが保持されることの確認)
+    // [確認_正常系] - sample.optional が 9 であること。(指定のないフィールドが保持されることの確認)
+    EXPECT_EQ(9, sample.optional);
 
     // Cleanup
     cjson_app_cJSON_Delete(json);
@@ -297,8 +283,8 @@ TEST(decodeTest, ReportsMissingRequiredAttribute)
         &sample); // [手順] - 必須キーが欠落した JSON を指定して struct_meta_json_decode() を呼び出す。
 
     // Assert
-    EXPECT_EQ(CPLAT_ERR_MISSING_REQUIRED,
-              actual); // [確認_異常系] - struct_meta_json_decode() の戻り値が CPLAT_ERR_MISSING_REQUIRED であること。
+    // [確認_異常系] - struct_meta_json_decode() の戻り値が CPLAT_ERR_MISSING_REQUIRED であること。
+    EXPECT_EQ(CPLAT_ERR_MISSING_REQUIRED, actual);
 
     // Cleanup
     cjson_app_cJSON_Delete(json);
@@ -339,17 +325,14 @@ TEST(decodeTest, rejects_invalid_hex_without_partial_update)
                               &sample); // [手順] - 不正な 16 進文字列を含む JSON を指定して decode_bytes() を呼び出す。
 
     // Assert
-    EXPECT_EQ(CPLAT_ERR_INVALID_ENCODING,
-              actual); // [確認_異常系] - decode_bytes() の戻り値が CPLAT_ERR_INVALID_ENCODING であること。
-    EXPECT_EQ(
-        1,
-        sample.hex_values[0]); // [確認_異常系] - sample.hex_values[0] が 1 であること。(先頭要素を更新しないことの確認)
-    EXPECT_EQ(
-        2,
-        sample.hex_values[1]); // [確認_異常系] - sample.hex_values[1] が 2 であること。(中央要素を更新しないことの確認)
-    EXPECT_EQ(
-        3,
-        sample.hex_values[2]); // [確認_異常系] - sample.hex_values[2] が 3 であること。(末尾要素を更新しないことの確認)
+    // [確認_異常系] - decode_bytes() の戻り値が CPLAT_ERR_INVALID_ENCODING であること。
+    EXPECT_EQ(CPLAT_ERR_INVALID_ENCODING, actual);
+    // [確認_異常系] - sample.hex_values[0] が 1 であること。(先頭要素を更新しないことの確認)
+    EXPECT_EQ(1, sample.hex_values[0]);
+    // [確認_異常系] - sample.hex_values[1] が 2 であること。(中央要素を更新しないことの確認)
+    EXPECT_EQ(2, sample.hex_values[1]);
+    // [確認_異常系] - sample.hex_values[2] が 3 であること。(末尾要素を更新しないことの確認)
+    EXPECT_EQ(3, sample.hex_values[2]);
 }
 
 // float/double の大小両方の幅不一致を直下、配列、ネストで拒否することの確認
@@ -393,10 +376,10 @@ TEST(decodeTest, rejects_mismatched_floating_widths)
                     // [手順] - 不正幅の記述子で JSON の書き戻しを要求する (16 回)。
 
                     // Assert
-                    EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, ret);
                     // [確認_異常系 回数=2*2*2*2] - JSON の値を読む前に不正幅を拒否すること (16 件)。
-                    EXPECT_EQ(0, memcmp(before, storage, sizeof(storage)));
+                    EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, ret);
                     // [確認_異常系 回数=2*2*2*2] - 書き戻し先が変わらないこと (16 件)。
+                    EXPECT_EQ(0, memcmp(before, storage, sizeof(storage)));
                 }
             }
         }

@@ -70,6 +70,6 @@ TEST_F(calcbaseMultiplyTest, test_null_result)
         5, 4, nullptr); // [手順] - 5 と 4、出力先に nullptr を指定して calcbase_multiply() を呼び出す。
 
     // Assert
-    EXPECT_EQ(CALC_ERR_INVALID_ARGUMENT,
-              actual_ret); // [確認_異常系] - calcbase_multiply() の戻り値が CALC_ERR_INVALID_ARGUMENT であること。
+    // [確認_異常系] - calcbase_multiply() の戻り値が CALC_ERR_INVALID_ARGUMENT であること。
+    EXPECT_EQ(CALC_ERR_INVALID_ARGUMENT, actual_ret);
 }

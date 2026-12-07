@@ -75,8 +75,8 @@ class exportTest : public Test
     void SetUp() override
     {
         workspace_root = findWorkspaceRoot();
-        ASSERT_FALSE(workspace_root.empty()) << "ワークスペース ルートが見つかりません";
         // [状態確認] - workspace_root.empty() の戻り値が false であること。
+        ASSERT_FALSE(workspace_root.empty()) << "ワークスペース ルートが見つかりません";
         dll_path =
             workspace_root + "/app/string-catalog-sample/prod/lib/libsamplecatalog" TESTFW_SHARED_LIBRARY_EXTENSION;
     }
@@ -131,9 +131,8 @@ TEST_F(exportTest, structure_returning_functions_are_not_exported)
     // Assert
     for (const std::string &name : hidden)
     {
-        EXPECT_EQ(0U, actual.count(name))
-            << "公開範囲 api で公開しない関数がエクスポートされています: "
-            << name; // [確認_正常系 回数=10] - name を数えた actual.count() の戻り値が 0 であること。(公開しない関数がエクスポートされていないことの確認)
+        // [確認_正常系 回数=10] - name を数えた actual.count() の戻り値が 0 であること。(公開しない関数がエクスポートされていないことの確認)
+        EXPECT_EQ(0U, actual.count(name)) << "公開範囲 api で公開しない関数がエクスポートされています: " << name;
     }
 }
 
@@ -154,8 +153,6 @@ TEST_F(exportTest, public_header_variables_declare_export_macro)
         "SAMPLECATALOG_EXPORT"); // [手順] - include_dir と "SAMPLECATALOG_EXPORT" を指定して testing::findUndecoratedExternVariables() を呼び出す。
 
     // Assert
-    EXPECT_TRUE(undecorated.empty())
-        << "SAMPLECATALOG_EXPORT を伴わない変数宣言: "
-        << testing::joinNames(
-               undecorated); // [確認_正常系] - undecorated.empty() の戻り値が true であること。(装飾を伴わない変数宣言が 1 件もないことの確認)
+    // [確認_正常系] - undecorated.empty() の戻り値が true であること。(装飾を伴わない変数宣言が 1 件もないことの確認)
+    EXPECT_TRUE(undecorated.empty()) << "SAMPLECATALOG_EXPORT を伴わない変数宣言: " << testing::joinNames(undecorated);
 }

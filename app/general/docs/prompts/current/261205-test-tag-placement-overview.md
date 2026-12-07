@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-07 08:32:00 JST
+最終更新日時: 2026-12-07 18:08:45 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261130-consumable-backlog-items-phase2-backlog.md` (BL-004)、`261203-past-backlog-inventory-backlog.md` (BL-001)。削除されている場合があります。
@@ -43,17 +43,17 @@
     - ✅ 3.1. `261205-test-tag-placement-design.md` の作成 (対策元 backlog の状態を「対応中」へ更新)
     - ✅ 3.2. 最終仕様における受入条件と整合性の確認 (改版後の受入条件 AC-01 から AC-15 を検証の手段と対応づけ。簡易 ADR の 5 件の決定と一致)
     - ✅ 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (2026-12-07 08:25 にユーザーが対話で承認)
-- ⏸️ 4. 承認された最終仕様に従った作業の実施
-    - ⏸️ 4.1. タグの検査の変更 (`framework/docsfw/bin_internal/text_style_jp_frontends.py` の `_find_cpp_test_comment_findings`、`_find_cpp_phase_comment_findings`、`_find_associated_test_comment_end` の置き換え。`EXPECT_*`、`ASSERT_*`、`EXPECT_CALL`、`ON_CALL` のすべてで、直前のコメントの塊、文内、文末と同じ行だけを数える) と、docsfw の単体テスト (`bin_test/test_test_comment_tag_placement.py` の新設、`bin_test/test_test_comment_subprocedures.py` と `bin/text_style_jp.py` の組み込みのテストの書き換え)
-    - ⏸️ 4.2. 規則の正本と例の更新 (`framework/docsfw/docs/text_style_jp.md` のタグの置き場所の段落と `test-comment-function-paren` の保証範囲、`framework/testfw/docs/about-test-phase.md` の置き場所の規則と 4 か所の例、`app/general/docs/testing-tutorial.md` の 2 か所の例)
+- 🔄 4. 承認された最終仕様に従った作業の実施
+    - ✅ 4.1. タグの検査の変更 (`framework/docsfw/bin_internal/text_style_jp_frontends.py` の `_find_cpp_test_comment_findings`、`_find_cpp_phase_comment_findings`、`_find_associated_test_comment_end` の置き換え。`EXPECT_*`、`ASSERT_*`、`EXPECT_CALL`、`ON_CALL` のすべてで、直前のコメントの塊、文内、文末と同じ行だけを数える) と、docsfw の単体テスト (`bin_test/test_test_comment_tag_placement.py` の新設、`bin_test/test_test_comment_subprocedures.py` と `bin/text_style_jp.py` の組み込みのテストの書き換え) (16:52 委譲 (kiro opus、4.1、4.2、4.3.1 の列挙)) (17:03 委譲先が完了。検査を直前のコメントの塊、文の中、文の末尾の行へ変更。組み込みテストを書き換え、test_test_comment_tag_placement.py (14 件) を新設。docsfw の bin-test は 11 グループすべて成功)
+    - ✅ 4.2. 規則の正本と例の更新 (`framework/docsfw/docs/text_style_jp.md` のタグの置き場所の段落と `test-comment-function-paren` の保証範囲、`framework/testfw/docs/about-test-phase.md` の置き場所の規則と 4 か所の例、`app/general/docs/testing-tutorial.md` の 2 か所の例) (17:06 委譲先が完了。text_style_jp.md、about-test-phase.md (「タグの置き場所」の節と 4 か所の例)、testing-tutorial.md (2 か所の例) を更新。直後の行にタグを置く例は 0 件)
     - ⏸️ 4.3. 既存のテストの移行 (折り返された確認の文の行末のタグと、`EXPECT_*`、`ASSERT_*`、`EXPECT_CALL`、`ON_CALL` の直後のコメント行のタグ、連鎖の途中の行のタグ (移行 4) を、文の直前の行へ移す一時スクリプトの適用と clang-format。行末のタグに続く 67 か所 (移行 3) は判断の結果に従って移す。リポジトリごとに適用する)
-        - ⏸️ 4.3.1. 移行 3 の 67 か所の列挙と判断 (`agy --dangerously-skip-permissions` の `gemini-4-hydrogen-high` へ判断だけを委譲。委譲の前に select-delegation-agent スキルで残量を確認。統括が全件を確かめ、判断が異なる箇所はユーザーに確認。一覧を「反映と検証の記録」に残す)
-        - ⏸️ 4.3.2. ルートのリポジトリの app (案件 261205-porter-test-diagnostics の改名のコミットの後)
-        - ⏸️ 4.3.3. porter (同上)
-        - ⏸️ 4.3.4. cplat (案件 261204-managed-system と、案件 261205-porter-test-diagnostics の cplat の改名のコミットの後)
-        - ⏸️ 4.3.5. cjson、lua、sqlite、zlib、openssl、testfw
-    - ⏸️ 4.4. 機械的な確認 (コメントを除く差分が空、clang-format、`text_style_jp.py --mode cpp --dry-run`、`test_summary.py` の出力の前後の一致) を、変更した全ファイルに実施
-    - ⏸️ 4.5. Linux の局所テスト (docsfw の単体テスト、app ごとの `make test`。cplat は実施の前に所要時間を報告) と `.warn` の確認、CI (Linux と Windows) の確認
+        - ⚠️ 4.3.1. 移行 3 の 67 か所の列挙と判断 (`agy --dangerously-skip-permissions` の `gemini-4-hydrogen-high` へ判断だけを委譲。委譲の前に select-delegation-agent スキルで残量を確認。統括が全件を確かめ、判断が異なる箇所はユーザーに確認。一覧を「反映と検証の記録」に残す) (17:06 委譲先が列挙中) (17:09 委譲先が 67 か所を列挙 (deleg/ttp-move3.md。最終仕様の件数と一致)。agy の残量を確認 (Gemini の週 87%、5 時間 97%) し、gemini-4-hydrogen-high に判断だけを委譲) (17:12 agy の判断を受け、統括が 67 か所を確認。63 か所で一致 (移す 9、変更しない 54)。M3-56〜59 の 4 か所は統括の判断が異なり (前の文の説明でも次のコードの説明でもない)、適用せずに第 3 ゲートでユーザーに確認する。9 か所の適用は ttp2 の完了後に統括が行う) (18:06 9 か所の適用を委譲 (kiro auto、ttp3)) (18:08 委譲先が 6 か所 (M3-04、05、M3-60〜63) を適用 (コメントを除く差分 0、clang-format の違反 0、test_summary の出力の不一致 0)。M3-01〜03 は適用するとエビデンスの出力が 2 テストで変わるため元に戻した (報告対象)。M3-56〜59 は第 3 ゲートでユーザーに確認)
+        - ✅ 4.3.2. ルートのリポジトリの app (案件 261205-porter-test-diagnostics の改名のコミットの後) (17:09 移行 1、2、4 の適用と 4.4 を委譲 (kiro opus、ttp2)。移行 3 の 67 か所は除外) (17:20 委譲先が完了。58 ファイル、981 文を移行 (移行 1 が 543、移行 2 が 438。行末へ戻した文 14)。struct-meta の patchTest.cc:90 の 1 文は、移すとエビデンスの出力が変わるため未適用 (最終仕様の手順 6 により報告対象))
+        - ✅ 4.3.3. porter (同上) (17:23 委譲先が完了。83 ファイル、3,113 文を移行 (移行 1 が 925、移行 2 が 2,188。行末へ戻した文 217)。文の中にタグを持つ 6 文は、移すとエビデンスの出力が変わるため未適用 (報告対象))
+        - ✅ 4.3.4. cplat (案件 261204-managed-system と、案件 261205-porter-test-diagnostics の cplat の改名のコミットの後) (17:27 委譲先が実施中 (4.3.5 を先に完了)) (17:37 委譲先が完了。224 ファイル、10,443 文を移行 (移行 1 が 6,392、移行 2 が 4,039、移行 4 が 12。行末へ戻した文 499)。文の中にタグまたはサブ手順参照を持つ 47 文は、移すとエビデンスの出力が変わるため未適用 (報告対象)。移行 4 は最終仕様の 5 文に加え、着手時の列挙で増えた processTest.cc の同じ形の 7 文を移した)
+        - ✅ 4.3.5. cjson、lua、sqlite、zlib、openssl、testfw (17:27 委譲先が完了。17 ファイル、217 文を移行 (移行 1 が 137、移行 2 が 80。行末へ戻した文 5)。exportCheckTest.cc:19 の 1 文は、移すとエビデンスの出力が変わるため未適用 (行末のタグで検査は合格。報告対象))
+    - ✅ 4.4. 機械的な確認 (コメントを除く差分が空、clang-format、`text_style_jp.py --mode cpp --dry-run`、`test_summary.py` の出力の前後の一致) を、変更した全ファイルに実施 (17:37 委譲先が機械的な確認を実施中) (18:06 委譲先が完了。変更した 382 ファイルで、コメントを除く差分 0、clang-format の違反 0、test_summary の出力の不一致 0 (241 ディレクトリ、Linux と Windows の 7,813 組)。新しい検査の指摘は 1,255 本で 52 件 (未適用の 55 文とその隣の文。一覧は scratchpad の ttp2-unmigrated.md)。移行 3 の 9 か所の適用の後に再確認する) (18:08 移行 3 の適用の後も、変更したファイルでコメントを除く差分 0、clang-format の違反 0、test_summary の出力の不一致 0。新しい検査の指摘 52 件は未適用の文によるもの (第 3 ゲートで報告))
+    - 🔄 4.5. Linux の局所テスト (docsfw の単体テスト、app ごとの `make test`。cplat は実施の前に所要時間を報告) と `.warn` の確認、CI (Linux と Windows) の確認 ← **CURRENT**
     - ⏸️ 4.6. 受入条件への適合確認
     - ⏸️ 4.7. 簡易 ADR の最終確認
     - ⏸️ 4.8. 残課題一覧の再構築と整理、対策元 backlog の最終状態の確定

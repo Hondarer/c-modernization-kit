@@ -114,18 +114,18 @@ TEST_F(orchestratorClientTest, ChildEchoWithClientHeapBufferAllocationFailure)
 {
     // Arrange
     pos_ipc_client *client = nullptr;
-    ASSERT_EQ(CPLAT_OK, pos_ipc_client_open(&endpoint_, span_ms(2000), &client, nullptr));
     // [状態確認] - 持続接続を開けること。
+    ASSERT_EQ(CPLAT_OK, pos_ipc_client_open(&endpoint_, span_ms(2000), &client, nullptr));
     const std::string message(5000U, 'm'); // スタックのバッファー (4096 バイト) を超える長さ。
     std::string echo(message.size() + 1U, '\0');
     NiceMock<Mock_stdlib> mock_stdlib;
 
     // Pre-Assert
+    // [Pre-Assert確認_異常系] - pos_orch_child_echo_with_client() の中の malloc() が 2 回呼び出されること。
+    // [Pre-Assert手順] - 1 回目の malloc() は NULL を返し、2 回目は実体へ委ねる。
     EXPECT_CALL(mock_stdlib, malloc(_, _, StrEq("pos_orch_child_echo_with_client"), _))
         .WillOnce(Invoke([](const char *, const int, const char *, size_t) -> void * { return nullptr; }))
         .WillRepeatedly(Invoke(delegate_real_malloc));
-    // [Pre-Assert確認_異常系] - pos_orch_child_echo_with_client() の中の malloc() が 2 回呼び出されること。
-    // [Pre-Assert手順] - 1 回目の malloc() は NULL を返し、2 回目は実体へ委ねる。
 
     // Act
     const int rc = pos_orch_child_echo_with_client(client, message.c_str(), &echo[0], echo.size(), nullptr,

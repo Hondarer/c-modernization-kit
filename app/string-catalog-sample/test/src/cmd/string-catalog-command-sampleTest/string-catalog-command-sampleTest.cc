@@ -31,8 +31,8 @@ TEST(string_catalog_command_sampleTest, returns_exit_success_when_output_succeed
     // Assert
     EXPECT_EQ(EXIT_SUCCESS, exit_code);                     // [確認_正常系] - 終了コードが EXIT_SUCCESS であること。
     EXPECT_NE(std::string::npos, output.find("[English]")); // [確認_正常系] - 標準出力へ結果を出力すること。
-    EXPECT_EQ(std::string::npos, errors.find("標準出力へ書き込めませんでした"));
     // [確認_正常系] - 標準出力の書き込みの失敗を診断しないこと。
+    EXPECT_EQ(std::string::npos, errors.find("標準出力へ書き込めませんでした"));
 }
 
 // 終了の直前の fflush(stdout) または ferror(stdout) が失敗を示した場合に、診断を出して EXIT_FAILURE を返すことの確認
@@ -48,9 +48,9 @@ TEST(string_catalog_command_sampleTest, returns_exit_failure_when_stdout_check_f
         NiceMock<Mock_stdio> mock_stdio; // [状態] - fflush(stdout) が失敗する条件を用意する。
 
         // Pre-Assert
-        EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).WillOnce(Return(EOF));
         // [Pre-Assert確認_異常系] - fflush(stdout) が 1 回呼び出されること。
         // [Pre-Assert手順] - fflush() から EOF を返す。
+        EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).WillOnce(Return(EOF));
 
         // Act
         testing::internal::CaptureStdout();
@@ -61,8 +61,8 @@ TEST(string_catalog_command_sampleTest, returns_exit_failure_when_stdout_check_f
 
         // Assert
         EXPECT_EQ(EXIT_FAILURE, exit_code); // [確認_異常系] - 終了コードが EXIT_FAILURE であること。
-        EXPECT_NE(std::string::npos, errors.find("エラー: 標準出力へ書き込めませんでした。"));
         // [確認_異常系] - 標準エラー出力へ診断を出すこと。
+        EXPECT_NE(std::string::npos, errors.find("エラー: 標準出力へ書き込めませんでした。"));
     }
 
     {
@@ -71,12 +71,12 @@ TEST(string_catalog_command_sampleTest, returns_exit_failure_when_stdout_check_f
         NiceMock<Mock_stdio> mock_stdio; // [状態] - ferror(stdout) がエラーを示す条件を用意する。
 
         // Pre-Assert
-        EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).WillOnce(Return(0));
         // [Pre-Assert確認_異常系] - fflush(stdout) が 1 回呼び出されること。
         // [Pre-Assert手順] - fflush() から 0 を返す。
-        EXPECT_CALL(mock_stdio, ferror(_, _, _, stdout)).WillOnce(Return(1));
+        EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).WillOnce(Return(0));
         // [Pre-Assert確認_異常系] - ferror(stdout) が 1 回呼び出されること。
         // [Pre-Assert手順] - ferror() から 1 を返す。
+        EXPECT_CALL(mock_stdio, ferror(_, _, _, stdout)).WillOnce(Return(1));
 
         // Act
         testing::internal::CaptureStdout();
@@ -87,7 +87,7 @@ TEST(string_catalog_command_sampleTest, returns_exit_failure_when_stdout_check_f
 
         // Assert
         EXPECT_EQ(EXIT_FAILURE, exit_code); // [確認_異常系] - 終了コードが EXIT_FAILURE であること。
-        EXPECT_NE(std::string::npos, errors.find("エラー: 標準出力へ書き込めませんでした。"));
         // [確認_異常系] - 標準エラー出力へ診断を出すこと。
+        EXPECT_NE(std::string::npos, errors.find("エラー: 標準出力へ書き込めませんでした。"));
     }
 }

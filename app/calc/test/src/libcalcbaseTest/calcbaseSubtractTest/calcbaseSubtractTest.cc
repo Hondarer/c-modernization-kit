@@ -16,14 +16,15 @@ TEST_F(calcbaseSubtractTest, test_10_subtract_3)
     int actual_ret;
 
     // Pre-Assert
+    // [Pre-Assert確認_正常系] - calcbase_add() が 10、-3 を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - calcbase_add() から、result に 7 を設定して CALC_OK を返す。
     EXPECT_CALL(mock_calcbase, calcbase_add(10, -3, _))
         .WillOnce(
             [](int, int, int *_result)
             {
                 *_result = 7;
                 return CALC_OK;
-            }); // [Pre-Assert確認_正常系] - calcbase_add() が 10、-3 を指定して 1 回呼び出されること。
-                // [Pre-Assert手順] - calcbase_add() から、result に 7 を設定して CALC_OK を返す。
+            });
 
     // Act
     actual_ret = calcbase_subtract(10, 3, &result); // [手順] - 10 と 3 を指定して calcbase_subtract() を呼び出す。
@@ -42,14 +43,15 @@ TEST_F(calcbaseSubtractTest, test_3_subtract_10)
     int actual_ret;
 
     // Pre-Assert
+    // [Pre-Assert確認_正常系] - calcbase_add() が 3、-10 を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - calcbase_add() から、result に -7 を設定して CALC_OK を返す。
     EXPECT_CALL(mock_calcbase, calcbase_add(3, -10, _))
         .WillOnce(
             [](int, int, int *_result)
             {
                 *_result = -7;
                 return CALC_OK;
-            }); // [Pre-Assert確認_正常系] - calcbase_add() が 3、-10 を指定して 1 回呼び出されること。
-                // [Pre-Assert手順] - calcbase_add() から、result に -7 を設定して CALC_OK を返す。
+            });
 
     // Act
     actual_ret = calcbase_subtract(3, 10, &result); // [手順] - 3 と 10 を指定して calcbase_subtract() を呼び出す。
@@ -68,14 +70,15 @@ TEST_F(calcbaseSubtractTest, test_5_subtract_5)
     int actual_ret;
 
     // Pre-Assert
+    // [Pre-Assert確認_正常系] - calcbase_add() が 5、-5 を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - calcbase_add() から、result に 0 を設定して CALC_OK を返す。
     EXPECT_CALL(mock_calcbase, calcbase_add(5, -5, _))
         .WillOnce(
             [](int, int, int *_result)
             {
                 *_result = 0;
                 return CALC_OK;
-            }); // [Pre-Assert確認_正常系] - calcbase_add() が 5、-5 を指定して 1 回呼び出されること。
-                // [Pre-Assert手順] - calcbase_add() から、result に 0 を設定して CALC_OK を返す。
+            });
 
     // Act
     actual_ret = calcbase_subtract(5, 5, &result); // [手順] - 5 と 5 を指定して calcbase_subtract() を呼び出す。
@@ -93,16 +96,16 @@ TEST_F(calcbaseSubtractTest, test_null_result)
     int actual_ret;
 
     // Pre-Assert
-    EXPECT_CALL(mock_calcbase, calcbase_add(_, _, _)).Times(0);
     // [Pre-Assert確認_異常系] - NULL 出力先では加算を呼び出さないこと。
+    EXPECT_CALL(mock_calcbase, calcbase_add(_, _, _)).Times(0);
 
     // Act
     actual_ret = calcbase_subtract(
         10, 3, nullptr); // [手順] - 10 と 3、出力先に nullptr を指定して calcbase_subtract() を呼び出す。
 
     // Assert
-    EXPECT_EQ(CALC_ERR_INVALID_ARGUMENT,
-              actual_ret); // [確認_異常系] - calcbase_subtract() の戻り値が CALC_ERR_INVALID_ARGUMENT であること。
+    // [確認_異常系] - calcbase_subtract() の戻り値が CALC_ERR_INVALID_ARGUMENT であること。
+    EXPECT_EQ(CALC_ERR_INVALID_ARGUMENT, actual_ret);
 }
 
 // INT_MIN の減算を 2 段階の加算で計算することの確認
@@ -181,8 +184,8 @@ TEST_F(calcbaseSubtractTest, positive_overflow)
     int result = 123;
 
     // Pre-Assert
-    EXPECT_CALL(mock_calcbase, calcbase_add(_, _, _)).Times(0);
     // [Pre-Assert確認_異常系] - 範囲外では加算を呼び出さないこと。
+    EXPECT_CALL(mock_calcbase, calcbase_add(_, _, _)).Times(0);
 
     // Act
     int ret = calcbase_subtract(INT_MAX, -1, &result); // [手順] - 範囲外となる減算を要求する。
@@ -200,8 +203,8 @@ TEST_F(calcbaseSubtractTest, negative_overflow)
     int result = 123;
 
     // Pre-Assert
-    EXPECT_CALL(mock_calcbase, calcbase_add(_, _, _)).Times(0);
     // [Pre-Assert確認_異常系] - 範囲外では加算を呼び出さないこと。
+    EXPECT_CALL(mock_calcbase, calcbase_add(_, _, _)).Times(0);
 
     // Act
     int ret = calcbase_subtract(INT_MIN, 1, &result); // [手順] - 範囲外となる減算を要求する。
@@ -219,8 +222,8 @@ TEST_F(calcbaseSubtractTest, zero_minus_minimum)
     int result = 123;
 
     // Pre-Assert
-    EXPECT_CALL(mock_calcbase, calcbase_add(_, _, _)).Times(0);
     // [Pre-Assert確認_異常系] - 範囲外では加算を呼び出さないこと。
+    EXPECT_CALL(mock_calcbase, calcbase_add(_, _, _)).Times(0);
 
     // Act
     int ret = calcbase_subtract(0, INT_MIN, &result); // [手順] - 範囲外となる減算を要求する。
@@ -271,8 +274,8 @@ TEST_F(calcbaseSubtractTest, first_add_failure)
                 *dest = 456; // [Pre-Assert手順] - 一時出力先を書き換えて加算を失敗させる。
                 return CALC_ERR_INVALID_ARGUMENT;
             }); // [Pre-Assert確認_異常系] - 指定した段階の加算が 1 回だけ呼ばれること。
-    EXPECT_CALL(mock_calcbase, calcbase_add(456, 1, _)).Times(0);
     // [Pre-Assert確認_異常系] - 第 1 段階の失敗後に第 2 段階へ進まないこと。
+    EXPECT_CALL(mock_calcbase, calcbase_add(456, 1, _)).Times(0);
 
     // Act
     int ret = calcbase_subtract(INT_MIN, INT_MIN, &result); // [手順] - 加算が失敗する減算を実行する。

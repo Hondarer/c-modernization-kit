@@ -44,9 +44,8 @@ TEST_F(catalogIntegrationTest, injected_catalog_is_consistent)
         &language); // [手順] - 注入したカタログ全体を指定して cplat_string_catalog_verify() を呼び出す。
 
     // Assert
-    EXPECT_EQ(
-        CPLAT_OK,
-        actual_ret); // [確認_正常系] - cplat_string_catalog_verify() の戻り値が CPLAT_OK であること。(すべての書式が引数スキーマと整合していることの確認)
+    // [確認_正常系] - cplat_string_catalog_verify() の戻り値が CPLAT_OK であること。(すべての書式が引数スキーマと整合していることの確認)
+    EXPECT_EQ(CPLAT_OK, actual_ret);
 }
 
 // 文字列定義の ID、レベル、備考を参照できることの確認
@@ -76,24 +75,18 @@ TEST_F(catalogIntegrationTest, metadata)
         0); // [手順] - 未登録の文字列キー 0 を指定して cplat_string_catalog_get_id() を呼び出す。
 
     // Assert
-    ASSERT_NE(
-        nullptr,
-        actual_id); // [確認_正常系] - ID を取得したときの cplat_string_catalog_get_id() の戻り値が nullptr 以外であること。
-    ASSERT_NE(nullptr,
-              actual_note); // [確認_正常系] - cplat_string_catalog_get_note() の戻り値が nullptr 以外であること。
-    EXPECT_STREQ(
-        "SAMPLE_MESSAGES_ID_0002",
-        actual_id); // [確認_正常系] - ID を取得したときの cplat_string_catalog_get_id() の戻り値が "SAMPLE_MESSAGES_ID_0002" であること。
-    EXPECT_EQ(
-        CPLAT_TRACE_LEVEL_ERROR,
-        actual_category); // [確認_正常系] - cplat_string_catalog_get_category() の戻り値が CPLAT_TRACE_LEVEL_ERROR であること。
-    EXPECT_LT(
-        0U,
-        strlen(
-            actual_note)); // [確認_正常系] - strlen() の戻り値が 0U より大きいこと。(cplat_string_catalog_get_note() の戻り値が空でないことの確認)
-    EXPECT_EQ(
-        nullptr,
-        actual_unknown_id); // [確認_異常系] - 未登録の文字列キーを渡したときの cplat_string_catalog_get_id() の戻り値が nullptr であること。
+    // [確認_正常系] - ID を取得したときの cplat_string_catalog_get_id() の戻り値が nullptr 以外であること。
+    ASSERT_NE(nullptr, actual_id);
+    // [確認_正常系] - cplat_string_catalog_get_note() の戻り値が nullptr 以外であること。
+    ASSERT_NE(nullptr, actual_note);
+    // [確認_正常系] - ID を取得したときの cplat_string_catalog_get_id() の戻り値が "SAMPLE_MESSAGES_ID_0002" であること。
+    EXPECT_STREQ("SAMPLE_MESSAGES_ID_0002", actual_id);
+    // [確認_正常系] - cplat_string_catalog_get_category() の戻り値が CPLAT_TRACE_LEVEL_ERROR であること。
+    EXPECT_EQ(CPLAT_TRACE_LEVEL_ERROR, actual_category);
+    // [確認_正常系] - strlen() の戻り値が 0U より大きいこと。(cplat_string_catalog_get_note() の戻り値が空でないことの確認)
+    EXPECT_LT(0U, strlen(actual_note));
+    // [確認_異常系] - 未登録の文字列キーを渡したときの cplat_string_catalog_get_id() の戻り値が nullptr であること。
+    EXPECT_EQ(nullptr, actual_unknown_id);
 }
 
 // 波括弧のエスケープを含む文字列を組み立てられることの確認
@@ -112,9 +105,8 @@ TEST_F(catalogIntegrationTest, escaped_braces)
 
     // Assert
     EXPECT_EQ(CPLAT_OK, actual_ret); // [確認_正常系] - cplat_string_catalog_format() の戻り値が CPLAT_OK であること。
-    EXPECT_STREQ(
-        "起動が完了しました。既定の設定は { default } です。",
-        dest); // [確認_正常系] - dest が "起動が完了しました。既定の設定は { default } です。" であること。({{ と }} が 1 文字の波括弧になったことの確認)
+    // [確認_正常系] - dest が "起動が完了しました。既定の設定は { default } です。" であること。({{ と }} が 1 文字の波括弧になったことの確認)
+    EXPECT_STREQ("起動が完了しました。既定の設定は { default } です。", dest);
 }
 
 // 言語を設定していない状態でニュートラル言語の書式を使用することの確認
@@ -134,9 +126,8 @@ TEST_F(catalogIntegrationTest, neutral_language)
 
     // Assert
     EXPECT_EQ(CPLAT_OK, actual_ret); // [確認_正常系] - cplat_string_catalog_format() の戻り値が CPLAT_OK であること。
-    EXPECT_STREQ(
-        "Failed to open file config.json. Error code=2 (0x00000002)",
-        dest); // [確認_正常系] - dest が "Failed to open file config.json. Error code=2 (0x00000002)" であること。(ニュートラル言語の書式で組み立てられたことの確認)
+    // [確認_正常系] - dest が "Failed to open file config.json. Error code=2 (0x00000002)" であること。(ニュートラル言語の書式で組み立てられたことの確認)
+    EXPECT_STREQ("Failed to open file config.json. Error code=2 (0x00000002)", dest);
 }
 
 // 引数の型と表現が文字列キー側で決定されることの確認
@@ -164,18 +155,14 @@ TEST_F(catalogIntegrationTest, argument_text_is_language_independent)
         2); // [手順] - 言語を英語へ変更し、同じ引数を指定して cplat_string_catalog_format() を呼び出す。
 
     // Assert
-    EXPECT_EQ(
-        CPLAT_OK,
-        actual_ret_japanese); // [確認_正常系] - 日本語での cplat_string_catalog_format() の戻り値が CPLAT_OK であること。
-    EXPECT_EQ(
-        CPLAT_OK,
-        actual_ret_english); // [確認_正常系] - 英語での cplat_string_catalog_format() の戻り値が CPLAT_OK であること。
-    EXPECT_STREQ(
-        "ファイル config.json を開けませんでした。エラー コード=2 (0x00000002)",
-        dest); // [確認_正常系] - dest が "ファイル config.json を開けませんでした。エラー コード=2 (0x00000002)" であること。
-    EXPECT_STREQ(
-        "Failed to open file config.json. Error code=2 (0x00000002)",
-        english_dest); // [確認_正常系] - english_dest が "Failed to open file config.json. Error code=2 (0x00000002)" であること。(エラー コードの表現が言語に依存しないことの確認)
+    // [確認_正常系] - 日本語での cplat_string_catalog_format() の戻り値が CPLAT_OK であること。
+    EXPECT_EQ(CPLAT_OK, actual_ret_japanese);
+    // [確認_正常系] - 英語での cplat_string_catalog_format() の戻り値が CPLAT_OK であること。
+    EXPECT_EQ(CPLAT_OK, actual_ret_english);
+    // [確認_正常系] - dest が "ファイル config.json を開けませんでした。エラー コード=2 (0x00000002)" であること。
+    EXPECT_STREQ("ファイル config.json を開けませんでした。エラー コード=2 (0x00000002)", dest);
+    // [確認_正常系] - english_dest が "Failed to open file config.json. Error code=2 (0x00000002)" であること。(エラー コードの表現が言語に依存しないことの確認)
+    EXPECT_STREQ("Failed to open file config.json. Error code=2 (0x00000002)", english_dest);
 }
 
 // 言語別リソースが語順のみを決定することの確認
@@ -205,18 +192,14 @@ TEST_F(catalogIntegrationTest, language_changes_order_only)
             0x1234ABCD)); // [手順] - 言語を英語へ変更し、同じ引数を指定して cplat_string_catalog_format() を呼び出す。
 
     // Assert
-    EXPECT_EQ(
-        CPLAT_OK,
-        actual_ret_japanese); // [確認_正常系] - 日本語での cplat_string_catalog_format() の戻り値が CPLAT_OK であること。
-    EXPECT_EQ(
-        CPLAT_OK,
-        actual_ret_english); // [確認_正常系] - 英語での cplat_string_catalog_format() の戻り値が CPLAT_OK であること。
-    EXPECT_STREQ(
-        "シグネチャー 0x1234abcd は、レコード 42 の想定と一致しません。",
-        dest); // [確認_正常系] - dest が "シグネチャー 0x1234abcd は、レコード 42 の想定と一致しません。" であること。(日本語では位置指定を入れ替えた語順になったことの確認)
-    EXPECT_STREQ(
-        "Record 42 has an unexpected signature 0x1234abcd.",
-        english_dest); // [確認_正常系] - english_dest が "Record 42 has an unexpected signature 0x1234abcd." であること。(呼び出し側の引数順を変更せずに語順のみが変化したことの確認)
+    // [確認_正常系] - 日本語での cplat_string_catalog_format() の戻り値が CPLAT_OK であること。
+    EXPECT_EQ(CPLAT_OK, actual_ret_japanese);
+    // [確認_正常系] - 英語での cplat_string_catalog_format() の戻り値が CPLAT_OK であること。
+    EXPECT_EQ(CPLAT_OK, actual_ret_english);
+    // [確認_正常系] - dest が "シグネチャー 0x1234abcd は、レコード 42 の想定と一致しません。" であること。(日本語では位置指定を入れ替えた語順になったことの確認)
+    EXPECT_STREQ("シグネチャー 0x1234abcd は、レコード 42 の想定と一致しません。", dest);
+    // [確認_正常系] - english_dest が "Record 42 has an unexpected signature 0x1234abcd." であること。(呼び出し側の引数順を変更せずに語順のみが変化したことの確認)
+    EXPECT_STREQ("Record 42 has an unexpected signature 0x1234abcd.", english_dest);
 }
 
 // 同じ引数を複数回参照できることの確認
@@ -236,9 +219,8 @@ TEST_F(catalogIntegrationTest, repeated_placeholder)
 
     // Assert
     EXPECT_EQ(CPLAT_OK, actual_ret); // [確認_正常系] - cplat_string_catalog_format() の戻り値が CPLAT_OK であること。
-    EXPECT_STREQ(
-        "処理速度は 12.5 件/秒です。累計 4000000000 件を 12.5 件/秒で処理しました。",
-        dest); // [確認_正常系] - dest が "処理速度は 12.5 件/秒です。累計 4000000000 件を 12.5 件/秒で処理しました。" であること。(同じ値が 2 回展開されたことの確認)
+    // [確認_正常系] - dest が "処理速度は 12.5 件/秒です。累計 4000000000 件を 12.5 件/秒で処理しました。" であること。(同じ値が 2 回展開されたことの確認)
+    EXPECT_STREQ("処理速度は 12.5 件/秒です。累計 4000000000 件を 12.5 件/秒で処理しました。", dest);
 }
 
 // トレース種別のカタログが引数スキーマと整合していることの確認
@@ -258,9 +240,8 @@ TEST_F(catalogIntegrationTest, trace_catalog_is_consistent)
         &language); // [手順] - トレース種別のカタログ全体を指定して cplat_string_catalog_verify() を呼び出す。
 
     // Assert
-    EXPECT_EQ(
-        CPLAT_OK,
-        actual_ret); // [確認_正常系] - cplat_string_catalog_verify() の戻り値が CPLAT_OK であること。(文脈引数を含む定義が点検を通過したことの確認)
+    // [確認_正常系] - cplat_string_catalog_verify() の戻り値が CPLAT_OK であること。(文脈引数を含む定義が点検を通過したことの確認)
+    EXPECT_EQ(CPLAT_OK, actual_ret);
 }
 
 // トレース レベルの名前が分類値の整数として保持されていることの確認
@@ -286,15 +267,12 @@ TEST_F(catalogIntegrationTest, trace_level_is_stored_as_category)
         SAMPLE_TRACE_KEY_RECORD_PARSED); // [手順] - VERBOSE の文字列キーを指定して cplat_string_catalog_get_category() を呼び出す。
 
     // Assert
-    EXPECT_EQ(
-        (int)CPLAT_TRACE_LEVEL_INFO,
-        info_category); // [確認_正常系] - SAMPLE_TRACE_KEY_SERVICE_STARTED に対する cplat_string_catalog_get_category() の戻り値が CPLAT_TRACE_LEVEL_INFO であること。
-    EXPECT_EQ(
-        (int)CPLAT_TRACE_LEVEL_ERROR,
-        error_category); // [確認_正常系] - SAMPLE_TRACE_KEY_FILE_OPEN_FAILED に対する cplat_string_catalog_get_category() の戻り値が CPLAT_TRACE_LEVEL_ERROR であること。
-    EXPECT_EQ(
-        (int)CPLAT_TRACE_LEVEL_VERBOSE,
-        verbose_category); // [確認_正常系] - SAMPLE_TRACE_KEY_RECORD_PARSED に対する cplat_string_catalog_get_category() の戻り値が CPLAT_TRACE_LEVEL_VERBOSE であること。
+    // [確認_正常系] - SAMPLE_TRACE_KEY_SERVICE_STARTED に対する cplat_string_catalog_get_category() の戻り値が CPLAT_TRACE_LEVEL_INFO であること。
+    EXPECT_EQ((int)CPLAT_TRACE_LEVEL_INFO, info_category);
+    // [確認_正常系] - SAMPLE_TRACE_KEY_FILE_OPEN_FAILED に対する cplat_string_catalog_get_category() の戻り値が CPLAT_TRACE_LEVEL_ERROR であること。
+    EXPECT_EQ((int)CPLAT_TRACE_LEVEL_ERROR, error_category);
+    // [確認_正常系] - SAMPLE_TRACE_KEY_RECORD_PARSED に対する cplat_string_catalog_get_category() の戻り値が CPLAT_TRACE_LEVEL_VERBOSE であること。
+    EXPECT_EQ((int)CPLAT_TRACE_LEVEL_VERBOSE, verbose_category);
 }
 
 // コンテキスト引数が引数配列のインデックス 40 から並んでいることの確認
@@ -313,34 +291,22 @@ TEST_F(catalogIntegrationTest, context_arguments_follow_user_arguments)
 
     // Assert
     ASSERT_NE(nullptr, entry); // [確認_正常系] - cplat_string_catalog_get_entry() の戻り値が nullptr 以外であること。
-    EXPECT_EQ(
-        (int)CPLAT_STRING_CATALOG_ARGUMENT_MAX,
-        entry
-            ->argument_count); // [確認_正常系] - entry->argument_count が CPLAT_STRING_CATALOG_ARGUMENT_MAX であること。(文脈引数のために予約した番号空間の全体を確保したことの確認)
-    EXPECT_STREQ(
-        "file_path",
-        entry->arguments[0]
-            .name); // [確認_正常系] - entry->arguments[0].name が "file_path" であること。(利用者の引数が 0 番から並ぶことの確認)
-    EXPECT_EQ(
-        CPLAT_STRING_CATALOG_ARGUMENT_KIND_UNUSED,
-        entry->arguments[2]
-            .kind); // [確認_正常系] - entry->arguments[2].kind が CPLAT_STRING_CATALOG_ARGUMENT_KIND_UNUSED であること。(利用者の引数と文脈引数の間が未使用であることの確認)
-    EXPECT_STREQ(
-        "source_file_path",
-        entry->arguments[40]
-            .name); // [確認_正常系] - entry->arguments[40].name が "source_file_path" であること。(文脈引数が 40 番から並ぶことの確認)
-    EXPECT_STREQ(
-        "thread_id",
-        entry->arguments[45]
-            .name); // [確認_正常系] - entry->arguments[45].name が "thread_id" であること。(cplat が定義するコンテキスト引数の末尾が 45 番であることの確認)
+    // [確認_正常系] - entry->argument_count が CPLAT_STRING_CATALOG_ARGUMENT_MAX であること。(文脈引数のために予約した番号空間の全体を確保したことの確認)
+    EXPECT_EQ((int)CPLAT_STRING_CATALOG_ARGUMENT_MAX, entry->argument_count);
+    // [確認_正常系] - entry->arguments[0].name が "file_path" であること。(利用者の引数が 0 番から並ぶことの確認)
+    EXPECT_STREQ("file_path", entry->arguments[0].name);
+    // [確認_正常系] - entry->arguments[2].kind が CPLAT_STRING_CATALOG_ARGUMENT_KIND_UNUSED であること。(利用者の引数と文脈引数の間が未使用であることの確認)
+    EXPECT_EQ(CPLAT_STRING_CATALOG_ARGUMENT_KIND_UNUSED, entry->arguments[2].kind);
+    // [確認_正常系] - entry->arguments[40].name が "source_file_path" であること。(文脈引数が 40 番から並ぶことの確認)
+    EXPECT_STREQ("source_file_path", entry->arguments[40].name);
+    // [確認_正常系] - entry->arguments[45].name が "thread_id" であること。(cplat が定義するコンテキスト引数の末尾が 45 番であることの確認)
+    EXPECT_STREQ("thread_id", entry->arguments[45].name);
 
     // 本カタログは app が定義するコンテキスト引数を保持しないため、インデックス 46 から 49 は予約された未使用領域となる。
     for (int index = 46; index < (int)CPLAT_STRING_CATALOG_ARGUMENT_MAX; index++)
     {
-        EXPECT_EQ(
-            CPLAT_STRING_CATALOG_ARGUMENT_KIND_UNUSED,
-            entry->arguments[index]
-                .kind); // [確認_正常系 回数=4] - entry->arguments[index].kind が CPLAT_STRING_CATALOG_ARGUMENT_KIND_UNUSED であること。(予約した番号が未使用のまま残ることの確認)
+        // [確認_正常系 回数=4] - entry->arguments[index].kind が CPLAT_STRING_CATALOG_ARGUMENT_KIND_UNUSED であること。(予約した番号が未使用のまま残ることの確認)
+        EXPECT_EQ(CPLAT_STRING_CATALOG_ARGUMENT_KIND_UNUSED, entry->arguments[index].kind);
     }
 }
 
@@ -353,11 +319,12 @@ TEST_F(catalogIntegrationTest, trace_macro_writes_to_tracer)
     int actual_ret;
 
     ASSERT_NE(nullptr, tracer); // [状態確認] - cplat_tracer_create() の戻り値が nullptr 以外であること。
-    ASSERT_EQ(CPLAT_OK, cplat_tracer_set_stderr_level(
-                            tracer, CPLAT_TRACE_LEVEL_VERBOSE)); // [状態] - 標準エラー出力の詳細度を VERBOSE とする。
+    // [状態] - 標準エラー出力の詳細度を VERBOSE とする。
     // [状態確認] - cplat_tracer_set_stderr_level() の戻り値が CPLAT_OK であること。
-    ASSERT_EQ(CPLAT_OK, cplat_tracer_start(tracer)); // [状態] - トレースを開始する。
+    ASSERT_EQ(CPLAT_OK, cplat_tracer_set_stderr_level(tracer, CPLAT_TRACE_LEVEL_VERBOSE));
+    // [状態] - トレースを開始する。
     // [状態確認] - cplat_tracer_start() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, cplat_tracer_start(tracer));
 
     // Pre-Assert
 
@@ -370,11 +337,11 @@ TEST_F(catalogIntegrationTest, trace_macro_writes_to_tracer)
     std::string captured = testing::internal::GetCapturedStderr();
 
     // Assert
-    EXPECT_EQ(CPLAT_OK,
-              actual_ret); // [確認_正常系] - sample_trace_key_file_open_failed() の戻り値が CPLAT_OK であること。
+    // [確認_正常系] - sample_trace_key_file_open_failed() の戻り値が CPLAT_OK であること。
+    EXPECT_EQ(CPLAT_OK, actual_ret);
+    // [確認_正常系] - "E ファイル config.json を開けませんでした。エラー コード=2 (0x00000002)" を探した captured.find() の戻り値が std::string::npos 以外であること。(定義したレベルと現在の出力言語の書式で出力されたことの確認)
     EXPECT_NE(std::string::npos,
               captured.find("E ファイル config.json を開けませんでした。エラー コード=2 (0x00000002)"));
-    // [確認_正常系] - "E ファイル config.json を開けませんでした。エラー コード=2 (0x00000002)" を探した captured.find() の戻り値が std::string::npos 以外であること。(定義したレベルと現在の出力言語の書式で出力されたことの確認)
 
     // Cleanup
     sample_trace_set_tracer(nullptr);
@@ -390,12 +357,12 @@ TEST_F(catalogIntegrationTest, trace_format_expands_context_arguments)
     int actual_ret;
 
     ASSERT_NE(nullptr, tracer); // [状態確認] - cplat_tracer_create() の戻り値が nullptr 以外であること。
-    ASSERT_EQ(CPLAT_OK,
-              cplat_tracer_set_stderr_level(tracer,
-                                            CPLAT_TRACE_LEVEL_DEBUG)); // [状態] - 標準エラー出力を DEBUG とする。
+    // [状態] - 標準エラー出力を DEBUG とする。
     // [状態確認] - cplat_tracer_set_stderr_level() の戻り値が CPLAT_OK であること。
-    ASSERT_EQ(CPLAT_OK, cplat_tracer_start(tracer)); // [状態] - トレースを開始する。
+    ASSERT_EQ(CPLAT_OK, cplat_tracer_set_stderr_level(tracer, CPLAT_TRACE_LEVEL_DEBUG));
+    // [状態] - トレースを開始する。
     // [状態確認] - cplat_tracer_start() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, cplat_tracer_start(tracer));
     sample_trace_set_tracer(tracer); // [状態] - カタログの出力先へトレーサーを設定する。
 
     // Pre-Assert
@@ -408,30 +375,16 @@ TEST_F(catalogIntegrationTest, trace_format_expands_context_arguments)
 
     // Assert
     EXPECT_EQ(CPLAT_OK, actual_ret); // [確認_正常系] - sample_trace_key_state_dump() の戻り値が CPLAT_OK であること。
-    EXPECT_NE(
-        std::string::npos,
-        captured.find(
-            "キューの長さは 7 です。")); // [確認_正常系] - "キューの長さは 7 です。" を探した captured.find() の戻り値が std::string::npos 以外であること。(利用者の引数が展開されたことの確認)
-    EXPECT_NE(
-        std::string::npos,
-        captured.find(
-            "catalogIntegrationTest.cc:")); // [確認_正常系] - "catalogIntegrationTest.cc:" を探した captured.find() の戻り値が std::string::npos 以外であること。(41 番が呼び出し元のファイル名になったことの確認)
-    EXPECT_NE(
-        std::string::npos,
-        captured.find(
-            "TestBody")); // [確認_正常系] - "TestBody" を探した captured.find() の戻り値が std::string::npos 以外であること。(43 番が呼び出し元の関数名になったことの確認)
-    EXPECT_NE(
-        std::string::npos,
-        captured.find(
-            "プロセス=" +
-            std::to_string(
-                cplat_process_get_pid()))); // [確認_正常系] - "プロセス=" と cplat_process_get_pid() の戻り値の文字列を連結した文字列を探した captured.find() の戻り値が std::string::npos 以外であること。(44 番がプロセス ID になったことの確認)
-    EXPECT_NE(
-        std::string::npos,
-        captured.find(
-            "スレッド=" +
-            std::to_string(
-                cplat_process_get_tid()))); // [確認_正常系] - "スレッド=" と cplat_process_get_tid() の戻り値の文字列を連結した文字列を探した captured.find() の戻り値が std::string::npos 以外であること。(45 番がスレッド ID になったことの確認)
+    // [確認_正常系] - "キューの長さは 7 です。" を探した captured.find() の戻り値が std::string::npos 以外であること。(利用者の引数が展開されたことの確認)
+    EXPECT_NE(std::string::npos, captured.find("キューの長さは 7 です。"));
+    // [確認_正常系] - "catalogIntegrationTest.cc:" を探した captured.find() の戻り値が std::string::npos 以外であること。(41 番が呼び出し元のファイル名になったことの確認)
+    EXPECT_NE(std::string::npos, captured.find("catalogIntegrationTest.cc:"));
+    // [確認_正常系] - "TestBody" を探した captured.find() の戻り値が std::string::npos 以外であること。(43 番が呼び出し元の関数名になったことの確認)
+    EXPECT_NE(std::string::npos, captured.find("TestBody"));
+    // [確認_正常系] - "プロセス=" と cplat_process_get_pid() の戻り値の文字列を連結した文字列を探した captured.find() の戻り値が std::string::npos 以外であること。(44 番がプロセス ID になったことの確認)
+    EXPECT_NE(std::string::npos, captured.find("プロセス=" + std::to_string(cplat_process_get_pid())));
+    // [確認_正常系] - "スレッド=" と cplat_process_get_tid() の戻り値の文字列を連結した文字列を探した captured.find() の戻り値が std::string::npos 以外であること。(45 番がスレッド ID になったことの確認)
+    EXPECT_NE(std::string::npos, captured.find("スレッド=" + std::to_string(cplat_process_get_tid())));
 
     // Cleanup
     sample_trace_set_tracer(nullptr);
@@ -446,8 +399,8 @@ TEST_F(catalogIntegrationTest, trace_macro_fails_without_tracer)
     int actual_ret;
 
     sample_trace_set_tracer(nullptr); // [状態] - カタログの出力先を未設定にする。
-    ASSERT_EQ(nullptr,
-              sample_trace_get_tracer()); // [状態確認] - sample_trace_get_tracer() の戻り値が nullptr であること。
+    // [状態確認] - sample_trace_get_tracer() の戻り値が nullptr であること。
+    ASSERT_EQ(nullptr, sample_trace_get_tracer());
 
     // Pre-Assert
 
@@ -459,8 +412,7 @@ TEST_F(catalogIntegrationTest, trace_macro_fails_without_tracer)
     std::string captured = testing::internal::GetCapturedStderr();
 
     // Assert
-    EXPECT_EQ(
-        CPLAT_ERR_INVALID_ARGUMENT,
-        actual_ret); // [確認_異常系] - sample_trace_key_file_open_failed() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
+    // [確認_異常系] - sample_trace_key_file_open_failed() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
+    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, actual_ret);
     EXPECT_EQ("", captured); // [確認_異常系] - captured が "" であること。(何も出力しなかったことの確認)
 }

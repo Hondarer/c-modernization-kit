@@ -86,11 +86,13 @@ TEST(catalogTest, attach_static_keeps_catalog_when_field_index_create_fails)
     ASSERT_EQ(CPLAT_OK, size_ret); // [状態確認] - cplat_hashtable_required_size() の戻り値が CPLAT_OK であること。
     ASSERT_NE(nullptr, mgmt);      // [状態確認] - 管理領域を確保できること。
     ASSERT_NE(nullptr, data);      // [状態確認] - データ領域を確保できること。
-    ASSERT_EQ(CPLAT_OK,
-              create_ret); // [状態確認] - 静的索引イメージの cplat_hashtable_create() の戻り値が CPLAT_OK であること。
+    // [状態確認] - 静的索引イメージの cplat_hashtable_create() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, create_ret);
     ASSERT_EQ(CPLAT_OK, add_ret); // [状態確認] - 型名の cplat_hashtable_add() の戻り値が CPLAT_OK であること。
 
     // Pre-Assert
+    // [Pre-Assert確認_異常系] - cplat_hashtable_create() が 1 回以上呼び出されること。
+    // [Pre-Assert手順] - cplat_hashtable_create() から CPLAT_ERR_OUT_OF_MEMORY を返し、出力の表を nullptr にする。
     EXPECT_CALL(mock, cplat_hashtable_create(_, _, _, _, _, _))
         .Times(AtLeast(1))
         .WillRepeatedly(Invoke(
@@ -102,8 +104,6 @@ TEST(catalogTest, attach_static_keeps_catalog_when_field_index_create_fails)
                 }
                 return CPLAT_ERR_OUT_OF_MEMORY;
             }));
-    // [Pre-Assert確認_異常系] - cplat_hashtable_create() が 1 回以上呼び出されること。
-    // [Pre-Assert手順] - cplat_hashtable_create() から CPLAT_ERR_OUT_OF_MEMORY を返し、出力の表を nullptr にする。
 
     // Act
     struct_meta_catalog *catalog = nullptr;
@@ -119,15 +119,15 @@ TEST(catalogTest, attach_static_keeps_catalog_when_field_index_create_fails)
     // [手順] - 同じ記述子を指定して struct_meta_index_unregister() を呼び出す。
 
     // Assert
-    EXPECT_EQ(CPLAT_OK,
-              attach_ret);       // [確認_正常系] - struct_meta_catalog_attach_static() の戻り値が CPLAT_OK であること。
+    // [確認_正常系] - struct_meta_catalog_attach_static() の戻り値が CPLAT_OK であること。
+    EXPECT_EQ(CPLAT_OK, attach_ret);
     EXPECT_NE(nullptr, catalog); // [確認_正常系] - catalog が nullptr 以外であること。
-    EXPECT_EQ(CPLAT_ERR_NOT_FOUND, unregister_ret);
     // [確認_異常系] - struct_meta_index_unregister() の戻り値が CPLAT_ERR_NOT_FOUND であること。
-    EXPECT_EQ(CPLAT_OK,
-              validate_ret); // [確認_正常系] - struct_meta_descriptor_validate() の戻り値が CPLAT_OK であること。
-    ASSERT_EQ(CPLAT_OK,
-              find_ret); // [確認_正常系] - struct_meta_descriptor_find_field() の戻り値が CPLAT_OK であること。
+    EXPECT_EQ(CPLAT_ERR_NOT_FOUND, unregister_ret);
+    // [確認_正常系] - struct_meta_descriptor_validate() の戻り値が CPLAT_OK であること。
+    EXPECT_EQ(CPLAT_OK, validate_ret);
+    // [確認_正常系] - struct_meta_descriptor_find_field() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, find_ret);
     EXPECT_STREQ("value", field->name); // [確認_正常系] - field->name が "value" であること。
 
     // Cleanup

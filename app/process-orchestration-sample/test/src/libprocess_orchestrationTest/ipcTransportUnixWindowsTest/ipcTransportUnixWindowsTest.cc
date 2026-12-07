@@ -184,10 +184,10 @@ class ipcTransportUnixWindowsTest : public ::testing::Test
     // [サブ手順 名前=ipcTransportUnixWindowsTest.open_listener]
     void open_listener()
     {
-        ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
         // [状態確認] - リスナーを開けること。
-        ASSERT_EQ(CPLAT_OK, ops_->reactor_create(listener_, 8U, &reactor_, nullptr));
+        ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
         // [状態確認] - リアクターを作れること。
+        ASSERT_EQ(CPLAT_OK, ops_->reactor_create(listener_, 8U, &reactor_, nullptr));
     }
 
     // [サブ手順終了]
@@ -228,11 +228,11 @@ TEST_F(ipcTransportUnixWindowsTest, ClientRejectsServerOfDifferentUser)
     NiceMock<Mock_winsock> mock_winsock;
 
     // Pre-Assert
+    // [Pre-Assert確認_異常系] - SIO_AF_UNIX_GETPEERPID を指定した WSAIoctl() が 2 回呼び出されること。
+    // [Pre-Assert手順] - 1 回目は System プロセスの PID 4 を返し、2 回目は失敗 (SOCKET_ERROR) を返す。
     EXPECT_CALL(mock_winsock, WSAIoctl(_, _, _, _, SIO_AF_UNIX_GETPEERPID, _, _, _, _, _, _, _))
         .WillOnce(Invoke(getpeerpid_returns_system))
         .WillOnce(Invoke(getpeerpid_fails));
-    // [Pre-Assert確認_異常系] - SIO_AF_UNIX_GETPEERPID を指定した WSAIoctl() が 2 回呼び出されること。
-    // [Pre-Assert手順] - 1 回目は System プロセスの PID 4 を返し、2 回目は失敗 (SOCKET_ERROR) を返す。
 
     // Act
     pos_ipc_transport_conn *first_conn = nullptr;
@@ -254,19 +254,19 @@ TEST_F(ipcTransportUnixWindowsTest, ServerRejectsClientOfDifferentUser)
 {
     // Arrange
     open_listener(); // [サブ手順参照 名前=ipcTransportUnixWindowsTest.open_listener]
-    ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_2s(), &client_, nullptr));
     // [状態確認] - 1 つ目のクライアントが接続できること。
+    ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_2s(), &client_, nullptr));
     pos_ipc_transport_conn *second_client = nullptr;
-    ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_2s(), &second_client, nullptr));
     // [状態確認] - 2 つ目のクライアントが接続できること。
+    ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_2s(), &second_client, nullptr));
     NiceMock<Mock_winsock> mock_winsock;
 
     // Pre-Assert
+    // [Pre-Assert確認_異常系] - SIO_AF_UNIX_GETPEERPID を指定した WSAIoctl() が 2 回呼び出されること。
+    // [Pre-Assert手順] - 1 回目は System プロセスの PID 4 を返し、2 回目は失敗 (SOCKET_ERROR) を返す。
     EXPECT_CALL(mock_winsock, WSAIoctl(_, _, _, _, SIO_AF_UNIX_GETPEERPID, _, _, _, _, _, _, _))
         .WillOnce(Invoke(getpeerpid_returns_system))
         .WillOnce(Invoke(getpeerpid_fails));
-    // [Pre-Assert確認_異常系] - SIO_AF_UNIX_GETPEERPID を指定した WSAIoctl() が 2 回呼び出されること。
-    // [Pre-Assert手順] - 1 回目は System プロセスの PID 4 を返し、2 回目は失敗 (SOCKET_ERROR) を返す。
 
     // Act
     size_t count = 99U;
@@ -278,10 +278,10 @@ TEST_F(ipcTransportUnixWindowsTest, ServerRejectsClientOfDifferentUser)
     // Assert
     EXPECT_EQ(CPLAT_OK, rc); // [確認_異常系] - リアクターの待機は成功すること。
     EXPECT_EQ(0U, count);    // [確認_異常系] - 拒否した接続の受け付けイベントを返さないこと。
-    EXPECT_EQ(
-        0, first_alive); // [確認_異常系] - 別のユーザーのクライアントの接続を閉じ、クライアントが切断を観測すること。
-    EXPECT_EQ(
-        0, second_alive); // [確認_異常系] - 確かめられないクライアントの接続を閉じ、クライアントが切断を観測すること。
+    // [確認_異常系] - 別のユーザーのクライアントの接続を閉じ、クライアントが切断を観測すること。
+    EXPECT_EQ(0, first_alive);
+    // [確認_異常系] - 確かめられないクライアントの接続を閉じ、クライアントが切断を観測すること。
+    EXPECT_EQ(0, second_alive);
 }
 
 // 接続の領域の確保に失敗した場合に、CPLAT_ERR_OUT_OF_MEMORY を返し、ソケットを閉じることを確認する。
@@ -306,9 +306,8 @@ TEST_F(ipcTransportUnixWindowsTest, ClientConnectConnAllocationFailure)
     EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc); // [確認_異常系] - 確保の失敗を CPLAT_ERR_OUT_OF_MEMORY で返すこと。
     EXPECT_EQ(nullptr, client_);            // [確認_異常系] - 接続ハンドルを返さないこと。
     ASSERT_NE(nullptr, server_conn_);       // [確認_異常系] - サーバー側では接続を受け付けていること。
-    EXPECT_EQ(0,
-              ops_->conn_peer_alive(
-                  server_conn_)); // [確認_異常系] - クライアントのソケットが閉じられ、サーバー側が切断を観測すること。
+    // [確認_異常系] - クライアントのソケットが閉じられ、サーバー側が切断を観測すること。
+    EXPECT_EQ(0, ops_->conn_peer_alive(server_conn_));
 }
 
 // リスナーの領域の確保に失敗した場合に、CPLAT_ERR_OUT_OF_MEMORY を返し、ソケット、ソケット ファイル、
@@ -337,8 +336,8 @@ TEST_F(ipcTransportUnixWindowsTest, ListenerOpenListenerAllocationFailure)
 TEST_F(ipcTransportUnixWindowsTest, ReactorCreateReactorAllocationFailure)
 {
     // Arrange
-    ASSERT_EQ(CPLAT_OK,
-              ops_->listener_open(&resolved_, nullptr, &listener_, nullptr)); // [状態確認] - リスナーを開けること。
+    // [状態確認] - リスナーを開けること。
+    ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
     NiceMock<Mock_stdlib> mock_stdlib;
     AllocationRecord record;
 
@@ -359,8 +358,8 @@ TEST_F(ipcTransportUnixWindowsTest, ReactorCreateReactorAllocationFailure)
 TEST_F(ipcTransportUnixWindowsTest, ReactorCreateEntriesAllocationFailure)
 {
     // Arrange
-    ASSERT_EQ(CPLAT_OK,
-              ops_->listener_open(&resolved_, nullptr, &listener_, nullptr)); // [状態確認] - リスナーを開けること。
+    // [状態確認] - リスナーを開けること。
+    ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
     NiceMock<Mock_stdlib> mock_stdlib;
     AllocationRecord record;
 
@@ -376,16 +375,16 @@ TEST_F(ipcTransportUnixWindowsTest, ReactorCreateEntriesAllocationFailure)
     EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc); // [確認_異常系] - 確保の失敗を CPLAT_ERR_OUT_OF_MEMORY で返すこと。
     EXPECT_EQ(nullptr, reactor_);           // [確認_異常系] - リアクターを返さないこと。
     EXPECT_EQ(3U, record.allocated.size()); // [確認_異常系] - 失敗の前後で、ほかの 3 つの calloc() が成功していること。
-    EXPECT_TRUE(all_allocations_freed_once(
-        record)); // [確認_異常系] - 成功した calloc() の領域が、それぞれ 1 回ずつ解放されること。
+    // [確認_異常系] - 成功した calloc() の領域が、それぞれ 1 回ずつ解放されること。
+    EXPECT_TRUE(all_allocations_freed_once(record));
 }
 
 // リアクターの poll_fds の確保に失敗した場合に、CPLAT_ERR_OUT_OF_MEMORY を返し、確保済みの領域を解放することを確認する。
 TEST_F(ipcTransportUnixWindowsTest, ReactorCreatePollFdsAllocationFailure)
 {
     // Arrange
-    ASSERT_EQ(CPLAT_OK,
-              ops_->listener_open(&resolved_, nullptr, &listener_, nullptr)); // [状態確認] - リスナーを開けること。
+    // [状態確認] - リスナーを開けること。
+    ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
     NiceMock<Mock_stdlib> mock_stdlib;
     AllocationRecord record;
 
@@ -401,16 +400,16 @@ TEST_F(ipcTransportUnixWindowsTest, ReactorCreatePollFdsAllocationFailure)
     EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc); // [確認_異常系] - 確保の失敗を CPLAT_ERR_OUT_OF_MEMORY で返すこと。
     EXPECT_EQ(nullptr, reactor_);           // [確認_異常系] - リアクターを返さないこと。
     EXPECT_EQ(3U, record.allocated.size()); // [確認_異常系] - 失敗の前後で、ほかの 3 つの calloc() が成功していること。
-    EXPECT_TRUE(all_allocations_freed_once(
-        record)); // [確認_異常系] - 成功した calloc() の領域が、それぞれ 1 回ずつ解放されること。
+    // [確認_異常系] - 成功した calloc() の領域が、それぞれ 1 回ずつ解放されること。
+    EXPECT_TRUE(all_allocations_freed_once(record));
 }
 
 // リアクターの poll_map の確保に失敗した場合に、CPLAT_ERR_OUT_OF_MEMORY を返し、確保済みの領域を解放することを確認する。
 TEST_F(ipcTransportUnixWindowsTest, ReactorCreatePollMapAllocationFailure)
 {
     // Arrange
-    ASSERT_EQ(CPLAT_OK,
-              ops_->listener_open(&resolved_, nullptr, &listener_, nullptr)); // [状態確認] - リスナーを開けること。
+    // [状態確認] - リスナーを開けること。
+    ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
     NiceMock<Mock_stdlib> mock_stdlib;
     AllocationRecord record;
 
@@ -426,8 +425,8 @@ TEST_F(ipcTransportUnixWindowsTest, ReactorCreatePollMapAllocationFailure)
     EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc); // [確認_異常系] - 確保の失敗を CPLAT_ERR_OUT_OF_MEMORY で返すこと。
     EXPECT_EQ(nullptr, reactor_);           // [確認_異常系] - リアクターを返さないこと。
     EXPECT_EQ(3U, record.allocated.size()); // [確認_異常系] - 失敗の前後で、ほかの 3 つの calloc() が成功していること。
-    EXPECT_TRUE(all_allocations_freed_once(
-        record)); // [確認_異常系] - 成功した calloc() の領域が、それぞれ 1 回ずつ解放されること。
+    // [確認_異常系] - 成功した calloc() の領域が、それぞれ 1 回ずつ解放されること。
+    EXPECT_TRUE(all_allocations_freed_once(record));
 }
 
 // 受け付けた接続の領域の確保に失敗した場合に、受け付けのイベントを返さずに接続を閉じ、
@@ -436,8 +435,8 @@ TEST_F(ipcTransportUnixWindowsTest, ReactorWaitConnAllocationFailure)
 {
     // Arrange
     open_listener(); // [サブ手順参照 名前=ipcTransportUnixWindowsTest.open_listener]
-    ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_2s(), &client_, nullptr));
     // [状態確認] - クライアントが接続できること。
+    ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_2s(), &client_, nullptr));
     NiceMock<Mock_stdlib> mock_stdlib;
     AllocationRecord record;
 
@@ -451,8 +450,8 @@ TEST_F(ipcTransportUnixWindowsTest, ReactorWaitConnAllocationFailure)
     const int rc = wait_accept(&count);
     const int alive = ops_->conn_peer_alive(client_);
     pos_ipc_transport_conn *second_client = nullptr;
-    ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_2s(), &second_client, nullptr));
     // [状態確認] - 2 つ目のクライアントが接続できること。
+    ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_2s(), &second_client, nullptr));
     size_t second_count = 0U;
     const int second_rc = wait_accept(&second_count);
     ops_->conn_close(second_client);

@@ -55,16 +55,10 @@ TEST(printTest, prints_byte_arrays_in_selected_format)
     // Assert
     ASSERT_EQ(CPLAT_OK, actual); // [確認_正常系] - struct_meta_print_write() の戻り値が CPLAT_OK であること。
     ASSERT_GT(read_size, 0U);    // [確認_正常系] - fread() の戻り値が 0U より大きいこと。(出力が存在することの確認)
-    EXPECT_NE(
-        nullptr,
-        strstr(
-            output,
-            "integer_values[0] = -1")); // [確認_正常系] - "integer_values[0] = -1" を探した strstr() の戻り値が nullptr 以外であること。
-    EXPECT_NE(
-        nullptr,
-        strstr(
-            output,
-            "hex_values = 00 a5 ff")); // [確認_正常系] - "hex_values = 00 a5 ff" を探した strstr() の戻り値が nullptr 以外であること。
+    // [確認_正常系] - "integer_values[0] = -1" を探した strstr() の戻り値が nullptr 以外であること。
+    EXPECT_NE(nullptr, strstr(output, "integer_values[0] = -1"));
+    // [確認_正常系] - "hex_values = 00 a5 ff" を探した strstr() の戻り値が nullptr 以外であること。
+    EXPECT_NE(nullptr, strstr(output, "hex_values = 00 a5 ff"));
 
     // Cleanup
     (void)fclose(stream);
@@ -98,8 +92,8 @@ TEST(printTest, prints_complete_long_string)
 
     // Assert
     EXPECT_EQ(CPLAT_OK, actual); // [確認_正常系] - 出力に成功すること。
-    EXPECT_GT(count,
-              255U); // [確認_正常系] - count が 255 より大きいこと。(長い文字列が切り詰められずに出力されたことの確認)
+    // [確認_正常系] - count が 255 より大きいこと。(長い文字列が切り詰められずに出力されたことの確認)
+    EXPECT_GT(count, 255U);
     EXPECT_NE(nullptr, strstr(output, sample.text)); // [確認_正常系] - 文字列の全体を含むこと。
     EXPECT_NE(nullptr, strstr(output, "x\"\n"));     // [確認_正常系] - 閉じ引用符が残ること。
 
@@ -201,10 +195,10 @@ TEST(printTest, rejects_mismatched_floating_widths)
                     // [手順] - 不正幅の記述子と読み出せないデータ アドレスを渡す (16 回)。
 
                     // Assert
-                    EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, ret);
                     // [確認_異常系 回数=2*2*2*2] - データを読み出す前に不正幅を拒否すること (16 件)。
-                    EXPECT_EQ(0L, ftell(stream));
+                    EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, ret);
                     // [確認_異常系 回数=2*2*2*2] - 見出しを含め何も出力しないこと (16 件)。
+                    EXPECT_EQ(0L, ftell(stream));
                 }
             }
         }
@@ -496,12 +490,12 @@ TEST(printTest, reports_mid_write_failure_during_output)
     ASSERT_NE(nullptr, stream); // [状態確認] - cplat_fopen_temp() の戻り値が nullptr 以外であること。
 
     // Pre-Assert
+    // [Pre-Assert確認_異常系] - 先頭フィールド出力後、2 番目のラベル書き込みで失敗すること。
+    // [Pre-Assert手順] - 最初の 2 回は実出力し、3 回目の fprintf() で -1 を返す。
     EXPECT_CALL(mock_stdio, fprintf(_, _, _, stream, _))
         .WillOnce(Invoke(delegate_real_fprintf))
         .WillOnce(Invoke(delegate_real_fprintf))
         .WillOnce(Return(-1));
-    // [Pre-Assert確認_異常系] - 先頭フィールド出力後、2 番目のラベル書き込みで失敗すること。
-    // [Pre-Assert手順] - 最初の 2 回は実出力し、3 回目の fprintf() で -1 を返す。
 
     // Act
     int actual = struct_meta_print_write(&descriptor, &sample, stream); // [手順] - 途中の書き込み失敗を発生させる。
@@ -540,9 +534,9 @@ TEST(printTest, reports_stream_error_indicator_after_write)
     ASSERT_NE(nullptr, stream); // [状態確認] - cplat_fopen_temp() の戻り値が nullptr 以外であること。
 
     // Pre-Assert
-    EXPECT_CALL(mock_stdio, ferror(_, _, _, stream)).WillOnce(Return(1));
     // [Pre-Assert確認_異常系] - ラベル書き込み直後の ferror() 検査が実行されること。
     // [Pre-Assert手順] - ferror() がストリーム エラーを表す 1 を返す。
+    EXPECT_CALL(mock_stdio, ferror(_, _, _, stream)).WillOnce(Return(1));
 
     // Act
     int actual = struct_meta_print_write(
@@ -593,19 +587,19 @@ TEST(printTest, reports_cplat_snprintf_formatting_failure)
         long before_pos = ftell(stream);
 
         // Pre-Assert
-        EXPECT_CALL(mock_cplat, cplat_snprintf(_, _, _)).WillOnce(Return(CPLAT_ERR_OUT_OF_MEMORY));
         // [Pre-Assert確認_異常系 回数=4] - 各数値種別で cplat_snprintf() が 1 回ずつ呼ばれること (4 件)。
         // [Pre-Assert手順] - cplat_snprintf() から CPLAT_ERR_OUT_OF_MEMORY を返す。
+        EXPECT_CALL(mock_cplat, cplat_snprintf(_, _, _)).WillOnce(Return(CPLAT_ERR_OUT_OF_MEMORY));
 
         // Act
         int actual = struct_meta_print_write(&descriptor, &sample, stream); // [手順] - 書式化失敗を発生させる (4 回)。
         long after_pos = ftell(stream);
 
         // Assert
-        EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, actual);
         // [確認_異常系 回数=4] - 書式化失敗の結果コードがそのまま呼び出し元へ返ること (4 件)。
-        EXPECT_EQ(static_cast<long>(strlen("SingleScalar:\n")), after_pos - before_pos);
+        EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, actual);
         // [確認_異常系 回数=4] - 書式化失敗時にフィールド ラベルや不完全な値を出力しないこと (4 件)。
+        EXPECT_EQ(static_cast<long>(strlen("SingleScalar:\n")), after_pos - before_pos);
     }
 
     // Cleanup

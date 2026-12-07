@@ -53,12 +53,12 @@ TEST(structMetaSampleTest, reports_partial_read_error_after_output)
     }; // [状態] - 3 バイトを読み取った直後の I/O エラーを再現する。
 
     // Pre-Assert
-    EXPECT_CALL(mock, cplat_fopen(_, _, _)).WillOnce(Return(json)).WillOnce(Return(binary));
     // [Pre-Assert確認_正常系] - 各形式の入力を合計 2 回開くこと。
     // [Pre-Assert手順] - JSON とバイナリの入力先を順番に返す。
-    EXPECT_CALL(mock, cplat_fread(_, _, _, _, _)).Times(2).WillRepeatedly(Invoke(partial_read));
+    EXPECT_CALL(mock, cplat_fopen(_, _, _)).WillOnce(Return(json)).WillOnce(Return(binary));
     // [Pre-Assert確認_異常系] - 各形式で読み取りを 1 回ずつ行うこと。
     // [Pre-Assert手順] - 正の読み取り数とエラー詳細を同時に返す。
+    EXPECT_CALL(mock, cplat_fread(_, _, _, _, _)).Times(2).WillRepeatedly(Invoke(partial_read));
 
     // Act
     testing::internal::CaptureStdout();
@@ -70,14 +70,10 @@ TEST(structMetaSampleTest, reports_partial_read_error_after_output)
 
     // Assert
     EXPECT_NE(std::string::npos, output.find("abc")); // [確認_異常系] - 読み取ったデータを出力すること。
-    EXPECT_NE(
-        std::string::npos,
-        errors.find(
-            "catjson の入力ファイルを読み取れません")); // [確認_異常系] - "catjson の入力ファイルを読み取れません" を探した errors.find() の戻り値が std::string::npos 以外であること。(catjson のエラーを通知することの確認)
-    EXPECT_NE(
-        std::string::npos,
-        errors.find(
-            "catbin の入力ファイルを読み取れません")); // [確認_異常系] - "catbin の入力ファイルを読み取れません" を探した errors.find() の戻り値が std::string::npos 以外であること。(catbin のエラーを通知することの確認)
+    // [確認_異常系] - "catjson の入力ファイルを読み取れません" を探した errors.find() の戻り値が std::string::npos 以外であること。(catjson のエラーを通知することの確認)
+    EXPECT_NE(std::string::npos, errors.find("catjson の入力ファイルを読み取れません"));
+    // [確認_異常系] - "catbin の入力ファイルを読み取れません" を探した errors.find() の戻り値が std::string::npos 以外であること。(catbin のエラーを通知することの確認)
+    EXPECT_NE(std::string::npos, errors.find("catbin の入力ファイルを読み取れません"));
 
     // Cleanup
     (void)cplat_remove(json_path, nullptr);
@@ -162,9 +158,9 @@ TEST(structMetaSampleTest, returns_exit_failure_when_help_print_or_stream_fails)
         NiceMock<Mock_stdio> mock_stdio; // [状態] - print_usage API がエラーを返す条件を用意する。
 
         // Pre-Assert
-        EXPECT_CALL(mock_cplat, cplat_argparser_print_usage(stdout)).WillOnce(Return(CPLAT_ERR_OUT_OF_MEMORY));
         // [Pre-Assert確認_異常系] - cplat_argparser_print_usage() が 1 回呼ばれること。
         // [Pre-Assert手順] - CPLAT_ERR_OUT_OF_MEMORY を返す。
+        EXPECT_CALL(mock_cplat, cplat_argparser_print_usage(stdout)).WillOnce(Return(CPLAT_ERR_OUT_OF_MEMORY));
 
         // Act
         testing::internal::CaptureStderr();
@@ -173,8 +169,8 @@ TEST(structMetaSampleTest, returns_exit_failure_when_help_print_or_stream_fails)
 
         // Assert
         EXPECT_EQ(EXIT_FAILURE, exit_code); // [確認_異常系] - API 失敗で EXIT_FAILURE を返すこと。
-        EXPECT_NE(std::string::npos, errors.find("使い方を標準出力へ書き込めません"));
         // [確認_異常系] - 標準エラー出力へ使い方を出力できなかった診断を出すこと。
+        EXPECT_NE(std::string::npos, errors.find("使い方を標準出力へ書き込めません"));
     }
 
     {
@@ -183,12 +179,12 @@ TEST(structMetaSampleTest, returns_exit_failure_when_help_print_or_stream_fails)
         NiceMock<Mock_stdio> mock_stdio; // [状態] - fflush(stdout) が失敗する条件を用意する。
 
         // Pre-Assert
-        EXPECT_CALL(mock_cplat, cplat_argparser_print_usage(stdout)).WillOnce(Return(CPLAT_OK));
         // [Pre-Assert確認_異常系] - print_usage() が CPLAT_OK を返してもフラッシュ検査へ進むこと。
         // [Pre-Assert手順] - CPLAT_OK を返す。
-        EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).WillOnce(Return(EOF));
+        EXPECT_CALL(mock_cplat, cplat_argparser_print_usage(stdout)).WillOnce(Return(CPLAT_OK));
         // [Pre-Assert確認_異常系] - fflush(stdout) が呼ばれること。
         // [Pre-Assert手順] - EOF を返す。
+        EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).WillOnce(Return(EOF));
 
         // Act
         testing::internal::CaptureStderr();
@@ -197,8 +193,8 @@ TEST(structMetaSampleTest, returns_exit_failure_when_help_print_or_stream_fails)
 
         // Assert
         EXPECT_EQ(EXIT_FAILURE, exit_code); // [確認_異常系] - fflush(stdout) 失敗で EXIT_FAILURE を返すこと。
-        EXPECT_NE(std::string::npos, errors.find("使い方を標準出力へ書き込めません"));
         // [確認_異常系] - 標準エラー出力へ使い方を出力できなかった診断を出すこと。
+        EXPECT_NE(std::string::npos, errors.find("使い方を標準出力へ書き込めません"));
     }
 
     {
@@ -207,15 +203,15 @@ TEST(structMetaSampleTest, returns_exit_failure_when_help_print_or_stream_fails)
         NiceMock<Mock_stdio> mock_stdio; // [状態] - ferror(stdout) が非 0 になる条件を用意する。
 
         // Pre-Assert
-        EXPECT_CALL(mock_cplat, cplat_argparser_print_usage(stdout)).WillOnce(Return(CPLAT_OK));
         // [Pre-Assert確認_異常系] - print_usage() の成功後にストリーム検査へ進むこと。
         // [Pre-Assert手順] - CPLAT_OK を返す。
-        EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).WillOnce(Return(0));
+        EXPECT_CALL(mock_cplat, cplat_argparser_print_usage(stdout)).WillOnce(Return(CPLAT_OK));
         // [Pre-Assert確認_異常系] - fflush(stdout) が 0 を返しても ferror(stdout) 検査へ進むこと。
         // [Pre-Assert手順] - 0 を返す。
-        EXPECT_CALL(mock_stdio, ferror(_, _, _, stdout)).WillOnce(Return(1));
+        EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).WillOnce(Return(0));
         // [Pre-Assert確認_異常系] - ferror(stdout) が呼ばれること。
         // [Pre-Assert手順] - ストリーム エラーを示す 1 を返す。
+        EXPECT_CALL(mock_stdio, ferror(_, _, _, stdout)).WillOnce(Return(1));
 
         // Act
         testing::internal::CaptureStderr();
@@ -224,8 +220,8 @@ TEST(structMetaSampleTest, returns_exit_failure_when_help_print_or_stream_fails)
 
         // Assert
         EXPECT_EQ(EXIT_FAILURE, exit_code); // [確認_異常系] - ferror(stdout) 検出で EXIT_FAILURE を返すこと。
-        EXPECT_NE(std::string::npos, errors.find("使い方を標準出力へ書き込めません"));
         // [確認_異常系] - 標準エラー出力へ使い方を出力できなかった診断を出すこと。
+        EXPECT_NE(std::string::npos, errors.find("使い方を標準出力へ書き込めません"));
     }
 
     // Cleanup
@@ -263,13 +259,13 @@ TEST(structMetaSampleTest, returns_exit_failure_on_argparser_register_and_parse_
         NiceMock<Mock_stdio> mock_stdio; // [状態] - オプション登録エラー件数が 1 の条件を用意する。
 
         // Pre-Assert
-        EXPECT_CALL(mock_cplat, cplat_argparser_get_register_error_count()).WillOnce(Return(1U));
         // [Pre-Assert確認_異常系] - 登録エラー件数を確認すること。
         // [Pre-Assert手順] - 登録エラー件数 1 を返す。
-        EXPECT_CALL(mock_cplat, cplat_argparser_print_register_error_messages(stderr))
-            .WillOnce(Return(CPLAT_ERR_UNKNOWN));
+        EXPECT_CALL(mock_cplat, cplat_argparser_get_register_error_count()).WillOnce(Return(1U));
         // [Pre-Assert確認_異常系] - 登録エラー出力が失敗しても終了コードを維持すること。
         // [Pre-Assert手順] - CPLAT_ERR_UNKNOWN を返す。
+        EXPECT_CALL(mock_cplat, cplat_argparser_print_register_error_messages(stderr))
+            .WillOnce(Return(CPLAT_ERR_UNKNOWN));
 
         // Act
         int exit_code = __real_main(1, plain_argv); // [手順] - 登録エラー経路を実行する。
@@ -323,6 +319,8 @@ TEST(structMetaSampleTest, dumps_json_with_trailing_newline_and_reports_write_fa
         NiceMock<Mock_stdio> mock_stdio; // [状態] - dumpjson の標準出力書き込みが失敗する条件を用意する。
 
         // Pre-Assert
+        // [Pre-Assert確認_異常系] - cplat_fwrite() で標準出力失敗が発生すること。
+        // [Pre-Assert手順] - EIO を記録して書き込み数 0 を返す。
         EXPECT_CALL(mock_cplat, cplat_fwrite(_, _, _, stdout, _))
             .WillOnce(Invoke(
                 [](const void *, size_t, size_t, FILE *, cplat_error *error) -> size_t
@@ -330,8 +328,6 @@ TEST(structMetaSampleTest, dumps_json_with_trailing_newline_and_reports_write_fa
                     cplat_error_capture_errno(error, EIO);
                     return 0U;
                 }));
-        // [Pre-Assert確認_異常系] - cplat_fwrite() で標準出力失敗が発生すること。
-        // [Pre-Assert手順] - EIO を記録して書き込み数 0 を返す。
 
         // Act
         testing::internal::CaptureStderr();
@@ -339,8 +335,8 @@ TEST(structMetaSampleTest, dumps_json_with_trailing_newline_and_reports_write_fa
         std::string errors = testing::internal::GetCapturedStderr();
 
         // Assert
-        EXPECT_NE(std::string::npos, errors.find("dumpjson の標準出力へ書き込めません"));
         // [確認_異常系] - 標準出力への書き込み失敗を診断出力すること。
+        EXPECT_NE(std::string::npos, errors.find("dumpjson の標準出力へ書き込めません"));
     }
 
     // Cleanup
@@ -363,6 +359,8 @@ TEST(structMetaSampleTest, dumpjson_reports_flush_failure)
     NiceMock<Mock_stdio> mock_stdio; // [状態] - 正常な記述子と値を用意する。
 
     // Pre-Assert
+    // [Pre-Assert確認_異常系] - cplat_fflush() が stdout を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - EIO を記録して EOF を返す。
     EXPECT_CALL(mock_cplat, cplat_fflush(stdout, _))
         .WillOnce(Invoke(
             [](FILE *, cplat_error *error) -> int
@@ -370,8 +368,6 @@ TEST(structMetaSampleTest, dumpjson_reports_flush_failure)
                 cplat_error_capture_errno(error, EIO);
                 return EOF;
             }));
-    // [Pre-Assert確認_異常系] - cplat_fflush() が stdout を指定して 1 回呼び出されること。
-    // [Pre-Assert手順] - EIO を記録して EOF を返す。
 
     // Act
     testing::internal::CaptureStdout();
@@ -382,8 +378,8 @@ TEST(structMetaSampleTest, dumpjson_reports_flush_failure)
 
     // Assert
     EXPECT_NE(std::string::npos, output.find("\"count\"")); // [確認_正常系] - 反映の前に JSON を出力していること。
-    EXPECT_NE(std::string::npos,
-              errors.find("dumpjson の標準出力を反映できません")); // [確認_異常系] - 反映の失敗を診断出力すること。
+    // [確認_異常系] - 反映の失敗を診断出力すること。
+    EXPECT_NE(std::string::npos, errors.find("dumpjson の標準出力を反映できません"));
 
     // Cleanup
 }
@@ -404,9 +400,9 @@ TEST(structMetaSampleTest, dumpjson_reports_stream_error_per_command)
     NiceMock<Mock_stdio> mock_stdio; // [状態] - 正常な記述子と値を用意する。
 
     // Pre-Assert
-    EXPECT_CALL(mock_stdio, ferror(_, _, _, stdout)).WillOnce(Return(1)).WillOnce(Invoke(delegate_real_ferror));
     // [Pre-Assert確認_異常系] - ferror(stdout) がコマンドごとに 1 回、合計 2 回呼び出されること。
     // [Pre-Assert手順] - 1 回目は 1 を返し、2 回目は実関数へ委譲する。
+    EXPECT_CALL(mock_stdio, ferror(_, _, _, stdout)).WillOnce(Return(1)).WillOnce(Invoke(delegate_real_ferror));
 
     // Act
     testing::internal::CaptureStdout();
@@ -419,8 +415,8 @@ TEST(structMetaSampleTest, dumpjson_reports_stream_error_per_command)
     std::string output = testing::internal::GetCapturedStdout();
 
     // Assert
-    EXPECT_NE(std::string::npos, first_errors.find("dumpjson の標準出力へ書き込めません"));
     // [確認_異常系] - ストリームのエラーを診断出力すること。
+    EXPECT_NE(std::string::npos, first_errors.find("dumpjson の標準出力へ書き込めません"));
     EXPECT_TRUE(second_errors.empty());              // [確認_異常系] - 続くコマンドでは診断を出さないこと。
     EXPECT_NE(std::string::npos, output.find("42")); // [確認_異常系] - 2 回とも JSON を出力していること。
 

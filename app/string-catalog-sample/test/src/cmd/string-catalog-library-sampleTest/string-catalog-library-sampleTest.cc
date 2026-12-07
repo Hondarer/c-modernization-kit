@@ -47,13 +47,13 @@ TEST(string_catalog_library_sampleTest, returns_exit_failure_when_stdout_check_f
         NiceMock<Mock_stdio> mock_stdio; // [状態] - 終了の直前の fflush(stdout) が失敗する条件を用意する。
 
         // Pre-Assert
+        // [Pre-Assert確認_異常系] - fflush(stdout) が途中の 3 回と終了の直前の 1 回、合計 4 回呼び出されること。
+        // [Pre-Assert手順] - 途中の 3 回は実関数へ委譲し、終了の直前では EOF を返す。
         EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout))
             .WillOnce(Invoke(delegate_real_fflush))
             .WillOnce(Invoke(delegate_real_fflush))
             .WillOnce(Invoke(delegate_real_fflush))
             .WillOnce(Return(EOF));
-        // [Pre-Assert確認_異常系] - fflush(stdout) が途中の 3 回と終了の直前の 1 回、合計 4 回呼び出されること。
-        // [Pre-Assert手順] - 途中の 3 回は実関数へ委譲し、終了の直前では EOF を返す。
 
         // Act
         testing::internal::CaptureStdout();
@@ -64,8 +64,8 @@ TEST(string_catalog_library_sampleTest, returns_exit_failure_when_stdout_check_f
 
         // Assert
         EXPECT_EQ(EXIT_FAILURE, exit_code); // [確認_異常系] - 終了コードが EXIT_FAILURE であること。
-        EXPECT_NE(std::string::npos, errors.find("エラー: 標準出力へ書き込めませんでした。"));
         // [確認_異常系] - 標準エラー出力へ診断を出すこと。
+        EXPECT_NE(std::string::npos, errors.find("エラー: 標準出力へ書き込めませんでした。"));
     }
 
     {
@@ -74,9 +74,9 @@ TEST(string_catalog_library_sampleTest, returns_exit_failure_when_stdout_check_f
         NiceMock<Mock_stdio> mock_stdio; // [状態] - ferror(stdout) がエラーを示す条件を用意する。
 
         // Pre-Assert
-        EXPECT_CALL(mock_stdio, ferror(_, _, _, stdout)).WillOnce(Return(1));
         // [Pre-Assert確認_異常系] - ferror(stdout) が 1 回呼び出されること。
         // [Pre-Assert手順] - ferror() から 1 を返す。
+        EXPECT_CALL(mock_stdio, ferror(_, _, _, stdout)).WillOnce(Return(1));
 
         // Act
         testing::internal::CaptureStdout();
@@ -87,8 +87,8 @@ TEST(string_catalog_library_sampleTest, returns_exit_failure_when_stdout_check_f
 
         // Assert
         EXPECT_EQ(EXIT_FAILURE, exit_code); // [確認_異常系] - 終了コードが EXIT_FAILURE であること。
-        EXPECT_NE(std::string::npos, errors.find("エラー: 標準出力へ書き込めませんでした。"));
         // [確認_異常系] - 標準エラー出力へ診断を出すこと。
+        EXPECT_NE(std::string::npos, errors.find("エラー: 標準出力へ書き込めませんでした。"));
     }
 }
 
@@ -108,9 +108,9 @@ TEST(string_catalog_library_sampleTest, returns_exit_failure_when_trace_output_f
      * そこで失敗の原因を置き換え、トレーサーを開始しないまま開始の成功を返す。
      * 開始していないトレーサーへの書き込みは CPLAT_ERR_UNKNOWN を返すため、利用側からのトレース出力が失敗する。
      */
-    EXPECT_CALL(mock_cplat, cplat_tracer_start(_)).WillOnce(Return(CPLAT_OK));
     // [Pre-Assert確認_異常系] - cplat_tracer_start() が 1 回呼び出されること。
     // [Pre-Assert手順] - トレーサーを開始せずに CPLAT_OK を返す。
+    EXPECT_CALL(mock_cplat, cplat_tracer_start(_)).WillOnce(Return(CPLAT_OK));
 
     // Act
     testing::internal::CaptureStdout();
@@ -121,6 +121,6 @@ TEST(string_catalog_library_sampleTest, returns_exit_failure_when_trace_output_f
 
     // Assert
     EXPECT_EQ(EXIT_FAILURE, exit_code); // [確認_異常系] - 終了コードが EXIT_FAILURE であること。
-    EXPECT_NE(std::string::npos, errors.find("エラー: トレースを出力できませんでした。"));
     // [確認_異常系] - 標準エラー出力へトレース出力の失敗の診断を出すこと。
+    EXPECT_NE(std::string::npos, errors.find("エラー: トレースを出力できませんでした。"));
 }

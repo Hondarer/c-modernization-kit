@@ -535,12 +535,13 @@ TEST_F(addTest, normal)
     const char *argv[] = {"addTest", "1", "2"}; // [状態] - main() に与える引数を、"1", "2" とする。
 
     // Pre-Assert
+    // [Pre-Assert確認_正常系] - add() が 1 と 2 を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - add() から、result に 3 を設定して EXAMPLE_SUCCESS を返す。
     EXPECT_CALL(mock_examplebase, add(1, 2, _))
         .WillOnce([](int, int, int *result) {
             *result = 3;
             return EXAMPLE_SUCCESS;
-        }); // [Pre-Assert確認_正常系] - add() が 1 と 2 を指定して 1 回呼び出されること。
-            // [Pre-Assert手順] - add() から、result に 3 を設定して EXAMPLE_SUCCESS を返す。
+        });
 
     EXPECT_CALL(mock_stdio, printf(_, _, _, StrEq("3\n")))
         .Times(1); // [Pre-Assert確認_正常系] - printf() が "3\n" と等しい文字列を指定して 1 回呼び出されること。
@@ -850,12 +851,13 @@ TEST_F(exampleTest, normal)
     const char *argv[] = {"exampleTest", "1", "+", "2"}; // [状態] - main() に与える引数を、"1", "+", "2" とする。
 
     // Pre-Assert
+    // [Pre-Assert確認_正常系] - exampleHandler() が EXAMPLE_KIND_ADD、1、2 を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - exampleHandler() から、result に 3 を設定して EXAMPLE_SUCCESS を返す。
     EXPECT_CALL(mock_example, exampleHandler(EXAMPLE_KIND_ADD, 1, 2, _))
         .WillOnce([](int, int, int, int *result) {
             *result = 3;
             return EXAMPLE_SUCCESS;
-        }); // [Pre-Assert確認_正常系] - exampleHandler() が EXAMPLE_KIND_ADD、1、2 を指定して 1 回呼び出されること。
-            // [Pre-Assert手順] - exampleHandler() から、result に 3 を設定して EXAMPLE_SUCCESS を返す。
+        });
 
     EXPECT_CALL(mock_stdio, printf(_, _, _, StrEq("3\n")))
         .Times(1); // [Pre-Assert確認_正常系] - printf() が "3\n" と等しい文字列を指定して 1 回呼び出されること。

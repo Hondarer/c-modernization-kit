@@ -28,8 +28,8 @@ class overrideSampleIntegrationTest : public Test
     void SetUp() override
     {
         string workspace_root = findWorkspaceRoot();
-        ASSERT_FALSE(workspace_root.empty()) << "ワークスペース ルートが見つかりません";
         // [状態確認] - workspace_root.empty() の戻り値が false であること。
+        ASSERT_FALSE(workspace_root.empty()) << "ワークスペース ルートが見つかりません";
 #if defined(PLATFORM_LINUX)
         binary_path = workspace_root + "/app/override-sample/prod/cbin/override-sample";
         lib_path = workspace_root + "/app/override-sample/prod/lib" + ":" + workspace_root + "/app/cplat/prod/lib" +
@@ -86,8 +86,8 @@ class overrideSampleIntegrationTest : public Test
         FILE *fp = nullptr;
         fopen_s(&fp, config_path.c_str(), "w");
 #endif /* PLATFORM_ */
-        ASSERT_NE(nullptr, fp) << "定義ファイルの作成に失敗しました: " << config_path;
         // [状態確認] - fp が nullptr 以外であること。
+        ASSERT_NE(nullptr, fp) << "定義ファイルの作成に失敗しました: " << config_path;
         fputs(content.c_str(), fp);
         fclose(fp);
     }
@@ -125,10 +125,8 @@ TEST_F(overrideSampleIntegrationTest, help)
 
     // Assert
     EXPECT_EQ(EXIT_SUCCESS, res.exit_code); // [確認_正常系] - res.exit_code が EXIT_SUCCESS であること。
-    EXPECT_NE(
-        string::npos,
-        res.stdout_out.find(
-            "--help")); // [確認_正常系] - "--help" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
+    // [確認_正常系] - "--help" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
+    EXPECT_NE(string::npos, res.stdout_out.find("--help"));
 }
 // [サブ手順参照 名前=overrideSampleIntegrationTest.TearDown]
 
@@ -149,22 +147,14 @@ TEST_F(overrideSampleIntegrationTest, check_stdout_default)
 
     // Assert
     EXPECT_EQ(EXIT_SUCCESS, res.exit_code); // [確認_正常系] - res.exit_code が EXIT_SUCCESS であること。
-    EXPECT_NE(
-        string::npos,
-        res.stdout_out.find(
-            "base_calc: a=1, b=2 の処理 (*result = a + b;) を行います")); // [確認_正常系] - "base_calc: a=1, b=2 の処理 (*result = a + b;) を行います" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
-    EXPECT_NE(
-        string::npos,
-        res.stdout_out.find(
-            "ret: 0")); // [確認_正常系] - "ret: 0" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
-    EXPECT_NE(
-        string::npos,
-        res.stdout_out.find(
-            "result: 3")); // [確認_正常系] - "result: 3" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
-    EXPECT_EQ(
-        string::npos,
-        res.stdout_out.find(
-            "base_calc: 差し替え実装が見つかりました。差し替え実装に移譲します")); // [確認_正常系] - "base_calc: 差し替え実装が見つかりました。差し替え実装に移譲します" を探した res.stdout_out.find() の戻り値が string::npos であること。
+    // [確認_正常系] - "base_calc: a=1, b=2 の処理 (*result = a + b;) を行います" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
+    EXPECT_NE(string::npos, res.stdout_out.find("base_calc: a=1, b=2 の処理 (*result = a + b;) を行います"));
+    // [確認_正常系] - "ret: 0" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
+    EXPECT_NE(string::npos, res.stdout_out.find("ret: 0"));
+    // [確認_正常系] - "result: 3" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
+    EXPECT_NE(string::npos, res.stdout_out.find("result: 3"));
+    // [確認_正常系] - "base_calc: 差し替え実装が見つかりました。差し替え実装に移譲します" を探した res.stdout_out.find() の戻り値が string::npos であること。
+    EXPECT_EQ(string::npos, res.stdout_out.find("base_calc: 差し替え実装が見つかりました。差し替え実装に移譲します"));
 }
 // [サブ手順参照 名前=overrideSampleIntegrationTest.TearDown]
 
@@ -187,22 +177,14 @@ TEST_F(overrideSampleIntegrationTest, check_stdout_with_config)
 
     // Assert
     EXPECT_EQ(EXIT_SUCCESS, res.exit_code); // [確認_正常系] - res.exit_code が EXIT_SUCCESS であること。
-    EXPECT_NE(
-        string::npos,
-        res.stdout_out.find(
-            "base_calc: 差し替え実装が見つかりました。差し替え実装に移譲します")); // [確認_正常系] - "base_calc: 差し替え実装が見つかりました。差し替え実装に移譲します" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
-    EXPECT_NE(
-        string::npos,
-        res.stdout_out.find(
-            "override_calc: a=1, b=2 の処理 (*result = a * b;) を行います")); // [確認_正常系] - "override_calc: a=1, b=2 の処理 (*result = a * b;) を行います" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
-    EXPECT_NE(
-        string::npos,
-        res.stdout_out.find(
-            "ret: 0")); // [確認_正常系] - "ret: 0" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
-    EXPECT_NE(
-        string::npos,
-        res.stdout_out.find(
-            "result: 2")); // [確認_正常系] - "result: 2" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
+    // [確認_正常系] - "base_calc: 差し替え実装が見つかりました。差し替え実装に移譲します" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
+    EXPECT_NE(string::npos, res.stdout_out.find("base_calc: 差し替え実装が見つかりました。差し替え実装に移譲します"));
+    // [確認_正常系] - "override_calc: a=1, b=2 の処理 (*result = a * b;) を行います" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
+    EXPECT_NE(string::npos, res.stdout_out.find("override_calc: a=1, b=2 の処理 (*result = a * b;) を行います"));
+    // [確認_正常系] - "ret: 0" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
+    EXPECT_NE(string::npos, res.stdout_out.find("ret: 0"));
+    // [確認_正常系] - "result: 2" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
+    EXPECT_NE(string::npos, res.stdout_out.find("result: 2"));
 }
 // [サブ手順参照 名前=overrideSampleIntegrationTest.TearDown]
 
@@ -229,26 +211,19 @@ TEST_F(overrideSampleIntegrationTest, check_stdout_with_two_targets)
 
     // Assert
     EXPECT_EQ(EXIT_SUCCESS, res.exit_code); // [確認_正常系] - res.exit_code が EXIT_SUCCESS であること。
-    EXPECT_NE(
-        string::npos,
-        res.stdout_out.find(
-            "base_calc: 差し替え実装が見つかりました。差し替え実装に移譲します")); // [確認_正常系] - "base_calc: 差し替え実装が見つかりました。差し替え実装に移譲します" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
+    // [確認_正常系] - "base_calc: 差し替え実装が見つかりました。差し替え実装に移譲します" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
+    EXPECT_NE(string::npos, res.stdout_out.find("base_calc: 差し替え実装が見つかりました。差し替え実装に移譲します"));
     while ((position = res.stdout_out.find(override_message, position)) != string::npos)
     {
         message_count += 1u;
         position += override_message.size();
     }
-    EXPECT_EQ(
-        1u,
-        message_count); // [確認_正常系] - message_count が 1u であること。(同じ移譲先が 2 件あっても添字 0 だけを呼ぶことの確認)
-    EXPECT_NE(
-        string::npos,
-        res.stdout_out.find(
-            "result: 2")); // [確認_正常系] - "result: 2" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
-    EXPECT_EQ(
-        string::npos,
-        res.stdout_out.find(
-            "base_calc: a=1, b=2 の処理 (*result = a + b;) を行います")); // [確認_正常系] - "base_calc: a=1, b=2 の処理 (*result = a + b;) を行います" を探した res.stdout_out.find() の戻り値が string::npos であること。
+    // [確認_正常系] - message_count が 1u であること。(同じ移譲先が 2 件あっても添字 0 だけを呼ぶことの確認)
+    EXPECT_EQ(1u, message_count);
+    // [確認_正常系] - "result: 2" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
+    EXPECT_NE(string::npos, res.stdout_out.find("result: 2"));
+    // [確認_正常系] - "base_calc: a=1, b=2 の処理 (*result = a + b;) を行います" を探した res.stdout_out.find() の戻り値が string::npos であること。
+    EXPECT_EQ(string::npos, res.stdout_out.find("base_calc: a=1, b=2 の処理 (*result = a + b;) を行います"));
 }
 // [サブ手順参照 名前=overrideSampleIntegrationTest.TearDown]
 
@@ -273,10 +248,8 @@ TEST_F(overrideSampleIntegrationTest, onUnload_syslog)
 
     // Assert
     ASSERT_EQ(EXIT_SUCCESS, res.exit_code); // [確認_正常系] - res.exit_code が EXIT_SUCCESS であること。
-    EXPECT_NE(
-        string::npos,
-        res.debug_log.find(
-            "base: onUnload called")); // [確認_正常系] - "base: onUnload called" を探した res.debug_log.find() の戻り値が string::npos 以外であること。
+    // [確認_正常系] - "base: onUnload called" を探した res.debug_log.find() の戻り値が string::npos 以外であること。
+    EXPECT_NE(string::npos, res.debug_log.find("base: onUnload called"));
 }
 // [サブ手順参照 名前=overrideSampleIntegrationTest.TearDown]
 
@@ -299,10 +272,8 @@ TEST_F(overrideSampleIntegrationTest, onUnload_syslog_disabled_by_default)
 
     // Assert
     ASSERT_EQ(EXIT_SUCCESS, res.exit_code); // [確認_正常系] - res.exit_code が EXIT_SUCCESS であること。
-    EXPECT_EQ(
-        string::npos,
-        res.debug_log.find(
-            "base: onUnload called")); // [確認_正常系] - "base: onUnload called" を探した res.debug_log.find() の戻り値が string::npos であること。
+    // [確認_正常系] - "base: onUnload called" を探した res.debug_log.find() の戻り値が string::npos であること。
+    EXPECT_EQ(string::npos, res.debug_log.find("base: onUnload called"));
 }
 // [サブ手順参照 名前=overrideSampleIntegrationTest.TearDown]
 
@@ -327,12 +298,10 @@ TEST_F(overrideSampleIntegrationTest, too_long_tmpdir_causes_exit_code_1)
 
     // Assert
     EXPECT_EQ(EXIT_FAILURE, res.exit_code); // [確認_異常系] - res.exit_code が EXIT_FAILURE であること。
-    EXPECT_NE(string::npos,
-              res.stderr_out.find("failed to build config path"))
-        << res.stderr_out; // [確認_異常系] - "failed to build config path" を探した res.stderr_out.find() の戻り値が string::npos 以外であること。
-    EXPECT_NE(string::npos,
-              res.debug_log.find("base: config path too long; override disabled"))
-        << res.debug_log; // [確認_異常系] - "base: config path too long; override disabled" を探した res.debug_log.find() の戻り値が string::npos 以外であること。
+    // [確認_異常系] - "failed to build config path" を探した res.stderr_out.find() の戻り値が string::npos 以外であること。
+    EXPECT_NE(string::npos, res.stderr_out.find("failed to build config path")) << res.stderr_out;
+    // [確認_異常系] - "base: config path too long; override disabled" を探した res.debug_log.find() の戻り値が string::npos 以外であること。
+    EXPECT_NE(string::npos, res.debug_log.find("base: config path too long; override disabled")) << res.debug_log;
 #else
     // Pre-Assert
     // Act

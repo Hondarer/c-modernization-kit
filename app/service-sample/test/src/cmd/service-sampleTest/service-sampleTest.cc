@@ -79,10 +79,9 @@ TEST(service_sampleTest, main_exits_immediately_when_attach_output_pipes_fails)
     NiceMock<Mock_cplat> mock_cplat;
 
     // Pre-Assert
-    EXPECT_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
-        .WillOnce(Return(
-            CPLAT_ERR_UNKNOWN)); // [Pre-Assert確認_異常系] - cplat_elevated_process_attach_output_pipes() が 1 回呼び出されること。
+    // [Pre-Assert確認_異常系] - cplat_elevated_process_attach_output_pipes() が 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_elevated_process_attach_output_pipes() から CPLAT_ERR_UNKNOWN を返す。
+    EXPECT_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _)).WillOnce(Return(CPLAT_ERR_UNKNOWN));
     EXPECT_CALL(mock_cplat, cplat_console_init())
         .Times(0); // [Pre-Assert確認_異常系] - cplat_console_init() が呼び出されないこと。
 
@@ -157,10 +156,9 @@ TEST(service_sampleTest, help_returns_exit_failure_when_print_or_stream_fails)
         NiceMock<Mock_stdio> mock_stdio; // [状態] - cplat_argparser_print_usage() が失敗する条件を用意する。
 
         // Pre-Assert
-        EXPECT_CALL(mock_cplat, cplat_argparser_print_usage(stdout))
-            .WillOnce(Return(
-                CPLAT_ERR_UNKNOWN)); // [Pre-Assert確認_異常系] - cplat_argparser_print_usage() が stdout を指定して 1 回呼び出されること。
-                                     // [Pre-Assert手順] - cplat_argparser_print_usage() から CPLAT_ERR_UNKNOWN を返す。
+        // [Pre-Assert確認_異常系] - cplat_argparser_print_usage() が stdout を指定して 1 回呼び出されること。
+        // [Pre-Assert手順] - cplat_argparser_print_usage() から CPLAT_ERR_UNKNOWN を返す。
+        EXPECT_CALL(mock_cplat, cplat_argparser_print_usage(stdout)).WillOnce(Return(CPLAT_ERR_UNKNOWN));
 
         // Act
         testing::internal::CaptureStderr();
@@ -169,10 +167,8 @@ TEST(service_sampleTest, help_returns_exit_failure_when_print_or_stream_fails)
 
         // Assert
         EXPECT_EQ(EXIT_FAILURE, actual_rc); // [確認_異常系] - run_main() の戻り値が EXIT_FAILURE であること。
-        EXPECT_NE(
-            std::string::npos,
-            errors.find(
-                "使い方を標準出力へ書き込めませんでした")); // [確認_異常系] - errors に診断メッセージが含まれること。
+        // [確認_異常系] - errors に診断メッセージが含まれること。
+        EXPECT_NE(std::string::npos, errors.find("使い方を標準出力へ書き込めませんでした"));
     }
 
     {
@@ -180,13 +176,12 @@ TEST(service_sampleTest, help_returns_exit_failure_when_print_or_stream_fails)
         NiceMock<Mock_stdio> mock_stdio; // [状態] - fflush(stdout) が失敗する条件を用意する。
 
         // Pre-Assert_2
-        EXPECT_CALL(mock_cplat, cplat_argparser_print_usage(stdout))
-            .WillOnce(Return(
-                CPLAT_OK)); // [Pre-Assert確認_異常系] - cplat_argparser_print_usage() が stdout を指定して 1 回呼び出されること。
-                            // [Pre-Assert手順] - cplat_argparser_print_usage() から CPLAT_OK を返す。
-        EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout))
-            .WillOnce(Return(EOF)); // [Pre-Assert確認_異常系] - fflush() が stdout を指定して 1 回呼び出されること。
-                                    // [Pre-Assert手順] - fflush() から EOF を返す。
+        // [Pre-Assert確認_異常系] - cplat_argparser_print_usage() が stdout を指定して 1 回呼び出されること。
+        // [Pre-Assert手順] - cplat_argparser_print_usage() から CPLAT_OK を返す。
+        EXPECT_CALL(mock_cplat, cplat_argparser_print_usage(stdout)).WillOnce(Return(CPLAT_OK));
+        // [Pre-Assert確認_異常系] - fflush() が stdout を指定して 1 回呼び出されること。
+        // [Pre-Assert手順] - fflush() から EOF を返す。
+        EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).WillOnce(Return(EOF));
 
         // Act_2
         testing::internal::CaptureStderr();
@@ -195,10 +190,8 @@ TEST(service_sampleTest, help_returns_exit_failure_when_print_or_stream_fails)
 
         // Assert_2
         EXPECT_EQ(EXIT_FAILURE, actual_rc); // [確認_異常系] - run_main() の戻り値が EXIT_FAILURE であること。
-        EXPECT_NE(
-            std::string::npos,
-            errors.find(
-                "使い方を標準出力へ書き込めませんでした")); // [確認_異常系] - errors に診断メッセージが含まれること。
+        // [確認_異常系] - errors に診断メッセージが含まれること。
+        EXPECT_NE(std::string::npos, errors.find("使い方を標準出力へ書き込めませんでした"));
     }
 
     {
@@ -206,16 +199,15 @@ TEST(service_sampleTest, help_returns_exit_failure_when_print_or_stream_fails)
         NiceMock<Mock_stdio> mock_stdio; // [状態] - ferror(stdout) がエラーを示す条件を用意する。
 
         // Pre-Assert_3
-        EXPECT_CALL(mock_cplat, cplat_argparser_print_usage(stdout))
-            .WillOnce(Return(
-                CPLAT_OK)); // [Pre-Assert確認_異常系] - cplat_argparser_print_usage() が stdout を指定して 1 回呼び出されること。
-                            // [Pre-Assert手順] - cplat_argparser_print_usage() から CPLAT_OK を返す。
-        EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout))
-            .WillOnce(Return(0)); // [Pre-Assert確認_異常系] - fflush() が stdout を指定して 1 回呼び出されること。
-                                  // [Pre-Assert手順] - fflush() から 0 を返す。
-        EXPECT_CALL(mock_stdio, ferror(_, _, _, stdout))
-            .WillOnce(Return(1)); // [Pre-Assert確認_異常系] - ferror() が stdout を指定して 1 回呼び出されること。
-                                  // [Pre-Assert手順] - ferror() から 1 を返す。
+        // [Pre-Assert確認_異常系] - cplat_argparser_print_usage() が stdout を指定して 1 回呼び出されること。
+        // [Pre-Assert手順] - cplat_argparser_print_usage() から CPLAT_OK を返す。
+        EXPECT_CALL(mock_cplat, cplat_argparser_print_usage(stdout)).WillOnce(Return(CPLAT_OK));
+        // [Pre-Assert確認_異常系] - fflush() が stdout を指定して 1 回呼び出されること。
+        // [Pre-Assert手順] - fflush() から 0 を返す。
+        EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).WillOnce(Return(0));
+        // [Pre-Assert確認_異常系] - ferror() が stdout を指定して 1 回呼び出されること。
+        // [Pre-Assert手順] - ferror() から 1 を返す。
+        EXPECT_CALL(mock_stdio, ferror(_, _, _, stdout)).WillOnce(Return(1));
 
         // Act_3
         testing::internal::CaptureStderr();
@@ -224,10 +216,8 @@ TEST(service_sampleTest, help_returns_exit_failure_when_print_or_stream_fails)
 
         // Assert_3
         EXPECT_EQ(EXIT_FAILURE, actual_rc); // [確認_異常系] - run_main() の戻り値が EXIT_FAILURE であること。
-        EXPECT_NE(
-            std::string::npos,
-            errors.find(
-                "使い方を標準出力へ書き込めませんでした")); // [確認_異常系] - errors に診断メッセージが含まれること。
+        // [確認_異常系] - errors に診断メッセージが含まれること。
+        EXPECT_NE(std::string::npos, errors.find("使い方を標準出力へ書き込めませんでした"));
     }
 }
 
@@ -266,12 +256,10 @@ TEST(service_sampleTest, main_install_returns_elevated_exit_code_when_handled)
                 CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
 
     // Pre-Assert
-    EXPECT_CALL(mock_cplat, cplat_elevated_process_run_piped(StrEq("install"), nullptr, nullptr, _, _))
-        .WillOnce(DoAll(
-            SetArgPointee<3>(0), SetArgPointee<4>(1),
-            Return(
-                CPLAT_OK))); // [Pre-Assert確認_正常系] - cplat_elevated_process_run_piped() が "install" を指定して 1 回呼び出されること。
+    // [Pre-Assert確認_正常系] - cplat_elevated_process_run_piped() が "install" を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_elevated_process_run_piped() から終了コード 0・handled=1 を設定して CPLAT_OK を返す。
+    EXPECT_CALL(mock_cplat, cplat_elevated_process_run_piped(StrEq("install"), nullptr, nullptr, _, _))
+        .WillOnce(DoAll(SetArgPointee<3>(0), SetArgPointee<4>(1), Return(CPLAT_OK)));
     EXPECT_CALL(mock_cplat, cplat_service_install(_, _))
         .Times(
             0); // [Pre-Assert確認_正常系] - cplat_service_install() が呼び出されないこと。(昇格済みのため再呼び出ししないことの確認)
@@ -297,16 +285,13 @@ TEST(service_sampleTest, main_install_delegates_to_cplat_service_install)
                 CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
 
     // Pre-Assert
-    EXPECT_CALL(mock_cplat, cplat_elevated_process_run_piped(StrEq("install"), nullptr, nullptr, _, _))
-        .WillOnce(DoAll(
-            SetArgPointee<3>(0), SetArgPointee<4>(0),
-            Return(
-                CPLAT_OK))); // [Pre-Assert確認_正常系] - cplat_elevated_process_run_piped() が "install" を指定して 1 回呼び出されること。
+    // [Pre-Assert確認_正常系] - cplat_elevated_process_run_piped() が "install" を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_elevated_process_run_piped() から handled=0 を設定して CPLAT_OK を返す。
-    EXPECT_CALL(mock_cplat, cplat_service_install(NotNull(), nullptr))
-        .WillOnce(Return(
-            CPLAT_OK)); // [Pre-Assert確認_正常系] - cplat_service_install() が nullptr 以外、nullptr を指定して 1 回呼び出されること。
-                        // [Pre-Assert手順] - cplat_service_install() から CPLAT_OK を返す。
+    EXPECT_CALL(mock_cplat, cplat_elevated_process_run_piped(StrEq("install"), nullptr, nullptr, _, _))
+        .WillOnce(DoAll(SetArgPointee<3>(0), SetArgPointee<4>(0), Return(CPLAT_OK)));
+    // [Pre-Assert確認_正常系] - cplat_service_install() が nullptr 以外、nullptr を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - cplat_service_install() から CPLAT_OK を返す。
+    EXPECT_CALL(mock_cplat, cplat_service_install(NotNull(), nullptr)).WillOnce(Return(CPLAT_OK));
 
     // Act
     int actual_rc = run_main({"service-sample", "install"}); // [手順] - "install" を指定して run_main() を呼び出す。
@@ -337,11 +322,11 @@ TEST(service_sampleTest, tracer_uses_default_file_path_with_shared_mode)
             Return(CPLAT_OK)); // [状態] - cplat_service_install() から CPLAT_OK を返すように既定動作を設定する。
 
     // Pre-Assert
+    // [Pre-Assert確認_正常系] - cplat_tracer_set_file_level() が tracer_handle、nullptr、CPLAT_TRACE_LEVEL_VERBOSE、0U、0、CPLAT_TRACE_FILE_SINK_SHARED を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - cplat_tracer_set_file_level() から CPLAT_OK を返す。
     EXPECT_CALL(mock_cplat, cplat_tracer_set_file_level(tracer_handle, nullptr, CPLAT_TRACE_LEVEL_VERBOSE, 0U, 0,
                                                         CPLAT_TRACE_FILE_SINK_SHARED))
-        .WillOnce(Return(
-            CPLAT_OK)); // [Pre-Assert確認_正常系] - cplat_tracer_set_file_level() が tracer_handle、nullptr、CPLAT_TRACE_LEVEL_VERBOSE、0U、0、CPLAT_TRACE_FILE_SINK_SHARED を指定して 1 回呼び出されること。
-                        // [Pre-Assert手順] - cplat_tracer_set_file_level() から CPLAT_OK を返す。
+        .WillOnce(Return(CPLAT_OK));
 
     // Act
     int actual_rc = run_main({"service-sample", "install"}); // [手順] - "install" を指定して run_main() を呼び出す。
@@ -364,16 +349,13 @@ TEST(service_sampleTest, main_uninstall_delegates_to_cplat_service_uninstall)
                 CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
 
     // Pre-Assert
-    EXPECT_CALL(mock_cplat, cplat_elevated_process_run_piped(StrEq("uninstall"), nullptr, nullptr, _, _))
-        .WillOnce(DoAll(
-            SetArgPointee<3>(0), SetArgPointee<4>(0),
-            Return(
-                CPLAT_OK))); // [Pre-Assert確認_正常系] - cplat_elevated_process_run_piped() が "uninstall" を指定して 1 回呼び出されること。
+    // [Pre-Assert確認_正常系] - cplat_elevated_process_run_piped() が "uninstall" を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_elevated_process_run_piped() から handled=0 を設定して CPLAT_OK を返す。
-    EXPECT_CALL(mock_cplat, cplat_service_uninstall(NotNull()))
-        .WillOnce(Return(
-            CPLAT_OK)); // [Pre-Assert確認_正常系] - cplat_service_uninstall() が nullptr 以外を指定して 1 回呼び出されること。
-                        // [Pre-Assert手順] - cplat_service_uninstall() から CPLAT_OK を返す。
+    EXPECT_CALL(mock_cplat, cplat_elevated_process_run_piped(StrEq("uninstall"), nullptr, nullptr, _, _))
+        .WillOnce(DoAll(SetArgPointee<3>(0), SetArgPointee<4>(0), Return(CPLAT_OK)));
+    // [Pre-Assert確認_正常系] - cplat_service_uninstall() が nullptr 以外を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - cplat_service_uninstall() から CPLAT_OK を返す。
+    EXPECT_CALL(mock_cplat, cplat_service_uninstall(NotNull())).WillOnce(Return(CPLAT_OK));
 
     // Act
     int actual_rc =
@@ -399,20 +381,17 @@ TEST(service_sampleTest, main_run_calls_prepare_run_and_cplat_service_run)
     // Pre-Assert
     {
         InSequence sequence;
-        EXPECT_CALL(mock_cplat, cplat_service_prepare_run())
-            .WillOnce(Return(
-                CPLAT_OK)); // [Pre-Assert確認_正常系] - cplat_service_prepare_run() が最初に 1 回呼び出されること。
-                            // [Pre-Assert手順] - cplat_service_prepare_run() から CPLAT_OK を返す。
+        // [Pre-Assert確認_正常系] - cplat_service_prepare_run() が最初に 1 回呼び出されること。
+        // [Pre-Assert手順] - cplat_service_prepare_run() から CPLAT_OK を返す。
+        EXPECT_CALL(mock_cplat, cplat_service_prepare_run()).WillOnce(Return(CPLAT_OK));
+        // [Pre-Assert確認_正常系] - cplat_tracer_create() が prepare_run の後に 1 回呼び出されること。
+        // [Pre-Assert手順] - cplat_tracer_create() から tracer_handle を返す。
         EXPECT_CALL(mock_cplat, cplat_tracer_create(CPLAT_TRACER_CONCURRENCY_TRACER_MANAGED))
-            .WillOnce(Return(
-                tracer_handle)); // [Pre-Assert確認_正常系] - cplat_tracer_create() が prepare_run の後に 1 回呼び出されること。
-                                 // [Pre-Assert手順] - cplat_tracer_create() から tracer_handle を返す。
+            .WillOnce(Return(tracer_handle));
+        // [Pre-Assert確認_正常系] - cplat_service_run() が tracer 生成後に 1 回呼び出されること。
+        // [Pre-Assert手順] - cplat_service_run() から終了コード 0 を設定して CPLAT_OK を返す。
         EXPECT_CALL(mock_cplat, cplat_service_run(NotNull(), NotNull()))
-            .WillOnce(DoAll(
-                SetArgPointee<1>(0),
-                Return(
-                    CPLAT_OK))); // [Pre-Assert確認_正常系] - cplat_service_run() が tracer 生成後に 1 回呼び出されること。
-                                 // [Pre-Assert手順] - cplat_service_run() から終了コード 0 を設定して CPLAT_OK を返す。
+            .WillOnce(DoAll(SetArgPointee<1>(0), Return(CPLAT_OK)));
     }
 
     // Act
@@ -434,10 +413,9 @@ TEST(service_sampleTest, run_fails_when_prepare_run_fails)
                 CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
 
     // Pre-Assert
-    EXPECT_CALL(mock_cplat, cplat_service_prepare_run())
-        .WillOnce(Return(
-            CPLAT_ERR_UNKNOWN)); // [Pre-Assert確認_異常系] - cplat_service_prepare_run() が 1 回呼び出されること。
-                                 // [Pre-Assert手順] - cplat_service_prepare_run() から CPLAT_ERR_UNKNOWN を返す。
+    // [Pre-Assert確認_異常系] - cplat_service_prepare_run() が 1 回呼び出されること。
+    // [Pre-Assert手順] - cplat_service_prepare_run() から CPLAT_ERR_UNKNOWN を返す。
+    EXPECT_CALL(mock_cplat, cplat_service_prepare_run()).WillOnce(Return(CPLAT_ERR_UNKNOWN));
     EXPECT_CALL(mock_cplat, cplat_tracer_create(_))
         .Times(0); // [Pre-Assert確認_異常系] - cplat_tracer_create() が呼び出されないこと。
     EXPECT_CALL(mock_cplat, cplat_service_run(_, _))
@@ -450,10 +428,8 @@ TEST(service_sampleTest, run_fails_when_prepare_run_fails)
 
     // Assert
     EXPECT_EQ(EXIT_FAILURE, actual_rc); // [確認_異常系] - run_main() の戻り値が EXIT_FAILURE であること。
-    EXPECT_NE(
-        std::string::npos,
-        errors.find(
-            "エラー: run コマンドの実行の準備に失敗しました。")); // [確認_異常系] - errors に準備失敗の診断メッセージが含まれること。
+    // [確認_異常系] - errors に準備失敗の診断メッセージが含まれること。
+    EXPECT_NE(std::string::npos, errors.find("エラー: run コマンドの実行の準備に失敗しました。"));
 }
 
 // install、uninstall、console では cplat_service_prepare_run を呼ばないことの確認
@@ -497,8 +473,8 @@ TEST(service_sampleTest, prepare_run_is_not_called_for_install_uninstall_console
 
     // Assert
     EXPECT_EQ(EXIT_SUCCESS, install_rc); // [確認_正常系] - install の run_main() の戻り値が EXIT_SUCCESS であること。
-    EXPECT_EQ(EXIT_SUCCESS,
-              uninstall_rc);             // [確認_正常系] - uninstall の run_main() の戻り値が EXIT_SUCCESS であること。
+    // [確認_正常系] - uninstall の run_main() の戻り値が EXIT_SUCCESS であること。
+    EXPECT_EQ(EXIT_SUCCESS, uninstall_rc);
     EXPECT_EQ(EXIT_SUCCESS, console_rc); // [確認_正常系] - console の run_main() の戻り値が EXIT_SUCCESS であること。
 }
 
@@ -516,11 +492,10 @@ TEST(service_sampleTest, main_console_delegates_to_cplat_service_run_console)
                 CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
 
     // Pre-Assert
-    EXPECT_CALL(mock_cplat, cplat_service_run_console(NotNull(), NotNull()))
-        .WillOnce(
-            DoAll(SetArgPointee<1>(5),
-                  Return(CPLAT_OK))); // [Pre-Assert確認_正常系] - cplat_service_run_console() が 1 回呼び出されること。
+    // [Pre-Assert確認_正常系] - cplat_service_run_console() が 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_service_run_console() から終了コード 5 を設定して CPLAT_OK を返す。
+    EXPECT_CALL(mock_cplat, cplat_service_run_console(NotNull(), NotNull()))
+        .WillOnce(DoAll(SetArgPointee<1>(5), Return(CPLAT_OK)));
 
     // Act
     int actual_rc = run_main({"service-sample", "console"}); // [手順] - "console" を指定して run_main() を呼び出す。
@@ -543,18 +518,16 @@ TEST(service_sampleTest, console_continues_when_file_trace_setting_fails)
                 CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から、3 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
 
     // Pre-Assert
-    EXPECT_CALL(mock_cplat, cplat_tracer_set_file_level(_, _, _, _, _, _))
-        .WillOnce(Return(
-            CPLAT_ERR_UNKNOWN)); // [Pre-Assert確認_異常系] - cplat_tracer_set_file_level() が 1 回呼び出されること。
-                                 // [Pre-Assert手順] - cplat_tracer_set_file_level() から CPLAT_ERR_UNKNOWN を返す。
-    EXPECT_CALL(mock_cplat, cplat_tracer_start(tracer_handle))
-        .WillOnce(Return(CPLAT_OK)); // [Pre-Assert確認_異常系] - cplat_tracer_start() が 1 回呼び出されること。
-                                     // [Pre-Assert手順] - cplat_tracer_start() から CPLAT_OK を返す。
-    EXPECT_CALL(mock_cplat, cplat_service_run_console(NotNull(), NotNull()))
-        .WillOnce(
-            DoAll(SetArgPointee<1>(0),
-                  Return(CPLAT_OK))); // [Pre-Assert確認_異常系] - cplat_service_run_console() が 1 回呼び出されること。
+    // [Pre-Assert確認_異常系] - cplat_tracer_set_file_level() が 1 回呼び出されること。
+    // [Pre-Assert手順] - cplat_tracer_set_file_level() から CPLAT_ERR_UNKNOWN を返す。
+    EXPECT_CALL(mock_cplat, cplat_tracer_set_file_level(_, _, _, _, _, _)).WillOnce(Return(CPLAT_ERR_UNKNOWN));
+    // [Pre-Assert確認_異常系] - cplat_tracer_start() が 1 回呼び出されること。
+    // [Pre-Assert手順] - cplat_tracer_start() から CPLAT_OK を返す。
+    EXPECT_CALL(mock_cplat, cplat_tracer_start(tracer_handle)).WillOnce(Return(CPLAT_OK));
+    // [Pre-Assert確認_異常系] - cplat_service_run_console() が 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_service_run_console() から終了コード 0 を設定して CPLAT_OK を返す。
+    EXPECT_CALL(mock_cplat, cplat_service_run_console(NotNull(), NotNull()))
+        .WillOnce(DoAll(SetArgPointee<1>(0), Return(CPLAT_OK)));
 
     // Act
     testing::internal::CaptureStderr();
@@ -562,10 +535,8 @@ TEST(service_sampleTest, console_continues_when_file_trace_setting_fails)
     std::string errors = testing::internal::GetCapturedStderr();
 
     // Assert
-    EXPECT_NE(
-        std::string::npos,
-        errors.find(
-            "ファイルへのトレースを設定できませんでした")); // [確認_異常系] - errors にファイル トレース設定失敗の診断が含まれること。
+    // [確認_異常系] - errors にファイル トレース設定失敗の診断が含まれること。
+    EXPECT_NE(std::string::npos, errors.find("ファイルへのトレースを設定できませんでした"));
     EXPECT_EQ(EXIT_SUCCESS, actual_rc); // [確認_異常系] - run_main() の戻り値が EXIT_SUCCESS であること。
 }
 
@@ -599,18 +570,18 @@ TEST(service_sampleTest, tracer_start_failure_keeps_started_tracer)
     // Pre-Assert
     {
         InSequence sequence;
-        EXPECT_CALL(mock_cplat, cplat_tracer_start(tracer_handle))
-            .WillOnce(Return(
-                CPLAT_ERR_UNKNOWN)); // [Pre-Assert確認_異常系] - console で cplat_tracer_start() が 1 回呼び出されること。
-                                     // [Pre-Assert手順] - cplat_tracer_start() から CPLAT_ERR_UNKNOWN を返す。
+        // [Pre-Assert確認_異常系] - console で cplat_tracer_start() が 1 回呼び出されること。
+        // [Pre-Assert手順] - cplat_tracer_start() から CPLAT_ERR_UNKNOWN を返す。
+        EXPECT_CALL(mock_cplat, cplat_tracer_start(tracer_handle)).WillOnce(Return(CPLAT_ERR_UNKNOWN));
+        // [Pre-Assert確認_異常系] - console で診断が stderr へ 1 回出力されること。
+        // [Pre-Assert手順] - fprintf() は libc の処理へ委譲する。
         EXPECT_CALL(mock_stdio, fprintf(_, _, _, stderr, HasSubstr(start_diagnostic)))
-            .WillOnce(Invoke(
-                delegate_real_fprintf)); // [Pre-Assert確認_異常系] - console で診断が stderr へ 1 回出力されること。
-                                         // [Pre-Assert手順] - fprintf() は libc の処理へ委譲する。
-        EXPECT_CALL(mock_cplat, cplat_tracer_get_state(tracer_handle))
-            .WillOnce(Return(
-                CPLAT_TRACER_STATE_STARTED)); // [Pre-Assert確認_異常系] - console で cplat_tracer_get_state() が 1 回呼び出されること。
+            .WillOnce(Invoke(delegate_real_fprintf));
+        // [Pre-Assert確認_異常系] - console で cplat_tracer_get_state() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_tracer_get_state() から CPLAT_TRACER_STATE_STARTED を返す。
+        EXPECT_CALL(mock_cplat, cplat_tracer_get_state(tracer_handle)).WillOnce(Return(CPLAT_TRACER_STATE_STARTED));
+        // [Pre-Assert確認_異常系] - cplat_service_run_console() が 1 回呼び出されること。
+        // [Pre-Assert手順] - cplat_service_run_console() から終了コード 7 を設定して CPLAT_OK を返す。
         EXPECT_CALL(mock_cplat, cplat_service_run_console(NotNull(), NotNull()))
             .WillOnce(Invoke(
                 [&observed_console_tracer](const cplat_service_definition *def, int *exit_code)
@@ -618,54 +589,50 @@ TEST(service_sampleTest, tracer_start_failure_keeps_started_tracer)
                     observed_console_tracer = def->tracer;
                     *exit_code = 7;
                     return CPLAT_OK;
-                })); // [Pre-Assert確認_異常系] - cplat_service_run_console() が 1 回呼び出されること。
-                     // [Pre-Assert手順] - cplat_service_run_console() から終了コード 7 を設定して CPLAT_OK を返す。
-        EXPECT_CALL(mock_cplat, cplat_tracer_stop(tracer_handle))
-            .WillOnce(Return(
-                CPLAT_OK)); // [Pre-Assert確認_異常系] - console 終了時に cplat_tracer_stop() が 1 回呼び出されること。
-                            // [Pre-Assert手順] - cplat_tracer_stop() から CPLAT_OK を返す。
+                }));
+        // [Pre-Assert確認_異常系] - console 終了時に cplat_tracer_stop() が 1 回呼び出されること。
+        // [Pre-Assert手順] - cplat_tracer_stop() から CPLAT_OK を返す。
+        EXPECT_CALL(mock_cplat, cplat_tracer_stop(tracer_handle)).WillOnce(Return(CPLAT_OK));
         EXPECT_CALL(mock_cplat, cplat_tracer_dispose(_))
             .Times(1); // [Pre-Assert確認_異常系] - console 終了時に cplat_tracer_dispose() が 1 回呼び出されること。
 
-        EXPECT_CALL(mock_cplat, cplat_tracer_start(tracer_handle))
-            .WillOnce(Return(
-                CPLAT_ERR_UNKNOWN)); // [Pre-Assert確認_異常系] - install で cplat_tracer_start() が 1 回呼び出されること。
-                                     // [Pre-Assert手順] - cplat_tracer_start() から CPLAT_ERR_UNKNOWN を返す。
+        // [Pre-Assert確認_異常系] - install で cplat_tracer_start() が 1 回呼び出されること。
+        // [Pre-Assert手順] - cplat_tracer_start() から CPLAT_ERR_UNKNOWN を返す。
+        EXPECT_CALL(mock_cplat, cplat_tracer_start(tracer_handle)).WillOnce(Return(CPLAT_ERR_UNKNOWN));
+        // [Pre-Assert確認_異常系] - install で診断が stderr へ 1 回出力されること。
+        // [Pre-Assert手順] - fprintf() は libc の処理へ委譲する。
         EXPECT_CALL(mock_stdio, fprintf(_, _, _, stderr, HasSubstr(start_diagnostic)))
-            .WillOnce(Invoke(
-                delegate_real_fprintf)); // [Pre-Assert確認_異常系] - install で診断が stderr へ 1 回出力されること。
-                                         // [Pre-Assert手順] - fprintf() は libc の処理へ委譲する。
-        EXPECT_CALL(mock_cplat, cplat_tracer_get_state(tracer_handle))
-            .WillOnce(Return(
-                CPLAT_TRACER_STATE_STARTED)); // [Pre-Assert確認_異常系] - install で cplat_tracer_get_state() が 1 回呼び出されること。
+            .WillOnce(Invoke(delegate_real_fprintf));
+        // [Pre-Assert確認_異常系] - install で cplat_tracer_get_state() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_tracer_get_state() から CPLAT_TRACER_STATE_STARTED を返す。
+        EXPECT_CALL(mock_cplat, cplat_tracer_get_state(tracer_handle)).WillOnce(Return(CPLAT_TRACER_STATE_STARTED));
+        // [Pre-Assert確認_異常系] - cplat_service_install() が 1 回呼び出されること。
+        // [Pre-Assert手順] - cplat_service_install() から CPLAT_OK を返す。
         EXPECT_CALL(mock_cplat, cplat_service_install(NotNull(), nullptr))
             .WillOnce(Invoke(
                 [&observed_install_tracer](const cplat_service_definition *def, const cplat_service_install_options *)
                 {
                     observed_install_tracer = def->tracer;
                     return CPLAT_OK;
-                })); // [Pre-Assert確認_異常系] - cplat_service_install() が 1 回呼び出されること。
-                     // [Pre-Assert手順] - cplat_service_install() から CPLAT_OK を返す。
-        EXPECT_CALL(mock_cplat, cplat_tracer_stop(tracer_handle))
-            .WillOnce(Return(
-                CPLAT_OK)); // [Pre-Assert確認_異常系] - install 終了時に cplat_tracer_stop() が 1 回呼び出されること。
-                            // [Pre-Assert手順] - cplat_tracer_stop() から CPLAT_OK を返す。
+                }));
+        // [Pre-Assert確認_異常系] - install 終了時に cplat_tracer_stop() が 1 回呼び出されること。
+        // [Pre-Assert手順] - cplat_tracer_stop() から CPLAT_OK を返す。
+        EXPECT_CALL(mock_cplat, cplat_tracer_stop(tracer_handle)).WillOnce(Return(CPLAT_OK));
         EXPECT_CALL(mock_cplat, cplat_tracer_dispose(_))
             .Times(1); // [Pre-Assert確認_異常系] - install 終了時に cplat_tracer_dispose() が 1 回呼び出されること。
 
-        EXPECT_CALL(mock_cplat, cplat_tracer_start(tracer_handle))
-            .WillOnce(Return(
-                CPLAT_ERR_UNKNOWN)); // [Pre-Assert確認_異常系] - run で cplat_tracer_start() が 1 回呼び出されること。
-                                     // [Pre-Assert手順] - cplat_tracer_start() から CPLAT_ERR_UNKNOWN を返す。
+        // [Pre-Assert確認_異常系] - run で cplat_tracer_start() が 1 回呼び出されること。
+        // [Pre-Assert手順] - cplat_tracer_start() から CPLAT_ERR_UNKNOWN を返す。
+        EXPECT_CALL(mock_cplat, cplat_tracer_start(tracer_handle)).WillOnce(Return(CPLAT_ERR_UNKNOWN));
+        // [Pre-Assert確認_異常系] - run で診断が stderr へ 1 回出力されること。
+        // [Pre-Assert手順] - fprintf() は libc の処理へ委譲する。
         EXPECT_CALL(mock_stdio, fprintf(_, _, _, stderr, HasSubstr(start_diagnostic)))
-            .WillOnce(
-                Invoke(delegate_real_fprintf)); // [Pre-Assert確認_異常系] - run で診断が stderr へ 1 回出力されること。
-                                                // [Pre-Assert手順] - fprintf() は libc の処理へ委譲する。
-        EXPECT_CALL(mock_cplat, cplat_tracer_get_state(tracer_handle))
-            .WillOnce(Return(
-                CPLAT_TRACER_STATE_STARTED)); // [Pre-Assert確認_異常系] - run で cplat_tracer_get_state() が 1 回呼び出されること。
+            .WillOnce(Invoke(delegate_real_fprintf));
+        // [Pre-Assert確認_異常系] - run で cplat_tracer_get_state() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_tracer_get_state() から CPLAT_TRACER_STATE_STARTED を返す。
+        EXPECT_CALL(mock_cplat, cplat_tracer_get_state(tracer_handle)).WillOnce(Return(CPLAT_TRACER_STATE_STARTED));
+        // [Pre-Assert確認_異常系] - cplat_service_run() が 1 回呼び出されること。
+        // [Pre-Assert手順] - cplat_service_run() から終了コード 0 を設定して CPLAT_OK を返す。
         EXPECT_CALL(mock_cplat, cplat_service_run(NotNull(), NotNull()))
             .WillOnce(Invoke(
                 [&observed_run_tracer](const cplat_service_definition *def, int *exit_code)
@@ -673,12 +640,10 @@ TEST(service_sampleTest, tracer_start_failure_keeps_started_tracer)
                     observed_run_tracer = def->tracer;
                     *exit_code = 0;
                     return CPLAT_OK;
-                })); // [Pre-Assert確認_異常系] - cplat_service_run() が 1 回呼び出されること。
-                     // [Pre-Assert手順] - cplat_service_run() から終了コード 0 を設定して CPLAT_OK を返す。
-        EXPECT_CALL(mock_cplat, cplat_tracer_stop(tracer_handle))
-            .WillOnce(Return(
-                CPLAT_OK)); // [Pre-Assert確認_異常系] - run 終了時に cplat_tracer_stop() が 1 回呼び出されること。
-                            // [Pre-Assert手順] - cplat_tracer_stop() から CPLAT_OK を返す。
+                }));
+        // [Pre-Assert確認_異常系] - run 終了時に cplat_tracer_stop() が 1 回呼び出されること。
+        // [Pre-Assert手順] - cplat_tracer_stop() から CPLAT_OK を返す。
+        EXPECT_CALL(mock_cplat, cplat_tracer_stop(tracer_handle)).WillOnce(Return(CPLAT_OK));
         EXPECT_CALL(mock_cplat, cplat_tracer_dispose(_))
             .Times(1); // [Pre-Assert確認_異常系] - run 終了時に cplat_tracer_dispose() が 1 回呼び出されること。
     }
@@ -690,14 +655,14 @@ TEST(service_sampleTest, tracer_start_failure_keeps_started_tracer)
 
     // Assert
     EXPECT_EQ(7, console_rc); // [確認_異常系] - console の run_main() の戻り値が 7 であること。
-    EXPECT_EQ(tracer_handle,
-              observed_console_tracer);  // [確認_異常系] - observed_console_tracer が tracer_handle と一致すること。
+    // [確認_異常系] - observed_console_tracer が tracer_handle と一致すること。
+    EXPECT_EQ(tracer_handle, observed_console_tracer);
     EXPECT_EQ(EXIT_SUCCESS, install_rc); // [確認_異常系] - install の run_main() の戻り値が EXIT_SUCCESS であること。
-    EXPECT_EQ(tracer_handle,
-              observed_install_tracer); // [確認_異常系] - observed_install_tracer が tracer_handle と一致すること。
-    EXPECT_EQ(EXIT_SUCCESS, run_rc);    // [確認_異常系] - run の run_main() の戻り値が EXIT_SUCCESS であること。
-    EXPECT_EQ(tracer_handle,
-              observed_run_tracer); // [確認_異常系] - observed_run_tracer が tracer_handle と一致すること。
+    // [確認_異常系] - observed_install_tracer が tracer_handle と一致すること。
+    EXPECT_EQ(tracer_handle, observed_install_tracer);
+    EXPECT_EQ(EXIT_SUCCESS, run_rc); // [確認_異常系] - run の run_main() の戻り値が EXIT_SUCCESS であること。
+    // [確認_異常系] - observed_run_tracer が tracer_handle と一致すること。
+    EXPECT_EQ(tracer_handle, observed_run_tracer);
 }
 
 // トレーサー開始に失敗し状態が STARTED でないとき、トレーサーを破棄して処理を続けることの確認
@@ -730,24 +695,23 @@ TEST(service_sampleTest, tracer_start_failure_discards_unstarted_tracer)
     // Pre-Assert
     {
         InSequence sequence;
-        EXPECT_CALL(mock_cplat, cplat_tracer_start(tracer_handle))
-            .WillOnce(Return(
-                CPLAT_ERR_UNKNOWN)); // [Pre-Assert確認_異常系] - console で cplat_tracer_start() が 1 回呼び出されること。
-                                     // [Pre-Assert手順] - cplat_tracer_start() から CPLAT_ERR_UNKNOWN を返す。
+        // [Pre-Assert確認_異常系] - console で cplat_tracer_start() が 1 回呼び出されること。
+        // [Pre-Assert手順] - cplat_tracer_start() から CPLAT_ERR_UNKNOWN を返す。
+        EXPECT_CALL(mock_cplat, cplat_tracer_start(tracer_handle)).WillOnce(Return(CPLAT_ERR_UNKNOWN));
+        // [Pre-Assert確認_異常系] - console で診断が stderr へ 1 回出力されること。
+        // [Pre-Assert手順] - fprintf() は libc の処理へ委譲する。
         EXPECT_CALL(mock_stdio, fprintf(_, _, _, stderr, HasSubstr(start_diagnostic)))
-            .WillOnce(Invoke(
-                delegate_real_fprintf)); // [Pre-Assert確認_異常系] - console で診断が stderr へ 1 回出力されること。
-                                         // [Pre-Assert手順] - fprintf() は libc の処理へ委譲する。
-        EXPECT_CALL(mock_cplat, cplat_tracer_get_state(tracer_handle))
-            .WillOnce(Return(
-                CPLAT_TRACER_STATE_STOPPED)); // [Pre-Assert確認_異常系] - console で cplat_tracer_get_state() が 1 回呼び出されること。
+            .WillOnce(Invoke(delegate_real_fprintf));
+        // [Pre-Assert確認_異常系] - console で cplat_tracer_get_state() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_tracer_get_state() から CPLAT_TRACER_STATE_STOPPED を返す。
-        EXPECT_CALL(mock_cplat, cplat_tracer_stop(tracer_handle))
-            .WillOnce(
-                Return(CPLAT_OK)); // [Pre-Assert確認_異常系] - console で cplat_tracer_stop() が 1 回呼び出されること。
-                                   // [Pre-Assert手順] - cplat_tracer_stop() から CPLAT_OK を返す。
+        EXPECT_CALL(mock_cplat, cplat_tracer_get_state(tracer_handle)).WillOnce(Return(CPLAT_TRACER_STATE_STOPPED));
+        // [Pre-Assert確認_異常系] - console で cplat_tracer_stop() が 1 回呼び出されること。
+        // [Pre-Assert手順] - cplat_tracer_stop() から CPLAT_OK を返す。
+        EXPECT_CALL(mock_cplat, cplat_tracer_stop(tracer_handle)).WillOnce(Return(CPLAT_OK));
         EXPECT_CALL(mock_cplat, cplat_tracer_dispose(_))
             .Times(1); // [Pre-Assert確認_異常系] - console で cplat_tracer_dispose() が 1 回呼び出されること。
+        // [Pre-Assert確認_異常系] - 破棄後に cplat_service_run_console() が 1 回呼び出されること。
+        // [Pre-Assert手順] - cplat_service_run_console() から終了コード 7 を設定して CPLAT_OK を返す。
         EXPECT_CALL(mock_cplat, cplat_service_run_console(NotNull(), NotNull()))
             .WillOnce(Invoke(
                 [&observed_console_tracer](const cplat_service_definition *def, int *exit_code)
@@ -755,54 +719,50 @@ TEST(service_sampleTest, tracer_start_failure_discards_unstarted_tracer)
                     observed_console_tracer = def->tracer;
                     *exit_code = 7;
                     return CPLAT_OK;
-                })); // [Pre-Assert確認_異常系] - 破棄後に cplat_service_run_console() が 1 回呼び出されること。
-                     // [Pre-Assert手順] - cplat_service_run_console() から終了コード 7 を設定して CPLAT_OK を返す。
+                }));
 
-        EXPECT_CALL(mock_cplat, cplat_tracer_start(tracer_handle))
-            .WillOnce(Return(
-                CPLAT_ERR_UNKNOWN)); // [Pre-Assert確認_異常系] - install で cplat_tracer_start() が 1 回呼び出されること。
-                                     // [Pre-Assert手順] - cplat_tracer_start() から CPLAT_ERR_UNKNOWN を返す。
+        // [Pre-Assert確認_異常系] - install で cplat_tracer_start() が 1 回呼び出されること。
+        // [Pre-Assert手順] - cplat_tracer_start() から CPLAT_ERR_UNKNOWN を返す。
+        EXPECT_CALL(mock_cplat, cplat_tracer_start(tracer_handle)).WillOnce(Return(CPLAT_ERR_UNKNOWN));
+        // [Pre-Assert確認_異常系] - install で診断が stderr へ 1 回出力されること。
+        // [Pre-Assert手順] - fprintf() は libc の処理へ委譲する。
         EXPECT_CALL(mock_stdio, fprintf(_, _, _, stderr, HasSubstr(start_diagnostic)))
-            .WillOnce(Invoke(
-                delegate_real_fprintf)); // [Pre-Assert確認_異常系] - install で診断が stderr へ 1 回出力されること。
-                                         // [Pre-Assert手順] - fprintf() は libc の処理へ委譲する。
-        EXPECT_CALL(mock_cplat, cplat_tracer_get_state(tracer_handle))
-            .WillOnce(Return(
-                CPLAT_TRACER_STATE_STOPPED)); // [Pre-Assert確認_異常系] - install で cplat_tracer_get_state() が 1 回呼び出されること。
+            .WillOnce(Invoke(delegate_real_fprintf));
+        // [Pre-Assert確認_異常系] - install で cplat_tracer_get_state() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_tracer_get_state() から CPLAT_TRACER_STATE_STOPPED を返す。
-        EXPECT_CALL(mock_cplat, cplat_tracer_stop(tracer_handle))
-            .WillOnce(
-                Return(CPLAT_OK)); // [Pre-Assert確認_異常系] - install で cplat_tracer_stop() が 1 回呼び出されること。
-                                   // [Pre-Assert手順] - cplat_tracer_stop() から CPLAT_OK を返す。
+        EXPECT_CALL(mock_cplat, cplat_tracer_get_state(tracer_handle)).WillOnce(Return(CPLAT_TRACER_STATE_STOPPED));
+        // [Pre-Assert確認_異常系] - install で cplat_tracer_stop() が 1 回呼び出されること。
+        // [Pre-Assert手順] - cplat_tracer_stop() から CPLAT_OK を返す。
+        EXPECT_CALL(mock_cplat, cplat_tracer_stop(tracer_handle)).WillOnce(Return(CPLAT_OK));
         EXPECT_CALL(mock_cplat, cplat_tracer_dispose(_))
             .Times(1); // [Pre-Assert確認_異常系] - install で cplat_tracer_dispose() が 1 回呼び出されること。
+        // [Pre-Assert確認_異常系] - 破棄後に cplat_service_install() が 1 回呼び出されること。
+        // [Pre-Assert手順] - cplat_service_install() から CPLAT_OK を返す。
         EXPECT_CALL(mock_cplat, cplat_service_install(NotNull(), nullptr))
             .WillOnce(Invoke(
                 [&observed_install_tracer](const cplat_service_definition *def, const cplat_service_install_options *)
                 {
                     observed_install_tracer = def->tracer;
                     return CPLAT_OK;
-                })); // [Pre-Assert確認_異常系] - 破棄後に cplat_service_install() が 1 回呼び出されること。
-                     // [Pre-Assert手順] - cplat_service_install() から CPLAT_OK を返す。
+                }));
 
-        EXPECT_CALL(mock_cplat, cplat_tracer_start(tracer_handle))
-            .WillOnce(Return(
-                CPLAT_ERR_UNKNOWN)); // [Pre-Assert確認_異常系] - run で cplat_tracer_start() が 1 回呼び出されること。
-                                     // [Pre-Assert手順] - cplat_tracer_start() から CPLAT_ERR_UNKNOWN を返す。
+        // [Pre-Assert確認_異常系] - run で cplat_tracer_start() が 1 回呼び出されること。
+        // [Pre-Assert手順] - cplat_tracer_start() から CPLAT_ERR_UNKNOWN を返す。
+        EXPECT_CALL(mock_cplat, cplat_tracer_start(tracer_handle)).WillOnce(Return(CPLAT_ERR_UNKNOWN));
+        // [Pre-Assert確認_異常系] - run で診断が stderr へ 1 回出力されること。
+        // [Pre-Assert手順] - fprintf() は libc の処理へ委譲する。
         EXPECT_CALL(mock_stdio, fprintf(_, _, _, stderr, HasSubstr(start_diagnostic)))
-            .WillOnce(
-                Invoke(delegate_real_fprintf)); // [Pre-Assert確認_異常系] - run で診断が stderr へ 1 回出力されること。
-                                                // [Pre-Assert手順] - fprintf() は libc の処理へ委譲する。
-        EXPECT_CALL(mock_cplat, cplat_tracer_get_state(tracer_handle))
-            .WillOnce(Return(
-                CPLAT_TRACER_STATE_STOPPED)); // [Pre-Assert確認_異常系] - run で cplat_tracer_get_state() が 1 回呼び出されること。
+            .WillOnce(Invoke(delegate_real_fprintf));
+        // [Pre-Assert確認_異常系] - run で cplat_tracer_get_state() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_tracer_get_state() から CPLAT_TRACER_STATE_STOPPED を返す。
-        EXPECT_CALL(mock_cplat, cplat_tracer_stop(tracer_handle))
-            .WillOnce(
-                Return(CPLAT_OK)); // [Pre-Assert確認_異常系] - run で cplat_tracer_stop() が 1 回呼び出されること。
-                                   // [Pre-Assert手順] - cplat_tracer_stop() から CPLAT_OK を返す。
+        EXPECT_CALL(mock_cplat, cplat_tracer_get_state(tracer_handle)).WillOnce(Return(CPLAT_TRACER_STATE_STOPPED));
+        // [Pre-Assert確認_異常系] - run で cplat_tracer_stop() が 1 回呼び出されること。
+        // [Pre-Assert手順] - cplat_tracer_stop() から CPLAT_OK を返す。
+        EXPECT_CALL(mock_cplat, cplat_tracer_stop(tracer_handle)).WillOnce(Return(CPLAT_OK));
         EXPECT_CALL(mock_cplat, cplat_tracer_dispose(_))
             .Times(1); // [Pre-Assert確認_異常系] - run で cplat_tracer_dispose() が 1 回呼び出されること。
+        // [Pre-Assert確認_異常系] - 破棄後に cplat_service_run() が 1 回呼び出されること。
+        // [Pre-Assert手順] - cplat_service_run() から終了コード 0 を設定して CPLAT_OK を返す。
         EXPECT_CALL(mock_cplat, cplat_service_run(NotNull(), NotNull()))
             .WillOnce(Invoke(
                 [&observed_run_tracer](const cplat_service_definition *def, int *exit_code)
@@ -810,8 +770,7 @@ TEST(service_sampleTest, tracer_start_failure_discards_unstarted_tracer)
                     observed_run_tracer = def->tracer;
                     *exit_code = 0;
                     return CPLAT_OK;
-                })); // [Pre-Assert確認_異常系] - 破棄後に cplat_service_run() が 1 回呼び出されること。
-                     // [Pre-Assert手順] - cplat_service_run() から終了コード 0 を設定して CPLAT_OK を返す。
+                }));
     }
 
     // Act
@@ -825,18 +784,16 @@ TEST(service_sampleTest, tracer_start_failure_discards_unstarted_tracer)
     // Assert
     EXPECT_EQ(7, console_rc);                    // [確認_異常系] - console の run_main() の戻り値が 7 であること。
     EXPECT_EQ(nullptr, observed_console_tracer); // [確認_異常系] - observed_console_tracer が nullptr であること。
-    EXPECT_EQ(
-        nullptr,
-        after_console); // [確認_異常系] - console 後の service_sample_get_tracer() の戻り値が nullptr であること。
+    // [確認_異常系] - console 後の service_sample_get_tracer() の戻り値が nullptr であること。
+    EXPECT_EQ(nullptr, after_console);
     EXPECT_EQ(EXIT_SUCCESS, install_rc); // [確認_異常系] - install の run_main() の戻り値が EXIT_SUCCESS であること。
     EXPECT_EQ(nullptr, observed_install_tracer); // [確認_異常系] - observed_install_tracer が nullptr であること。
-    EXPECT_EQ(
-        nullptr,
-        after_install); // [確認_異常系] - install 後の service_sample_get_tracer() の戻り値が nullptr であること。
+    // [確認_異常系] - install 後の service_sample_get_tracer() の戻り値が nullptr であること。
+    EXPECT_EQ(nullptr, after_install);
     EXPECT_EQ(EXIT_SUCCESS, run_rc);         // [確認_異常系] - run の run_main() の戻り値が EXIT_SUCCESS であること。
     EXPECT_EQ(nullptr, observed_run_tracer); // [確認_異常系] - observed_run_tracer が nullptr であること。
-    EXPECT_EQ(nullptr,
-              after_run); // [確認_異常系] - run 後の service_sample_get_tracer() の戻り値が nullptr であること。
+    // [確認_異常系] - run 後の service_sample_get_tracer() の戻り値が nullptr であること。
+    EXPECT_EQ(nullptr, after_run);
 }
 
 // トレーサーを生成できないとき、開始と破棄を呼ばずに処理を続けることの確認
@@ -872,10 +829,9 @@ TEST(service_sampleTest, tracer_create_failure_skips_start)
                 CPLAT_OK))); // [状態] - cplat_service_run_console() から、2 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
 
     // Pre-Assert
-    EXPECT_CALL(mock_cplat, cplat_tracer_create(_))
-        .Times(3)
-        .WillRepeatedly(Return(nullptr)); // [Pre-Assert確認_異常系] - cplat_tracer_create() が 3 回呼び出されること。
-                                          // [Pre-Assert手順] - cplat_tracer_create() から nullptr を返す。
+    // [Pre-Assert確認_異常系] - cplat_tracer_create() が 3 回呼び出されること。
+    // [Pre-Assert手順] - cplat_tracer_create() から nullptr を返す。
+    EXPECT_CALL(mock_cplat, cplat_tracer_create(_)).Times(3).WillRepeatedly(Return(nullptr));
     EXPECT_CALL(mock_cplat, cplat_tracer_start(_))
         .Times(0); // [Pre-Assert確認_異常系] - cplat_tracer_start() が呼び出されないこと。
     EXPECT_CALL(mock_cplat, cplat_tracer_get_state(_))
@@ -894,7 +850,6 @@ TEST(service_sampleTest, tracer_create_failure_skips_start)
     EXPECT_EQ(EXIT_SUCCESS, console_rc); // [確認_異常系] - console の run_main() の戻り値が EXIT_SUCCESS であること。
     EXPECT_EQ(EXIT_SUCCESS, install_rc); // [確認_異常系] - install の run_main() の戻り値が EXIT_SUCCESS であること。
     EXPECT_EQ(EXIT_SUCCESS, run_rc);     // [確認_異常系] - run の run_main() の戻り値が EXIT_SUCCESS であること。
-    EXPECT_EQ(
-        nullptr,
-        service_sample_get_tracer()); // [確認_異常系] - service_sample_get_tracer() の戻り値が nullptr であること。
+    // [確認_異常系] - service_sample_get_tracer() の戻り値が nullptr であること。
+    EXPECT_EQ(nullptr, service_sample_get_tracer());
 }

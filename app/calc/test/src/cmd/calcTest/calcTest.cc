@@ -33,14 +33,15 @@ TEST_F(calcTest, normal)
     const char *argv[] = {"calcTest", "1", "+", "2"}; // [状態] - main() に与える引数を、"1", "+", "2" とする。
 
     // Pre-Assert
+    // [Pre-Assert確認_正常系] - calc_handler() が CALC_KIND_ADD、1、2 を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - calc_handler() から、result に 3 を設定して CALC_OK を返す。
     EXPECT_CALL(mock_calc, calc_handler(CALC_KIND_ADD, 1, 2, _))
         .WillOnce(
             [](int, int, int, int *result)
             {
                 *result = 3;
                 return CALC_OK;
-            }); // [Pre-Assert確認_正常系] - calc_handler() が CALC_KIND_ADD、1、2 を指定して 1 回呼び出されること。
-    // [Pre-Assert手順] - calc_handler() から、result に 3 を設定して CALC_OK を返す。
+            });
     EXPECT_CALL(mock_stdio, printf(_, _, _, StrEq("3\n")))
         .Times(1); // [Pre-Assert確認_正常系] - printf() が "3\n" と等しい文字列を指定して 1 回呼び出されること。
 
@@ -64,6 +65,5 @@ TEST_F(calcTest, help)
     int actual_ret = __real_main(2, (char **)&argv); // [手順] - help オプションを指定して __real_main() を呼び出す。
 
     // Assert
-    EXPECT_EQ(EXIT_SUCCESS,
-              actual_ret); // [確認_正常系] - __real_main() の戻り値が EXIT_SUCCESS であること。
+    EXPECT_EQ(EXIT_SUCCESS, actual_ret); // [確認_正常系] - __real_main() の戻り値が EXIT_SUCCESS であること。
 }

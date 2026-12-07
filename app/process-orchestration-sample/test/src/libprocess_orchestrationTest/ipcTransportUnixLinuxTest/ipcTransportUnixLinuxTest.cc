@@ -178,10 +178,10 @@ class ipcTransportUnixLinuxTest : public ::testing::Test
     // [サブ手順 名前=ipcTransportUnixLinuxTest.open_listener]
     void open_listener()
     {
-        ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
         // [状態確認] - リスナーを開けること。
-        ASSERT_EQ(CPLAT_OK, ops_->reactor_create(listener_, 8U, &reactor_, nullptr));
+        ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
         // [状態確認] - リアクターを作れること。
+        ASSERT_EQ(CPLAT_OK, ops_->reactor_create(listener_, 8U, &reactor_, nullptr));
     }
 
     // [サブ手順終了]
@@ -190,12 +190,12 @@ class ipcTransportUnixLinuxTest : public ::testing::Test
     // [サブ手順 名前=ipcTransportUnixLinuxTest.connect_pair]
     void connect_pair()
     {
-        ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_2s(), &client_, nullptr));
         // [状態確認] - クライアントが接続できること。
+        ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_2s(), &client_, nullptr));
         pos_ipc_reactor_event events[4];
         size_t count = 0U;
-        ASSERT_EQ(CPLAT_OK, ops_->reactor_wait(reactor_, span_ms(1000), events, 4U, &count, nullptr));
         // [状態確認] - リアクターの待機が成功すること。
+        ASSERT_EQ(CPLAT_OK, ops_->reactor_wait(reactor_, span_ms(1000), events, 4U, &count, nullptr));
         ASSERT_EQ(1U, count);                                    // [状態確認] - イベントが 1 件届くこと。
         ASSERT_EQ(POS_IPC_REACTOR_EVENT_ACCEPT, events[0].kind); // [状態確認] - 受け付けのイベントであること。
         server_conn_ = events[0].accepted_conn;
@@ -220,10 +220,10 @@ TEST_F(ipcTransportUnixLinuxTest, ClientRejectsServerWithDifferentUid)
     NiceMock<Mock_sys_socket> mock_socket;
 
     // Pre-Assert
-    EXPECT_CALL(mock_socket, getsockopt(_, _, _, _, SOL_SOCKET, SO_PEERCRED, _, _))
-        .WillOnce(Invoke(getsockopt_with_other_uid));
     // [Pre-Assert確認_異常系] - SOL_SOCKET と SO_PEERCRED を指定した getsockopt() が 1 回呼び出されること。
     // [Pre-Assert手順] - 相手の uid を自身と異なる値にして返す。
+    EXPECT_CALL(mock_socket, getsockopt(_, _, _, _, SOL_SOCKET, SO_PEERCRED, _, _))
+        .WillOnce(Invoke(getsockopt_with_other_uid));
 
     // Act
     const int rc = ops_->client_connect(&resolved_, deadline_after_2s(), &client_, nullptr);
@@ -245,16 +245,16 @@ TEST_F(ipcTransportUnixLinuxTest, ServerRejectsClientWithDifferentUid)
     addr.sun_family = AF_UNIX;
     const size_t name_len = std::strlen(resolved_.address);
     std::memcpy(&addr.sun_path[1], resolved_.address, name_len);
+    // [状態確認] - 生のソケットで接続できること。
     ASSERT_EQ(0, connect(raw_fd, reinterpret_cast<struct sockaddr *>(&addr),
                          static_cast<socklen_t>(offsetof(struct sockaddr_un, sun_path) + 1U + name_len)));
-    // [状態確認] - 生のソケットで接続できること。
     NiceMock<Mock_sys_socket> mock_socket;
 
     // Pre-Assert
-    EXPECT_CALL(mock_socket, getsockopt(_, _, _, _, SOL_SOCKET, SO_PEERCRED, _, _))
-        .WillOnce(Invoke(getsockopt_with_other_uid));
     // [Pre-Assert確認_異常系] - SOL_SOCKET と SO_PEERCRED を指定した getsockopt() が 1 回呼び出されること。
     // [Pre-Assert手順] - 相手の uid を自身と異なる値にして返す。
+    EXPECT_CALL(mock_socket, getsockopt(_, _, _, _, SOL_SOCKET, SO_PEERCRED, _, _))
+        .WillOnce(Invoke(getsockopt_with_other_uid));
 
     // Act
     pos_ipc_reactor_event events[4];
@@ -283,12 +283,14 @@ TEST_F(ipcTransportUnixLinuxTest, AcceptFailureProducesNoEvent)
     addr.sun_family = AF_UNIX;
     const size_t name_len = std::strlen(resolved_.address);
     std::memcpy(&addr.sun_path[1], resolved_.address, name_len);
+    // [状態確認] - 生のソケットで接続できること。
     ASSERT_EQ(0, connect(raw_fd, reinterpret_cast<struct sockaddr *>(&addr),
                          static_cast<socklen_t>(offsetof(struct sockaddr_un, sun_path) + 1U + name_len)));
-    // [状態確認] - 生のソケットで接続できること。
     NiceMock<Mock_sys_socket> mock_socket;
 
     // Pre-Assert
+    // [Pre-Assert確認_異常系] - SOCK_NONBLOCK と SOCK_CLOEXEC の論理和を指定した accept4() が 1 回呼び出されること。
+    // [Pre-Assert手順] - EMFILE で失敗する。
     EXPECT_CALL(mock_socket, accept4(_, _, _, _, _, _, SOCK_NONBLOCK | SOCK_CLOEXEC))
         .WillOnce(Invoke(
             [](const char *, const int, const char *, int, struct sockaddr *, socklen_t *, int)
@@ -296,8 +298,6 @@ TEST_F(ipcTransportUnixLinuxTest, AcceptFailureProducesNoEvent)
                 errno = EMFILE;
                 return -1;
             }));
-    // [Pre-Assert確認_異常系] - SOCK_NONBLOCK と SOCK_CLOEXEC の論理和を指定した accept4() が 1 回呼び出されること。
-    // [Pre-Assert手順] - EMFILE で失敗する。
 
     // Act
     pos_ipc_reactor_event events[4];
@@ -319,11 +319,13 @@ TEST_F(ipcTransportUnixLinuxTest, RecvAllHandlesEintrAndPartialReads)
     open_listener(); // [サブ手順参照 名前=ipcTransportUnixLinuxTest.open_listener]
     connect_pair();  // [サブ手順参照 名前=ipcTransportUnixLinuxTest.connect_pair]
     const char payload[8] = {'0', '1', '2', '3', '4', '5', '6', '7'};
-    ASSERT_EQ(CPLAT_OK, ops_->conn_send_all(client_, payload, sizeof(payload), deadline_after_2s(), nullptr));
     // [状態確認] - クライアントから 8 バイトを送れること。
+    ASSERT_EQ(CPLAT_OK, ops_->conn_send_all(client_, payload, sizeof(payload), deadline_after_2s(), nullptr));
     NiceMock<Mock_sys_socket> mock_socket;
 
     // Pre-Assert
+    // [Pre-Assert確認_正常系] - recv() が 1 回以上呼び出されること。
+    // [Pre-Assert手順] - 最初の呼び出しは EINTR で失敗し、以後は 1 回に最大 3 バイトだけを受信する。
     EXPECT_CALL(mock_socket, recv(_, _, _, _, _, _, _))
         .WillOnce(Invoke(
             [](const char *, const int, const char *, int, void *, size_t, int)
@@ -334,8 +336,6 @@ TEST_F(ipcTransportUnixLinuxTest, RecvAllHandlesEintrAndPartialReads)
         .WillRepeatedly(
             Invoke([](const char *file, const int line, const char *func, int fd, void *buf, size_t len, int flags)
                    { return delegate_real_recv(file, line, func, fd, buf, (len > 3U) ? 3U : len, flags); }));
-    // [Pre-Assert確認_正常系] - recv() が 1 回以上呼び出されること。
-    // [Pre-Assert手順] - 最初の呼び出しは EINTR で失敗し、以後は 1 回に最大 3 バイトだけを受信する。
 
     // Act
     char received[8] = {};
@@ -357,13 +357,13 @@ TEST_F(ipcTransportUnixLinuxTest, SendAllHandlesPartialWrites)
     NiceMock<Mock_sys_socket> mock_socket;
 
     // Pre-Assert
+    // [Pre-Assert確認_正常系] - send() が 4 回呼び出されること。
+    // [Pre-Assert手順] - 1 回に最大 2 バイトだけを送信する。
     EXPECT_CALL(mock_socket, send(_, _, _, _, _, _, _))
         .Times(4)
         .WillRepeatedly(Invoke(
             [](const char *file, const int line, const char *func, int fd, const void *buf, size_t len, int flags)
             { return delegate_real_send(file, line, func, fd, buf, (len > 2U) ? 2U : len, flags); }));
-    // [Pre-Assert確認_正常系] - send() が 4 回呼び出されること。
-    // [Pre-Assert手順] - 1 回に最大 2 バイトだけを送信する。
 
     // Act
     const int rc = ops_->conn_send_all(client_, payload, sizeof(payload), deadline_after_2s(), nullptr);
@@ -456,9 +456,8 @@ TEST_F(ipcTransportUnixLinuxTest, ClientConnectConnAllocationFailure)
     EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc); // [確認_異常系] - 確保の失敗を CPLAT_ERR_OUT_OF_MEMORY で返すこと。
     EXPECT_EQ(nullptr, client_);            // [確認_異常系] - 接続ハンドルを返さないこと。
     ASSERT_NE(nullptr, server_conn_);       // [確認_異常系] - サーバー側では接続を受け付けていること。
-    EXPECT_EQ(0,
-              ops_->conn_peer_alive(
-                  server_conn_)); // [確認_異常系] - クライアントのソケットが閉じられ、サーバー側が切断を観測すること。
+    // [確認_異常系] - クライアントのソケットが閉じられ、サーバー側が切断を観測すること。
+    EXPECT_EQ(0, ops_->conn_peer_alive(server_conn_));
 }
 
 // リスナーの領域の確保に失敗した場合に、CPLAT_ERR_OUT_OF_MEMORY を返し、ソケットを閉じることを確認する。
@@ -486,8 +485,8 @@ TEST_F(ipcTransportUnixLinuxTest, ListenerOpenListenerAllocationFailure)
 TEST_F(ipcTransportUnixLinuxTest, ReactorCreateReactorAllocationFailure)
 {
     // Arrange
-    ASSERT_EQ(CPLAT_OK,
-              ops_->listener_open(&resolved_, nullptr, &listener_, nullptr)); // [状態確認] - リスナーを開けること。
+    // [状態確認] - リスナーを開けること。
+    ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
     NiceMock<Mock_stdlib> mock_stdlib;
     AllocationRecord record;
 
@@ -508,8 +507,8 @@ TEST_F(ipcTransportUnixLinuxTest, ReactorCreateReactorAllocationFailure)
 TEST_F(ipcTransportUnixLinuxTest, ReactorCreateEntriesAllocationFailure)
 {
     // Arrange
-    ASSERT_EQ(CPLAT_OK,
-              ops_->listener_open(&resolved_, nullptr, &listener_, nullptr)); // [状態確認] - リスナーを開けること。
+    // [状態確認] - リスナーを開けること。
+    ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
     NiceMock<Mock_stdlib> mock_stdlib;
     AllocationRecord record;
 
@@ -525,16 +524,16 @@ TEST_F(ipcTransportUnixLinuxTest, ReactorCreateEntriesAllocationFailure)
     EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc); // [確認_異常系] - 確保の失敗を CPLAT_ERR_OUT_OF_MEMORY で返すこと。
     EXPECT_EQ(nullptr, reactor_);           // [確認_異常系] - リアクターを返さないこと。
     EXPECT_EQ(3U, record.allocated.size()); // [確認_異常系] - 失敗の前後で、ほかの 3 つの calloc() が成功していること。
-    EXPECT_TRUE(all_allocations_freed_once(
-        record)); // [確認_異常系] - 成功した calloc() の領域が、それぞれ 1 回ずつ解放されること。
+    // [確認_異常系] - 成功した calloc() の領域が、それぞれ 1 回ずつ解放されること。
+    EXPECT_TRUE(all_allocations_freed_once(record));
 }
 
 // リアクターの poll_fds の確保に失敗した場合に、CPLAT_ERR_OUT_OF_MEMORY を返し、確保済みの領域を解放することを確認する。
 TEST_F(ipcTransportUnixLinuxTest, ReactorCreatePollFdsAllocationFailure)
 {
     // Arrange
-    ASSERT_EQ(CPLAT_OK,
-              ops_->listener_open(&resolved_, nullptr, &listener_, nullptr)); // [状態確認] - リスナーを開けること。
+    // [状態確認] - リスナーを開けること。
+    ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
     NiceMock<Mock_stdlib> mock_stdlib;
     AllocationRecord record;
 
@@ -550,16 +549,16 @@ TEST_F(ipcTransportUnixLinuxTest, ReactorCreatePollFdsAllocationFailure)
     EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc); // [確認_異常系] - 確保の失敗を CPLAT_ERR_OUT_OF_MEMORY で返すこと。
     EXPECT_EQ(nullptr, reactor_);           // [確認_異常系] - リアクターを返さないこと。
     EXPECT_EQ(3U, record.allocated.size()); // [確認_異常系] - 失敗の前後で、ほかの 3 つの calloc() が成功していること。
-    EXPECT_TRUE(all_allocations_freed_once(
-        record)); // [確認_異常系] - 成功した calloc() の領域が、それぞれ 1 回ずつ解放されること。
+    // [確認_異常系] - 成功した calloc() の領域が、それぞれ 1 回ずつ解放されること。
+    EXPECT_TRUE(all_allocations_freed_once(record));
 }
 
 // リアクターの poll_map の確保に失敗した場合に、CPLAT_ERR_OUT_OF_MEMORY を返し、確保済みの領域を解放することを確認する。
 TEST_F(ipcTransportUnixLinuxTest, ReactorCreatePollMapAllocationFailure)
 {
     // Arrange
-    ASSERT_EQ(CPLAT_OK,
-              ops_->listener_open(&resolved_, nullptr, &listener_, nullptr)); // [状態確認] - リスナーを開けること。
+    // [状態確認] - リスナーを開けること。
+    ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
     NiceMock<Mock_stdlib> mock_stdlib;
     AllocationRecord record;
 
@@ -575,8 +574,8 @@ TEST_F(ipcTransportUnixLinuxTest, ReactorCreatePollMapAllocationFailure)
     EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc); // [確認_異常系] - 確保の失敗を CPLAT_ERR_OUT_OF_MEMORY で返すこと。
     EXPECT_EQ(nullptr, reactor_);           // [確認_異常系] - リアクターを返さないこと。
     EXPECT_EQ(3U, record.allocated.size()); // [確認_異常系] - 失敗の前後で、ほかの 3 つの calloc() が成功していること。
-    EXPECT_TRUE(all_allocations_freed_once(
-        record)); // [確認_異常系] - 成功した calloc() の領域が、それぞれ 1 回ずつ解放されること。
+    // [確認_異常系] - 成功した calloc() の領域が、それぞれ 1 回ずつ解放されること。
+    EXPECT_TRUE(all_allocations_freed_once(record));
 }
 
 // 受け付けた接続の領域の確保に失敗した場合に、受け付けのイベントを返さずに接続を閉じ、次の接続は受け付けることを確認する。
@@ -584,8 +583,8 @@ TEST_F(ipcTransportUnixLinuxTest, AcceptPeerConnAllocationFailure)
 {
     // Arrange
     open_listener(); // [サブ手順参照 名前=ipcTransportUnixLinuxTest.open_listener]
-    ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_2s(), &client_, nullptr));
     // [状態確認] - クライアントが接続できること。
+    ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_2s(), &client_, nullptr));
     NiceMock<Mock_stdlib> mock_stdlib;
     AllocationRecord record;
 
@@ -600,8 +599,8 @@ TEST_F(ipcTransportUnixLinuxTest, AcceptPeerConnAllocationFailure)
     const int rc = ops_->reactor_wait(reactor_, span_ms(1000), events, 4U, &count, nullptr);
     const int alive = ops_->conn_peer_alive(client_);
     pos_ipc_transport_conn *second_client = nullptr;
-    ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_2s(), &second_client, nullptr));
     // [状態確認] - 2 つ目のクライアントが接続できること。
+    ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_2s(), &second_client, nullptr));
     size_t second_count = 0U;
     const int second_rc = ops_->reactor_wait(reactor_, span_ms(1000), events, 4U, &second_count, nullptr);
     if ((second_rc == CPLAT_OK) && (second_count == 1U) && (events[0].kind == POS_IPC_REACTOR_EVENT_ACCEPT))

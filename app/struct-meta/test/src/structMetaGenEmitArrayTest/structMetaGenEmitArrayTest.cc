@@ -49,9 +49,8 @@ TEST(structMetaGenEmitArrayTest, emits_words_with_line_wrapping_and_zero_padded_
     }
 
     // Assert
-    EXPECT_EQ(
-        expected,
-        actual); // [確認_正常系] - actual が expected と一致すること。(ワード、改行、末尾の 0 埋めを含む配列全体であることの確認)
+    // [確認_正常系] - actual が expected と一致すること。(ワード、改行、末尾の 0 埋めを含む配列全体であることの確認)
+    EXPECT_EQ(expected, actual);
 
     // Cleanup
     (void)std::fclose(stream);

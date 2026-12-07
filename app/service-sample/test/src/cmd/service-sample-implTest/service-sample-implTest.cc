@@ -28,12 +28,12 @@ TEST(service_sample_implTest, sample_callbacks_execute_cleanly)
     (void)std::snprintf(ev.session_id.text, sizeof(ev.session_id.text), "%s", "100");
 
     // Pre-Assert
+    // [Pre-Assert確認_正常系] - cplat_service_wait_for_stop() が 1 秒を指定して 2 回呼び出されること。
+    // [Pre-Assert手順] - cplat_service_wait_for_stop() から 1 回目は CPLAT_ERR_TIMEOUT、2 回目は CPLAT_OK を返す。
     EXPECT_CALL(mock_cplat, cplat_service_wait_for_stop(Truly([](cplat_timespan timeout)
                                                               { return timeout.tv_sec == 1 && timeout.tv_nsec == 0; })))
         .WillOnce(Return(CPLAT_ERR_TIMEOUT))
-        .WillOnce(Return(
-            CPLAT_OK)); // [Pre-Assert確認_正常系] - cplat_service_wait_for_stop() が 1 秒を指定して 2 回呼び出されること。
-    // [Pre-Assert手順] - cplat_service_wait_for_stop() から 1 回目は CPLAT_ERR_TIMEOUT、2 回目は CPLAT_OK を返す。
+        .WillOnce(Return(CPLAT_OK));
     EXPECT_CALL(mock_cplat, cplat_service_set_status_text(NotNull()))
         .Times(
             1); // [Pre-Assert確認_正常系] - cplat_service_set_status_text() が nullptr 以外を指定して 1 回呼び出されること。
@@ -95,8 +95,6 @@ TEST(service_sample_implTest, on_event_traces_session_events_with_and_without_us
     }
 
     // Assert
-    EXPECT_EQ(
-        static_cast<uint32_t>(CPLAT_ACCOUNT_KIND_USER),
-        with_user.user
-            .kind); // [確認_正常系] - イベントのユーザーの kind が呼び出しの前後で CPLAT_ACCOUNT_KIND_USER のままであること。
+    // [確認_正常系] - イベントのユーザーの kind が呼び出しの前後で CPLAT_ACCOUNT_KIND_USER のままであること。
+    EXPECT_EQ(static_cast<uint32_t>(CPLAT_ACCOUNT_KIND_USER), with_user.user.kind);
 }

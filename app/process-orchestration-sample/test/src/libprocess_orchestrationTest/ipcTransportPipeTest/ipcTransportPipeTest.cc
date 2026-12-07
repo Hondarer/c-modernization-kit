@@ -149,10 +149,10 @@ class ipcTransportPipeTest : public ::testing::Test
     // [サブ手順 名前=ipcTransportPipeTest.open_listener]
     void open_listener()
     {
-        ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
         // [状態確認] - 名前付きパイプのリスナーを開けること。
-        ASSERT_EQ(CPLAT_OK, ops_->reactor_create(listener_, 8U, &reactor_, nullptr));
+        ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
         // [状態確認] - リアクターを作れること (接続の受け付けを開始する)。
+        ASSERT_EQ(CPLAT_OK, ops_->reactor_create(listener_, 8U, &reactor_, nullptr));
     }
 
     // [サブ手順終了]
@@ -161,17 +161,17 @@ class ipcTransportPipeTest : public ::testing::Test
     // [サブ手順 名前=ipcTransportPipeTest.connect_and_watch]
     void connect_and_watch()
     {
-        ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_ms(2000), &client_, nullptr));
         // [状態確認] - クライアントが接続できること。
+        ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_ms(2000), &client_, nullptr));
         pos_ipc_reactor_event events[4];
         size_t count = 0U;
-        ASSERT_EQ(CPLAT_OK, ops_->reactor_wait(reactor_, span_ms(1000), events, 4U, &count, nullptr));
         // [状態確認] - リアクターの待機が成功すること。
+        ASSERT_EQ(CPLAT_OK, ops_->reactor_wait(reactor_, span_ms(1000), events, 4U, &count, nullptr));
         ASSERT_EQ(1U, count);                                    // [状態確認] - イベントが 1 件届くこと。
         ASSERT_EQ(POS_IPC_REACTOR_EVENT_ACCEPT, events[0].kind); // [状態確認] - 受け付けのイベントであること。
         server_conn_ = events[0].accepted_conn;
-        ASSERT_EQ(CPLAT_OK, ops_->reactor_add_conn(reactor_, server_conn_, nullptr, nullptr));
         // [状態確認] - 受け付けた接続をリアクターで監視できること (読み込みを投入する)。
+        ASSERT_EQ(CPLAT_OK, ops_->reactor_add_conn(reactor_, server_conn_, nullptr, nullptr));
     }
 
     // [サブ手順終了]
@@ -189,27 +189,27 @@ class ipcTransportPipeTest : public ::testing::Test
 TEST_F(ipcTransportPipeTest, TimedOutReadWaitsForCancelledIoBeforeReturning)
 {
     // Arrange
-    ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
     // [状態確認] - 名前付きパイプのリスナーを開けること。
-    ASSERT_EQ(CPLAT_OK, ops_->reactor_create(listener_, 8U, &reactor_, nullptr));
+    ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
     // [状態確認] - リアクターを作れること (接続の受け付けを開始する)。
-    ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_ms(2000), &client_, nullptr));
+    ASSERT_EQ(CPLAT_OK, ops_->reactor_create(listener_, 8U, &reactor_, nullptr));
     // [状態確認] - クライアントが接続できること。
+    ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_ms(2000), &client_, nullptr));
     NiceMock<Mock_windows> mock_windows;
 
     // Pre-Assert
     {
         InSequence seq;
-        EXPECT_CALL(mock_windows, WaitForSingleObject(_, _, _, _, _)).WillOnce(Return(WAIT_TIMEOUT));
         // [Pre-Assert確認_異常系] - WaitForSingleObject() が 1 回呼び出されること。
         // [Pre-Assert手順] - 期限切れ (WAIT_TIMEOUT) を返す。
-        EXPECT_CALL(mock_windows, CancelIoEx(_, _, _, _, _)).WillOnce(Invoke(delegate_real_CancelIoEx));
+        EXPECT_CALL(mock_windows, WaitForSingleObject(_, _, _, _, _)).WillOnce(Return(WAIT_TIMEOUT));
         // [Pre-Assert確認_異常系] - WaitForSingleObject() の後に CancelIoEx() が 1 回呼び出されること。
         // [Pre-Assert手順] - 実際に入出力を取り消す。
-        EXPECT_CALL(mock_windows, GetOverlappedResult(_, _, _, _, _, _, TRUE))
-            .WillOnce(Invoke(delegate_real_GetOverlappedResult));
+        EXPECT_CALL(mock_windows, CancelIoEx(_, _, _, _, _)).WillOnce(Invoke(delegate_real_CancelIoEx));
         // [Pre-Assert確認_異常系] - CancelIoEx() の後に、完了を待つ指定 (TRUE) の GetOverlappedResult() が 1 回呼び出されること。
         // [Pre-Assert手順] - 実際に取り消した入出力の完了を待つ。
+        EXPECT_CALL(mock_windows, GetOverlappedResult(_, _, _, _, _, _, TRUE))
+            .WillOnce(Invoke(delegate_real_GetOverlappedResult));
     }
 
     // Act
@@ -217,8 +217,8 @@ TEST_F(ipcTransportPipeTest, TimedOutReadWaitsForCancelledIoBeforeReturning)
     const int rc = ops_->conn_recv_all(client_, buf, sizeof(buf), deadline_after_ms(50), nullptr);
 
     // Assert
-    EXPECT_EQ(CPLAT_ERR_TIMEOUT,
-              rc); // [確認_異常系] - 取り消した入出力の完了を待ってから CPLAT_ERR_TIMEOUT を返すこと。
+    // [確認_異常系] - 取り消した入出力の完了を待ってから CPLAT_ERR_TIMEOUT を返すこと。
+    EXPECT_EQ(CPLAT_ERR_TIMEOUT, rc);
 }
 
 // 読み込みの完了通知が届いていない接続を閉じても、その時点では解放せず、reactor_drain が完了通知を受け取って
@@ -290,11 +290,11 @@ TEST_F(ipcTransportPipeTest, DrainTimesOutThenResumes)
     server_conn_ = nullptr; // [手順] - 読み込みの完了通知が届いていない接続を閉じる。
 
     // Pre-Assert
+    // [Pre-Assert確認_異常系] - GetQueuedCompletionStatus() が 1 回以上呼び出されること。
+    // [Pre-Assert手順] - 1 回目は完了通知を取り出せずに期限切れ (WAIT_TIMEOUT) を返し、以後は実体へ委ねる。
     EXPECT_CALL(mock_windows, GetQueuedCompletionStatus(_, _, _, _, _, _, _, _))
         .WillOnce(Invoke(gqcs_timed_out))
         .WillRepeatedly(Invoke(delegate_real_GetQueuedCompletionStatus));
-    // [Pre-Assert確認_異常系] - GetQueuedCompletionStatus() が 1 回以上呼び出されること。
-    // [Pre-Assert手順] - 1 回目は完了通知を取り出せずに期限切れ (WAIT_TIMEOUT) を返し、以後は実体へ委ねる。
 
     // Act
     const int first_rc = ops_->reactor_drain(reactor_, deadline_after_ms(2000), nullptr);
@@ -306,8 +306,8 @@ TEST_F(ipcTransportPipeTest, DrainTimesOutThenResumes)
     EXPECT_EQ(CPLAT_ERR_TIMEOUT, first_rc); // [確認_異常系] - 期限までに受け取れなければ CPLAT_ERR_TIMEOUT を返すこと。
     EXPECT_EQ(0U, freed_after_first);       // [確認_異常系] - 期限切れの時点では、接続の領域を解放しないこと。
     EXPECT_EQ(CPLAT_OK, second_rc);         // [確認_正常系] - 2 回目の reactor_drain() で続きを受け取れること。
-    EXPECT_EQ(1U,
-              freed_after_second); // [確認_正常系] - 2 回目の reactor_drain() で、接続の領域を 1 回だけ解放すること。
+    // [確認_正常系] - 2 回目の reactor_drain() で、接続の領域を 1 回だけ解放すること。
+    EXPECT_EQ(1U, freed_after_second);
 }
 
 // 接続の領域の確保に失敗した場合に、CPLAT_ERR_OUT_OF_MEMORY を返し、接続ハンドルを返さないことを確認する。
@@ -354,8 +354,8 @@ TEST_F(ipcTransportPipeTest, ListenerOpenListenerAllocationFailure)
 TEST_F(ipcTransportPipeTest, ReactorCreateReactorAllocationFailure)
 {
     // Arrange
-    ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
     // [状態確認] - 名前付きパイプのリスナーを開けること。
+    ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
     NiceMock<Mock_stdlib> mock_stdlib;
 
     // Pre-Assert
@@ -377,8 +377,8 @@ TEST_F(ipcTransportPipeTest, ReactorWaitConnAllocationFailure)
 {
     // Arrange
     open_listener(); // [サブ手順参照 名前=ipcTransportPipeTest.open_listener]
-    ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_ms(2000), &client_, nullptr));
     // [状態確認] - クライアントが接続できること。
+    ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_ms(2000), &client_, nullptr));
     NiceMock<Mock_stdlib> mock_stdlib;
 
     // Pre-Assert
@@ -392,8 +392,8 @@ TEST_F(ipcTransportPipeTest, ReactorWaitConnAllocationFailure)
     const int rc = ops_->reactor_wait(reactor_, span_ms(1000), events, 4U, &count, nullptr);
     const int alive = ops_->conn_peer_alive(client_);
     pos_ipc_transport_conn *second_client = nullptr;
-    ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_ms(2000), &second_client, nullptr));
     // [状態確認] - 2 つ目のクライアントが接続できること。
+    ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_ms(2000), &second_client, nullptr));
     size_t second_count = 0U;
     const int second_rc = ops_->reactor_wait(reactor_, span_ms(1000), events, 4U, &second_count, nullptr);
     if ((second_rc == CPLAT_OK) && (second_count == 1U) && (events[0].kind == POS_IPC_REACTOR_EVENT_ACCEPT))

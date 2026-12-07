@@ -58,8 +58,8 @@ TEST_P(paramTest3Test, MultiplyTest)
     int result = mockObj.myFunction(p.a, p.b); // [手順] - p.a と p.b を指定して mockObj.myFunction() を呼び出す。
 
     // Assert
-    EXPECT_EQ(result,
-              p.expected); // [確認_正常系 回数=PARAM] - mockObj.myFunction() の戻り値が p.expected と一致すること。
+    // [確認_正常系 回数=PARAM] - mockObj.myFunction() の戻り値が p.expected と一致すること。
+    EXPECT_EQ(result, p.expected);
 }
 
 // テスト名をデータ定義できるようにする例

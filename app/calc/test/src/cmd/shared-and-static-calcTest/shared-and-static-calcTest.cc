@@ -49,22 +49,24 @@ TEST_F(shared_and_static_calcTest, normal)
                           "2"}; // [状態] - main() に与える引数を、"1", "+", "2" とする。
 
     // Pre-Assert
+    // [Pre-Assert確認_正常系] - calc_handler() が CALC_KIND_ADD、1、2 を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - calc_handler() から、result に 3 を設定して CALC_OK を返す。
     EXPECT_CALL(mock_calc, calc_handler(CALC_KIND_ADD, 1, 2, _))
         .WillOnce(
             [](int, int, int, int *result)
             {
                 *result = 3;
                 return CALC_OK;
-            }); // [Pre-Assert確認_正常系] - calc_handler() が CALC_KIND_ADD、1、2 を指定して 1 回呼び出されること。
-    // [Pre-Assert手順] - calc_handler() から、result に 3 を設定して CALC_OK を返す。
+            });
+    // [Pre-Assert確認_正常系] - calcbase_add() が 1、2 を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - calcbase_add() から、result に 3 を設定して CALC_OK を返す。
     EXPECT_CALL(mock_calcbase, calcbase_add(1, 2, _))
         .WillOnce(
             [](int, int, int *result)
             {
                 *result = 3;
                 return CALC_OK;
-            }); // [Pre-Assert確認_正常系] - calcbase_add() が 1、2 を指定して 1 回呼び出されること。
-                // [Pre-Assert手順] - calcbase_add() から、result に 3 を設定して CALC_OK を返す。
+            });
     EXPECT_CALL(mock_stdio, printf(_, _, _, StrEq("result_shared: 3\n")))
         .Times(
             1); // [Pre-Assert確認_正常系] - printf() が "result_shared: 3\n" と等しい文字列を指定して 1 回呼び出されること。

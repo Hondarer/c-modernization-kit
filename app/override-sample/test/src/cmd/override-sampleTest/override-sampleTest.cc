@@ -47,10 +47,8 @@ TEST(override_sampleTest, returns_exit_success_when_help_succeeds)
 
     // Assert
     EXPECT_EQ(EXIT_SUCCESS, exit_code); // [確認_正常系] - __real_main() の戻り値が EXIT_SUCCESS であること。
-    EXPECT_NE(
-        std::string::npos,
-        output.find(
-            "--help")); // [確認_正常系] - "--help" を探した output.find() の戻り値が string::npos 以外であること。
+    // [確認_正常系] - "--help" を探した output.find() の戻り値が string::npos 以外であること。
+    EXPECT_NE(std::string::npos, output.find("--help"));
 }
 
 // --help の使い方の表示が失敗すれば EXIT_FAILURE を返し、標準エラー出力へ診断を出すことの確認
@@ -65,9 +63,9 @@ TEST(override_sampleTest, returns_exit_failure_when_help_print_usage_fails)
     disable_console_init(mock_cplat); // [サブ手順参照 名前=override_sampleTest.disable_console_init]
 
     // Pre-Assert
-    EXPECT_CALL(mock_cplat, cplat_argparser_print_usage(stdout)).WillOnce(Return(CPLAT_ERR_OUT_OF_MEMORY));
     // [Pre-Assert確認_異常系] - cplat_argparser_print_usage() が stdout を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_argparser_print_usage() から CPLAT_ERR_OUT_OF_MEMORY を返す。
+    EXPECT_CALL(mock_cplat, cplat_argparser_print_usage(stdout)).WillOnce(Return(CPLAT_ERR_OUT_OF_MEMORY));
 
     // Act
     testing::internal::CaptureStdout();
@@ -80,8 +78,8 @@ TEST(override_sampleTest, returns_exit_failure_when_help_print_usage_fails)
 
     // Assert
     EXPECT_EQ(EXIT_FAILURE, exit_code); // [確認_異常系] - __real_main() の戻り値が EXIT_FAILURE であること。
-    EXPECT_NE(std::string::npos, errors.find("error: failed to write stdout"));
     // [確認_異常系] - "error: failed to write stdout" を探した errors.find() の戻り値が string::npos 以外であること。
+    EXPECT_NE(std::string::npos, errors.find("error: failed to write stdout"));
 
     // Cleanup
     // 注入した失敗で mock が書き出さなかった分を後のテストへ漏らさない後始末のため、戻り値は明示的に破棄する。
@@ -100,12 +98,12 @@ TEST(override_sampleTest, returns_exit_failure_when_help_fflush_fails)
     disable_console_init(mock_cplat); // [サブ手順参照 名前=override_sampleTest.disable_console_init]
 
     // Pre-Assert
-    EXPECT_CALL(mock_cplat, cplat_argparser_print_usage(stdout)).WillOnce(Return(CPLAT_OK));
     // [Pre-Assert確認_異常系] - cplat_argparser_print_usage() が stdout を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_argparser_print_usage() から CPLAT_OK を返す。
-    EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).WillOnce(Return(EOF));
+    EXPECT_CALL(mock_cplat, cplat_argparser_print_usage(stdout)).WillOnce(Return(CPLAT_OK));
     // [Pre-Assert確認_異常系] - fflush() が stdout を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - fflush() から EOF を返す。
+    EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).WillOnce(Return(EOF));
 
     // Act
     testing::internal::CaptureStdout();
@@ -118,8 +116,8 @@ TEST(override_sampleTest, returns_exit_failure_when_help_fflush_fails)
 
     // Assert
     EXPECT_EQ(EXIT_FAILURE, exit_code); // [確認_異常系] - __real_main() の戻り値が EXIT_FAILURE であること。
-    EXPECT_NE(std::string::npos, errors.find("error: failed to write stdout"));
     // [確認_異常系] - "error: failed to write stdout" を探した errors.find() の戻り値が string::npos 以外であること。
+    EXPECT_NE(std::string::npos, errors.find("error: failed to write stdout"));
 
     // Cleanup
     // 注入した失敗で mock が書き出さなかった分を後のテストへ漏らさない後始末のため、戻り値は明示的に破棄する。
@@ -138,15 +136,15 @@ TEST(override_sampleTest, returns_exit_failure_when_help_ferror_fails)
     disable_console_init(mock_cplat); // [サブ手順参照 名前=override_sampleTest.disable_console_init]
 
     // Pre-Assert
-    EXPECT_CALL(mock_cplat, cplat_argparser_print_usage(stdout)).WillOnce(Return(CPLAT_OK));
     // [Pre-Assert確認_異常系] - cplat_argparser_print_usage() が stdout を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_argparser_print_usage() から CPLAT_OK を返す。
-    EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).WillOnce(Return(0));
+    EXPECT_CALL(mock_cplat, cplat_argparser_print_usage(stdout)).WillOnce(Return(CPLAT_OK));
     // [Pre-Assert確認_異常系] - fflush() が stdout を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - fflush() から 0 を返す。
-    EXPECT_CALL(mock_stdio, ferror(_, _, _, stdout)).WillOnce(Return(1));
+    EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).WillOnce(Return(0));
     // [Pre-Assert確認_異常系] - ferror() が stdout を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - ferror() から 1 を返す。
+    EXPECT_CALL(mock_stdio, ferror(_, _, _, stdout)).WillOnce(Return(1));
 
     // Act
     testing::internal::CaptureStdout();
@@ -159,8 +157,8 @@ TEST(override_sampleTest, returns_exit_failure_when_help_ferror_fails)
 
     // Assert
     EXPECT_EQ(EXIT_FAILURE, exit_code); // [確認_異常系] - __real_main() の戻り値が EXIT_FAILURE であること。
-    EXPECT_NE(std::string::npos, errors.find("error: failed to write stdout"));
     // [確認_異常系] - "error: failed to write stdout" を探した errors.find() の戻り値が string::npos 以外であること。
+    EXPECT_NE(std::string::npos, errors.find("error: failed to write stdout"));
 
     // Cleanup
     // 注入した失敗で mock が書き出さなかった分を後のテストへ漏らさない後始末のため、戻り値は明示的に破棄する。
@@ -178,8 +176,8 @@ TEST(override_sampleTest, returns_exit_success_on_normal_path)
     disable_console_init(mock_cplat); // [サブ手順参照 名前=override_sampleTest.disable_console_init]
 
     // Pre-Assert
-    EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).Times(1);
     // [Pre-Assert確認_正常系] - fflush() が stdout を指定して 1 回呼び出されること。
+    EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).Times(1);
 
     // Act
     testing::internal::CaptureStdout();
@@ -188,9 +186,8 @@ TEST(override_sampleTest, returns_exit_success_on_normal_path)
 
     // Assert
     EXPECT_EQ(EXIT_SUCCESS, exit_code); // [確認_正常系] - __real_main() の戻り値が EXIT_SUCCESS であること。
-    EXPECT_NE(std::string::npos,
-              output.find(
-                  "ret: ")); // [確認_正常系] - "ret: " を探した output.find() の戻り値が string::npos 以外であること。
+    // [確認_正常系] - "ret: " を探した output.find() の戻り値が string::npos 以外であること。
+    EXPECT_NE(std::string::npos, output.find("ret: "));
 }
 
 // 通常の経路の終了の直前に fflush() が失敗すれば EXIT_FAILURE を返し、ferror() を呼ばないことの確認
@@ -204,11 +201,11 @@ TEST(override_sampleTest, returns_exit_failure_when_normal_fflush_fails)
     disable_console_init(mock_cplat); // [サブ手順参照 名前=override_sampleTest.disable_console_init]
 
     // Pre-Assert
-    EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).WillOnce(Return(EOF));
     // [Pre-Assert確認_異常系] - fflush() が stdout を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - fflush() から EOF を返す。
-    EXPECT_CALL(mock_stdio, ferror(_, _, _, stdout)).Times(0);
+    EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).WillOnce(Return(EOF));
     // [Pre-Assert確認_異常系] - stdout を指定した ferror() の呼び出しがないこと。
+    EXPECT_CALL(mock_stdio, ferror(_, _, _, stdout)).Times(0);
 
     // Act
     testing::internal::CaptureStdout();
@@ -220,8 +217,8 @@ TEST(override_sampleTest, returns_exit_failure_when_normal_fflush_fails)
 
     // Assert
     EXPECT_EQ(EXIT_FAILURE, exit_code); // [確認_異常系] - __real_main() の戻り値が EXIT_FAILURE であること。
-    EXPECT_NE(std::string::npos, errors.find("error: failed to write stdout"));
     // [確認_異常系] - "error: failed to write stdout" を探した errors.find() の戻り値が string::npos 以外であること。
+    EXPECT_NE(std::string::npos, errors.find("error: failed to write stdout"));
 
     // Cleanup
     // 注入した失敗で mock が書き出さなかった分を後のテストへ漏らさない後始末のため、戻り値は明示的に破棄する。
@@ -239,12 +236,12 @@ TEST(override_sampleTest, returns_exit_failure_when_normal_ferror_fails)
     disable_console_init(mock_cplat); // [サブ手順参照 名前=override_sampleTest.disable_console_init]
 
     // Pre-Assert
-    EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).WillOnce(Return(0));
     // [Pre-Assert確認_異常系] - fflush() が stdout を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - fflush() から 0 を返す。
-    EXPECT_CALL(mock_stdio, ferror(_, _, _, stdout)).WillOnce(Return(1));
+    EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).WillOnce(Return(0));
     // [Pre-Assert確認_異常系] - ferror() が stdout を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - ferror() から 1 を返す。
+    EXPECT_CALL(mock_stdio, ferror(_, _, _, stdout)).WillOnce(Return(1));
 
     // Act
     testing::internal::CaptureStdout();
@@ -256,8 +253,8 @@ TEST(override_sampleTest, returns_exit_failure_when_normal_ferror_fails)
 
     // Assert
     EXPECT_EQ(EXIT_FAILURE, exit_code); // [確認_異常系] - __real_main() の戻り値が EXIT_FAILURE であること。
-    EXPECT_NE(std::string::npos, errors.find("error: failed to write stdout"));
     // [確認_異常系] - "error: failed to write stdout" を探した errors.find() の戻り値が string::npos 以外であること。
+    EXPECT_NE(std::string::npos, errors.find("error: failed to write stdout"));
 
     // Cleanup
     // 注入した失敗で mock が書き出さなかった分を後のテストへ漏らさない後始末のため、戻り値は明示的に破棄する。
@@ -273,12 +270,13 @@ TEST(override_sampleTest, returns_exit_failure_when_help_output_fails_on_dev_ful
     NiceMock<Mock_stdio> mock_stdio;
     char arg0[] = "override-sample";
     char arg1[] = "--help";
-    char *argv[] = {arg0, arg1};           // [状態] - --help の引数を組み立てる。
-    disable_console_init(mock_cplat);      // [サブ手順参照 名前=override_sampleTest.disable_console_init]
-    ASSERT_EQ(0, fflush(stdout));          // [状態] - 切り替える前に標準出力をフラッシュする。
-                                           // [状態確認] - fflush() の戻り値が 0 であること。
-    int saved_stdout = dup(STDOUT_FILENO); // [状態] - 元の標準出力を複製する。
-    ASSERT_NE(-1, saved_stdout);           // [状態確認] - dup() の戻り値が -1 以外であること。
+    char *argv[] = {arg0, arg1};      // [状態] - --help の引数を組み立てる。
+    disable_console_init(mock_cplat); // [サブ手順参照 名前=override_sampleTest.disable_console_init]
+    // [状態] - 切り替える前に標準出力をフラッシュする。
+    // [状態確認] - fflush() の戻り値が 0 であること。
+    ASSERT_EQ(0, fflush(stdout));
+    int saved_stdout = dup(STDOUT_FILENO);                 // [状態] - 元の標準出力を複製する。
+    ASSERT_NE(-1, saved_stdout);                           // [状態確認] - dup() の戻り値が -1 以外であること。
     FILE *full_stream = freopen("/dev/full", "w", stdout); // [状態] - 標準出力を /dev/full へ切り替える。
     if (full_stream == nullptr)
     {
@@ -314,12 +312,13 @@ TEST(override_sampleTest, returns_exit_failure_when_normal_output_fails_on_dev_f
     NiceMock<Mock_cplat> mock_cplat;
     NiceMock<Mock_stdio> mock_stdio;
     char arg0[] = "override-sample";
-    char *argv[] = {arg0};                 // [状態] - 引数なしの通常の経路を組み立てる。
-    disable_console_init(mock_cplat);      // [サブ手順参照 名前=override_sampleTest.disable_console_init]
-    ASSERT_EQ(0, fflush(stdout));          // [状態] - 切り替える前に標準出力をフラッシュする。
-                                           // [状態確認] - fflush() の戻り値が 0 であること。
-    int saved_stdout = dup(STDOUT_FILENO); // [状態] - 元の標準出力を複製する。
-    ASSERT_NE(-1, saved_stdout);           // [状態確認] - dup() の戻り値が -1 以外であること。
+    char *argv[] = {arg0};            // [状態] - 引数なしの通常の経路を組み立てる。
+    disable_console_init(mock_cplat); // [サブ手順参照 名前=override_sampleTest.disable_console_init]
+    // [状態] - 切り替える前に標準出力をフラッシュする。
+    // [状態確認] - fflush() の戻り値が 0 であること。
+    ASSERT_EQ(0, fflush(stdout));
+    int saved_stdout = dup(STDOUT_FILENO);                 // [状態] - 元の標準出力を複製する。
+    ASSERT_NE(-1, saved_stdout);                           // [状態確認] - dup() の戻り値が -1 以外であること。
     FILE *full_stream = freopen("/dev/full", "w", stdout); // [状態] - 標準出力を /dev/full へ切り替える。
     if (full_stream == nullptr)
     {

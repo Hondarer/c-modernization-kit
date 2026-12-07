@@ -44,8 +44,8 @@ TEST_P(paramTest1Test, MultiplyTest)
     int result = mockObj.myFunction(p.a, p.b); // [手順] - p.a と p.b を指定して mockObj.myFunction() を呼び出す。
 
     // Assert
-    EXPECT_EQ(result,
-              p.expected); // [確認_正常系 回数=PARAM] - mockObj.myFunction() の戻り値が p.expected と一致すること。
+    // [確認_正常系 回数=PARAM] - mockObj.myFunction() の戻り値が p.expected と一致すること。
+    EXPECT_EQ(result, p.expected);
 }
 
 INSTANTIATE_TEST_SUITE_P(, paramTest1Test, Values(ParamTest1TestParam{1, 3, 3}, ParamTest1TestParam{4, 1, 4}));

@@ -113,10 +113,10 @@ TEST_F(ipcClientTest, ClientOpenClientAllocationFailure)
     NiceMock<Mock_stdlib> mock_stdlib;
 
     // Pre-Assert
-    EXPECT_CALL(mock_stdlib, calloc(_, _, StrEq("pos_ipc_client_open"), _, _))
-        .WillOnce(Invoke([](const char *, const int, const char *, size_t, size_t) -> void * { return nullptr; }));
     // [Pre-Assert確認_異常系] - pos_ipc_client_open() の中の calloc() が 1 回呼び出されること。
     // [Pre-Assert手順] - NULL を返す。
+    EXPECT_CALL(mock_stdlib, calloc(_, _, StrEq("pos_ipc_client_open"), _, _))
+        .WillOnce(Invoke([](const char *, const int, const char *, size_t, size_t) -> void * { return nullptr; }));
 
     // Act
     const int rc = pos_ipc_client_open(&endpoint_, span_ms(2000), &client, nullptr);

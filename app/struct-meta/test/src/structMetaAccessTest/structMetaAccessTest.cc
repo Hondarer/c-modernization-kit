@@ -46,13 +46,11 @@ TEST(structMetaAccessTest, finds_field_by_name)
         &second); // [手順] - 末尾のフィールド名を指定して struct_meta_descriptor_find_field() を呼び出す。
 
     // Assert
-    ASSERT_EQ(
-        CPLAT_OK,
-        actual_ret_first); // [確認_正常系] - "first" を検索した struct_meta_descriptor_find_field() の戻り値が CPLAT_OK であること。
+    // [確認_正常系] - "first" を検索した struct_meta_descriptor_find_field() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, actual_ret_first);
     EXPECT_EQ(&kFields[0], first); // [確認_正常系] - first が &kFields[0] と一致すること。
-    ASSERT_EQ(
-        CPLAT_OK,
-        actual_ret_second); // [確認_正常系] - "second" を検索した struct_meta_descriptor_find_field() の戻り値が CPLAT_OK であること。
+    // [確認_正常系] - "second" を検索した struct_meta_descriptor_find_field() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, actual_ret_second);
     EXPECT_EQ(&kFields[1], second); // [確認_正常系] - second が &kFields[1] と一致すること。
 }
 
@@ -70,9 +68,8 @@ TEST(structMetaAccessTest, returns_not_found_for_unknown_field)
         &field); // [手順] - 存在しないフィールド名を指定して struct_meta_descriptor_find_field() を呼び出す。
 
     // Assert
-    EXPECT_EQ(
-        CPLAT_ERR_NOT_FOUND,
-        actual_ret); // [確認_正常系] - struct_meta_descriptor_find_field() の戻り値が CPLAT_ERR_NOT_FOUND であること。
+    // [確認_正常系] - struct_meta_descriptor_find_field() の戻り値が CPLAT_ERR_NOT_FOUND であること。
+    EXPECT_EQ(CPLAT_ERR_NOT_FOUND, actual_ret);
     EXPECT_EQ(nullptr, field); // [確認_正常系] - field が nullptr であること。
 }
 
@@ -96,15 +93,12 @@ TEST(structMetaAccessTest, rejects_invalid_arguments_for_find_field)
         nullptr); // [手順] - nullptr の出力先を指定して struct_meta_descriptor_find_field() を呼び出す。
 
     // Assert
-    EXPECT_EQ(
-        CPLAT_ERR_INVALID_ARGUMENT,
-        descriptor_ret); // [確認_異常系] - nullptr の記述子に対する struct_meta_descriptor_find_field() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
-    EXPECT_EQ(
-        CPLAT_ERR_INVALID_ARGUMENT,
-        name_ret); // [確認_異常系] - nullptr のフィールド名に対する struct_meta_descriptor_find_field() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
-    EXPECT_EQ(
-        CPLAT_ERR_INVALID_ARGUMENT,
-        output_ret); // [確認_異常系] - nullptr の出力先に対する struct_meta_descriptor_find_field() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
+    // [確認_異常系] - nullptr の記述子に対する struct_meta_descriptor_find_field() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
+    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, descriptor_ret);
+    // [確認_異常系] - nullptr のフィールド名に対する struct_meta_descriptor_find_field() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
+    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, name_ret);
+    // [確認_異常系] - nullptr の出力先に対する struct_meta_descriptor_find_field() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
+    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, output_ret);
 }
 
 // 構造体記述子から指定したキーの属性 (値あり・値なし) を検索できることの確認
@@ -125,14 +119,12 @@ TEST(structMetaAccessTest, finds_descriptor_attributes)
         &flag); // [手順] - 値なしの構造体属性を指定して struct_meta_descriptor_find_attribute() を呼び出す。
 
     // Assert
-    ASSERT_EQ(
-        CPLAT_OK,
-        version_ret); // [確認_正常系] - "schema.version" を検索した struct_meta_descriptor_find_attribute() の戻り値が CPLAT_OK であること。
+    // [確認_正常系] - "schema.version" を検索した struct_meta_descriptor_find_attribute() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, version_ret);
     ASSERT_NE(nullptr, version);       // [確認_正常系] - version が nullptr 以外であること。
     EXPECT_STREQ("1", version->value); // [確認_正常系] - version->value が "1" であること。
-    ASSERT_EQ(
-        CPLAT_OK,
-        flag_ret); // [確認_正常系] - "sample.flag" を検索した struct_meta_descriptor_find_attribute() の戻り値が CPLAT_OK であること。
+    // [確認_正常系] - "sample.flag" を検索した struct_meta_descriptor_find_attribute() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, flag_ret);
     ASSERT_NE(nullptr, flag);        // [確認_正常系] - flag が nullptr 以外であること。
     EXPECT_EQ(nullptr, flag->value); // [確認_正常系] - flag->value が nullptr であること。
 }
@@ -151,9 +143,8 @@ TEST(structMetaAccessTest, returns_not_found_for_unknown_key)
         &attribute); // [手順] - 存在しない構造体属性を指定して struct_meta_descriptor_find_attribute() を呼び出す。
 
     // Assert
-    EXPECT_EQ(
-        CPLAT_ERR_NOT_FOUND,
-        actual_ret); // [確認_正常系] - struct_meta_descriptor_find_attribute() の戻り値が CPLAT_ERR_NOT_FOUND であること。
+    // [確認_正常系] - struct_meta_descriptor_find_attribute() の戻り値が CPLAT_ERR_NOT_FOUND であること。
+    EXPECT_EQ(CPLAT_ERR_NOT_FOUND, actual_ret);
     EXPECT_EQ(nullptr, attribute); // [確認_正常系] - attribute が nullptr であること。
 }
 
@@ -177,15 +168,12 @@ TEST(structMetaAccessTest, rejects_invalid_arguments)
         nullptr); // [手順] - nullptr の出力先を指定して struct_meta_descriptor_find_attribute() を呼び出す。
 
     // Assert
-    EXPECT_EQ(
-        CPLAT_ERR_INVALID_ARGUMENT,
-        descriptor_ret); // [確認_異常系] - nullptr の記述子に対する struct_meta_descriptor_find_attribute() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
-    EXPECT_EQ(
-        CPLAT_ERR_INVALID_ARGUMENT,
-        key_ret); // [確認_異常系] - nullptr の属性キーに対する struct_meta_descriptor_find_attribute() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
-    EXPECT_EQ(
-        CPLAT_ERR_INVALID_ARGUMENT,
-        output_ret); // [確認_異常系] - nullptr の出力先に対する struct_meta_descriptor_find_attribute() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
+    // [確認_異常系] - nullptr の記述子に対する struct_meta_descriptor_find_attribute() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
+    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, descriptor_ret);
+    // [確認_異常系] - nullptr の属性キーに対する struct_meta_descriptor_find_attribute() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
+    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, key_ret);
+    // [確認_異常系] - nullptr の出力先に対する struct_meta_descriptor_find_attribute() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
+    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, output_ret);
 }
 
 // 重複する属性キーを持つ構造体記述子の検証時に記述子破損エラーとなることの確認
@@ -202,9 +190,8 @@ TEST(structMetaAccessTest, rejects_duplicate_descriptor_attributes)
         &descriptor); // [手順] - 重複する構造体属性を持つ記述子を指定して struct_meta_descriptor_validate() を呼び出す。
 
     // Assert
-    EXPECT_EQ(
-        CPLAT_ERR_CORRUPT_DESCRIPTOR,
-        actual_ret); // [確認_異常系] - struct_meta_descriptor_validate() の戻り値が CPLAT_ERR_CORRUPT_DESCRIPTOR であること。
+    // [確認_異常系] - struct_meta_descriptor_validate() の戻り値が CPLAT_ERR_CORRUPT_DESCRIPTOR であること。
+    EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, actual_ret);
 }
 
 // フィールドの出力を省略してもパスから値へ到達できることの確認
@@ -274,15 +261,15 @@ TEST(structMetaAccessTest, rejects_mismatched_floating_widths)
                     // [手順] - 不正幅の共通検証と const 版、可変版のパス解決を行う (各 16 回)。
 
                     // Assert
-                    EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, validation_ret);
                     // [確認_異常系 回数=2*2*2*2] - 共通の検証で幅不一致を拒否すること (16 件)。
-                    EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, ret);
+                    EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, validation_ret);
                     // [確認_異常系 回数=2*2*2*2] - const 版が不正幅を拒否すること (16 件)。
-                    EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, mutable_ret);
+                    EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, ret);
                     // [確認_異常系 回数=2*2*2*2] - 可変版が不正幅を拒否すること (16 件)。
+                    EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, mutable_ret);
                     EXPECT_EQ(nullptr, value); // [確認_異常系 回数=2*2*2*2] - 値のアドレスを返さないこと (16 件)。
-                    EXPECT_EQ(nullptr,
-                              mutable_value); // [確認_異常系 回数=2*2*2*2] - 可変値のアドレスを返さないこと (16 件)。
+                    // [確認_異常系 回数=2*2*2*2] - 可変値のアドレスを返さないこと (16 件)。
+                    EXPECT_EQ(nullptr, mutable_value);
                 }
             }
         }

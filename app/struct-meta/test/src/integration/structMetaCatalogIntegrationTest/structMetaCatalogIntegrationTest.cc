@@ -76,22 +76,15 @@ TEST(structMetaCatalogIntegrationTest, builds_descriptors_from_header_text)
     // Assert
     ASSERT_EQ(CPLAT_OK, ret);             // [確認_正常系] - create() の戻り値が CPLAT_OK であること。
     EXPECT_STREQ("", diagnostic.message); // [確認_正常系] - diagnostic.message が "" であること。
-    ASSERT_EQ(CPLAT_OK,
-              struct_meta_catalog_get_count(
-                  catalog, &count)); // [確認_正常系] - struct_meta_catalog_get_count() の戻り値が CPLAT_OK であること。
-    EXPECT_EQ(2U, count);            // [確認_正常系] - count が 2U であること。
-    ASSERT_EQ(
-        CPLAT_OK,
-        struct_meta_catalog_get(
-            catalog, 0,
-            &address_descriptor)); // [確認_正常系] - 0 番目に対する struct_meta_catalog_get() の戻り値が CPLAT_OK であること。
-    ASSERT_EQ(
-        CPLAT_OK,
-        struct_meta_catalog_get(
-            catalog, 1,
-            &person_descriptor)); // [確認_正常系] - 1 番目に対する struct_meta_catalog_get() の戻り値が CPLAT_OK であること。
-    EXPECT_STREQ("address",
-                 address_descriptor->name); // [確認_正常系] - address_descriptor->name が "address" であること。
+    // [確認_正常系] - struct_meta_catalog_get_count() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, struct_meta_catalog_get_count(catalog, &count));
+    EXPECT_EQ(2U, count); // [確認_正常系] - count が 2U であること。
+    // [確認_正常系] - 0 番目に対する struct_meta_catalog_get() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, struct_meta_catalog_get(catalog, 0, &address_descriptor));
+    // [確認_正常系] - 1 番目に対する struct_meta_catalog_get() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, struct_meta_catalog_get(catalog, 1, &person_descriptor));
+    // [確認_正常系] - address_descriptor->name が "address" であること。
+    EXPECT_STREQ("address", address_descriptor->name);
     EXPECT_STREQ("person", person_descriptor->name); // [確認_正常系] - person_descriptor->name が "person" であること。
 
     struct_meta_catalog_destroy(catalog);
@@ -104,8 +97,8 @@ TEST(structMetaCatalogIntegrationTest, computes_the_same_layout_as_the_compiler)
     struct_meta_catalog *catalog = nullptr;
     struct_meta_diagnostic diagnostic = {};
     const struct_meta_descriptor *person_descriptor = nullptr;
-    ASSERT_EQ(CPLAT_OK,
-              create(kHeader, &catalog, &diagnostic)); // [状態確認] - create() の戻り値が CPLAT_OK であること。
+    // [状態確認] - create() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, create(kHeader, &catalog, &diagnostic));
 
     // Pre-Assert
 
@@ -116,22 +109,19 @@ TEST(structMetaCatalogIntegrationTest, computes_the_same_layout_as_the_compiler)
 
     // Assert
     ASSERT_EQ(CPLAT_OK, ret); // [確認_正常系] - struct_meta_catalog_find() の戻り値が CPLAT_OK であること。
-    EXPECT_EQ(
-        sizeof(person_probe),
-        person_descriptor->size); // [確認_正常系] - person_descriptor->size が sizeof(person_probe) と一致すること。
+    // [確認_正常系] - person_descriptor->size が sizeof(person_probe) と一致すること。
+    EXPECT_EQ(sizeof(person_probe), person_descriptor->size);
     EXPECT_EQ(5U, person_descriptor->field_count); // [確認_正常系] - person_descriptor->field_count が 5U であること。
-    EXPECT_EQ(offsetof(person_probe, age), person_descriptor->fields[0].offset);
     // [確認_正常系] - person_descriptor->fields[0].offset が offsetof(person_probe, age) と一致すること。
-    EXPECT_EQ(offsetof(person_probe, id), person_descriptor->fields[1].offset);
+    EXPECT_EQ(offsetof(person_probe, age), person_descriptor->fields[0].offset);
     // [確認_正常系] - person_descriptor->fields[1].offset が offsetof(person_probe, id) と一致すること。
-    EXPECT_EQ(offsetof(person_probe, weight), person_descriptor->fields[2].offset);
+    EXPECT_EQ(offsetof(person_probe, id), person_descriptor->fields[1].offset);
     // [確認_正常系] - person_descriptor->fields[2].offset が offsetof(person_probe, weight) と一致すること。
-    EXPECT_EQ(
-        offsetof(person_probe, addresses),
-        person_descriptor->fields[3]
-            .offset); // [確認_正常系] - person_descriptor->fields[3].offset が offsetof(person_probe, addresses) と一致すること。(ネスト配列がネストの境界へ揃うことの確認)
-    EXPECT_EQ(offsetof(person_probe, token), person_descriptor->fields[4].offset);
+    EXPECT_EQ(offsetof(person_probe, weight), person_descriptor->fields[2].offset);
+    // [確認_正常系] - person_descriptor->fields[3].offset が offsetof(person_probe, addresses) と一致すること。(ネスト配列がネストの境界へ揃うことの確認)
+    EXPECT_EQ(offsetof(person_probe, addresses), person_descriptor->fields[3].offset);
     // [確認_正常系] - person_descriptor->fields[4].offset が offsetof(person_probe, token) と一致すること。
+    EXPECT_EQ(offsetof(person_probe, token), person_descriptor->fields[4].offset);
 
     struct_meta_catalog_destroy(catalog);
 }
@@ -144,18 +134,12 @@ TEST(structMetaCatalogIntegrationTest, classifies_fields_and_keeps_attributes)
     struct_meta_diagnostic diagnostic = {};
     const struct_meta_descriptor *address_descriptor = nullptr;
     const struct_meta_descriptor *person_descriptor = nullptr;
-    ASSERT_EQ(CPLAT_OK,
-              create(kHeader, &catalog, &diagnostic)); // [状態確認] - create() の戻り値が CPLAT_OK であること。
-    ASSERT_EQ(
-        CPLAT_OK,
-        struct_meta_catalog_find(
-            catalog, "address",
-            &address_descriptor)); // [状態確認] - "address" を探した struct_meta_catalog_find() の戻り値が CPLAT_OK であること。
-    ASSERT_EQ(
-        CPLAT_OK,
-        struct_meta_catalog_find(
-            catalog, "person",
-            &person_descriptor)); // [状態確認] - "person" を探した struct_meta_catalog_find() の戻り値が CPLAT_OK であること。
+    // [状態確認] - create() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, create(kHeader, &catalog, &diagnostic));
+    // [状態確認] - "address" を探した struct_meta_catalog_find() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, struct_meta_catalog_find(catalog, "address", &address_descriptor));
+    // [状態確認] - "person" を探した struct_meta_catalog_find() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, struct_meta_catalog_find(catalog, "person", &person_descriptor));
 
     // Pre-Assert
 
@@ -166,34 +150,32 @@ TEST(structMetaCatalogIntegrationTest, classifies_fields_and_keeps_attributes)
     const struct_meta_field *token = &person_descriptor->fields[4];     // [手順] - バイト配列を取り出す。
 
     // Assert
-    EXPECT_EQ(STRUCT_META_FIELD_CHAR_ARRAY,
-              city->kind);                  // [確認_正常系] - city->kind が STRUCT_META_FIELD_CHAR_ARRAY であること。
+    // [確認_正常系] - city->kind が STRUCT_META_FIELD_CHAR_ARRAY であること。
+    EXPECT_EQ(STRUCT_META_FIELD_CHAR_ARRAY, city->kind);
     EXPECT_EQ(1U, city->element_count);     // [確認_正常系] - city->element_count が 1U であること。
     EXPECT_EQ(32U, city->char_buffer_size); // [確認_正常系] - city->char_buffer_size が 32U であること。
-    EXPECT_EQ(STRUCT_META_FIELD_SIGNED_INTEGER,
-              age->kind);             // [確認_正常系] - age->kind が STRUCT_META_FIELD_SIGNED_INTEGER であること。
+    // [確認_正常系] - age->kind が STRUCT_META_FIELD_SIGNED_INTEGER であること。
+    EXPECT_EQ(STRUCT_META_FIELD_SIGNED_INTEGER, age->kind);
     EXPECT_EQ(2U, age->element_size); // [確認_正常系] - age->element_size が 2U であること。
-    EXPECT_EQ(STRUCT_META_FIELD_STRUCT,
-              addresses->kind);              // [確認_正常系] - addresses->kind が STRUCT_META_FIELD_STRUCT であること。
+    // [確認_正常系] - addresses->kind が STRUCT_META_FIELD_STRUCT であること。
+    EXPECT_EQ(STRUCT_META_FIELD_STRUCT, addresses->kind);
     EXPECT_EQ(2U, addresses->element_count); // [確認_正常系] - addresses->element_count が 2U であること。
-    EXPECT_EQ(address_descriptor,
-              addresses->nested); // [確認_正常系] - addresses->nested が address_descriptor と一致すること。
-    EXPECT_EQ(STRUCT_META_FIELD_UNSIGNED_INTEGER,
-              token->kind); // [確認_正常系] - token->kind が STRUCT_META_FIELD_UNSIGNED_INTEGER であること。
+    // [確認_正常系] - addresses->nested が address_descriptor と一致すること。
+    EXPECT_EQ(address_descriptor, addresses->nested);
+    // [確認_正常系] - token->kind が STRUCT_META_FIELD_UNSIGNED_INTEGER であること。
+    EXPECT_EQ(STRUCT_META_FIELD_UNSIGNED_INTEGER, token->kind);
     EXPECT_EQ(4U, token->element_count);  // [確認_正常系] - token->element_count が 4U であること。
     ASSERT_EQ(1U, city->attribute_count); // [確認_正常系] - city->attribute_count が 1U であること。
-    EXPECT_STREQ("json.name",
-                 city->attributes[0].key); // [確認_正常系] - city->attributes[0].key が "json.name" であること。
-    EXPECT_STREQ("locality",
-                 city->attributes[0].value); // [確認_正常系] - city->attributes[0].value が "locality" であること。
-    ASSERT_EQ(
-        1U,
-        address_descriptor->attribute_count); // [確認_正常系] - address_descriptor->attribute_count が 1U であること。
-    EXPECT_STREQ("sample.category",
-                 address_descriptor->attributes[0]
-                     .key); // [確認_正常系] - address_descriptor->attributes[0].key が "sample.category" であること。
-    EXPECT_STREQ("住所です。",
-                 address_descriptor->brief); // [確認_正常系] - address_descriptor->brief が "住所です。" であること。
+    // [確認_正常系] - city->attributes[0].key が "json.name" であること。
+    EXPECT_STREQ("json.name", city->attributes[0].key);
+    // [確認_正常系] - city->attributes[0].value が "locality" であること。
+    EXPECT_STREQ("locality", city->attributes[0].value);
+    // [確認_正常系] - address_descriptor->attribute_count が 1U であること。
+    ASSERT_EQ(1U, address_descriptor->attribute_count);
+    // [確認_正常系] - address_descriptor->attributes[0].key が "sample.category" であること。
+    EXPECT_STREQ("sample.category", address_descriptor->attributes[0].key);
+    // [確認_正常系] - address_descriptor->brief が "住所です。" であること。
+    EXPECT_STREQ("住所です。", address_descriptor->brief);
 
     struct_meta_catalog_destroy(catalog);
 }
@@ -225,20 +207,17 @@ TEST(structMetaCatalogIntegrationTest, rejects_invalid_headers_with_diagnostics)
                                &bad_attribute); // [手順] - 不正な属性を含むヘッダーを指定して create() を呼び出す。
 
     // Assert
-    EXPECT_NE(CPLAT_OK,
-              long_ret); // [確認_異常系] - long を含むヘッダーに対する create() の戻り値が CPLAT_OK 以外であること。
+    // [確認_異常系] - long を含むヘッダーに対する create() の戻り値が CPLAT_OK 以外であること。
+    EXPECT_NE(CPLAT_OK, long_ret);
     EXPECT_STRNE("", platform_dependent.message); // [確認_異常系] - platform_dependent.message が "" 以外であること。
-    EXPECT_NE(
-        CPLAT_OK,
-        pointer_ret); // [確認_異常系] - ポインターを含むヘッダーに対する create() の戻り値が CPLAT_OK 以外であること。
+    // [確認_異常系] - ポインターを含むヘッダーに対する create() の戻り値が CPLAT_OK 以外であること。
+    EXPECT_NE(CPLAT_OK, pointer_ret);
     EXPECT_STRNE("", pointer_member.message); // [確認_異常系] - pointer_member.message が "" 以外であること。
-    EXPECT_EQ(
-        CPLAT_ERR_NOT_FOUND,
-        unknown_ret); // [確認_異常系] - 未知の型を含むヘッダーに対する create() の戻り値が CPLAT_ERR_NOT_FOUND であること。
+    // [確認_異常系] - 未知の型を含むヘッダーに対する create() の戻り値が CPLAT_ERR_NOT_FOUND であること。
+    EXPECT_EQ(CPLAT_ERR_NOT_FOUND, unknown_ret);
     EXPECT_STRNE("", unknown_type.message); // [確認_異常系] - unknown_type.message が "" 以外であること。
-    EXPECT_EQ(
-        CPLAT_ERR_CORRUPT_DESCRIPTOR,
-        attribute_ret); // [確認_異常系] - 不正な属性を含むヘッダーに対する create() の戻り値が CPLAT_ERR_CORRUPT_DESCRIPTOR であること。
+    // [確認_異常系] - 不正な属性を含むヘッダーに対する create() の戻り値が CPLAT_ERR_CORRUPT_DESCRIPTOR であること。
+    EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, attribute_ret);
     EXPECT_STRNE("", bad_attribute.message); // [確認_異常系] - bad_attribute.message が "" 以外であること。
 }
 
@@ -264,17 +243,12 @@ TEST(structMetaCatalogIntegrationTest, parses_repeatedly_in_the_same_process)
 
     // Assert
     EXPECT_EQ(CPLAT_OK, first_ret); // [確認_正常系] - 1 回目の create() の戻り値が CPLAT_OK であること。
-    EXPECT_NE(
-        CPLAT_OK,
-        failed_ret); // [確認_異常系] - 失敗する解析に対する create() の戻り値が CPLAT_OK 以外であること。(失敗がプロセスを終了させないことの確認)
-    EXPECT_EQ(
-        CPLAT_OK,
-        third_ret); // [確認_正常系] - 3 回目の create() の戻り値が CPLAT_OK であること。(失敗の後も解析を続けられることの確認)
-    EXPECT_EQ(
-        CPLAT_OK,
-        struct_meta_catalog_find(
-            third, "person",
-            &descriptor)); // [確認_正常系] - "person" を探した struct_meta_catalog_find() の戻り値が CPLAT_OK であること。
+    // [確認_異常系] - 失敗する解析に対する create() の戻り値が CPLAT_OK 以外であること。(失敗がプロセスを終了させないことの確認)
+    EXPECT_NE(CPLAT_OK, failed_ret);
+    // [確認_正常系] - 3 回目の create() の戻り値が CPLAT_OK であること。(失敗の後も解析を続けられることの確認)
+    EXPECT_EQ(CPLAT_OK, third_ret);
+    // [確認_正常系] - "person" を探した struct_meta_catalog_find() の戻り値が CPLAT_OK であること。
+    EXPECT_EQ(CPLAT_OK, struct_meta_catalog_find(third, "person", &descriptor));
 
     struct_meta_catalog_destroy(first);
     struct_meta_catalog_destroy(third);
@@ -288,8 +262,8 @@ TEST(structMetaCatalogIntegrationTest, rejects_invalid_arguments)
     struct_meta_diagnostic diagnostic = {};
     size_t count = 0;
     const struct_meta_descriptor *descriptor = nullptr;
-    ASSERT_EQ(CPLAT_OK,
-              create(kHeader, &catalog, &diagnostic)); // [状態確認] - create() の戻り値が CPLAT_OK であること。
+    // [状態確認] - create() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, create(kHeader, &catalog, &diagnostic));
 
     // Pre-Assert
 
@@ -312,24 +286,18 @@ TEST(structMetaCatalogIntegrationTest, rejects_invalid_arguments)
     struct_meta_catalog_destroy(nullptr); // [手順] - nullptr を指定して struct_meta_catalog_destroy() を呼び出す。
 
     // Assert
-    EXPECT_EQ(
-        CPLAT_ERR_INVALID_ARGUMENT,
-        null_path); // [確認_異常系] - nullptr のパスに対する struct_meta_catalog_create_from_header_file() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
-    EXPECT_EQ(
-        CPLAT_ERR_NOT_FOUND,
-        missing_file); // [確認_異常系] - 存在しないファイル パスに対する struct_meta_catalog_create_from_header_file() の戻り値が CPLAT_ERR_NOT_FOUND であること。
-    EXPECT_EQ(
-        CPLAT_ERR_INVALID_ARGUMENT,
-        null_count); // [確認_異常系] - nullptr のカタログに対する struct_meta_catalog_get_count() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
-    EXPECT_EQ(
-        CPLAT_ERR_NOT_FOUND,
-        out_of_range); // [確認_異常系] - 範囲外のインデックスに対する struct_meta_catalog_get() の戻り値が CPLAT_ERR_NOT_FOUND であること。
-    EXPECT_EQ(
-        CPLAT_ERR_INVALID_ARGUMENT,
-        null_name); // [確認_異常系] - nullptr の名前に対する struct_meta_catalog_find() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
-    EXPECT_EQ(
-        CPLAT_ERR_NOT_FOUND,
-        unknown_name); // [確認_異常系] - 未登録の名前に対する struct_meta_catalog_find() の戻り値が CPLAT_ERR_NOT_FOUND であること。
+    // [確認_異常系] - nullptr のパスに対する struct_meta_catalog_create_from_header_file() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
+    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, null_path);
+    // [確認_異常系] - 存在しないファイル パスに対する struct_meta_catalog_create_from_header_file() の戻り値が CPLAT_ERR_NOT_FOUND であること。
+    EXPECT_EQ(CPLAT_ERR_NOT_FOUND, missing_file);
+    // [確認_異常系] - nullptr のカタログに対する struct_meta_catalog_get_count() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
+    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, null_count);
+    // [確認_異常系] - 範囲外のインデックスに対する struct_meta_catalog_get() の戻り値が CPLAT_ERR_NOT_FOUND であること。
+    EXPECT_EQ(CPLAT_ERR_NOT_FOUND, out_of_range);
+    // [確認_異常系] - nullptr の名前に対する struct_meta_catalog_find() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
+    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, null_name);
+    // [確認_異常系] - 未登録の名前に対する struct_meta_catalog_find() の戻り値が CPLAT_ERR_NOT_FOUND であること。
+    EXPECT_EQ(CPLAT_ERR_NOT_FOUND, unknown_name);
 
     struct_meta_catalog_destroy(catalog);
 }

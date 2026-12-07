@@ -103,17 +103,17 @@ class ipcTransportPipeProtectionTest : public ::testing::Test
 TEST_F(ipcTransportPipeProtectionTest, PipeDaclAllowsOnlyCreatorAndLocalSystem)
 {
     // Arrange
-    ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
     // [状態確認] - 名前付きパイプのリスナーを開けること。
+    ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
     std::vector<BYTE> user_sid;
     ASSERT_TRUE(copy_current_user_sid(user_sid)); // [状態確認] - 呼び出しプロセスのユーザーの SID を取得できること。
     BYTE system_sid[SECURITY_MAX_SID_SIZE];
     DWORD system_sid_size = sizeof(system_sid);
-    ASSERT_TRUE(CreateWellKnownSid(WinLocalSystemSid, NULL, system_sid, &system_sid_size));
     // [状態確認] - LocalSystem の SID を作れること。
+    ASSERT_TRUE(CreateWellKnownSid(WinLocalSystemSid, NULL, system_sid, &system_sid_size));
     wchar_t wide_name[POS_IPC_RESOLVED_ADDR_MAX];
-    ASSERT_GT(MultiByteToWideChar(CP_UTF8, 0, resolved_.address, -1, wide_name, POS_IPC_RESOLVED_ADDR_MAX), 0);
     // [状態確認] - パイプ名を UTF-16 に変換できること。
+    ASSERT_GT(MultiByteToWideChar(CP_UTF8, 0, resolved_.address, -1, wide_name, POS_IPC_RESOLVED_ADDR_MAX), 0);
     const HANDLE pipe = CreateFileW(wide_name, GENERIC_READ, 0U, NULL, OPEN_EXISTING, 0U, NULL);
     ASSERT_NE(INVALID_HANDLE_VALUE, pipe); // [状態確認] - 作成ユーザーとして、パイプを開けること。
 
@@ -179,22 +179,24 @@ TEST_F(ipcTransportPipeProtectionTest, PipeRejectsRemoteClients)
 {
     // Arrange
     cplat_timespan wait_span{};
-    ASSERT_EQ(CPLAT_OK, cplat_timespan_from_milliseconds(1000, &wait_span));
     // [状態] - 待機時間として 1000 ミリ秒を用意する。
     // [状態確認] - cplat_timespan_from_milliseconds() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, cplat_timespan_from_milliseconds(1000, &wait_span));
     cplat_timespan connect_span{};
-    ASSERT_EQ(CPLAT_OK, cplat_timespan_from_milliseconds(2000, &connect_span));
     // [状態] - 接続の待ち時間として 2000 ミリ秒を用意する。
     // [状態確認] - cplat_timespan_from_milliseconds() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, cplat_timespan_from_milliseconds(2000, &connect_span));
     pos_ipc_deadline connect_deadline{};
-    ASSERT_EQ(CPLAT_OK, pos_ipc_deadline_from_timeout(connect_span, &connect_deadline));
     // [状態] - 接続の期限を用意する。
     // [状態確認] - pos_ipc_deadline_from_timeout() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, pos_ipc_deadline_from_timeout(connect_span, &connect_deadline));
     NiceMock<Mock_cplat> mock_cplat;
     std::mutex modes_mutex;
     std::vector<DWORD> pipe_modes;
 
     // Pre-Assert
+    // [Pre-Assert確認_正常系] - CreateNamedPipeU() が 2 回以上呼び出されること。
+    // [Pre-Assert手順] - 指定されたパイプのモードを記録し、実体へ委ねる。
     EXPECT_CALL(mock_cplat, CreateNamedPipeU(_, _, _, _, _, _, _, _))
         .Times(AtLeast(2))
         .WillRepeatedly(Invoke(
@@ -210,8 +212,6 @@ TEST_F(ipcTransportPipeProtectionTest, PipeRejectsRemoteClients)
                 return delegate_real_CreateNamedPipeU(name, open_mode, pipe_mode, max_instances, out_size, in_size,
                                                       default_timeout, attributes);
             }));
-    // [Pre-Assert確認_正常系] - CreateNamedPipeU() が 2 回以上呼び出されること。
-    // [Pre-Assert手順] - 指定されたパイプのモードを記録し、実体へ委ねる。
 
     // Act
     const int listen_rc = ops_->listener_open(&resolved_, nullptr, &listener_, nullptr);
@@ -241,10 +241,8 @@ TEST_F(ipcTransportPipeProtectionTest, PipeRejectsRemoteClients)
     ASSERT_GE(pipe_modes.size(), 2U); // [確認_正常系] - 最初のインスタンスと、受け付けのインスタンスを作ること。
     for (const DWORD mode : pipe_modes)
     {
-        EXPECT_NE(
-            0U,
-            mode &
-                PIPE_REJECT_REMOTE_CLIENTS); // [確認_正常系] - すべてのインスタンスでリモートからの接続を拒否すること。
+        // [確認_正常系] - すべてのインスタンスでリモートからの接続を拒否すること。
+        EXPECT_NE(0U, mode & PIPE_REJECT_REMOTE_CLIENTS);
     }
 }
 
@@ -254,25 +252,27 @@ TEST_F(ipcTransportPipeProtectionTest, PipeRejectsRemoteClients)
 TEST_F(ipcTransportPipeProtectionTest, ClientRejectsServerOfDifferentUser)
 {
     // Arrange
-    ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
     // [状態確認] - 名前付きパイプのリスナーを開けること。
-    ASSERT_EQ(CPLAT_OK, ops_->reactor_create(listener_, 8U, &reactor_, nullptr));
+    ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
     // [状態確認] - リアクターを作れること (接続の受け付けを開始する)。
+    ASSERT_EQ(CPLAT_OK, ops_->reactor_create(listener_, 8U, &reactor_, nullptr));
     cplat_timespan wait_span{};
-    ASSERT_EQ(CPLAT_OK, cplat_timespan_from_milliseconds(1000, &wait_span));
     // [状態] - 待機時間として 1000 ミリ秒を用意する。
     // [状態確認] - cplat_timespan_from_milliseconds() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, cplat_timespan_from_milliseconds(1000, &wait_span));
     cplat_timespan connect_span{};
-    ASSERT_EQ(CPLAT_OK, cplat_timespan_from_milliseconds(2000, &connect_span));
     // [状態] - 接続の待ち時間として 2000 ミリ秒を用意する。
     // [状態確認] - cplat_timespan_from_milliseconds() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, cplat_timespan_from_milliseconds(2000, &connect_span));
     pos_ipc_deadline first_deadline{};
-    ASSERT_EQ(CPLAT_OK, pos_ipc_deadline_from_timeout(connect_span, &first_deadline));
     // [状態] - 1 回目の接続の期限を用意する。
     // [状態確認] - pos_ipc_deadline_from_timeout() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, pos_ipc_deadline_from_timeout(connect_span, &first_deadline));
     NiceMock<Mock_windows> mock_windows;
 
     // Pre-Assert
+    // [Pre-Assert確認_異常系] - GetNamedPipeServerProcessId() が 2 回呼び出されること。
+    // [Pre-Assert手順] - 1 回目は System プロセスの PID 4 を返し、2 回目は失敗 (FALSE) を返す。
     EXPECT_CALL(mock_windows, GetNamedPipeServerProcessId(_, _, _, _, _))
         .WillOnce(Invoke(
             [](const char *, const int, const char *, HANDLE, PULONG server_process_id)
@@ -286,8 +286,6 @@ TEST_F(ipcTransportPipeProtectionTest, ClientRejectsServerOfDifferentUser)
                 SetLastError(ERROR_ACCESS_DENIED);
                 return FALSE;
             }));
-    // [Pre-Assert確認_異常系] - GetNamedPipeServerProcessId() が 2 回呼び出されること。
-    // [Pre-Assert手順] - 1 回目は System プロセスの PID 4 を返し、2 回目は失敗 (FALSE) を返す。
 
     // Act
     pos_ipc_transport_conn *first_conn = nullptr;
@@ -301,16 +299,16 @@ TEST_F(ipcTransportPipeProtectionTest, ClientRejectsServerOfDifferentUser)
     }
 
     pos_ipc_deadline second_deadline{};
-    ASSERT_EQ(CPLAT_OK, pos_ipc_deadline_from_timeout(connect_span, &second_deadline));
     // [状態確認] - pos_ipc_deadline_from_timeout() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, pos_ipc_deadline_from_timeout(connect_span, &second_deadline));
     pos_ipc_transport_conn *second_conn = nullptr;
     const int second_rc = ops_->client_connect(&resolved_, second_deadline, &second_conn, nullptr);
 
     // Assert
     EXPECT_EQ(CPLAT_ERR_PERMISSION_DENIED, first_rc); // [確認_異常系] - 別のユーザーのサーバーへの接続を拒否すること。
     EXPECT_EQ(nullptr, first_conn);                   // [確認_異常系] - 接続ハンドルを返さないこと。
-    EXPECT_EQ(CPLAT_ERR_PERMISSION_DENIED,
-              second_rc);            // [確認_異常系] - サーバーのプロセスを確かめられない接続を拒否すること。
+    // [確認_異常系] - サーバーのプロセスを確かめられない接続を拒否すること。
+    EXPECT_EQ(CPLAT_ERR_PERMISSION_DENIED, second_rc);
     EXPECT_EQ(nullptr, second_conn); // [確認_異常系] - 接続ハンドルを返さないこと。
 }
 

@@ -30,8 +30,8 @@ TEST(docTest, joins_brief_tags_in_source_order)
     char *actual = struct_meta_internal_parse_brief_from_doc(comment, 0);
 
     // Assert
-    EXPECT_STREQ("最初の 説明です。 続きです。\n次の説明です。",
-                 actual); // [確認_正常系] - 2 個の @brief の本文が改行で連結され、注記が含まれないこと。
+    // [確認_正常系] - 2 個の @brief の本文が改行で連結され、注記が含まれないこと。
+    EXPECT_STREQ("最初の 説明です。 続きです。\n次の説明です。", actual);
 
     // Cleanup
     std::free(actual);
@@ -53,8 +53,8 @@ TEST(docTest, ignores_empty_brief_tag)
     char *actual = struct_meta_internal_parse_brief_from_doc(comment, 0);
 
     // Assert
-    EXPECT_STREQ("有効な説明です。",
-                 actual); // [確認_正常系] - 空の @brief が除かれ、本文のある @brief だけが返ること。
+    // [確認_正常系] - 空の @brief が除かれ、本文のある @brief だけが返ること。
+    EXPECT_STREQ("有効な説明です。", actual);
 
     // Cleanup
     std::free(actual);
@@ -77,8 +77,7 @@ TEST(docTest, ignores_non_brief_tags)
     char *actual = struct_meta_internal_parse_brief_from_doc(comment, 0);
 
     // Assert
-    EXPECT_STREQ("正しい説明です。",
-                 actual); // [確認_正常系] - 行頭の @brief だけの本文が返ること。
+    EXPECT_STREQ("正しい説明です。", actual); // [確認_正常系] - 行頭の @brief だけの本文が返ること。
 
     // Cleanup
     std::free(actual);
@@ -100,21 +99,18 @@ TEST(docTest, parses_generic_attributes_and_removes_them_from_brief)
 
     // Assert
     EXPECT_EQ(0, actual.invalid); // [確認_正常系] - actual.invalid が 0 であること。
-    EXPECT_STREQ(
-        "識別子です。",
-        actual
-            .brief); // [確認_正常系] - actual.brief が "識別子です。" であること。(汎用属性の記述が brief から除外されたことの確認)
+    // [確認_正常系] - actual.brief が "識別子です。" であること。(汎用属性の記述が brief から除外されたことの確認)
+    EXPECT_STREQ("識別子です。", actual.brief);
     ASSERT_NE(nullptr, actual.attributes); // [確認_正常系] - actual.attributes が nullptr 以外であること。
-    EXPECT_STREQ("json.name",
-                 actual.attributes->key); // [確認_正常系] - actual.attributes->key が "json.name" であること。
-    EXPECT_STREQ("person_id",
-                 actual.attributes->value);      // [確認_正常系] - actual.attributes->value が "person_id" であること。
+    // [確認_正常系] - actual.attributes->key が "json.name" であること。
+    EXPECT_STREQ("json.name", actual.attributes->key);
+    // [確認_正常系] - actual.attributes->value が "person_id" であること。
+    EXPECT_STREQ("person_id", actual.attributes->value);
     ASSERT_NE(nullptr, actual.attributes->next); // [確認_正常系] - actual.attributes->next が nullptr 以外であること。
-    EXPECT_STREQ(
-        "sample.flag",
-        actual.attributes->next->key); // [確認_正常系] - actual.attributes->next->key が "sample.flag" であること。
-    EXPECT_EQ(nullptr,
-              actual.attributes->next->value); // [確認_正常系] - actual.attributes->next->value が nullptr であること。
+    // [確認_正常系] - actual.attributes->next->key が "sample.flag" であること。
+    EXPECT_STREQ("sample.flag", actual.attributes->next->key);
+    // [確認_正常系] - actual.attributes->next->value が nullptr であること。
+    EXPECT_EQ(nullptr, actual.attributes->next->value);
 }
 
 // 1 つのコメント内で同じ属性名が重複している場合に解析エラーとなることの確認
@@ -132,14 +128,12 @@ TEST(docTest, rejects_duplicate_attributes)
         struct_meta_internal_parse_doc_attrs_from_raw(comment, 1, 20, &diagnostic);
 
     // Assert
-    EXPECT_NE(
-        0, actual.invalid); // [確認_異常系] - actual.invalid が 0 以外であること。(重複する属性が拒否されたことの確認)
-    EXPECT_EQ(
-        20, diagnostic.line); // [確認_異常系] - diagnostic.line が 20 であること。(診断へ行番号が記録されたことの確認)
-    EXPECT_STRNE(
-        "",
-        diagnostic
-            .message); // [確認_異常系] - diagnostic.message が "" 以外であること。(診断へ原因が記録されたことの確認)
+    // [確認_異常系] - actual.invalid が 0 以外であること。(重複する属性が拒否されたことの確認)
+    EXPECT_NE(0, actual.invalid);
+    // [確認_異常系] - diagnostic.line が 20 であること。(診断へ行番号が記録されたことの確認)
+    EXPECT_EQ(20, diagnostic.line);
+    // [確認_異常系] - diagnostic.message が "" 以外であること。(診断へ原因が記録されたことの確認)
+    EXPECT_STRNE("", diagnostic.message);
 }
 
 // 前置コメントと後置コメントの間で同じ属性名が重複している場合に統合時にエラーとなることの確認
@@ -160,10 +154,8 @@ TEST(docTest, rejects_duplicate_attributes_across_comments)
         struct_meta_internal_parse_doc_attrs_choose(prefix, postfix, 21, &diagnostic);
 
     // Assert
-    EXPECT_NE(
-        0,
-        actual
-            .invalid); // [確認_異常系] - actual.invalid が 0 以外であること。(コメントをまたいで重複する属性が拒否されたことの確認)
+    // [確認_異常系] - actual.invalid が 0 以外であること。(コメントをまたいで重複する属性が拒否されたことの確認)
+    EXPECT_NE(0, actual.invalid);
 }
 
 // 廃止された古い JSON 固有コマンドが汎用属性として誤変換されず構文エラーにもならないことの確認
@@ -181,14 +173,10 @@ TEST(docTest, does_not_convert_legacy_json_commands)
         struct_meta_internal_parse_doc_attrs_from_raw(comment, 1, 22, &diagnostic);
 
     // Assert
-    EXPECT_EQ(
-        0,
-        actual
-            .invalid); // [確認_正常系] - actual.invalid が 0 であること。(未知の Doxygen コマンドが汎用属性の構文エラーにならないことの確認)
-    EXPECT_EQ(
-        nullptr,
-        actual
-            .attributes); // [確認_正常系] - actual.attributes が nullptr であること。(廃止した JSON 固有コマンドが属性へ変換されないことの確認)
+    // [確認_正常系] - actual.invalid が 0 であること。(未知の Doxygen コマンドが汎用属性の構文エラーにならないことの確認)
+    EXPECT_EQ(0, actual.invalid);
+    // [確認_正常系] - actual.attributes が nullptr であること。(廃止した JSON 固有コマンドが属性へ変換されないことの確認)
+    EXPECT_EQ(nullptr, actual.attributes);
 }
 
 // 空の属性名や値、空白入りキー、閉じ括弧不足、改行混入などの不正な属性構文が拒否されることの確認
@@ -222,26 +210,16 @@ TEST(docTest, rejects_invalid_attribute_forms)
         struct_meta_internal_parse_doc_attrs_from_raw(multiline, 1, 34, &diagnostic);
 
     // Assert
-    EXPECT_NE(
-        0,
-        empty_key_result
-            .invalid); // [確認_異常系] - empty_key_result.invalid が 0 以外であること。(空の属性名が拒否されたことの確認)
-    EXPECT_NE(
-        0,
-        empty_value_result
-            .invalid); // [確認_異常系] - empty_value_result.invalid が 0 以外であること。(空の属性値が拒否されたことの確認)
-    EXPECT_NE(
-        0,
-        invalid_key_result
-            .invalid); // [確認_異常系] - invalid_key_result.invalid が 0 以外であること。(空白を含む属性名が拒否されたことの確認)
-    EXPECT_NE(
-        0,
-        missing_close_result
-            .invalid); // [確認_異常系] - missing_close_result.invalid が 0 以外であること。(閉じ波括弧が無い属性が拒否されたことの確認)
-    EXPECT_NE(
-        0,
-        multiline_result
-            .invalid); // [確認_異常系] - multiline_result.invalid が 0 以外であること。(改行を含む属性値が拒否されたことの確認)
+    // [確認_異常系] - empty_key_result.invalid が 0 以外であること。(空の属性名が拒否されたことの確認)
+    EXPECT_NE(0, empty_key_result.invalid);
+    // [確認_異常系] - empty_value_result.invalid が 0 以外であること。(空の属性値が拒否されたことの確認)
+    EXPECT_NE(0, empty_value_result.invalid);
+    // [確認_異常系] - invalid_key_result.invalid が 0 以外であること。(空白を含む属性名が拒否されたことの確認)
+    EXPECT_NE(0, invalid_key_result.invalid);
+    // [確認_異常系] - missing_close_result.invalid が 0 以外であること。(閉じ波括弧が無い属性が拒否されたことの確認)
+    EXPECT_NE(0, missing_close_result.invalid);
+    // [確認_異常系] - multiline_result.invalid が 0 以外であること。(改行を含む属性値が拒否されたことの確認)
+    EXPECT_NE(0, multiline_result.invalid);
 }
 
 namespace

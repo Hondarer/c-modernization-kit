@@ -258,14 +258,14 @@ TEST_F(ipcServerTest, StopReturnsTimeoutWhileDrainIsIncompleteThenCompletes)
     // Arrange
     const pos_ipc_endpoint ep = make_endpoint("drain");
     pos_ipc_server *server = nullptr;
-    ASSERT_EQ(CPLAT_OK,
-              pos_ipc_server_create(&ep, nullptr, &server, nullptr)); // [状態確認] - サーバー生成が成功すること。
-    ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodEcho, echo_handler, nullptr));
+    // [状態確認] - サーバー生成が成功すること。
+    ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&ep, nullptr, &server, nullptr));
     // [状態確認] - pos_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodEcho, echo_handler, nullptr));
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_start(server, nullptr)); // [状態確認] - サーバー起動が成功すること。
 
-    ASSERT_EQ(CPLAT_OK, pos_ipc_transport_get_ops(POS_IPC_BACKEND_AF_UNIX, &g_real_ops, nullptr));
     // [状態確認] - pos_ipc_transport_get_ops() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, pos_ipc_transport_get_ops(POS_IPC_BACKEND_AF_UNIX, &g_real_ops, nullptr));
     pos_ipc_transport_ops drain_ops = *g_real_ops;
     drain_ops.reactor_drain = drain_timeout_once;
     const pos_ipc_transport_ops *original_ops = ipc_server_inject_swap_ops(
@@ -276,9 +276,9 @@ TEST_F(ipcServerTest, StopReturnsTimeoutWhileDrainIsIncompleteThenCompletes)
     const int second_rc = pos_ipc_server_stop(server, span_ms(2000), nullptr);
 
     // Assert
-    EXPECT_EQ(CPLAT_ERR_TIMEOUT,
-              first_rc);            // [確認_異常系] - 完了通知を受け取れない間は、停止が CPLAT_ERR_TIMEOUT を返すこと。
-    EXPECT_EQ(CPLAT_OK, second_rc); // [確認_正常系] - 再度の停止が、続きを受け取って成功すること。
+    // [確認_異常系] - 完了通知を受け取れない間は、停止が CPLAT_ERR_TIMEOUT を返すこと。
+    EXPECT_EQ(CPLAT_ERR_TIMEOUT, first_rc);
+    EXPECT_EQ(CPLAT_OK, second_rc);     // [確認_正常系] - 再度の停止が、続きを受け取って成功すること。
     EXPECT_EQ(2, g_drain_calls.load()); // [確認_正常系] - 再度の停止が reactor_drain を呼び直すこと。
 
     // Act_2
@@ -333,8 +333,8 @@ TEST_F(ipcServerTest, ServerCreateSlotsAllocationFailure)
     EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc); // [確認_異常系] - 確保の失敗を CPLAT_ERR_OUT_OF_MEMORY で返すこと。
     EXPECT_EQ(nullptr, server);             // [確認_異常系] - サーバーを返さないこと。
     EXPECT_EQ(4U, record.allocated.size()); // [確認_異常系] - サーバーと、ほかの 3 つの calloc() が成功していること。
-    EXPECT_TRUE(all_allocations_freed_once(
-        record)); // [確認_異常系] - 成功した calloc() の領域が、それぞれ 1 回ずつ解放されること。
+    // [確認_異常系] - 成功した calloc() の領域が、それぞれ 1 回ずつ解放されること。
+    EXPECT_TRUE(all_allocations_freed_once(record));
 }
 
 // サーバーの work_queue の確保に失敗した場合に、CPLAT_ERR_OUT_OF_MEMORY を返し、確保済みの領域を解放することを確認する。
@@ -358,8 +358,8 @@ TEST_F(ipcServerTest, ServerCreateWorkQueueAllocationFailure)
     EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc); // [確認_異常系] - 確保の失敗を CPLAT_ERR_OUT_OF_MEMORY で返すこと。
     EXPECT_EQ(nullptr, server);             // [確認_異常系] - サーバーを返さないこと。
     EXPECT_EQ(4U, record.allocated.size()); // [確認_異常系] - サーバーと、ほかの 3 つの calloc() が成功していること。
-    EXPECT_TRUE(all_allocations_freed_once(
-        record)); // [確認_異常系] - 成功した calloc() の領域が、それぞれ 1 回ずつ解放されること。
+    // [確認_異常系] - 成功した calloc() の領域が、それぞれ 1 回ずつ解放されること。
+    EXPECT_TRUE(all_allocations_freed_once(record));
 }
 
 // サーバーの worker_threads の確保に失敗した場合に、CPLAT_ERR_OUT_OF_MEMORY を返し、確保済みの領域を解放することを確認する。
@@ -383,8 +383,8 @@ TEST_F(ipcServerTest, ServerCreateWorkerThreadsAllocationFailure)
     EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc); // [確認_異常系] - 確保の失敗を CPLAT_ERR_OUT_OF_MEMORY で返すこと。
     EXPECT_EQ(nullptr, server);             // [確認_異常系] - サーバーを返さないこと。
     EXPECT_EQ(4U, record.allocated.size()); // [確認_異常系] - サーバーと、ほかの 3 つの calloc() が成功していること。
-    EXPECT_TRUE(all_allocations_freed_once(
-        record)); // [確認_異常系] - 成功した calloc() の領域が、それぞれ 1 回ずつ解放されること。
+    // [確認_異常系] - 成功した calloc() の領域が、それぞれ 1 回ずつ解放されること。
+    EXPECT_TRUE(all_allocations_freed_once(record));
 }
 
 // サーバーの worker_ctxs の確保に失敗した場合に、CPLAT_ERR_OUT_OF_MEMORY を返し、確保済みの領域を解放することを確認する。
@@ -408,8 +408,8 @@ TEST_F(ipcServerTest, ServerCreateWorkerCtxsAllocationFailure)
     EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc); // [確認_異常系] - 確保の失敗を CPLAT_ERR_OUT_OF_MEMORY で返すこと。
     EXPECT_EQ(nullptr, server);             // [確認_異常系] - サーバーを返さないこと。
     EXPECT_EQ(4U, record.allocated.size()); // [確認_異常系] - サーバーと、ほかの 3 つの calloc() が成功していること。
-    EXPECT_TRUE(all_allocations_freed_once(
-        record)); // [確認_異常系] - 成功した calloc() の領域が、それぞれ 1 回ずつ解放されること。
+    // [確認_異常系] - 成功した calloc() の領域が、それぞれ 1 回ずつ解放されること。
+    EXPECT_TRUE(all_allocations_freed_once(record));
 }
 
 // ワーカーの応答バッファーの確保に失敗した場合に、CPLAT_ERR_OUT_OF_MEMORY を返し、リスナーを開かずに後始末することを確認する。
@@ -420,10 +420,10 @@ TEST_F(ipcServerTest, ServerStartResponseBufferAllocationFailure)
     pos_ipc_server_options options{};
     options.worker_count = 2U;
     pos_ipc_server *server = nullptr;
-    ASSERT_EQ(CPLAT_OK,
-              pos_ipc_server_create(&ep, &options, &server, nullptr)); // [状態確認] - サーバー生成が成功すること。
-    ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodEcho, echo_handler, nullptr));
+    // [状態確認] - サーバー生成が成功すること。
+    ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&ep, &options, &server, nullptr));
     // [状態確認] - pos_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodEcho, echo_handler, nullptr));
     NiceMock<Mock_stdlib> mock_stdlib;
     AllocationRecord record;
 
@@ -440,24 +440,23 @@ TEST_F(ipcServerTest, ServerStartResponseBufferAllocationFailure)
         allocated_at_failure = record.allocated.size();
     }
     pos_ipc_server *other = nullptr;
-    ASSERT_EQ(CPLAT_OK,
-              pos_ipc_server_create(&ep, nullptr, &other, nullptr)); // [状態確認] - 別のサーバーを生成できること。
+    // [状態確認] - 別のサーバーを生成できること。
+    ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&ep, nullptr, &other, nullptr));
     const int other_rc = pos_ipc_server_start(other, nullptr);
     pos_ipc_server_dispose(other); // [手順] - 別のサーバーを停止して破棄する。
     const int retry_rc = pos_ipc_server_start(server, nullptr);
 
     // Assert
     EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc); // [確認_異常系] - 確保の失敗を CPLAT_ERR_OUT_OF_MEMORY で返すこと。
-    EXPECT_EQ(
-        1U, allocated_at_failure); // [確認_異常系] - 失敗の前に、1 つ目のワーカーの応答バッファーが確保されていること。
-    EXPECT_EQ(
-        CPLAT_OK,
-        other_rc); // [確認_異常系] - リスナーを開いていないため、同じエンドポイントで別のサーバーを起動できること。
+    // [確認_異常系] - 失敗の前に、1 つ目のワーカーの応答バッファーが確保されていること。
+    EXPECT_EQ(1U, allocated_at_failure);
+    // [確認_異常系] - リスナーを開いていないため、同じエンドポイントで別のサーバーを起動できること。
+    EXPECT_EQ(CPLAT_OK, other_rc);
     EXPECT_EQ(CPLAT_OK, retry_rc); // [確認_正常系] - 次の起動が成功すること。
 
     pos_ipc_server_dispose(server);
-    EXPECT_TRUE(all_allocations_freed_once(
-        record)); // [確認_異常系] - 確保した応答バッファーが、それぞれ 1 回ずつ解放されること。
+    // [確認_異常系] - 確保した応答バッファーが、それぞれ 1 回ずつ解放されること。
+    EXPECT_TRUE(all_allocations_freed_once(record));
 }
 
 // 要求のペイロードの確保に失敗した場合に、ペイロードを読み捨ててからクライアントへ CPLAT_ERR_OUT_OF_MEMORY を返し、接続の枠を解放することを確認する。
@@ -470,12 +469,12 @@ TEST_F(ipcServerTest, FinishHeaderPayloadAllocationFailure)
     pos_ipc_server *server = nullptr;
     NiceMock<Mock_stdlib> mock_stdlib;
     AllocationRecord record;
-    ASSERT_EQ(CPLAT_OK,
-              pos_ipc_server_create(&ep, &options, &server, nullptr)); // [状態確認] - サーバー生成が成功すること。
-    ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodEcho, echo_handler, nullptr));
+    // [状態確認] - サーバー生成が成功すること。
+    ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&ep, &options, &server, nullptr));
     // [状態確認] - pos_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
-    ASSERT_EQ(CPLAT_OK, pos_ipc_transport_get_ops(POS_IPC_BACKEND_AF_UNIX, &g_real_ops, nullptr));
+    ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodEcho, echo_handler, nullptr));
     // [状態確認] - pos_ipc_transport_get_ops() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, pos_ipc_transport_get_ops(POS_IPC_BACKEND_AF_UNIX, &g_real_ops, nullptr));
     pos_ipc_transport_ops counting_ops = *g_real_ops;
     counting_ops.conn_recv_some = recv_some_counting;
     counting_ops.conn_close = close_recording;
@@ -499,12 +498,12 @@ TEST_F(ipcServerTest, FinishHeaderPayloadAllocationFailure)
                                       &response_len, nullptr, span_ms(2000), nullptr);
 
     // Assert
-    EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY,
-              rc); // [確認_異常系] - サーバーの確保の失敗を、IPC 層の結果 CPLAT_ERR_OUT_OF_MEMORY で返すこと。
-    EXPECT_EQ(POS_IPC_FRAME_HEADER_SIZE + large_request.size(),
-              g_received_at_first_close.load()); // [確認_異常系] - サーバーが、要求を最後まで受け取ってから閉じること。
-    EXPECT_EQ(CPLAT_OK, retry_rc);               // [確認_正常系] - 接続の枠が解放され、次の要求が成功すること。
-    EXPECT_EQ(sizeof(request), response_len);    // [確認_正常系] - 次の要求の応答長が一致すること。
+    // [確認_異常系] - サーバーの確保の失敗を、IPC 層の結果 CPLAT_ERR_OUT_OF_MEMORY で返すこと。
+    EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc);
+    // [確認_異常系] - サーバーが、要求を最後まで受け取ってから閉じること。
+    EXPECT_EQ(POS_IPC_FRAME_HEADER_SIZE + large_request.size(), g_received_at_first_close.load());
+    EXPECT_EQ(CPLAT_OK, retry_rc);            // [確認_正常系] - 接続の枠が解放され、次の要求が成功すること。
+    EXPECT_EQ(sizeof(request), response_len); // [確認_正常系] - 次の要求の応答長が一致すること。
 
     pos_ipc_server_dispose(server);
 }

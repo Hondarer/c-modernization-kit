@@ -59,6 +59,8 @@ TEST(fileTest, save_returns_error_when_close_fails)
     std::string path = testing::TempDir() + "jsonFileTest_close.json"; // [状態] - 書き込み先の一時ファイルを決める。
 
     // Pre-Assert
+    // [Pre-Assert確認_異常系] - cplat_fclose() が 1 回呼び出されること。
+    // [Pre-Assert手順] - 実関数で閉じてから EOF を返す。
     EXPECT_CALL(mock_cplat, cplat_fclose(_, _))
         .WillOnce(Invoke(
             [](FILE *stream, cplat_error *detail_out) -> int
@@ -66,15 +68,13 @@ TEST(fileTest, save_returns_error_when_close_fails)
                 (void)delegate_real_cplat_fclose(stream, detail_out);
                 return EOF;
             }));
-    // [Pre-Assert確認_異常系] - cplat_fclose() が 1 回呼び出されること。
-    // [Pre-Assert手順] - 実関数で閉じてから EOF を返す。
 
     // Act
     int ret = struct_meta_json_file_save(&kDescriptor, &sample, path.c_str()); // [手順] - JSON を保存する。
 
     // Assert
-    EXPECT_EQ(CPLAT_ERR_UNKNOWN,
-              ret); // [確認_異常系] - struct_meta_json_file_save() の戻り値が CPLAT_ERR_UNKNOWN であること。
+    // [確認_異常系] - struct_meta_json_file_save() の戻り値が CPLAT_ERR_UNKNOWN であること。
+    EXPECT_EQ(CPLAT_ERR_UNKNOWN, ret);
 
     // Cleanup
     (void)std::remove(path.c_str());

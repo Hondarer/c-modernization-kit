@@ -54,8 +54,8 @@ TEST_F(calcbaseDivideTest, test_divide_by_zero)
         calcbase_divide(10, 0, &result); // [手順] - ゼロ除算となる 10 と 0 を指定して calcbase_divide() を呼び出す。
 
     // Assert
-    EXPECT_EQ(CALC_ERR_INVALID_ARGUMENT,
-              actual_ret); // [確認_異常系] - calcbase_divide() の戻り値が CALC_ERR_INVALID_ARGUMENT であること。
+    // [確認_異常系] - calcbase_divide() の戻り値が CALC_ERR_INVALID_ARGUMENT であること。
+    EXPECT_EQ(CALC_ERR_INVALID_ARGUMENT, actual_ret);
 }
 
 // calcbase_divide(-12, 4) が -3 を返すことの確認
@@ -88,6 +88,6 @@ TEST_F(calcbaseDivideTest, test_null_result)
         calcbase_divide(20, 4, nullptr); // [手順] - 20 と 4、出力先に nullptr を指定して calcbase_divide() を呼び出す。
 
     // Assert
-    EXPECT_EQ(CALC_ERR_INVALID_ARGUMENT,
-              actual_ret); // [確認_異常系] - calcbase_divide() の戻り値が CALC_ERR_INVALID_ARGUMENT であること。
+    // [確認_異常系] - calcbase_divide() の戻り値が CALC_ERR_INVALID_ARGUMENT であること。
+    EXPECT_EQ(CALC_ERR_INVALID_ARGUMENT, actual_ret);
 }

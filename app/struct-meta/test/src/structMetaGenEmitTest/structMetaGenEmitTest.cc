@@ -114,8 +114,8 @@ TEST(structMetaGenEmitTest, returns_one_when_name_is_too_long)
 
     // Assert
     EXPECT_EQ(1, ret); // [確認_異常系] - struct_meta_gen_emit() の戻り値が 1 であること。
-    EXPECT_NE(std::string::npos, errors.find("生成コードの名前が長すぎます: long_sample." + long_field));
     // [確認_異常系] - 標準エラー出力へ構造体名とフィールド名を添えた診断を出すこと。
+    EXPECT_NE(std::string::npos, errors.find("生成コードの名前が長すぎます: long_sample." + long_field));
 
     // Cleanup
     struct_meta_catalog_destroy(catalog);
@@ -136,9 +136,9 @@ TEST(structMetaGenEmitTest, returns_one_when_source_write_fails)
         NiceMock<Mock_stdio> mock_stdio; // [状態] - 生成 C ソースの fflush() が失敗する条件を用意する。
 
         // Pre-Assert
-        EXPECT_CALL(mock_stdio, fflush(_, _, _, _)).WillOnce(Return(EOF));
         // [Pre-Assert確認_異常系] - fflush() が生成 C ソースに対して 1 回だけ呼び出されること。(ヘッダーへ進まないことの確認)
         // [Pre-Assert手順] - fflush() から EOF を返す。
+        EXPECT_CALL(mock_stdio, fflush(_, _, _, _)).WillOnce(Return(EOF));
 
         // Act
         testing::internal::CaptureStderr();
@@ -147,8 +147,8 @@ TEST(structMetaGenEmitTest, returns_one_when_source_write_fails)
 
         // Assert
         EXPECT_EQ(1, ret); // [確認_異常系] - struct_meta_gen_emit() の戻り値が 1 であること。
-        EXPECT_NE(std::string::npos, errors.find("出力ファイルへ書き込めません: " + paths.c_path));
         // [確認_異常系] - 標準エラー出力へ書き込めなかった C ソースのパスを出すこと。
+        EXPECT_NE(std::string::npos, errors.find("出力ファイルへ書き込めません: " + paths.c_path));
     }
 
     {
@@ -157,9 +157,9 @@ TEST(structMetaGenEmitTest, returns_one_when_source_write_fails)
         NiceMock<Mock_stdio> mock_stdio; // [状態] - 生成 C ソースの ferror() がエラーを示す条件を用意する。
 
         // Pre-Assert
-        EXPECT_CALL(mock_stdio, ferror(_, _, _, _)).WillOnce(Return(1));
         // [Pre-Assert確認_異常系] - ferror() が生成 C ソースに対して 1 回だけ呼び出されること。(ヘッダーへ進まないことの確認)
         // [Pre-Assert手順] - ferror() から 1 を返す。
+        EXPECT_CALL(mock_stdio, ferror(_, _, _, _)).WillOnce(Return(1));
 
         // Act
         testing::internal::CaptureStderr();
@@ -168,8 +168,8 @@ TEST(structMetaGenEmitTest, returns_one_when_source_write_fails)
 
         // Assert
         EXPECT_EQ(1, ret); // [確認_異常系] - struct_meta_gen_emit() の戻り値が 1 であること。
-        EXPECT_NE(std::string::npos, errors.find("出力ファイルへ書き込めません: " + paths.c_path));
         // [確認_異常系] - 標準エラー出力へ書き込めなかった C ソースのパスを出すこと。
+        EXPECT_NE(std::string::npos, errors.find("出力ファイルへ書き込めません: " + paths.c_path));
     }
 
     {
@@ -178,9 +178,9 @@ TEST(structMetaGenEmitTest, returns_one_when_source_write_fails)
         NiceMock<Mock_stdio> mock_stdio; // [状態] - 生成 C ソースの fclose() が失敗する条件を用意する。
 
         // Pre-Assert
-        EXPECT_CALL(mock_stdio, fclose(_, _, _, _)).WillOnce(Invoke(close_then_fail));
         // [Pre-Assert確認_異常系] - fclose() が生成 C ソースに対して 1 回だけ呼び出されること。(ヘッダーへ進まないことの確認)
         // [Pre-Assert手順] - 実関数で閉じてから EOF を返す。
+        EXPECT_CALL(mock_stdio, fclose(_, _, _, _)).WillOnce(Invoke(close_then_fail));
 
         // Act
         testing::internal::CaptureStderr();
@@ -189,8 +189,8 @@ TEST(structMetaGenEmitTest, returns_one_when_source_write_fails)
 
         // Assert
         EXPECT_EQ(1, ret); // [確認_異常系] - struct_meta_gen_emit() の戻り値が 1 であること。
-        EXPECT_NE(std::string::npos, errors.find("出力ファイルへ書き込めません: " + paths.c_path));
         // [確認_異常系] - 標準エラー出力へ書き込めなかった C ソースのパスを出すこと。
+        EXPECT_NE(std::string::npos, errors.find("出力ファイルへ書き込めません: " + paths.c_path));
     }
 
     // Cleanup
@@ -212,9 +212,9 @@ TEST(structMetaGenEmitTest, returns_one_when_header_write_fails)
         NiceMock<Mock_stdio> mock_stdio; // [状態] - 生成ヘッダーの fflush() が失敗する条件を用意する。
 
         // Pre-Assert
-        EXPECT_CALL(mock_stdio, fflush(_, _, _, _)).WillOnce(Invoke(delegate_real_fflush)).WillOnce(Return(EOF));
         // [Pre-Assert確認_異常系] - fflush() が生成 C ソースと生成ヘッダーの順に 1 回ずつ呼び出されること。
         // [Pre-Assert手順] - 生成 C ソースでは実関数へ委譲し、生成ヘッダーでは EOF を返す。
+        EXPECT_CALL(mock_stdio, fflush(_, _, _, _)).WillOnce(Invoke(delegate_real_fflush)).WillOnce(Return(EOF));
 
         // Act
         testing::internal::CaptureStderr();
@@ -223,8 +223,8 @@ TEST(structMetaGenEmitTest, returns_one_when_header_write_fails)
 
         // Assert
         EXPECT_EQ(1, ret); // [確認_異常系] - struct_meta_gen_emit() の戻り値が 1 であること。
-        EXPECT_NE(std::string::npos, errors.find("出力ファイルへ書き込めません: " + paths.h_path));
         // [確認_異常系] - 標準エラー出力へ書き込めなかったヘッダーのパスを出すこと。
+        EXPECT_NE(std::string::npos, errors.find("出力ファイルへ書き込めません: " + paths.h_path));
     }
 
     {
@@ -233,9 +233,9 @@ TEST(structMetaGenEmitTest, returns_one_when_header_write_fails)
         NiceMock<Mock_stdio> mock_stdio; // [状態] - 生成ヘッダーの ferror() がエラーを示す条件を用意する。
 
         // Pre-Assert
-        EXPECT_CALL(mock_stdio, ferror(_, _, _, _)).WillOnce(Invoke(delegate_real_ferror)).WillOnce(Return(1));
         // [Pre-Assert確認_異常系] - ferror() が生成 C ソースと生成ヘッダーの順に 1 回ずつ呼び出されること。
         // [Pre-Assert手順] - 生成 C ソースでは実関数へ委譲し、生成ヘッダーでは 1 を返す。
+        EXPECT_CALL(mock_stdio, ferror(_, _, _, _)).WillOnce(Invoke(delegate_real_ferror)).WillOnce(Return(1));
 
         // Act
         testing::internal::CaptureStderr();
@@ -244,8 +244,8 @@ TEST(structMetaGenEmitTest, returns_one_when_header_write_fails)
 
         // Assert
         EXPECT_EQ(1, ret); // [確認_異常系] - struct_meta_gen_emit() の戻り値が 1 であること。
-        EXPECT_NE(std::string::npos, errors.find("出力ファイルへ書き込めません: " + paths.h_path));
         // [確認_異常系] - 標準エラー出力へ書き込めなかったヘッダーのパスを出すこと。
+        EXPECT_NE(std::string::npos, errors.find("出力ファイルへ書き込めません: " + paths.h_path));
     }
 
     {
@@ -254,11 +254,11 @@ TEST(structMetaGenEmitTest, returns_one_when_header_write_fails)
         NiceMock<Mock_stdio> mock_stdio; // [状態] - 生成ヘッダーの fclose() が失敗する条件を用意する。
 
         // Pre-Assert
+        // [Pre-Assert確認_異常系] - fclose() が生成 C ソースと生成ヘッダーの順に 1 回ずつ呼び出されること。
+        // [Pre-Assert手順] - 生成 C ソースでは実関数へ委譲し、生成ヘッダーでは実関数で閉じてから EOF を返す。
         EXPECT_CALL(mock_stdio, fclose(_, _, _, _))
             .WillOnce(Invoke(delegate_real_fclose))
             .WillOnce(Invoke(close_then_fail));
-        // [Pre-Assert確認_異常系] - fclose() が生成 C ソースと生成ヘッダーの順に 1 回ずつ呼び出されること。
-        // [Pre-Assert手順] - 生成 C ソースでは実関数へ委譲し、生成ヘッダーでは実関数で閉じてから EOF を返す。
 
         // Act
         testing::internal::CaptureStderr();
@@ -267,8 +267,8 @@ TEST(structMetaGenEmitTest, returns_one_when_header_write_fails)
 
         // Assert
         EXPECT_EQ(1, ret); // [確認_異常系] - struct_meta_gen_emit() の戻り値が 1 であること。
-        EXPECT_NE(std::string::npos, errors.find("出力ファイルへ書き込めません: " + paths.h_path));
         // [確認_異常系] - 標準エラー出力へ書き込めなかったヘッダーのパスを出すこと。
+        EXPECT_NE(std::string::npos, errors.find("出力ファイルへ書き込めません: " + paths.h_path));
     }
 
     // Cleanup
@@ -295,18 +295,17 @@ TEST(structMetaGenEmitTest, duplicate_member_header_fails_before_emit)
     int ret = struct_meta_catalog_create_from_header_text(header, strlen(header), &catalog, &diagnostic);
 
     // Assert
-    EXPECT_EQ(
-        CPLAT_ERR_CORRUPT_DESCRIPTOR,
-        ret); // [確認_異常系] - struct_meta_catalog_create_from_header_text() の戻り値が CPLAT_ERR_CORRUPT_DESCRIPTOR であること。
+    // [確認_異常系] - struct_meta_catalog_create_from_header_text() の戻り値が CPLAT_ERR_CORRUPT_DESCRIPTOR であること。
+    EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, ret);
     EXPECT_EQ(nullptr, catalog); // [確認_異常系] - カタログが作られず、生成へ進まないこと。
     /*
      * 2 つ目の "int value;" の字面は 4 行目である。フィールド規則は、フィールド名の字句の位置
      * (bison の位置情報) を記録するため、診断の行も 4 行目になる。
      */
     EXPECT_EQ(4, diagnostic.line); // [確認_異常系] - diagnostic.line が 2 つ目のメンバーの source の行 (4) であること。
-    EXPECT_NE(nullptr, strstr(diagnostic.message,
-                              "メンバー名が重複しています")); // [確認_異常系] - 診断の文面に重複の説明があること。
-    EXPECT_NE(nullptr, strstr(diagnostic.message, "value"));  // [確認_異常系] - 診断の文面にメンバー名があること。
-    EXPECT_NE(nullptr,
-              strstr(diagnostic.message, "duplicate_probe")); // [確認_異常系] - 診断の文面に構造体名があること。
+    // [確認_異常系] - 診断の文面に重複の説明があること。
+    EXPECT_NE(nullptr, strstr(diagnostic.message, "メンバー名が重複しています"));
+    EXPECT_NE(nullptr, strstr(diagnostic.message, "value")); // [確認_異常系] - 診断の文面にメンバー名があること。
+    // [確認_異常系] - 診断の文面に構造体名があること。
+    EXPECT_NE(nullptr, strstr(diagnostic.message, "duplicate_probe"));
 }

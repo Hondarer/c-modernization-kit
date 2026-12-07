@@ -74,16 +74,16 @@ TEST(string_catalog_filter_sampleTest, worker_stops_when_wait_fails)
     ASSERT_NE(nullptr, hook_entry);                  // [状態確認] - フックを登録できること。
     ASSERT_EQ(CPLAT_OK, cplat_tracer_start(tracer)); // [状態確認] - トレーサーを開始できること。
     sample_worker_trace_set_tracer(tracer);          // [状態] - ワーカーのトレースの出力先を設定する。
-    ASSERT_EQ(CPLAT_OK,
-              test_filter_sample_prepare_worker_sync()); // [状態確認] - ワーカーの同期オブジェクトを用意できること。
+    // [状態確認] - ワーカーの同期オブジェクトを用意できること。
+    ASSERT_EQ(CPLAT_OK, test_filter_sample_prepare_worker_sync());
 
     // Pre-Assert
+    // [Pre-Assert確認_異常系] - cplat_condvar_wait() が間隔 500 ms を指定して 1 回だけ呼び出されること。(失敗の後に待機を繰り返さないことの確認)
+    // [Pre-Assert手順] - cplat_condvar_wait() から CPLAT_ERR_UNKNOWN を返す。
     EXPECT_CALL(mock_cplat,
                 cplat_condvar_wait(
                     _, _, Truly([](cplat_timespan value) { return value.tv_sec == 0 && value.tv_nsec == 500000000; })))
         .WillOnce(Return(CPLAT_ERR_UNKNOWN));
-    // [Pre-Assert確認_異常系] - cplat_condvar_wait() が間隔 500 ms を指定して 1 回だけ呼び出されること。(失敗の後に待機を繰り返さないことの確認)
-    // [Pre-Assert手順] - cplat_condvar_wait() から CPLAT_ERR_UNKNOWN を返す。
 
     // Act
     test_filter_sample_run_worker(3U, 500U); // [手順] - ワーカー 3 の本体を実行する。
@@ -100,21 +100,13 @@ TEST(string_catalog_filter_sampleTest, worker_stops_when_wait_fails)
         }
     }
     EXPECT_EQ(1U, error_count); // [確認_異常系] - ERROR のトレースが 1 件であること。
-    EXPECT_NE(
-        std::string::npos,
-        error_message.find(
-            "3")); // [確認_異常系] - "3" を探した error_message.find() の戻り値が std::string::npos 以外であること。(ERROR のトレースにワーカーの番号が含まれることの確認)
-    EXPECT_NE(
-        std::string::npos,
-        error_message.find(
-            "=" +
-            std::to_string(
-                CPLAT_ERR_UNKNOWN))); // [確認_異常系] - "=" と CPLAT_ERR_UNKNOWN の数値を連結した文字列を探した error_message.find() の戻り値が std::string::npos 以外であること。(ERROR のトレースに結果コードが含まれることの確認)
-    ASSERT_FALSE(traces.empty());     // [確認_異常系] - traces.empty() の戻り値が false であること。
-    EXPECT_EQ(
-        CPLAT_TRACE_LEVEL_INFO,
-        traces.back()
-            .level); // [確認_異常系] - traces.back().level が CPLAT_TRACE_LEVEL_INFO であること。(待機の失敗の後もワーカーの停止のトレースを出すことの確認)
+    // [確認_異常系] - "3" を探した error_message.find() の戻り値が std::string::npos 以外であること。(ERROR のトレースにワーカーの番号が含まれることの確認)
+    EXPECT_NE(std::string::npos, error_message.find("3"));
+    // [確認_異常系] - "=" と CPLAT_ERR_UNKNOWN の数値を連結した文字列を探した error_message.find() の戻り値が std::string::npos 以外であること。(ERROR のトレースに結果コードが含まれることの確認)
+    EXPECT_NE(std::string::npos, error_message.find("=" + std::to_string(CPLAT_ERR_UNKNOWN)));
+    ASSERT_FALSE(traces.empty()); // [確認_異常系] - traces.empty() の戻り値が false であること。
+    // [確認_異常系] - traces.back().level が CPLAT_TRACE_LEVEL_INFO であること。(待機の失敗の後もワーカーの停止のトレースを出すことの確認)
+    EXPECT_EQ(CPLAT_TRACE_LEVEL_INFO, traces.back().level);
 
     // Cleanup
     test_filter_sample_dispose_worker_sync();
@@ -140,8 +132,8 @@ TEST(string_catalog_filter_sampleTest, start_rejects_interval_over_int_max)
             })); // [状態] - 表示の関数へ渡された文面を記録する。
 
     // Pre-Assert
-    EXPECT_CALL(mock_cplat, cplat_thread_create(_, _, _)).Times(0);
     // [Pre-Assert確認_異常系] - cplat_thread_create() が呼び出されないこと。
+    EXPECT_CALL(mock_cplat, cplat_thread_create(_, _, _)).Times(0);
 
     // Act
     test_filter_sample_command_start(nullptr, arg); // [手順] - start コマンドの処理を呼び出す。
@@ -149,8 +141,8 @@ TEST(string_catalog_filter_sampleTest, start_rejects_interval_over_int_max)
     // Assert
     ASSERT_EQ(1U, prints.size());                                     // [確認_異常系] - 表示が 1 件であること。
     EXPECT_EQ(CPLAT_PINNED_PROMPT_CHANNEL_STDERR, prints[0].channel); // [確認_異常系] - STDERR のチャネルへ出すこと。
-    EXPECT_NE(std::string::npos, prints[0].text.find("間隔ミリ秒は 1 以上"));
     // [確認_異常系] - 間隔の範囲を示す文面であること。
+    EXPECT_NE(std::string::npos, prints[0].text.find("間隔ミリ秒は 1 以上"));
 }
 
 // 行の状態を取得できない場合に、代替の表示を STDOUT のチャネルへ出して説明の表示を飛ばすことの確認
@@ -164,12 +156,12 @@ TEST(string_catalog_filter_sampleTest, print_filter_lines_reports_line_error_fai
     const char expression[] = "key == SAMPLE_WORKER_TRACE_KEY_JOB_FAILED";
     std::size_t invalid_count = 0U;
     std::memcpy(rows[0], expression, sizeof(expression));
+    // [状態確認] - 条件式 1 行のフィルター オブジェクトをコンパイルできること。
     ASSERT_EQ(CPLAT_OK, cplat_string_catalog_filter_compile(&rows[0][0], 1U, kLineWidth, kLineCapacity, image,
                                                             kImageSize, nullptr, 0U, &invalid_count));
-    // [状態確認] - 条件式 1 行のフィルター オブジェクトをコンパイルできること。
     cplat_string_catalog_filter_slot *slot = nullptr;
-    ASSERT_EQ(CPLAT_OK, sample_worker_trace_create_filter(nullptr, kLineCapacity, kLineWidth, &slot));
     // [状態確認] - 説明の取得に使うスロットを作成できること。
+    ASSERT_EQ(CPLAT_OK, sample_worker_trace_create_filter(nullptr, kLineCapacity, kLineWidth, &slot));
     ON_CALL(mock_cplat, cplat_pinned_prompt_printf(_, _, _))
         .WillByDefault(Invoke(
             [&prints](cplat_pinned_prompt *, cplat_pinned_prompt_channel channel, const char *text) -> int
@@ -179,12 +171,12 @@ TEST(string_catalog_filter_sampleTest, print_filter_lines_reports_line_error_fai
             })); // [状態] - 表示の関数へ渡された文面を記録する。
 
     // Pre-Assert
-    EXPECT_CALL(mock_cplat, cplat_string_catalog_filter_slot_get_line_error(slot, 0U, _))
-        .WillOnce(Return(CPLAT_ERR_INVALID_ARGUMENT));
     // [Pre-Assert確認_異常系] - cplat_string_catalog_filter_slot_get_line_error() が 1 行目を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_string_catalog_filter_slot_get_line_error() から CPLAT_ERR_INVALID_ARGUMENT を返す。
-    EXPECT_CALL(mock_cplat, cplat_string_catalog_filter_slot_describe_line(_, _, _, _)).Times(0);
+    EXPECT_CALL(mock_cplat, cplat_string_catalog_filter_slot_get_line_error(slot, 0U, _))
+        .WillOnce(Return(CPLAT_ERR_INVALID_ARGUMENT));
     // [Pre-Assert確認_異常系] - 説明の取得を呼び出さないこと。
+    EXPECT_CALL(mock_cplat, cplat_string_catalog_filter_slot_describe_line(_, _, _, _)).Times(0);
 
     // Act
     test_filter_sample_print_filter_lines(nullptr, image, kImageSize, slot); // [手順] - 条件式の表示を呼び出す。
@@ -192,15 +184,11 @@ TEST(string_catalog_filter_sampleTest, print_filter_lines_reports_line_error_fai
     // Assert
     ASSERT_EQ(1U, prints.size());                                     // [確認_異常系] - 表示が 1 件であること。
     EXPECT_EQ(CPLAT_PINNED_PROMPT_CHANNEL_STDOUT, prints[0].channel); // [確認_異常系] - STDOUT のチャネルへ出すこと。
-    EXPECT_NE(
-        std::string::npos,
-        prints[0].text.find(
-            "<状態を取得できません (結果コード=" + std::to_string(CPLAT_ERR_INVALID_ARGUMENT) +
-            ")>")); // [確認_異常系] - "<状態を取得できません (結果コード=" と CPLAT_ERR_INVALID_ARGUMENT の数値と ")>" を連結した文字列を探した prints[0].text.find() の戻り値が std::string::npos 以外であること。(代替の表示に結果コードが含まれることの確認)
-    EXPECT_NE(
-        std::string::npos,
-        prints[0].text.find(
-            expression)); // [確認_異常系] - expression を探した prints[0].text.find() の戻り値が std::string::npos 以外であること。(代替の表示に条件式が含まれることの確認)
+    // [確認_異常系] - "<状態を取得できません (結果コード=" と CPLAT_ERR_INVALID_ARGUMENT の数値と ")>" を連結した文字列を探した prints[0].text.find() の戻り値が std::string::npos 以外であること。(代替の表示に結果コードが含まれることの確認)
+    EXPECT_NE(std::string::npos, prints[0].text.find("<状態を取得できません (結果コード=" +
+                                                     std::to_string(CPLAT_ERR_INVALID_ARGUMENT) + ")>"));
+    // [確認_異常系] - expression を探した prints[0].text.find() の戻り値が std::string::npos 以外であること。(代替の表示に条件式が含まれることの確認)
+    EXPECT_NE(std::string::npos, prints[0].text.find(expression));
 
     // Cleanup
     cplat_string_catalog_filter_slot_dispose(&slot);
