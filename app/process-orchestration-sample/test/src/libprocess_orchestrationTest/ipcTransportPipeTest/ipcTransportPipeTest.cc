@@ -4,6 +4,7 @@
 
     #define _HAS_STD_BYTE 0
     #include <testfw.h>
+    #include <mock_cplat.h>
     #include <mock_stdlib.h>
     #include <mock_windows.h>
 
@@ -14,6 +15,7 @@
 
     #include <algorithm>
     #include <atomic>
+    #include <chrono>
     #include <cstdio>
     #include <memory>
     #include <mutex>
@@ -68,6 +70,27 @@ BOOL gqcs_timed_out(const char *, const int, const char *, HANDLE, LPDWORD, PULO
 {
     *overlapped = NULL;
     SetLastError(WAIT_TIMEOUT);
+    return FALSE;
+}
+
+// パイプのインスタンスの作成の失敗を返す。
+HANDLE create_named_pipe_fails(const char *, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, LPSECURITY_ATTRIBUTES)
+{
+    SetLastError(ERROR_NOT_ENOUGH_MEMORY);
+    return INVALID_HANDLE_VALUE;
+}
+
+// ConnectNamedPipe の前にクライアントが接続済みだった場合の結果 (ERROR_PIPE_CONNECTED) を返す。
+BOOL connect_named_pipe_already_connected(const char *, const int, const char *, HANDLE, LPOVERLAPPED)
+{
+    SetLastError(ERROR_PIPE_CONNECTED);
+    return FALSE;
+}
+
+// 完了通知の投入の失敗を返す。
+BOOL post_completion_fails(const char *, const int, const char *, HANDLE, DWORD, ULONG_PTR, LPOVERLAPPED)
+{
+    SetLastError(ERROR_NOT_ENOUGH_MEMORY);
     return FALSE;
 }
 
@@ -175,6 +198,69 @@ class ipcTransportPipeTest : public ::testing::Test
     }
 
     // [サブ手順終了]
+
+    // 受け付けの再開に失敗した後の回復を観測した結果。
+    struct RecoveryResult
+    {
+        int first_wait_rc = CPLAT_ERR_UNKNOWN;
+        size_t first_count = 99U;
+        int stalled_connect_rc = CPLAT_ERR_UNKNOWN;
+        int resume_wait_rc = CPLAT_ERR_UNKNOWN;
+        size_t resume_count = 99U;
+        int second_connect_rc = CPLAT_ERR_UNKNOWN;
+        int second_wait_rc = CPLAT_ERR_UNKNOWN;
+        size_t second_count = 0U;
+        bool second_accepted = false;
+        int send_rc = CPLAT_ERR_UNKNOWN;
+        int recv_rc = CPLAT_ERR_UNKNOWN;
+        char received = 0;
+    };
+
+    // 接続済みの client_ を受け付けたときに、次の受け付けの開始が失敗する前提で、次を順に観測する。
+    // 受け付けが止まっている間は接続できないこと、次の reactor_wait で受け付けを再開して 2 つ目の接続を
+    // 受け付けること、1 つ目の接続を維持していること。
+    void observe_accept_recovery(RecoveryResult &result)
+    {
+        pos_ipc_reactor_event events[4];
+
+        result.first_wait_rc = ops_->reactor_wait(reactor_, span_ms(1000), events, 4U, &result.first_count, nullptr);
+        if ((result.first_wait_rc == CPLAT_OK) && (result.first_count == 1U) &&
+            (events[0].kind == POS_IPC_REACTOR_EVENT_ACCEPT))
+        {
+            server_conn_ = events[0].accepted_conn;
+        }
+
+        pos_ipc_transport_conn *stalled_client = nullptr;
+        result.stalled_connect_rc = ops_->client_connect(&resolved_, deadline_after_ms(100), &stalled_client, nullptr);
+        if (stalled_client != nullptr)
+        {
+            ops_->conn_close(stalled_client);
+        }
+
+        result.resume_wait_rc = ops_->reactor_wait(reactor_, span_ms(10), events, 4U, &result.resume_count, nullptr);
+
+        pos_ipc_transport_conn *second_client = nullptr;
+        result.second_connect_rc = ops_->client_connect(&resolved_, deadline_after_ms(2000), &second_client, nullptr);
+        result.second_wait_rc = ops_->reactor_wait(reactor_, span_ms(1000), events, 4U, &result.second_count, nullptr);
+        if ((result.second_wait_rc == CPLAT_OK) && (result.second_count == 1U) &&
+            (events[0].kind == POS_IPC_REACTOR_EVENT_ACCEPT))
+        {
+            result.second_accepted = true;
+            ops_->conn_close(events[0].accepted_conn);
+        }
+
+        if (second_client != nullptr)
+        {
+            ops_->conn_close(second_client);
+        }
+
+        const char ping = 'p';
+        result.send_rc = ops_->conn_send_all(client_, &ping, 1U, deadline_after_ms(1000), nullptr);
+        if (server_conn_ != nullptr)
+        {
+            result.recv_rc = ops_->conn_recv_all(server_conn_, &result.received, 1U, deadline_after_ms(1000), nullptr);
+        }
+    }
 
     const pos_ipc_transport_ops *ops_ = nullptr;
     pos_ipc_resolved_endpoint resolved_{};
@@ -409,6 +495,117 @@ TEST_F(ipcTransportPipeTest, ReactorWaitConnAllocationFailure)
     EXPECT_EQ(0, alive);              // [確認_異常系] - サーバーが接続を閉じ、クライアントが切断を観測すること。
     EXPECT_EQ(CPLAT_OK, second_rc);   // [確認_正常系] - 次のリアクターの待機が成功すること。
     EXPECT_NE(nullptr, server_conn_); // [確認_正常系] - 次の接続を受け付けること。
+}
+
+// 次の受け付けのパイプのインスタンスの作成に失敗すると受け付けが止まり、次の reactor_wait で再開して
+// その後の接続を受け付け、既存の接続は維持することを確認する。
+// pos-req: id=POS-IPC-FUNC-006; uuid=2da5bf82-b153-4fcf-b007-f3665891eb22
+TEST_F(ipcTransportPipeTest, AcceptResumesAfterPipeInstanceCreationFailure)
+{
+    // Arrange
+    open_listener(); // [サブ手順参照 名前=ipcTransportPipeTest.open_listener]
+    // [状態確認] - 1 つ目のクライアントが接続できること。
+    ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_ms(2000), &client_, nullptr));
+    NiceMock<Mock_cplat> mock_cplat;
+
+    // Pre-Assert
+    // [Pre-Assert確認_異常系] - CreateNamedPipeU() が 2 回以上呼び出されること。
+    // [Pre-Assert手順] - 1 回目は失敗 (INVALID_HANDLE_VALUE) を返し、以後は実体へ委ねる。
+    EXPECT_CALL(mock_cplat, CreateNamedPipeU(_, _, _, _, _, _, _, _))
+        .Times(AtLeast(2))
+        .WillOnce(Invoke(create_named_pipe_fails))
+        .WillRepeatedly(Invoke(delegate_real_CreateNamedPipeU));
+
+    // Act
+    RecoveryResult result;
+    observe_accept_recovery(result);
+
+    // Assert
+    EXPECT_EQ(CPLAT_OK, result.first_wait_rc);               // [確認_正常系] - 1 つ目の接続の待機が成功すること。
+    EXPECT_EQ(1U, result.first_count);                       // [確認_正常系] - 1 つ目の接続を受け付けること。
+    EXPECT_EQ(CPLAT_ERR_TIMEOUT, result.stalled_connect_rc); // [確認_異常系] - 受け付けが止まり、接続できないこと。
+    EXPECT_EQ(CPLAT_OK, result.resume_wait_rc);              // [確認_異常系] - 再開を試みる待機が成功すること。
+    EXPECT_EQ(0U, result.resume_count);            // [確認_異常系] - 再開を試みる待機はイベントを返さないこと。
+    EXPECT_EQ(CPLAT_OK, result.second_connect_rc); // [確認_正常系] - 再開の後は接続できること。
+    EXPECT_TRUE(result.second_accepted);           // [確認_正常系] - 再開の後の接続を受け付けること。
+    EXPECT_EQ(CPLAT_OK, result.send_rc);           // [確認_正常系] - 1 つ目の接続で送信できること。
+    EXPECT_EQ(CPLAT_OK, result.recv_rc);           // [確認_正常系] - 1 つ目の接続を維持し、受信できること。
+    EXPECT_EQ('p', result.received);               // [確認_正常系] - 送ったデータを受け取ること。
+}
+
+// 接続済みのパイプの完了通知の投入 (PostQueuedCompletionStatus) に失敗すると受け付けが止まり、
+// 次の reactor_wait で再開してその後の接続を受け付け、既存の接続は維持することを確認する。
+// pos-req: id=POS-IPC-FUNC-006; uuid=2da5bf82-b153-4fcf-b007-f3665891eb22
+TEST_F(ipcTransportPipeTest, AcceptResumesAfterCompletionPostFailure)
+{
+    // Arrange
+    open_listener(); // [サブ手順参照 名前=ipcTransportPipeTest.open_listener]
+    // [状態確認] - 1 つ目のクライアントが接続できること。
+    ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_ms(2000), &client_, nullptr));
+    NiceMock<Mock_windows> mock_windows;
+
+    // Pre-Assert
+    // [Pre-Assert確認_異常系] - ConnectNamedPipe() が 2 回以上呼び出されること。
+    // [Pre-Assert手順] - 1 回目は接続済み (ERROR_PIPE_CONNECTED) を返し、以後は実体へ委ねる。
+    EXPECT_CALL(mock_windows, ConnectNamedPipe(_, _, _, _, _))
+        .Times(AtLeast(2))
+        .WillOnce(Invoke(connect_named_pipe_already_connected))
+        .WillRepeatedly(Invoke(delegate_real_ConnectNamedPipe));
+    // [Pre-Assert確認_異常系] - PostQueuedCompletionStatus() が 1 回呼び出されること。
+    // [Pre-Assert手順] - 失敗 (FALSE) を返す。
+    EXPECT_CALL(mock_windows, PostQueuedCompletionStatus(_, _, _, _, _, _, _)).WillOnce(Invoke(post_completion_fails));
+
+    // Act
+    RecoveryResult result;
+    observe_accept_recovery(result);
+
+    // Assert
+    EXPECT_EQ(CPLAT_OK, result.first_wait_rc);               // [確認_正常系] - 1 つ目の接続の待機が成功すること。
+    EXPECT_EQ(1U, result.first_count);                       // [確認_正常系] - 1 つ目の接続を受け付けること。
+    EXPECT_EQ(CPLAT_ERR_TIMEOUT, result.stalled_connect_rc); // [確認_異常系] - 受け付けが止まり、接続できないこと。
+    EXPECT_EQ(CPLAT_OK, result.resume_wait_rc);              // [確認_異常系] - 再開を試みる待機が成功すること。
+    EXPECT_EQ(0U, result.resume_count);            // [確認_異常系] - 再開を試みる待機はイベントを返さないこと。
+    EXPECT_EQ(CPLAT_OK, result.second_connect_rc); // [確認_正常系] - 再開の後は接続できること。
+    EXPECT_TRUE(result.second_accepted);           // [確認_正常系] - 再開の後の接続を受け付けること。
+    EXPECT_EQ(CPLAT_OK, result.send_rc);           // [確認_正常系] - 1 つ目の接続で送信できること。
+    EXPECT_EQ(CPLAT_OK, result.recv_rc);           // [確認_正常系] - 1 つ目の接続を維持し、受信できること。
+    EXPECT_EQ('p', result.received);               // [確認_正常系] - 送ったデータを受け取ること。
+}
+
+// 受け付けが止まっている状態で reactor_drain を開始すると、受け付けを再開せずに期限内に完了することを確認する。
+// pos-req: id=POS-IPC-FUNC-006; uuid=2da5bf82-b153-4fcf-b007-f3665891eb22
+TEST_F(ipcTransportPipeTest, DrainDoesNotResumeStalledAccept)
+{
+    // Arrange
+    open_listener(); // [サブ手順参照 名前=ipcTransportPipeTest.open_listener]
+    // [状態確認] - クライアントが接続できること。
+    ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_ms(2000), &client_, nullptr));
+    NiceMock<Mock_cplat> mock_cplat;
+
+    // Pre-Assert
+    // [Pre-Assert確認_異常系] - CreateNamedPipeU() が 1 回だけ呼び出されること。
+    // [Pre-Assert手順] - 失敗 (INVALID_HANDLE_VALUE) を返す。
+    EXPECT_CALL(mock_cplat, CreateNamedPipeU(_, _, _, _, _, _, _, _)).WillOnce(Invoke(create_named_pipe_fails));
+
+    // Act
+    pos_ipc_reactor_event events[4];
+    size_t count = 0U;
+    const int wait_rc = ops_->reactor_wait(reactor_, span_ms(1000), events, 4U, &count, nullptr);
+    if ((wait_rc == CPLAT_OK) && (count == 1U) && (events[0].kind == POS_IPC_REACTOR_EVENT_ACCEPT))
+    {
+        server_conn_ = events[0].accepted_conn; // [手順] - 受け付けた接続を取り出す。
+    }
+
+    const auto start = std::chrono::steady_clock::now();
+    const int drain_rc = ops_->reactor_drain(reactor_, deadline_after_ms(2000), nullptr);
+    const auto elapsed =
+        std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
+
+    // Assert
+    EXPECT_EQ(CPLAT_OK, wait_rc);  // [確認_正常系] - 接続の待機が成功すること。
+    EXPECT_EQ(1U, count);          // [確認_正常系] - 接続を受け付けること (次の受け付けの開始は失敗する)。
+    EXPECT_EQ(CPLAT_OK, drain_rc); // [確認_異常系] - 受け付けを再開せずに、reactor_drain() が完了すること。
+    EXPECT_LT(elapsed, 2000);      // [確認_異常系] - 期限 (2000 ミリ秒) の内に完了すること。
 }
 
 } // namespace

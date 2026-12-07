@@ -71,7 +71,7 @@ struct pos_ipc_transport_reactor
     int accept_pending;
     volatile LONG pending_reads; /* IOCP へ完了通知が届く読み込みのうち、まだ受け取っていない数 */
     int draining;                /* reactor_drain を開始したら 1。受け付けを再開しない */
-    int pad;
+    int accept_stalled;          /* 受け付けの再開に失敗したら 1。次の reactor_wait で再試行する */
 };
 
 /**
@@ -764,6 +764,18 @@ static int pipe_win_reactor_wait(pos_ipc_transport_reactor *reactor, cplat_times
         wait_ms = (timeout_ms < 0) ? INFINITE : (DWORD)timeout_ms;
     }
 
+    /*
+     * 受け付けが止まっている場合は、再開を試みる。失敗した場合は、止まっている状態のまま通常の待機へ進み、
+     * 次の呼び出しで再び試みる。reactor_drain の開始後は、受け付けを再開しない。
+     */
+    if ((reactor->accept_stalled != 0) && (reactor->draining == 0))
+    {
+        if (start_async_accept(reactor, INVALID_HANDLE_VALUE, NULL) == CPLAT_OK)
+        {
+            reactor->accept_stalled = 0;
+        }
+    }
+
     if (max_events == 0U)
     {
         return CPLAT_OK;
@@ -813,10 +825,16 @@ static int pipe_win_reactor_wait(pos_ipc_transport_reactor *reactor, cplat_times
             CloseHandle(accepted_handle);
         }
 
-        /* reactor_drain の開始後は、受け付けを再開しない。 */
+        /*
+         * reactor_drain の開始後は、受け付けを再開しない。
+         * 再開に失敗した場合は、受け付けが止まっている状態にし、次の reactor_wait で再試行する。
+         */
         if (reactor->draining == 0)
         {
-            (void)start_async_accept(reactor, INVALID_HANDLE_VALUE, NULL);
+            if (start_async_accept(reactor, INVALID_HANDLE_VALUE, NULL) != CPLAT_OK)
+            {
+                reactor->accept_stalled = 1;
+            }
         }
 
         return CPLAT_OK;
@@ -1079,10 +1097,19 @@ static int start_async_accept(pos_ipc_transport_reactor *reactor, HANDLE existin
             return CPLAT_OK;
         }
 
+        /*
+         * ConnectNamedPipe の前に接続済みの場合は、完了通知が届かないため、自分で投入する。
+         * 投入に失敗すると受け付けの完了を受け取れず、受け付けが止まるため、失敗として後始末する。
+         * see: https://learn.microsoft.com/en-us/windows/win32/api/namedpipeapi/nf-namedpipeapi-connectnamedpipe
+         */
         if (err == ERROR_PIPE_CONNECTED)
         {
-            (void)PostQueuedCompletionStatus(reactor->iocp, 0U, POS_IPC_IOCP_KEY_ACCEPT, &reactor->accept_ov);
-            return CPLAT_OK;
+            if (PostQueuedCompletionStatus(reactor->iocp, 0U, POS_IPC_IOCP_KEY_ACCEPT, &reactor->accept_ov))
+            {
+                return CPLAT_OK;
+            }
+
+            err = GetLastError();
         }
 
         CloseHandle(pipe);

@@ -218,8 +218,8 @@ class ipcTransportUnixWindowsTest : public ::testing::Test
     pos_ipc_transport_conn *server_conn_ = nullptr;
 };
 
-// クライアントは、接続先のサーバーが別のユーザーのプロセスの場合、または接続相手の PID を得られない場合に、
-// 接続を拒否することを確認する。
+// クライアントは、接続先のサーバーが別のユーザーのプロセスの場合は CPLAT_ERR_PERMISSION_DENIED で、
+// 接続相手の PID を得られない場合は CPLAT_ERR_UNSUPPORTED で、接続を拒否することを確認する。
 // pos-req: id=POS-IPC-FUNC-004; uuid=21dd1a57-0e06-4ec1-9d5f-ee91940e0706
 TEST_F(ipcTransportUnixWindowsTest, ClientRejectsServerOfDifferentUser)
 {
@@ -241,10 +241,74 @@ TEST_F(ipcTransportUnixWindowsTest, ClientRejectsServerOfDifferentUser)
     const int second_rc = ops_->client_connect(&resolved_, deadline_after_2s(), &second_conn, nullptr);
 
     // Assert
-    EXPECT_EQ(CPLAT_ERR_PERMISSION_DENIED, first_rc);  // [確認_異常系] - 別のユーザーのサーバーへの接続を拒否すること。
-    EXPECT_EQ(nullptr, first_conn);                    // [確認_異常系] - 接続ハンドルを返さないこと。
-    EXPECT_EQ(CPLAT_ERR_PERMISSION_DENIED, second_rc); // [確認_異常系] - 接続相手を確かめられない接続を拒否すること。
-    EXPECT_EQ(nullptr, second_conn);                   // [確認_異常系] - 接続ハンドルを返さないこと。
+    EXPECT_EQ(CPLAT_ERR_PERMISSION_DENIED, first_rc); // [確認_異常系] - 別のユーザーのサーバーへの接続を拒否すること。
+    EXPECT_EQ(nullptr, first_conn);                   // [確認_異常系] - 接続ハンドルを返さないこと。
+    // [確認_異常系] - 接続相手の PID を得られない接続を CPLAT_ERR_UNSUPPORTED で拒否すること。
+    EXPECT_EQ(CPLAT_ERR_UNSUPPORTED, second_rc);
+    EXPECT_EQ(nullptr, second_conn); // [確認_異常系] - 接続ハンドルを返さないこと。
+}
+
+// クライアントは、接続相手の PID を得られない場合に、CPLAT_ERR_UNSUPPORTED で接続を拒否し、
+// 詳細エラーに WSA のエラー番号を残すことを確認する。
+// pos-req: id=POS-IPC-FUNC-004; uuid=21dd1a57-0e06-4ec1-9d5f-ee91940e0706
+TEST_F(ipcTransportUnixWindowsTest, ClientReportsUnsupportedWhenPeerPidIsUnavailable)
+{
+    // Arrange
+    open_listener(); // [サブ手順参照 名前=ipcTransportUnixWindowsTest.open_listener]
+    NiceMock<Mock_winsock> mock_winsock;
+
+    // Pre-Assert
+    // [Pre-Assert確認_異常系] - SIO_AF_UNIX_GETPEERPID を指定した WSAIoctl() が 1 回呼び出されること。
+    // [Pre-Assert手順] - 失敗 (SOCKET_ERROR、WSAEOPNOTSUPP) を返す。
+    EXPECT_CALL(mock_winsock, WSAIoctl(_, _, _, _, SIO_AF_UNIX_GETPEERPID, _, _, _, _, _, _, _))
+        .WillOnce(Invoke(getpeerpid_fails));
+
+    // Act
+    cplat_error detail{};
+    const int rc = ops_->client_connect(&resolved_, deadline_after_2s(), &client_, &detail);
+
+    // Assert
+    EXPECT_EQ(CPLAT_ERR_UNSUPPORTED, rc); // [確認_異常系] - 接続を CPLAT_ERR_UNSUPPORTED で拒否すること。
+    EXPECT_EQ(nullptr, client_);          // [確認_異常系] - 接続ハンドルを返さないこと。
+    // [確認_異常系] - 詳細エラーに WSA のエラー番号 (WSAEOPNOTSUPP) が残ること。
+    EXPECT_EQ(static_cast<unsigned long>(WSAEOPNOTSUPP), detail.code);
+}
+
+// サーバーは、接続相手の PID を得られない接続を閉じた後も、次の接続を受け付けることを確認する。
+// pos-req: id=POS-IPC-FUNC-004; uuid=21dd1a57-0e06-4ec1-9d5f-ee91940e0706
+TEST_F(ipcTransportUnixWindowsTest, ServerKeepsAcceptingAfterPeerPidIsUnavailable)
+{
+    // Arrange
+    open_listener(); // [サブ手順参照 名前=ipcTransportUnixWindowsTest.open_listener]
+    pos_ipc_transport_conn *rejected_client = nullptr;
+    // [状態確認] - 1 つ目のクライアントが接続できること。
+    ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_2s(), &rejected_client, nullptr));
+    NiceMock<Mock_winsock> mock_winsock;
+
+    // Pre-Assert
+    // [Pre-Assert確認_異常系] - SIO_AF_UNIX_GETPEERPID を指定した WSAIoctl() が 1 回以上呼び出されること。
+    // [Pre-Assert手順] - 1 回目は失敗 (SOCKET_ERROR、WSAEOPNOTSUPP) を返し、以後は実体へ委ねる。
+    EXPECT_CALL(mock_winsock, WSAIoctl(_, _, _, _, SIO_AF_UNIX_GETPEERPID, _, _, _, _, _, _, _))
+        .WillOnce(Invoke(getpeerpid_fails))
+        .WillRepeatedly(Invoke(delegate_real_WSAIoctl));
+
+    // Act
+    size_t rejected_count = 99U;
+    const int rejected_rc = wait_accept(&rejected_count);
+    const int rejected_alive = ops_->conn_peer_alive(rejected_client);
+    ops_->conn_close(rejected_client); // [手順] - 拒否された 1 つ目のクライアントを閉じる。
+    // [状態確認] - 2 つ目のクライアントが接続できること。
+    ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_2s(), &client_, nullptr));
+    size_t accepted_count = 0U;
+    const int accepted_rc = wait_accept(&accepted_count);
+
+    // Assert
+    EXPECT_EQ(CPLAT_OK, rejected_rc); // [確認_異常系] - リアクターの待機は成功すること。
+    EXPECT_EQ(0U, rejected_count);    // [確認_異常系] - 拒否した接続の受け付けイベントを返さないこと。
+    EXPECT_EQ(0, rejected_alive);     // [確認_異常系] - 接続を閉じ、クライアントが切断を観測すること。
+    EXPECT_EQ(CPLAT_OK, accepted_rc); // [確認_正常系] - 次のリアクターの待機が成功すること。
+    EXPECT_EQ(1U, accepted_count);    // [確認_正常系] - 次の接続の受け付けイベントを返すこと。
+    EXPECT_NE(nullptr, server_conn_); // [確認_正常系] - 次の接続を受け付けること。
 }
 
 // サーバーは、接続してきたクライアントが別のユーザーのプロセスの場合、または接続相手の PID を得られない場合に、

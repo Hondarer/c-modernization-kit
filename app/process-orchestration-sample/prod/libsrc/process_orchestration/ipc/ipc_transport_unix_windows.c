@@ -252,7 +252,8 @@ static int set_nonblocking(SOCKET sock);
  *  @param[in]      sock       接続したソケット。
  *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
  *  @return         同じなら `CPLAT_OK`、メモリ確保に失敗した場合は `CPLAT_ERR_OUT_OF_MEMORY`、
- *                  異なる場合や確認できない場合は `CPLAT_ERR_PERMISSION_DENIED` を返します。
+ *                  相手の PID を得られない場合は `CPLAT_ERR_UNSUPPORTED`、
+ *                  異なる場合や相手のユーザーを確かめられない場合は `CPLAT_ERR_PERMISSION_DENIED` を返します。
  */
 static int verify_peer_user(SOCKET sock, cplat_error *detail_out);
 
@@ -1142,12 +1143,16 @@ static int verify_peer_user(SOCKET sock, cplat_error *detail_out)
      * 戻りの長さ (bytes) は 0 のままの場合があるため使わない。
      * see: docs/verification-guide.md の「Windows の AF_UNIX の接続相手の確認」
      * see: https://github.com/microsoft/WSL/issues/4676
+     *
+     * 相手のユーザーを調べられなかった場合は CPLAT_ERR_UNSUPPORTED、調べた結果が別のユーザーだった場合は
+     * CPLAT_ERR_PERMISSION_DENIED を返し、どちらも接続を拒否する。確認が使えない Windows の版と、その版が返す
+     * エラー番号は未確認のため、エラー番号では区別しない。資源の不足などの一時的な失敗も CPLAT_ERR_UNSUPPORTED になる。
      */
     if (WSAIoctl(sock, SIO_AF_UNIX_GETPEERPID, NULL, 0U, &peer_pid, (DWORD)sizeof(peer_pid), &bytes, NULL, NULL) ==
         SOCKET_ERROR)
     {
         cplat_error_capture_windows_error(detail_out, (unsigned long)WSAGetLastError());
-        return CPLAT_ERR_PERMISSION_DENIED;
+        return CPLAT_ERR_UNSUPPORTED;
     }
 
     return pos_ipc_win_verify_process_user((DWORD)peer_pid, detail_out);

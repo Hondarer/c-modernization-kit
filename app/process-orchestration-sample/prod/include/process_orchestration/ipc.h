@@ -198,6 +198,12 @@ extern "C"
      *  @p status_out へ格納します。サーバーの IPC 層が処理側を呼ばずに返した結果 (未登録のメソッドの
      *  `CPLAT_ERR_NOT_FOUND`、応答が大きすぎる場合の `CPLAT_ERR_LIMIT_EXCEEDED`) は、戻り値として返します。
      *
+     *  Windows で Unix ドメイン ソケットを使う場合は、接続相手のプロセスのユーザーを確かめます。
+     *  相手のユーザーを調べられなかった場合は `CPLAT_ERR_UNSUPPORTED`、調べた結果が別のユーザーだった場合は
+     *  `CPLAT_ERR_PERMISSION_DENIED` を返し、どちらも接続しません。`CPLAT_ERR_UNSUPPORTED` には、確認に対応しない
+     *  Windows の版のほか、資源の不足などの一時的な失敗も含みます。確認に対応しない版では、@p endpoint の
+     *  `backend` に名前付きパイプ (`POS_IPC_BACKEND_NAMED_PIPE`) を明示的に指定してください。
+     *
      *  @par            スレッド セーフ
      *  本関数はスレッド セーフです。
      */
@@ -215,6 +221,12 @@ extern "C"
      *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
      *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。タイムアウトが負値または非正規形の場合は
      *                  `CPLAT_ERR_INVALID_ARGUMENT` を返します。
+     *
+     *  Windows で Unix ドメイン ソケットを使う場合は、接続相手のプロセスのユーザーを確かめます。
+     *  相手のユーザーを調べられなかった場合は `CPLAT_ERR_UNSUPPORTED`、調べた結果が別のユーザーだった場合は
+     *  `CPLAT_ERR_PERMISSION_DENIED` を返し、どちらも接続しません。`CPLAT_ERR_UNSUPPORTED` には、確認に対応しない
+     *  Windows の版のほか、資源の不足などの一時的な失敗も含みます。確認に対応しない版では、@p endpoint の
+     *  `backend` に名前付きパイプ (`POS_IPC_BACKEND_NAMED_PIPE`) を明示的に指定してください。
      *
      *  @par            スレッド セーフ
      *  本関数はスレッド セーフです。
