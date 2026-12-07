@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 検討用 Markdown (discussion)
-最終更新日時: 2026-12-06 11:29:52 JST
-最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
+最終更新日時: 2026-12-08 00:51:19 JST
+最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt (Q-033 から Q-048 の下書きは agy (gemini-4-neon-medium))
 稼働 OS: Linux (WSL)
 上流文書: `261205-process-orchestration-sample-backlog-phase3-overview.md` (全体管理文書)。削除されている場合があります。
 下流文書: `261205-process-orchestration-sample-backlog-phase3-lightadr.md` (簡易 ADR)、`261205-process-orchestration-sample-backlog-phase3-design.md` (最終仕様)、`261205-process-orchestration-sample-backlog-phase3-backlog.md` (残課題一覧)。未作成の場合や、削除されている場合があります。
@@ -1805,3 +1805,697 @@ cplat の一括のヘッダー `cplat.h` に、`cplat/ipc/ipc.h` を含めます
 **Related**
 
 [Q-028](#q-028-最終仕様の段階の分け方)
+
+### Q-033 確保の失敗の注入を mock_cplat へ移す方式
+
+**Status**
+
+未回答
+
+**Question**
+
+IPC の 6 つのソースの確保と解放の関数 (72 行) を `cplat_*` へ置き換える際 (残課題 BL-011)、確保の失敗の注入を `mock_cplat` へ移す方式としてどれを採りますか。
+
+**Context**
+
+- **経緯と背景**: LADR-008 ([Q-022](#q-022-移設の際のメモリの確保の関数の扱い)、[Q-029](#q-029-メモリの確保の関数を置き換える時期)) では、移設の前に確保の関数を `cplat_*` へ置き換えてテストを通すと決めていました。しかし、作業 4.6 で次の 2 つの問題が見つかり、既存の注入の値と確認の内容のままでは移せないと分かったため実施を見送り、残課題 BL-011 として条件網羅の充足 (作業 4.7) を `mock_libc` のまま先に行いました。作業 4.7 では、cplat の関数の失敗を起こさないと到達できない 14 分岐 (`ipcServerTest` 12、`ipcClientTest` 1、`ipcTransportUnixLinuxTest` 1) が残っています。
+- **現状** (ルート b751da7f、`app/cplat` d636e2fa、`framework/testfw` c1e7575、`framework/makefw` ccc0c25 で確認):
+    - 現在の注入は testfw の `mock_libc` (`framework/testfw/include_override/stdlib.h`、`framework/testfw/include/mock_stdlib.h` の 37 行から 44 行) を使い、`TEST_SRCS` のコンパイルだけに適用されます (`framework/makefw/makefiles/makesrc_c_cpp.mk` の 143 行と 144 行)。6 ディレクトリの 31 か所 (`fail_nth_calloc` が 25 か所、`fail_nth_malloc` が 6 か所) で、呼び出し元の関数名 (`pos_ipc_server_create`、`pos_ipc_server_start`、`finish_header`、`accept_peer`、`unix_linux_*`、`unix_win_*`、`pipe_win_*`、`read_token_user`) と n 回目を指定しています。
+    - `mock_cplat` の確保の関数 (`app/cplat/test/include/mock_cplat.h` の 2266 行から 2271 行) は呼び出し元の引数を持ちません。既存の `cplat_*alloc` と `cplat_free` の `EXPECT_CALL` と `ON_CALL` は cplat に 139 か所、porter に 99 か所 (53 ファイル) あり、既存の `MOCK_METHOD` のシグネチャを変えるとこれらがすべて壊れます。
+    - 呼び出し元の情報を渡す前例として、`app/cjson/test/include_override/cJSON_Utils.h` (4 行から 33 行) の `MOCK_CJSON_ENABLE_CALLER` があります。
+    - Linux で `libcplat.so` の内部の確保 (`objdump -R` で `R_X86_64_JUMP_SLOT` を確認) が `mock_cplat` を通るのは、テストの実行体が実ライブラリ (`cplat`、または `cplat` に依存する共有ライブラリ) をリンクして動的シンボル表へ出す場合だけです (`override-sampleTest` は 575 個、`accountLinuxTest` は 0 個)。実ライブラリをリンクせず `mock_cplat` の動的な委譲だけで実体を呼ぶ構成なら、Linux でも cplat の内部の確保は mock を通りません。
+- **各案の違い**:
+    - 案 A (調査 4.3 の案 (a) に案 (c1) を合わせる): `mock_cplat` に呼び出し元の情報を渡す確保の関数 (`cplat_calloc_caller` など) と置き換えのヘッダー (`app/cplat/test/include_override/cplat/crt/stdlib.h`、`MOCK_CPLAT_ENABLE_CALLER` で有効化) を加え、あわせてテストを実ライブラリをリンクしない構成 (`TEST_SRCS`、`ADD_SRCS`、`mock_cplat`) にします。cplat の公開ヘッダーと既存の `MOCK_METHOD` (238 か所) は変えず、新しい関数の既定は従来の `cplat_calloc` 側へ委ねます。注入の値 (関数名と n 回目) と確認の内容を変えずに移せ、別スレッドの static 関数 (`finish_header`、`accept_peer`、`pipe_win_reactor_wait`) も関数名で絞れます。Linux で内部の確保が割り込んでも `*_caller` には届きません。制約として、確保の実装ソースを `TEST_SRCS` に持つテストで有効にすると関数定義名が展開されて壊れる旨を `app/cplat/docs/mock-cplat-guideline.md` へ書き、`create-mock-cplat-mock` スキルの見直しの要否を判断し、影響範囲の `obj/` を消して作り直す必要があります。
+    - 案 B (調査 4.3 の案 (b)): テストだけで `#if defined(PLATFORM_LINUX)` により回数を OS ごとに変えます。cplat の公開ヘッダーと mock は変えません。呼び出し元で絞れず実行体全体の通し番号になり、実ライブラリをリンクする Linux の構成では cplat の内部の確保が混ざるため実装の変更のたびに回数が変わり、別スレッドの確保との順序も不安定になります。
+    - 案 C (調査 4.3 の案 (c1) 単独): テストの `makepart.mk` だけを変え、実ライブラリをリンクしない構成にして OS の差だけを消します。Linux でも cplat の内部の確保が mock を通らなくなりますが、呼び出し元で絞れないため、通し番号になる点と別スレッドの不安定さは残り、注入の値 (関数名) を変えずに移せません。
+    - 案 D (調査 4.3 の案 (c2)): Linux の `libcplat` を `-Bsymbolic-functions` などでビルドし、内部の呼び出しの割り込みを止めます。cplat の製品のリンク設定を変えます。内部の呼び出しへの割り込みに依存するほかのテスト (porter、override-sample など) へ影響しうるほか、呼び出し元で絞れない問題も残ります。
+    - 案 E (調査 4.3 の案 (c3)): 移設の段階でも確保の関数を置き換えず、残課題のまま `mock_libc` で注入し続けます。変更はありませんが、LADR-008 の決定と cplat の規範 (`app/cplat/docs/coding-guideline.md` の 571 行、DLL の境界を越える `free`) に反し、`cplat_ipc` に規範の例外を作ることになります。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) `mock_cplat` に呼び出し元の情報を渡す確保の関数と有効化マクロ (`MOCK_CPLAT_ENABLE_CALLER`) を加え、実ライブラリをリンクしないテスト構成と合わせる。
+- [ ] B: テストだけで、OS ごとに確保の失敗の回数を変える。
+- [ ] C: 実ライブラリをリンクしないテスト構成だけにして OS の差を消し、呼び出し元では絞らずに通し番号で注入する。
+- [ ] D: Linux の `libcplat` を `-Bsymbolic-functions` などで作り、内部の呼び出しの割り込みを止める。
+- [ ] E: 移設の段階でも確保の関数を置き換えず、残課題のまま `mock_libc` で注入する。
+- [ ] F: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 既存の注入の値 (関数名と n 回目) と確認の内容を変えずに移せること、および両 OS と別スレッドでテストが安定することを優先しました。  
+理由: 注入の値と確認の内容を変えずに移せる案は A だけです。関数名での絞り込みと、実ライブラリをリンクしない構成 (移設後の `cplat_ipc` の内部関数は外に見えないため、どのみち必要な形) の 2 つで、cplat の内部の確保が混ざるのを防げます。案 B と案 C は別スレッドの順序が不安定になり、案 D は他テストへの影響が大きく、案 E は LADR-008 と cplat の規範に反します。
+
+**Related**
+
+[Q-022](#q-022-移設の際のメモリの確保の関数の扱い)、[Q-029](#q-029-メモリの確保の関数を置き換える時期)、[Q-034](#q-034-確保の関数の置き換えを行う時期)、[Q-044](#q-044-確保の注入の補助の関数を共通のテストのヘッダーへまとめるか)
+
+### Q-034 確保の関数の置き換えを行う時期
+
+**Status**
+
+未回答
+
+**Question**
+
+[Q-033](#q-033-確保の失敗の注入を-mock_cplat-へ移す方式) で確保の関数の置き換え (F6) を行う場合、移設の前にこの app の中で行いますか、それとも移設と同時に行いますか。
+
+**Context**
+
+- **経緯と背景**: LADR-008 ([Q-022](#q-022-移設の際のメモリの確保の関数の扱い)、[Q-029](#q-029-メモリの確保の関数を置き換える時期)) では、移設の前にこの app の中で `cplat_*` へ置き換えてテストを通し、その後に移すと決めていました。作業 4.6 で BL-011 により見送ったため、移設の段階へ入るいま、あらためて時期を決める必要があります。
+- **現状**:
+    - 移設の際には、IPC の 6 つのテストの `makepart.mk` を `app/cplat/test/src/libcplat_ipcTest/` 向けに全面的に書き直す必要があります。
+    - 移設の前にこの app の中で置き換える場合、Windows では `process_orchestration` の静的ライブラリをリンクできないため、6 ディレクトリすべてを `app/process-orchestration-sample/test/src/libprocess_orchestrationTest/ipcTransportPipeTest/makepart.mk` と同じ形 (`/DCPLAT_STATIC` と `ADD_SRCS`) に変える必要があります。
+- **各案の違い**:
+    - 案 A: 移設の前に、この app の中で置き換えとテストの合格を済ませます (LADR-008 の決定どおり)。置き換えの不具合と移設の不具合を切り分けやすくなります。一方、この app の 6 ディレクトリの `makepart.mk` を一度 `mock_cplat` 用へ書き換え、移設の際にもう一度書き直す手戻りが生じます。
+    - 案 B: 移設と同時に行います。`makepart.mk` の書き直しが 1 回で済みます。一方、テストが失敗したときに、確保の関数の置き換えが原因か、移設が原因かの切り分けが難しくなり、LADR-008 の「移設の前にこの app の中で置き換えてテストを通す」という決定を変更することになります。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: 移設の前に、この app の中で置き換えてテストを通す (LADR-008 の決定どおり)。
+- [ ] B: 移設と同時に行い、`makepart.mk` の書き直しを 1 回にまとめる。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: なし  
+優先した基準: 不具合の切り分けやすさ (既存の決定の維持) と手戻りの少なさのどちらを重視するかはユーザーの方針によるため、推奨を示しません。  
+理由: 案 A は LADR-008 の決定に沿い、段階ごとの切り分けが明確です。案 B は 6 ディレクトリの `makepart.mk` を 2 回書き直す手戻りを省けます。なお、[Q-033](#q-033-確保の失敗の注入を-mock_cplat-へ移す方式) で案 E (置き換えない) を選ぶ場合、この Q は不要になります。
+
+**Related**
+
+[Q-022](#q-022-移設の際のメモリの確保の関数の扱い)、[Q-029](#q-029-メモリの確保の関数を置き換える時期)、[Q-033](#q-033-確保の失敗の注入を-mock_cplat-へ移す方式)
+
+### Q-035 cplat_snprintf の戻り値の誤用の扱い
+
+**Status**
+
+未回答
+
+**Question**
+
+`ipc_endpoint.c` で `cplat_snprintf` の戻り値を書き込んだ文字数として扱っている誤用 (5 か所) を、移設の際に直しますか。
+
+**Context**
+
+- **経緯と背景**: 移設の事前の調査で、IPC の 9 ファイルを cplat の公開ヘッダーと `app/cplat/docs/coding-guideline.md` に照らしたところ、`cplat_snprintf` の契約に反する記述が見つかりました。直すとエラーを返す時点が変わるため、LADR-007 の「振る舞いを変えずに移す」との関係で判断が必要です。
+- **現状**:
+    - `app/cplat/prod/include/cplat/crt/stdio.h` (126 行から 146 行) の契約では、`cplat_snprintf` の戻り値は `CPLAT_OK` (0) か負の結果コードであり、書き込んだ文字数ではありません (実装は `app/cplat/prod/libsrc/cplat/crt/stdio.c` の `cplat_vsnprintf`)。長さが要る場合は、成功の後に `strlen` を使います (`app/cplat/docs/coding-guideline.md` の 599 行)。
+    - `app/process-orchestration-sample/prod/libsrc/process_orchestration/ipc/ipc_endpoint.c` の 5 か所 (170 と 172 行、190 と 193 行、299 と 304 と 308 行、360 と 362 と 367 と 374 行、396 と 397 行) が、戻り値を文字数として扱っています。
+    - このため、308 行の `written > POS_IPC_ABSTRACT_NAME_MAX` と 374 行の `addr_len >= POS_IPC_UNIX_PATH_MAX` は常に偽になり、長さの検査が働いていません (到達できない条件)。
+    - 長すぎる名前は、後の `build_abstract_sockaddr` (`ipc_transport_unix_linux.c` の 949 行) と `build_sockaddr_un` (`ipc_transport_unix_windows.c` の 1165 行) が同じ `CPLAT_ERR_INVALID_ARGUMENT` で拒否するため、外から見える結果コードは変わりません。ただし Windows の待ち受けでは、検査の前にディレクトリの作成 (`cplat_makedirs`、687 行) とミューテックスの取得へ進みます。
+    - Windows の分岐 (360 行から 374 行) は WSL ではコンパイルできません。
+- **各案の違い**:
+    - 案 A: 移設の際に直し、結果コードの判定と `strlen` による長さの検査へ改めます。名前の長さの検査が働き、Windows で長すぎる名前をディレクトリとミューテックスの作成の前に拒否するようになります。外から見える結果コードは変わりません。規範への適合と到達できない条件の解消になります。
+    - 案 B: そのまま移し、残課題にします。「振る舞いを変えずに移す」を厳格に守りますが、cplat の規範に反する記述と働かない検査が `cplat_ipc` へ残ります。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) 移設の際に直し、結果コードの判定と `strlen` で長さを検査する。
+- [ ] B: そのまま移し、残課題にする。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: cplat の規範への適合 (LADR-008 の趣旨) と、働いていない検査の修正を優先しました。  
+理由: 外から見える結果コード (`CPLAT_ERR_INVALID_ARGUMENT`) は変わらず、長すぎる名前で不要なディレクトリやミューテックスを作らない本来の動きに戻ります。到達できない条件も解消されます。
+
+**Related**
+
+[Q-018](#q-018-移設と不具合の修正の順序)、[Q-036](#q-036-規範との差のうち任意の項目を移設で揃えるか)
+
+### Q-036 規範との差のうち任意の項目を移設で揃えるか
+
+**Status**
+
+未回答
+
+**Question**
+
+cplat の規範との差のうち、違反ではなく任意に揃えうる項目 (4 件) を、移設の際に揃えますか。
+
+**Context**
+
+- **経緯と背景**: 移設の事前の調査で、IPC の 9 ファイルから cplat の規範との差を洗い出しました。規範の違反や移設に伴う必須の整理のほかに、直接の呼び出しを禁止していないものや任意の統一に当たる項目が 4 件見つかりました。なお、非ブロッキングの `connect` の `EINTR` の扱い (`ipc_transport_unix_linux.c` の 313 行から 345 行) は規範との差で振る舞いの変更になります。
+- **現状** (任意に揃えうる 4 件):
+    - `Sleep(5U)` (`ipc_transport_pipe_windows.c` の 345 行): 委譲だけのラッパーは直接の呼び出しを禁止していません (`app/cplat/docs/coding-guideline.md` の 533 行)。`cplat_sleep(cplat_timespan_from_milliseconds(5))` (`app/cplat/prod/include/cplat/sync/sync.h` の 543 行) へ置き換えられます。
+    - リアクターの `poll` の `EINTR` (`ipc_transport_unix_linux.c` の 793 行から 802 行): 現在は事象 0 件で早く戻ります。規範の 428 行は残り時間を計算し直して待ち続けるとしますが、内部の操作で呼び出し側 (`ipc_server.c`) が 100 ミリ秒以下の区切りで呼び直すため、実害はありません。
+    - ワイド文字の書式化 `_snwprintf_s(..., _TRUNCATE, ...)` (`ipc_win_security.c` の 118 と 122 行、`ipc_transport_unix_windows.c` の 1372 行): cplat にワイド版の書式化はなく、規範の表にもワイド版の記載はありません。UTF-8 で `cplat_snprintf` を使ってから `cplat_utf8_to_wstr` (`app/cplat/prod/include/cplat/crt/wchar_conv.h` の 89 行) で変換すれば間接的に置き換えられます。
+    - `#include <windows.h>` の直接の取り込み (`ipc_transport_pipe_windows.c` の 22 行、`ipc_win_security.h` の 27 行、`ipc_transport_unix_windows.c` の 22 行から 25 行): `app/cplat/docs/api-cheatsheet.md` の 663 行から 671 行は `cplat/base/windows_sdk.h` を代替として挙げますが、必須の規則か推奨かは記載からは決まりません。置き換えると `ipc_win_security.c` の 25 行の `#pragma comment(lib, "advapi32.lib")` は重複します。
+    - 上記のうち `Sleep`、ワイド文字の書式化、`windows.h` の 3 件は Windows だけのコードで、WSL ではコンパイルできません。
+- **各案の違い**:
+    - 案 A: 任意の 4 件も移設の際に揃えます。コードの統一感は上がりますが、Windows 側の変更が増え、Windows での検証の負荷が増えます。
+    - 案 B: 規範の違反と必須の整理 (`cplat_snprintf` の戻り値誤用は [Q-035](#q-035-cplat_snprintf-の戻り値の誤用の扱い) の結果による、`(void)` で捨てている戻り値の検査、`volatile` と `Interlocked*` の `cplat_atomic_i32` への置き換え、`htonl` の `cplat_hton32` への置き換え、`*W` API の理由コメントの追加、ソース内の `_GNU_SOURCE` の削除) だけを直し、任意の 4 件は現在のまま残します。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: 任意の 4 件も移設の際に揃える。
+- [ ] B: (推奨) 規範の違反と必須の整理だけを直し、任意の 4 件は残す。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: B  
+優先した基準: 「振る舞いを変えずに移す」(LADR-007) と、Windows 専用の変更の抑制を優先しました。  
+理由: 任意の 4 件は規範の違反ではなく、3 件が WSL でコンパイルできない Windows 専用のコードです。移設の差分を必須の項目に絞ることで、検証の範囲とリスクを抑えられます。
+
+**Related**
+
+[Q-018](#q-018-移設と不具合の修正の順序)、[Q-035](#q-035-cplat_snprintf-の戻り値の誤用の扱い)
+
+### Q-037 現在のユーザーの取得で OS ごとに REAL と EFFECTIVE を分けるか
+
+**Status**
+
+未回答
+
+**Question**
+
+現在のユーザーの取得を `cplat_account_get_current` へ置き換える際、指定する `which` (`CPLAT_ACCOUNT_CURRENT_REAL` と `CPLAT_ACCOUNT_CURRENT_EFFECTIVE`) を OS ごとに分けますか。
+
+**Context**
+
+- **経緯と背景**: LADR-008 ([Q-024](#q-024-cplat-と重なる処理の整理)) で、cplat の公開 API で置き換えられる処理は移設の際に置き換えると決まっています。対象は Linux の `ipc_endpoint.c` の 305 行 (`geteuid()`) と、Windows の `ipc_win_security.c` の 38 行 (`pos_ipc_win_get_current_user_sid_string`) の 2 か所です。
+- **現状**:
+    - Linux の `ipc_endpoint.c` の 305 行は `geteuid()` を使っており、`cplat_account_get_current(USER, EFFECTIVE)` が同じ値を返します (`app/cplat/prod/libsrc/cplat/account/account_linux.c` の 108 行から 117 行)。`REAL` は `getuid()` になり、setuid のプロセスで値が変わります (`account.h` の 94 行から 96 行)。書式は符号なし 10 進で一致します。
+    - Windows の `pos_ipc_win_get_current_user_sid_string` は `OpenProcessToken(GetCurrentProcess())` でプロセスのトークンを開きます。`cplat_account_get_current(USER, REAL)` はプロセスのトークンを開き、`EFFECTIVE` は偽装中のスレッド トークンを優先します (`account_windows.c` の 258 行から 298 行)。
+    - Windows での書式の一致 (通常の SID、ミューテックスの名前のハッシュ、SDDL による保護) はコードの読解では一致する見込みですが、実機での確認が未実施です。移設の検証 (Windows 側のセッション) に次の確認を含める前提とします: 実ユーザーでの `ConvertSidToStringSidW` と `cplat_account_id_to_string` の一致、置き換え前後でのミューテックス名 (`Global\pos-%016llx`) の一致、UTF-8 から変換した SID で組み立てた SDDL の成功と保護が変わらないこと。実機で作れない権限 2^32 以上の SID の 16 進の大文字と小文字だけは未確認として記録します。
+    - なお、Windows の置き換えでは `TokenUser` を固定長のスタック領域で読むため `OUT_OF_MEMORY` が起きなくなり、`ipcWinSecurityTest` の 4 テストのうち 2 つ (95 行、116 行) は `mock_cplat` の `cplat_account_get_current` の失敗の注入へ書き直す必要があります。
+- **各案の違い**:
+    - 案 A: Linux は `CPLAT_ACCOUNT_CURRENT_EFFECTIVE`、Windows は `CPLAT_ACCOUNT_CURRENT_REAL` を指定します。両 OS とも現在の実装と完全に同じ対象 (Linux は実効 uid、Windows はプロセス トークン) を取得します。OS ごとに引数が分かれます。
+    - 案 B: 両 OS とも `CPLAT_ACCOUNT_CURRENT_EFFECTIVE` に揃えます。呼び出しの形は揃いますが、Windows で偽装中のスレッドからサーバーを作った場合の振る舞いが変わり、その検証も追加で必要になります。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) Linux は `EFFECTIVE`、Windows は `REAL` にし、現在と完全に同じにする。
+- [ ] B: 両 OS とも `EFFECTIVE` に揃え、Windows で偽装中のスレッドの振る舞いの変化を受け入れる。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 「振る舞いを変えずに移す」(LADR-007) を優先しました。  
+理由: 案 A は、Linux・Windows ともに現在の取得対象を変えません。案 B は、Windows でスレッド偽装中の動作が変わるため、移設の範囲を超える振る舞いの変更になります。
+
+**Related**
+
+[Q-018](#q-018-移設と不具合の修正の順序)、[Q-021](#q-021-windows-の検証の範囲)、[Q-024](#q-024-cplat-と重なる処理の整理)
+
+### Q-038 Windows の DLL の名前
+
+**Status**
+
+未回答
+
+**Question**
+
+Windows の共有ライブラリのファイル名を、makefw の既定の `libcplat_ipc.dll` にしますか。
+
+**Context**
+
+- **経緯と背景**: LADR-006 ([Q-016](#q-016-別の-dll-の名前)) の決定には「`cplat_ipc` (`libcplat_ipc.so`、`cplat_ipc.dll`)」と記載していますが、移設の事前の調査で makefw の実際の命名規則と食い違うことが分かりました。
+- **現状**:
+    - makefw の共有ライブラリは Windows でも先頭に `lib` が付きます。既存の cplat の DLL も `libcplat.dll` と `libcplat_eventlog_messages.dll` です (`app/cplat/prod/runtime-bundle.mk` の 11 行)。
+    - `app/cplat/prod/libsrc/cplat_ipc/` に `LIB_TYPE = shared` で新設すると、出力は Linux で `libcplat_ipc.so`、Windows で `libcplat_ipc.dll` になります。
+- **各案の違い**:
+    - 案 A: makefw の既定どおり `libcplat_ipc.dll` にし、LADR-006 の記載を `libcplat_ipc.dll` へ直します。makefw への変更は不要で、既存の `libcplat.dll` と命名が揃います。
+    - 案 B: `cplat_ipc.dll` にするため、makefw の共有ライブラリの命名規則を変更します。makefw への変更になり、この案件の範囲を超え、ほかの app の DLL 名にも影響します。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) makefw の既定の `libcplat_ipc.dll` にし、LADR-006 の記載を直す。
+- [ ] B: `cplat_ipc.dll` にするため、makefw の命名を変更する。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: makefw の既存の規約と `libcplat.dll` との一貫性、および変更範囲の抑制を優先しました。  
+理由: LADR-006 の `cplat_ipc.dll` は makefw の命名規則の確認漏れによる食い違いです。案 A なら makefw を変えずに既存の cplat の DLL と揃えられます。
+
+**Related**
+
+[Q-016](#q-016-別の-dll-の名前)
+
+### Q-039 OS から見える名前に含まれる pos を変えるか
+
+**Status**
+
+未回答
+
+**Question**
+
+移設に際して、OS から見える IPC の既定の名前や接頭辞に含まれる `pos` を変えますか。
+
+**Context**
+
+- **経緯と背景**: 現在の汎用 IPC は、エンドポイントや排他制御のために OS から見える名前へ `pos` を含めています。cplat へ移すにあたり、PoC 固有の名前を汎用層から除くか、既存の振る舞いと互換性を保つかを決める必要があります。
+- **現状**:
+    - 対象は次の 3 か所です。
+        - 既定の名前空間 `"pos"` (`app/process-orchestration-sample/prod/libsrc/process_orchestration/ipc/ipc_endpoint.c` の 29 行)
+        - Linux の抽象名前空間の接頭辞 `pos-u`、`pos-c` (同 299 行、304 行)
+        - Windows の二重起動検出用ミューテックスの接頭辞 `Global\pos-` (`ipc_transport_unix_windows.c` の 1372 行)
+    - `app/process-orchestration-sample/AGENTS.md` の注意点は、汎用 IPC 層へ PoC 固有の概念を持ち込まないことを求めています。
+    - `app/process-orchestration-sample/test/src/integration/ipcIntegrationTest/ipcIntegrationTest.cc` の 73 行は `"pos-u" + std::to_string(geteuid())` を期待しています。
+- **各案の違い**:
+    - 案 A: 変えず、`pos` のまま維持します。振る舞いが変わらず、既存の版との相互の排他や接続の互換性を保てます。`ipcIntegrationTest.cc` の期待値も変わりません。一方、汎用ライブラリ `cplat_ipc` の中に PoC の略称 `pos` が残ります。
+    - 案 B: `cplat-ipc` など、`cplat_ipc` に合った名前へ変えます。PoC 固有の名前を汎用層から除けます。一方、OS から見える名前が変わるため既存の版とは接続・排他が別になり、`ipcIntegrationTest.cc` の 73 行と機能仕様の記載も更新が必要です。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: 変えず、`pos` のままにする。
+- [ ] B: (推奨) `cplat-ipc` などへ変え、PoC 固有の名前を除く。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: B  
+優先した基準: 汎用ライブラリとして正しい最終形にすることを優先しました。  
+理由: この app は PoC で、OS から見える名前を前提に動く既存の利用者や配布済みの版はありません。いま変えれば、互換性の負担なしに、汎用層へ PoC 固有の名前を持ち込まない規則 (`app/process-orchestration-sample/AGENTS.md`) に合わせられます。移設の後に変えると、`cplat_ipc` の利用者が増えた分だけ影響が広がります。採用する文字列 (`cplat-ipc` など) は、補足欄で示してください。互換性を優先する場合は案 A です。
+
+**Related**
+
+[Q-016](#q-016-別の-dll-の名前)、[Q-018](#q-018-移設と不具合の修正の順序)、[Q-043](#q-043-内部の識別子の接頭辞)
+
+### Q-040 runtime-bundle で cplat_ipc を選ぶ方式
+
+**Status**
+
+未回答
+
+**Question**
+
+`app/cplat/prod/runtime-bundle.mk` で、利用する app だけが `libcplat_ipc` を複製対象に選ぶ方式としてどれを採りますか。
+
+**Context**
+
+- **経緯と背景**: LADR-006 ([Q-026](#q-026-libcplat_ipc-の実行時の配置)) で、`libcplat_ipc` の実行時の配置は利用する app だけが選んで複製すると決まりました。具体的な設定の方式を決める必要があります。
+- **現状**:
+    - `app/cplat/prod/runtime-bundle.mk` (1 行から 52 行) は、`libcplat`、`cjson`、`zlib`、`crypto` (Linux) と `libcplat_eventlog_messages.dll` (Windows) を `$(MYAPP_DIR)/prod/cbin` へ複製します。現在 5 つの app (`cplat`、`process-orchestration-sample`、`service-sample`、`struct-meta`、`tutorial`) の `prod/makelocal.mk` が取り込んでいます。
+    - `app/process-orchestration-sample/prod/makelocal.mk` の 7 行から 15 行が `cplat-runtime-bundle` のターゲットと `clean` を使っています。
+- **各案の違い**:
+    - 案 A (調査 3.2 の (i)): 別の断片 (例: `app/cplat/prod/runtime-bundle-ipc.mk`) を新設し、利用する app が追加で `include` します。既存の `runtime-bundle.mk` へ手を加えずに済みますが、管理する断片ファイルが 2 つに分かれます。
+    - 案 B (調査 3.2 の (ii)): `runtime-bundle.mk` を取り込む前に変数 (例: `CPLAT_RUNTIME_BUNDLE_IPC := 1`) を設定させ、定義されているときだけ `libcplat_ipc.so` と `libcplat_ipc.dll` を複製と `clean` の対象に加えます。断片は 1 つのままで、利用側は 1 行の定義で選べます。既存の 4 つの app への影響はありません。
+    - 案 C (調査 3.2 の (iii)): `runtime-bundle.mk` は変えず、`app/process-orchestration-sample/prod/makelocal.mk` で自前に複製と `clean` を書きます。cplat 側の変更は不要ですが、将来ほかの app が `cplat_ipc` を使う際に同じ複製処理を重複して書くことになります。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: 別の断片 (`runtime-bundle-ipc.mk`) を新設し、利用する app が追加で取り込む。
+- [ ] B: (推奨) `runtime-bundle.mk` を取り込む前に変数 (`CPLAT_RUNTIME_BUNDLE_IPC := 1` など) を設定して選ぶ。
+- [ ] C: `runtime-bundle.mk` は変えず、この app の `prod/makelocal.mk` で自前に複製する。
+- [ ] D: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: B  
+優先した基準: 利用側の設定の簡潔さと、複製処理の一元管理を優先しました。  
+理由: 案 B は断片ファイルが 1 つのまま保たれ、利用する app は 1 行の変数設定だけで複製と `clean` の両方を扱えます。既存の 4 つの app への影響もなく、将来の利用者の追加にも対応できます。
+
+**Related**
+
+[Q-026](#q-026-libcplat_ipc-の実行時の配置)
+
+### Q-041 CPLAT_IPC グループの定義の置き場所
+
+**Status**
+
+未回答
+
+**Question**
+
+Doxygen のグループ定義 `@defgroup CPLAT_IPC` をどこに置きますか。
+
+**Context**
+
+- **経緯と背景**: LADR-006 ([Q-027](#q-027-一括のヘッダーへの取り込み)) で、一括ヘッダー `cplat.h` へ `cplat/ipc/ipc.h` を `#include` しないと決まっています。一方、LADR-007 ([Q-019](#q-019-機能仕様の要件-id-と-uuid-の扱い)) では「全体としては cplat であり、カテゴリ ipc だけが cplat のサブ DLL である」と決まっています。Doxygen のグループ定義の置き場所を決める必要があります。
+- **現状**:
+    - `app/cplat/prod/Doxyfile.part.public` は `INPUT = include ./README.md` のため、`cplat/ipc/ipc.h` は自動で Doxygen の入力に含まれます。
+    - 既存の `@defgroup CPLAT_<CAT>` は `app/cplat/prod/include/cplat.h` の 51 行から 187 行にまとまっています。
+    - 現在の `ipc.h` に Doxygen グループの指定はありません。
+- **各案の違い**:
+    - 案 A: `cplat.h` の `@defgroup` の一覧コメントに `@defgroup CPLAT_IPC` を加えます (`#include <cplat/ipc/ipc.h>` は入れません)。cplat の全カテゴリのグループ一覧が `cplat.h` で 1 か所にまとまり、ipc を cplat のカテゴリとして扱う方針と揃います。
+    - 案 B: `app/cplat/prod/include/cplat/ipc/ipc.h` に `@defgroup CPLAT_IPC` を置きます。`cplat.h` を変更せずに済み、別 DLL である ipc の定義が `ipc.h` の中で完結します。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) `cplat.h` のグループ一覧コメントに置く (`#include` はしない)。
+- [ ] B: `cplat/ipc/ipc.h` に置く。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 「全体としては cplat のカテゴリである」(LADR-007) という方針と、既存のグループ定義の配置との統一を優先しました。  
+理由: 既存のすべての `@defgroup CPLAT_<CAT>` が `cplat.h` に集約されています。コメントへの追加だけで `#include` は増やさないため、LADR-006 の決定とも矛盾しません。
+
+**Related**
+
+[Q-019](#q-019-機能仕様の要件-id-と-uuid-の扱い)、[Q-027](#q-027-一括のヘッダーへの取り込み)
+
+### Q-042 orchestrator-parent の期限の計算
+
+**Status**
+
+未回答
+
+**Question**
+
+`orchestrator-parent/main.c` が使っている IPC 内部の期限計算の関数を、移設の際にどう置き換えますか。
+
+**Context**
+
+- **経緯と背景**: 移設の事前の調査で、`app/process-orchestration-sample/prod/src/cmd/orchestrator-parent/main.c` が IPC の内部ヘッダーと内部関数に依存していることが分かりました。移設後はリンクできなくなるため、対処が必要です。
+- **現状**:
+    - `main.c` の 14 行が内部ヘッダー `process_orchestration/ipc_transport.h` を取り込み、`pos_ipc_deadline`、`pos_ipc_deadline_from_timeout`、`pos_ipc_deadline_remaining` を使っています (720、761、773、880、884、931 行)。
+    - 移設後、これらは `cplat_ipc` の非公開の関数になり、Windows では未エクスポート、Linux では `-fvisibility=hidden` により外から見えないため、この app からリンクできません。
+    - 残課題 BL-001 は、cplat の公開 API に待機の期限を計算する関数がないという課題です。
+- **各案の違い**:
+    - 案 A: BL-001 を移設の段階で解消して cplat に公開の期限計算関数 (4 から 5 関数) を新設し、`main.c` はそれを使います。期限計算が cplat に集約されますが、cplat の公開 API、`mock_cplat`、`exportTest`、機能仕様、単体テストの追加が伴います。
+    - 案 B: `cplat_ipc` の公開 API に期限の型と関数を加えます。`cplat_ipc` の公開関数が 9 個から増え、LADR-006 と LADR-009 (`mock_cplat_ipc` の対象) の前提が変わります。
+    - 案 C: `main.c` の中で、既存の cplat の公開時計関数 (`cplat_monotonic_time_*`) を使って期限計算を書き直します。変更が `main.c` のみに閉じ、cplat と `cplat_ipc` の公開 API を増やしません。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: BL-001 を解消し、cplat の公開関数を使う。
+- [ ] B: `cplat_ipc` の公開 API に期限の型と関数を加える。
+- [ ] C: (推奨) `main.c` の中で `cplat_monotonic_time_*` を使って書き直す。
+- [ ] D: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: C  
+優先した基準: 変更範囲の最小化と、公開 API の増加の抑制を優先しました。  
+理由: 案 C は `main.c` の数か所の書き直しだけで依存を断てます。ただし、[Q-047](#q-047-残課題-bl-001-から-bl-003-を移設の段階で解消するか) で BL-001 を移設の段階で同時に解消する選択をした場合は、案 A を採用します。案 B は `cplat_ipc` の公開面を不必要に広げるため避けるべきです。
+
+**Related**
+
+[Q-047](#q-047-残課題-bl-001-から-bl-003-を移設の段階で解消するか)
+
+### Q-043 内部の識別子の接頭辞
+
+**Status**
+
+未回答
+
+**Question**
+
+`cplat_ipc` へ移す内部の関数・型・マクロの識別子の接頭辞を何にしますか。
+
+**Context**
+
+- **経緯と背景**: 公開 API の接頭辞は LADR-006 ([Q-016](#q-016-別の-dll-の名前)) で `cplat_ipc_*` に決まっています。一方、内部の識別子 (`pos_ipc_transport_*`、`pos_ipc_deadline_*`、`pos_ipc_frame_*`、`POS_IPC_*` の内部マクロ、`pos_ipc_win_*`) の接頭辞が決まっていません。
+- **現状**:
+    - 既存の `libcplat` では、内部の識別子に `cplat_internal_*` を使っています。
+    - Linux の共有ライブラリは `-fvisibility=hidden` でビルドされるため、`exports.map` で `cplat_ipc_*` を公開対象にしても、エクスポート指定のない内部関数は動的シンボル表へ出ません (`libcplat.so` の動的シンボル表に `cplat_internal_*` は 0 件)。
+- **各案の違い**:
+    - 案 A: `cplat_ipc_internal_*` (マクロは `CPLAT_IPC_INTERNAL_*`) にします。`libcplat` の `cplat_internal_*` に倣い、公開 API (`cplat_ipc_*`) と内部の識別子を名前で明確に区別できます。
+    - 案 B: `cplat_ipc_*` (マクロは `CPLAT_IPC_*`) にし、公開と内部を接頭辞で区別しません。名前は短くなりますが、ソースやテスト上で公開関数と内部関数を名前から見分けにくくなります。
+    - 案 C: そのまま `pos_ipc_*` を残します。改名の箇所は減りますが、cplat のライブラリの中に PoC の接頭辞 `pos_` が残ります。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) `cplat_ipc_internal_*` (`cplat_internal_*` に倣う) にする。
+- [ ] B: `cplat_ipc_*` (公開と区別しない) にする。
+- [ ] C: そのまま `pos_ipc_*` を残す。
+- [ ] D: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 既存の `libcplat` の命名規則との統一と、公開・内部の識別性の高さを優先しました。  
+理由: 案 A は `cplat_internal_*` と一貫しており、コードやテストを読む際に公開関数と内部関数を即座に見分けられます。Linux の `-fvisibility=hidden` により内部関数が外へ漏れることもありません。
+
+**Related**
+
+[Q-016](#q-016-別の-dll-の名前)、[Q-039](#q-039-os-から見える名前に含まれる-pos-を変えるか)
+
+### Q-044 確保の注入の補助の関数を共通のテストのヘッダーへまとめるか
+
+**Status**
+
+未回答
+
+**Question**
+
+各単体テストに重複している確保の失敗の注入の補助関数 (`record_free`、`fail_nth_calloc`、`fail_nth_malloc`) を、共通のテストのヘッダーへまとめますか。
+
+**Context**
+
+- **経緯と背景**: 確保の失敗を注入する補助関数が複数のテスト ファイルに重複して定義されています。移設や [Q-033](#q-033-確保の失敗の注入を-mock_cplat-へ移す方式) の書き直しの機会にまとめるかを決める必要があります。
+- **現状**:
+    - 補助関数 (`record_free`、`fail_nth_calloc`、`fail_nth_malloc`) は、`ipcServerTest.cc` (131 行から 226 行)、`ipcClientTest.cc`、`ipcTransportUnixLinuxTestSupport.h`、`ipcTransportUnixWindowsTest.cc`、`ipcWinSecurityTest.cc`、`ipcTransportPipeTest.cc` の 6 か所でテストごとに定義されています。
+- **各案の違い**:
+    - 案 A: 共通のテストのヘッダーへまとめます。6 か所の重複が解消され、今後の保守が 1 か所で済みます。一方、テストの書き直しの範囲は少し増えます。
+    - 案 B: まとめず、各テストに置いたままそれぞれ書き直します。テスト間の依存を増やさずに済みますが、同じ補助関数の重複が 6 か所に残ります。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) 共通のテストのヘッダーへまとめる。
+- [ ] B: まとめず、各テストに置いたままにする。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: テスト コードの重複の解消と保守性を優先しました。  
+理由: [Q-033](#q-033-確保の失敗の注入を-mock_cplat-へ移す方式) の案 A を採る場合、どのみち 6 か所すべての補助関数を `Mock_stdlib` から `Mock_cplat` の `*_caller` へ書き直す必要があります。この機会に 1 か所へまとめれば、重複をなくしつつ手間も抑えられます。
+
+**Related**
+
+[Q-033](#q-033-確保の失敗の注入を-mock_cplat-へ移す方式)
+
+### Q-045 テストの分け方の読み替えと ipcIntegrationTest の移し先
+
+**Status**
+
+未回答
+
+**Question**
+
+`ipcUnitTest` から改名された `integration/ipcIntegrationTest` を、cplat の `test/src/integration/ipc/ipcIntegrationTest` へ移し、この app には `orchestratorClientTest` と `orchestrationE2ETest` を残す形に LADR-007 を読み替えますか。
+
+**Context**
+
+- **経緯と背景**: LADR-007 ([Q-020](#q-020-テストの分け方)) では、IPC のテスト 7 ディレクトリ (`ipcUnitTest` と `ipcTransportPipeWindowsTest` を含む) を cplat の `test/src/libcplat_ipcTest/` へ移し、この app には `orchestratorClientTest` と結合テストを残すと決めています。その後、別案件 (`porter-test-diagnostics`、56a6d4be) でディレクトリ名が変わり、記載との読み替えが必要になりました。
+- **現状**:
+    - 改名の内容は次の 2 点です。
+        - `libprocess_orchestrationTest/ipcUnitTest` → `integration/ipcIntegrationTest` (`ipcIntegrationTest.cc`、`*BackendTest.cc`、`*LinuxRawTest.cc`、`*WindowsRawTest.cc`、`*TestSupport.h`)
+        - `libprocess_orchestrationTest/ipcTransportPipeWindowsTest` → `libprocess_orchestrationTest/ipcTransportPipeTest`
+    - cplat の結合テストは `app/cplat/test/src/integration/<カテゴリ>/<名前>IntegrationTest` に置く構成です (例: `app/cplat/test/src/integration/hashtable/hashtableIntegrationTest`)。
+    - `ipcIntegrationTest` は内部関数の `pos_ipc_endpoint_resolve` を 2 か所で呼ぶため、移設時は `ADD_SRCS` に `ipc_endpoint.c` (とその依存) が要ります。
+- **各案の違い**:
+    - 案 A: LADR-007 を読み替え、単体テスト 6 ディレクトリ (`ipcTransportPipeTest` を含む) を `app/cplat/test/src/libcplat_ipcTest/` へ、`ipcIntegrationTest` を `app/cplat/test/src/integration/ipc/ipcIntegrationTest` へ移します。この app には `orchestratorClientTest` と `orchestrationE2ETest` を残します。LADR-007 の「IPC のテストを cplat へ移す」という意図と、cplat の結合テストの配置規則の両方に合います。
+    - 案 B: `ipcIntegrationTest` も `app/cplat/test/src/libcplat_ipcTest/` 配下へ移します。1 か所にまとまりますが、cplat の結合テストの配置規則 (`test/src/integration/<カテゴリ>/`) と異なります。
+    - 案 C: LADR-007 の文面どおり結合テストとして `ipcIntegrationTest` をこの app に残します。IPC だけの結合テストが移設後もサンプル app 側に残り、内部関数 `pos_ipc_endpoint_resolve` (改名後) への依存の解消も別途必要になります。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) `ipcIntegrationTest` は `app/cplat/test/src/integration/ipc/ipcIntegrationTest` へ移し、この app には `orchestratorClientTest` と `orchestrationE2ETest` を残す。
+- [ ] B: `ipcIntegrationTest` も `app/cplat/test/src/libcplat_ipcTest/` へ移す。
+- [ ] C: `ipcIntegrationTest` をこの app に残す。
+- [ ] D: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: LADR-007 の意図 (IPC のテストを cplat へ移す) と、cplat の既存の結合テストの配置規則との整合を優先しました。  
+理由: `ipcIntegrationTest` は元々移設対象だった `ipcUnitTest` の改名であり、IPC 単体の動作を検証するテストです。cplat の `test/src/integration/ipc/` へ移すことで、意図と配置規則の両方を満たせます。
+
+**Related**
+
+[Q-020](#q-020-テストの分け方)
+
+### Q-046 内部ヘッダーの置き場所
+
+**Status**
+
+未回答
+
+**Question**
+
+`cplat_ipc` の内部ヘッダー 3 ファイル (`ipc_transport.h`、`ipc_protocol.h`、`ipc_win_security.h`) をどこに置きますか。
+
+**Context**
+
+- **経緯と背景**: 移設後の `cplat_ipc` の内部ヘッダーの配置には、ルートの `AGENTS.md` の一般規則 (`prod/include_internal/`) と、`app/cplat/AGENTS.md` のモジュール私有ヘッダー (`prod/libsrc/cplat_ipc/`) の 2 つの候補があります。
+- **現状**:
+    - 対象は `ipc_transport.h`、`ipc_protocol.h`、`ipc_win_security.h` の 3 ファイルです。
+    - ルートの `AGENTS.md` は、内部共有ヘッダーを `prod/include_internal/` に置くと定めています。ただし、`resolve_app_deps.sh` が依存先の `include_internal` も探索パスへ加えるため、cplat に依存するほかの app からも取り込めるパスが通ります。
+    - `app/cplat/AGENTS.md` には「モジュール私有ヘッダー」の配置があり、既存でも `app/cplat/prod/libsrc/cplat/clock/` などが `INCDIR` を加えてテストから参照しています。
+    - `.vscode/c_cpp_properties.json` は、`prod/include_internal/cplat/ipc/` に置く場合は既存パス (`app/cplat/prod/include_internal`) で足りる見込みで、`prod/libsrc/cplat_ipc/` に置く場合は `INCDIR` の追加に伴い 1 行増えます (`sync_c_cpp_properties.sh` で自動更新)。
+- **各案の違い**:
+    - 案 A: `app/cplat/prod/include_internal/cplat/ipc/` に置きます。ルートの `AGENTS.md` の配置規則に沿い、テストでの `INCDIR` の追加も要りません。一方、cplat に依存するほかの app にも取り込みのパスが通ります。
+    - 案 B: `app/cplat/prod/libsrc/cplat_ipc/` のモジュール私有ヘッダーとして置きます。`cplat_ipc` の内部の宣言をほかの app から見えなくできます。テストの `makepart.mk` に `INCDIR` の追加が要ります。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: `app/cplat/prod/include_internal/cplat/ipc/` に置く。
+- [ ] B: (推奨) `app/cplat/prod/libsrc/cplat_ipc/` のモジュール私有ヘッダーとして置く。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: B  
+優先した基準: 内部の宣言をほかの app から隔離することを優先しました (ただし根拠は強くありません)。  
+理由: 案 B は、`cplat_ipc` の内部ヘッダーへ他の app が誤って依存するのを防げます (`orchestrator-parent/main.c` のような内部ヘッダー依存の再発防止にもなります)。一方、案 A はルートの `AGENTS.md` の一般的な配置規則に沿い、テストの `INCDIR` も増えません。
+
+**Related**
+
+[Q-042](#q-042-orchestrator-parent-の期限の計算)
+
+### Q-047 残課題 BL-001 から BL-003 を移設の段階で解消するか
+
+**Status**
+
+未回答
+
+**Question**
+
+LADR-008 で残課題とした BL-001 (待機の期限の計算)、BL-002 (別のプロセスや接続相手のアカウントの取得)、BL-003 (所有者だけに許可するセキュリティ属性) を、移設の段階で解消しますか。
+
+**Context**
+
+- **経緯と背景**: LADR-008 ([Q-024](#q-024-cplat-と重なる処理の整理)) では、cplat に公開関数が不足して置き換えられない 3 件を、残課題 BL-001 から BL-003 としました。移設の事前の調査で、それぞれを移設の段階で解消する場合の規模と影響を確かめました。
+- **現状** (共通して `app/cplat/AGENTS.md` により、公開ヘッダーと Doxygen、`mock_cplat`、`exportTest`、`api-cheatsheet.md`、機能仕様、単体テストの更新が要ります):
+    - **BL-001 (待機の期限の計算)**: `clock` カテゴリへ 4 から 5 関数を追加 (OS 非依存、規模は小から中: 製品 100 行・テスト 200 行程度、`testfw` の追加なし)。`orchestrator-parent/main.c` の内部ヘッダー依存 ([Q-042](#q-042-orchestrator-parent-の期限の計算)) の解消に直結します。ただし IPC と cplat 内部の `wait_deadline.h` で 0 の時間幅の扱いが異なり、既存の内部実装を使う 31 ファイルの統合は別案件が妥当です。
+    - **BL-002 (別のプロセスや接続相手のアカウントの取得)**: `account` カテゴリへ `cplat_account_get_process` 1 関数を追加 (規模は中: Windows 60 行・Linux 80 行または未対応、両 OS のテスト、`testfw` の追加なし)。ソケットの接続相手の取得は cplat の `net` の方針 (`AF_UNIX` を扱わず OS のソケット型を公開しない) と衝突します。また対策元の BL-004 (共通サービス空間) の設計に依存します。
+    - **BL-003 (所有者だけに許可するセキュリティ属性)**: Windows 専用の 2 関数を追加 (規模は小から中: 70 行程度、WSL ではコンパイル・テスト不可)。失敗の注入に `testfw` へ `ConvertStringSecurityDescriptorToSecurityDescriptorW` の mock の追加も要ります。
+    - 3 件とも、移設と同時に行うと cplat への書き込み量と、Windows の検証の範囲 (LADR-007 の「`cplat_ipc` のテスト、`exportTest`、この app のテストだけ」) が増えます。
+- **各案の違い**:
+    - 案 A: 3 件とも残課題のままにします。移設の範囲と Windows の検証を LADR-007 の決定どおりに小さく保てます。
+    - 案 B: BL-001 だけを移設の段階で解消し、BL-002 と BL-003 は残課題のままにします。OS 固有の実装がなく比較的小規模で、[Q-042](#q-042-orchestrator-parent-の期限の計算) の `main.c` の依存も cplat の公開関数で解消できます。ただし `libcplat` 本体と `clock` のテスト・機能仕様・`exportTest` への変更が加わります。
+    - 案 C: 3 件すべてを移設の段階で解消します。移設時点で `cplat_ipc` の重複を最小にできますが、cplat と testfw への変更量と Windows の検証が大きく増え、BL-002 は未設計の BL-004 の前提に踏み込むことになります。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) 3 件とも残課題のままにする。
+- [ ] B: BL-001 だけ解消し、BL-002 と BL-003 は残課題のままにする。
+- [ ] C: 3 件すべてを移設の段階で解消する。
+- [ ] D: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 移設の範囲と Windows の検証の負荷の抑制 (LADR-007)、および未設計の案件 (対策元の BL-004) との分離を優先しました。  
+理由: BL-002 は対策元の BL-004 の設計に依存し、BL-003 は Windows 専用で testfw への mock 追加も要るため、案 C は推奨しません。案 A は移設の差分を最小に保てます。なお、BL-001 は OS 非依存で [Q-042](#q-042-orchestrator-parent-の期限の計算) の依存解消にも役立つため、`libcplat` への公開関数追加を移設と同時に許容する場合は案 B も妥当です。
+
+**Related**
+
+[Q-021](#q-021-windows-の検証の範囲)、[Q-024](#q-024-cplat-と重なる処理の整理)、[Q-042](#q-042-orchestrator-parent-の期限の計算)
+
+### Q-048 残課題 BL-012 の到達できない条件の扱い
+
+**Status**
+
+未回答
+
+**Question**
+
+作業 4.7 の条件網羅の調査で見つかった、事前の条件で値が常に決まる製品のソースの条件 (残課題 BL-012) を、移設の際にどう扱いますか。
+
+**Context**
+
+- **経緯と背景**: 作業 4.7 (条件網羅の充足) で、事前の条件によって片方の分岐に到達できない条件が製品のソースに 2 ファイル見つかりました。LADR-005 ([Q-013](#q-013-到達できない条件の扱い)) に従い製品のソースは変えず、テスト ファイル末尾に理由のコメントを残し、残課題 BL-012 として記録しています。
+- **現状** (`backlog.md` の BL-012):
+    - `app/process-orchestration-sample/prod/libsrc/process_orchestration/ipc/ipc_server.c`: `release_slot_locked` の 2 つの条件、`handle_accept_event` の `free_slot == NULL`、`worker_thread` の `stopping != 0` の 3 か所。
+    - `app/process-orchestration-sample/prod/libsrc/process_orchestration/ipc/ipc_transport_unix_linux.c`: Linux では `EAGAIN` と同じ値になる `EWOULDBLOCK` との比較 4 か所と、`entry == NULL`。`EWOULDBLOCK` の比較は、`EAGAIN` と値が異なる OS への移植の際には意味を持ちます。
+- **各案の違い**:
+    - 案 A: そのまま移し、BL-012 を残課題に残します (テストの理由コメントも一緒に移します)。「振る舞いを変えずに移す」(LADR-007) を守り、移設の差分に制御フローの変更を混ぜません。
+    - 案 B: `EWOULDBLOCK` の比較は移植性のため残し、`ipc_server.c` の 3 か所 (および `entry == NULL`) を移設の際に整理 (削除または表明 `assert` へ変更) します。条件網羅の未到達分岐を減らせますが、移設と同時に製品の制御フローを変えることになります。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) そのまま移して残課題に残す。
+- [ ] B: `EWOULDBLOCK` は移植性のため残し、`ipc_server.c` の 3 か所などは移設の際に整理する。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 「振る舞いを変えずに移す」(LADR-007) の徹底を優先しました。  
+理由: `EWOULDBLOCK` の比較は移植性のために残すのが妥当であり、`ipc_server.c` の条件の削除や表明への変更は移設と同時に行うと制御フローの変更が混ざります。そのまま移して残課題として別途判断するほうが安全です。
+
+**Related**
+
+[Q-013](#q-013-到達できない条件の扱い)、[Q-018](#q-018-移設と不具合の修正の順序)
