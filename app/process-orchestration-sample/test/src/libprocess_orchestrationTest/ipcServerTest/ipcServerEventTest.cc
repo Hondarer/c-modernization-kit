@@ -1154,8 +1154,8 @@ TEST_F(ipcServerEventTest, StopReturnsTimeoutWhileIoThreadIsBusyThenCompletes)
     const int second_rc = pos_ipc_server_stop(server_, span_ms(2000), nullptr);
 
     // Assert
-    EXPECT_EQ(CPLAT_ERR_TIMEOUT,
-              first_rc);             // [確認_異常系] - I/O スレッドが終わらない間は、CPLAT_ERR_TIMEOUT を返すこと。
+    // [確認_異常系] - I/O スレッドが終わらない間は、CPLAT_ERR_TIMEOUT を返すこと。
+    EXPECT_EQ(CPLAT_ERR_TIMEOUT, first_rc);
     EXPECT_EQ(0, drain_calls_first); // [確認_異常系] - スレッドが終わる前に、リアクターの後始末へ進まないこと。
     EXPECT_EQ(CPLAT_OK, second_rc);  // [確認_正常系] - 再度の停止が成功すること。
 }

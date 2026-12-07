@@ -146,8 +146,8 @@ TEST_F(ipcServerApiTest, CreateRejectsNullServerOutAndEndpoint)
 
     // Assert
     EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, null_out_rc); // [確認_異常系] - 格納先が NULL の場合に引数不正を返すこと。
-    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT,
-              null_endpoint_rc); // [確認_異常系] - エンドポイントが NULL の場合に引数不正を返すこと。
+    // [確認_異常系] - エンドポイントが NULL の場合に引数不正を返すこと。
+    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, null_endpoint_rc);
     EXPECT_EQ(nullptr, server_); // [確認_異常系] - サーバーを返さないこと。
 }
 
@@ -250,8 +250,8 @@ TEST_F(ipcServerApiTest, RegisterHandlerRejectsNullServerOrHandler)
     const int null_handler_rc = pos_ipc_server_register_handler(server_, kMethodEcho, nullptr, nullptr);
 
     // Assert
-    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT,
-              null_server_rc); // [確認_異常系] - サーバーが NULL の場合に引数不正を返すこと。
+    // [確認_異常系] - サーバーが NULL の場合に引数不正を返すこと。
+    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, null_server_rc);
     EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, null_handler_rc); // [確認_異常系] - 関数が NULL の場合に引数不正を返すこと。
 }
 

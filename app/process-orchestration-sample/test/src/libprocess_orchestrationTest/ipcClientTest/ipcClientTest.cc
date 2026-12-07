@@ -454,11 +454,10 @@ TEST_F(ipcClientTest, CallReportsResponseLargerThanBuffer)
                                             sizeof(response), nullptr, nullptr, span_ms(2000), nullptr);
 
     // Assert
-    EXPECT_EQ(CPLAT_ERR_BUFFER_TOO_SMALL,
-              rc); // [確認_異常系] - pos_ipc_call() の戻り値が CPLAT_ERR_BUFFER_TOO_SMALL であること。
-    EXPECT_EQ(
-        sizeof(request),
-        response_len); // [確認_異常系] - response_len が sizeof(request) と一致すること。(必要な長さを通知したことの確認)
+    // [確認_異常系] - pos_ipc_call() の戻り値が CPLAT_ERR_BUFFER_TOO_SMALL であること。
+    EXPECT_EQ(CPLAT_ERR_BUFFER_TOO_SMALL, rc);
+    // [確認_異常系] - response_len が sizeof(request) と一致すること。(必要な長さを通知したことの確認)
+    EXPECT_EQ(sizeof(request), response_len);
 
     // [確認_異常系] - 応答長の格納先を省いた pos_ipc_call() の戻り値が CPLAT_ERR_BUFFER_TOO_SMALL であること。
     EXPECT_EQ(CPLAT_ERR_BUFFER_TOO_SMALL, rc_without_len);
@@ -541,8 +540,8 @@ TEST_F(ipcClientTest, CallRejectsRequestOverPayloadLimit)
                                 span_ms(2000), nullptr);
 
     // Assert
-    EXPECT_EQ(CPLAT_ERR_LIMIT_EXCEEDED,
-              rc); // [確認_異常系] - pos_ipc_call() の戻り値が CPLAT_ERR_LIMIT_EXCEEDED であること。
+    // [確認_異常系] - pos_ipc_call() の戻り値が CPLAT_ERR_LIMIT_EXCEEDED であること。
+    EXPECT_EQ(CPLAT_ERR_LIMIT_EXCEEDED, rc);
     EXPECT_EQ(0, g_handler_calls.load()); // [確認_異常系] - g_handler_calls.load() の戻り値が 0 であること。
 }
 
@@ -557,8 +556,8 @@ TEST_F(ipcClientTest, CallReportsDeadlineOverflow)
                                 overflowing_timeout(), nullptr);
 
     // Assert
-    EXPECT_EQ(CPLAT_ERR_OUT_OF_RANGE,
-              rc); // [確認_異常系] - pos_ipc_call() の戻り値が CPLAT_ERR_OUT_OF_RANGE であること。
+    // [確認_異常系] - pos_ipc_call() の戻り値が CPLAT_ERR_OUT_OF_RANGE であること。
+    EXPECT_EQ(CPLAT_ERR_OUT_OF_RANGE, rc);
     EXPECT_EQ(0, g_handler_calls.load()); // [確認_異常系] - g_handler_calls.load() の戻り値が 0 であること。
 }
 
@@ -575,8 +574,8 @@ TEST_F(ipcClientTest, CallRejectsSystemScope)
                                 nullptr); // [手順] - 共通サービス空間のエンドポイントで pos_ipc_call() を呼び出す。
 
     // Assert
-    EXPECT_EQ(CPLAT_ERR_UNSUPPORTED,
-              rc); // [確認_異常系] - pos_ipc_call() の戻り値が CPLAT_ERR_UNSUPPORTED であること。
+    // [確認_異常系] - pos_ipc_call() の戻り値が CPLAT_ERR_UNSUPPORTED であること。
+    EXPECT_EQ(CPLAT_ERR_UNSUPPORTED, rc);
 }
 
 // 待ち受けるサーバーがないエンドポイントを指定した場合に、接続の失敗を返すことを確認する。
@@ -635,8 +634,8 @@ TEST_F(ipcClientTest, CallRejectsIpcResultWithOkStatus)
                                 nullptr); // [手順] - 偽のサーバーへ pos_ipc_call() を呼び出す。
 
     // Assert
-    EXPECT_EQ(CPLAT_ERR_CORRUPT_DATA,
-              rc);               // [確認_異常系] - pos_ipc_call() の戻り値が CPLAT_ERR_CORRUPT_DATA であること。
+    // [確認_異常系] - pos_ipc_call() の戻り値が CPLAT_ERR_CORRUPT_DATA であること。
+    EXPECT_EQ(CPLAT_ERR_CORRUPT_DATA, rc);
     EXPECT_EQ(-1, status);       // [確認_異常系] - status が -1 であること。(処理側の結果を格納しないことの確認)
     EXPECT_TRUE(fake.replied()); // [確認_異常系] - fake.replied() の戻り値が true であること。
 }
@@ -741,8 +740,8 @@ TEST_F(ipcClientTest, ClientOpenReleasesClientWhenResolveFails)
         pos_ipc_client_open(&ep, span_ms(2000), &client, nullptr); // [手順] - pos_ipc_client_open() を呼び出す。
 
     // Assert
-    EXPECT_EQ(CPLAT_ERR_UNSUPPORTED,
-              rc);              // [確認_異常系] - pos_ipc_client_open() の戻り値が CPLAT_ERR_UNSUPPORTED であること。
+    // [確認_異常系] - pos_ipc_client_open() の戻り値が CPLAT_ERR_UNSUPPORTED であること。
+    EXPECT_EQ(CPLAT_ERR_UNSUPPORTED, rc);
     EXPECT_EQ(nullptr, client); // [確認_異常系] - client が nullptr であること。
 }
 
@@ -763,8 +762,8 @@ TEST_F(ipcClientTest, ClientOpenReleasesClientWhenConnectFails)
         pos_ipc_client_open(&ep, span_ms(2000), &client, nullptr); // [手順] - pos_ipc_client_open() を呼び出す。
 
     // Assert
-    EXPECT_EQ(CPLAT_ERR_NOT_FOUND,
-              rc);              // [確認_異常系] - pos_ipc_client_open() の戻り値が CPLAT_ERR_NOT_FOUND であること。
+    // [確認_異常系] - pos_ipc_client_open() の戻り値が CPLAT_ERR_NOT_FOUND であること。
+    EXPECT_EQ(CPLAT_ERR_NOT_FOUND, rc);
     EXPECT_EQ(nullptr, client); // [確認_異常系] - client が nullptr であること。
 }
 

@@ -267,9 +267,8 @@ class orchestratorClientTest : public ::testing::Test
             ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, method, scripted_parent_handler, nullptr));
         }
 
-        ASSERT_EQ(CPLAT_OK,
-                  pos_ipc_server_start(
-                      server, nullptr)); // [状態確認] - pos_ipc_server_start() の戻り値が CPLAT_OK であること。
+        // [状態確認] - pos_ipc_server_start() の戻り値が CPLAT_OK であること。
+        ASSERT_EQ(CPLAT_OK, pos_ipc_server_start(server, nullptr));
     }
 
     // [サブ手順終了]
@@ -291,9 +290,8 @@ class orchestratorClientTest : public ::testing::Test
         // [状態確認] - scripted_echo_handler() を指定した pos_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
         ASSERT_EQ(CPLAT_OK,
                   pos_ipc_server_register_handler(server, POS_ORCH_METHOD_CHILD_ECHO, scripted_echo_handler, nullptr));
-        ASSERT_EQ(CPLAT_OK,
-                  pos_ipc_server_start(
-                      server, nullptr)); // [状態確認] - pos_ipc_server_start() の戻り値が CPLAT_OK であること。
+        // [状態確認] - pos_ipc_server_start() の戻り値が CPLAT_OK であること。
+        ASSERT_EQ(CPLAT_OK, pos_ipc_server_start(server, nullptr));
     }
 
     // [サブ手順終了]
@@ -394,15 +392,15 @@ TEST_F(orchestratorClientTest, MakeParentEndpointCopiesConfigAndParentName)
     // Assert
     EXPECT_EQ(CPLAT_OK, rc); // [確認_正常系] - pos_orch_make_parent_endpoint() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(POS_IPC_SCOPE_CUSTOM, ep.scope); // [確認_正常系] - ep.scope が POS_IPC_SCOPE_CUSTOM であること。
-    EXPECT_EQ(POS_IPC_BACKEND_AF_UNIX,
-              ep.backend); // [確認_正常系] - ep.backend が POS_IPC_BACKEND_AF_UNIX であること。
-    EXPECT_EQ(config_.namespace_name,
-              ep.namespace_name); // [確認_正常系] - ep.namespace_name が config_.namespace_name と一致すること。
-    EXPECT_EQ(config_.instance_name,
-              ep.instance_name); // [確認_正常系] - ep.instance_name が config_.instance_name と一致すること。
+    // [確認_正常系] - ep.backend が POS_IPC_BACKEND_AF_UNIX であること。
+    EXPECT_EQ(POS_IPC_BACKEND_AF_UNIX, ep.backend);
+    // [確認_正常系] - ep.namespace_name が config_.namespace_name と一致すること。
+    EXPECT_EQ(config_.namespace_name, ep.namespace_name);
+    // [確認_正常系] - ep.instance_name が config_.instance_name と一致すること。
+    EXPECT_EQ(config_.instance_name, ep.instance_name);
     EXPECT_STREQ("parent", ep.target_name); // [確認_正常系] - ep.target_name が "parent" であること。
-    EXPECT_EQ(config_.custom_dir,
-              ep.custom_dir); // [確認_正常系] - ep.custom_dir が config_.custom_dir と一致すること。
+    // [確認_正常系] - ep.custom_dir が config_.custom_dir と一致すること。
+    EXPECT_EQ(config_.custom_dir, ep.custom_dir);
 }
 
 // 子のエンドポイントの構築で、設定と格納先の一方が nullptr の場合に CPLAT_ERR_INVALID_ARGUMENT を返すことを確認する。
@@ -468,8 +466,8 @@ TEST_F(orchestratorClientTest, MakeChildEndpointCopiesConfigAndChildName)
     EXPECT_EQ(CPLAT_OK, rc_last);
     EXPECT_STREQ("child-1", ep_first.target_name); // [確認_正常系] - ep_first.target_name が "child-1" であること。
     EXPECT_STREQ("child-3", ep_last.target_name);  // [確認_正常系] - ep_last.target_name が "child-3" であること。
-    EXPECT_EQ(POS_IPC_SCOPE_CUSTOM,
-              ep_last.scope); // [確認_正常系] - ep_last.scope が POS_IPC_SCOPE_CUSTOM であること。
+    // [確認_正常系] - ep_last.scope が POS_IPC_SCOPE_CUSTOM であること。
+    EXPECT_EQ(POS_IPC_SCOPE_CUSTOM, ep_last.scope);
 
     // [確認_正常系] - ep_last.backend が POS_IPC_BACKEND_AF_UNIX であること。
     EXPECT_EQ(POS_IPC_BACKEND_AF_UNIX, ep_last.backend);
@@ -479,8 +477,8 @@ TEST_F(orchestratorClientTest, MakeChildEndpointCopiesConfigAndChildName)
 
     // [確認_正常系] - ep_last.instance_name が config_.instance_name と一致すること。
     EXPECT_EQ(config_.instance_name, ep_last.instance_name);
-    EXPECT_EQ(config_.custom_dir,
-              ep_last.custom_dir); // [確認_正常系] - ep_last.custom_dir が config_.custom_dir と一致すること。
+    // [確認_正常系] - ep_last.custom_dir が config_.custom_dir と一致すること。
+    EXPECT_EQ(config_.custom_dir, ep_last.custom_dir);
 }
 
 // 親の終了の指示で、設定が nullptr の場合に CPLAT_ERR_INVALID_ARGUMENT を返すことを確認する。
@@ -493,8 +491,8 @@ TEST_F(orchestratorClientTest, ParentStopRejectsNullConfig)
     const int rc = pos_orch_parent_stop(nullptr, span_ms(2000), nullptr);
 
     // Assert
-    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT,
-              rc); // [確認_異常系] - pos_orch_parent_stop() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
+    // [確認_異常系] - pos_orch_parent_stop() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
+    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, rc);
 }
 
 // 親の終了の指示で、親が待ち受けていない場合に、IPC 層の失敗を返すことを確認する。
@@ -529,10 +527,10 @@ TEST_F(orchestratorClientTest, ParentStopReturnsHandlerStatus)
 
     // Assert
     EXPECT_EQ(CPLAT_OK, rc_ok); // [確認_正常系] - 1 回目の pos_orch_parent_stop() の戻り値が CPLAT_OK であること。
-    EXPECT_EQ(POS_ORCH_METHOD_PARENT_STOP,
-              method_ok); // [確認_正常系] - method_ok が POS_ORCH_METHOD_PARENT_STOP であること。
-    EXPECT_EQ(CPLAT_ERR_BUSY,
-              rc_busy); // [確認_異常系] - 2 回目の pos_orch_parent_stop() の戻り値が CPLAT_ERR_BUSY であること。
+    // [確認_正常系] - method_ok が POS_ORCH_METHOD_PARENT_STOP であること。
+    EXPECT_EQ(POS_ORCH_METHOD_PARENT_STOP, method_ok);
+    // [確認_異常系] - 2 回目の pos_orch_parent_stop() の戻り値が CPLAT_ERR_BUSY であること。
+    EXPECT_EQ(CPLAT_ERR_BUSY, rc_busy);
 }
 
 // 子の起動と終了の指示で、範囲外の子 ID (0 と 4) に、要求を送らずに CPLAT_ERR_INVALID_ARGUMENT を返すことを確認する。
@@ -570,8 +568,8 @@ TEST_F(orchestratorClientTest, ChildStartRejectsNullConfig)
     const int rc = pos_orch_child_start(nullptr, 1U, &status, span_ms(2000), nullptr);
 
     // Assert
-    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT,
-              rc); // [確認_異常系] - pos_orch_child_start() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
+    // [確認_異常系] - pos_orch_child_start() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
+    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, rc);
 }
 
 // 子の起動の指示で、親が待ち受けていない場合に、IPC 層の失敗を返すことを確認する。
@@ -603,9 +601,8 @@ TEST_F(orchestratorClientTest, ChildStopReturnsHandlerErrorStatus)
 
     // Assert
     EXPECT_EQ(CPLAT_ERR_BUSY, rc); // [確認_異常系] - pos_orch_child_stop() の戻り値が CPLAT_ERR_BUSY であること。
-    EXPECT_EQ(POS_ORCH_METHOD_CHILD_STOP,
-              g_last_method
-                  .load()); // [確認_異常系] - g_last_method.load() の戻り値が POS_ORCH_METHOD_CHILD_STOP であること。
+    // [確認_異常系] - g_last_method.load() の戻り値が POS_ORCH_METHOD_CHILD_STOP であること。
+    EXPECT_EQ(POS_ORCH_METHOD_CHILD_STOP, g_last_method.load());
     EXPECT_EQ(2U, g_last_child_id.load()); // [確認_異常系] - g_last_child_id.load() の戻り値が 2 であること。
 }
 
@@ -622,13 +619,12 @@ TEST_F(orchestratorClientTest, ChildStatusDecodesStatus)
 
     // Assert
     EXPECT_EQ(CPLAT_OK, rc); // [確認_正常系] - pos_orch_child_status() の戻り値が CPLAT_OK であること。
-    EXPECT_EQ(POS_ORCH_METHOD_CHILD_STATUS,
-              g_last_method
-                  .load()); // [確認_正常系] - g_last_method.load() の戻り値が POS_ORCH_METHOD_CHILD_STATUS であること。
+    // [確認_正常系] - g_last_method.load() の戻り値が POS_ORCH_METHOD_CHILD_STATUS であること。
+    EXPECT_EQ(POS_ORCH_METHOD_CHILD_STATUS, g_last_method.load());
     EXPECT_EQ(3U, g_last_child_id.load()); // [確認_正常系] - g_last_child_id.load() の戻り値が 3 であること。
     EXPECT_EQ(3U, status.child_id);        // [確認_正常系] - status.child_id が 3 であること。
-    EXPECT_EQ(POS_CHILD_STATE_RUNNING,
-              status.state);                  // [確認_正常系] - status.state が POS_CHILD_STATE_RUNNING であること。
+    // [確認_正常系] - status.state が POS_CHILD_STATE_RUNNING であること。
+    EXPECT_EQ(POS_CHILD_STATE_RUNNING, status.state);
     EXPECT_EQ(kScriptedPid, status.pid);      // [確認_正常系] - status.pid が kScriptedPid であること。
     EXPECT_EQ(2U, status.start_count);        // [確認_正常系] - status.start_count が 2 であること。
     EXPECT_EQ(7, status.last_exit_code);      // [確認_正常系] - status.last_exit_code が 7 であること。
@@ -647,9 +643,8 @@ TEST_F(orchestratorClientTest, ChildStartWithoutStatusOutSucceeds)
 
     // Assert
     EXPECT_EQ(CPLAT_OK, rc); // [確認_正常系] - pos_orch_child_start() の戻り値が CPLAT_OK であること。
-    EXPECT_EQ(POS_ORCH_METHOD_CHILD_START,
-              g_last_method
-                  .load()); // [確認_正常系] - g_last_method.load() の戻り値が POS_ORCH_METHOD_CHILD_START であること。
+    // [確認_正常系] - g_last_method.load() の戻り値が POS_ORCH_METHOD_CHILD_START であること。
+    EXPECT_EQ(POS_ORCH_METHOD_CHILD_START, g_last_method.load());
     EXPECT_EQ(1U, g_last_child_id.load()); // [確認_正常系] - g_last_child_id.load() の戻り値が 1 であること。
 }
 
@@ -667,8 +662,8 @@ TEST_F(orchestratorClientTest, ChildStatusRejectsShortStatusResponse)
     const int rc = pos_orch_child_status(&config_, 1U, &status, span_ms(2000), nullptr);
 
     // Assert
-    EXPECT_EQ(CPLAT_ERR_CORRUPT_DATA,
-              rc); // [確認_異常系] - pos_orch_child_status() の戻り値が CPLAT_ERR_CORRUPT_DATA であること。
+    // [確認_異常系] - pos_orch_child_status() の戻り値が CPLAT_ERR_CORRUPT_DATA であること。
+    EXPECT_EQ(CPLAT_ERR_CORRUPT_DATA, rc);
 }
 
 // 子の状態取得の指示で、状態の格納先が nullptr の場合に、要求を送らずに CPLAT_ERR_INVALID_ARGUMENT を返すことを確認する。
@@ -682,8 +677,8 @@ TEST_F(orchestratorClientTest, ChildStatusRejectsNullStatusOut)
     const int rc = pos_orch_child_status(&config_, 1U, nullptr, span_ms(2000), nullptr);
 
     // Assert
-    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT,
-              rc); // [確認_異常系] - pos_orch_child_status() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
+    // [確認_異常系] - pos_orch_child_status() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
+    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, rc);
     EXPECT_EQ(0, g_handler_calls.load()); // [確認_異常系] - g_handler_calls.load() の戻り値が 0 であること。
 }
 
@@ -699,8 +694,8 @@ TEST_F(orchestratorClientTest, ChildEchoRejectsOutOfRangeChildId)
     const int rc = pos_orch_child_echo(&config_, 4U, "abc", echo, sizeof(echo), nullptr, span_ms(2000), nullptr);
 
     // Assert
-    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT,
-              rc); // [確認_異常系] - pos_orch_child_echo() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
+    // [確認_異常系] - pos_orch_child_echo() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
+    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, rc);
 }
 
 // 単発接続のエコー バックで、子が待ち受けていない場合に、接続の失敗を返すことを確認する。
@@ -762,10 +757,8 @@ TEST_F(orchestratorClientTest, ChildEchoWithClientRejectsInvalidArguments)
     // Assert
     // [確認_異常系] - client が nullptr の pos_orch_child_echo_with_client() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
     EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, rc_null_client);
-    EXPECT_EQ(
-        0U,
-        result
-            .child_id); // [確認_異常系] - result.child_id が 0 であること。(失敗時も result_out を初期化したことの確認)
+    // [確認_異常系] - result.child_id が 0 であること。(失敗時も result_out を初期化したことの確認)
+    EXPECT_EQ(0U, result.child_id);
 
     // [確認_異常系] - message が nullptr の pos_orch_child_echo_with_client() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
     EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, rc_null_message);
@@ -790,8 +783,8 @@ TEST_F(orchestratorClientTest, ChildEchoWithClientRejectsTooLongMessage)
         pos_orch_child_echo_with_client(child_client_, message.c_str(), nullptr, 0U, nullptr, span_ms(2000), nullptr);
 
     // Assert
-    EXPECT_EQ(CPLAT_ERR_LIMIT_EXCEEDED,
-              rc); // [確認_異常系] - pos_orch_child_echo_with_client() の戻り値が CPLAT_ERR_LIMIT_EXCEEDED であること。
+    // [確認_異常系] - pos_orch_child_echo_with_client() の戻り値が CPLAT_ERR_LIMIT_EXCEEDED であること。
+    EXPECT_EQ(CPLAT_ERR_LIMIT_EXCEEDED, rc);
     EXPECT_EQ(0, g_handler_calls.load()); // [確認_異常系] - g_handler_calls.load() の戻り値が 0 であること。
 }
 
@@ -820,8 +813,8 @@ TEST_F(orchestratorClientTest, ChildEchoWithClientEchoesEmptyMessage)
 
     // [確認_正常系] - result_without_buffer.child_pid が kScriptedPid であること。
     EXPECT_EQ(kScriptedPid, result_without_buffer.child_pid);
-    EXPECT_EQ(0U,
-              result_without_buffer.message_len); // [確認_正常系] - result_without_buffer.message_len が 0 であること。
+    // [確認_正常系] - result_without_buffer.message_len が 0 であること。
+    EXPECT_EQ(0U, result_without_buffer.message_len);
 
     // [確認_正常系] - 1 バイトの返却先の pos_orch_child_echo_with_client() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(CPLAT_OK, rc_with_buffer);
@@ -845,8 +838,8 @@ TEST_F(orchestratorClientTest, ChildEchoWithClientReturnsHandlerErrorStatus)
         pos_orch_child_echo_with_client(child_client_, "abc", echo, sizeof(echo), nullptr, span_ms(2000), nullptr);
 
     // Assert
-    EXPECT_EQ(CPLAT_ERR_BUSY,
-              rc); // [確認_異常系] - pos_orch_child_echo_with_client() の戻り値が CPLAT_ERR_BUSY であること。
+    // [確認_異常系] - pos_orch_child_echo_with_client() の戻り値が CPLAT_ERR_BUSY であること。
+    EXPECT_EQ(CPLAT_ERR_BUSY, rc);
     EXPECT_EQ(1, g_handler_calls.load()); // [確認_異常系] - g_handler_calls.load() の戻り値が 1 であること。
 }
 
@@ -865,9 +858,8 @@ TEST_F(orchestratorClientTest, ChildEchoWithClientReturnsIpcFailureForOversizedR
         pos_orch_child_echo_with_client(child_client_, "abc", echo, sizeof(echo), nullptr, span_ms(2000), nullptr);
 
     // Assert
-    EXPECT_EQ(
-        CPLAT_ERR_BUFFER_TOO_SMALL,
-        rc); // [確認_異常系] - pos_orch_child_echo_with_client() の戻り値が CPLAT_ERR_BUFFER_TOO_SMALL であること。
+    // [確認_異常系] - pos_orch_child_echo_with_client() の戻り値が CPLAT_ERR_BUFFER_TOO_SMALL であること。
+    EXPECT_EQ(CPLAT_ERR_BUFFER_TOO_SMALL, rc);
 }
 
 // 持続接続のエコー バックで、応答が子の識別情報の長さに満たない場合に CPLAT_ERR_CORRUPT_DATA を返すことを確認する。
@@ -885,8 +877,8 @@ TEST_F(orchestratorClientTest, ChildEchoWithClientRejectsShortResponse)
         pos_orch_child_echo_with_client(child_client_, "abc", echo, sizeof(echo), nullptr, span_ms(2000), nullptr);
 
     // Assert
-    EXPECT_EQ(CPLAT_ERR_CORRUPT_DATA,
-              rc); // [確認_異常系] - pos_orch_child_echo_with_client() の戻り値が CPLAT_ERR_CORRUPT_DATA であること。
+    // [確認_異常系] - pos_orch_child_echo_with_client() の戻り値が CPLAT_ERR_CORRUPT_DATA であること。
+    EXPECT_EQ(CPLAT_ERR_CORRUPT_DATA, rc);
 }
 
 // 持続接続のエコー バックで、返却先が終端を含めて足りない場合に、メタ情報を格納して CPLAT_ERR_BUFFER_TOO_SMALL を返すことを確認する。
@@ -903,11 +895,10 @@ TEST_F(orchestratorClientTest, ChildEchoWithClientRejectsSmallEchoBuffer)
         pos_orch_child_echo_with_client(child_client_, "abc", echo, sizeof(echo), &result, span_ms(2000), nullptr);
 
     // Assert
-    EXPECT_EQ(
-        CPLAT_ERR_BUFFER_TOO_SMALL,
-        rc); // [確認_異常系] - pos_orch_child_echo_with_client() の戻り値が CPLAT_ERR_BUFFER_TOO_SMALL であること。
-    EXPECT_EQ(3U,
-              result.message_len); // [確認_異常系] - result.message_len が 3 であること。(必要な長さを返したことの確認)
+    // [確認_異常系] - pos_orch_child_echo_with_client() の戻り値が CPLAT_ERR_BUFFER_TOO_SMALL であること。
+    EXPECT_EQ(CPLAT_ERR_BUFFER_TOO_SMALL, rc);
+    // [確認_異常系] - result.message_len が 3 であること。(必要な長さを返したことの確認)
+    EXPECT_EQ(3U, result.message_len);
 }
 
 // 子の状態の名前の変換で、6 つの状態の名前と、範囲外の値の "UNKNOWN" を返すことを確認する。
@@ -958,8 +949,8 @@ TEST_F(orchestratorClientTest, ParseScopeAcceptsKnownNames)
     // Assert
     EXPECT_EQ(CPLAT_OK, rc_user); // [確認_正常系] - "user" の pos_orch_parse_scope() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(POS_IPC_SCOPE_USER, user_scope); // [確認_正常系] - user_scope が POS_IPC_SCOPE_USER であること。
-    EXPECT_EQ(CPLAT_OK,
-              rc_custom); // [確認_正常系] - "custom" の pos_orch_parse_scope() の戻り値が CPLAT_OK であること。
+    // [確認_正常系] - "custom" の pos_orch_parse_scope() の戻り値が CPLAT_OK であること。
+    EXPECT_EQ(CPLAT_OK, rc_custom);
     EXPECT_EQ(POS_IPC_SCOPE_CUSTOM, custom_scope); // [確認_正常系] - custom_scope が POS_IPC_SCOPE_CUSTOM であること。
 
     // [確認_異常系] - "system" の pos_orch_parse_scope() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
@@ -1001,16 +992,16 @@ TEST_F(orchestratorClientTest, ParseBackendAcceptsKnownNames)
     const int rc_null_out = pos_orch_parse_backend("default", nullptr);
 
     // Assert
-    EXPECT_EQ(CPLAT_OK,
-              rc_default); // [確認_正常系] - "default" の pos_orch_parse_backend() の戻り値が CPLAT_OK であること。
-    EXPECT_EQ(POS_IPC_BACKEND_DEFAULT,
-              default_backend); // [確認_正常系] - default_backend が POS_IPC_BACKEND_DEFAULT であること。
-    EXPECT_EQ(CPLAT_OK,
-              rc_unix); // [確認_正常系] - "af_unix" の pos_orch_parse_backend() の戻り値が CPLAT_OK であること。
-    EXPECT_EQ(POS_IPC_BACKEND_AF_UNIX,
-              unix_backend); // [確認_正常系] - unix_backend が POS_IPC_BACKEND_AF_UNIX であること。
-    EXPECT_EQ(CPLAT_OK,
-              rc_pipe); // [確認_正常系] - "named_pipe" の pos_orch_parse_backend() の戻り値が CPLAT_OK であること。
+    // [確認_正常系] - "default" の pos_orch_parse_backend() の戻り値が CPLAT_OK であること。
+    EXPECT_EQ(CPLAT_OK, rc_default);
+    // [確認_正常系] - default_backend が POS_IPC_BACKEND_DEFAULT であること。
+    EXPECT_EQ(POS_IPC_BACKEND_DEFAULT, default_backend);
+    // [確認_正常系] - "af_unix" の pos_orch_parse_backend() の戻り値が CPLAT_OK であること。
+    EXPECT_EQ(CPLAT_OK, rc_unix);
+    // [確認_正常系] - unix_backend が POS_IPC_BACKEND_AF_UNIX であること。
+    EXPECT_EQ(POS_IPC_BACKEND_AF_UNIX, unix_backend);
+    // [確認_正常系] - "named_pipe" の pos_orch_parse_backend() の戻り値が CPLAT_OK であること。
+    EXPECT_EQ(CPLAT_OK, rc_pipe);
 
     // [確認_正常系] - pipe_backend が POS_IPC_BACKEND_NAMED_PIPE であること。
     EXPECT_EQ(POS_IPC_BACKEND_NAMED_PIPE, pipe_backend);
