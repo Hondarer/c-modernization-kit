@@ -40,10 +40,10 @@ cd app/process-orchestration-sample
 make test
 ```
 
-- `ipcUnitTest` は Windows 環境でパラメーター化テストとして `POS_IPC_BACKEND_AF_UNIX` と `POS_IPC_BACKEND_NAMED_PIPE` の双方に対して同一のテスト ケース群を実行します。アイドル切断の繰り返し (`RepeatedIdleDisconnectsAreSafe`) は、名前付きパイプで取り消した入出力の完了を待ってから接続を解放することを確かめます。
-- `ipcTransportUnixLinuxTest` (Linux) と `ipcTransportPipeWindowsTest` (Windows) は、トランスポートのソースを testfw の OS API の mock と合わせてビルドし、失敗と遅延を注入します。Windows では、期限を過ぎた受信が入出力を取り消し、完了を待ってから戻ること (`TimedOutReadWaitsForCancelledIoBeforeReturning`) を確かめます。
-- `ipcTransportPipeWindowsTest` の `ipcTransportPipeWindowsProtectionTest` は、名前付きパイプの保護を直接確かめます。DACL が作成ユーザーと LocalSystem だけを許可すること、すべてのインスタンスを `PIPE_REJECT_REMOTE_CLIENTS` 付きで作ること、クライアントが別のユーザーのサーバーへの接続を拒否することです。`ipcTransportPipeWindowsTest` は、リアクターの破棄の前に、取り消した入出力の完了通知を受け取ってから領域を解放すること (`reactor_drain`) も確かめます。
-- `ipcServerTest`、`ipcClientTest`、`orchestratorClientTest`、`ipcTransportUnixLinuxTest`、`ipcTransportUnixWindowsTest`、`ipcTransportPipeWindowsTest`、`ipcWinSecurityTest` は、IPC 層のメモリ確保を 1 か所ずつ失敗させ、`CPLAT_ERR_OUT_OF_MEMORY` を返すことと、確保済みの資源を解放することを確かめます。`ipcServerTest` は、取り消した入出力の完了を期限までに確認できない停止が `CPLAT_ERR_TIMEOUT` を返し、再度の停止で完了することも確かめます。
+- `ipcIntegrationTest` は Windows 環境でパラメーター化テストとして `POS_IPC_BACKEND_AF_UNIX` と `POS_IPC_BACKEND_NAMED_PIPE` の双方に対して同一のテスト ケース群を実行します。アイドル切断の繰り返し (`RepeatedIdleDisconnectsAreSafe`) は、名前付きパイプで取り消した入出力の完了を待ってから接続を解放することを確かめます。
+- `ipcTransportUnixLinuxTest` (Linux) と `ipcTransportPipeTest` (Windows) は、トランスポートのソースを testfw の OS API の mock と合わせてビルドし、失敗と遅延を注入します。Windows では、期限を過ぎた受信が入出力を取り消し、完了を待ってから戻ること (`TimedOutReadWaitsForCancelledIoBeforeReturning`) を確かめます。
+- `ipcTransportPipeTest` の `ipcTransportPipeProtectionTest` は、名前付きパイプの保護を直接確かめます。DACL が作成ユーザーと LocalSystem だけを許可すること、すべてのインスタンスを `PIPE_REJECT_REMOTE_CLIENTS` 付きで作ること、クライアントが別のユーザーのサーバーへの接続を拒否することです。`ipcTransportPipeTest` は、リアクターの破棄の前に、取り消した入出力の完了通知を受け取ってから領域を解放すること (`reactor_drain`) も確かめます。
+- `ipcServerTest`、`ipcClientTest`、`orchestratorClientTest`、`ipcTransportUnixLinuxTest`、`ipcTransportUnixWindowsTest`、`ipcTransportPipeTest`、`ipcWinSecurityTest` は、IPC 層のメモリ確保を 1 か所ずつ失敗させ、`CPLAT_ERR_OUT_OF_MEMORY` を返すことと、確保済みの資源を解放することを確かめます。`ipcServerTest` は、取り消した入出力の完了を期限までに確認できない停止が `CPLAT_ERR_TIMEOUT` を返し、再度の停止で完了することも確かめます。
 - `orchestrationE2ETest` は実バイナリ (`orchestrator-parent.exe`、`orchestrator-child.exe`、`orchestrator-ctl.exe`、`orchestrator-bench.exe`) を起動し、親・子ライフサイクル、親が要求していない終了の記録 (`CRASHED` と `EXITED`)、起動中の子への停止の拒否、再起動復帰を検証します。
 
 Windows でだけ確認できる項目は、次のとおりです。

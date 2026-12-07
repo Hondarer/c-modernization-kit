@@ -1,343 +1,350 @@
+// main を組み込み、mock で標準出力の失敗を注入する。
+// 先例は app/struct-meta/test/src/structMetaSampleTest/structMetaSampleTest.cc である。
+// libbase は共有ライブラリの読み込みの時 (libbase_lifecycle.c の onLoad) に定義ファイルを読むため、テストの中で一時ディレクトリの libbase_extdef.jsonc を消しても間に合わない。
+// 読み込み済みの定義によって base_calc の結果と result: の行の有無が変わるため、計算の結果には依存せず、終了コードと ret: の行だけを確認する。
+
+#if defined(PLATFORM_WINDOWS)
+    #define _HAS_STD_BYTE 0
+#endif
+#include <testfw.h>
+#include <mock_stdio.h>
+#include <mock_cplat.h>
+#include <wrapmain.h>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
-#include <testfw.h>
-
-// TARGET_ARCH は識別子として定義されます。文字列化には TOSTRING を使用します。
-// TARGET_ARCH is defined as an identifier token; use TOSTRING to stringify it
-#define _STRINGIFY(x) #x
-#define TOSTRING(x)   _STRINGIFY(x)
-
-#include <cplat/crt/path.h>
-
 #if defined(PLATFORM_LINUX)
+    #include <stdio_ext.h>
     #include <unistd.h>
-#endif /* PLATFORM_LINUX */
+#endif
 
-class override_sampleTest : public Test
+// [サブ手順 名前=override_sampleTest.disable_console_init]
+static void disable_console_init(Mock_cplat &mock_cplat)
 {
-  protected:
-    string binary_path;
-    string lib_path;
-    string config_path;
-#if defined(PLATFORM_LINUX)
-    string mock_lib_path;
-#endif /* PLATFORM_LINUX */
+    // テスト実行体の終了時にコンソールの設定の復元が登録されないようにする。
+    ON_CALL(mock_cplat, cplat_console_init())
+        .WillByDefault(Return()); // [状態] - cplat_console_init() を何もしない既定動作にする。
+}
+// [サブ手順終了]
 
-    // [サブ手順 名前=override_sampleTest.SetUp]
-    void SetUp() override
+// --help の表示と標準出力の検査が成功すれば EXIT_SUCCESS を返すことの確認
+TEST(override_sampleTest, returns_exit_success_when_help_succeeds)
+{
+    // Arrange
+    NiceMock<Mock_cplat> mock_cplat;
+    NiceMock<Mock_stdio> mock_stdio;
+    char arg0[] = "override-sample";
+    char arg1[] = "--help";
+    char *argv[] = {arg0, arg1};      // [状態] - --help の引数を組み立てる。
+    disable_console_init(mock_cplat); // [サブ手順参照 名前=override_sampleTest.disable_console_init]
+
+    // Pre-Assert
+
+    // Act
+    testing::internal::CaptureStdout();
+    int exit_code = __real_main(2, argv); // [手順] - --help を指定して __real_main() を呼び出す。
+    std::string output = testing::internal::GetCapturedStdout();
+
+    // Assert
+    EXPECT_EQ(EXIT_SUCCESS, exit_code); // [確認_正常系] - __real_main() の戻り値が EXIT_SUCCESS であること。
+    EXPECT_NE(
+        std::string::npos,
+        output.find(
+            "--help")); // [確認_正常系] - "--help" を探した output.find() の戻り値が string::npos 以外であること。
+}
+
+// --help の使い方の表示が失敗すれば EXIT_FAILURE を返し、標準エラー出力へ診断を出すことの確認
+TEST(override_sampleTest, returns_exit_failure_when_help_print_usage_fails)
+{
+    // Arrange
+    NiceMock<Mock_cplat> mock_cplat;
+    NiceMock<Mock_stdio> mock_stdio;
+    char arg0[] = "override-sample";
+    char arg1[] = "--help";
+    char *argv[] = {arg0, arg1};      // [状態] - --help の引数を組み立てる。
+    disable_console_init(mock_cplat); // [サブ手順参照 名前=override_sampleTest.disable_console_init]
+
+    // Pre-Assert
+    EXPECT_CALL(mock_cplat, cplat_argparser_print_usage(stdout)).WillOnce(Return(CPLAT_ERR_OUT_OF_MEMORY));
+    // [Pre-Assert確認_異常系] - cplat_argparser_print_usage() が stdout を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - cplat_argparser_print_usage() から CPLAT_ERR_OUT_OF_MEMORY を返す。
+
+    // Act
+    testing::internal::CaptureStdout();
+    testing::internal::CaptureStderr();
+    // [手順] - 使い方の表示が失敗する状態で --help を指定して __real_main() を呼び出す。
+    int exit_code = __real_main(2, argv);
+    // 失敗の注入では標準エラー出力を確認し、標準出力の捕捉は後続へ漏らさないためだけに終えるため、戻り値は明示的に破棄する。
+    (void)testing::internal::GetCapturedStdout();
+    std::string errors = testing::internal::GetCapturedStderr();
+
+    // Assert
+    EXPECT_EQ(EXIT_FAILURE, exit_code); // [確認_異常系] - __real_main() の戻り値が EXIT_FAILURE であること。
+    EXPECT_NE(std::string::npos, errors.find("error: failed to write stdout"));
+    // [確認_異常系] - "error: failed to write stdout" を探した errors.find() の戻り値が string::npos 以外であること。
+
+    // Cleanup
+    // 注入した失敗で mock が書き出さなかった分を後のテストへ漏らさない後始末のため、戻り値は明示的に破棄する。
+    (void)fflush(stdout);
+}
+
+// --help の表示の後に fflush() が失敗すれば EXIT_FAILURE を返し、標準エラー出力へ診断を出すことの確認
+TEST(override_sampleTest, returns_exit_failure_when_help_fflush_fails)
+{
+    // Arrange
+    NiceMock<Mock_cplat> mock_cplat;
+    NiceMock<Mock_stdio> mock_stdio;
+    char arg0[] = "override-sample";
+    char arg1[] = "--help";
+    char *argv[] = {arg0, arg1};      // [状態] - --help の引数を組み立てる。
+    disable_console_init(mock_cplat); // [サブ手順参照 名前=override_sampleTest.disable_console_init]
+
+    // Pre-Assert
+    EXPECT_CALL(mock_cplat, cplat_argparser_print_usage(stdout)).WillOnce(Return(CPLAT_OK));
+    // [Pre-Assert確認_異常系] - cplat_argparser_print_usage() が stdout を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - cplat_argparser_print_usage() から CPLAT_OK を返す。
+    EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).WillOnce(Return(EOF));
+    // [Pre-Assert確認_異常系] - fflush() が stdout を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - fflush() から EOF を返す。
+
+    // Act
+    testing::internal::CaptureStdout();
+    testing::internal::CaptureStderr();
+    // [手順] - fflush() が失敗する状態で --help を指定して __real_main() を呼び出す。
+    int exit_code = __real_main(2, argv);
+    // 失敗の注入では標準エラー出力を確認し、標準出力の捕捉は後続へ漏らさないためだけに終えるため、戻り値は明示的に破棄する。
+    (void)testing::internal::GetCapturedStdout();
+    std::string errors = testing::internal::GetCapturedStderr();
+
+    // Assert
+    EXPECT_EQ(EXIT_FAILURE, exit_code); // [確認_異常系] - __real_main() の戻り値が EXIT_FAILURE であること。
+    EXPECT_NE(std::string::npos, errors.find("error: failed to write stdout"));
+    // [確認_異常系] - "error: failed to write stdout" を探した errors.find() の戻り値が string::npos 以外であること。
+
+    // Cleanup
+    // 注入した失敗で mock が書き出さなかった分を後のテストへ漏らさない後始末のため、戻り値は明示的に破棄する。
+    (void)fflush(stdout);
+}
+
+// --help の表示と fflush() の後に ferror() が失敗を示せば EXIT_FAILURE を返し、標準エラー出力へ診断を出すことの確認
+TEST(override_sampleTest, returns_exit_failure_when_help_ferror_fails)
+{
+    // Arrange
+    NiceMock<Mock_cplat> mock_cplat;
+    NiceMock<Mock_stdio> mock_stdio;
+    char arg0[] = "override-sample";
+    char arg1[] = "--help";
+    char *argv[] = {arg0, arg1};      // [状態] - --help の引数を組み立てる。
+    disable_console_init(mock_cplat); // [サブ手順参照 名前=override_sampleTest.disable_console_init]
+
+    // Pre-Assert
+    EXPECT_CALL(mock_cplat, cplat_argparser_print_usage(stdout)).WillOnce(Return(CPLAT_OK));
+    // [Pre-Assert確認_異常系] - cplat_argparser_print_usage() が stdout を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - cplat_argparser_print_usage() から CPLAT_OK を返す。
+    EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).WillOnce(Return(0));
+    // [Pre-Assert確認_異常系] - fflush() が stdout を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - fflush() から 0 を返す。
+    EXPECT_CALL(mock_stdio, ferror(_, _, _, stdout)).WillOnce(Return(1));
+    // [Pre-Assert確認_異常系] - ferror() が stdout を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - ferror() から 1 を返す。
+
+    // Act
+    testing::internal::CaptureStdout();
+    testing::internal::CaptureStderr();
+    // [手順] - ferror() が失敗を示す状態で --help を指定して __real_main() を呼び出す。
+    int exit_code = __real_main(2, argv);
+    // 失敗の注入では標準エラー出力を確認し、標準出力の捕捉は後続へ漏らさないためだけに終えるため、戻り値は明示的に破棄する。
+    (void)testing::internal::GetCapturedStdout();
+    std::string errors = testing::internal::GetCapturedStderr();
+
+    // Assert
+    EXPECT_EQ(EXIT_FAILURE, exit_code); // [確認_異常系] - __real_main() の戻り値が EXIT_FAILURE であること。
+    EXPECT_NE(std::string::npos, errors.find("error: failed to write stdout"));
+    // [確認_異常系] - "error: failed to write stdout" を探した errors.find() の戻り値が string::npos 以外であること。
+
+    // Cleanup
+    // 注入した失敗で mock が書き出さなかった分を後のテストへ漏らさない後始末のため、戻り値は明示的に破棄する。
+    (void)fflush(stdout);
+}
+
+// 引数なしの通常の経路で標準出力の検査が成功すれば EXIT_SUCCESS を返し、ret: の行を出すことの確認
+TEST(override_sampleTest, returns_exit_success_on_normal_path)
+{
+    // Arrange
+    NiceMock<Mock_cplat> mock_cplat;
+    NiceMock<Mock_stdio> mock_stdio;
+    char arg0[] = "override-sample";
+    char *argv[] = {arg0};            // [状態] - 引数なしの通常の経路を組み立てる。
+    disable_console_init(mock_cplat); // [サブ手順参照 名前=override_sampleTest.disable_console_init]
+
+    // Pre-Assert
+    EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).Times(1);
+    // [Pre-Assert確認_正常系] - fflush() が stdout を指定して 1 回呼び出されること。
+
+    // Act
+    testing::internal::CaptureStdout();
+    int exit_code = __real_main(1, argv); // [手順] - 引数なしで __real_main() を呼び出す。
+    std::string output = testing::internal::GetCapturedStdout();
+
+    // Assert
+    EXPECT_EQ(EXIT_SUCCESS, exit_code); // [確認_正常系] - __real_main() の戻り値が EXIT_SUCCESS であること。
+    EXPECT_NE(std::string::npos,
+              output.find(
+                  "ret: ")); // [確認_正常系] - "ret: " を探した output.find() の戻り値が string::npos 以外であること。
+}
+
+// 通常の経路の終了の直前に fflush() が失敗すれば EXIT_FAILURE を返し、ferror() を呼ばないことの確認
+TEST(override_sampleTest, returns_exit_failure_when_normal_fflush_fails)
+{
+    // Arrange
+    NiceMock<Mock_cplat> mock_cplat;
+    NiceMock<Mock_stdio> mock_stdio;
+    char arg0[] = "override-sample";
+    char *argv[] = {arg0};            // [状態] - 引数なしの通常の経路を組み立てる。
+    disable_console_init(mock_cplat); // [サブ手順参照 名前=override_sampleTest.disable_console_init]
+
+    // Pre-Assert
+    EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).WillOnce(Return(EOF));
+    // [Pre-Assert確認_異常系] - fflush() が stdout を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - fflush() から EOF を返す。
+    EXPECT_CALL(mock_stdio, ferror(_, _, _, stdout)).Times(0);
+    // [Pre-Assert確認_異常系] - stdout を指定した ferror() の呼び出しがないこと。
+
+    // Act
+    testing::internal::CaptureStdout();
+    testing::internal::CaptureStderr();
+    int exit_code = __real_main(1, argv); // [手順] - fflush() が失敗する状態で引数なしの __real_main() を呼び出す。
+    // 失敗の注入では標準エラー出力を確認し、標準出力の捕捉は後続へ漏らさないためだけに終えるため、戻り値は明示的に破棄する。
+    (void)testing::internal::GetCapturedStdout();
+    std::string errors = testing::internal::GetCapturedStderr();
+
+    // Assert
+    EXPECT_EQ(EXIT_FAILURE, exit_code); // [確認_異常系] - __real_main() の戻り値が EXIT_FAILURE であること。
+    EXPECT_NE(std::string::npos, errors.find("error: failed to write stdout"));
+    // [確認_異常系] - "error: failed to write stdout" を探した errors.find() の戻り値が string::npos 以外であること。
+
+    // Cleanup
+    // 注入した失敗で mock が書き出さなかった分を後のテストへ漏らさない後始末のため、戻り値は明示的に破棄する。
+    (void)fflush(stdout);
+}
+
+// 通常の経路の終了の直前に ferror() が失敗を示せば EXIT_FAILURE を返し、標準エラー出力へ診断を出すことの確認
+TEST(override_sampleTest, returns_exit_failure_when_normal_ferror_fails)
+{
+    // Arrange
+    NiceMock<Mock_cplat> mock_cplat;
+    NiceMock<Mock_stdio> mock_stdio;
+    char arg0[] = "override-sample";
+    char *argv[] = {arg0};            // [状態] - 引数なしの通常の経路を組み立てる。
+    disable_console_init(mock_cplat); // [サブ手順参照 名前=override_sampleTest.disable_console_init]
+
+    // Pre-Assert
+    EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).WillOnce(Return(0));
+    // [Pre-Assert確認_異常系] - fflush() が stdout を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - fflush() から 0 を返す。
+    EXPECT_CALL(mock_stdio, ferror(_, _, _, stdout)).WillOnce(Return(1));
+    // [Pre-Assert確認_異常系] - ferror() が stdout を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - ferror() から 1 を返す。
+
+    // Act
+    testing::internal::CaptureStdout();
+    testing::internal::CaptureStderr();
+    int exit_code = __real_main(1, argv); // [手順] - ferror() が失敗を示す状態で引数なしの __real_main() を呼び出す。
+    // 失敗の注入では標準エラー出力を確認し、標準出力の捕捉は後続へ漏らさないためだけに終えるため、戻り値は明示的に破棄する。
+    (void)testing::internal::GetCapturedStdout();
+    std::string errors = testing::internal::GetCapturedStderr();
+
+    // Assert
+    EXPECT_EQ(EXIT_FAILURE, exit_code); // [確認_異常系] - __real_main() の戻り値が EXIT_FAILURE であること。
+    EXPECT_NE(std::string::npos, errors.find("error: failed to write stdout"));
+    // [確認_異常系] - "error: failed to write stdout" を探した errors.find() の戻り値が string::npos 以外であること。
+
+    // Cleanup
+    // 注入した失敗で mock が書き出さなかった分を後のテストへ漏らさない後始末のため、戻り値は明示的に破棄する。
+    (void)fflush(stdout);
+}
+
+#if defined(PLATFORM_LINUX)
+// /dev/full への --help の書き込みが失敗すれば EXIT_FAILURE を返すことの確認
+TEST(override_sampleTest, returns_exit_failure_when_help_output_fails_on_dev_full)
+{
+    // Arrange
+    NiceMock<Mock_cplat> mock_cplat;
+    NiceMock<Mock_stdio> mock_stdio;
+    char arg0[] = "override-sample";
+    char arg1[] = "--help";
+    char *argv[] = {arg0, arg1};           // [状態] - --help の引数を組み立てる。
+    disable_console_init(mock_cplat);      // [サブ手順参照 名前=override_sampleTest.disable_console_init]
+    ASSERT_EQ(0, fflush(stdout));          // [状態] - 切り替える前に標準出力をフラッシュする。
+                                           // [状態確認] - fflush() の戻り値が 0 であること。
+    int saved_stdout = dup(STDOUT_FILENO); // [状態] - 元の標準出力を複製する。
+    ASSERT_NE(-1, saved_stdout);           // [状態確認] - dup() の戻り値が -1 以外であること。
+    FILE *full_stream = freopen("/dev/full", "w", stdout); // [状態] - 標準出力を /dev/full へ切り替える。
+    if (full_stream == nullptr)
     {
-        string workspace_root = findWorkspaceRoot();
-        ASSERT_FALSE(workspace_root.empty()) << "ワークスペース ルートが見つかりません";
-        // [状態確認] - workspace_root.empty() の戻り値が false であること。
-#if defined(PLATFORM_LINUX)
-        binary_path = workspace_root + "/app/override-sample/prod/cbin/override-sample";
-        lib_path = workspace_root + "/app/override-sample/prod/lib" + ":" + workspace_root + "/app/cplat/prod/lib" +
-                   ":" + workspace_root + "/app/cjson/prod/lib" + ":" + workspace_root + "/app/zlib/prod/lib" + ":" +
-                   workspace_root + "/app/openssl/prod/lib";
-        mock_lib_path = workspace_root + "/framework/testfw/lib/" TOSTRING(TARGET_ARCH) "/libmock_syslog.so";
-        config_path = "/tmp/libbase_extdef.jsonc";
-#elif defined(PLATFORM_WINDOWS)
-        binary_path = workspace_root + "\\app\\override-sample\\prod\\cbin\\override-sample.exe";
-        lib_path = workspace_root + "\\app\\override-sample\\prod\\lib" + ";" + workspace_root +
-                   "\\app\\cplat\\prod\\lib" + ";" + workspace_root + "\\app\\cjson\\prod\\lib" + ";" + workspace_root +
-                   "\\app\\zlib\\prod\\lib" + ";" + workspace_root + "\\app\\openssl\\prod\\lib";
-        {
-            wchar_t tmpw[PLATFORM_PATH_MAX] = L"";
-            char tmpu8[PLATFORM_PATH_MAX * 4] = {0};
-            DWORD n = GetTempPathW((DWORD)(sizeof(tmpw) / sizeof(tmpw[0])), tmpw);
-            if (n > 0 && n < (DWORD)(sizeof(tmpw) / sizeof(tmpw[0])))
-            {
-                WideCharToMultiByte(CP_UTF8, 0, tmpw, -1, tmpu8, (int)sizeof(tmpu8), nullptr, nullptr);
-            }
-            config_path = string(tmpu8) + "libbase_extdef.jsonc";
-        }
-#endif /* PLATFORM_ */
-        resetTraceLevel();
-        setTraceLevel("processController", TRACE_DETAIL);
+        // /dev/full を開けなかった後始末のため、この 2 つの関数の戻り値は明示的に破棄する。
+        (void)dup2(saved_stdout, STDOUT_FILENO);
+        (void)close(saved_stdout);
+        clearerr(stdout);
     }
-    // [サブ手順終了]
+    ASSERT_NE(nullptr, full_stream); // [状態確認] - freopen() の戻り値が nullptr 以外であること。
 
-    // [サブ手順 名前=override_sampleTest.TearDown]
-    void TearDown() override
+    // Pre-Assert
+
+    // Act
+    // [手順] - 標準出力を /dev/full にした状態で --help を指定して __real_main() を呼び出す。
+    int exit_code = __real_main(2, argv);
+    // 失敗した書き込みを捨ててから、標準出力を元へ戻す。
+    __fpurge(stdout);
+    clearerr(stdout);
+    int restored = dup2(saved_stdout, STDOUT_FILENO);
+    // 複製を戻したあとの後始末のため、戻り値は明示的に破棄する。
+    (void)close(saved_stdout);
+    clearerr(stdout);
+    ASSERT_NE(-1, restored); // [状態確認] - dup2() の戻り値が -1 以外であること。
+
+    // Assert
+    EXPECT_EQ(EXIT_FAILURE, exit_code); // [確認_異常系] - __real_main() の戻り値が EXIT_FAILURE であること。
+}
+
+// /dev/full への通常の経路の書き込みが失敗すれば EXIT_FAILURE を返すことの確認
+TEST(override_sampleTest, returns_exit_failure_when_normal_output_fails_on_dev_full)
+{
+    // Arrange
+    NiceMock<Mock_cplat> mock_cplat;
+    NiceMock<Mock_stdio> mock_stdio;
+    char arg0[] = "override-sample";
+    char *argv[] = {arg0};                 // [状態] - 引数なしの通常の経路を組み立てる。
+    disable_console_init(mock_cplat);      // [サブ手順参照 名前=override_sampleTest.disable_console_init]
+    ASSERT_EQ(0, fflush(stdout));          // [状態] - 切り替える前に標準出力をフラッシュする。
+                                           // [状態確認] - fflush() の戻り値が 0 であること。
+    int saved_stdout = dup(STDOUT_FILENO); // [状態] - 元の標準出力を複製する。
+    ASSERT_NE(-1, saved_stdout);           // [状態確認] - dup() の戻り値が -1 以外であること。
+    FILE *full_stream = freopen("/dev/full", "w", stdout); // [状態] - 標準出力を /dev/full へ切り替える。
+    if (full_stream == nullptr)
     {
-        /* テスト後に定義ファイルを削除します。 */
-        removeConfigFile();
+        // /dev/full を開けなかった後始末のため、この 2 つの関数の戻り値は明示的に破棄する。
+        (void)dup2(saved_stdout, STDOUT_FILENO);
+        (void)close(saved_stdout);
+        clearerr(stdout);
     }
-    // [サブ手順終了]
-
-    /** 定義ファイルを削除します。存在しない場合は無視します。 */
-    void removeConfigFile()
-    {
-#if defined(PLATFORM_LINUX)
-        unlink(config_path.c_str());
-#elif defined(PLATFORM_WINDOWS)
-        DeleteFileA(config_path.c_str());
-#endif /* PLATFORM_ */
-    }
-
-    /** 指定した内容で定義ファイルを作成します。 */
-    // [サブ手順 名前=override_sampleTest.createConfigFile]
-    void createConfigFile(const string &content)
-    {
-#if defined(PLATFORM_LINUX)
-        FILE *fp = fopen(config_path.c_str(), "w");
-#elif defined(PLATFORM_WINDOWS)
-        FILE *fp = nullptr;
-        fopen_s(&fp, config_path.c_str(), "w");
-#endif /* PLATFORM_ */
-        ASSERT_NE(nullptr, fp) << "定義ファイルの作成に失敗しました: " << config_path;
-        // [状態確認] - fp が nullptr 以外であること。
-        fputs(content.c_str(), fp);
-        fclose(fp);
-    }
-    // [サブ手順終了]
-
-    /** ライブラリ探索パスを設定した ProcessOptions を返します。
-     *  Linux: LD_LIBRARY_PATH に lib_path を設定します。
-     *  Windows: PATH の先頭に lib_path を追加します。 */
-    ProcessOptions makeOpts()
-    {
-        ProcessOptions opts;
-#if defined(PLATFORM_LINUX)
-        opts.env_set["LD_LIBRARY_PATH"] = lib_path;
-#elif defined(PLATFORM_WINDOWS)
-        char cur_path[32768] = {0};
-        GetEnvironmentVariableA("PATH", cur_path, sizeof(cur_path));
-        opts.env_set["PATH"] = lib_path + ";" + string(cur_path);
-#endif /* PLATFORM_ */
-        return opts;
-    }
-};
-
-// -h オプション指定時にヘルプが表示され正常終了することの確認
-// [サブ手順参照 名前=override_sampleTest.SetUp]
-TEST_F(override_sampleTest, help)
-{
-    // Arrange
-    ProcessOptions opts = makeOpts(); // [状態] - ライブラリ探索パスを設定する。
+    ASSERT_NE(nullptr, full_stream); // [状態確認] - freopen() の戻り値が nullptr 以外であること。
 
     // Pre-Assert
 
     // Act
-    ProcessResult res =
-        startProcess(binary_path, {"--help"}, opts); // [手順] - help オプションを指定して startProcess() を呼び出す。
+    // [手順] - 標準出力を /dev/full にした状態で引数なしの __real_main() を呼び出す。
+    int exit_code = __real_main(1, argv);
+    // 失敗した書き込みを捨ててから、標準出力を元へ戻す。
+    __fpurge(stdout);
+    clearerr(stdout);
+    int restored = dup2(saved_stdout, STDOUT_FILENO);
+    // 複製を戻したあとの後始末のため、戻り値は明示的に破棄する。
+    (void)close(saved_stdout);
+    clearerr(stdout);
+    ASSERT_NE(-1, restored); // [状態確認] - dup2() の戻り値が -1 以外であること。
 
     // Assert
-    EXPECT_EQ(EXIT_SUCCESS, res.exit_code); // [確認_正常系] - res.exit_code が EXIT_SUCCESS であること。
-    EXPECT_NE(
-        string::npos,
-        res.stdout_out.find(
-            "--help")); // [確認_正常系] - "--help" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
+    EXPECT_EQ(EXIT_FAILURE, exit_code); // [確認_異常系] - __real_main() の戻り値が EXIT_FAILURE であること。
 }
-// [サブ手順参照 名前=override_sampleTest.TearDown]
-
-// 定義ファイルなしの既定動作で標準出力に期待するメッセージが出力されることの確認
-// [サブ手順参照 名前=override_sampleTest.SetUp]
-TEST_F(override_sampleTest, check_stdout_default)
-{
-    // Arrange
-    removeConfigFile();               // [状態] - 定義ファイルを削除して既定動作を保証する。
-    ProcessOptions opts = makeOpts(); // [状態] - ライブラリ探索パスを設定する。
-
-    // Pre-Assert
-
-    // Act
-    ProcessResult res = startProcess(
-        binary_path, {},
-        opts); // [手順] - override-sample の stdout を捕捉するため、引数を指定せずに startProcess() を呼び出す。
-
-    // Assert
-    EXPECT_EQ(EXIT_SUCCESS, res.exit_code); // [確認_正常系] - res.exit_code が EXIT_SUCCESS であること。
-    EXPECT_NE(
-        string::npos,
-        res.stdout_out.find(
-            "base_calc: a=1, b=2 の処理 (*result = a + b;) を行います")); // [確認_正常系] - "base_calc: a=1, b=2 の処理 (*result = a + b;) を行います" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
-    EXPECT_NE(
-        string::npos,
-        res.stdout_out.find(
-            "ret: 0")); // [確認_正常系] - "ret: 0" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
-    EXPECT_NE(
-        string::npos,
-        res.stdout_out.find(
-            "result: 3")); // [確認_正常系] - "result: 3" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
-    EXPECT_EQ(
-        string::npos,
-        res.stdout_out.find(
-            "base_calc: 差し替え実装が見つかりました。差し替え実装に移譲します")); // [確認_正常系] - "base_calc: 差し替え実装が見つかりました。差し替え実装に移譲します" を探した res.stdout_out.find() の戻り値が string::npos であること。
-}
-// [サブ手順参照 名前=override_sampleTest.TearDown]
-
-// 定義ファイルありの場合に定義内容が反映されたメッセージが出力されることの確認
-// [サブ手順参照 名前=override_sampleTest.SetUp]
-TEST_F(override_sampleTest, check_stdout_with_config)
-{
-    // Arrange
-    // [サブ手順参照 名前=override_sampleTest.createConfigFile]
-    createConfigFile(
-        "// 差し替え設定\n{\"base_calc\":{\"lib\":\"liboverride\",\"func\":\"override_calc\",},}\n"); // [状態] - コメントと末尾カンマを含む定義ファイルを作成する。
-    ProcessOptions opts = makeOpts(); // [状態] - ライブラリ探索パスを設定する。
-
-    // Pre-Assert
-
-    // Act
-    ProcessResult res = startProcess(
-        binary_path, {},
-        opts); // [手順] - override-sample の stdout を捕捉するため、引数を指定せずに startProcess() を呼び出す。
-
-    // Assert
-    EXPECT_EQ(EXIT_SUCCESS, res.exit_code); // [確認_正常系] - res.exit_code が EXIT_SUCCESS であること。
-    EXPECT_NE(
-        string::npos,
-        res.stdout_out.find(
-            "base_calc: 差し替え実装が見つかりました。差し替え実装に移譲します")); // [確認_正常系] - "base_calc: 差し替え実装が見つかりました。差し替え実装に移譲します" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
-    EXPECT_NE(
-        string::npos,
-        res.stdout_out.find(
-            "override_calc: a=1, b=2 の処理 (*result = a * b;) を行います")); // [確認_正常系] - "override_calc: a=1, b=2 の処理 (*result = a * b;) を行います" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
-    EXPECT_NE(
-        string::npos,
-        res.stdout_out.find(
-            "ret: 0")); // [確認_正常系] - "ret: 0" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
-    EXPECT_NE(
-        string::npos,
-        res.stdout_out.find(
-            "result: 2")); // [確認_正常系] - "result: 2" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
-}
-// [サブ手順参照 名前=override_sampleTest.TearDown]
-
-// 移譲先が 2 件以上のとき、添字 0 だけを 1 回呼ぶことの確認
-// [サブ手順参照 名前=override_sampleTest.SetUp]
-TEST_F(override_sampleTest, check_stdout_with_two_targets)
-{
-    const string override_message = "override_calc: a=1, b=2 の処理 (*result = a * b;) を行います";
-    size_t message_count = 0u;
-    size_t position = 0u;
-
-    // Arrange
-    // [サブ手順参照 名前=override_sampleTest.createConfigFile]
-    createConfigFile("{\"base_calc\":[{\"lib\":\"liboverride\",\"func\":\"override_calc\"},{\"lib\":\"liboverride\","
-                     "\"func\":\"override_calc\"}]}\n"); // [状態] - 同じ移譲先を 2 件持つ定義ファイルを作成する。
-    ProcessOptions opts = makeOpts();                    // [状態] - ライブラリ探索パスを設定する。
-
-    // Pre-Assert
-
-    // Act
-    ProcessResult res = startProcess(
-        binary_path, {},
-        opts); // [手順] - override-sample の stdout を捕捉するため、引数を指定せずに startProcess() を呼び出す。
-
-    // Assert
-    EXPECT_EQ(EXIT_SUCCESS, res.exit_code); // [確認_正常系] - res.exit_code が EXIT_SUCCESS であること。
-    EXPECT_NE(
-        string::npos,
-        res.stdout_out.find(
-            "base_calc: 差し替え実装が見つかりました。差し替え実装に移譲します")); // [確認_正常系] - "base_calc: 差し替え実装が見つかりました。差し替え実装に移譲します" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
-    while ((position = res.stdout_out.find(override_message, position)) != string::npos)
-    {
-        message_count += 1u;
-        position += override_message.size();
-    }
-    EXPECT_EQ(
-        1u,
-        message_count); // [確認_正常系] - message_count が 1u であること。(同じ移譲先が 2 件あっても添字 0 だけを呼ぶことの確認)
-    EXPECT_NE(
-        string::npos,
-        res.stdout_out.find(
-            "result: 2")); // [確認_正常系] - "result: 2" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
-    EXPECT_EQ(
-        string::npos,
-        res.stdout_out.find(
-            "base_calc: a=1, b=2 の処理 (*result = a + b;) を行います")); // [確認_正常系] - "base_calc: a=1, b=2 の処理 (*result = a + b;) を行います" を探した res.stdout_out.find() の戻り値が string::npos であること。
-}
-// [サブ手順参照 名前=override_sampleTest.TearDown]
-
-// アンロード時に syslog へメッセージが出力されることの確認
-// [サブ手順参照 名前=override_sampleTest.SetUp]
-TEST_F(override_sampleTest, onUnload_syslog)
-{
-    // Arrange
-    removeConfigFile(); // [状態] - 定義ファイルを削除して既定の状態を保証する。
-    ProcessOptions opts = makeOpts();
-    opts.env_set["ENABLE_DLLMAIN_CPLAT_INFO_MSG"] = "1"; // [状態] - DLLMain 診断ログ出力を有効化する。
-#if defined(PLATFORM_LINUX)
-    opts.preload_lib = mock_lib_path; // [状態] - LD_PRELOAD で syslog_mock.so を挿入する。
-#endif                                /* PLATFORM_LINUX */
-
-    // Pre-Assert
-
-    // Act
-    ProcessResult res = startProcess(
-        binary_path, {},
-        opts); // [手順] - override-sample の syslog と OutputDebugString を捕捉するため、引数を指定せずに startProcess() を呼び出す。
-
-    // Assert
-    ASSERT_EQ(EXIT_SUCCESS, res.exit_code); // [確認_正常系] - res.exit_code が EXIT_SUCCESS であること。
-    EXPECT_NE(
-        string::npos,
-        res.debug_log.find(
-            "base: onUnload called")); // [確認_正常系] - "base: onUnload called" を探した res.debug_log.find() の戻り値が string::npos 以外であること。
-}
-// [サブ手順参照 名前=override_sampleTest.TearDown]
-
-// 既定では DLLMain 診断ログを出力しないことの確認
-// [サブ手順参照 名前=override_sampleTest.SetUp]
-TEST_F(override_sampleTest, onUnload_syslog_disabled_by_default)
-{
-    // Arrange
-    removeConfigFile(); // [状態] - 定義ファイルを削除して既定の状態を保証する。
-    ProcessOptions opts = makeOpts();
-#if defined(PLATFORM_LINUX)
-    opts.preload_lib = mock_lib_path; // [状態] - debug_log を観測できるよう syslog_mock.so を挿入する。
-#endif                                /* PLATFORM_LINUX */
-
-    // Pre-Assert
-
-    // Act
-    ProcessResult res = startProcess(
-        binary_path, {}, opts); // [手順] - 診断ログを確認するため、引数を指定せずに startProcess() を呼び出す。
-
-    // Assert
-    ASSERT_EQ(EXIT_SUCCESS, res.exit_code); // [確認_正常系] - res.exit_code が EXIT_SUCCESS であること。
-    EXPECT_EQ(
-        string::npos,
-        res.debug_log.find(
-            "base: onUnload called")); // [確認_正常系] - "base: onUnload called" を探した res.debug_log.find() の戻り値が string::npos であること。
-}
-// [サブ手順参照 名前=override_sampleTest.TearDown]
-
-// 過長な TMPDIR で設定ファイル パス構築に失敗し終了コード 1 になることの確認
-// [サブ手順参照 名前=override_sampleTest.SetUp]
-TEST_F(override_sampleTest, too_long_tmpdir_causes_exit_code_1)
-{
-    // Arrange
-#if defined(PLATFORM_LINUX)
-    removeConfigFile(); // [状態] - 定義ファイルを削除して他の要因を排除する。
-    ProcessOptions opts = makeOpts();
-    opts.preload_lib = mock_lib_path; // [状態] - debug_log を取得するため syslog_mock.so を挿入する。
-    opts.env_set["ENABLE_DLLMAIN_CPLAT_INFO_MSG"] = "1";     // [状態] - DLLMain 診断ログ出力を有効化する。
-    opts.env_set["TMPDIR"] = string(PLATFORM_PATH_MAX, 'a'); // [状態] - 一時ディレクトリを上限超過の長さにする。
-
-    // Pre-Assert
-
-    // Act
-    ProcessResult res =
-        startProcess(binary_path, {},
-                     opts); // [手順] - 上限超過の TMPDIR を設定した環境で、引数を指定せずに startProcess() を呼び出す。
-
-    // Assert
-    EXPECT_EQ(EXIT_FAILURE, res.exit_code); // [確認_異常系] - res.exit_code が EXIT_FAILURE であること。
-    EXPECT_NE(string::npos,
-              res.stderr_out.find("failed to build config path"))
-        << res.stderr_out; // [確認_異常系] - "failed to build config path" を探した res.stderr_out.find() の戻り値が string::npos 以外であること。
-    EXPECT_NE(string::npos,
-              res.debug_log.find("base: config path too long; override disabled"))
-        << res.debug_log; // [確認_異常系] - "base: config path too long; override disabled" を探した res.debug_log.find() の戻り値が string::npos 以外であること。
-#else
-    // Pre-Assert
-    // Act
-    // Assert
-    GTEST_SKIP() << "TMPDIR のパス長制限は Linux 環境専用のテストです";
-#endif /* PLATFORM_LINUX */
-}
-// [サブ手順参照 名前=override_sampleTest.TearDown]
+#endif

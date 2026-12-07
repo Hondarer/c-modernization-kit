@@ -396,7 +396,7 @@ Table: string-catalog-sample のテスト構成と対象一覧
 |---|---|---|
 | `sampleMessagesTest` | `test/src/cmd/` | コマンドが用意するカタログとインデックス表 |
 | `exportTest` | `test/src/libsamplecatalog/` | ライブラリが実際に公開するシンボルの一覧とシグネチャ |
-| `contextTest` | `test/src/libsamplecatalog/` | app が定義するコンテキスト引数として渡す連番の巡回 |
+| `samplecatalogContextTest` | `test/src/libsamplecatalog/` | app が定義するコンテキスト引数として渡す連番の巡回 |
 | `catalogIntegrationTest` | `test/src/integration/` | コマンドのカタログと cplat の組み立てを結合した確認 |
 
 `sampleMessagesTest` を `test/src/cmd/` に置くのは、対象がライブラリではなく、コマンドが用意するソースであるためです。  

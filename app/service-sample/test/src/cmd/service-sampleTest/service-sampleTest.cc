@@ -73,7 +73,7 @@ void setup_tracer_defaults(NiceMock<Mock_cplat> &mock_cplat, cplat_tracer *trace
 } // namespace
 
 // attach_output_pipes が失敗した場合は即座に EXIT_FAILURE を返すことの確認
-TEST(serviceSampleTest, main_exits_immediately_when_attach_output_pipes_fails)
+TEST(service_sampleTest, main_exits_immediately_when_attach_output_pipes_fails)
 {
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
@@ -94,7 +94,7 @@ TEST(serviceSampleTest, main_exits_immediately_when_attach_output_pipes_fails)
 }
 
 // コマンド未指定時に usage を表示して失敗終了することの確認
-TEST(serviceSampleTest, usage_without_args)
+TEST(service_sampleTest, usage_without_args)
 {
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
@@ -122,7 +122,7 @@ TEST(serviceSampleTest, usage_without_args)
 }
 
 // --help 指定時にヘルプを表示して EXIT_SUCCESS を返すことの確認
-TEST(serviceSampleTest, main_help_returns_success)
+TEST(service_sampleTest, main_help_returns_success)
 {
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
@@ -142,7 +142,7 @@ TEST(serviceSampleTest, main_help_returns_success)
 }
 
 // --help で使い方の表示、fflush、ferror のどれかが失敗した場合に診断を出して EXIT_FAILURE を返すことの確認
-TEST(serviceSampleTest, help_returns_exit_failure_when_print_or_stream_fails)
+TEST(service_sampleTest, help_returns_exit_failure_when_print_or_stream_fails)
 {
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
@@ -232,7 +232,7 @@ TEST(serviceSampleTest, help_returns_exit_failure_when_print_or_stream_fails)
 }
 
 // 不明なコマンドで EXIT_FAILURE を返すことの確認
-TEST(serviceSampleTest, main_unknown_command_returns_failure)
+TEST(service_sampleTest, main_unknown_command_returns_failure)
 {
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
@@ -253,7 +253,7 @@ TEST(serviceSampleTest, main_unknown_command_returns_failure)
 }
 
 // install コマンドで run_piped 昇格再実行済みなら cplat_service_install を呼ばず子終了コードを返すことの確認
-TEST(serviceSampleTest, main_install_returns_elevated_exit_code_when_handled)
+TEST(service_sampleTest, main_install_returns_elevated_exit_code_when_handled)
 {
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
@@ -284,7 +284,7 @@ TEST(serviceSampleTest, main_install_returns_elevated_exit_code_when_handled)
 }
 
 // install コマンドで現プロセス継続時に cplat_service_install へ委譲することの確認
-TEST(serviceSampleTest, main_install_delegates_to_cplat_service_install)
+TEST(service_sampleTest, main_install_delegates_to_cplat_service_install)
 {
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
@@ -316,7 +316,7 @@ TEST(serviceSampleTest, main_install_delegates_to_cplat_service_install)
 }
 
 // tracer が既定のファイル パスと共有モードを使うことの確認
-TEST(serviceSampleTest, tracer_uses_default_file_path_with_shared_mode)
+TEST(service_sampleTest, tracer_uses_default_file_path_with_shared_mode)
 {
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
@@ -351,7 +351,7 @@ TEST(serviceSampleTest, tracer_uses_default_file_path_with_shared_mode)
 }
 
 // uninstall コマンドで現プロセス継続時に cplat_service_uninstall へ委譲することの確認
-TEST(serviceSampleTest, main_uninstall_delegates_to_cplat_service_uninstall)
+TEST(service_sampleTest, main_uninstall_delegates_to_cplat_service_uninstall)
 {
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
@@ -384,7 +384,7 @@ TEST(serviceSampleTest, main_uninstall_delegates_to_cplat_service_uninstall)
 }
 
 // run コマンドで prepare_run -> cplat_tracer_create -> cplat_service_run の順に呼ばれ exit_code が返ることの確認
-TEST(serviceSampleTest, main_run_calls_prepare_run_and_cplat_service_run)
+TEST(service_sampleTest, main_run_calls_prepare_run_and_cplat_service_run)
 {
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
@@ -423,7 +423,7 @@ TEST(serviceSampleTest, main_run_calls_prepare_run_and_cplat_service_run)
 }
 
 // run の準備が失敗した場合に、トレーサーを生成せず EXIT_FAILURE を返すことの確認
-TEST(serviceSampleTest, run_fails_when_prepare_run_fails)
+TEST(service_sampleTest, run_fails_when_prepare_run_fails)
 {
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
@@ -457,7 +457,7 @@ TEST(serviceSampleTest, run_fails_when_prepare_run_fails)
 }
 
 // install、uninstall、console では cplat_service_prepare_run を呼ばないことの確認
-TEST(serviceSampleTest, prepare_run_is_not_called_for_install_uninstall_console)
+TEST(service_sampleTest, prepare_run_is_not_called_for_install_uninstall_console)
 {
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
@@ -503,7 +503,7 @@ TEST(serviceSampleTest, prepare_run_is_not_called_for_install_uninstall_console)
 }
 
 // console コマンドで cplat_service_run_console へ委譲することの確認
-TEST(serviceSampleTest, main_console_delegates_to_cplat_service_run_console)
+TEST(service_sampleTest, main_console_delegates_to_cplat_service_run_console)
 {
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
@@ -530,7 +530,7 @@ TEST(serviceSampleTest, main_console_delegates_to_cplat_service_run_console)
 }
 
 // ファイルへのトレースを設定できない場合に、診断を出して処理を続けることの確認
-TEST(serviceSampleTest, console_continues_when_file_trace_setting_fails)
+TEST(service_sampleTest, console_continues_when_file_trace_setting_fails)
 {
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
@@ -570,7 +570,7 @@ TEST(serviceSampleTest, console_continues_when_file_trace_setting_fails)
 }
 
 // トレーサー開始に失敗しても状態が STARTED のとき、トレーサーを保持して処理を続けることの確認
-TEST(serviceSampleTest, tracer_start_failure_keeps_started_tracer)
+TEST(service_sampleTest, tracer_start_failure_keeps_started_tracer)
 {
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
@@ -701,7 +701,7 @@ TEST(serviceSampleTest, tracer_start_failure_keeps_started_tracer)
 }
 
 // トレーサー開始に失敗し状態が STARTED でないとき、トレーサーを破棄して処理を続けることの確認
-TEST(serviceSampleTest, tracer_start_failure_discards_unstarted_tracer)
+TEST(service_sampleTest, tracer_start_failure_discards_unstarted_tracer)
 {
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
@@ -840,7 +840,7 @@ TEST(serviceSampleTest, tracer_start_failure_discards_unstarted_tracer)
 }
 
 // トレーサーを生成できないとき、開始と破棄を呼ばずに処理を続けることの確認
-TEST(serviceSampleTest, tracer_create_failure_skips_start)
+TEST(service_sampleTest, tracer_create_failure_skips_start)
 {
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
@@ -897,87 +897,4 @@ TEST(serviceSampleTest, tracer_create_failure_skips_start)
     EXPECT_EQ(
         nullptr,
         service_sample_get_tracer()); // [確認_異常系] - service_sample_get_tracer() の戻り値が nullptr であること。
-}
-
-// サンプル コールバック (on_start / on_run / on_stop / on_event / on_reload) の動作確認
-TEST(serviceSampleTest, sample_callbacks_execute_cleanly)
-{
-    // Arrange
-    NiceMock<Mock_cplat> mock_cplat;
-    cplat_service_event_info ev = {};
-    ev.type = CPLAT_SERVICE_EVENT_SESSION_LOGON;
-    (void)std::snprintf(ev.session_id.text, sizeof(ev.session_id.text), "%s", "100");
-
-    // Pre-Assert
-    EXPECT_CALL(mock_cplat, cplat_service_wait_for_stop(Truly([](cplat_timespan timeout)
-                                                              { return timeout.tv_sec == 1 && timeout.tv_nsec == 0; })))
-        .WillOnce(Return(CPLAT_ERR_TIMEOUT))
-        .WillOnce(Return(
-            CPLAT_OK)); // [Pre-Assert確認_正常系] - cplat_service_wait_for_stop() が 1 秒を指定して 2 回呼び出されること。
-    // [Pre-Assert手順] - cplat_service_wait_for_stop() から 1 回目は CPLAT_ERR_TIMEOUT、2 回目は CPLAT_OK を返す。
-    EXPECT_CALL(mock_cplat, cplat_service_set_status_text(NotNull()))
-        .Times(
-            1); // [Pre-Assert確認_正常系] - cplat_service_set_status_text() が nullptr 以外を指定して 1 回呼び出されること。
-
-    // Act
-    int actual_start = g_service_def.on_start(nullptr); // [手順] - g_service_def.on_start() を呼び出す。
-    int actual_run = g_service_def.on_run(nullptr);     // [手順] - g_service_def.on_run() を呼び出す。
-    int actual_stop = g_service_def.on_stop(nullptr);   // [手順] - g_service_def.on_stop() を呼び出す。
-    g_service_def.on_event(&ev, nullptr);               // [手順] - g_service_def.on_event() を呼び出す。
-    g_service_def.on_reload(nullptr);                   // [手順] - g_service_def.on_reload() を呼び出す。
-
-    // Assert
-    EXPECT_EQ(0, actual_start); // [確認_正常系] - g_service_def.on_start() の戻り値が 0 であること。
-    EXPECT_EQ(0, actual_run);   // [確認_正常系] - g_service_def.on_run() の戻り値が 0 であること。
-    EXPECT_EQ(0, actual_stop);  // [確認_正常系] - g_service_def.on_stop() の戻り値が 0 であること。
-}
-
-// セッションのイベントの 6 種別を、ユーザーの有無に応じたログの書式で出力することの確認
-TEST(serviceSampleTest, on_event_traces_session_events_with_and_without_user)
-{
-    // Arrange
-    NiceMock<Mock_cplat> mock_cplat;
-    const cplat_service_event_type types[] = {
-        CPLAT_SERVICE_EVENT_SESSION_LOGON,      CPLAT_SERVICE_EVENT_SESSION_LOGOFF, CPLAT_SERVICE_EVENT_SESSION_CONNECT,
-        CPLAT_SERVICE_EVENT_SESSION_DISCONNECT, CPLAT_SERVICE_EVENT_SESSION_LOCK,   CPLAT_SERVICE_EVENT_SESSION_UNLOCK};
-    cplat_service_event_info without_user = {};
-    cplat_service_event_info with_user = {};
-    uint32_t uid = 1000U;
-    (void)std::snprintf(without_user.session_id.text, sizeof(without_user.session_id.text), "%s",
-                        "100"); // [状態] - ユーザーのないセッション識別子 "100" のイベントを用意する。
-    (void)std::snprintf(with_user.session_id.text, sizeof(with_user.session_id.text), "%s",
-                        "200"); // [状態] - ユーザーのあるセッション識別子 "200" のイベントを用意する。
-    with_user.user.kind = CPLAT_ACCOUNT_KIND_USER;
-    with_user.user.size = 4U;
-    std::memcpy(with_user.user.value, &uid, sizeof(uid)); // [状態] - uid 1000 のユーザーを設定する。
-    ON_CALL(mock_cplat, cplat_account_id_to_string(_, _, _))
-        .WillByDefault(Invoke(
-            [](char *text_out, size_t text_size, const cplat_account_id *)
-            {
-                (void)std::snprintf(text_out, text_size, "%s", "1000");
-                return CPLAT_OK;
-            })); // [状態] - cplat_account_id_to_string() から、"1000" と CPLAT_OK を返すように既定動作を設定する。
-
-    // Pre-Assert
-    EXPECT_CALL(mock_cplat, cplat_tracer_writef_at(_, CPLAT_TRACE_LEVEL_INFO, _, Not(HasSubstr("ユーザー"))))
-        .Times(6); // [Pre-Assert確認_正常系] - ユーザーを含まない書式の INFO のトレースが 6 回出力されること。
-    EXPECT_CALL(mock_cplat, cplat_tracer_writef_at(_, CPLAT_TRACE_LEVEL_INFO, _, HasSubstr("ユーザー")))
-        .Times(6); // [Pre-Assert確認_正常系] - ユーザーを含む書式の INFO のトレースが 6 回出力されること。
-
-    // Act
-    for (const cplat_service_event_type type : types)
-    {
-        without_user.type = type;
-        with_user.type = type;
-        g_service_def.on_event(
-            &without_user, nullptr); // [手順 回数=6] - ユーザーのないイベントで g_service_def.on_event() を呼び出す。
-        g_service_def.on_event(
-            &with_user, nullptr); // [手順 回数=6] - ユーザーのあるイベントで g_service_def.on_event() を呼び出す。
-    }
-
-    // Assert
-    EXPECT_EQ(
-        static_cast<uint32_t>(CPLAT_ACCOUNT_KIND_USER),
-        with_user.user
-            .kind); // [確認_正常系] - イベントのユーザーの kind が呼び出しの前後で CPLAT_ACCOUNT_KIND_USER のままであること。
 }

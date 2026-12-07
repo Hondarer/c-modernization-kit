@@ -1,6 +1,9 @@
 # テスト対象のソース ファイル
 TEST_SRCS := \
-	$(MYAPP_DIR)/prod/src/cmd/service-sample/service-sample.c \
+	$(MYAPP_DIR)/prod/src/cmd/service-sample/service-sample.c
+
+# リンクを成立させるサービス定義 (service-sample-implTest の対象)
+ADD_SRCS := \
 	$(MYAPP_DIR)/prod/src/cmd/service-sample/service-sample-impl.c
 
 # エントリ ポイントの変更

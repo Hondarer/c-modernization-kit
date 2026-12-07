@@ -1,0 +1,22 @@
+#include <testfw.h>
+#include <subfolder-sample.h>
+#include <string.h>
+#include <errno.h>
+
+class subfolder_sampleBTest : public Test
+{
+};
+
+// func_b() が 2 を返すことの確認
+TEST_F(subfolder_sampleBTest, test_func_b)
+{
+    // Arrange
+
+    // Pre-Assert
+
+    // Act
+    int actual_ret = func_b(); // [手順] - func_b() を呼び出す。
+
+    // Assert
+    EXPECT_EQ(2, actual_ret); // [確認_正常系] - func_b() の戻り値が 2 であること。
+}

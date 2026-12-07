@@ -4,9 +4,9 @@
 #include <mock_calcbase.h>
 #include <mock_calc.h>
 
-class shared_and_static_addTest : public Test
+class shared_and_static_calcTest : public Test
 {
-    // [サブ手順 名前=shared_and_static_addTest.SetUp]
+    // [サブ手順 名前=shared_and_static_calcTest.SetUp]
     void SetUp() override
     {
         // mock 呼び出しのテスト エビデンスへの可視化のために、トレース レベルを変更する例。
@@ -20,12 +20,12 @@ class shared_and_static_addTest : public Test
 };
 
 // 引数が不足している場合に失敗終了することの確認
-// [サブ手順参照 名前=shared_and_static_addTest.SetUp]
-TEST_F(shared_and_static_addTest, less_argc)
+// [サブ手順参照 名前=shared_and_static_calcTest.SetUp]
+TEST_F(shared_and_static_calcTest, less_argc)
 {
     // Arrange
     int argc = 2;
-    const char *argv[] = {"shared_and_static_addTest", "1"}; // [状態] - main() に与える引数を、"1" **(不足)** とする。
+    const char *argv[] = {"shared_and_static_calcTest", "1"}; // [状態] - main() に与える引数を、"1" **(不足)** とする。
 
     // Pre-Assert
 
@@ -37,15 +37,15 @@ TEST_F(shared_and_static_addTest, less_argc)
 }
 
 // 正常な引数で共有と静的の計算結果が表示されることの確認
-// [サブ手順参照 名前=shared_and_static_addTest.SetUp]
-TEST_F(shared_and_static_addTest, normal)
+// [サブ手順参照 名前=shared_and_static_calcTest.SetUp]
+TEST_F(shared_and_static_calcTest, normal)
 {
     // Arrange
     NiceMock<Mock_stdio> mock_stdio;
     Mock_calcbase mock_calcbase;
     Mock_calc mock_calc;
     int argc = 4;
-    const char *argv[] = {"shared_and_static_addTest", "1", "+",
+    const char *argv[] = {"shared_and_static_calcTest", "1", "+",
                           "2"}; // [状態] - main() に与える引数を、"1", "+", "2" とする。
 
     // Pre-Assert
@@ -81,8 +81,8 @@ TEST_F(shared_and_static_addTest, normal)
 }
 
 // --help 指定時に必須引数なしでも正常終了することの確認
-// [サブ手順参照 名前=shared_and_static_addTest.SetUp]
-TEST_F(shared_and_static_addTest, help)
+// [サブ手順参照 名前=shared_and_static_calcTest.SetUp]
+TEST_F(shared_and_static_calcTest, help)
 {
     // Arrange
     const char *argv[] = {"shared-and-static-calcTest", "--help"}; // [状態] - help オプションを指定する。
