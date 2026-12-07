@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-08 00:13:58 JST
+最終更新日時: 2026-12-08 00:17:03 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261130-consumable-backlog-items-phase2-backlog.md` (BL-004)、`261203-past-backlog-inventory-backlog.md` (BL-001)。削除されている場合があります。
@@ -55,10 +55,10 @@
     - ✅ 4.4. 機械的な確認 (コメントを除く差分が空、clang-format、`text_style_jp.py --mode cpp --dry-run`、`test_summary.py` の出力の前後の一致) を、変更した全ファイルに実施 (17:37 委譲先が機械的な確認を実施中) (18:06 委譲先が完了。変更した 382 ファイルで、コメントを除く差分 0、clang-format の違反 0、test_summary の出力の不一致 0 (241 ディレクトリ、Linux と Windows の 7,813 組)。新しい検査の指摘は 1,255 本で 52 件 (未適用の 55 文とその隣の文。一覧は scratchpad の ttp2-unmigrated.md)。移行 3 の 9 か所の適用の後に再確認する) (18:08 移行 3 の適用の後も、変更したファイルでコメントを除く差分 0、clang-format の違反 0、test_summary の出力の不一致 0。新しい検査の指摘 52 件は未適用の文によるもの (第 3 ゲートで報告))
     - ✅ 4.5. Linux の局所テスト (docsfw の単体テスト、app ごとの `make test`。cplat は実施の前に所要時間を報告) と `.warn` の確認、CI (Linux と Windows) の確認 (18:09 コミット (docsfw 6466701、testfw 4a6f65a、cplat d5aa2b03、porter 56b843b、cjson、lua、openssl、sqlite、zlib、ルート e7972254) し、CI を起動。docsfw の単体テストは 4.1 で成功。app のテストは、エビデンスの出力の一致 (4.4) と CI の Linux と Windows で確認) (23:02 CI 47787163133 (ルート e7972254) が全ジョブ成功 (Linux の ol8、ol9、ol10、Windows、docs)。警告のアーティファクトなし、注釈 0 件。ヘッダーの手直し (cplat 20344811) は次の CI で確認する)
     - ⚠️ 4.6. 受入条件への適合確認 (23:59 AC-05 合格 (docsfw の bin_test 162 件、text_style_jp --test)。AC-06 は .cc の 52 件 (既知の未移行)。全件の走査でヘッダーの取りこぼしをさらに 3 本 (fileTestCommon.h、mmapTestCommon.h、porter_handle_test.h、6 件) 見つけ、移行した (results.md の一致を確認)) (00:05 委譲先の確認 (scratchpad/deleg/ttp8-result.md): AC-13、AC-14、AC-15、AC-17 は合格。AC-10 は、直後のコメント行に頼る 48 文 (すべて既知の未移行) と、移行 1 の取りこぼし 68 文 (porterSendRecvTest 22、process-orchestration-sample の 4 ファイル 44、sqlite 2) が残る。68 文の移行を委譲 (kiro auto、ttp9)) (00:13 68 文の移行を完了 (コメントを除く差分 0、clang-format の違反 0、test_summary の出力の不一致 0、make test 成功、再計数 0 文)。合格: AC-01 から AC-05、AC-07 から AC-09、AC-11 から AC-15、AC-17。未達: AC-06 と AC-10 (既知の未移行の文。.cc の 52 件の指摘、直後のコメント行に頼る 48 文、traceFileRegistryTest.h の 1 文)、AC-16 (M3-56 から M3-59 は Q-012 の回答待ち)。第 3 ゲートで提示する。手直しの CI は次の CI で確認する)
-    - 🔄 4.7. 簡易 ADR の最終確認 ← **CURRENT**
-    - ⏸️ 4.8. 残課題一覧の再構築と整理、対策元 backlog の最終状態の確定
+    - ✅ 4.7. 簡易 ADR の最終確認 (00:14 LADR-001 から 008 の決定と実施を照合。移していない文を LADR-003 の経緯に、M3-56 から M3-59 を LADR-008 の経緯に記録)
+    - ✅ 4.8. 残課題一覧の再構築と整理、対策元 backlog の最終状態の確定 (00:17 残課題一覧を新設し整理済みにした (BL-001 移していない文、BL-002 折り返しを検査が指摘しない、BL-003 check_test_comments.py がヘッダーを検査しない。文章は agy、統括が事実とパスを確認)。対策元の BL-004 (phase2) と BL-001 (general の inventory) を対応済みにした)
 - ⏸️ 5. 成果物の承認の受付 (第 3 ゲート)
-    - ⏸️ 5.1. 成果物・検証結果・残課題の提示
+    - ⏸️ 5.1. 成果物・検証結果・残課題の提示 (全案件の完了時に一覧で提示する (一括進行の第 3 ゲート)。Q-012 の回答もあわせて受ける)
     - ⏸️ 5.2. 対話セッションにおける成果物の承認の受付
 
 ## 対象と参照資料
