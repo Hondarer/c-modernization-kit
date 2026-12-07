@@ -857,7 +857,7 @@ class TargetSelectionTest(unittest.TestCase):
             try:
                 os.symlink(root / "app/sample/prod/src/real.c", link)
             except OSError as error:
-                self.skipTest(f"[Windows] シンボリック リンクを作成できません: {error}")
+                self.skipTest(f"[Privilege] シンボリック リンクを作成できません: {error}")
             run_git(root, "add", "-f", "app/sample/prod/lib/link.c")
             output = io.StringIO()
             with contextlib.redirect_stdout(output):
@@ -930,7 +930,7 @@ class TargetSelectionTest(unittest.TestCase):
             try:
                 os.symlink(root / "app/sample/prod/src/real.c", link)
             except OSError as error:
-                self.skipTest(f"[Windows] シンボリック リンクを作成できません: {error}")
+                self.skipTest(f"[Privilege] シンボリック リンクを作成できません: {error}")
             targets, excluded = CHECKER.collect_targets([str(link)], CHECKER.TargetSelector(), allow_untracked=True)
             self.assertEqual(targets, [])
             self.assertEqual(excluded, [(link, "シンボリック リンクです")])

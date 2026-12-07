@@ -20,6 +20,8 @@ BIN_TEST_PYTHON が指定されている場合は、その Python を使う。
 
 ツールやファイルの不足によるスキップは、検証していないのに成功に見えるため失敗として扱う。
 OS に依存するスキップは、理由を [Linux] または [Windows] で始め、別の OS で起きた場合だけ認める。
+シンボリック リンクを作る権限など、実行する環境の権限に依存するスキップは、理由を [Privilege] で始める。
+手元の実行では想定どおりとして認め、環境変数 CI が空でない CI の実行では想定外として失敗に数える。
 
 bin_test/ を含むサブモジュールに <親>/<name>.assured.stamp があり、makefw の
 resolve_app_deps.sh --assured が保証済み (1) と判定したときは、その bin_test/ を実行しない。
@@ -41,6 +43,7 @@ from pathlib import Path
 
 SKIP_DIRS = {".git", ".venv", "node_modules", "obj", "pages"}
 PLATFORM_TAGS = {"[Linux]": "linux", "[Windows]": "windows"}
+PRIVILEGE_TAG = "[Privilege]"
 
 # unittest を子プロセスで実行し、スキップの理由を JSON で受け取る。
 UNITTEST_HARNESS = r"""
@@ -143,6 +146,8 @@ def is_expected_skip(reason):
     for tag, platform in PLATFORM_TAGS.items():
         if reason.startswith(tag):
             return platform != current_platform()
+    if reason.startswith(PRIVILEGE_TAG):
+        return not os.environ.get("CI")
     return False
 
 
@@ -194,6 +199,8 @@ def run_unittest(directory, cwd, label, allow_skips):
         outcome.notes.append("{} failed".format(report["failures"]))
     for test_id, reason in report["skipped"]:
         if is_expected_skip(reason):
+            if reason.startswith(PRIVILEGE_TAG):
+                outcome.notes.append("privilege skip: {} ({})".format(test_id, reason))
             continue
         message = "unexpected skip: {} ({})".format(test_id, reason)
         outcome.notes.append(message)

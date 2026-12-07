@@ -15,10 +15,14 @@
 #include <cplat/string_catalog/filter.h>
 #include <cplat/trace/tracer.h>
 
+#include <chrono>
+#include <condition_variable>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
 
 namespace
@@ -60,6 +64,9 @@ constexpr std::size_t kLineCapacity = 4U;
 /** フィルター オブジェクトのバイト数です。 */
 constexpr std::size_t kImageSize = CPLAT_STRING_CATALOG_FILTER_IMAGE_SIZE(kLineCapacity, kLineWidth);
 
+/** 見張りがワーカーの本体の終了の通知を待つ上限時間です。 */
+constexpr std::chrono::seconds kWorkerWatchdogTimeout(10);
+
 } // namespace
 
 // ワーカーの待機に失敗した場合に、ERROR のトレースで結果コードを出して周期の処理を止めることの確認
@@ -77,6 +84,28 @@ TEST(string_catalog_filter_sampleTest, worker_stops_when_wait_fails)
     // [状態確認] - ワーカーの同期オブジェクトを用意できること。
     ASSERT_EQ(CPLAT_OK, test_filter_sample_prepare_worker_sync());
 
+    // 見張りの待ち合わせには、C++ の標準ライブラリを使う。
+    // cplat の同期の関数は Mock_cplat の差し替えの対象であり、mock の状態に左右されない手段が必要なため。
+    std::mutex watchdog_mutex;
+    std::condition_variable watchdog_condvar;
+    bool worker_finished = false;
+    bool watchdog_fired = false;
+
+    // [状態] - 上限時間までにワーカーの本体が終わらなければ、ワーカーへ停止を要求する見張りのスレッドを開始する。
+    std::thread watchdog(
+        [&watchdog_mutex, &watchdog_condvar, &worker_finished, &watchdog_fired]()
+        {
+            std::unique_lock<std::mutex> lock(watchdog_mutex);
+            if (watchdog_condvar.wait_for(lock, kWorkerWatchdogTimeout,
+                                          [&worker_finished]() { return worker_finished; }))
+            {
+                return;
+            }
+            watchdog_fired = true;
+            lock.unlock();
+            test_filter_sample_request_worker_stop();
+        });
+
     // Pre-Assert
     // [Pre-Assert確認_異常系] - cplat_condvar_wait() が間隔 500 ms を指定して 1 回だけ呼び出されること。(失敗の後に待機を繰り返さないことの確認)
     // [Pre-Assert手順] - cplat_condvar_wait() から CPLAT_ERR_UNKNOWN を返す。
@@ -88,7 +117,17 @@ TEST(string_catalog_filter_sampleTest, worker_stops_when_wait_fails)
     // Act
     test_filter_sample_run_worker(3U, 500U); // [手順] - ワーカー 3 の本体を実行する。
 
+    {
+        std::lock_guard<std::mutex> lock(watchdog_mutex);
+        worker_finished = true;
+    }
+
+    watchdog_condvar.notify_one();
+    watchdog.join(); // [手順] - 見張りへワーカーの本体の終了を通知し、見張りのスレッドの終了を待つ。
+
     // Assert
+    // [確認_異常系] - watchdog_fired が false であること。(上限時間までにワーカーの本体が終わり、見張りが停止を要求していないことの確認)
+    EXPECT_FALSE(watchdog_fired);
     std::size_t error_count = 0U;
     std::string error_message;
     for (const captured_trace &trace : traces)

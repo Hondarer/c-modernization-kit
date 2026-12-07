@@ -42,6 +42,31 @@ class ChildEnvironmentTest(unittest.TestCase):
         self.assertEqual(environment["PYTHONIOENCODING"], "utf-8")
 
 
+class ExpectedSkipTest(unittest.TestCase):
+    """スキップの理由のタグによる想定どおりの判定を確認する。"""
+
+    def test_platform_tag_is_expected_only_on_other_platform(self):
+        other = "Windows" if runner.current_platform() == "linux" else "Linux"
+        same = "Linux" if other == "Windows" else "Windows"
+        self.assertTrue(runner.is_expected_skip("[{}] reason".format(other)))
+        self.assertFalse(runner.is_expected_skip("[{}] reason".format(same)))
+
+    def test_untagged_reason_is_unexpected(self):
+        self.assertFalse(runner.is_expected_skip("cc is not found"))
+
+    def test_privilege_tag_is_expected_locally(self):
+        with patch.dict(os.environ):
+            os.environ.pop("CI", None)
+            self.assertTrue(runner.is_expected_skip("[Privilege] reason"))
+        with patch.dict(os.environ, {"CI": ""}):
+            self.assertTrue(runner.is_expected_skip("[Privilege] reason"))
+
+    def test_privilege_tag_is_unexpected_in_ci(self):
+        with patch.dict(os.environ, {"CI": "true"}):
+            self.assertFalse(runner.is_expected_skip("[Privilege] reason"))
+            self.assertTrue(runner.is_expected_skip("[Windows] reason") or runner.current_platform() == "windows")
+
+
 class AssuredSkipTest(unittest.TestCase):
     """保証済みサブモジュールの bin_test/ を実行しないことを確認する。"""
 

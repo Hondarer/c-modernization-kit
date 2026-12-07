@@ -19,6 +19,9 @@ extern "C"
     /* 指定した番号と間隔のワーカーの本体を、呼び出したスレッドで実行する。 */
     void test_filter_sample_run_worker(unsigned int worker_index, unsigned int interval_ms);
 
+    /* ワーカーへ停止を要求し、待機中のワーカーを起こす。 */
+    void test_filter_sample_request_worker_stop(void);
+
     /* start コマンドの処理を呼び出す。 */
     void test_filter_sample_command_start(cplat_pinned_prompt *screen, char *arg);
 

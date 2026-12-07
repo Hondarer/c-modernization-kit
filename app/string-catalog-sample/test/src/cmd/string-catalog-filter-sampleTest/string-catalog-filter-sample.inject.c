@@ -24,6 +24,14 @@ void test_filter_sample_run_worker(unsigned int worker_index, unsigned int inter
     filter_sample_worker_thread_proc(&worker);
 }
 
+void test_filter_sample_request_worker_stop(void)
+{
+    cplat_local_lock_lock(s_worker_lock, cplat_timespan_infinity());
+    s_worker_stop_requested = 1;
+    cplat_condvar_broadcast(s_worker_condvar);
+    cplat_local_lock_unlock(s_worker_lock);
+}
+
 void test_filter_sample_command_start(cplat_pinned_prompt *screen, char *arg)
 {
     command_start(screen, arg);
