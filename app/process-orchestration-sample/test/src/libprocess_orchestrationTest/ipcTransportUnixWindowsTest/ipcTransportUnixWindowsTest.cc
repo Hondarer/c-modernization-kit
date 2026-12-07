@@ -38,6 +38,7 @@ cplat_timespan span_ms(int64_t milliseconds)
 {
     cplat_timespan value{};
     EXPECT_EQ(CPLAT_OK, cplat_timespan_from_milliseconds(milliseconds, &value));
+
     return value;
 }
 
@@ -46,6 +47,7 @@ pos_ipc_deadline deadline_after_2s()
 {
     pos_ipc_deadline deadline{};
     EXPECT_EQ(CPLAT_OK, pos_ipc_deadline_from_timeout(span_ms(2000), &deadline));
+
     return deadline;
 }
 
@@ -118,6 +120,7 @@ int getpeerpid_returns_system(const char *, const int, const char *, SOCKET, DWO
 {
     *static_cast<ULONG *>(out_buffer) = 4U;
     *bytes_returned = 0U;
+
     return 0;
 }
 
@@ -186,6 +189,7 @@ class ipcTransportUnixWindowsTest : public ::testing::Test
     {
         // [状態確認] - リスナーを開けること。
         ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
+
         // [状態確認] - リアクターを作れること。
         ASSERT_EQ(CPLAT_OK, ops_->reactor_create(listener_, 8U, &reactor_, nullptr));
     }
@@ -205,6 +209,7 @@ class ipcTransportUnixWindowsTest : public ::testing::Test
         }
 
         *count_out = count;
+
         return rc;
     }
 
@@ -243,6 +248,7 @@ TEST_F(ipcTransportUnixWindowsTest, ClientRejectsServerOfDifferentUser)
     // Assert
     EXPECT_EQ(CPLAT_ERR_PERMISSION_DENIED, first_rc); // [確認_異常系] - 別のユーザーのサーバーへの接続を拒否すること。
     EXPECT_EQ(nullptr, first_conn);                   // [確認_異常系] - 接続ハンドルを返さないこと。
+
     // [確認_異常系] - 接続相手の PID を得られない接続を CPLAT_ERR_UNSUPPORTED で拒否すること。
     EXPECT_EQ(CPLAT_ERR_UNSUPPORTED, second_rc);
     EXPECT_EQ(nullptr, second_conn); // [確認_異常系] - 接続ハンドルを返さないこと。
@@ -270,6 +276,7 @@ TEST_F(ipcTransportUnixWindowsTest, ClientReportsUnsupportedWhenPeerPidIsUnavail
     // Assert
     EXPECT_EQ(CPLAT_ERR_UNSUPPORTED, rc); // [確認_異常系] - 接続を CPLAT_ERR_UNSUPPORTED で拒否すること。
     EXPECT_EQ(nullptr, client_);          // [確認_異常系] - 接続ハンドルを返さないこと。
+
     // [確認_異常系] - 詳細エラーに WSA のエラー番号 (WSAEOPNOTSUPP) が残ること。
     EXPECT_EQ(static_cast<unsigned long>(WSAEOPNOTSUPP), detail.code);
 }
@@ -281,6 +288,7 @@ TEST_F(ipcTransportUnixWindowsTest, ServerKeepsAcceptingAfterPeerPidIsUnavailabl
     // Arrange
     open_listener(); // [サブ手順参照 名前=ipcTransportUnixWindowsTest.open_listener]
     pos_ipc_transport_conn *rejected_client = nullptr;
+
     // [状態確認] - 1 つ目のクライアントが接続できること。
     ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_2s(), &rejected_client, nullptr));
     NiceMock<Mock_winsock> mock_winsock;
@@ -297,6 +305,7 @@ TEST_F(ipcTransportUnixWindowsTest, ServerKeepsAcceptingAfterPeerPidIsUnavailabl
     const int rejected_rc = wait_accept(&rejected_count);
     const int rejected_alive = ops_->conn_peer_alive(rejected_client);
     ops_->conn_close(rejected_client); // [手順] - 拒否された 1 つ目のクライアントを閉じる。
+
     // [状態確認] - 2 つ目のクライアントが接続できること。
     ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_2s(), &client_, nullptr));
     size_t accepted_count = 0U;
@@ -318,9 +327,11 @@ TEST_F(ipcTransportUnixWindowsTest, ServerRejectsClientOfDifferentUser)
 {
     // Arrange
     open_listener(); // [サブ手順参照 名前=ipcTransportUnixWindowsTest.open_listener]
+
     // [状態確認] - 1 つ目のクライアントが接続できること。
     ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_2s(), &client_, nullptr));
     pos_ipc_transport_conn *second_client = nullptr;
+
     // [状態確認] - 2 つ目のクライアントが接続できること。
     ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_2s(), &second_client, nullptr));
     NiceMock<Mock_winsock> mock_winsock;
@@ -342,8 +353,10 @@ TEST_F(ipcTransportUnixWindowsTest, ServerRejectsClientOfDifferentUser)
     // Assert
     EXPECT_EQ(CPLAT_OK, rc); // [確認_異常系] - リアクターの待機は成功すること。
     EXPECT_EQ(0U, count);    // [確認_異常系] - 拒否した接続の受け付けイベントを返さないこと。
+
     // [確認_異常系] - 別のユーザーのクライアントの接続を閉じ、クライアントが切断を観測すること。
     EXPECT_EQ(0, first_alive);
+
     // [確認_異常系] - 確かめられないクライアントの接続を閉じ、クライアントが切断を観測すること。
     EXPECT_EQ(0, second_alive);
 }
@@ -358,6 +371,7 @@ TEST_F(ipcTransportUnixWindowsTest, ClientConnectConnAllocationFailure)
 
     // Pre-Assert
     fail_nth_calloc(mock_stdlib, "unix_win_client_connect", 1, record);
+
     // [Pre-Assert確認_異常系] - unix_win_client_connect() の中の calloc() が 1 回以上呼び出されること。
     // [Pre-Assert手順] - 1 回目の calloc() は NULL を返す。
 
@@ -370,6 +384,7 @@ TEST_F(ipcTransportUnixWindowsTest, ClientConnectConnAllocationFailure)
     EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc); // [確認_異常系] - 確保の失敗を CPLAT_ERR_OUT_OF_MEMORY で返すこと。
     EXPECT_EQ(nullptr, client_);            // [確認_異常系] - 接続ハンドルを返さないこと。
     ASSERT_NE(nullptr, server_conn_);       // [確認_異常系] - サーバー側では接続を受け付けていること。
+
     // [確認_異常系] - クライアントのソケットが閉じられ、サーバー側が切断を観測すること。
     EXPECT_EQ(0, ops_->conn_peer_alive(server_conn_));
 }
@@ -384,6 +399,7 @@ TEST_F(ipcTransportUnixWindowsTest, ListenerOpenListenerAllocationFailure)
 
     // Pre-Assert
     fail_nth_calloc(mock_stdlib, "unix_win_listener_open", 1, record);
+
     // [Pre-Assert確認_異常系] - unix_win_listener_open() の中の calloc() が 1 回以上呼び出されること。
     // [Pre-Assert手順] - 1 回目の calloc() は NULL を返す。
 
@@ -407,6 +423,7 @@ TEST_F(ipcTransportUnixWindowsTest, ReactorCreateReactorAllocationFailure)
 
     // Pre-Assert
     fail_nth_calloc(mock_stdlib, "unix_win_reactor_create", 1, record);
+
     // [Pre-Assert確認_異常系] - unix_win_reactor_create() の中の calloc() が 1 回以上呼び出されること。
     // [Pre-Assert手順] - 1 回目の calloc() は NULL を返す。
 
@@ -429,6 +446,7 @@ TEST_F(ipcTransportUnixWindowsTest, ReactorCreateEntriesAllocationFailure)
 
     // Pre-Assert
     fail_nth_calloc(mock_stdlib, "unix_win_reactor_create", 2, record);
+
     // [Pre-Assert確認_異常系] - unix_win_reactor_create() の中の calloc() が 2 回以上呼び出されること。
     // [Pre-Assert手順] - 2 回目の calloc() (entries) は NULL を返す。
 
@@ -439,6 +457,7 @@ TEST_F(ipcTransportUnixWindowsTest, ReactorCreateEntriesAllocationFailure)
     EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc); // [確認_異常系] - 確保の失敗を CPLAT_ERR_OUT_OF_MEMORY で返すこと。
     EXPECT_EQ(nullptr, reactor_);           // [確認_異常系] - リアクターを返さないこと。
     EXPECT_EQ(3U, record.allocated.size()); // [確認_異常系] - 失敗の前後で、ほかの 3 つの calloc() が成功していること。
+
     // [確認_異常系] - 成功した calloc() の領域が、それぞれ 1 回ずつ解放されること。
     EXPECT_TRUE(all_allocations_freed_once(record));
 }
@@ -454,6 +473,7 @@ TEST_F(ipcTransportUnixWindowsTest, ReactorCreatePollFdsAllocationFailure)
 
     // Pre-Assert
     fail_nth_calloc(mock_stdlib, "unix_win_reactor_create", 3, record);
+
     // [Pre-Assert確認_異常系] - unix_win_reactor_create() の中の calloc() が 3 回以上呼び出されること。
     // [Pre-Assert手順] - 3 回目の calloc() (poll_fds) は NULL を返す。
 
@@ -464,6 +484,7 @@ TEST_F(ipcTransportUnixWindowsTest, ReactorCreatePollFdsAllocationFailure)
     EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc); // [確認_異常系] - 確保の失敗を CPLAT_ERR_OUT_OF_MEMORY で返すこと。
     EXPECT_EQ(nullptr, reactor_);           // [確認_異常系] - リアクターを返さないこと。
     EXPECT_EQ(3U, record.allocated.size()); // [確認_異常系] - 失敗の前後で、ほかの 3 つの calloc() が成功していること。
+
     // [確認_異常系] - 成功した calloc() の領域が、それぞれ 1 回ずつ解放されること。
     EXPECT_TRUE(all_allocations_freed_once(record));
 }
@@ -479,6 +500,7 @@ TEST_F(ipcTransportUnixWindowsTest, ReactorCreatePollMapAllocationFailure)
 
     // Pre-Assert
     fail_nth_calloc(mock_stdlib, "unix_win_reactor_create", 4, record);
+
     // [Pre-Assert確認_異常系] - unix_win_reactor_create() の中の calloc() が 4 回以上呼び出されること。
     // [Pre-Assert手順] - 4 回目の calloc() (poll_map) は NULL を返す。
 
@@ -489,6 +511,7 @@ TEST_F(ipcTransportUnixWindowsTest, ReactorCreatePollMapAllocationFailure)
     EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc); // [確認_異常系] - 確保の失敗を CPLAT_ERR_OUT_OF_MEMORY で返すこと。
     EXPECT_EQ(nullptr, reactor_);           // [確認_異常系] - リアクターを返さないこと。
     EXPECT_EQ(3U, record.allocated.size()); // [確認_異常系] - 失敗の前後で、ほかの 3 つの calloc() が成功していること。
+
     // [確認_異常系] - 成功した calloc() の領域が、それぞれ 1 回ずつ解放されること。
     EXPECT_TRUE(all_allocations_freed_once(record));
 }
@@ -499,6 +522,7 @@ TEST_F(ipcTransportUnixWindowsTest, ReactorWaitConnAllocationFailure)
 {
     // Arrange
     open_listener(); // [サブ手順参照 名前=ipcTransportUnixWindowsTest.open_listener]
+
     // [状態確認] - クライアントが接続できること。
     ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_2s(), &client_, nullptr));
     NiceMock<Mock_stdlib> mock_stdlib;
@@ -506,6 +530,7 @@ TEST_F(ipcTransportUnixWindowsTest, ReactorWaitConnAllocationFailure)
 
     // Pre-Assert
     fail_nth_calloc(mock_stdlib, "unix_win_reactor_wait", 1, record);
+
     // [Pre-Assert確認_異常系] - unix_win_reactor_wait() の中の calloc() が 1 回以上呼び出されること。
     // [Pre-Assert手順] - 1 回目の calloc() は NULL を返す。
 
@@ -514,6 +539,7 @@ TEST_F(ipcTransportUnixWindowsTest, ReactorWaitConnAllocationFailure)
     const int rc = wait_accept(&count);
     const int alive = ops_->conn_peer_alive(client_);
     pos_ipc_transport_conn *second_client = nullptr;
+
     // [状態確認] - 2 つ目のクライアントが接続できること。
     ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_2s(), &second_client, nullptr));
     size_t second_count = 0U;

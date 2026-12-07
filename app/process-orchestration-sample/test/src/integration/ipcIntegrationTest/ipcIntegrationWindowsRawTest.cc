@@ -220,13 +220,17 @@ TEST_P(ipcIntegrationWindowsRawTest, VersionMismatchIsReported)
     // Arrange
     const pos_ipc_endpoint ep = make_endpoint("ver");
     pos_ipc_resolved_endpoint resolved{};
+
     // [状態確認] - pos_ipc_endpoint_resolve() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_endpoint_resolve(&ep, &resolved, nullptr));
     pos_ipc_server *server = nullptr;
+
     // [状態確認] - pos_ipc_server_create() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&ep, nullptr, &server, nullptr));
+
     // [状態確認] - pos_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, kMethodEcho, echo_handler, nullptr));
+
     // [状態確認] - pos_ipc_server_start() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_ipc_server_start(server, nullptr));
 
@@ -235,6 +239,7 @@ TEST_P(ipcIntegrationWindowsRawTest, VersionMismatchIsReported)
 
     // Act
     uint8_t resp[32] = {};
+
     // [手順] - トランスポートを通さずに接続し、版 1 の要求ヘッダーの全体を送って、応答を受け取る。
     const RawExchange exchange =
         (GetParam() == POS_IPC_BACKEND_NAMED_PIPE)
@@ -251,6 +256,7 @@ TEST_P(ipcIntegrationWindowsRawTest, VersionMismatchIsReported)
     const int32_t status =
         static_cast<int32_t>((static_cast<uint32_t>(resp[20]) << 24U) | (static_cast<uint32_t>(resp[21]) << 16U) |
                              (static_cast<uint32_t>(resp[22]) << 8U) | static_cast<uint32_t>(resp[23]));
+
     // [確認_異常系] - 結果コードが CPLAT_ERR_VERSION_MISMATCH であること。
     EXPECT_EQ(CPLAT_ERR_VERSION_MISMATCH, status);
 
