@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-07 11:07:09 JST
+最終更新日時: 2026-12-07 16:10:07 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261128-reorder-topdown-conditional-blocks-backlog.md` (BL-005、BL-006、BL-007) と `../../../../cplat/docs/prompts/current/261130-cplat-account-session-backlog.md` (BL-003)。削除されている場合があります。
@@ -42,7 +42,7 @@
     - ✅ 3.2. 最終仕様における受入条件と整合性の確認 (AC-01 から AC-11 を、LADR-001 から LADR-007 と照合。ツールの変更は案件 261205-c-checker-followup の最終仕様に委ね、この案件はそのコミットの後に着手)
     - ✅ 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (2026-12-06 13:20 にユーザーが承認)
     - ✅ 3.4. 改版した最終仕様の再承認の受付 (第 2 ゲート) (2026-12-07 08:25 にユーザーが対話で承認)
-- ⚠️ 4. 承認された最終仕様に従った作業の実施
+- ✅ 4. 承認された最終仕様に従った作業の実施
     - ✅ 4.1. 規範の「関数の記載順と前方宣言」の「実施の規則」の更新 (`app/general/docs/coding-guideline.md`。案件 261205-c-checker-followup のコミットの後に着手。対策元 BL-005 を完了時に更新)
     - ✅ 4.2. 統合の前の検査の手順 (`app/general/docs/workspace-agent-workflow.md` の「ソースの変更」。対策元 BL-006 を完了時に更新)
     - ✅ 4.3. `check-coding-guideline` スキルの正本の更新 (`app/general/.agents/skills/check-coding-guideline/SKILL.md`。対策元 BL-007 を完了時に更新)
@@ -50,11 +50,11 @@
     - ✅ 4.5. スキルの同期 (`make skills`。`app/general/docs/skill-sync.md` の手順) と、射影先の確認
     - ✅ 4.6. 機械的検証 (変更した Markdown への `text_style_jp.py`、スキルの frontmatter の確認、修正前の `account.h` の写しでの検出の確認、追跡されていない新規の `.c` を指定した `check_c_topdown.py` の実行の確認、引数なしの全件の検査)
     - ✅ 4.7. 句読点の規則の既存の指摘の修正 (最終仕様の項目 6。`app/string-catalog-sample` の 1 ファイルと `app/cplat` の 3 ファイル。`service_linux.c` は案件 261204-managed-system の作業 4.8 の後。修正の後に全件を走査し直す) (2026-12-07 08:40 完了。3 ファイル 5 件を修正。service_linux.c は managed-system の置き換えで指摘なし。2,312 ファイルの再走査で 0 件)
-    - ⚠️ 4.8. 受入条件への適合確認 (11:2x AC-01 から AC-10 は作業 4.6 までに確認済み。AC-12 は 2,312 ファイルの走査で 0 件。AC-13 の make (cplat/prod、string-catalog-sample/prod) と cplat の make doxy で、変えたコメントに起因する警告なし。未確認: AC-11 と AC-13 の CI (ルート a9aa57cd))
+    - ✅ 4.8. 受入条件への適合確認 (11:2x AC-01 から AC-10 は作業 4.6 までに確認済み。AC-12 は 2,312 ファイルの走査で 0 件。AC-13 の make (cplat/prod、string-catalog-sample/prod) と cplat の make doxy で、変えたコメントに起因する警告なし。未確認: AC-11 と AC-13 の CI (ルート a9aa57cd)) (16:10 CI 47733193496 (ルート a9aa57cd) が全ジョブ成功し、警告のアーティファクトなし、注釈なし (AC-11、AC-13 合格))
     - ✅ 4.9. 簡易 ADR の最終確認 (11:2x LADR-001 から LADR-010 が案件終了時点の決定であることを確認)
     - ✅ 4.10. 残課題一覧の再構築と整理、対策元 backlog の最終状態の確定 (11:2x 残渣なしのため、この案件の残課題一覧を削除。対策元 4 項目は対策済みのまま、cplat の BL-003 に既存の指摘の修正を追記)
 - ⏸️ 5. 成果物の承認の受付 (第 3 ゲート)
-    - ⏸️ 5.1. 成果物・検証結果・残課題の提示
+    - ⏸️ 5.1. 成果物・検証結果・残課題の提示 (16:10 全案件の作業の完了時に、ほかの案件とまとめて提示する (ユーザーの指示))
     - ⏸️ 5.2. 対話セッションにおける成果物の承認の受付
 
 ## 対象と参照資料
