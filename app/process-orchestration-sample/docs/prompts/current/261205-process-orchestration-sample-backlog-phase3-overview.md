@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-08 20:03:50 JST
+最終更新日時: 2026-12-08 20:04:25 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261130-process-orchestration-sample-remaining-backlog-backlog.md` (BL-003、BL-005、BL-007、BL-008、BL-009、BL-010)。削除されている場合があります。
@@ -19,7 +19,7 @@
 
 検討 ID: 261205-process-orchestration-sample-backlog-phase3
 
-検討用 Markdown の版: 11
+検討用 Markdown の版: 12
 
 状態: 作業中 (最終仕様は承認済み)
 
@@ -66,7 +66,7 @@
     - ✅ 6.3. M3: 時計の公開関数 (`cplat/clock/deadline.h`、`deadlineTest`、`exportTest`) と、cplat の内部の `wait_deadline.h` の統合 (Linux と Windows) (M3 を kiro opus へ委譲 (6.2 の Windows の確認と並行)) (Linux 合格 (deadlineTest 13、exportTest、syncTest 93、socketTest 69、processTest 78、serviceTest 21、serviceLinuxTest 67)、cplat コミット。時計の注入のため sync/socket/process の 3 テストに deadline.c を ADD_SRCS (仕様の前提の誤りを訂正)。Windows の確認を c-mod-win に依頼中) (Windows で合格 (deadlineTest 13、exportTest 2、syncTest 24、socketTest 65、processTest 62、serviceTest 21、serviceWindowsTest 29)。警告とリンクの問題なし)
     - ✅ 6.4. M4、M7、M8、M9: `cplat_ipc` の新設、ソースとテストの移設と改名、`runtime-bundle.mk`、この app の追従 (Linux で振る舞いが変わらないことを確認) (M4/M7/M8/M9 を kiro opus へ委譲 (6.3 の Windows の確認と並行)) (19:20 Linux で移設を確認 (cplat の IPC テスト、ipcIntegrationTest 16、orchestratorClientTest 30、E2E 4)。仕様の事実の訂正: ipcServerTest に deadline.c を ADD_SRCS、時間幅 0 で到達できなくなった IpcResultIsNotSentWhenDeadlineFails を削除し理由のコメント (AC-37 の例外)、wait_fd_ready の失敗のテストを追加 (m4b、kiro auto)。第 3 ゲートで報告) (m4b 済み (ipcServerTest 50、ipcTransportUnixLinuxTest 80)。cplat 0776a24a、ルート afd17fe5。Windows の確認を c-mod-win に依頼中) (Windows で合格 (ipcClient 23、ipcServer 50、UnixWindows 11、WinSecurity 4、Pipe 14、UnixLinux 0、exportTest 1、ipcIntegrationTest 27、libcplat exportTest 2、orchestratorClientTest 30、E2E 4)。dumpbin で libcplat.dll と libcplat_ipc.dll なし、警告なし)
     - ⏸️ 6.5. M5: 移設の際の cplat の規範への適合 (項目ごとに Linux のテスト。Windows だけの項目は Windows 側のセッション) (M5 を kiro opus へ委譲 (6.4 の Windows の確認と並行)) (Linux 合格 (ipcClient 26、ipcServer 50、UnixLinux 83、ipcIntegrationTest 17、orchestratorClientTest 30、E2E 4)。仕様の訂正: cplat_path_normalize_sep は失敗を表さないため (void) を外すだけ、AC-34 の (void)cplat_ は理由のコメント付きを許す (ipc_server.c の 4 か所に理由を追加)。BL-014 (ipc_endpoint.c の網羅の計測)、BL-015 (ws2_32 の pragma の重複) を追加。Windows の確認と AC-35 の実機の確認を c-mod-win に依頼中)
-    - ⏸️ 6.6. M6: OS から見える名前と電文の署名の値の変更
+    - 🔄 6.6. M6: OS から見える名前と電文の署名の値の変更 (M6 を kiro opus へ委譲 (6.5 の Windows の確認と並行)) ← **CURRENT**
     - ⏸️ 6.7. M10: 文書の更新 (cplat の機能仕様、チート シート、実機検証手順、AGENTS.md と README、スキル)
     - ⏸️ 6.8. 移設の後の検証 (Linux の cplat とこの app の局所テスト、Windows 側のセッション、機械的な検査、CI)
     - ⏸️ 6.9. 受入条件 (AC-01 から AC-46。修正の段階の AC-13、AC-20、AC-21 を含む) への適合確認
@@ -211,6 +211,8 @@ Table: 移設に関する未決の事項
 | [Q-057](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-057-期限の計算の統合での時間幅-0-の扱い) | 期限の計算の統合での時間幅 0 の扱い | 解決済み | Q-042、Q-049、Q-055 | LADR-008 |
 | [Q-058](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-058-内部の期限の計算を統合する形) | 内部の期限の計算を統合する形 | 解決済み | Q-055、Q-057、Q-059 | LADR-008 |
 | [Q-059](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-059-待機のミリ秒の上限を呼び出し元ごとに変える方法) | 待機のミリ秒の上限を呼び出し元ごとに変える方法 | 解決済み | Q-055、Q-058 | LADR-008 |
+| [Q-060](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-060-bl-014-の-ipc_endpointc-の単体テストの置き方) | BL-014 の ipc_endpoint.c の単体テストの置き方 | 未回答 | Q-061 | 未定 |
+| [Q-061](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-061-bl-015-の-ws2_32-のリンクの指定の整理の範囲) | BL-015 の ws2_32 のリンクの指定の整理の範囲 | 未回答 | Q-060 | 未定 |
 
 ## 対象成果物と合意版
 
@@ -258,6 +260,7 @@ Table: 移設に関する未決の事項
 | 2026-12-08 10:18 | 確認項目の追加 (統合の形とミリ秒の上限) | Q-050 から Q-056 の決定の最終仕様への反映 (委譲先 kiro-cli の claude-opus-5.5) で、Q-055 の統合の形と、呼び出し元ごとのミリ秒の上限が決定から一意に決まらないと分かったため、[Q-058](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-058-内部の期限の計算を統合する形) と [Q-059](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-059-待機のミリ秒の上限を呼び出し元ごとに変える方法) を追加。[Q-057](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-057-期限の計算の統合での時間幅-0-の扱い) の Context のファイル数 (31) を、実際に使う libsrc の 8 ファイルに訂正し、案 A で公開の型に「待たない」印のメンバーが加わることを追記。検討用 Markdown の版を 11 に更新 |
 | 2026-12-08 10:54 | 回答の反映 | Q-057 (A: 時間幅 0 は時計を読まず「待たない」)、Q-058 (B: wait_deadline.h を削除し公開関数へ直接置き換える)、Q-059 (A: 公開関数は INT32_MAX で飽和、小さい上限は呼び出し元で比べる) の回答を検証し、解決済みにした。LADR-008 に反映し、最終仕様の仕上げに進む |
 | 2026-12-08 12:41 | 第 2 ゲートの通過 (移設の段階) | ユーザーが対話で移設の段階の最終仕様を承認した。作業 WBS の項目 6 を、最終仕様の「作業の順序」(移設の段階) に合わせて 6.1 から 6.11 に見直した |
+| 2026-12-08 20:09 | 確認項目の追加 (BL-014 と BL-015 の解消) | ユーザーから、移設の段階の M5 で摘出した BL-014 と BL-015 をこの作業で解消できないかとの指示を受け、解消の方法を [Q-060](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-060-bl-014-の-ipc_endpointc-の単体テストの置き方) と [Q-061](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-061-bl-015-の-ws2_32-のリンクの指定の整理の範囲) として追加。検討用 Markdown の版を 12 に更新 |
 
 ## 反映と検証の記録
 

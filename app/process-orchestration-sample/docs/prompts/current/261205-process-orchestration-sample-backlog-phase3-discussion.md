@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 検討用 Markdown (discussion)
-最終更新日時: 2026-12-08 10:17:42 JST
+最終更新日時: 2026-12-08 20:09:47 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt
 稼働 OS: Linux (WSL)
 上流文書: `261205-process-orchestration-sample-backlog-phase3-overview.md` (全体管理文書)。削除されている場合があります。
@@ -3280,3 +3280,92 @@ result = cplat_deadline_remaining_wait_milliseconds(&deadline, &wait_ms);
 **Related**
 
 [Q-055](#q-055-bl-001-の解消の範囲と内部-wait_deadlineh-の統合の扱い)、[Q-058](#q-058-内部の期限の計算を統合する形)
+
+### Q-060 BL-014 の ipc_endpoint.c の単体テストの置き方
+
+**Status**
+
+未回答
+
+**Question**
+
+BL-014 (`ipc_endpoint.c` の分岐の網羅を計測するテストがない) をこの作業で解消する際、`ipc_endpoint.c` をどのテストの `TEST_SRCS` に置きますか。
+
+**Context**
+
+- **経緯と背景**: 移設の段階の M5 で、`app/cplat/prod/libsrc/cplat_ipc/ipc_endpoint.c` に `cplat_snprintf` の戻り値の検査と名前の長さの検査を加えました。このファイルは、どの単体テストの `TEST_SRCS` にもなく、4 つのテスト (`ipcClientTest`、`ipcServerTest`、`ipcTransportUnixWindowsTest`、`ipcIntegrationTest`) の `ADD_SRCS` で取り込まれるだけです。gcov と gcovr は `TEST_SRCS` のソースだけを計測するため、このファイルの分岐の網羅は計測されていません。2026-12-08 にユーザーから、この作業で解消できないかとの指示を受けました。
+- **現状**: `ipc_endpoint.c` は内部関数 `cplat_ipc_internal_endpoint_resolve` (接続先の名前の解決。Linux の抽象名、Windows のソケットのパスと名前付きパイプの名前) と `cplat_ipc_internal_transport_get_ops` (通信方式の操作の表の取得) を持ちます。名前の長さの境界は、現在は結合テスト `ipcIntegrationTest` の `AbstractNameLengthBoundaryIsCheckedByResolve` (Linux) と、単体テスト `ipcTransportUnixWindowsTest` の `TooLongSocketPathIsRejectedBeforeMakedirs` (Windows) で確かめています。書式化 (`cplat_snprintf`) の失敗の分岐は、到達できない理由のコメントで扱っています。
+- **各案の違い**:
+    - 案 A: `app/cplat/test/src/libcplat_ipcTest/ipcEndpointTest/` を新設し、`ipc_endpoint.c` を `TEST_SRCS` に置きます。名前の解決の正常系と、長さの境界、`mock_cplat` による `cplat_snprintf` と `cplat_account_*` の失敗の注入をこのテストにまとめます。ほかのテストの `ADD_SRCS` はそのままです。ディレクトリが 1 つ増えます。
+    - 案 B: 既存の `ipcClientTest` の `TEST_SRCS` に `ipc_endpoint.c` を加え、`ADD_SRCS` から外します。ディレクトリは増えませんが、1 つのテストが 2 つのソースの網羅を受け持ち、テストの名前と対象が一致しなくなります。
+
+```text
+案 A: libcplat_ipcTest/ipcEndpointTest/makepart.mk
+TEST_SRCS := $(MYAPP_DIR)/prod/libsrc/cplat_ipc/ipc_endpoint.c
+
+案 B: libcplat_ipcTest/ipcClientTest/makepart.mk
+TEST_SRCS := .../ipc_client.c .../ipc_endpoint.c
+```
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) `ipcEndpointTest` を新設し、`ipc_endpoint.c` を `TEST_SRCS` に置く。
+- [ ] B: 既存の `ipcClientTest` の `TEST_SRCS` に加える。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: テストのディレクトリとテスト対象のソースを 1 対 1 に保つ、既存の構成 (6 つの単体テストがそれぞれ 1 つのソースを受け持つ) との整合を優先しました。  
+理由: 案 B では、`ipcClientTest` の網羅の結果に 2 つのソースが混ざり、受入条件で網羅を確かめる単位があいまいになります。案 A は、ディレクトリが 1 つ増えるだけで、既存のテストを変えません。
+
+**Related**
+
+[Q-061](#q-061-bl-015-の-ws2_32-のリンクの指定の整理の範囲)
+
+### Q-061 BL-015 の ws2_32 のリンクの指定の整理の範囲
+
+**Status**
+
+未回答
+
+**Question**
+
+BL-015 (`ws2_32` の pragma の重複) をこの作業で解消する際、`ws2_32` のリンクの指定をどこまで整理しますか。
+
+**Context**
+
+- **経緯と背景**: 移設の段階の M5 で、`ipc_transport_unix_windows.c` に `#pragma comment(lib, "ws2_32.lib")` が残り、cplat の `windows_sdk.h` の指定と重複していると分かりました。2026-12-08 にユーザーから、この作業で解消できないかとの指示を受けました。
+- **現状**: `ws2_32` のリンクの指定は、次の 3 種類の場所にあります。
+    - `app/cplat/prod/include/cplat/base/windows_sdk.h` の 42 行: `#pragma comment(lib, "ws2_32.lib")`。このヘッダーを取り込む翻訳単位を含む実行体と DLL は、すべて `ws2_32` をリンクします。libcplat 本体は、この指定だけに頼り、`makepart.mk` で `ws2_32` を指定していません。
+    - `app/cplat/prod/libsrc/cplat_ipc/ipc_transport_unix_windows.c` の 37 行: 同じ pragma。M5 でこのファイルは `windows_sdk.h` を取り込むようになりました。
+    - `makepart.mk` の `LIBS += ws2_32`: `prod/libsrc/cplat_ipc/` と、M4 で移したテスト 7 つ (`libcplat_ipcTest` の 6 つと `ipcIntegrationTest`)。
+- **各案の違い**:
+    - 案 A: `ipc_transport_unix_windows.c` の pragma だけを削除します。`makepart.mk` の 8 か所の `LIBS += ws2_32` は残ります。
+    - 案 B: pragma と、`makepart.mk` の 8 か所の `LIBS += ws2_32` を削除し、libcplat 本体と同じく `windows_sdk.h` の指定だけに頼ります。Windows で 8 か所のビルドを確かめます。Windows でテストのソースが空になる `ipcTransportUnixLinuxTest` は、`ws2_32` を使う翻訳単位がないため影響しません。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: `ipc_transport_unix_windows.c` の pragma だけを削除する。
+- [ ] B: (推奨) pragma と `makepart.mk` の `LIBS += ws2_32` を削除し、`windows_sdk.h` の指定だけにする。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: B  
+優先した基準: cplat の中でリンクの指定の方式を 1 つにそろえることを、変更量の少なさより優先しました。  
+理由: 案 A では、`cplat_ipc` だけが `makepart.mk` と `windows_sdk.h` の 2 か所で `ws2_32` を指定する形が残り、libcplat 本体と方式が異なります。案 B は、Windows での 8 か所のビルドの確認が要りますが、指定が `windows_sdk.h` の 1 か所にまとまります。
+
+**Related**
+
+[Q-060](#q-060-bl-014-の-ipc_endpointc-の単体テストの置き方)
