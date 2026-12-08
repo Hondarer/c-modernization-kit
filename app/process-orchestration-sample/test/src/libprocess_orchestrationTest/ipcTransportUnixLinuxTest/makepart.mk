@@ -24,4 +24,16 @@ ifdef PLATFORM_WINDOWS
     # 製品ライブラリのリンク方式は変更しない。
     CFLAGS   += /DCPLAT_STATIC
     CXXFLAGS += /DCPLAT_STATIC
+
+    # Windows では、このディレクトリのテストのソースは中身がなく、Mock_cplat を参照しない。
+    # mock_cplat の関数は /ALTERNATENAME で cplat_<関数> へ結び付くが、その .obj は
+    # _mock_impl_<関数> の参照がない限り静的ライブラリから取り込まれない。
+    # ADD_SRCS の ipc_deadline.c が参照する関数の .obj を、/INCLUDE で取り込む。
+    LDFLAGS += \
+        /INCLUDE:_mock_impl_cplat_monotonic_time_now \
+        /INCLUDE:_mock_impl_cplat_monotonic_time_add_timespan \
+        /INCLUDE:_mock_impl_cplat_monotonic_time_difference \
+        /INCLUDE:_mock_impl_cplat_timespan_zero \
+        /INCLUDE:_mock_impl_cplat_timespan_infinity \
+        /INCLUDE:_mock_impl_cplat_timespan_is_infinity
 endif
