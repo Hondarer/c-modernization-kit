@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-08 12:41:34 JST
+最終更新日時: 2026-12-08 14:08:18 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261130-process-orchestration-sample-remaining-backlog-backlog.md` (BL-003、BL-005、BL-007、BL-008、BL-009、BL-010)。削除されている場合があります。
@@ -61,7 +61,7 @@
     - ✅ 5.3. 最終仕様における受入条件と整合性の確認 (11:06 受入条件 AC-22 から AC-46 (移設の段階) が LADR-006 から LADR-009 の決定をすべて検証の対象に含み、番号の重複がないことを確かめた。未確認の事項は、着手の時点で事実を確かめる 8 項目だけ)
     - ✅ 5.4. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート。移設の段階) (11:06 第 2 ゲート (移設の段階の最終仕様の承認) を依頼) (12:14 第 2 ゲート (移設の段階の最終仕様の承認) の回答待ち) (2026-12-08 12:41 にユーザーが対話で承認)
 - 🔄 6. 承認された最終仕様に従った作業の実施 (移設の段階)
-    - 🔄 6.1. M1: `mock_cplat` の拡張 (`*_caller` と `MOCK_CPLAT_ENABLE_CALLER`) と、確保の注入の共通のテストのヘッダー (`app/cplat`) (12:41 着手 (前提の cplat のコミット (1) から (4) は済み)) (12:41 M1 を m1 (kiro opus) へ委譲 (create-mock-cplat-mock スキルの追記を含む)) ← **CURRENT**
+    - ✅ 6.1. M1: `mock_cplat` の拡張 (`*_caller` と `MOCK_CPLAT_ENABLE_CALLER`) と、確保の注入の共通のテストのヘッダー (`app/cplat`) (12:41 着手 (前提の cplat のコミット (1) から (4) は済み)) (12:41 M1 を m1 (kiro opus) へ委譲 (create-mock-cplat-mock スキルの追記を含む)) (mock_cplat の 6 関数、置き換えのヘッダー、ガイドライン、スキル、ipc_test_alloc_inject.h。Linux の代表 5 テスト合格)
     - ⏸️ 6.2. M2: この app の中での確保の関数の `cplat_*` への置き換え (F6) と、Linux と Windows でのこの app のテスト
     - ⏸️ 6.3. M3: 時計の公開関数 (`cplat/clock/deadline.h`、`deadlineTest`、`exportTest`) と、cplat の内部の `wait_deadline.h` の統合 (Linux と Windows)
     - ⏸️ 6.4. M4、M7、M8、M9: `cplat_ipc` の新設、ソースとテストの移設と改名、`runtime-bundle.mk`、この app の追従 (Linux で振る舞いが変わらないことを確認)
