@@ -10,18 +10,18 @@
  *******************************************************************************
  */
 
-#include <process_orchestration/ipc.h>
-#include <process_orchestration/ipc_transport.h>
 #include <process_orchestration/orchestrator.h>
 #include <process_orchestration/orchestrator_protocol.h>
 
 #include <cplat/argparser/argparser.h>
 #include <cplat/base/platform.h>
+#include <cplat/clock/deadline.h>
 #include <cplat/clock/timespan.h>
 #include <cplat/console/console.h>
 #include <cplat/crt/path.h>
 #include <cplat/crt/stdio.h>
 #include <cplat/crt/string.h>
+#include <cplat/ipc/ipc.h>
 #include <cplat/runtime/process.h>
 #include <cplat/runtime/shutdown.h>
 #include <cplat/sync/sync.h>
@@ -191,10 +191,10 @@ int main(int argc, char *argv[])
     const char *base_dir = NULL;
     const char *backend_str = "default";
     int child_stop_timeout_ms = POS_PARENT_DEFAULT_STOP_TIMEOUT_MS;
-    cplat_timespan server_stop_timeout = {POS_IPC_DEFAULT_STOP_TIMEOUT_SECONDS, 0};
+    cplat_timespan server_stop_timeout = {CPLAT_IPC_DEFAULT_STOP_TIMEOUT_SECONDS, 0};
     pos_parent_state state;
-    pos_ipc_endpoint parent_ep;
-    pos_ipc_server *server = NULL;
+    cplat_ipc_endpoint parent_ep;
+    cplat_ipc_server *server = NULL;
     cplat_error detail;
     uint32_t i;
     cplat_timespan retry_window;
@@ -251,7 +251,7 @@ int main(int argc, char *argv[])
         return 2;
     }
 
-    if ((state.config.scope == POS_IPC_SCOPE_CUSTOM) && ((base_dir == NULL) || (base_dir[0] == '\0')))
+    if ((state.config.scope == CPLAT_IPC_SCOPE_CUSTOM) && ((base_dir == NULL) || (base_dir[0] == '\0')))
     {
         (void)cplat_fprintf(stderr, "--scope custom 指定時は --base-dir が必須です。\n");
         return 2;
@@ -308,7 +308,7 @@ int main(int argc, char *argv[])
     rc = pos_orch_make_parent_endpoint(&state.config, &parent_ep);
     if (rc == CPLAT_OK)
     {
-        rc = pos_ipc_server_create(&parent_ep, NULL, &server, &detail);
+        rc = cplat_ipc_server_create(&parent_ep, NULL, &server, &detail);
     }
 
     if (rc != CPLAT_OK)
@@ -319,16 +319,16 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    (void)pos_ipc_server_register_handler(server, POS_ORCH_METHOD_PARENT_STOP, handle_parent_stop, &state);
-    (void)pos_ipc_server_register_handler(server, POS_ORCH_METHOD_CHILD_START, handle_child_start, &state);
-    (void)pos_ipc_server_register_handler(server, POS_ORCH_METHOD_CHILD_STOP, handle_child_stop, &state);
-    (void)pos_ipc_server_register_handler(server, POS_ORCH_METHOD_CHILD_STATUS, handle_child_status, &state);
+    (void)cplat_ipc_server_register_handler(server, POS_ORCH_METHOD_PARENT_STOP, handle_parent_stop, &state);
+    (void)cplat_ipc_server_register_handler(server, POS_ORCH_METHOD_CHILD_START, handle_child_start, &state);
+    (void)cplat_ipc_server_register_handler(server, POS_ORCH_METHOD_CHILD_STOP, handle_child_stop, &state);
+    (void)cplat_ipc_server_register_handler(server, POS_ORCH_METHOD_CHILD_STATUS, handle_child_status, &state);
 
-    rc = pos_ipc_server_start(server, &detail);
+    rc = cplat_ipc_server_start(server, &detail);
     if (rc != CPLAT_OK)
     {
         (void)cplat_fprintf(stderr, "親 IPC サーバーの起動に失敗しました (rc=%d)。\n", rc);
-        pos_ipc_server_dispose(server);
+        cplat_ipc_server_dispose(server);
         cplat_condvar_dispose(state.stop_cv);
         cplat_local_lock_dispose(state.lock);
         return 1;
@@ -366,13 +366,13 @@ int main(int argc, char *argv[])
      * 停止が期限内に終わらない場合は、ログを残し、dispose を呼ばずにプロセスを終了する (意図的なリーク)。
      * 資源のリークより、終了処理が停止しないことを優先する。
      */
-    if (pos_ipc_server_stop(server, server_stop_timeout, NULL) == CPLAT_ERR_TIMEOUT)
+    if (cplat_ipc_server_stop(server, server_stop_timeout, NULL) == CPLAT_ERR_TIMEOUT)
     {
         (void)cplat_fprintf(stderr, "サーバーの停止が期限内に終わりませんでした。資源を解放せずに終了します。\n");
         return 1;
     }
 
-    pos_ipc_server_dispose(server);
+    cplat_ipc_server_dispose(server);
     cplat_condvar_dispose(state.stop_cv);
     cplat_local_lock_dispose(state.lock);
 
@@ -716,8 +716,8 @@ static int stop_child(pos_parent_state *state, uint32_t child_id, pos_child_stat
 {
     pos_managed_child *slot;
     cplat_process *proc = NULL;
-    pos_ipc_endpoint child_ep;
-    pos_ipc_deadline deadline;
+    cplat_ipc_endpoint child_ep;
+    cplat_deadline deadline;
     int exit_code = 0;
     int has_code = 0;
     int wait_rc;
@@ -758,19 +758,19 @@ static int stop_child(pos_parent_state *state, uint32_t child_id, pos_child_stat
     cplat_local_lock_unlock(state->lock);
 
     /* 停止要求の送信と終了待ちを合わせて、1 つの期限 (child_stop_timeout) に収める。 */
-    wait_rc = pos_ipc_deadline_from_timeout(state->child_stop_timeout, &deadline);
+    wait_rc = cplat_deadline_from_timespan(&state->child_stop_timeout, &deadline);
 
     if ((wait_rc == CPLAT_OK) && (pos_orch_make_child_endpoint(&state->config, child_id, &child_ep) == CPLAT_OK))
     {
         size_t resp_len = 0U;
-        (void)pos_ipc_call(&child_ep, POS_ORCH_METHOD_CHILD_SELF_STOP, NULL, 0U, NULL, 0U, &resp_len, NULL,
-                           state->child_stop_timeout, NULL);
+        (void)cplat_ipc_call(&child_ep, POS_ORCH_METHOD_CHILD_SELF_STOP, NULL, 0U, NULL, 0U, &resp_len, NULL,
+                             state->child_stop_timeout, NULL);
     }
 
     if (wait_rc == CPLAT_OK)
     {
         cplat_timespan remaining;
-        wait_rc = pos_ipc_deadline_remaining(deadline, &remaining);
+        wait_rc = cplat_deadline_remaining(&deadline, &remaining);
         if (wait_rc == CPLAT_OK)
         {
             wait_rc = wait_process(proc, remaining);
@@ -876,12 +876,12 @@ static void reap_exited_children_locked(pos_parent_state *state)
 
 static int wait_for_child_ping(const pos_orch_config *config, uint32_t child_id, cplat_process *proc, uint32_t *pid_out)
 {
-    pos_ipc_endpoint child_ep;
-    pos_ipc_deadline deadline;
+    cplat_ipc_endpoint child_ep;
+    cplat_deadline deadline;
     uint32_t expected_pid = 0U;
     int rc;
 
-    rc = pos_ipc_deadline_from_timeout(k_parent_child_start_timeout, &deadline);
+    rc = cplat_deadline_from_timespan(&k_parent_child_start_timeout, &deadline);
     if (rc != CPLAT_OK)
     {
         return rc;
@@ -913,8 +913,8 @@ static int wait_for_child_ping(const pos_orch_config *config, uint32_t child_id,
             return CPLAT_ERR_EOF;
         }
 
-        rc = pos_ipc_call(&child_ep, POS_ORCH_METHOD_CHILD_PING, NULL, 0U, resp, sizeof(resp), &resp_len, &status,
-                          k_parent_child_ping_timeout, NULL);
+        rc = cplat_ipc_call(&child_ep, POS_ORCH_METHOD_CHILD_PING, NULL, 0U, resp, sizeof(resp), &resp_len, &status,
+                            k_parent_child_ping_timeout, NULL);
         if ((rc == CPLAT_OK) && (status == CPLAT_OK))
         {
             if ((pos_orch_decode_identity(resp, resp_len, &resp_id, &resp_pid) == CPLAT_OK) && (resp_id == child_id) &&
@@ -928,7 +928,7 @@ static int wait_for_child_ping(const pos_orch_config *config, uint32_t child_id,
         {
             cplat_timespan remaining;
 
-            if ((pos_ipc_deadline_remaining(deadline, &remaining) != CPLAT_OK) || cplat_timespan_is_zero(remaining))
+            if ((cplat_deadline_remaining(&deadline, &remaining) != CPLAT_OK) || cplat_timespan_is_zero(remaining))
             {
                 return CPLAT_ERR_TIMEOUT;
             }

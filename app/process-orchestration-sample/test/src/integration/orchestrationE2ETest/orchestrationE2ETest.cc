@@ -3,7 +3,7 @@
 #include <cplat/clock/timespan.h>
 #include <cplat/crt/path.h>
 #include <cplat/runtime/process.h>
-#include <process_orchestration/ipc.h>
+#include <cplat/ipc/ipc.h>
 #include <process_orchestration/orchestrator.h>
 #include <process_orchestration/orchestrator_protocol.h>
 
@@ -185,8 +185,8 @@ TEST(orchestrationE2ETest, FullLifecycleAndCrashRecovery)
     ASSERT_EQ(CPLAT_OK, cplat_process_start(&opts, &parent_proc));
 
     pos_orch_config cfg{};
-    cfg.scope = POS_IPC_SCOPE_CUSTOM;
-    cfg.backend = POS_IPC_BACKEND_DEFAULT;
+    cfg.scope = CPLAT_IPC_SCOPE_CUSTOM;
+    cfg.backend = CPLAT_IPC_BACKEND_DEFAULT;
     cfg.namespace_name = "pos";
     cfg.instance_name = "e2e";
     cfg.custom_dir = temp_dir.c_str();
@@ -222,12 +222,12 @@ TEST(orchestrationE2ETest, FullLifecycleAndCrashRecovery)
     }
 
     // 持続接続クライアント経由での直接エコー バック
-    pos_ipc_endpoint child1_ep{};
+    cplat_ipc_endpoint child1_ep{};
     // [状態確認] - pos_orch_make_child_endpoint() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_orch_make_child_endpoint(&cfg, 1U, &child1_ep));
-    pos_ipc_client *child1_client = nullptr;
-    // [状態確認] - pos_ipc_client_open() の戻り値が CPLAT_OK であること。
-    ASSERT_EQ(CPLAT_OK, pos_ipc_client_open(&child1_ep, timeout_from_ms(2000), &child1_client, nullptr));
+    cplat_ipc_client *child1_client = nullptr;
+    // [状態確認] - cplat_ipc_client_open() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, cplat_ipc_client_open(&child1_ep, timeout_from_ms(2000), &child1_client, nullptr));
 
     for (int i = 0; i < 5; ++i)
     {
@@ -240,7 +240,7 @@ TEST(orchestrationE2ETest, FullLifecycleAndCrashRecovery)
         EXPECT_EQ(m, std::string(echo_buf)); // [確認_正常系 回数=5] - std::string(echo_buf) が m と一致すること。
     }
 
-    pos_ipc_client_close(child1_client);
+    cplat_ipc_client_close(child1_client);
 
     // CLI 経由の child-echo
     // [確認_正常系] - orchestrator-ctl child-echo が正常終了すること。
@@ -311,7 +311,7 @@ TEST(orchestrationE2ETest, FullLifecycleAndCrashRecovery)
     EXPECT_EQ(0, parent_exit); // [確認_正常系] - 親プロセスが終了コード 0 で正常終了すること。
     cplat_process_dispose(parent_proc);
 
-    // [確認_正常系] - 親ソケット ファイルがクリーン アップされていること。
+    // [確認_正常系] - 親ソケット ファイルがクリーンアップされていること。
     EXPECT_FALSE(std::filesystem::exists(std::filesystem::path(temp_dir) / "parent.sock"));
 
     std::filesystem::remove_all(temp_dir, ec);
@@ -354,8 +354,8 @@ TEST(orchestrationE2ETest, ExitedStateAndTransitionRules)
     ASSERT_EQ(CPLAT_OK, cplat_process_start(&opts, &parent_proc));
 
     pos_orch_config cfg{};
-    cfg.scope = POS_IPC_SCOPE_CUSTOM;
-    cfg.backend = POS_IPC_BACKEND_DEFAULT;
+    cfg.scope = CPLAT_IPC_SCOPE_CUSTOM;
+    cfg.backend = CPLAT_IPC_BACKEND_DEFAULT;
     cfg.namespace_name = "pos";
     cfg.instance_name = "e2etr";
     cfg.custom_dir = temp_dir.c_str();
@@ -363,12 +363,12 @@ TEST(orchestrationE2ETest, ExitedStateAndTransitionRules)
     ASSERT_TRUE(wait_child_state(&cfg, 3U, POS_CHILD_STATE_RUNNING, nullptr, 8000));
 
     // Act 1: 親を経由せず、子 3 へ直接停止を要求する
-    pos_ipc_endpoint child3_ep{};
+    cplat_ipc_endpoint child3_ep{};
     // [状態確認] - pos_orch_make_child_endpoint() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_orch_make_child_endpoint(&cfg, 3U, &child3_ep));
-    (void)pos_ipc_call(&child3_ep, POS_ORCH_METHOD_CHILD_SELF_STOP, nullptr, 0U, nullptr, 0U, nullptr, nullptr,
-                       timeout_from_ms(2000),
-                       nullptr); // [手順] - 子 3 へ直接停止を要求する。
+    (void)cplat_ipc_call(&child3_ep, POS_ORCH_METHOD_CHILD_SELF_STOP, nullptr, 0U, nullptr, 0U, nullptr, nullptr,
+                         timeout_from_ms(2000),
+                         nullptr); // [手順] - 子 3 へ直接停止を要求する。
     pos_child_status exited_st{};
     const bool exited = wait_child_state(&cfg, 3U, POS_CHILD_STATE_EXITED, &exited_st, 5000);
 

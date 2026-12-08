@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-08 17:58:01 JST
+最終更新日時: 2026-12-08 19:05:54 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261130-process-orchestration-sample-remaining-backlog-backlog.md` (BL-003、BL-005、BL-007、BL-008、BL-009、BL-010)。削除されている場合があります。
@@ -63,8 +63,8 @@
 - 🔄 6. 承認された最終仕様に従った作業の実施 (移設の段階)
     - ✅ 6.1. M1: `mock_cplat` の拡張 (`*_caller` と `MOCK_CPLAT_ENABLE_CALLER`) と、確保の注入の共通のテストのヘッダー (`app/cplat`) (12:41 着手 (前提の cplat のコミット (1) から (4) は済み)) (12:41 M1 を m1 (kiro opus) へ委譲 (create-mock-cplat-mock スキルの追記を含む)) (mock_cplat の 6 関数、置き換えのヘッダー、ガイドライン、スキル、ipc_test_alloc_inject.h。Linux の代表 5 テスト合格)
     - ✅ 6.2. M2: この app の中での確保の関数の `cplat_*` への置き換え (F6) と、Linux と Windows でのこの app のテスト (M2 を kiro opus へ委譲) (Linux 合格 (ipcClient 25、ipcServer 51、UnixLinux 79)、AC-13/20 確認、ルート 0a8ed602。Windows の 6 ディレクトリと dumpbin (AC-21) を c-mod-win に依頼中) (Windows で 6 ディレクトリ合格 (23/51/11/4/14/0)、dumpbin で libcplat.dll なし (AC-21)。ipcTransportUnixLinuxTest の Windows のリンクは /INCLUDE で修正 (512898a8))
-    - ⏸️ 6.3. M3: 時計の公開関数 (`cplat/clock/deadline.h`、`deadlineTest`、`exportTest`) と、cplat の内部の `wait_deadline.h` の統合 (Linux と Windows) (M3 を kiro opus へ委譲 (6.2 の Windows の確認と並行)) (Linux 合格 (deadlineTest 13、exportTest、syncTest 93、socketTest 69、processTest 78、serviceTest 21、serviceLinuxTest 67)、cplat コミット。時計の注入のため sync/socket/process の 3 テストに deadline.c を ADD_SRCS (仕様の前提の誤りを訂正)。Windows の確認を c-mod-win に依頼中)
-    - ⏸️ 6.4. M4、M7、M8、M9: `cplat_ipc` の新設、ソースとテストの移設と改名、`runtime-bundle.mk`、この app の追従 (Linux で振る舞いが変わらないことを確認)
+    - ✅ 6.3. M3: 時計の公開関数 (`cplat/clock/deadline.h`、`deadlineTest`、`exportTest`) と、cplat の内部の `wait_deadline.h` の統合 (Linux と Windows) (M3 を kiro opus へ委譲 (6.2 の Windows の確認と並行)) (Linux 合格 (deadlineTest 13、exportTest、syncTest 93、socketTest 69、processTest 78、serviceTest 21、serviceLinuxTest 67)、cplat コミット。時計の注入のため sync/socket/process の 3 テストに deadline.c を ADD_SRCS (仕様の前提の誤りを訂正)。Windows の確認を c-mod-win に依頼中) (Windows で合格 (deadlineTest 13、exportTest 2、syncTest 24、socketTest 65、processTest 62、serviceTest 21、serviceWindowsTest 29)。警告とリンクの問題なし)
+    - 🔄 6.4. M4、M7、M8、M9: `cplat_ipc` の新設、ソースとテストの移設と改名、`runtime-bundle.mk`、この app の追従 (Linux で振る舞いが変わらないことを確認) (M4/M7/M8/M9 を kiro opus へ委譲 (6.3 の Windows の確認と並行)) (19:20 Linux で移設を確認 (cplat の IPC テスト、ipcIntegrationTest 16、orchestratorClientTest 30、E2E 4)。仕様の事実の訂正: ipcServerTest に deadline.c を ADD_SRCS、時間幅 0 で到達できなくなった IpcResultIsNotSentWhenDeadlineFails を削除し理由のコメント (AC-37 の例外)、wait_fd_ready の失敗のテストを追加 (m4b、kiro auto)。第 3 ゲートで報告) ← **CURRENT**
     - ⏸️ 6.5. M5: 移設の際の cplat の規範への適合 (項目ごとに Linux のテスト。Windows だけの項目は Windows 側のセッション)
     - ⏸️ 6.6. M6: OS から見える名前と電文の署名の値の変更
     - ⏸️ 6.7. M10: 文書の更新 (cplat の機能仕様、チート シート、実機検証手順、AGENTS.md と README、スキル)

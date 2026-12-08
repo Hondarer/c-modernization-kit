@@ -10,7 +10,6 @@
  *******************************************************************************
  */
 
-#include <process_orchestration/ipc.h>
 #include <process_orchestration/orchestrator.h>
 #include <process_orchestration/orchestrator_protocol.h>
 
@@ -18,6 +17,7 @@
 #include <cplat/clock/timespan.h>
 #include <cplat/console/console.h>
 #include <cplat/crt/stdio.h>
+#include <cplat/ipc/ipc.h>
 #include <cplat/runtime/process.h>
 #include <cplat/runtime/shutdown.h>
 #include <cplat/sync/sync.h>
@@ -95,10 +95,10 @@ int main(int argc, char *argv[])
     const char *base_dir = NULL;
     const char *backend_str = "default";
     pos_orch_config config;
-    pos_ipc_endpoint child_ep;
+    cplat_ipc_endpoint child_ep;
     pos_child_state_ctx ctx;
-    pos_ipc_server *server = NULL;
-    const cplat_timespan server_stop_timeout = {POS_IPC_DEFAULT_STOP_TIMEOUT_SECONDS, 0};
+    cplat_ipc_server *server = NULL;
+    const cplat_timespan server_stop_timeout = {CPLAT_IPC_DEFAULT_STOP_TIMEOUT_SECONDS, 0};
     cplat_error detail;
     int rc;
 
@@ -154,7 +154,7 @@ int main(int argc, char *argv[])
         return 2;
     }
 
-    if ((config.scope == POS_IPC_SCOPE_CUSTOM) && ((base_dir == NULL) || (base_dir[0] == '\0')))
+    if ((config.scope == CPLAT_IPC_SCOPE_CUSTOM) && ((base_dir == NULL) || (base_dir[0] == '\0')))
     {
         (void)cplat_fprintf(stderr, "--scope custom 指定時は --base-dir が必須です。\n");
         return 2;
@@ -176,7 +176,7 @@ int main(int argc, char *argv[])
     rc = pos_orch_make_child_endpoint(&config, ctx.child_id, &child_ep);
     if (rc == CPLAT_OK)
     {
-        rc = pos_ipc_server_create(&child_ep, NULL, &server, &detail);
+        rc = cplat_ipc_server_create(&child_ep, NULL, &server, &detail);
     }
 
     if (rc != CPLAT_OK)
@@ -187,15 +187,15 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    (void)pos_ipc_server_register_handler(server, POS_ORCH_METHOD_CHILD_ECHO, handle_child_echo, &ctx);
-    (void)pos_ipc_server_register_handler(server, POS_ORCH_METHOD_CHILD_PING, handle_child_ping, &ctx);
-    (void)pos_ipc_server_register_handler(server, POS_ORCH_METHOD_CHILD_SELF_STOP, handle_child_self_stop, &ctx);
+    (void)cplat_ipc_server_register_handler(server, POS_ORCH_METHOD_CHILD_ECHO, handle_child_echo, &ctx);
+    (void)cplat_ipc_server_register_handler(server, POS_ORCH_METHOD_CHILD_PING, handle_child_ping, &ctx);
+    (void)cplat_ipc_server_register_handler(server, POS_ORCH_METHOD_CHILD_SELF_STOP, handle_child_self_stop, &ctx);
 
-    rc = pos_ipc_server_start(server, &detail);
+    rc = cplat_ipc_server_start(server, &detail);
     if (rc != CPLAT_OK)
     {
         (void)cplat_fprintf(stderr, "子 IPC サーバーの起動に失敗しました (rc=%d)。\n", rc);
-        pos_ipc_server_dispose(server);
+        cplat_ipc_server_dispose(server);
         cplat_condvar_dispose(ctx.stop_cv);
         cplat_local_lock_dispose(ctx.lock);
         return 1;
@@ -216,13 +216,13 @@ int main(int argc, char *argv[])
      * 停止が期限内に終わらない場合は、ログを残し、dispose を呼ばずにプロセスを終了する (意図的なリーク)。
      * 資源のリークより、終了処理が停止しないことを優先する。
      */
-    if (pos_ipc_server_stop(server, server_stop_timeout, NULL) == CPLAT_ERR_TIMEOUT)
+    if (cplat_ipc_server_stop(server, server_stop_timeout, NULL) == CPLAT_ERR_TIMEOUT)
     {
         (void)cplat_fprintf(stderr, "サーバーの停止が期限内に終わりませんでした。資源を解放せずに終了します。\n");
         return 1;
     }
 
-    pos_ipc_server_dispose(server);
+    cplat_ipc_server_dispose(server);
     cplat_condvar_dispose(ctx.stop_cv);
     cplat_local_lock_dispose(ctx.lock);
 

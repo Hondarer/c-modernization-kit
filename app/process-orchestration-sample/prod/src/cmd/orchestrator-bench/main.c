@@ -10,7 +10,6 @@
  *******************************************************************************
  */
 
-#include <process_orchestration/ipc.h>
 #include <process_orchestration/orchestrator.h>
 
 #include <cplat/argparser/argparser.h>
@@ -18,6 +17,7 @@
 #include <cplat/clock/timespan.h>
 #include <cplat/console/console.h>
 #include <cplat/crt/stdio.h>
+#include <cplat/ipc/ipc.h>
 #include <cplat/runtime/process.h>
 #include <cplat/sync/sync.h>
 #include <stddef.h>
@@ -34,7 +34,7 @@
 
 typedef struct pos_bench_worker_arg
 {
-    const pos_ipc_endpoint *endpoint;
+    const cplat_ipc_endpoint *endpoint;
     const uint8_t *payload;
     uint64_t *latencies_ns;
     size_t payload_size;
@@ -69,7 +69,7 @@ static int bench_echo_handler(uint32_t method_id, const void *request_data, size
  *  @param[in]      timeout      各要求の待機時間。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
-static int run_bench_mode(const pos_ipc_endpoint *endpoint, const char *mode_label, int persistent, size_t iterations,
+static int run_bench_mode(const cplat_ipc_endpoint *endpoint, const char *mode_label, int persistent, size_t iterations,
                           size_t payload_size, size_t connections, cplat_timespan timeout);
 
 /**
@@ -101,12 +101,12 @@ int main(int argc, char *argv[])
     int iterations = POS_BENCH_DEFAULT_ITERS;
     int payload_size = POS_BENCH_DEFAULT_PAYLOAD;
     int connections = POS_BENCH_DEFAULT_CONNS;
-    pos_ipc_backend backend = POS_IPC_BACKEND_DEFAULT;
-    pos_ipc_endpoint endpoint;
-    pos_ipc_server_options srv_opts;
-    pos_ipc_server *server = NULL;
+    cplat_ipc_backend backend = CPLAT_IPC_BACKEND_DEFAULT;
+    cplat_ipc_endpoint endpoint;
+    cplat_ipc_server_options srv_opts;
+    cplat_ipc_server *server = NULL;
     const cplat_timespan timeout = {POS_BENCH_TIMEOUT_SECONDS, 0};
-    const cplat_timespan server_stop_timeout = {POS_IPC_DEFAULT_STOP_TIMEOUT_SECONDS, 0};
+    const cplat_timespan server_stop_timeout = {CPLAT_IPC_DEFAULT_STOP_TIMEOUT_SECONDS, 0};
     char instance_name[64];
     cplat_error detail;
     int rc;
@@ -157,7 +157,7 @@ int main(int argc, char *argv[])
     }
 
     if ((pos_orch_parse_backend(backend_str, &backend) != CPLAT_OK) || (iterations <= 0) || (payload_size < 0) ||
-        ((uint32_t)payload_size > POS_IPC_DEFAULT_MAX_PAYLOAD_SIZE) || (connections <= 0))
+        ((uint32_t)payload_size > CPLAT_IPC_DEFAULT_MAX_PAYLOAD_SIZE) || (connections <= 0))
     {
         (void)cplat_fprintf(stderr, "オプション値が不正です。\n");
         return 2;
@@ -170,7 +170,7 @@ int main(int argc, char *argv[])
     }
 
     (void)snprintf(instance_name, sizeof(instance_name), "bench-%u", (unsigned int)cplat_process_get_pid());
-    endpoint.scope = ((base_dir != NULL) && (base_dir[0] != '\0')) ? POS_IPC_SCOPE_CUSTOM : POS_IPC_SCOPE_USER;
+    endpoint.scope = ((base_dir != NULL) && (base_dir[0] != '\0')) ? CPLAT_IPC_SCOPE_CUSTOM : CPLAT_IPC_SCOPE_USER;
     endpoint.backend = backend;
     endpoint.namespace_name = "pos";
     endpoint.instance_name = instance_name;
@@ -178,24 +178,24 @@ int main(int argc, char *argv[])
     endpoint.custom_dir = base_dir;
 
     srv_opts.worker_count = 4U;
-    srv_opts.max_connections = ((uint32_t)connections > POS_IPC_DEFAULT_MAX_CONNECTIONS)
+    srv_opts.max_connections = ((uint32_t)connections > CPLAT_IPC_DEFAULT_MAX_CONNECTIONS)
                                    ? ((uint32_t)connections + 16U)
-                                   : POS_IPC_DEFAULT_MAX_CONNECTIONS;
+                                   : CPLAT_IPC_DEFAULT_MAX_CONNECTIONS;
 
-    rc = pos_ipc_server_create(&endpoint, &srv_opts, &server, &detail);
+    rc = cplat_ipc_server_create(&endpoint, &srv_opts, &server, &detail);
     if (rc != CPLAT_OK)
     {
         (void)cplat_fprintf(stderr, "ベンチマーク サーバーの生成に失敗しました (rc=%d)。\n", rc);
         return 1;
     }
 
-    (void)pos_ipc_server_register_handler(server, POS_BENCH_METHOD_ECHO, bench_echo_handler, NULL);
+    (void)cplat_ipc_server_register_handler(server, POS_BENCH_METHOD_ECHO, bench_echo_handler, NULL);
 
-    rc = pos_ipc_server_start(server, &detail);
+    rc = cplat_ipc_server_start(server, &detail);
     if (rc != CPLAT_OK)
     {
         (void)cplat_fprintf(stderr, "ベンチマーク サーバーの起動に失敗しました (rc=%d)。\n", rc);
-        pos_ipc_server_dispose(server);
+        cplat_ipc_server_dispose(server);
         return 1;
     }
 
@@ -218,13 +218,13 @@ int main(int argc, char *argv[])
      * 停止が期限内に終わらない場合は、ログを残し、dispose を呼ばずにプロセスを終了する (意図的なリーク)。
      * 資源のリークより、終了処理が停止しないことを優先する。
      */
-    if (pos_ipc_server_stop(server, server_stop_timeout, NULL) == CPLAT_ERR_TIMEOUT)
+    if (cplat_ipc_server_stop(server, server_stop_timeout, NULL) == CPLAT_ERR_TIMEOUT)
     {
         (void)cplat_fprintf(stderr, "サーバーの停止が期限内に終わりませんでした。資源を解放せずに終了します。\n");
         return 1;
     }
 
-    pos_ipc_server_dispose(server);
+    cplat_ipc_server_dispose(server);
 
     return (rc == CPLAT_OK) ? 0 : 1;
 }
@@ -255,7 +255,7 @@ static int bench_echo_handler(uint32_t method_id, const void *request_data, size
 
 /* Doxygen コメントは、宣言に記載 */
 
-static int run_bench_mode(const pos_ipc_endpoint *endpoint, const char *mode_label, int persistent, size_t iterations,
+static int run_bench_mode(const cplat_ipc_endpoint *endpoint, const char *mode_label, int persistent, size_t iterations,
                           size_t payload_size, size_t connections, cplat_timespan timeout)
 {
     uint8_t *payload = NULL;
@@ -376,7 +376,7 @@ static void bench_worker_main(void *arg)
 {
     pos_bench_worker_arg *w = (pos_bench_worker_arg *)arg;
     uint8_t *resp_buf = (uint8_t *)malloc((w->payload_size > 0U) ? w->payload_size : 1U);
-    pos_ipc_client *client = NULL;
+    cplat_ipc_client *client = NULL;
     size_t i;
 
     if (resp_buf == NULL)
@@ -387,7 +387,7 @@ static void bench_worker_main(void *arg)
 
     if (w->persistent != 0)
     {
-        w->rc = pos_ipc_client_open(w->endpoint, w->timeout, &client, NULL);
+        w->rc = cplat_ipc_client_open(w->endpoint, w->timeout, &client, NULL);
         if (w->rc != CPLAT_OK)
         {
             free(resp_buf);
@@ -404,13 +404,14 @@ static void bench_worker_main(void *arg)
 
         if (w->persistent != 0)
         {
-            rc = pos_ipc_client_call(client, POS_BENCH_METHOD_ECHO, (w->payload_size > 0U) ? w->payload : NULL,
-                                     w->payload_size, resp_buf, w->payload_size, &resp_len, &status, w->timeout, NULL);
+            rc =
+                cplat_ipc_client_call(client, POS_BENCH_METHOD_ECHO, (w->payload_size > 0U) ? w->payload : NULL,
+                                      w->payload_size, resp_buf, w->payload_size, &resp_len, &status, w->timeout, NULL);
         }
         else
         {
-            rc = pos_ipc_call(w->endpoint, POS_BENCH_METHOD_ECHO, (w->payload_size > 0U) ? w->payload : NULL,
-                              w->payload_size, resp_buf, w->payload_size, &resp_len, &status, w->timeout, NULL);
+            rc = cplat_ipc_call(w->endpoint, POS_BENCH_METHOD_ECHO, (w->payload_size > 0U) ? w->payload : NULL,
+                                w->payload_size, resp_buf, w->payload_size, &resp_len, &status, w->timeout, NULL);
         }
 
         w->latencies_ns[i] = now_monotonic_ns() - t0;
@@ -424,7 +425,7 @@ static void bench_worker_main(void *arg)
 
     if (client != NULL)
     {
-        pos_ipc_client_close(client);
+        cplat_ipc_client_close(client);
     }
 
     free(resp_buf);

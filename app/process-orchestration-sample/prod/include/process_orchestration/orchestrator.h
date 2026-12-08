@@ -27,8 +27,8 @@
 #include <cplat/base/error.h>
 #include <cplat/base/result.h>
 #include <cplat/clock/timespan.h>
+#include <cplat/ipc/ipc.h>
 #include <process_orchestration/export.h>
-#include <process_orchestration/ipc.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -81,11 +81,11 @@ extern "C"
     /** @brief 親・子プロセス群の空間および接続先共通設定。 */
     typedef struct pos_orch_config
     {
-        pos_ipc_scope scope;        /**< 空間スコープ (`POS_IPC_SCOPE_USER` または `POS_IPC_SCOPE_CUSTOM`)。 */
-        pos_ipc_backend backend;    /**< トランスポート バックエンド。 */
+        cplat_ipc_scope scope;      /**< 空間スコープ (`CPLAT_IPC_SCOPE_USER` または `CPLAT_IPC_SCOPE_CUSTOM`)。 */
+        cplat_ipc_backend backend;  /**< トランスポート バックエンド。 */
         const char *namespace_name; /**< 名前空間 (NULL または空文字列時は既定値)。 */
         const char *instance_name;  /**< インスタンス識別子 (NULL または空文字列時は既定値)。 */
-        const char *custom_dir;     /**< `POS_IPC_SCOPE_CUSTOM` 時のベース ディレクトリ (UTF-8)。 */
+        const char *custom_dir;     /**< `CPLAT_IPC_SCOPE_CUSTOM` 時のベース ディレクトリ (UTF-8)。 */
     } pos_orch_config;
 
     /**
@@ -97,7 +97,8 @@ extern "C"
      *  @par            スレッド セーフ
      *  本関数はスレッド セーフです。
      */
-    POS_EXPORT int POS_API pos_orch_make_parent_endpoint(const pos_orch_config *config, pos_ipc_endpoint *endpoint_out);
+    POS_EXPORT int POS_API pos_orch_make_parent_endpoint(const pos_orch_config *config,
+                                                         cplat_ipc_endpoint *endpoint_out);
 
     /**
      *  @brief          指定した子プロセス用の IPC エンドポイントを構築します。
@@ -110,7 +111,7 @@ extern "C"
      *  本関数はスレッド セーフです。
      */
     POS_EXPORT int POS_API pos_orch_make_child_endpoint(const pos_orch_config *config, uint32_t child_id,
-                                                        pos_ipc_endpoint *endpoint_out);
+                                                        cplat_ipc_endpoint *endpoint_out);
 
     /**
      *  @brief          親プロセスへ終了指示を送ります。
@@ -209,7 +210,7 @@ extern "C"
      *  @par            スレッド セーフ
      *  本関数はスレッド セーフです。同一 @p client への同時呼び出しは内部で直列化されます。
      */
-    POS_EXPORT int POS_API pos_orch_child_echo_with_client(pos_ipc_client *client, const char *message,
+    POS_EXPORT int POS_API pos_orch_child_echo_with_client(cplat_ipc_client *client, const char *message,
                                                            char *echo_buffer, size_t echo_buffer_size,
                                                            pos_child_echo_result *result_out, cplat_timespan timeout,
                                                            cplat_error *detail_out);
@@ -225,7 +226,7 @@ extern "C"
     POS_EXPORT const char *POS_API pos_orch_child_state_name(pos_child_state state);
 
     /**
-     *  @brief          空間スコープを表す引数の文字列を、@ref pos_ipc_scope へ変換します。
+     *  @brief          空間スコープを表す引数の文字列を、`cplat_ipc_scope` へ変換します。
      *  @param[in]      value     `"user"` または `"custom"`。NULL 不可。
      *  @param[out]     scope_out 変換結果の格納先。NULL 不可。
      *  @return         `CPLAT_OK` または `CPLAT_ERR_INVALID_ARGUMENT` を返します。
@@ -233,10 +234,10 @@ extern "C"
      *  @par            スレッド セーフ
      *  本関数はスレッド セーフです。
      */
-    POS_EXPORT int POS_API pos_orch_parse_scope(const char *value, pos_ipc_scope *scope_out);
+    POS_EXPORT int POS_API pos_orch_parse_scope(const char *value, cplat_ipc_scope *scope_out);
 
     /**
-     *  @brief          バックエンドを表す引数の文字列を、@ref pos_ipc_backend へ変換します。
+     *  @brief          バックエンドを表す引数の文字列を、`cplat_ipc_backend` へ変換します。
      *  @param[in]      value       `"default"`、`"af_unix"`、または `"named_pipe"`。NULL 不可。
      *  @param[out]     backend_out 変換結果の格納先。NULL 不可。
      *  @return         `CPLAT_OK` または `CPLAT_ERR_INVALID_ARGUMENT` を返します。
@@ -244,7 +245,7 @@ extern "C"
      *  @par            スレッド セーフ
      *  本関数はスレッド セーフです。
      */
-    POS_EXPORT int POS_API pos_orch_parse_backend(const char *value, pos_ipc_backend *backend_out);
+    POS_EXPORT int POS_API pos_orch_parse_backend(const char *value, cplat_ipc_backend *backend_out);
 
 #ifdef __cplusplus
 }

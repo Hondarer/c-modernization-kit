@@ -347,7 +347,7 @@ Table: 追加する関数と、置き換える IPC の関数
 - 時間幅 0 の期限は、作った時点で期限切れの、待たない期限です。この期限の作成と残り時間の計算 (3 つの関数) は時計を読まないため、時計の取得の失敗を返しません。
 - 期限の前の残り時間のミリ秒は、端数を切り上げるため 1 以上です。このため、`cplat_deadline_remaining_wait_milliseconds` の結果が 0 であることは、期限切れ (待たない期限を含む) と同じです。`cplat_deadline_remaining` の結果が 0 であることも、期限切れと同じです。無期限の結果 (-1 と、無期限の時間幅) は、期限切れを表しません。
 - `INT32_MAX` より小さい上限が要る呼び出し元は、`cplat_deadline_remaining_wait_milliseconds` の結果を自分の上限と比べ、小さいほうを使います。無期限の結果 (-1) は、上限を超えるものとして扱います。
-- `cplat_ipc` と `orchestrator-parent` では、時間幅 0 の期限の作成で時計を読まなくなります。違いが出るのは時計の取得に失敗する場合だけです。この app のテスト (`test/`) には `cplat_monotonic_time_now` の失敗を注入するものがないため、テストの期待値は変わりません。
+- `cplat_ipc` と `orchestrator-parent` では、時間幅 0 の期限の作成で時計を読まなくなります。違いが出るのは時計の取得に失敗する場合だけです。`ipcServerTest` の、時間幅 0 の期限の作成に時計の失敗を注入するテスト (`IpcResultIsNotSentWhenDeadlineFails`) は、注入が当たらなくなるため削除し、`send_ipc_result` の期限の作成の失敗の分岐に、到達できない理由のコメントを置きます。ほかのテストの期待値は変わりません。
 
 > [!NOTE]
 > 待機のミリ秒の端数を切り上げる理由 (要求より早く期限切れにしないため) と、根拠の URL (`poll`、`WSAPoll`、`GetQueuedCompletionStatus`) は、`ipc_deadline.c` の 113 行から 116 行のコメントを `deadline.c` へ移して残します。
@@ -674,7 +674,7 @@ Table: 移すテストと移動先
 - **共通のテストのヘッダー**: 各テストの取り込みを `#include "../cplat_ipc_test_alloc_inject.h"` へ替えます。
 - **`makepart.mk`** (6 つの単体テスト):
     - `TEST_SRCS` を `$(MYAPP_DIR)/prod/libsrc/cplat_ipc/<ファイル>.c` へ替えます。
-    - `cplat_ipc` の内部関数は共有ライブラリの外に見えないため、テストが使うほかの `cplat_ipc` のソースを `ADD_SRCS` に並べます。`ipcServerTest` は、`ipc_endpoint.c` がすべてのトランスポートの操作の表を参照するため、実質的に残りの 7 つのソースが要ります。
+    - `cplat_ipc` の内部関数は共有ライブラリの外に見えないため、テストが使うほかの `cplat_ipc` のソースを `ADD_SRCS` に並べます。`ipcServerTest` は、`ipc_endpoint.c` がすべてのトランスポートの操作の表を参照するため、実質的に残りの 7 つのソースが要ります。`ipcServerTest` は、`cplat_monotonic_time_now` に時刻や失敗を注入するため、libcplat の `deadline.c` も `ADD_SRCS` で取り込みます (M3 の `syncTest` などと同じ理由)。
     - 実ライブラリ (`cplat_ipc`、`cplat`) はリンクせず、`LIBS += mock_cplat` (OS の API の失敗を注入するテストは `mock_libc` も) にします。`app/cplat/test/src/libcplatTest/account/accountLinuxTest/makepart.mk` と同じ形です。
     - `DEFINES += MOCK_CPLAT_ENABLE_CALLER` を指定します (確保の失敗を注入するテスト)。
     - Windows では、`app/cplat/test/makepart.mk` がすべてのテストに `/DCPLAT_STATIC` を与えます。それに加えて `/DCPLAT_IPC_STATIC` と `LIBS += ws2_32` を指定します。
@@ -689,6 +689,7 @@ Table: 移すテストと移動先
     - 名前の長さの検査 (M5 の `cplat_snprintf` の修正)。
     - リアクターの `poll` の `EINTR` (M5)。
     - `Sleep` の mock を使うテスト (M5)。
+- **削除するテスト**: `ipcServerTest` の `IpcResultIsNotSentWhenDeadlineFails` は、M3 で時間幅 0 の期限の作成が時計を読まなくなり、注入する分岐に到達できないため削除します (M3 の「型と関数」)。`ipcTransportUnixLinuxTest` には、`wait_fd_ready` の残り時間のミリ秒の計算の失敗を注入するテストを 1 件加えます (M3 の公開関数への置き換えで、この app の期限の関数の中にあった分岐がテストの対象のソースへ移るため)。
 - **BL-012**: テストのファイル末尾の、到達できない理由のコメントを、そのまま移します (ソースのパスと識別子は改名に合わせます)。
 
 #### mock_cplat_ipc
@@ -1110,7 +1111,7 @@ Table: 受入条件と検証の手段 (移設の段階)
 | AC-34 | `cplat_ipc` に、`volatile` と `Interlocked` の直接の使用、`htonl(`、`Sleep(`、`_snwprintf_s`、`#include <windows.h>`、`#define _GNU_SOURCE`、`#pragma comment(lib, "advapi32.lib")`、`(void)cplat_` がない。`*W` の API の呼び出しに理由のコメントがある。Linux のリアクターの `poll` の `EINTR` の後も期限まで待ち続ける。Linux の非ブロッキングの `connect` が `EINTR` を返した場合に、呼び直さずに書き込み可能の待機と `SO_ERROR` で接続を完了する | Linux (ファイルの検索、`ipcTransportUnixLinuxTest`)、Windows (ビルドと `ipcTransportPipeTest`) |
 | AC-35 | Linux の名前が実効 uid を使い、Windows の SID の文字列が `CPLAT_ACCOUNT_CURRENT_REAL` で取得される。Windows の実際のユーザーで、`cplat_account_id_to_string` の SID が `ConvertSidToStringSidW` の結果と一致し、ミューテックスの名前のハッシュが置き換えの前後で同じである。`ipcTransportPipeProtectionTest` と `ipcWinSecurityTest` が合格する | Linux、Windows |
 | AC-36 | この app の `make` の後に `prod/cbin` に `libcplat_ipc` があり、`make clean` の後にない。`CPLAT_RUNTIME_BUNDLE_IPC` を設定しない app (`service-sample`) の `prod/cbin` に `libcplat_ipc` がない | Linux、Windows (この app) |
-| AC-37 | `app/cplat/test/src/libcplat_ipcTest/` の 6 つの単体テストと `exportTest`、`app/cplat/test/src/integration/ipc/ipcIntegrationTest`、この app の `orchestratorClientTest` と `orchestrationE2ETest` が両 OS で合格する。各ディレクトリのテストの件数が移す前より減らない。期待値を変えたテストは、M8 の「期待値を変えるテスト」に挙げたものだけである | Linux、Windows |
+| AC-37 | `app/cplat/test/src/libcplat_ipcTest/` の 6 つの単体テストと `exportTest`、`app/cplat/test/src/integration/ipc/ipcIntegrationTest`、この app の `orchestratorClientTest` と `orchestrationE2ETest` が両 OS で合格する。各ディレクトリのテストの件数が移す前より減らない (M8 の「削除するテスト」の 1 件を除く)。期待値を変えたテストは、M8 の「期待値を変えるテスト」に挙げたものだけである | Linux、Windows |
 | AC-38 | `mock_cplat_ipc` が 9 つの関数の mock を持ち、両 OS でビルドできる。既定の動作を実 `libcplat_ipc` へ委譲する実装 (real delegate と `ON_CALL`) がある。実行時の委譲は確かめず、未確認であることが残課題一覧の BL-013 にある | Linux、Windows (ビルド)、Linux (ファイルの確認) |
 | AC-39 | `app/cplat/docs/functional-spec/ipc.md` が `CPLAT-IPC-*` の要件 ID と新しい UUID を持ち、cplat の機能仕様の一覧とカテゴリの表に `ipc` がある。この app の `ipc.md` がなく、参照が cplat の `ipc.md` へ替わっている。テストの要件の参照が `cplat-req` である。`check_functional_spec.py` に指摘がない | Linux |
 | AC-40 | `api-cheatsheet.md` に、`cplat_ipc` の 9 つの関数と、時計の 5 つの関数があり、公開ヘッダーの宣言と一致する。`app/cplat/AGENTS.md` と、この app の `AGENTS.md` と `README.md` が M10 のとおりに更新されている。IPC 固有の検証の記録と観点が `app/cplat/docs/ipc-manual-verification.md` にあり、この app の `docs/verification-guide.md` がオーケストレーターの手順と cplat の手順書へのリンクだけを持つ | Linux (目視と検索) |

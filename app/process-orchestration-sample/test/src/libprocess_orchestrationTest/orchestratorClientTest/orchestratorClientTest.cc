@@ -2,7 +2,7 @@
 #include <cplat/base/result.h>
 #include <cplat/clock/timespan.h>
 #include <cplat/runtime/process.h>
-#include <process_orchestration/ipc.h>
+#include <cplat/ipc/ipc.h>
 #include <process_orchestration/orchestrator.h>
 #include <process_orchestration/orchestrator_protocol.h>
 
@@ -214,33 +214,33 @@ class orchestratorClientTest : public ::testing::Test
         g_mode.store(static_cast<int>(handler_mode::normal));
         g_last_method.store(0U);
         g_last_child_id.store(0U);
-        endpoint_.scope = POS_IPC_SCOPE_CUSTOM;
-        endpoint_.backend = POS_IPC_BACKEND_AF_UNIX;
+        endpoint_.scope = CPLAT_IPC_SCOPE_CUSTOM;
+        endpoint_.backend = CPLAT_IPC_BACKEND_AF_UNIX;
         endpoint_.namespace_name = "pos";
         endpoint_.instance_name = instance_.c_str();
         endpoint_.target_name = "svc";
         endpoint_.custom_dir = base_dir_.c_str();
-        config_.scope = POS_IPC_SCOPE_CUSTOM;
-        config_.backend = POS_IPC_BACKEND_AF_UNIX;
+        config_.scope = CPLAT_IPC_SCOPE_CUSTOM;
+        config_.backend = CPLAT_IPC_BACKEND_AF_UNIX;
         config_.namespace_name = "pos";
         config_.instance_name = instance_.c_str();
         config_.custom_dir = base_dir_.c_str();
-        ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&endpoint_, nullptr, &server_, nullptr));
+        ASSERT_EQ(CPLAT_OK, cplat_ipc_server_create(&endpoint_, nullptr, &server_, nullptr));
         ASSERT_EQ(CPLAT_OK,
-                  pos_ipc_server_register_handler(server_, POS_ORCH_METHOD_CHILD_ECHO, counting_handler, nullptr));
-        ASSERT_EQ(CPLAT_OK, pos_ipc_server_start(server_, nullptr));
+                  cplat_ipc_server_register_handler(server_, POS_ORCH_METHOD_CHILD_ECHO, counting_handler, nullptr));
+        ASSERT_EQ(CPLAT_OK, cplat_ipc_server_start(server_, nullptr));
     }
 
     void TearDown() override
     {
-        pos_ipc_client_close(child_client_);
+        cplat_ipc_client_close(child_client_);
 
-        for (pos_ipc_server *server : extra_servers_)
+        for (cplat_ipc_server *server : extra_servers_)
         {
-            pos_ipc_server_dispose(server);
+            cplat_ipc_server_dispose(server);
         }
 
-        pos_ipc_server_dispose(server_);
+        cplat_ipc_server_dispose(server_);
         std::error_code ec;
         std::filesystem::remove_all(base_dir_, ec);
     }
@@ -251,24 +251,24 @@ class orchestratorClientTest : public ::testing::Test
     {
         static const uint32_t k_methods[] = {POS_ORCH_METHOD_PARENT_STOP, POS_ORCH_METHOD_CHILD_START,
                                              POS_ORCH_METHOD_CHILD_STOP, POS_ORCH_METHOD_CHILD_STATUS};
-        pos_ipc_endpoint ep{};
-        pos_ipc_server *server = nullptr;
+        cplat_ipc_endpoint ep{};
+        cplat_ipc_server *server = nullptr;
 
         // [状態確認] - pos_orch_make_parent_endpoint() の戻り値が CPLAT_OK であること。
         ASSERT_EQ(CPLAT_OK, pos_orch_make_parent_endpoint(&config_, &ep));
 
-        // [状態確認] - 親のエンドポイントを指定した pos_ipc_server_create() の戻り値が CPLAT_OK であること。
-        ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&ep, nullptr, &server, nullptr));
+        // [状態確認] - 親のエンドポイントを指定した cplat_ipc_server_create() の戻り値が CPLAT_OK であること。
+        ASSERT_EQ(CPLAT_OK, cplat_ipc_server_create(&ep, nullptr, &server, nullptr));
         extra_servers_.push_back(server);
 
         for (const uint32_t method : k_methods)
         {
-            // [状態確認] - scripted_parent_handler() を指定した pos_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
-            ASSERT_EQ(CPLAT_OK, pos_ipc_server_register_handler(server, method, scripted_parent_handler, nullptr));
+            // [状態確認] - scripted_parent_handler() を指定した cplat_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
+            ASSERT_EQ(CPLAT_OK, cplat_ipc_server_register_handler(server, method, scripted_parent_handler, nullptr));
         }
 
-        // [状態確認] - pos_ipc_server_start() の戻り値が CPLAT_OK であること。
-        ASSERT_EQ(CPLAT_OK, pos_ipc_server_start(server, nullptr));
+        // [状態確認] - cplat_ipc_server_start() の戻り値が CPLAT_OK であること。
+        ASSERT_EQ(CPLAT_OK, cplat_ipc_server_start(server, nullptr));
     }
 
     // [サブ手順終了]
@@ -277,21 +277,21 @@ class orchestratorClientTest : public ::testing::Test
     // [サブ手順 名前=orchestratorClientTest.StartChildServer]
     void StartChildServer()
     {
-        pos_ipc_endpoint ep{};
-        pos_ipc_server *server = nullptr;
+        cplat_ipc_endpoint ep{};
+        cplat_ipc_server *server = nullptr;
 
         // [状態確認] - 子 ID 1 を指定した pos_orch_make_child_endpoint() の戻り値が CPLAT_OK であること。
         ASSERT_EQ(CPLAT_OK, pos_orch_make_child_endpoint(&config_, 1U, &ep));
 
-        // [状態確認] - 子 1 のエンドポイントを指定した pos_ipc_server_create() の戻り値が CPLAT_OK であること。
-        ASSERT_EQ(CPLAT_OK, pos_ipc_server_create(&ep, nullptr, &server, nullptr));
+        // [状態確認] - 子 1 のエンドポイントを指定した cplat_ipc_server_create() の戻り値が CPLAT_OK であること。
+        ASSERT_EQ(CPLAT_OK, cplat_ipc_server_create(&ep, nullptr, &server, nullptr));
         extra_servers_.push_back(server);
 
-        // [状態確認] - scripted_echo_handler() を指定した pos_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
-        ASSERT_EQ(CPLAT_OK,
-                  pos_ipc_server_register_handler(server, POS_ORCH_METHOD_CHILD_ECHO, scripted_echo_handler, nullptr));
-        // [状態確認] - pos_ipc_server_start() の戻り値が CPLAT_OK であること。
-        ASSERT_EQ(CPLAT_OK, pos_ipc_server_start(server, nullptr));
+        // [状態確認] - scripted_echo_handler() を指定した cplat_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
+        ASSERT_EQ(CPLAT_OK, cplat_ipc_server_register_handler(server, POS_ORCH_METHOD_CHILD_ECHO, scripted_echo_handler,
+                                                              nullptr));
+        // [状態確認] - cplat_ipc_server_start() の戻り値が CPLAT_OK であること。
+        ASSERT_EQ(CPLAT_OK, cplat_ipc_server_start(server, nullptr));
     }
 
     // [サブ手順終了]
@@ -300,25 +300,25 @@ class orchestratorClientTest : public ::testing::Test
     // [サブ手順 名前=orchestratorClientTest.OpenChildClient]
     void OpenChildClient()
     {
-        pos_ipc_endpoint ep{};
+        cplat_ipc_endpoint ep{};
         StartChildServer(); // [サブ手順参照 名前=orchestratorClientTest.StartChildServer]
 
         // [状態確認] - 子 ID 1 を指定した pos_orch_make_child_endpoint() の戻り値が CPLAT_OK であること。
         ASSERT_EQ(CPLAT_OK, pos_orch_make_child_endpoint(&config_, 1U, &ep));
 
-        // [状態確認] - 子 1 のエンドポイントを指定した pos_ipc_client_open() の戻り値が CPLAT_OK であること。
-        ASSERT_EQ(CPLAT_OK, pos_ipc_client_open(&ep, span_ms(2000), &child_client_, nullptr));
+        // [状態確認] - 子 1 のエンドポイントを指定した cplat_ipc_client_open() の戻り値が CPLAT_OK であること。
+        ASSERT_EQ(CPLAT_OK, cplat_ipc_client_open(&ep, span_ms(2000), &child_client_, nullptr));
     }
 
     // [サブ手順終了]
 
     std::string base_dir_;
     std::string instance_;
-    pos_ipc_endpoint endpoint_{};
-    pos_ipc_server *server_ = nullptr;
+    cplat_ipc_endpoint endpoint_{};
+    cplat_ipc_server *server_ = nullptr;
     pos_orch_config config_{};
-    std::vector<pos_ipc_server *> extra_servers_;
-    pos_ipc_client *child_client_ = nullptr;
+    std::vector<cplat_ipc_server *> extra_servers_;
+    cplat_ipc_client *child_client_ = nullptr;
 };
 
 } // namespace
@@ -327,10 +327,10 @@ class orchestratorClientTest : public ::testing::Test
 TEST_F(orchestratorClientTest, ChildEchoWithClientHeapBufferAllocationFailure)
 {
     // Arrange
-    pos_ipc_client *client = nullptr;
+    cplat_ipc_client *client = nullptr;
 
     // [状態確認] - 持続接続を開けること。
-    ASSERT_EQ(CPLAT_OK, pos_ipc_client_open(&endpoint_, span_ms(2000), &client, nullptr));
+    ASSERT_EQ(CPLAT_OK, cplat_ipc_client_open(&endpoint_, span_ms(2000), &client, nullptr));
     const std::string message(5000U, 'm'); // スタックのバッファー (4096 バイト) を超える長さ。
     std::string echo(message.size() + 1U, '\0');
     NiceMock<Mock_stdlib> mock_stdlib;
@@ -355,14 +355,14 @@ TEST_F(orchestratorClientTest, ChildEchoWithClientHeapBufferAllocationFailure)
     EXPECT_EQ(CPLAT_OK, retry_rc);          // [確認_正常系] - 同じクライアントで、次の呼び出しが成功すること。
     EXPECT_EQ(message, std::string(echo.c_str())); // [確認_正常系] - 次の呼び出しの応答が一致すること。
 
-    pos_ipc_client_close(client);
+    cplat_ipc_client_close(client);
 }
 
 // 親のエンドポイントの構築で、設定と格納先の一方が nullptr の場合に CPLAT_ERR_INVALID_ARGUMENT を返すことを確認する。
 TEST_F(orchestratorClientTest, MakeParentEndpointRejectsNullArguments)
 {
     // Arrange
-    pos_ipc_endpoint ep{};
+    cplat_ipc_endpoint ep{};
 
     // Act
     // [手順] - config に nullptr を指定して pos_orch_make_parent_endpoint() を呼び出す。
@@ -383,7 +383,7 @@ TEST_F(orchestratorClientTest, MakeParentEndpointRejectsNullArguments)
 TEST_F(orchestratorClientTest, MakeParentEndpointCopiesConfigAndParentName)
 {
     // Arrange
-    pos_ipc_endpoint ep{};
+    cplat_ipc_endpoint ep{};
 
     // Act
     const int rc =
@@ -391,9 +391,9 @@ TEST_F(orchestratorClientTest, MakeParentEndpointCopiesConfigAndParentName)
 
     // Assert
     EXPECT_EQ(CPLAT_OK, rc); // [確認_正常系] - pos_orch_make_parent_endpoint() の戻り値が CPLAT_OK であること。
-    EXPECT_EQ(POS_IPC_SCOPE_CUSTOM, ep.scope); // [確認_正常系] - ep.scope が POS_IPC_SCOPE_CUSTOM であること。
-    // [確認_正常系] - ep.backend が POS_IPC_BACKEND_AF_UNIX であること。
-    EXPECT_EQ(POS_IPC_BACKEND_AF_UNIX, ep.backend);
+    EXPECT_EQ(CPLAT_IPC_SCOPE_CUSTOM, ep.scope); // [確認_正常系] - ep.scope が CPLAT_IPC_SCOPE_CUSTOM であること。
+    // [確認_正常系] - ep.backend が CPLAT_IPC_BACKEND_AF_UNIX であること。
+    EXPECT_EQ(CPLAT_IPC_BACKEND_AF_UNIX, ep.backend);
     // [確認_正常系] - ep.namespace_name が config_.namespace_name と一致すること。
     EXPECT_EQ(config_.namespace_name, ep.namespace_name);
     // [確認_正常系] - ep.instance_name が config_.instance_name と一致すること。
@@ -407,7 +407,7 @@ TEST_F(orchestratorClientTest, MakeParentEndpointCopiesConfigAndParentName)
 TEST_F(orchestratorClientTest, MakeChildEndpointRejectsNullArguments)
 {
     // Arrange
-    pos_ipc_endpoint ep{};
+    cplat_ipc_endpoint ep{};
 
     // Act
     // [手順] - config に nullptr を指定して pos_orch_make_child_endpoint() を呼び出す。
@@ -429,7 +429,7 @@ TEST_F(orchestratorClientTest, MakeChildEndpointRejectsNullArguments)
 TEST_F(orchestratorClientTest, MakeChildEndpointRejectsOutOfRangeChildId)
 {
     // Arrange
-    pos_ipc_endpoint ep{};
+    cplat_ipc_endpoint ep{};
 
     // Act
     const int rc_below = pos_orch_make_child_endpoint(
@@ -449,8 +449,8 @@ TEST_F(orchestratorClientTest, MakeChildEndpointRejectsOutOfRangeChildId)
 TEST_F(orchestratorClientTest, MakeChildEndpointCopiesConfigAndChildName)
 {
     // Arrange
-    pos_ipc_endpoint ep_first{};
-    pos_ipc_endpoint ep_last{};
+    cplat_ipc_endpoint ep_first{};
+    cplat_ipc_endpoint ep_last{};
 
     // Act
     const int rc_first = pos_orch_make_child_endpoint(
@@ -466,11 +466,11 @@ TEST_F(orchestratorClientTest, MakeChildEndpointCopiesConfigAndChildName)
     EXPECT_EQ(CPLAT_OK, rc_last);
     EXPECT_STREQ("child-1", ep_first.target_name); // [確認_正常系] - ep_first.target_name が "child-1" であること。
     EXPECT_STREQ("child-3", ep_last.target_name);  // [確認_正常系] - ep_last.target_name が "child-3" であること。
-    // [確認_正常系] - ep_last.scope が POS_IPC_SCOPE_CUSTOM であること。
-    EXPECT_EQ(POS_IPC_SCOPE_CUSTOM, ep_last.scope);
+    // [確認_正常系] - ep_last.scope が CPLAT_IPC_SCOPE_CUSTOM であること。
+    EXPECT_EQ(CPLAT_IPC_SCOPE_CUSTOM, ep_last.scope);
 
-    // [確認_正常系] - ep_last.backend が POS_IPC_BACKEND_AF_UNIX であること。
-    EXPECT_EQ(POS_IPC_BACKEND_AF_UNIX, ep_last.backend);
+    // [確認_正常系] - ep_last.backend が CPLAT_IPC_BACKEND_AF_UNIX であること。
+    EXPECT_EQ(CPLAT_IPC_BACKEND_AF_UNIX, ep_last.backend);
 
     // [確認_正常系] - ep_last.namespace_name が config_.namespace_name と一致すること。
     EXPECT_EQ(config_.namespace_name, ep_last.namespace_name);
@@ -775,7 +775,7 @@ TEST_F(orchestratorClientTest, ChildEchoWithClientRejectsTooLongMessage)
     OpenChildClient(); // [サブ手順参照 名前=orchestratorClientTest.OpenChildClient]
 
     // [状態] - 上限より 1 バイト長い文字列を用意する。
-    const std::string message(POS_IPC_DEFAULT_MAX_PAYLOAD_SIZE - POS_ORCH_IDENTITY_PAYLOAD_SIZE + 1U, 'x');
+    const std::string message(CPLAT_IPC_DEFAULT_MAX_PAYLOAD_SIZE - POS_ORCH_IDENTITY_PAYLOAD_SIZE + 1U, 'x');
 
     // Act
     // [手順] - 上限より 1 バイト長い文字列を指定して pos_orch_child_echo_with_client() を呼び出す。
@@ -930,9 +930,9 @@ TEST_F(orchestratorClientTest, ChildStateNameReturnsNames)
 TEST_F(orchestratorClientTest, ParseScopeAcceptsKnownNames)
 {
     // Arrange
-    pos_ipc_scope user_scope = POS_IPC_SCOPE_CUSTOM;
-    pos_ipc_scope custom_scope = POS_IPC_SCOPE_USER;
-    pos_ipc_scope unused = POS_IPC_SCOPE_USER;
+    cplat_ipc_scope user_scope = CPLAT_IPC_SCOPE_CUSTOM;
+    cplat_ipc_scope custom_scope = CPLAT_IPC_SCOPE_USER;
+    cplat_ipc_scope unused = CPLAT_IPC_SCOPE_USER;
 
     // Act
     const int rc_user =
@@ -948,10 +948,11 @@ TEST_F(orchestratorClientTest, ParseScopeAcceptsKnownNames)
 
     // Assert
     EXPECT_EQ(CPLAT_OK, rc_user); // [確認_正常系] - "user" の pos_orch_parse_scope() の戻り値が CPLAT_OK であること。
-    EXPECT_EQ(POS_IPC_SCOPE_USER, user_scope); // [確認_正常系] - user_scope が POS_IPC_SCOPE_USER であること。
+    EXPECT_EQ(CPLAT_IPC_SCOPE_USER, user_scope); // [確認_正常系] - user_scope が CPLAT_IPC_SCOPE_USER であること。
     // [確認_正常系] - "custom" の pos_orch_parse_scope() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(CPLAT_OK, rc_custom);
-    EXPECT_EQ(POS_IPC_SCOPE_CUSTOM, custom_scope); // [確認_正常系] - custom_scope が POS_IPC_SCOPE_CUSTOM であること。
+    EXPECT_EQ(CPLAT_IPC_SCOPE_CUSTOM,
+              custom_scope); // [確認_正常系] - custom_scope が CPLAT_IPC_SCOPE_CUSTOM であること。
 
     // [確認_異常系] - "system" の pos_orch_parse_scope() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
     EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, rc_unknown);
@@ -967,10 +968,10 @@ TEST_F(orchestratorClientTest, ParseScopeAcceptsKnownNames)
 TEST_F(orchestratorClientTest, ParseBackendAcceptsKnownNames)
 {
     // Arrange
-    pos_ipc_backend default_backend = POS_IPC_BACKEND_NAMED_PIPE;
-    pos_ipc_backend unix_backend = POS_IPC_BACKEND_DEFAULT;
-    pos_ipc_backend pipe_backend = POS_IPC_BACKEND_DEFAULT;
-    pos_ipc_backend unused = POS_IPC_BACKEND_DEFAULT;
+    cplat_ipc_backend default_backend = CPLAT_IPC_BACKEND_NAMED_PIPE;
+    cplat_ipc_backend unix_backend = CPLAT_IPC_BACKEND_DEFAULT;
+    cplat_ipc_backend pipe_backend = CPLAT_IPC_BACKEND_DEFAULT;
+    cplat_ipc_backend unused = CPLAT_IPC_BACKEND_DEFAULT;
 
     // Act
     // [手順] - "default" を指定して pos_orch_parse_backend() を呼び出す。
@@ -994,17 +995,17 @@ TEST_F(orchestratorClientTest, ParseBackendAcceptsKnownNames)
     // Assert
     // [確認_正常系] - "default" の pos_orch_parse_backend() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(CPLAT_OK, rc_default);
-    // [確認_正常系] - default_backend が POS_IPC_BACKEND_DEFAULT であること。
-    EXPECT_EQ(POS_IPC_BACKEND_DEFAULT, default_backend);
+    // [確認_正常系] - default_backend が CPLAT_IPC_BACKEND_DEFAULT であること。
+    EXPECT_EQ(CPLAT_IPC_BACKEND_DEFAULT, default_backend);
     // [確認_正常系] - "af_unix" の pos_orch_parse_backend() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(CPLAT_OK, rc_unix);
-    // [確認_正常系] - unix_backend が POS_IPC_BACKEND_AF_UNIX であること。
-    EXPECT_EQ(POS_IPC_BACKEND_AF_UNIX, unix_backend);
+    // [確認_正常系] - unix_backend が CPLAT_IPC_BACKEND_AF_UNIX であること。
+    EXPECT_EQ(CPLAT_IPC_BACKEND_AF_UNIX, unix_backend);
     // [確認_正常系] - "named_pipe" の pos_orch_parse_backend() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(CPLAT_OK, rc_pipe);
 
-    // [確認_正常系] - pipe_backend が POS_IPC_BACKEND_NAMED_PIPE であること。
-    EXPECT_EQ(POS_IPC_BACKEND_NAMED_PIPE, pipe_backend);
+    // [確認_正常系] - pipe_backend が CPLAT_IPC_BACKEND_NAMED_PIPE であること。
+    EXPECT_EQ(CPLAT_IPC_BACKEND_NAMED_PIPE, pipe_backend);
 
     // [確認_異常系] - "tcp" の pos_orch_parse_backend() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
     EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, rc_unknown);

@@ -10,13 +10,13 @@
  *******************************************************************************
  */
 
-#include <process_orchestration/ipc.h>
 #include <process_orchestration/orchestrator.h>
 
 #include <cplat/argparser/argparser.h>
 #include <cplat/clock/timespan.h>
 #include <cplat/console/console.h>
 #include <cplat/crt/stdio.h>
+#include <cplat/ipc/ipc.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -135,7 +135,7 @@ int main(int argc, char *argv[])
         return 2;
     }
 
-    if ((config.scope == POS_IPC_SCOPE_CUSTOM) && ((base_dir == NULL) || (base_dir[0] == '\0')))
+    if ((config.scope == CPLAT_IPC_SCOPE_CUSTOM) && ((base_dir == NULL) || (base_dir[0] == '\0')))
     {
         (void)cplat_fprintf(stderr, "--scope custom 指定時は --base-dir が必須です。\n");
         return 2;
@@ -273,14 +273,14 @@ static int run_child_echo(const pos_orch_config *config, uint32_t child_id, cons
     }
     else
     {
-        pos_ipc_endpoint child_ep;
-        pos_ipc_client *client = NULL;
+        cplat_ipc_endpoint child_ep;
+        cplat_ipc_client *client = NULL;
         int i;
 
         rc = pos_orch_make_child_endpoint(config, child_id, &child_ep);
         if (rc == CPLAT_OK)
         {
-            rc = pos_ipc_client_open(&child_ep, timeout, &client, &detail);
+            rc = cplat_ipc_client_open(&child_ep, timeout, &client, &detail);
         }
 
         if (rc == CPLAT_OK)
@@ -295,7 +295,7 @@ static int run_child_echo(const pos_orch_config *config, uint32_t child_id, cons
                 }
             }
 
-            pos_ipc_client_close(client);
+            cplat_ipc_client_close(client);
         }
 
         if (rc == CPLAT_OK)
