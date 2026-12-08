@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-05 16:50:00 JST
-最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
+最終更新日時: 2026-12-08 06:00:32 JST
+最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt
 稼働 OS: Linux (WSL)
 上流文書: `261205-process-orchestration-sample-backlog-phase3-overview.md` (全体管理文書)、`261205-process-orchestration-sample-backlog-phase3-design.md` (最終仕様)、`261205-process-orchestration-sample-backlog-phase3-discussion.md` (検討用 Markdown)、`261205-process-orchestration-sample-backlog-phase3-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
 下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。
@@ -27,7 +27,7 @@
 
 | 課題 ID | 題名 | 区分 | 優先度 / 影響度 | 状態 |
 | --- | --- | --- | --- | --- |
-| [BL-001](#bl-001-cplat-に待機の期限を計算する公開関数がない) | cplat に待機の期限を計算する公開関数がない | 検討時見送り | 低 | 未着手 |
+| [BL-001](#bl-001-cplat-に待機の期限を計算する公開関数がない) | cplat に待機の期限を計算する公開関数がない | 検討時見送り | 低 | 対応予定 (移設の段階で解消する。LADR-008) |
 | [BL-002](#bl-002-cplat-に別のプロセスや接続相手のアカウントを取得する公開関数がない) | cplat に別のプロセスや接続相手のアカウントを取得する公開関数がない | 検討時見送り | 中 | 未着手 |
 | [BL-003](#bl-003-cplat-に所有者だけに許可するセキュリティ属性を作る公開関数がない) | cplat に所有者だけに許可するセキュリティ属性を作る公開関数がない | 検討時見送り | 低 | 未着手 |
 | [BL-011](#bl-011-確保の失敗の注入を-mock_cplat-へ移す方式が決まらない-f6) | 確保の失敗の注入を mock_cplat へ移す方式が決まらない (F6) | 作業中摘出 | 中 | 未着手 |

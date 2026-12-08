@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 検討用 Markdown (discussion)
-最終更新日時: 2026-12-08 00:51:19 JST
-最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt (Q-033 から Q-048 の下書きは agy (gemini-4-neon-medium))
+最終更新日時: 2026-12-08 08:49:20 JST
+最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt
 稼働 OS: Linux (WSL)
 上流文書: `261205-process-orchestration-sample-backlog-phase3-overview.md` (全体管理文書)。削除されている場合があります。
 下流文書: `261205-process-orchestration-sample-backlog-phase3-lightadr.md` (簡易 ADR)、`261205-process-orchestration-sample-backlog-phase3-design.md` (最終仕様)、`261205-process-orchestration-sample-backlog-phase3-backlog.md` (残課題一覧)。未作成の場合や、削除されている場合があります。
@@ -1810,7 +1810,7 @@ cplat の一括のヘッダー `cplat.h` に、`cplat/ipc/ipc.h` を含めます
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -1835,7 +1835,7 @@ IPC の 6 つのソースの確保と解放の関数 (72 行) を `cplat_*` へ�
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) `mock_cplat` に呼び出し元の情報を渡す確保の関数と有効化マクロ (`MOCK_CPLAT_ENABLE_CALLER`) を加え、実ライブラリをリンクしないテスト構成と合わせる。
+- [x] A: (推奨) `mock_cplat` に呼び出し元の情報を渡す確保の関数と有効化マクロ (`MOCK_CPLAT_ENABLE_CALLER`) を加え、実ライブラリをリンクしないテスト構成と合わせる。
 - [ ] B: テストだけで、OS ごとに確保の失敗の回数を変える。
 - [ ] C: 実ライブラリをリンクしないテスト構成だけにして OS の差を消し、呼び出し元では絞らずに通し番号で注入する。
 - [ ] D: Linux の `libcplat` を `-Bsymbolic-functions` などで作り、内部の呼び出しの割り込みを止める。
@@ -1844,6 +1844,17 @@ IPC の 6 つのソースの確保と解放の関数 (72 行) を `cplat_*` へ�
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-08 05:42:29 JST
+
+**Assessment**
+
+選択は A (推奨) です。`mock_cplat` に呼び出し元の情報を渡す確保の関数と有効化マクロ (`MOCK_CPLAT_ENABLE_CALLER`) を加え、実ライブラリをリンクしないテスト構成と合わせます。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-08 05:42: 回答 (A)。解決済み。
 
 **Recommendation**
 
@@ -1859,7 +1870,7 @@ IPC の 6 つのソースの確保と解放の関数 (72 行) を `cplat_*` へ�
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -1879,12 +1890,23 @@ IPC の 6 つのソースの確保と解放の関数 (72 行) を `cplat_*` へ�
 
 選択方式: 単一選択
 
-- [ ] A: 移設の前に、この app の中で置き換えてテストを通す (LADR-008 の決定どおり)。
+- [x] A: 移設の前に、この app の中で置き換えてテストを通す (LADR-008 の決定どおり)。
 - [ ] B: 移設と同時に行い、`makepart.mk` の書き直しを 1 回にまとめる。
 - [ ] C: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-08 05:42:29 JST
+
+**Assessment**
+
+選択は A です (推奨は B)。確保の関数の置き換えは、移設の前に、この app の中で行ってテストを通します (LADR-008 の決定どおり)。[Q-033](#q-033-確保の失敗の注入を-mock_cplat-へ移す方式) の `mock_cplat` の拡張は、この置き換えの前に行います。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-08 05:42: 回答 (A)。解決済み。
 
 **Recommendation**
 
@@ -1900,7 +1922,7 @@ IPC の 6 つのソースの確保と解放の関数 (72 行) を `cplat_*` へ�
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -1923,12 +1945,23 @@ IPC の 6 つのソースの確保と解放の関数 (72 行) を `cplat_*` へ�
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) 移設の際に直し、結果コードの判定と `strlen` で長さを検査する。
+- [x] A: (推奨) 移設の際に直し、結果コードの判定と `strlen` で長さを検査する。
 - [ ] B: そのまま移し、残課題にする。
 - [ ] C: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-08 05:42:29 JST
+
+**Assessment**
+
+選択は A (推奨) です。`cplat_snprintf` の戻り値の誤用は移設の際に直し、結果コードを判定したうえで `strlen` で長さを検査します。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-08 05:42: 回答 (A)。解決済み。
 
 **Recommendation**
 
@@ -1944,7 +1977,7 @@ IPC の 6 つのソースの確保と解放の関数 (72 行) を `cplat_*` へ�
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -1967,12 +2000,23 @@ cplat の規範との差のうち、違反ではなく任意に揃えうる項�
 
 選択方式: 単一選択
 
-- [ ] A: 任意の 4 件も移設の際に揃える。
+- [x] A: 任意の 4 件も移設の際に揃える。
 - [ ] B: (推奨) 規範の違反と必須の整理だけを直し、任意の 4 件は残す。
 - [ ] C: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-08 05:42:29 JST
+
+**Assessment**
+
+選択は A です。規範との差のうち任意の 4 件も、移設の際に揃えます。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-08 05:42: 回答 (A)。解決済み。
 
 **Recommendation**
 
@@ -1988,7 +2032,7 @@ cplat の規範との差のうち、違反ではなく任意に揃えうる項�
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -2010,12 +2054,23 @@ cplat の規範との差のうち、違反ではなく任意に揃えうる項�
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) Linux は `EFFECTIVE`、Windows は `REAL` にし、現在と完全に同じにする。
+- [x] A: (推奨) Linux は `EFFECTIVE`、Windows は `REAL` にし、現在と完全に同じにする。
 - [ ] B: 両 OS とも `EFFECTIVE` に揃え、Windows で偽装中のスレッドの振る舞いの変化を受け入れる。
 - [ ] C: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-08 05:42:29 JST
+
+**Assessment**
+
+選択は A (推奨) です。現在のユーザーの取得は、Linux は `EFFECTIVE`、Windows は `REAL` とし、現在の動作と完全に同じにします。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-08 05:42: 回答 (A)。解決済み。
 
 **Recommendation**
 
@@ -2031,7 +2086,7 @@ cplat の規範との差のうち、違反ではなく任意に揃えうる項�
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -2051,12 +2106,23 @@ Windows の共有ライブラリのファイル名を、makefw の既定の `lib
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) makefw の既定の `libcplat_ipc.dll` にし、LADR-006 の記載を直す。
+- [x] A: (推奨) makefw の既定の `libcplat_ipc.dll` にし、LADR-006 の記載を直す。
 - [ ] B: `cplat_ipc.dll` にするため、makefw の命名を変更する。
 - [ ] C: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-08 05:42:29 JST
+
+**Assessment**
+
+選択は A (推奨) です。Windows の DLL は makefw の既定の `libcplat_ipc.dll` とし、LADR-006 の記載を直します。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-08 05:42: 回答 (A)。解決済み。
 
 **Recommendation**
 
@@ -2072,7 +2138,7 @@ Windows の共有ライブラリのファイル名を、makefw の既定の `lib
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -2097,11 +2163,22 @@ Windows の共有ライブラリのファイル名を、makefw の既定の `lib
 選択方式: 単一選択
 
 - [ ] A: 変えず、`pos` のままにする。
-- [ ] B: (推奨) `cplat-ipc` などへ変え、PoC 固有の名前を除く。
+- [x] B: (推奨) `cplat-ipc` などへ変え、PoC 固有の名前を除く。
 - [ ] C: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-08 05:42:29 JST
+
+**Assessment**
+
+選択は B (推奨) です。OS から見える名前に含まれる `pos` を、PoC 固有でない名前へ変えます。採用する文字列は補足で示されていないため、最終仕様に `cplat-ipc` を基にした具体の名前を記載し、最終仕様の承認 (第 2 ゲート) で確定します。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-08 05:42: 回答 (B)。解決済み。
 
 **Recommendation**
 
@@ -2117,7 +2194,7 @@ Windows の共有ライブラリのファイル名を、makefw の既定の `lib
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -2139,12 +2216,23 @@ Windows の共有ライブラリのファイル名を、makefw の既定の `lib
 選択方式: 単一選択
 
 - [ ] A: 別の断片 (`runtime-bundle-ipc.mk`) を新設し、利用する app が追加で取り込む。
-- [ ] B: (推奨) `runtime-bundle.mk` を取り込む前に変数 (`CPLAT_RUNTIME_BUNDLE_IPC := 1` など) を設定して選ぶ。
+- [x] B: (推奨) `runtime-bundle.mk` を取り込む前に変数 (`CPLAT_RUNTIME_BUNDLE_IPC := 1` など) を設定して選ぶ。
 - [ ] C: `runtime-bundle.mk` は変えず、この app の `prod/makelocal.mk` で自前に複製する。
 - [ ] D: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-08 05:42:29 JST
+
+**Assessment**
+
+選択は B (推奨) です。`runtime-bundle.mk` を取り込む前に変数 (`CPLAT_RUNTIME_BUNDLE_IPC := 1` など) を設定して `cplat_ipc` を選びます。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-08 05:42: 回答 (B)。解決済み。
 
 **Recommendation**
 
@@ -2160,7 +2248,7 @@ Windows の共有ライブラリのファイル名を、makefw の既定の `lib
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -2181,12 +2269,23 @@ Doxygen のグループ定義 `@defgroup CPLAT_IPC` をどこに置きますか�
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) `cplat.h` のグループ一覧コメントに置く (`#include` はしない)。
+- [x] A: (推奨) `cplat.h` のグループ一覧コメントに置く (`#include` はしない)。
 - [ ] B: `cplat/ipc/ipc.h` に置く。
 - [ ] C: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-08 05:42:29 JST
+
+**Assessment**
+
+選択は A (推奨) です。`CPLAT_IPC` グループの定義は `cplat.h` のグループ一覧のコメントに置き、`#include` はしません。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-08 05:42: 回答 (A)。解決済み。
 
 **Recommendation**
 
@@ -2202,7 +2301,7 @@ Doxygen のグループ定義 `@defgroup CPLAT_IPC` をどこに置きますか�
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -2224,13 +2323,27 @@ Doxygen のグループ定義 `@defgroup CPLAT_IPC` をどこに置きますか�
 
 選択方式: 単一選択
 
-- [ ] A: BL-001 を解消し、cplat の公開関数を使う。
+- [x] A: BL-001 を解消し、cplat の公開関数を使う。
 - [ ] B: `cplat_ipc` の公開 API に期限の型と関数を加える。
 - [ ] C: (推奨) `main.c` の中で `cplat_monotonic_time_*` を使って書き直す。
 - [ ] D: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-08 05:42:29 JST
+
+**Assessment**
+
+選択は A です (推奨は C)。BL-001 を解消して cplat に公開の期限計算関数を設け、`orchestrator-parent/main.c` はそれを使います。ただし、[Q-047](#q-047-残課題-bl-001-から-bl-003-を移設の段階で解消するか) では「3 件とも残課題のままにする」(BL-001 を解消しない) が選ばれており、両者は両立しません。[Q-049](#q-049-bl-001-を移設の段階で解消するか) で確認するまで未解決とします。
+
+[Q-049](#q-049-bl-001-を移設の段階で解消するか) の回答 (A: BL-001 を移設の段階で解消する) で食い違いが解消しました。案 A のとおり、cplat の `clock` に公開の期限計算関数を加え、`orchestrator-parent/main.c` はそれを使います。解決済みとします。
+
+**History**
+
+- 2026-12-08 05:42: 回答 (A、Q-047 と食い違い)。未解決。
+- 2026-12-08 05:58: Q-049 の回答 (A) により解決済み。
 
 **Recommendation**
 
@@ -2240,13 +2353,13 @@ Doxygen のグループ定義 `@defgroup CPLAT_IPC` をどこに置きますか�
 
 **Related**
 
-[Q-047](#q-047-残課題-bl-001-から-bl-003-を移設の段階で解消するか)
+[Q-047](#q-047-残課題-bl-001-から-bl-003-を移設の段階で解消するか)、[Q-049](#q-049-bl-001-を移設の段階で解消するか)
 
 ### Q-043 内部の識別子の接頭辞
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -2267,13 +2380,24 @@ Doxygen のグループ定義 `@defgroup CPLAT_IPC` をどこに置きますか�
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) `cplat_ipc_internal_*` (`cplat_internal_*` に倣う) にする。
+- [x] A: (推奨) `cplat_ipc_internal_*` (`cplat_internal_*` に倣う) にする。
 - [ ] B: `cplat_ipc_*` (公開と区別しない) にする。
 - [ ] C: そのまま `pos_ipc_*` を残す。
 - [ ] D: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-08 05:42:29 JST
+
+**Assessment**
+
+選択は A (推奨) です。内部の識別子の接頭辞は `cplat_ipc_internal_*` (`cplat_internal_*` に倣う) にします。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-08 05:42: 回答 (A)。解決済み。
 
 **Recommendation**
 
@@ -2289,7 +2413,7 @@ Doxygen のグループ定義 `@defgroup CPLAT_IPC` をどこに置きますか�
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -2308,12 +2432,23 @@ Doxygen のグループ定義 `@defgroup CPLAT_IPC` をどこに置きますか�
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) 共通のテストのヘッダーへまとめる。
+- [x] A: (推奨) 共通のテストのヘッダーへまとめる。
 - [ ] B: まとめず、各テストに置いたままにする。
 - [ ] C: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-08 05:42:29 JST
+
+**Assessment**
+
+選択は A (推奨) です。確保の注入の補助の関数を、共通のテストのヘッダーへまとめます。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-08 05:42: 回答 (A)。解決済み。
 
 **Recommendation**
 
@@ -2329,7 +2464,7 @@ Doxygen のグループ定義 `@defgroup CPLAT_IPC` をどこに置きますか�
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -2353,13 +2488,24 @@ Doxygen のグループ定義 `@defgroup CPLAT_IPC` をどこに置きますか�
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) `ipcIntegrationTest` は `app/cplat/test/src/integration/ipc/ipcIntegrationTest` へ移し、この app には `orchestratorClientTest` と `orchestrationE2ETest` を残す。
+- [x] A: (推奨) `ipcIntegrationTest` は `app/cplat/test/src/integration/ipc/ipcIntegrationTest` へ移し、この app には `orchestratorClientTest` と `orchestrationE2ETest` を残す。
 - [ ] B: `ipcIntegrationTest` も `app/cplat/test/src/libcplat_ipcTest/` へ移す。
 - [ ] C: `ipcIntegrationTest` をこの app に残す。
 - [ ] D: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-08 05:42:29 JST
+
+**Assessment**
+
+選択は A (推奨) です。`ipcIntegrationTest` は `app/cplat/test/src/integration/ipc/ipcIntegrationTest` へ移し、この app には `orchestratorClientTest` と `orchestrationE2ETest` を残します。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-08 05:42: 回答 (A)。解決済み。
 
 **Recommendation**
 
@@ -2375,7 +2521,7 @@ Doxygen のグループ定義 `@defgroup CPLAT_IPC` をどこに置きますか�
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -2399,10 +2545,21 @@ Doxygen のグループ定義 `@defgroup CPLAT_IPC` をどこに置きますか�
 
 - [ ] A: `app/cplat/prod/include_internal/cplat/ipc/` に置く。
 - [ ] B: (推奨) `app/cplat/prod/libsrc/cplat_ipc/` のモジュール私有ヘッダーとして置く。
-- [ ] C: その他
+- [x] C: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
-その他の回答 / 補足:
+その他の回答 / 補足: `app/cplat/prod/include_internal/cplat_ipc_internal.h`, `app/cplat/prod/include_internal/cplat_ipc/` に置くのが自然かと思うがいかがか。
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-08 05:42:29 JST
+
+**Assessment**
+
+選択は C (その他) です。補足の案は、集約のヘッダー `app/cplat/prod/include_internal/cplat_ipc_internal.h` と、ヘッダーを置くディレクトリ `app/cplat/prod/include_internal/cplat_ipc/` に置くことです。補足の問い (「いかがか」) への統括の見解: 自然で、妥当と考えます。cplat 本体は、集約のヘッダー `prod/include_internal/cplat_internal.h` と、ディレクトリ `prod/include_internal/cplat/` の組で内部ヘッダーを置いており、補足の案はこれと同じ形になります。コーディング規範も、ライブラリの中で共有する宣言を `include_internal/` に置くと定めています。3 ファイルは `ipc/` の複数のソースから使うため、同じディレクトリの実装だけが使うモジュール私有ヘッダー (案 B) の条件にも当たりません。ほかの app から取り込みのパスが通る点は、cplat 本体の内部ヘッダーと同じ扱いです。各ヘッダーのファイル名は最終仕様に記載し、最終仕様の承認 (第 2 ゲート) で確定します。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-08 05:42: 回答 (C、補足の案を採用)。解決済み。
 
 **Recommendation**
 
@@ -2418,7 +2575,7 @@ Doxygen のグループ定義 `@defgroup CPLAT_IPC` をどこに置きますか�
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -2441,13 +2598,27 @@ LADR-008 で残課題とした BL-001 (待機の期限の計算)、BL-002 (別�
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) 3 件とも残課題のままにする。
+- [x] A: (推奨) 3 件とも残課題のままにする。
 - [ ] B: BL-001 だけ解消し、BL-002 と BL-003 は残課題のままにする。
 - [ ] C: 3 件すべてを移設の段階で解消する。
 - [ ] D: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-08 05:42:29 JST
+
+**Assessment**
+
+選択は A (推奨) です。3 件とも残課題のままにします。ただし、[Q-042](#q-042-orchestrator-parent-の期限の計算) では BL-001 を解消する案 A が選ばれており、BL-001 の扱いが両立しません。BL-002 と BL-003 を残課題のままにすることは、両方の回答で一致しています。[Q-049](#q-049-bl-001-を移設の段階で解消するか) で確認するまで未解決とします。
+
+[Q-049](#q-049-bl-001-を移設の段階で解消するか) の回答 (A: BL-001 を移設の段階で解消する) で食い違いが解消しました。BL-001 は移設の段階で解消し、BL-002 と BL-003 は残課題のままにします (案 B に当たる扱い)。解決済みとします。
+
+**History**
+
+- 2026-12-08 05:42: 回答 (A、Q-042 と食い違い)。未解決。
+- 2026-12-08 05:58: Q-049 の回答 (A) により、BL-001 だけを解消する扱い (案 B に当たる) で解決済み。
 
 **Recommendation**
 
@@ -2457,13 +2628,13 @@ LADR-008 で残課題とした BL-001 (待機の期限の計算)、BL-002 (別�
 
 **Related**
 
-[Q-021](#q-021-windows-の検証の範囲)、[Q-024](#q-024-cplat-と重なる処理の整理)、[Q-042](#q-042-orchestrator-parent-の期限の計算)
+[Q-021](#q-021-windows-の検証の範囲)、[Q-024](#q-024-cplat-と重なる処理の整理)、[Q-042](#q-042-orchestrator-parent-の期限の計算)、[Q-049](#q-049-bl-001-を移設の段階で解消するか)
 
 ### Q-048 残課題 BL-012 の到達できない条件の扱い
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -2483,12 +2654,23 @@ LADR-008 で残課題とした BL-001 (待機の期限の計算)、BL-002 (別�
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) そのまま移して残課題に残す。
+- [x] A: (推奨) そのまま移して残課題に残す。
 - [ ] B: `EWOULDBLOCK` は移植性のため残し、`ipc_server.c` の 3 か所などは移設の際に整理する。
 - [ ] C: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-08 05:42:29 JST
+
+**Assessment**
+
+選択は A (推奨) です。BL-012 の到達できない条件は、そのまま移して残課題に残します。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-08 05:42: 回答 (A)。解決済み。
 
 **Recommendation**
 
@@ -2499,3 +2681,480 @@ LADR-008 で残課題とした BL-001 (待機の期限の計算)、BL-002 (別�
 **Related**
 
 [Q-013](#q-013-到達できない条件の扱い)、[Q-018](#q-018-移設と不具合の修正の順序)
+
+### Q-049 BL-001 を移設の段階で解消するか
+
+**Status**
+
+解決済み
+
+**Question**
+
+残課題 BL-001 (待機の期限の計算) を、移設の段階で解消しますか。
+
+**Context**
+
+- **経緯と背景**: [Q-042](#q-042-orchestrator-parent-の期限の計算) と [Q-047](#q-047-残課題-bl-001-から-bl-003-を移設の段階で解消するか) の回答で、BL-001 の扱いが食い違いました。
+    - [Q-042](#q-042-orchestrator-parent-の期限の計算) の回答は案 A (BL-001 を解消し、cplat の公開関数を使う) です。
+    - [Q-047](#q-047-残課題-bl-001-から-bl-003-を移設の段階で解消するか) の回答は案 A (3 件とも残課題のままにする) で、BL-001 を解消しません。
+    - BL-002 と BL-003 を残課題のままにすることは、両方の回答で一致しています。この Q では BL-001 だけを確認します。
+- **各案の違い**:
+    - 案 A: BL-001 を移設の段階で解消します。cplat の `clock` に公開の期限計算関数 (4 から 5 関数) を加え、`orchestrator-parent/main.c` はそれを使います。cplat の公開ヘッダー、`mock_cplat`、`exportTest`、機能仕様、単体テストの更新が加わります。OS に依存しないため、Windows の検証の追加は cplat の `clock` のテストに限られます。[Q-042](#q-042-orchestrator-parent-の期限の計算) は案 A、[Q-047](#q-047-残課題-bl-001-から-bl-003-を移設の段階で解消するか) は案 B (BL-001 だけ解消) として扱います。
+    - 案 B: BL-001 は残課題のままにします。`orchestrator-parent/main.c` は、既存の cplat の公開時計関数 (`cplat_monotonic_time_*`) で期限計算を書き直します。移設の範囲は LADR-007 の決定どおりに小さく保てます。[Q-042](#q-042-orchestrator-parent-の期限の計算) は案 C、[Q-047](#q-047-残課題-bl-001-から-bl-003-を移設の段階で解消するか) は案 A として扱います。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [x] A: (推奨) BL-001 を移設の段階で解消する。
+- [ ] B: BL-001 は残課題のままにし、`main.c` を `cplat_monotonic_time_*` で書き直す。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-08 05:58:48 JST
+
+**Assessment**
+
+選択は A (推奨) です。BL-001 を移設の段階で解消し、cplat の `clock` に公開の期限計算関数を加えます。これにより、[Q-042](#q-042-orchestrator-parent-の期限の計算) は案 A (`orchestrator-parent/main.c` は cplat の公開関数を使う)、[Q-047](#q-047-残課題-bl-001-から-bl-003-を移設の段階で解消するか) は案 B (BL-001 だけを解消し、BL-002 と BL-003 は残課題のままにする) として扱います。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-08 05:58: 回答 (A)。解決済み。Q-042 と Q-047 を解決済みにした。
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 正しい最終形にすることを優先しました。  
+理由: [Q-042](#q-042-orchestrator-parent-の期限の計算) で、推奨と異なる案 A が明示的に選ばれています。BL-001 は OS に依存せず規模も小から中で、案 A なら `main.c` が独自の期限計算を持たずに済みます。この app は製造中の PoC で、移設は cplat の公開 API を整える機会でもあります。移設の範囲を小さく保つことを優先する場合は案 B です。
+
+**Related**
+
+[Q-042](#q-042-orchestrator-parent-の期限の計算)、[Q-047](#q-047-残課題-bl-001-から-bl-003-を移設の段階で解消するか)
+
+### Q-050 電文の署名の値 (POS_IPC_FRAME_MAGIC) を変えるか
+
+**Status**
+
+解決済み
+
+**Question**
+
+電文ヘッダーの署名のマクロ `POS_IPC_FRAME_MAGIC` (名前は `CPLAT_IPC_INTERNAL_FRAME_MAGIC` へ変更済み) の値 `0x504F5349U` (ASCII `"POSI"`) を変えますか。
+
+**Context**
+
+- **経緯と背景**: [Q-039](#q-039-os-から見える名前に含まれる-pos-を変えるか) で、OS から見える名前に含まれる `pos` を `cplat-ipc` へ変えると決まりました。一方、電文ヘッダーの署名の値は OS から見える名前ではなく電文の値のため、その決定の範囲外です。マクロ名は [Q-043](#q-043-内部の識別子の接頭辞) により `CPLAT_IPC_INTERNAL_FRAME_MAGIC` へ変えますが、値自体を変えるかは未決定です。
+- **現状**:
+    - 定義は `app/process-orchestration-sample/prod/include_internal/process_orchestration/ipc_protocol.h` の 38 行から 39 行です (`#define POS_IPC_FRAME_MAGIC 0x504F5349U`、コメントに `"POSI"` と記載)。同じファイルの 42 行にプロトコル版 `#define POS_IPC_FRAME_VERSION 2U` があります。
+    - 製品のソース (`ipc_protocol.c` の 106 行・126 行、`ipc_server.c` の 966 行・1022 行、`ipc_client.c` の 347 行) と単体テスト (`ipcClientTest.cc` の 270 行) はマクロ名を参照します。生のバイト列 `{0x50U, 0x4FU, 0x53U, 0x49U, ...}` を直接書いているのは `test/src/integration/ipcIntegrationTest/ipcIntegrationLinuxRawTest.cc` (170 行から 171 行) と `ipcIntegrationWindowsRawTest.cc` (237 行から 238 行) の 2 か所です。
+    - 機能仕様 (`docs/functional-spec/ipc.md` の 38 行 `POS-IPC-COMP-001`、40 行 `POS-IPC-CONS-001`) には、署名の具体的な 4 バイト値の記載はありません。
+- **各案の違い**:
+    - 案 A: 値を変え、cplat の IPC に合った 4 バイト値 (例: `0x43504943U`、ASCII `"CPIC"`) にします。汎用ライブラリ `cplat_ipc` の電文から PoC の略称 `pos` を除けます。既存の PoC 版とは電文の互換性がなくなりますが、[Q-039](#q-039-os-から見える名前に含まれる-pos-を変えるか) で OS から見える名前も変わるため、相互接続はすでに切れます。変更は定義 1 か所と生バイト列のテスト 2 か所です (プロトコル版 `2U` を維持するか `1U` へ戻すかも合わせて指定できます)。
+    - 案 B: 値は `0x504F5349U` (`"POSI"`) のまま維持し、マクロ名だけを `CPLAT_IPC_INTERNAL_FRAME_MAGIC` へ変えます。電文の形式を変えずに済みますが、汎用ライブラリの電文の先頭に PoC 由来の文字列 `"POSI"` が残ります。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [x] A: (推奨) 値を変え、cplat の IPC に合った値 (例: `0x43504943U`、`"CPIC"`) にする。
+- [ ] B: 値は `0x504F5349U` (`"POSI"`) のまま維持し、マクロ名だけを変える。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-08 08:48:00 JST
+
+**Assessment**
+
+選択は A (推奨) です。電文の署名の値を、PoC の略称に由来しない cplat の IPC に合った値へ変えます。補足で値の指定がないため、最終仕様には選択肢の例の `0x43504943U` (`"CPIC"`) を記載し、プロトコルの版は現在の値のままとして、最終仕様の承認 (第 2 ゲート) で確定します。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-08 08:48: 回答 (A)。解決済み。
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 製造中の初期段階において、互換性より汎用ライブラリとして正しい最終形を優先しました。  
+理由: `0x504F5349U` (`"POSI"`) は PoC の略称 `pos` に由来する値です。配布済みの利用者がないいま変えれば、互換性の負担なく `cplat_ipc` の電文から PoC の痕跡を除けます。すでに OS から見える名前も変わるため、値だけを残す実利もありません。案 A を選ぶ場合、具体的な値 (例: `"CPIC"` の `0x43504943U`) やプロトコル版 (`2U` 維持か `1U` へ戻すか) に希望があれば、補足欄で示してください。
+
+**Related**
+
+[Q-039](#q-039-os-から見える名前に含まれる-pos-を変えるか)、[Q-043](#q-043-内部の識別子の接頭辞)
+
+### Q-051 非ブロッキングの connect の EINTR の扱いを移設で直すか
+
+**Status**
+
+解決済み
+
+**Question**
+
+Linux の非ブロッキングの `connect` が `EINTR` を返した場合の扱いを、移設の際に cplat の規範に合わせて直しますか。
+
+**Context**
+
+- **経緯と背景**: [Q-036](#q-036-規範との差のうち任意の項目を移設で揃えるか) の Context で、非ブロッキングの `connect` の `EINTR` の扱いが cplat の規範との差であることに触れましたが、任意の 4 件にも、規範の違反として直す一覧にも含まれておらず、移設で直すかが未決定のまま残っています。
+- **現状**:
+    - `app/process-orchestration-sample/prod/libsrc/process_orchestration/ipc/ipc_transport_unix_linux.c` の 312 行から 345 行は、`connect` が失敗したとき `EINPROGRESS` または `EAGAIN` の場合だけ `wait_fd_ready(fd, POLLOUT, ...)` と `getsockopt(..., SO_ERROR, ...)` で完了を待ちます。`EINTR` は `else` 分岐 (340 行から 344 行) へ進み、ソケットを閉じてエラーを返します。
+    - `app/cplat/docs/coding-guideline.md` の 426 行から 432 行 (および 440 行から 441 行) は、接続確立 (`connect`) について「再呼び出し禁止。書き込み可能待ちおよび `SO_ERROR` の確認によって完了を判定」と定めています。
+    - `test/src/libprocess_orchestrationTest/ipcTransportUnixLinuxTest/ipcTransportUnixLinuxTest.cc` の 458 行から 511 行には、`connect` が `EINPROGRESS` と `EAGAIN` を返すテストはありますが、`EINTR` を返すテストはありません。
+- **各案の違い**:
+    - 案 A: 移設の際に直し、315 行の条件に `EINTR` を加えて書き込み可能待ちと `SO_ERROR` の確認へ進めます。あわせて `ipcTransportUnixLinuxTest` に `connect` が `EINTR` を返す単体テストを 1 件加えます。cplat の規範に完全に適合し、Linux のみの変更のため WSL で検証できます。
+    - 案 B: 移設では直さず、残課題として記録します。振る舞いの変更を避けられますが、cplat の規範との乖離が `cplat_ipc` に残ります。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [x] A: (推奨) 移設の際に直し、`EINTR` でも書き込み可能待ちと `SO_ERROR` で完了を判定する。
+- [ ] B: 移設では直さず、残課題として記録する。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-08 08:48:00 JST
+
+**Assessment**
+
+選択は A (推奨) です。移設の際に、非ブロッキングの `connect` が `EINTR` を返した場合も、書き込み可能待ちと `SO_ERROR` で完了を判定するよう直します。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-08 08:48: 回答 (A)。解決済み。
+
+**Recommendation**
+
+推奨: A  
+優先した基準: cplat の規範への適合と、理想の最終形を先送りしないことを優先しました。  
+理由: `app/cplat/docs/coding-guideline.md` の 432 行は、`connect` の `EINTR` 時に書き込み可能待ちと `SO_ERROR` で完了を判定することを規範として明記しています。[Q-036](#q-036-規範との差のうち任意の項目を移設で揃えるか) で任意の 4 件 (`poll` の `EINTR` を含む) も移設の際に揃えると決まっており、条件 1 か所の追加と Linux の単体テスト 1 件の追加だけで規範に完全に揃えられます。
+
+**Related**
+
+[Q-035](#q-035-cplat_snprintf-の戻り値の誤用の扱い)、[Q-036](#q-036-規範との差のうち任意の項目を移設で揃えるか)
+
+### Q-052 mock_cplat の *_caller 追加に合わせて create-mock-cplat-mock スキルを更新するか
+
+**Status**
+
+解決済み
+
+**Question**
+
+`mock_cplat` に呼び出し元の情報を渡す通常の関数 (`mock_cplat_<関数>_caller`) を追加するのに合わせ、`create-mock-cplat-mock` スキルも更新しますか、それとも正本の `mock-cplat-guideline.md` だけを更新しますか。
+
+**Context**
+
+- **経緯と背景**: [Q-033](#q-033-確保の失敗の注入を-mock_cplat-へ移す方式) の決定により、`mock_cplat` に `MOCK_WEAK_IMPL` を使わない通常の関数 (`mock_cplat_<関数>_caller` 6 関数) と置き換えのヘッダー (`test/include_override/cplat/crt/stdlib.h`) を追加します。正本の `app/cplat/docs/mock-cplat-guideline.md` にはこの仕組みと制約を追記しますが、対応するスキル (`create-mock-cplat-mock`) も更新するかが未決定です。
+- **現状**:
+    - スキルの実体は `app/cplat/.agents/skills/create-mock-cplat-mock/SKILL.md` (1 行から 15 行) にあり、ルートの `.agents/skills/create-mock-cplat-mock` と `.claude/skills/create-mock-cplat-mock` はそこへのシンボリック リンクです。
+    - `SKILL.md` の 10 行から 13 行は、すべてのラッパーに `MOCK_WEAK_IMPL` を使い、real delegate と同じシグネチャで更新する手順だけを記載しています (`*_caller` のような通常の関数の例外に触れていません)。
+    - `app/cplat/docs/mock-cplat-guideline.md` (1 行から 48 行) が `mock_cplat` の規則の正本です。ルートの `AGENTS.md` は、詳細な規範や手順は正本文書に置き、`SKILL.md` は作業手順と正本への参照を持つと定めています。
+- **各案の違い**:
+    - 案 A: 正本の `app/cplat/docs/mock-cplat-guideline.md` の更新に加え、`app/cplat/.agents/skills/create-mock-cplat-mock/SKILL.md` にも、呼び出し元の情報を渡す `*_caller` 関数は `MOCK_WEAK_IMPL` を使わない通常の関数であり詳細は正本を参照する旨を簡潔に追記します。スキルと実装・正本との食い違いをなくせます。
+    - 案 B: 正本の `app/cplat/docs/mock-cplat-guideline.md` だけを更新し、`SKILL.md` は変えません。変更箇所は減りますが、スキルだけを読んで作業するエージェントが `*_caller` に誤って `MOCK_WEAK_IMPL` や real delegate を適用するおそれが残ります。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [x] A: (推奨) 正本のガイドラインと合わせて、`create-mock-cplat-mock` スキルにも `*_caller` の扱いを簡潔に追記する。
+- [ ] B: 正本の `mock-cplat-guideline.md` だけを更新し、スキルは変えない。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-08 08:48:00 JST
+
+**Assessment**
+
+選択は A (推奨) です。正本の `mock-cplat-guideline.md` とあわせて、`create-mock-cplat-mock` スキルにも `*_caller` の扱い (`MOCK_WEAK_IMPL` を使わない例外と参照先) を簡潔に追記します。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-08 08:48: 回答 (A)。解決済み。
+
+**Recommendation**
+
+推奨: A  
+優先した基準: スキルの手順と正本・実装の整合性を保ち、将来の誤操作を防ぐことを優先しました。  
+理由: `SKILL.md` の 11 行は一律に「ラッパーには `MOCK_WEAK_IMPL` を使用し」と指示しているため、例外の存在に触れないままだと将来の変更で誤適用を招きます。詳細は正本の `mock-cplat-guideline.md` に委ねつつ、`SKILL.md` に 1 文だけ例外と参照先を追記すれば、ルートの `AGENTS.md` の役割分担にも合致し、変更も最小限で済みます。
+
+**Related**
+
+[Q-033](#q-033-確保の失敗の注入を-mock_cplat-へ移す方式)
+
+### Q-053 mock_cplat_ipc の既定の委譲の動作をどう確かめるか
+
+**Status**
+
+解決済み
+
+**Question**
+
+新設する `mock_cplat_ipc` の既定の動作 (実 `libcplat_ipc` への委譲) を、どの方法で確かめますか。
+
+**Context**
+
+- **経緯と背景**: [Q-025](#q-025-cplat_ipc-の公開関数の-mock-の置き場所) の決定により、`app/cplat/test/libsrc/mock_cplat_ipc/` と `app/cplat/test/include/mock_cplat_ipc.h` を新設します。しかし現時点で `mock_cplat_ipc` をリンクするテストが存在せず、実行時の委譲をどう確認するかが決まっていません。
+- **現状**:
+    - 移設する 6 つの単体テストは `cplat_ipc` のソースを直接 `TEST_SRCS` へ取り込んで `mock_cplat` を使うため、`mock_cplat_ipc` を使いません。`ipcIntegrationTest`、`exportTest`、およびこの app の `orchestratorClientTest` (`test/src/libprocess_orchestrationTest/orchestratorClientTest/makepart.mk` の 7 行) と `orchestrationE2ETest` は実ライブラリをリンクします。
+    - `mock_cplat_ipc` は `mock_cplat` と同じく共有ライブラリを動的に開いてシンボルを解決し (`app/cplat/docs/mock-cplat-guideline.md` の 10 行から 15 行)、Windows では `MOCK_CPLAT_IPC_LINK_IMPL` で弱リンク実装を保持します (同 30 行から 36 行)。
+    - `app/cplat/docs/mock-cplat-guideline.md` の 48 行は、変更時に局所テストで動作を確認することを求めています。
+- **各案の違い**:
+    - 案 A: `app/cplat/test/src/libcplat_ipcTest/` 配下に `mock_cplat_ipc` の動作を確かめる小規模なテスト (例: `mockCplatIpcTest`) を新設し、未注入時の実 `libcplat_ipc` への委譲 (9 関数のシンボル解決と呼び出し) と、`EXPECT_CALL` によるモック差し替えを両 OS で確かめます。cplat 単独で検証が完結します。
+    - 案 B: この app の `orchestratorClientTest` を、実 `cplat_ipc` ではなく `mock_cplat_ipc` をリンクする構成へ替えて確認に使います。テスト ディレクトリを増やさずに済みますが、cplat リポジトリ単独では `mock_cplat_ipc` を検証できず、Windows では実ライブラリとのリンク競合を避ける追加調整がサンプル app 側へ波及します。
+    - 案 C: `mock_cplat_ipc` のビルド (両 OS での静的ライブラリの生成) のみを確認し、実行時の委譲の確認は将来の利用側テスト追加時に委ねます。変更量は最小ですが、動的シンボル解決の関数名誤りや Windows の `MOCK_CPLAT_IPC_LINK_IMPL` 漏れを検出できません。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) `app/cplat/test/src/libcplat_ipcTest/` 配下に、`mock_cplat_ipc` の実委譲と差し替えを確かめる小規模なテストを新設する。
+- [ ] B: この app の `orchestratorClientTest` を `mock_cplat_ipc` を使う構成へ替えて確かめる。
+- [x] C: ビルドの確認だけにとどめ、実行時の委譲の確認は将来の利用側テストに委ねる。
+- [ ] D: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足: むやみにテストを増やすことは歓迎されない。最終的にサンプルを作成した場合は、そのテストで呼び出すことになる。
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-08 08:48:00 JST
+
+**Assessment**
+
+選択は C です (推奨は A)。`mock_cplat_ipc` はビルドの確認だけにとどめ、実行時の委譲の確認は、将来の利用側のテスト (最終的にサンプルを作成した場合のそのテスト) に委ねます。補足の「むやみにテストを増やすことは歓迎されない」は、確認のためだけのテストを新設しない案 C と一致します。実行時の委譲が未確認であることは、残課題一覧に記録します。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-08 08:48: 回答 (C、補足あり)。解決済み。
+
+**Recommendation**
+
+推奨: A  
+優先した基準: cplat 単体で `mock_cplat_ipc` の実委譲と Windows のリンク保持を確実に検証できることを優先しました。  
+理由: `mock_cplat_ipc` は動的シンボル解決と Windows の弱リンク保持を伴うため、ビルド確認だけ (案 C) では実行時の不具合を見逃します。案 B は cplat 単体で検証が完結せずサンプル app のテスト構成へ影響します。案 A なら cplat の中で完結し、9 関数の委譲とモック差し替えを両 OS で確実に担保できます。
+
+**Related**
+
+[Q-004](#q-004-mock-を使うテストと実ライブラリのリンクの構成)、[Q-025](#q-025-cplat_ipc-の公開関数の-mock-の置き場所)
+
+### Q-054 verification-guide.md の IPC の検証手順の置き場所
+
+**Status**
+
+解決済み
+
+**Question**
+
+`app/process-orchestration-sample/docs/verification-guide.md` にある IPC 層の実機検証の記録と手順を、この app に残しますか、それとも cplat へ移しますか。
+
+**Context**
+
+- **経緯と背景**: 汎用 IPC の実装と機能仕様 (`ipc.md`) は cplat へ移しますが、`app/process-orchestration-sample/docs/verification-guide.md` にある IPC 固有の検証記録と手順を移すか残すかは未決定です。
+- **現状**:
+    - `app/process-orchestration-sample/docs/verification-guide.md` (1 行から 152 行) には、次の 4 つの節があります。
+        - 5 行から 55 行: Windows/MSVC でのビルドと自動テスト (IPC 層のテスト項目とオーケストレーターのテスト項目が混在)
+        - 56 行から 80 行: Windows の `AF_UNIX` の接続相手の確認 (`SIO_AF_UNIX_GETPEERPID` の実機確認記録。IPC 層固有)
+        - 81 行から 131 行: Windows でのトランスポート性能比較ベンチマーク (`orchestrator-bench.exe` による計測結果。Windows の既定トランスポート選定の根拠、`POS-IPC-COMP-002`)
+        - 132 行から 152 行: 将来フェーズ向け: 共通サービス空間 (`POS_IPC_SCOPE_SYSTEM`) の検証観点 (`POS-IPC-FUNC-005`。IPC 層固有)
+    - `app/cplat/docs/README.md` (146 行から 147 行) には、機能別の実機検証手順書として `account-session-manual-verification.md` と `service-systemd-manual-verification.md` を置く前例があります。
+    - なお、並行案件 (`systemd-live-verification`) の未コミット変更と競合させないため、この案件では `app/cplat/docs/README.md` を編集しない前提になっています。
+- **各案の違い**:
+    - 案 A: IPC 層固有の検証記録と観点 (`SIO_AF_UNIX_GETPEERPID` の確認、既定トランスポート選定の性能計測結果、共通サービス空間の検証観点、IPC の Windows 検証項目) を cplat 側 (例: `app/cplat/docs/ipc-manual-verification.md`) へ移し、この app の `verification-guide.md` にはオーケストレーターとベンチマーク実行の手順を残して cplat 側へリンクします。機能仕様 `ipc.md` とその根拠が cplat 側で自己完結します (`app/cplat/docs/README.md` への目次追加は並行案件の完了後に反映します)。
+    - 案 B: `verification-guide.md` はそのままこの app に残し、識別子と要件の参照だけを `cplat_ipc` と `CPLAT-IPC-*` へ更新します。変更は小さいですが、cplat の機能仕様 `ipc.md` の根拠となる実機確認記録や将来観点がサンプル app 側に残ります。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [x] A: (推奨) IPC 固有の検証記録と観点を cplat 側 (例: `app/cplat/docs/ipc-manual-verification.md`) へ移し、この app にはオーケストレーターの手順を残して cplat 側へリンクする。
+- [ ] B: この app の `docs/verification-guide.md` に残したまま、識別子と参照だけを `cplat_ipc` と `CPLAT-IPC-*` へ更新する。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-08 08:48:00 JST
+
+**Assessment**
+
+選択は A (推奨) です。IPC 固有の検証の記録と観点を cplat 側 (例: `app/cplat/docs/ipc-manual-verification.md`) へ移し、この app にはオーケストレーターの手順を残して cplat 側へリンクします。文書の名前は最終仕様で確定します。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-08 08:48: 回答 (A)。解決済み。
+
+**Recommendation**
+
+推奨: A  
+優先した基準: cplat の機能仕様 (`ipc.md`) とその検証根拠を cplat 側で自己完結させ、理想の最終形を保つことを優先しました。  
+理由: `SIO_AF_UNIX_GETPEERPID` の実機確認、Windows 既定トランスポートの選定根拠 (`CPLAT-IPC-COMP-002`)、共通サービス空間 (`CPLAT-IPC-FUNC-005`) の検証観点は、いずれも cplat の IPC 機能そのものの仕様根拠です。サンプル app 側に残すと cplat 単独で文書の整合性が閉じず、cplat にはすでに `account-session-manual-verification.md` などの前例もあります。なお、並行案件との競合を避けるため、`app/cplat/docs/README.md` へのリンク追加だけは並行案件の完了後に反映する扱いとします。
+
+**Related**
+
+[Q-007](#q-007-対応する-windows-の版の記載)、[Q-019](#q-019-機能仕様の要件-id-と-uuid-の扱い)
+
+### Q-055 BL-001 の解消の範囲と内部 wait_deadline.h の統合の扱い
+
+**Status**
+
+解決済み
+
+**Question**
+
+M3 で cplat の `clock` に待機の期限を計算する公開関数を追加する際、cplat の内部の `wait_deadline.h` (31 ファイルが参照) との統合をどう扱いますか。
+
+**Context**
+
+- **経緯と背景**: [Q-049](#q-049-bl-001-を移設の段階で解消するか) で BL-001 を移設の段階で解消すると決まりました。M3 では cplat の `clock` に公開の期限計算関数 (5 関数) を追加し、`cplat_ipc` と `orchestrator-parent/main.c` がそれを使います。一方、cplat 内部の `wait_deadline.h` を使う既存の libcplat ソースは変更しないため、BL-001 の解消の範囲をどこまでとするかが未決定です。
+- **現状**:
+    - `261205-process-orchestration-sample-backlog-phase3-backlog.md` の BL-001 (36 行から 57 行) は、題名を「cplat に待機の期限を計算する公開関数がない」、本来あるべき姿を「期限の計算が cplat の中で 1 つにまとまり、libcplat と `cplat_ipc` が同じ処理を使うこと」(41 行)、放置した場合のリスクを「0 の時間幅の扱いなどが libcplat と `cplat_ipc` で食い違うおそれ」(52 行) としています。
+    - `app/cplat/prod/include_internal/cplat/base/wait_deadline.h` (79 行から 87 行、139 行から 144 行) は、時間幅 0 のときに時計を読まず `no_wait = 1` とする実装で、`app/cplat/prod/libsrc/` 配下の 31 ファイルが参照しています。
+    - 一方、`app/process-orchestration-sample/prod/libsrc/process_orchestration/ipc/ipc_deadline.c` (31 行から 64 行) は時間幅 0 でも時計を読みます。M3 の公開関数はこの振る舞いを引き継ぎ、libcplat 内部の 31 ファイルは変更しません ([Q-047](#q-047-残課題-bl-001-から-bl-003-を移設の段階で解消するか) の Context で、31 ファイルの統合は別案件が妥当と整理済み)。
+- **各案の違い**:
+    - 案 A: 移設の段階で、内部の `wait_deadline.h` も公開関数と統合し、cplat の期限計算を 1 つにまとめます。31 ファイルの書き換えと、時間幅 0 の扱い (時計を読まずに待たないか、時計を読むか) の統一が加わり、cplat の単体テストと Windows の検証の範囲が広がります。時間幅 0 の扱いの統一の仕方は、この案を選んだ場合に別の Q で確かめます。
+    - 案 B: M3 の公開関数の追加により BL-001 (「公開関数がない」) は解消済みとし、libcplat 内部の `wait_deadline.h` (31 ファイル) と公開関数の統合および時間幅 0 の挙動の統一を、新しい残課題として記録します。今回完了した範囲と、将来の cplat 内部整理の課題が明確に分かれます。
+    - 案 C: M3 の公開関数の追加だけで BL-001 を完全に解消済みとし、内部の `wait_deadline.h` の統合は残課題にしません (内部実装と公開 API の差異を仕様として容認します)。残課題は増えませんが、cplat の中に 2 つの期限計算と時間幅 0 の挙動差が恒久的に残ります。
+    - 案 D: BL-001 は解消済みにせず「一部対応」のまま残し、内部の `wait_deadline.h` の統合を BL-001 の残件として引き継ぎます。1 つの課題 ID で最後まで追えますが、題名 (「公開関数がない」) と残件の内容がずれてきます。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [x] A: (推奨) 移設の段階で、内部の `wait_deadline.h` も公開関数と統合する。
+- [ ] B: 公開関数の追加で BL-001 は解消済みとし、内部の `wait_deadline.h` の統合と時間幅 0 の統一を新しい残課題として記録する。
+- [ ] C: 公開関数の追加で BL-001 を完全に解消済みとし、内部の統合は残課題にしない。
+- [ ] D: BL-001 を「一部対応」のまま残し、内部の統合を BL-001 の残件として引き継ぐ。
+- [ ] E: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-08 08:48:00 JST
+
+**Assessment**
+
+選択は A (推奨) です。移設の段階で、cplat の内部の `wait_deadline.h` も公開関数と統合し、期限の計算を 1 つにまとめます。時間幅 0 の扱いの統一の仕方は、[Q-057](#q-057-期限の計算の統合での時間幅-0-の扱い) で確かめます。統合の方針は決まったため、この Q は解決済みとします。
+
+**History**
+
+- 2026-12-08 08:48: 回答 (A)。解決済み。時間幅 0 の扱いは Q-057 で確認。
+
+**Recommendation**
+
+推奨: A  
+優先した基準: cplat を理想の最終形に保ち、新しい仕組みの導入時に既存の箇所の移行を先送りしないことを優先しました。  
+理由: BL-001 の本来あるべき姿は、期限の計算が cplat の中で 1 つにまとまることです。公開関数を加えて内部の実装を残すと、cplat の中に 2 つの期限計算と時間幅 0 の挙動の差が残ります。この app は製造中の初期段階で、cplat の公開 API を整える移設の機会に統合するのが最も手戻りが少なくなります。移設の範囲と Windows の検証の負荷を抑えることを優先する場合は案 B です。
+
+**Related**
+
+[Q-042](#q-042-orchestrator-parent-の期限の計算)、[Q-047](#q-047-残課題-bl-001-から-bl-003-を移設の段階で解消するか)、[Q-049](#q-049-bl-001-を移設の段階で解消するか)
+
+### Q-056 移すテストが明示している名前空間 "pos" の置き換え先
+
+**Status**
+
+解決済み
+
+**Question**
+
+cplat へ移すテストが `namespace_name` に明示している `"pos"` の置き換え先を、既定の名前空間と同じ `"cplat-ipc"` にしますか、それともテスト用の別の名前にしますか。
+
+**Context**
+
+- **経緯と背景**: [Q-039](#q-039-os-から見える名前に含まれる-pos-を変えるか) で、OS から見える既定の名前空間を `"pos"` から `"cplat-ipc"` へ変えると決まりました。cplat へ移すテストの中で `"pos"` を明示的に指定している箇所について、既定値と同じ `"cplat-ipc"` へ替えるか、テスト用と分かる別の名前へ替えるかは未確認です。
+- **現状**:
+    - 移すテストで `namespace_name = "pos"` を明示しているのは 9 か所です。
+        - 単体テスト: `ipcTransportUnixWindowsTest.cc` (153 行)、`ipcServerApiTest.cc` (122 行)、`ipcServerEventTest.cc` (644 行)、`ipcServerTest.cc` (289 行)、`ipcClientTest.cc` (322 行)
+        - 結合テスト: `ipcIntegrationBackendTest.cc` (117 行)、`ipcIntegrationWindowsRawTest.cc` (204 行)、`ipcIntegrationTest.cc` (65 行・87 行)、`ipcIntegrationLinuxRawTest.cc` (92 行)
+    - `ipcIntegrationTest.cc` の 60 行から 80 行は、抽象名前空間の 107 バイト上限の境界を確かめるため、名前空間を含む接頭辞の長さを計算しています。
+    - なお、この app に残る `orchestratorClientTest.cc` (219 行・225 行) と `orchestrationE2ETest.cc` (190 行・359 行) の `"pos"` は、この app 自身の名前空間のため変えません。
+- **各案の違い**:
+    - 案 A: 既定の名前空間と同じ `"cplat-ipc"` へ替えます。既定値を使った場合と明示した場合で名前の形が揃い、変更も単純です。各テストは一意なインスタンス名や一時ディレクトリで衝突を避けていますが、名前空間自体は実運用の既定値と同じ文字列になります。
+    - 案 B: テスト用と分かる別の名前 (例: `"cplat-ipc-test"` または短い `"test"`) へ替えます。実運用の既定の名前空間と分離でき、OS 上でテスト由来のエンドポイントを見分けやすくなります。なお、`"cplat-ipc-test"` にすると Linux の抽象名が `"cplat-ipc"` より 5 バイト長くなります (107 バイト上限の計算は調整できます)。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [x] A: 既定の名前空間と同じ `"cplat-ipc"` へ替える。
+- [ ] B: テスト用と分かる別の名前 (例: `"cplat-ipc-test"` または `"test"`) へ替える (希望の文字列があれば補足欄に記入)。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足: 先行する他の例を参照して判断してほしい。
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-08 08:48:00 JST
+
+**Assessment**
+
+選択は A です。移すテストが明示している名前空間 `"pos"` を、既定の名前空間と同じ `"cplat-ipc"` へ替えます。補足の「先行する他の例を参照して判断してほしい」に対する統括の確認: 現在のテストは 8 か所とも、既定の名前空間と同じ `"pos"` を明示しています (`orchestrationE2ETest.cc` の 190 行、`ipcIntegrationTest.cc` の 65 行など)。cplat のテストも、テスト専用の名前を作らず、実在する名前 (`symLoaderResolveTest.cc` の `"libcplat"` など) を使っています。テスト用の名前空間を別に設ける先例はないため、先例に沿う案 A が妥当と判断しました。未解決事項はなく、解決済みとします。
+
+**History**
+
+- 2026-12-08 08:48: 回答 (A、補足あり)。統括が先例を確かめ、解決済み。
+
+**Recommendation**
+
+推奨: なし  
+優先した基準: 技術的な優劣の根拠が不足しており、テストの命名方針による判断のため推奨を示しません。  
+理由: 案 A と案 B のいずれも cplat の規範と既存テストの動作条件を満たします。各テストはインスタンス名や一時ディレクトリで分離されているため、実運用の既定空間との衝突回避を重視するなら案 B、既定値と揃えた単純さを重視するなら案 A が妥当です。案 B を選ぶ場合は、採用する文字列 (`"cplat-ipc-test"`、`"test"` など) を補足欄で示してください。
+
+**Related**
+
+[Q-039](#q-039-os-から見える名前に含まれる-pos-を変えるか)
+
+### Q-057 期限の計算の統合での時間幅 0 の扱い
+
+**Status**
+
+未回答
+
+**Question**
+
+cplat の期限の計算を 1 つにまとめる際、時間幅 0 の待機の期限を、どちらの扱いにそろえますか。
+
+**Context**
+
+- **経緯と背景**: [Q-055](#q-055-bl-001-の解消の範囲と内部-wait_deadlineh-の統合の扱い) の回答で、移設の段階で cplat の内部の `wait_deadline.h` も公開の期限計算関数と統合すると決まりました。2 つの実装は、時間幅 0 の扱いが異なります。
+- **現状**:
+    - cplat の内部の `app/cplat/prod/include_internal/cplat/base/wait_deadline.h` (79 行から 87 行) は、時間幅 0 のとき時計を読まず、期限を「待たない」(`no_wait = 1`) とします。残り時間を求めると、時計を読まずに 0 と期限切れを返します (139 行から 144 行)。`app/cplat/prod/libsrc/` の 31 ファイルが使っています。
+    - この app の `prod/libsrc/process_orchestration/ipc/ipc_deadline.c` (`pos_ipc_deadline_from_timeout`、31 行から 64 行) は、時間幅 0 でも時計を読み、「現在の時刻 + 0」を期限にします。
+    - どちらも、時間幅 0 の待機は待たずに期限切れとして扱う点は同じです。違いは、時計を読むかどうかと、時計の読み取りに失敗した場合に結果コードを返すかどうかです。
+- **各案の違い**:
+    - 案 A: `wait_deadline.h` の扱い (時計を読まずに「待たない」とする) にそろえます。31 ファイルの振る舞いは変わりません。`cplat_ipc` と `orchestrator-parent` では、時間幅 0 のときに時計の読み取りの失敗が起きなくなります。
+    - 案 B: `ipc_deadline.c` の扱い (時計を読み、「現在の時刻 + 0」を期限にする) にそろえます。31 ファイルで、時間幅 0 のときにも時計を読み、読み取りの失敗を返す経路が加わります。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) 時計を読まずに「待たない」とする扱い (`wait_deadline.h`) にそろえる。
+- [ ] B: 時計を読み、「現在の時刻 + 0」を期限にする扱い (`ipc_deadline.c`) にそろえる。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 既存の多くの利用箇所の振る舞いを変えないことと、不要な失敗の経路を持たないことを優先しました。  
+理由: 案 A は、cplat の 31 ファイルの振る舞いを変えずに済みます。時間幅 0 の待機では時刻が要らないため、時計を読まない扱いのほうが失敗の経路が少なくなります。`cplat_ipc` の振る舞いの差は、時計の読み取りに失敗した場合だけです。
+
+**Related**
+
+[Q-042](#q-042-orchestrator-parent-の期限の計算)、[Q-049](#q-049-bl-001-を移設の段階で解消するか)、[Q-055](#q-055-bl-001-の解消の範囲と内部-wait_deadlineh-の統合の扱い)

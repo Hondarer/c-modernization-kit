@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-08 01:41:52 JST
+最終更新日時: 2026-12-08 10:01:54 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261130-consumable-backlog-items-phase2-backlog.md` (BL-004)、`261203-past-backlog-inventory-backlog.md` (BL-001)。削除されている場合があります。
@@ -19,7 +19,7 @@
 
 検討 ID: 261205-test-tag-placement
 
-検討用 Markdown の版: 5
+検討用 Markdown の版: 8
 
 状態: 作業中 (最終仕様は承認済み)
 
@@ -54,11 +54,11 @@
         - ✅ 4.3.5. cjson、lua、sqlite、zlib、openssl、testfw (17:27 委譲先が完了。17 ファイル、217 文を移行 (移行 1 が 137、移行 2 が 80。行末へ戻した文 5)。exportCheckTest.cc:19 の 1 文は、移すとエビデンスの出力が変わるため未適用 (行末のタグで検査は合格。報告対象))
     - ✅ 4.4. 機械的な確認 (コメントを除く差分が空、clang-format、`text_style_jp.py --mode cpp --dry-run`、`test_summary.py` の出力の前後の一致) を、変更した全ファイルに実施 (17:37 委譲先が機械的な確認を実施中) (18:06 委譲先が完了。変更した 382 ファイルで、コメントを除く差分 0、clang-format の違反 0、test_summary の出力の不一致 0 (241 ディレクトリ、Linux と Windows の 7,813 組)。新しい検査の指摘は 1,255 本で 52 件 (未適用の 55 文とその隣の文。一覧は scratchpad の ttp2-unmigrated.md)。移行 3 の 9 か所の適用の後に再確認する) (18:08 移行 3 の適用の後も、変更したファイルでコメントを除く差分 0、clang-format の違反 0、test_summary の出力の不一致 0。新しい検査の指摘 52 件は未適用の文によるもの (第 3 ゲートで報告))
     - ✅ 4.5. Linux の局所テスト (docsfw の単体テスト、app ごとの `make test`。cplat は実施の前に所要時間を報告) と `.warn` の確認、CI (Linux と Windows) の確認 (18:09 コミット (docsfw 6466701、testfw 4a6f65a、cplat d5aa2b03、porter 56b843b、cjson、lua、openssl、sqlite、zlib、ルート e7972254) し、CI を起動。docsfw の単体テストは 4.1 で成功。app のテストは、エビデンスの出力の一致 (4.4) と CI の Linux と Windows で確認) (23:02 CI 47787163133 (ルート e7972254) が全ジョブ成功 (Linux の ol8、ol9、ol10、Windows、docs)。警告のアーティファクトなし、注釈 0 件。ヘッダーの手直し (cplat 20344811) は次の CI で確認する)
-    - ⚠️ 4.6. 受入条件への適合確認 (23:59 AC-05 合格 (docsfw の bin_test 162 件、text_style_jp --test)。AC-06 は .cc の 52 件 (既知の未移行)。全件の走査でヘッダーの取りこぼしをさらに 3 本 (fileTestCommon.h、mmapTestCommon.h、porter_handle_test.h、6 件) 見つけ、移行した (results.md の一致を確認)) (00:05 委譲先の確認 (scratchpad/deleg/ttp8-result.md): AC-13、AC-14、AC-15、AC-17 は合格。AC-10 は、直後のコメント行に頼る 48 文 (すべて既知の未移行) と、移行 1 の取りこぼし 68 文 (porterSendRecvTest 22、process-orchestration-sample の 4 ファイル 44、sqlite 2) が残る。68 文の移行を委譲 (kiro auto、ttp9)) (00:13 68 文の移行を完了 (コメントを除く差分 0、clang-format の違反 0、test_summary の出力の不一致 0、make test 成功、再計数 0 文)。合格: AC-01 から AC-05、AC-07 から AC-09、AC-11 から AC-15、AC-17。未達: AC-06 と AC-10 (既知の未移行の文。.cc の 52 件の指摘、直後のコメント行に頼る 48 文、traceFileRegistryTest.h の 1 文)、AC-16 (M3-56 から M3-59 は Q-012 の回答待ち)。第 3 ゲートで提示する。手直しの CI は次の CI で確認する)
+    - ⚠️ 4.6. 受入条件への適合確認 (23:59 AC-05 合格 (docsfw の bin_test 162 件、text_style_jp --test)。AC-06 は .cc の 52 件 (既知の未移行)。全件の走査でヘッダーの取りこぼしをさらに 3 本 (fileTestCommon.h、mmapTestCommon.h、porter_handle_test.h、6 件) 見つけ、移行した (results.md の一致を確認)) (00:05 委譲先の確認 (scratchpad/deleg/ttp8-result.md): AC-13、AC-14、AC-15、AC-17 は合格。AC-10 は、直後のコメント行に頼る 48 文 (すべて既知の未移行) と、移行 1 の取りこぼし 68 文 (porterSendRecvTest 22、process-orchestration-sample の 4 ファイル 44、sqlite 2) が残る。68 文の移行を委譲 (kiro auto、ttp9)) (00:13 68 文の移行を完了 (コメントを除く差分 0、clang-format の違反 0、test_summary の出力の不一致 0、make test 成功、再計数 0 文)。合格: AC-01 から AC-05、AC-07 から AC-09、AC-11 から AC-15、AC-17。未達: AC-06 と AC-10 (既知の未移行の文。.cc の 52 件の指摘、直後のコメント行に頼る 48 文、traceFileRegistryTest.h の 1 文)、AC-16 (M3-56 から M3-59 は Q-012 の回答待ち)。第 3 ゲートで提示する。手直しの CI は次の CI で確認する) (05:29 GitHub Actions の障害中の代わりに、c-mod-win が Windows でルート 5445de4a の手直しの対象 (cplat fileTest、mmapTest、porter potrServiceCloseTest、porterSendRecvTest、sqlite sqliteIntegrationTest) の make と make test を実行し、すべて合格、警告 0。CI 47869662717 の結果で閉じる) (06:03 ユーザーの指示 (同じ形のまとまりを説明するコメント行も、この作業内で直す) により、候補 196 件 (機械的な抽出) の判断と移動、エビデンスの出力の確認を ttp10 (kiro opus) へ委譲) (07:44 同じ形の候補 196 か所のうち 2 か所を移した (packetTest、porterSendRecvTcpMultipathTest。make test 合格、エビデンスは順序の違いだけ)。35 か所は移すと ON_CALL の [状態] がなくなるため、Q-013 の回答待ち) (07:54 Q-013 の回答 (A) により、35 か所と移し先の未確定の箇所の移動を ttp11 (kiro opus) へ委譲) (10:01 ttp11 の結果を確認した (scratchpad の ttp11-result.md)。39 か所を移した (取り残される ON_CALL の 36 か所には機械的な [状態] を新しく書いた。Q-013)。エビデンスの確認の回数と項目数は不変、clang-format の違反 0、check_test_comments の指摘は 4 件のまま、porter の 7 ディレクトリの make test 182 件合格、.warn なし。これで AC-16 は合格。M3-56 から M3-59 と同じ形の行末のタグを持つ文の直前に置いた C105 は、M3-56/57 にそろえて行末のタグを残した。未達は AC-06 と AC-10 (既知の未移行、BL-001) で、第 3 ゲートで提示する。CI はこのコミットの後に確認)
     - ✅ 4.7. 簡易 ADR の最終確認 (00:14 LADR-001 から 008 の決定と実施を照合。移していない文を LADR-003 の経緯に、M3-56 から M3-59 を LADR-008 の経緯に記録)
     - ✅ 4.8. 残課題一覧の再構築と整理、対策元 backlog の最終状態の確定 (00:17 残課題一覧を新設し整理済みにした (BL-001 移していない文、BL-002 折り返しを検査が指摘しない、BL-003 check_test_comments.py がヘッダーを検査しない。文章は agy、統括が事実とパスを確認)。対策元の BL-004 (phase2) と BL-001 (general の inventory) を対応済みにした)
-- ⏸️ 5. 成果物の承認の受付 (第 3 ゲート)
-    - ⏸️ 5.1. 成果物・検証結果・残課題の提示 (全案件の完了時に一覧で提示する (一括進行の第 3 ゲート)。Q-012 の回答もあわせて受ける) (全案件の完了時に一覧で提示する (一括進行の第 3 ゲート)。Q-012 の回答もあわせて受ける。01:41 受入条件の確認での手直し (ヘッダーのタグと移行 1 の 68 文) の CI を、ルートの最新で起動)
+- 🔄 5. 成果物の承認の受付 (第 3 ゲート)
+    - 🔄 5.1. 成果物・検証結果・残課題の提示 (全案件の完了時に一覧で提示する (一括進行の第 3 ゲート)。Q-012 の回答もあわせて受ける) (全案件の完了時に一覧で提示する (一括進行の第 3 ゲート)。Q-012 の回答もあわせて受ける。01:41 受入条件の確認での手直し (ヘッダーのタグと移行 1 の 68 文) の CI を、ルートの最新で起動) (10:01 第 3 ゲートの一括提示を待つ) ← **CURRENT**
     - ⏸️ 5.2. 対話セッションにおける成果物の承認の受付
 
 ## 対象と参照資料
@@ -111,7 +111,8 @@
 | [Q-009](261205-test-tag-placement-discussion.md#q-009-行末に収まるタグの置き場所の定め方) | 行末に収まるタグの置き場所の定め方 | 解決済み | Q-001、Q-008 | LADR-007 |
 | [Q-010](261205-test-tag-placement-discussion.md#q-010-行末にタグを持つ文の直後に続くタグ付きのコメント行の扱い) | 行末にタグを持つ文の直後に続くタグ付きのコメント行の扱い | 解決済み | Q-002、Q-007、Q-008 | LADR-008 |
 | [Q-011](261205-test-tag-placement-discussion.md#q-011-連鎖の途中の行に置いたタグの扱い) | 連鎖の途中の行に置いたタグの扱い | 解決済み | Q-002、Q-008 | LADR-006 |
-| [Q-012](261205-test-tag-placement-discussion.md#q-012-前の文の説明でも次のコードの説明でもないコメント行の置き場所) | 前の文の説明でも次のコードの説明でもないコメント行の置き場所 (M3-56 から M3-59) | 未回答 | Q-010 | 回答後に決定 |
+| [Q-012](261205-test-tag-placement-discussion.md#q-012-前の文の説明でも次のコードの説明でもないコメント行の置き場所) | 前の文の説明でも次のコードの説明でもないコメント行の置き場所 (M3-56 から M3-59) | 解決済み | Q-010 | LADR-008 |
+| [Q-013](261205-test-tag-placement-discussion.md#q-013-まとまりを説明するコメント行を移すと状態のタグがなくなる-on_call-の扱い) | まとまりを説明するコメント行を移すと状態のタグがなくなる ON_CALL の扱い (35 か所) | 解決済み | Q-010、Q-012 | LADR-008 |
 
 ## 対象成果物と合意版
 
@@ -144,6 +145,8 @@
 | 2026-12-06 12:30 | 決定事項の記録と最終仕様の改版 (承認の前)、WBS の見直し | Q-009 A を LADR-007、Q-010 B を LADR-008 として追加し、Q-011 B を LADR-006 へ反映。最終仕様の未決定の注記を除き、移行 3 (67 か所を判断して移す。判断は agy の `gemini-4-hydrogen-high` に委譲し、統括が確かめる) と移行 4 (連鎖の途中の行のタグの 5 文) を加え、受入条件に AC-16 と AC-17 を追加。作業 WBS に 4.3.1 (移行 3 の判断) を加え、以降の番号を繰り下げた。回答や規範から一意に導けない判断が残っていないことを点検し、追加の Q はなし。最終仕様の承認待ち (承認の依頼は統括が行う) |
 | 2026-12-07 08:25 | 最終仕様の承認 (第 2 ゲート) | ユーザーが対話で、承認待ちの案件をすべて承認した (「承認待ちの案件をすべて承認します。Windows, wsl で分担して順次進めてください」)。統括 (WSL 側の c-mod-wsl) が作業順を立て、委譲先と Windows 側のセッション (c-mod-win) と連携して進める |
 | 2026-12-08 00:00 | 確認項目の追加 (移行 3) | 統括の判断が agy と異なった M3-56 から M3-59 の扱いを、[Q-012](261205-test-tag-placement-discussion.md#q-012-前の文の説明でも次のコードの説明でもないコメント行の置き場所) として追加。検討用 Markdown の版を 5 に更新。回答は第 3 ゲートの提示とあわせて受ける |
+| 2026-12-08 05:58 | 回答の反映 (Q-012) | [Q-012](261205-test-tag-placement-discussion.md#q-012-前の文の説明でも次のコードの説明でもないコメント行の置き場所) の回答 (A) を LADR-008 に反映し、M3-56 から M3-59 のコメント行を、説明の対象のまとまりの先頭の直前へ移した (porter の `potrConnectThreadTest.cc`、`potrFlowControlBufferTest.cc`)。検討用 Markdown の版を 6 に更新 |
+| 2026-12-08 07:50 | 確認項目の追加 (同じ形のコメント) | ユーザーの指示 (同じ形のコメントもこの作業内で直す) により、候補 196 か所を判断し (委譲先 kiro-cli の claude-opus-5.5)、2 か所を移した。移すと `ON_CALL` の `[状態]` がなくなる 35 か所の扱いを、[Q-013](261205-test-tag-placement-discussion.md#q-013-まとまりを説明するコメント行を移すと状態のタグがなくなる-on_call-の扱い) として追加。検討用 Markdown の版を 7 に更新 |
 
 ## 反映と検証の記録
 

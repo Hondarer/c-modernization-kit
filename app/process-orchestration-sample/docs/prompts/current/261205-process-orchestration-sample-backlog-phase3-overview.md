@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-08 05:25:33 JST
+最終更新日時: 2026-12-08 08:49:31 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261130-process-orchestration-sample-remaining-backlog-backlog.md` (BL-003、BL-005、BL-007、BL-008、BL-009、BL-010)。削除されている場合があります。
@@ -19,7 +19,7 @@
 
 検討 ID: 261205-process-orchestration-sample-backlog-phase3
 
-検討用 Markdown の版: 6
+検討用 Markdown の版: 10
 
 状態: 作業中 (最終仕様は承認済み)
 
@@ -53,11 +53,11 @@
     - ⚠️ 4.7. 単体テストの条件網羅の充足 (F5、BL-009。`ipcServerTest`、`ipcClientTest`、`orchestratorClientTest`、`ipcTransportUnixLinuxTest`。到達できない条件は理由を記録) (19:30 F6 を残課題へ送ったため、F5 を現在の確保の関数のまま進める (統括の判断)。委譲 (kiro opus、pos3)) (20:43 委譲先が完了。未到達の分岐を ipcServerTest 94 から 19、ipcClientTest 84 から 2、orchestratorClientTest 77 から 0、ipcTransportUnixLinuxTest 130 から 6 へ。残りは到達できない理由のコメント (13) と、cplat の関数の失敗の注入に mock_cplat が要る 14 分岐 (BL-011 と重なるため未対処。AC-13 は未達)。事前の条件で値が決まる製品の条件は BL-012 へ。4 ディレクトリの make test が合格 (40、24、30、78 件)) (21:18 手直し: porter-test-diagnostics の AC-02 の走査で、4.7 で追加した ipcTransportUnixLinuxTest.cc が 3 スイートを持ち命名の規則に反すると判明。3 ファイルとサポート ヘッダーへの分割を委譲 (kiro auto、pos5)) (21:31 手直しを完了。ipcTransportUnixLinuxTest.cc を 3 つのファイル (Test、ErrnoTest、ReventsTest) と ipcTransportUnixLinuxTestSupport.h に分割 (78 件、テスト ID、results.md は一致)。ReventsTest の確認のコメントの「poll」を「poll()」に直した (text_style_jp の指摘)。残りは前回と同じ (14 分岐は BL-011 と重なり未対処、AC-13 未達))
     - ✅ 4.8. 正本ドキュメントおよびコード コメントへの永続的知見の反映 (最終仕様の「知見の反映計画」) (20:44 反映計画の各項目が反映済みであることを確認 (pipe のリアクターの accept_stalled と ipc_transport.h の reactor_wait の契約、start_async_accept、ipc.h の CPLAT_ERR_UNSUPPORTED と PERMISSION_DENIED の区別、機能仕様と verification-guide.md、ipc_server.c の see: と送信側を閉じる操作のコメント、test/makepart.mk のコメント、到達できない条件の理由のコメント)。mock_cplat の注入の makepart.mk のコメントは F6 を残課題へ送ったため対象外)
     - ✅ 4.9. Linux の局所ビルドと局所テスト、`.warn` の確認、機械的検証 (`check_c_topdown.py`、`check_c_blank_lines.py`、`clang-format`、`text_style_jp.py`、`check_functional_spec.py`) (20:51 Linux: app のテスト全体が合格 (失敗 0、内容のある .warn なし)。check_functional_spec と check_c_topdown は指摘 0。check_c_blank_lines の、この案件で増えた指摘 (4 ファイルの 39 件と orchestratorClientTest の 2 件) を空行だけの変更で解消 (app 全体は 246 件から 140 件)。clang-format と text_style_jp の指摘なし)
-    - 🔄 4.10. Windows の局所ビルドと局所テスト (Windows 側のセッションへの依頼。`dumpbin /imports` の確認を含む) と、CI (20:51 c-mod-win へ Windows の確認を依頼。CI は枠が空いたら起動) (20:59 c-mod-win の Windows の確認が合格 (ルート 5346aa77。ipcIntegrationTest 27、orchestrationE2ETest 4、ipcClientTest 22、ipcServerTest 40、ipcTransportPipeTest 14、ipcTransportUnixWindowsTest 11、ipcWinSecurityTest 4、orchestratorClientTest 30。失敗 0、警告 0、内容のある .warn なし)。CI (5346aa77 は [skip ci]) は枠が空き次第起動して確認する) (21:31 4.7 の手直しで Linux だけのテストのファイルを分割したため、Windows の再確認は不要 (Windows では ipcTransportUnixLinuxTest は 0 件)。CI は枠が空き次第起動する) (23:02 CI 47837139636 (ルート 06cf8cc2) を起動) (03:09 CI 47837139636 (ルート 06cf8cc2) の Linux (ol10) で、4.7 で追加した ipcClientTest.CallRejectsIpcResultWithOkStatus が 1 回失敗 (fake.replied() が false)。偽のサーバーのスレッドが送信の結果を記録する前に確認していた競合で、replied() がスレッドの終了を待つように直した (500 回の反復で失敗 0、ipcClientTest 24 件が合格)) (04:21 CI 47837139636 は ol10 のジョブだけ失敗 (上の競合) し、ほかは成功。ol10 の GCC 14 で ipcClientTest.cc の偽のサーバーの std::vector に -Wfree-nonheap-object の誤検知の警告 (linux-ol10-warns)。要求の本体を固定長の領域へ読み捨てる形に直した。Linux (GCC 8) で 24 件が合格。修正の CI を起動) (05:25 GitHub Actions の障害 (04:29 から) の復旧を確認。修正 (be349305、5445de4a) を確かめる CI を起動。並行して ol10 をローカルのコンテナーで、Windows を c-mod-win で確認中) ← **CURRENT**
+    - 🔄 4.10. Windows の局所ビルドと局所テスト (Windows 側のセッションへの依頼。`dumpbin /imports` の確認を含む) と、CI (20:51 c-mod-win へ Windows の確認を依頼。CI は枠が空いたら起動) (20:59 c-mod-win の Windows の確認が合格 (ルート 5346aa77。ipcIntegrationTest 27、orchestrationE2ETest 4、ipcClientTest 22、ipcServerTest 40、ipcTransportPipeTest 14、ipcTransportUnixWindowsTest 11、ipcWinSecurityTest 4、orchestratorClientTest 30。失敗 0、警告 0、内容のある .warn なし)。CI (5346aa77 は [skip ci]) は枠が空き次第起動して確認する) (21:31 4.7 の手直しで Linux だけのテストのファイルを分割したため、Windows の再確認は不要 (Windows では ipcTransportUnixLinuxTest は 0 件)。CI は枠が空き次第起動する) (23:02 CI 47837139636 (ルート 06cf8cc2) を起動) (03:09 CI 47837139636 (ルート 06cf8cc2) の Linux (ol10) で、4.7 で追加した ipcClientTest.CallRejectsIpcResultWithOkStatus が 1 回失敗 (fake.replied() が false)。偽のサーバーのスレッドが送信の結果を記録する前に確認していた競合で、replied() がスレッドの終了を待つように直した (500 回の反復で失敗 0、ipcClientTest 24 件が合格)) (04:21 CI 47837139636 は ol10 のジョブだけ失敗 (上の競合) し、ほかは成功。ol10 の GCC 14 で ipcClientTest.cc の偽のサーバーの std::vector に -Wfree-nonheap-object の誤検知の警告 (linux-ol10-warns)。要求の本体を固定長の領域へ読み捨てる形に直した。Linux (GCC 8) で 24 件が合格。修正の CI を起動) (05:25 GitHub Actions の障害 (04:29 から) の復旧を確認。修正 (be349305、5445de4a) を確かめる CI を起動。並行して ol10 をローカルのコンテナーで、Windows を c-mod-win で確認中) (05:29 c-mod-win が Windows でルート 5445de4a の ipcClientTest 22、ipcServerTest 40、orchestratorClientTest 30 を実行し、すべて合格、警告 0。残りは CI 47911256388) (07:03 ローカルの ol10 のコンテナー (oracle-linux-10-wsl-build、GCC 14.3.1、ルート 5445de4a の複製、CI=true) で CI の Linux のジョブと同じ順に実行し、前段の検査、make、パス長、quicktest、bin-test (30 群) がすべて合格、内容のある .warn 0 (ipcClientTest の GCC 14 の警告は解消)。残りは CI 47911256388)
     - ⏸️ 4.11. 受入条件 (AC-01 から AC-21) への適合確認。修正の段階の完了時には成果物の承認を受けず、移設の段階へ進む (Q-032 の回答)
 - 🚫 5. 移設の段階の最終仕様の作成と承認の受付
-    - 🚫 5.1. 移設の事前の調査 (cplat と重なる処理の網羅の調査、置き換えの候補の書式の一致の確認、`.vscode`、CI、Doxygen の設定への影響)。移設の段階の最終仕様の前に Q で確かめる判断: (1) cplat の公開関数で置き換える候補の 2 か所を、出力の書式の一致が確かめられない場合にも置き換えるか、(2) 修正の段階で書いたテストの移設の際の書き直しの範囲、(3) 残課題一覧の BL-001 から BL-003 (cplat の公開関数の不足) を、移設の段階で cplat に公開関数を追加して解消するか、残課題のままにするか (00:17 事前の調査を委譲 (kiro opus、pos6。調べるだけ)。4.10 と 4.11 は CI 47837139636 と次の CI の結果待ち) (00:51 事前の調査を完了し、判断の要る 16 点を Q-033 から Q-048 として追加。ユーザーの回答待ち (ほかの案件の成果物の提示とあわせて依頼する))
-    - ⏸️ 5.2. `261205-process-orchestration-sample-backlog-phase3-design.md` への移設の段階の追記 (LADR-006 から LADR-009 に基づく。対策元の BL-005 の状態を「対応中」へ更新)
+    - ✅ 5.1. 移設の事前の調査 (cplat と重なる処理の網羅の調査、置き換えの候補の書式の一致の確認、`.vscode`、CI、Doxygen の設定への影響)。移設の段階の最終仕様の前に Q で確かめる判断: (1) cplat の公開関数で置き換える候補の 2 か所を、出力の書式の一致が確かめられない場合にも置き換えるか、(2) 修正の段階で書いたテストの移設の際の書き直しの範囲、(3) 残課題一覧の BL-001 から BL-003 (cplat の公開関数の不足) を、移設の段階で cplat に公開関数を追加して解消するか、残課題のままにするか (00:17 事前の調査を委譲 (kiro opus、pos6。調べるだけ)。4.10 と 4.11 は CI 47837139636 と次の CI の結果待ち) (00:51 事前の調査を完了し、判断の要る 16 点を Q-033 から Q-048 として追加。ユーザーの回答待ち (ほかの案件の成果物の提示とあわせて依頼する)) (05:56 Q-033 から Q-048 の回答を反映 (14 件解決済み)。Q-042 と Q-047 の食い違い (BL-001 の扱い) を確かめる Q-049 の回答待ち) (06:01 Q-033 から Q-049 がすべて解決済み)
+    - 🚫 5.2. `261205-process-orchestration-sample-backlog-phase3-design.md` への移設の段階の追記 (LADR-006 から LADR-009 に基づく。対策元の BL-005 の状態を「対応中」へ更新) (06:01 移設の段階の最終仕様の作成に着手) (07:03 最終仕様の作成を pos7 (kiro opus) へ委譲中) (08:32 最終仕様の下書きを作成 (未コミット)。未確認の事項 7 点を Q-050 から Q-056 として追加し、回答待ち) (08:49 Q-050 から Q-056 を解決済みにし、簡易 ADR への反映を agy (posladr2) へ。Q-057 (時間幅 0 の扱い) の回答待ち) ← **CURRENT**
     - ⏸️ 5.3. 最終仕様における受入条件と整合性の確認
     - ⏸️ 5.4. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート。移設の段階)
 - ⏸️ 6. 承認された最終仕様に従った作業の実施 (移設の段階)
@@ -178,22 +178,31 @@ Table: 移設に関する未決の事項
 | [Q-030](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-030-完了通知の投入の失敗を注入する手段) | 完了通知の投入の失敗を注入する手段 | 解決済み | Q-001、Q-002、Q-005 | LADR-001 |
 | [Q-031](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-031-名前付きパイプで版の不一致の応答を届ける方法) | 名前付きパイプで版の不一致の応答を届ける方法 | 解決済み | Q-010、Q-011 | LADR-004 |
 | [Q-032](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-032-成果物の承認の単位) | 成果物の承認の単位 | 解決済み | Q-028 | LADR-007 |
-| [Q-033](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-033-確保の失敗の注入を-mock_cplat-へ移す方式) | 確保の失敗の注入を mock_cplat へ移す方式 | 未回答 | Q-022、Q-029、Q-034、Q-044 | 回答後に決定 (移設の段階の最終仕様) |
-| [Q-034](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-034-確保の関数の置き換えを行う時期) | 確保の関数の置き換えを行う時期 | 未回答 | Q-022、Q-029、Q-033 | 回答後に決定 (移設の段階の最終仕様) |
-| [Q-035](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-035-cplat_snprintf-の戻り値の誤用の扱い) | cplat_snprintf の戻り値の誤用の扱い | 未回答 | Q-018、Q-036 | 回答後に決定 (移設の段階の最終仕様) |
-| [Q-036](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-036-規範との差のうち任意の項目を移設で揃えるか) | 規範との差のうち任意の項目を移設で揃えるか | 未回答 | Q-018、Q-035 | 回答後に決定 (移設の段階の最終仕様) |
-| [Q-037](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-037-現在のユーザーの取得で-os-ごとに-real-と-effective-を分けるか) | 現在のユーザーの取得で OS ごとに REAL と EFFECTIVE を分けるか | 未回答 | Q-018、Q-021、Q-024 | 回答後に決定 (移設の段階の最終仕様) |
-| [Q-038](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-038-windows-の-dll-の名前) | Windows の DLL の名前 | 未回答 | Q-016 | 回答後に決定 (移設の段階の最終仕様) |
-| [Q-039](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-039-os-から見える名前に含まれる-pos-を変えるか) | OS から見える名前に含まれる pos を変えるか | 未回答 | Q-016、Q-018、Q-043 | 回答後に決定 (移設の段階の最終仕様) |
-| [Q-040](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-040-runtime-bundle-で-cplat_ipc-を選ぶ方式) | runtime-bundle で cplat_ipc を選ぶ方式 | 未回答 | Q-026 | 回答後に決定 (移設の段階の最終仕様) |
-| [Q-041](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-041-cplat_ipc-グループの定義の置き場所) | CPLAT_IPC グループの定義の置き場所 | 未回答 | Q-019、Q-027 | 回答後に決定 (移設の段階の最終仕様) |
-| [Q-042](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-042-orchestrator-parent-の期限の計算) | orchestrator-parent の期限の計算 | 未回答 | Q-047 | 回答後に決定 (移設の段階の最終仕様) |
-| [Q-043](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-043-内部の識別子の接頭辞) | 内部の識別子の接頭辞 | 未回答 | Q-016、Q-039 | 回答後に決定 (移設の段階の最終仕様) |
-| [Q-044](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-044-確保の注入の補助の関数を共通のテストのヘッダーへまとめるか) | 確保の注入の補助の関数を共通のテストのヘッダーへまとめるか | 未回答 | Q-033 | 回答後に決定 (移設の段階の最終仕様) |
-| [Q-045](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-045-テストの分け方の読み替えと-ipcintegrationtest-の移し先) | テストの分け方の読み替えと ipcIntegrationTest の移し先 | 未回答 | Q-020 | 回答後に決定 (移設の段階の最終仕様) |
-| [Q-046](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-046-内部ヘッダーの置き場所) | 内部ヘッダーの置き場所 | 未回答 | Q-042 | 回答後に決定 (移設の段階の最終仕様) |
-| [Q-047](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-047-残課題-bl-001-から-bl-003-を移設の段階で解消するか) | 残課題 BL-001 から BL-003 を移設の段階で解消するか | 未回答 | Q-021、Q-024、Q-042 | 回答後に決定 (移設の段階の最終仕様) |
-| [Q-048](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-048-残課題-bl-012-の到達できない条件の扱い) | 残課題 BL-012 の到達できない条件の扱い | 未回答 | Q-013、Q-018 | 回答後に決定 (移設の段階の最終仕様) |
+| [Q-033](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-033-確保の失敗の注入を-mock_cplat-へ移す方式) | 確保の失敗の注入を mock_cplat へ移す方式 | 解決済み | Q-022、Q-029、Q-034、Q-044 | LADR-008 |
+| [Q-034](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-034-確保の関数の置き換えを行う時期) | 確保の関数の置き換えを行う時期 | 解決済み | Q-022、Q-029、Q-033 | LADR-008 |
+| [Q-035](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-035-cplat_snprintf-の戻り値の誤用の扱い) | cplat_snprintf の戻り値の誤用の扱い | 解決済み | Q-018、Q-036 | LADR-007 |
+| [Q-036](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-036-規範との差のうち任意の項目を移設で揃えるか) | 規範との差のうち任意の項目を移設で揃えるか | 解決済み | Q-018、Q-035 | LADR-008 |
+| [Q-037](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-037-現在のユーザーの取得で-os-ごとに-real-と-effective-を分けるか) | 現在のユーザーの取得で OS ごとに REAL と EFFECTIVE を分けるか | 解決済み | Q-018、Q-021、Q-024 | LADR-008 |
+| [Q-038](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-038-windows-の-dll-の名前) | Windows の DLL の名前 | 解決済み | Q-016 | LADR-006 |
+| [Q-039](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-039-os-から見える名前に含まれる-pos-を変えるか) | OS から見える名前に含まれる pos を変えるか | 解決済み | Q-016、Q-018、Q-043 | LADR-006 |
+| [Q-040](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-040-runtime-bundle-で-cplat_ipc-を選ぶ方式) | runtime-bundle で cplat_ipc を選ぶ方式 | 解決済み | Q-026 | LADR-006 |
+| [Q-041](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-041-cplat_ipc-グループの定義の置き場所) | CPLAT_IPC グループの定義の置き場所 | 解決済み | Q-019、Q-027 | LADR-006 |
+| [Q-042](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-042-orchestrator-parent-の期限の計算) | orchestrator-parent の期限の計算 | 解決済み | Q-047、Q-049 | LADR-008 |
+| [Q-043](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-043-内部の識別子の接頭辞) | 内部の識別子の接頭辞 | 解決済み | Q-016、Q-039 | LADR-006 |
+| [Q-044](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-044-確保の注入の補助の関数を共通のテストのヘッダーへまとめるか) | 確保の注入の補助の関数を共通のテストのヘッダーへまとめるか | 解決済み | Q-033 | LADR-008 |
+| [Q-045](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-045-テストの分け方の読み替えと-ipcintegrationtest-の移し先) | テストの分け方の読み替えと ipcIntegrationTest の移し先 | 解決済み | Q-020 | LADR-007 |
+| [Q-046](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-046-内部ヘッダーの置き場所) | 内部ヘッダーの置き場所 | 解決済み | Q-042 | LADR-006 |
+| [Q-047](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-047-残課題-bl-001-から-bl-003-を移設の段階で解消するか) | 残課題 BL-001 から BL-003 を移設の段階で解消するか | 解決済み | Q-021、Q-024、Q-042、Q-049 | LADR-008 |
+| [Q-048](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-048-残課題-bl-012-の到達できない条件の扱い) | 残課題 BL-012 の到達できない条件の扱い | 解決済み | Q-013、Q-018 | LADR-005 |
+| [Q-049](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-049-bl-001-を移設の段階で解消するか) | BL-001 を移設の段階で解消するか | 解決済み | Q-042、Q-047 | LADR-008 |
+| [Q-050](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-050-電文の署名の値-pos_ipc_frame_magic-を変えるか) | 電文の署名の値 (POS_IPC_FRAME_MAGIC) を変えるか | 解決済み | Q-039、Q-043 | LADR-006 |
+| [Q-051](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-051-非ブロッキングの-connect-の-eintr-の扱いを移設で直すか) | 非ブロッキングの connect の EINTR の扱いを移設で直すか | 解決済み | Q-035、Q-036 | LADR-008 |
+| [Q-052](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-052-mock_cplat-の-_caller-追加に合わせて-create-mock-cplat-mock-スキルを更新するか) | mock_cplat の *_caller 追加に合わせて create-mock-cplat-mock スキルを更新するか | 解決済み | Q-033 | LADR-008 |
+| [Q-053](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-053-mock_cplat_ipc-の既定の委譲の動作をどう確かめるか) | mock_cplat_ipc の既定の委譲の動作をどう確かめるか | 解決済み | Q-004、Q-025 | LADR-009 |
+| [Q-054](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-054-verification-guidemd-の-ipc-の検証手順の置き場所) | verification-guide.md の IPC の検証手順の置き場所 | 解決済み | Q-007、Q-019 | LADR-007 |
+| [Q-055](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-055-bl-001-の解消の範囲と内部-wait_deadlineh-の統合の扱い) | BL-001 の解消の範囲と内部 wait_deadline.h の統合の扱い | 解決済み | Q-042、Q-047、Q-049 | LADR-008 |
+| [Q-056](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-056-移すテストが明示している名前空間-pos-の置き換え先) | 移すテストが明示している名前空間 "pos" の置き換え先 | 解決済み | Q-039 | LADR-006 |
+| [Q-057](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-057-期限の計算の統合での時間幅-0-の扱い) | 期限の計算の統合での時間幅 0 の扱い | 未回答 | Q-042、Q-049、Q-055 | 回答後に決定 (LADR-008) |
 
 ## 対象成果物と合意版
 
@@ -234,6 +243,10 @@ Table: 移設に関する未決の事項
 | 2026-12-06 11:55 | 回答の反映と作業 WBS の見直し | Q-029 から Q-032 の回答を簡易 ADR (LADR-001、LADR-004、LADR-007、LADR-008 に追記) と最終仕様に反映した。最終仕様に F6 (メモリの確保の関数の置き換え) と受入条件 AC-20、AC-21 を加え、未決定の注記を解消した。作業 WBS は、F6 を修正の段階の 4.6 に加え、修正の段階の成果物の承認 (旧項目 5) を除いて、移設の段階を項目 5 と 6、案件全体の成果物の承認を項目 7 に改めた。反映の後の点検で、自明でない判断は見つからず、追加の Q はない。第 2 ゲート (修正の段階) の承認待ち |
 | 2026-12-07 08:25 | 最終仕様の承認 (第 2 ゲート) | ユーザーが対話で、承認待ちの案件をすべて承認した (「承認待ちの案件をすべて承認します。Windows, wsl で分担して順次進めてください」)。統括 (WSL 側の c-mod-wsl) が作業順を立て、委譲先と Windows 側のセッション (c-mod-win) と連携して進める |
 | 2026-12-08 00:51 | 移設の段階の確認項目の追加 | 移設の事前の調査 (作業 5.1。委譲先 kiro-cli の claude-opus-5.5、調べるだけ) の結果から、Q-033 から Q-048 を追加 (下書きは agy、統括が事実とリンクを確認し、Q-039 の推奨を B に改めた)。検討用 Markdown の版を 6 に更新。回答は、ほかの案件の成果物の提示とあわせて受ける |
+| 2026-12-08 05:55 | 回答の反映と追加の Q | Q-033 から Q-048 の回答を検証。14 件を解決済みにし、簡易 ADR (LADR-005 から 008) へ反映。Q-046 は補足の案 (`include_internal/cplat_ipc_internal.h` と `include_internal/cplat_ipc/`) を、cplat 本体の内部ヘッダーの配置と同じ形のため妥当と判断して採用。Q-042 (A: BL-001 を解消) と Q-047 (A: 3 件とも残課題) は BL-001 の扱いが食い違うため未解決とし、[Q-049](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-049-bl-001-を移設の段階で解消するか) を追加。検討用 Markdown の版を 7 に更新 |
+| 2026-12-08 06:05 | 回答の反映 (Q-049) | [Q-049](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-049-bl-001-を移設の段階で解消するか) の回答 (A: BL-001 を移設の段階で解消) により、Q-042 と Q-047 も解決済みにし、LADR-008 に反映。移設の段階の質問はすべて解決済み。検討用 Markdown の版を 8 に更新 |
+| 2026-12-08 08:40 | 確認項目の追加 (移設の段階の最終仕様の未確認の事項) | 移設の段階の最終仕様の下書き (作業 5.2。委譲先 kiro-cli の claude-opus-5.5) で、決定から一意に決まらない 7 点が挙がったため、Q-050 から Q-056 を追加 (下書きは agy、統括が事実とリンクを確認し、Q-055 に「移設の段階で内部の `wait_deadline.h` も統合する」案を加えて推奨とした)。検討用 Markdown の版を 9 に更新 |
+| 2026-12-08 09:00 | 回答の反映と追加の Q | Q-050 から Q-056 の回答を検証し、解決済みにした。Q-056 の補足 (先例を参照して判断) は、現在のテストが既定の名前空間を明示していることと、cplat のテストが実在する名前を使っていることを確かめ、案 A のとおりとした。Q-055 の回答 (内部の期限計算も統合) を受け、時間幅 0 の扱いを [Q-057](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-057-期限の計算の統合での時間幅-0-の扱い) として追加。検討用 Markdown の版を 10 に更新 |
 
 ## 反映と検証の記録
 
