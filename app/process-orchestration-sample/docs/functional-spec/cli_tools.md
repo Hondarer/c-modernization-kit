@@ -55,5 +55,5 @@ Table: コマンド ライン機能の機能要件一覧
 
 ## 関連する機能仕様と外部仕様
 
-- [同期 IPC (ipc) 機能仕様](ipc.md)
+- [プロセス間通信 (ipc) 機能仕様](../../../cplat/docs/functional-spec/ipc.md)
 - [プロセスとりまとめ (orchestration) 機能仕様](orchestration.md)

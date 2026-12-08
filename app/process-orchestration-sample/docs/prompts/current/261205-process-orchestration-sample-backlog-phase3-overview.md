@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-08 21:09:49 JST
+最終更新日時: 2026-12-08 21:20:31 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261130-process-orchestration-sample-remaining-backlog-backlog.md` (BL-003、BL-005、BL-007、BL-008、BL-009、BL-010)。削除されている場合があります。
@@ -67,7 +67,7 @@
     - ✅ 6.4. M4、M7、M8、M9: `cplat_ipc` の新設、ソースとテストの移設と改名、`runtime-bundle.mk`、この app の追従 (Linux で振る舞いが変わらないことを確認) (M4/M7/M8/M9 を kiro opus へ委譲 (6.3 の Windows の確認と並行)) (19:20 Linux で移設を確認 (cplat の IPC テスト、ipcIntegrationTest 16、orchestratorClientTest 30、E2E 4)。仕様の事実の訂正: ipcServerTest に deadline.c を ADD_SRCS、時間幅 0 で到達できなくなった IpcResultIsNotSentWhenDeadlineFails を削除し理由のコメント (AC-37 の例外)、wait_fd_ready の失敗のテストを追加 (m4b、kiro auto)。第 3 ゲートで報告) (m4b 済み (ipcServerTest 50、ipcTransportUnixLinuxTest 80)。cplat 0776a24a、ルート afd17fe5。Windows の確認を c-mod-win に依頼中) (Windows で合格 (ipcClient 23、ipcServer 50、UnixWindows 11、WinSecurity 4、Pipe 14、UnixLinux 0、exportTest 1、ipcIntegrationTest 27、libcplat exportTest 2、orchestratorClientTest 30、E2E 4)。dumpbin で libcplat.dll と libcplat_ipc.dll なし、警告なし)
     - ✅ 6.5. M5: 移設の際の cplat の規範への適合 (項目ごとに Linux のテスト。Windows だけの項目は Windows 側のセッション) (M5 を kiro opus へ委譲 (6.4 の Windows の確認と並行)) (Linux 合格 (ipcClient 26、ipcServer 50、UnixLinux 83、ipcIntegrationTest 17、orchestratorClientTest 30、E2E 4)。仕様の訂正: cplat_path_normalize_sep は失敗を表さないため (void) を外すだけ、AC-34 の (void)cplat_ は理由のコメント付きを許す (ipc_server.c の 4 か所に理由を追加)。BL-014 (ipc_endpoint.c の網羅の計測)、BL-015 (ws2_32 の pragma の重複) を追加。Windows の確認と AC-35 の実機の確認を c-mod-win に依頼中) (Windows で合格 (ipcClient 23、ipcServer 50、Pipe 14、UnixWindows 12、WinSecurity 4、UnixLinux 0、exportTest 1、ipcIntegrationTest 27、orchestratorClientTest 30、E2E 4)。警告なし。AC-35 の実機の確認 (一時的なテスト。SID の文字列の一致と、ミューテックスの名前のハッシュの置き換えの前後の一致 (アドレス 3 通り)) に合格し、一時的なテストは元に戻した。権限が 2^32 以上の SID は未確認)
     - ✅ 6.6. M6: OS から見える名前と電文の署名の値の変更 (M6 を kiro opus へ委譲 (6.5 の Windows の確認と並行)) (Linux 合格 (件数は M5 と同じ)。AC-32 の Linux の部分を確認。名前空間は M5 の追加分を含め 11 か所を替えた。cplat 9b8a3e1e。Windows の確認を c-mod-win に依頼中) (Windows で合格 (件数は M5 と同じ。ipcIntegrationTest 27。新しい署名の版の不一致と、Global\cplat-ipc-<hash> での二重起動の検出を両バックエンドで確認。orchestratorClientTest 30、E2E 4)。警告なし)
-    - ⏸️ 6.7. M10: 文書の更新 (cplat の機能仕様、チート シート、実機検証手順、AGENTS.md と README、スキル)
+    - ✅ 6.7. M10: 文書の更新 (cplat の機能仕様、チート シート、実機検証手順、AGENTS.md と README、スキル) (文書を agy (m10a) へ委譲。タグの置き換えなどのコードは後で kiro へ) (agy (m10a) で文書、統括がテストの要件の参照 60 か所を cplat-req へ置き換え、ソースの see: を cplat の手順書へ。check_functional_spec.py 合格、make doxy (cplat、この app) で警告なし。cplat a5803b1f)
     - ⏸️ 6.8. 移設の後の検証 (Linux の cplat とこの app の局所テスト、Windows 側のセッション、機械的な検査、CI)
     - ⏸️ 6.9. 受入条件 (AC-01 から AC-47。修正の段階の AC-13、AC-20、AC-21 を含む) への適合確認
     - ⏸️ 6.10. 簡易 ADR の最終確認

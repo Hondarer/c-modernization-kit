@@ -2,7 +2,8 @@
 
 ## 対象
 
-この app は、将来の `cplat` 統合を見据えた汎用同期要求応答 IPC 層 (`process_orchestration/ipc.h`) と、その上に構築したプロセスとりまとめサンプル (親 1・子 1〜3・第三者プロセス制御) の PoC 実装です。
+この app は、`cplat` の汎用同期要求応答 IPC ライブラリ (`cplat_ipc`) の上に構築したプロセスとりまとめサンプル (親 1・子 1〜3・第三者プロセス制御・性能比較ベンチマーク) です。  
+汎用 IPC 層の実装とテストは `app/cplat/` に配置されています。
 
 ## 参照先
 
@@ -17,7 +18,6 @@
 
 ## 注意点
 
-- 汎用 IPC 層 (`prod/include/process_orchestration/ipc.h` および `prod/libsrc/process_orchestration/ipc/`) へ、PoC 固有の親・子制御の概念を持ち込まないでください。
 - `prod/libsrc/process_orchestration/` 配下のサブディレクトリ分割はテンプレート `makefile` によるサブディレクトリ走査方式を維持し、`ADD_SRCS` は使用しないでください。
 - 製品 C ソース (`prod/`) はトップ ダウン記載規則 (`python3 app/general/bin/check_c_topdown.py`) および `clang-format` に準拠させてください。
 - 振る舞いやビルド構成を変更した場合は、影響する局所テストを実行してください。app 全体の確認には `make test` を使用できます。
