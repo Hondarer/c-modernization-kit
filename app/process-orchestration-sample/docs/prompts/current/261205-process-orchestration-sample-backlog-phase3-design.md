@@ -421,7 +421,7 @@ Table: 残り時間のミリ秒の呼び出しの置き換え (行は `app/cplat
     - `syncBoundaryTest.cc` (`wait_deadline_normalizes_nanoseconds`): `cplat_deadline_from_timespan` で期限を作り、確認の内容 (`infinite`、`no_wait`、`monotonic` の値) は変えません。
     - `syncClockFailureTest.cc` (`failed_clock_preserves_wait_deadline_outputs`): `cplat_deadline_from_timespan` と `cplat_deadline_remaining` を呼びます。公開の残り時間の関数は期限切れの出力を持たないため、`expired` の変数と、その値が変わらないことの確認を削除します。ほかの確認と、`cplat_monotonic_time_now` の呼び出しの回数 (2 回) は変えません。
     - テストの名前は変えません。
-- 8 つのソースを試すテストは `mock_cplat` をリンクします。ソースが呼ぶ公開関数は `mock_cplat` を通り、既定の動作で実 libcplat の `deadline.c` へ委譲されます。`deadline.c` が呼ぶ `cplat_monotonic_time_now` に失敗を注入する既存のテストは、いずれも Linux だけで実行されます。
+- 8 つのソースを試すテストは `mock_cplat` をリンクします。テストの実行体は実 libcplat をリンクせず、`mock_cplat` の既定の委譲で読み込まれた libcplat の中の呼び出しは、テストの `mock_cplat` を通りません。そのため、`cplat_monotonic_time_now` に時刻や失敗を注入する既存のテスト (`sync/syncTest`、`net/socketTest`、`runtime/processTest`) は、`deadline.c` を `ADD_SRCS` で取り込みます。`deadline.c` の中の時計の呼び出しはテストの `mock_cplat` を通り、注入の経路は内部ヘッダーの `static inline` の関数のときと同じになります。
 
 #### 確認の方法
 
