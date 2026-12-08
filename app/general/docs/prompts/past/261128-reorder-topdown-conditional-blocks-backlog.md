@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-06 13:28:40 JST
-最終更新エージェント: claude code (Fable 5.2) / セッション ID: session_01KJc53R2XfgT46ezF35ydEq
+最終更新日時: 2026-12-09 08:54:00 JST
+最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt
 稼働 OS: Linux (WSL)
 上流文書: `261128-reorder-topdown-conditional-blocks-overview.md` (全体管理文書)、`261128-reorder-topdown-conditional-blocks-design.md` (最終仕様)、`261128-reorder-topdown-conditional-blocks-discussion.md` (検討用 Markdown)、`261128-reorder-topdown-conditional-blocks-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
 下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。 継続案件 (BL-003、BL-004、BL-008): `261205-c-checker-followup-overview.md` (全体管理文書)、`261205-c-checker-followup-discussion.md` (検討用 Markdown)、`261205-c-checker-followup-lightadr.md` (簡易 ADR)、`261205-c-checker-followup-design.md` (最終仕様)。 継続案件 (BL-005、BL-006、BL-007): `261205-checker-run-workflow-overview.md` (全体管理文書)、`261205-checker-run-workflow-discussion.md` (検討用 Markdown)、`261205-checker-run-workflow-lightadr.md` (簡易 ADR)、`261205-checker-run-workflow-design.md` (最終仕様)。
@@ -31,7 +31,7 @@
 | BL-006 | 並行案件の変更へのトップ ダウン規則の適用 | 対策元から転記 | 中 | 対策済み (継続案件 261205-checker-run-workflow) |
 | BL-007 | エージェントに編集時のチェッカー実行を発火させる手段 | 対策元から転記 | 中 | 対策済み (継続案件 261205-checker-run-workflow) |
 | BL-008 | 停止のメッセージで、日本語の表示名の前に空白が入る | 作業中摘出 | 低 | 対策済み (継続案件 261205-c-checker-followup のコミット 1) |
-| BL-009 | `app/cplat` の `syncTest` が CI の ol8 で一過性のセグメンテーション違反を起こした | 作業中摘出 | 低 | 未着手 (再発したら調査) |
+| BL-009 | `app/cplat` の `syncTest` が CI の ol8 で一過性のセグメンテーション違反を起こした | 作業中摘出 | 低 | クローズ (2026-12-09、再発なし)。それまでの状態: 未着手 (再発したら調査) |
 
 ## BL-003 reorder_c_topdown.py が、関数定義を生成するマクロ呼び出しを変数の区分として移す
 
@@ -306,7 +306,7 @@
 
 - **摘出契機**: W10 の CI の確認 (2026-12-02)
 - **今回の見送り理由**: この案件の変更 (`process.c`、`sym_loader_resolve.c` の要素の移動) は sync の実装とテストに触れず、再実行で再発しなかったため、一過性と判断した。原因の調査は本案件の範囲外である。
-- **継続作業での経緯と対処**: なし
+- **継続作業での経緯と対処**: 2026-12-09 に、2026-12-02 から 2026-12-09 までの CI の失敗した実行 (失敗 19 件、取り消し 21 件のうち Linux のジョブが失敗したもの) の Linux のジョブのログを確かめ、`syncTest` の失敗とセグメンテーション違反の再発がないことを確認した。この期間の失敗は、`ipcServerTest.ServerStartResponseBufferAllocationFailure` などの別の要因であった。ユーザーの指示により、再発がないためクローズした。
 
 ### 影響範囲とリスク
 

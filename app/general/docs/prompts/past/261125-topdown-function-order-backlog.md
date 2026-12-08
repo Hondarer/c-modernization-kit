@@ -5,7 +5,7 @@
 最終更新エージェント: claude code (session_01KJc53RXB6vnzTceeSeQ6NU)
 稼働 OS: Linux (WSL)
 上流文書: `261125-topdown-function-order-overview.md` (全体管理文書)、`261125-topdown-function-order-design.md` (最終仕様)、`261125-topdown-function-order-discussion.md` (検討用 Markdown)、`261125-topdown-function-order-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
-下流文書: BL-006 および BL-004 の継続作業として、`../current/261128-reorder-topdown-conditional-blocks-overview.md` (全体管理文書)、`../current/261128-reorder-topdown-conditional-blocks-discussion.md` (検討用 Markdown)、`../current/261128-reorder-topdown-conditional-blocks-lightadr.md` (簡易 ADR)、`../current/261128-reorder-topdown-conditional-blocks-design.md` (最終仕様)、`../current/261128-reorder-topdown-conditional-blocks-backlog.md` (残課題一覧) を作成済み。BL-005 の継続作業として、`../current/261129-doxygen-marker-audit-overview.md` (全体管理文書) と `../current/261129-doxygen-marker-audit-backlog.md` (残課題一覧)、その残課題の継続作業として `../current/261130-doxygen-marker-followup-overview.md` (全体管理文書) を作成済み。いずれも削除されている場合があります。
+下流文書: BL-006 および BL-004 の継続作業として、`261128-reorder-topdown-conditional-blocks-overview.md` (全体管理文書)、`261128-reorder-topdown-conditional-blocks-discussion.md` (検討用 Markdown)、`261128-reorder-topdown-conditional-blocks-lightadr.md` (簡易 ADR)、`261128-reorder-topdown-conditional-blocks-design.md` (最終仕様)、`261128-reorder-topdown-conditional-blocks-backlog.md` (残課題一覧) を作成済み。BL-005 の継続作業として、`../current/261129-doxygen-marker-audit-overview.md` (全体管理文書) と `../current/261129-doxygen-marker-audit-backlog.md` (残課題一覧)、その残課題の継続作業として `../current/261130-doxygen-marker-followup-overview.md` (全体管理文書) を作成済み。いずれも削除されている場合があります。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。「整理状態」が「随時追記中」であれば、案件の作業中です。気付いた事項を追記し、第 3 ゲートの前に文書を再構築して整理します。上流文書が存在する場合は、各課題の背景と見送りの判断を上流文書で確認します。存在しない場合は、この文書を単体の残課題一覧として扱います。このファイルの残課題を参照して新たな成果物の作成または更新を始めるときは、元案件の再開とは別の作業として扱います。その開始には agree-before-implement を原則として使い、新しい全体管理文書と検討用 Markdown から開始してください。継続作業によってこのファイルの残課題を対策する場合は、このファイルや各項目の記載を削除することなく、継続作業の開始時 (全体管理文書と検討用 Markdown の作成時) から検討・設計・実装・整理の各段階において、このファイルのメタ情報、各項目の状態、および経緯と対処を随時更新することを原則とします。また、フェーズ分けした対策で対処できていない項目がある場合は、当該継続作業の backlog にも必ず転記し、最新作業の backlog を見れば残件が把握できるようにしてください。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
 -->
 
@@ -25,9 +25,9 @@
 
 | 課題 ID | 題名 | 区分 | 優先度 / 影響度 | 状態 |
 | --- | --- | --- | --- | --- |
-| BL-001 | 移行前のファイルを部分的に編集する場合のチェッカーの扱い | 検討時見送り | 中 | 移管済 (../current/261128-reorder-topdown-conditional-blocks-backlog.md の BL-005)。それまでの状態: 次フェーズへ転記 (BL-005) |
-| BL-002 | 並行案件の変更へのトップ ダウン規則の適用 | 検討時見送り | 中 | 移管済 (../current/261128-reorder-topdown-conditional-blocks-backlog.md の BL-006)。それまでの状態: 次フェーズへ転記 (BL-006) |
-| BL-003 | エージェントに編集時のチェッカー実行を発火させる手段 | 検討時見送り | 中 | 移管済 (../current/261128-reorder-topdown-conditional-blocks-backlog.md の BL-007)。それまでの状態: 次フェーズへ転記 (BL-007) |
+| BL-001 | 移行前のファイルを部分的に編集する場合のチェッカーの扱い | 検討時見送り | 中 | 移管済 (261128-reorder-topdown-conditional-blocks-backlog.md の BL-005)。それまでの状態: 次フェーズへ転記 (BL-005) |
+| BL-002 | 並行案件の変更へのトップ ダウン規則の適用 | 検討時見送り | 中 | 移管済 (261128-reorder-topdown-conditional-blocks-backlog.md の BL-006)。それまでの状態: 次フェーズへ転記 (BL-006) |
+| BL-003 | エージェントに編集時のチェッカー実行を発火させる手段 | 検討時見送り | 中 | 移管済 (261128-reorder-topdown-conditional-blocks-backlog.md の BL-007)。それまでの状態: 次フェーズへ転記 (BL-007) |
 | BL-004 | 複数の分岐にそれぞれ完全な実装を持つファイルとチェッカーの判定 | 作業中判明 | 中 | 対策済み (継続案件 261128-reorder-topdown-conditional-blocks) |
 | BL-005 | Doxygen の誘導マーカーと定義側のコメントの全件の精査、static 関数の前方宣言への Doxygen コメントの付与 | 作業中判明 | 中 | 対応済み (継続案件 261129-doxygen-marker-audit で完了。その残件 BL-001〜BL-005 は継続案件 261130-doxygen-marker-followup で対処済み) |
 | BL-006 | reorder_c_topdown.py が、条件付きコンパイルの分岐の中の #include、マクロ、型の定義を主たる関数の後ろへ移す | 作業中判明 | 高 | 対策済み (継続案件 261128-reorder-topdown-conditional-blocks) |
@@ -43,7 +43,7 @@
 
 - **摘出契機**: 最終仕様のレビュー (2026-11-25、Opus の指摘 8)
 - **今回の見送り理由**: ユーザーの指示により、問い合わせずに規範の文言どおりに記載し、未確定の細部を残課題へ送った。
-- **継続作業での経緯と対処**: なし (第 2 段の完了により、当初想定していた `cplat`・`porter` の移行期間中の問題は解消した)。2026-12-02 に、継続案件 `261128-reorder-topdown-conditional-blocks` の範囲外として、その残課題一覧 `../current/261128-reorder-topdown-conditional-blocks-backlog.md` の BL-005 へ転記した。
+- **継続作業での経緯と対処**: なし (第 2 段の完了により、当初想定していた `cplat`・`porter` の移行期間中の問題は解消した)。2026-12-02 に、継続案件 `261128-reorder-topdown-conditional-blocks` の範囲外として、その残課題一覧 `261128-reorder-topdown-conditional-blocks-backlog.md` の BL-005 へ転記した。
 
 ### 影響範囲とリスク
 
@@ -66,7 +66,7 @@
 
 - **摘出契機**: 最終仕様のレビュー (2026-11-25、Opus の指摘 8)
 - **今回の見送り理由**: ユーザーの指示により、問い合わせずに残課題へ送った。本案件では第 2 段と作業 WBS 4.2.6 で当時の 2 並行案件の変更分を確認・吸収した。
-- **継続作業での経緯と対処**: なし (当時の 2 並行案件分は第 2 段および作業 WBS 4.2.6 で確認済み)。2026-12-02 に、継続案件 `261128-reorder-topdown-conditional-blocks` の範囲外として、その残課題一覧 `../current/261128-reorder-topdown-conditional-blocks-backlog.md` の BL-006 へ転記した。
+- **継続作業での経緯と対処**: なし (当時の 2 並行案件分は第 2 段および作業 WBS 4.2.6 で確認済み)。2026-12-02 に、継続案件 `261128-reorder-topdown-conditional-blocks` の範囲外として、その残課題一覧 `261128-reorder-topdown-conditional-blocks-backlog.md` の BL-006 へ転記した。
 
 ### 影響範囲とリスク
 
@@ -89,7 +89,7 @@
 
 - **摘出契機**: 最終仕様のレビュー (2026-11-25、Opus の指摘 8)
 - **今回の見送り理由**: ユーザーの指示により、問い合わせずに残課題へ送った。スキルと AGENTS.md の変更は「AGENTS とスキルの設計指針」とスキル同期の手順に従う別の判断を要する。
-- **継続作業での経緯と対処**: 2026-12-02 に、継続案件 `261128-reorder-topdown-conditional-blocks` の範囲外として、その残課題一覧 `../current/261128-reorder-topdown-conditional-blocks-backlog.md` の BL-007 へ転記した。
+- **継続作業での経緯と対処**: 2026-12-02 に、継続案件 `261128-reorder-topdown-conditional-blocks` の範囲外として、その残課題一覧 `261128-reorder-topdown-conditional-blocks-backlog.md` の BL-007 へ転記した。
 
 ### 影響範囲とリスク
 
@@ -112,7 +112,7 @@
 
 - **摘出契機**: 作業 WBS 4.1.3 で `reorder_c_topdown.py` を全対象の違反ファイル (154 ファイル) へ一時的に適用した試行 (2026-11-26、リポジトリのファイルは変更していない)。作業 WBS 4.2.4・4.3 (2026-11-27) で実ファイルでも同様に計 7 件が残存することを確認した。
 - **今回の見送り理由**: 解消するには、(a) チェッカーの判定基準の変更 (関数定義をすべて含む 1 つの分岐の各分岐を、別のファイルとして評価する) か、(b) 該当 2 ファイルの OS 別ファイル分割のどちらかを決める設計判断が要る。本案件では解消せず、受入条件 4 は BL-004 の 7 件を除きエラー・警告 0 件として「条件付きで適合」(最終仕様の定義どおりでは不適合) とする判断を第 3 ゲートでユーザーへ提示する。
-- **継続作業での経緯と対処**: 2026-11-28 に BL-006 の継続案件 `261128-reorder-topdown-conditional-blocks` (`app/general/docs/prompts/current/261128-reorder-topdown-conditional-blocks-overview.md`、`../current/261128-reorder-topdown-conditional-blocks-discussion.md`、`../current/261128-reorder-topdown-conditional-blocks-lightadr.md`、`../current/261128-reorder-topdown-conditional-blocks-backlog.md`) を開始した。2026-11-30 の Q-004 回答 (案 A) で本案件に含めて同時対応する方針 (`check_c_topdown.py` へ分岐木ロジックを共有し、ファイル全体を囲む分岐の各分岐を独立評価、`app/cplat` のファイル分割は不要) が合意され、最終仕様 `../current/261128-reorder-topdown-conditional-blocks-design.md` を作成して第 2 ゲート (承認待ち) へ進んだ。2026-12-02 にユーザーが最終仕様を承認し (第 2 ゲート通過)、`check_c_topdown.py` を、関数定義を含む要素が 1 つの分岐だけのファイルでは区間ごとに独立して評価するよう改修した。全対象 268 ファイルでエラー 0 件、警告 0 件になった (`console.c`・`etw-viewer.c` のファイル分割は不要)。2026-12-02 に CI 46774395128 (ルート `2a893d11`、`app/cplat` `41c8d58e`) の全ジョブの成功を確かめ、対策済みとした。
+- **継続作業での経緯と対処**: 2026-11-28 に BL-006 の継続案件 `261128-reorder-topdown-conditional-blocks` (`app/general/docs/prompts/current/261128-reorder-topdown-conditional-blocks-overview.md`、`261128-reorder-topdown-conditional-blocks-discussion.md`、`261128-reorder-topdown-conditional-blocks-lightadr.md`、`261128-reorder-topdown-conditional-blocks-backlog.md`) を開始した。2026-11-30 の Q-004 回答 (案 A) で本案件に含めて同時対応する方針 (`check_c_topdown.py` へ分岐木ロジックを共有し、ファイル全体を囲む分岐の各分岐を独立評価、`app/cplat` のファイル分割は不要) が合意され、最終仕様 `261128-reorder-topdown-conditional-blocks-design.md` を作成して第 2 ゲート (承認待ち) へ進んだ。2026-12-02 にユーザーが最終仕様を承認し (第 2 ゲート通過)、`check_c_topdown.py` を、関数定義を含む要素が 1 つの分岐だけのファイルでは区間ごとに独立して評価するよう改修した。全対象 268 ファイルでエラー 0 件、警告 0 件になった (`console.c`・`etw-viewer.c` のファイル分割は不要)。2026-12-02 に CI 46774395128 (ルート `2a893d11`、`app/cplat` `41c8d58e`) の全ジョブの成功を確かめ、対策済みとした。
 
 ### 影響範囲とリスク
 
@@ -191,7 +191,7 @@
 
 - **摘出契機**: 作業 WBS 4.2.4 の `make -C app/cplat` (2026-11-27)
 - **今回の見送り理由**: 第 2 段の書き換えは、手作業の修正で完了させた。ツールの修正は、分岐の扱いの設計 (BL-004 と同じく、分岐の中の並べ替えの範囲の決め方) と合わせて決める必要があるため。
-- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-reorder-topdown-conditional-blocks` (`app/general/docs/prompts/current/261128-reorder-topdown-conditional-blocks-overview.md`、`../current/261128-reorder-topdown-conditional-blocks-discussion.md`、`../current/261128-reorder-topdown-conditional-blocks-lightadr.md`、`../current/261128-reorder-topdown-conditional-blocks-backlog.md`) を開始した。2026-11-30 の Q-001 〜 Q-007 回答で、部分条件分岐の混在検出時の停止 (Q-001 A・Q-002 A)、`--verify` への順序検査追加 (Q-003 A)、`coding-guideline.md` 更新および `app/cplat` 残存 2 ファイル分離 (Q-005 B)、単体テスト 6 パターン追加 (Q-006 A)、Linux 局所検証 + Windows CI 確認 (Q-007 A) の方針が合意され、最終仕様 `../current/261128-reorder-topdown-conditional-blocks-design.md` を作成して第 2 ゲート (承認待ち) へ進んだ。2026-12-02 にユーザーが最終仕様を承認し (第 2 ゲート通過)、`reorder_c_topdown.py` に混在する部分的な分岐の検出と停止、`--verify` の順序検査 (関数定義以外の要素の後退、同じ条件の要素同士と変数同士の順序、変数の前方への移動) を追加し、`app/cplat` の `process.c`・`sym_loader_resolve.c` の混在する分岐を分離した。2026-12-02 に CI 46774395128 (ルート `2a893d11`、`app/cplat` `41c8d58e`) の全ジョブの成功を確かめ、対策済みとした。
+- **継続作業での経緯と対処**: 2026-11-28 に継続案件 `261128-reorder-topdown-conditional-blocks` (`app/general/docs/prompts/current/261128-reorder-topdown-conditional-blocks-overview.md`、`261128-reorder-topdown-conditional-blocks-discussion.md`、`261128-reorder-topdown-conditional-blocks-lightadr.md`、`261128-reorder-topdown-conditional-blocks-backlog.md`) を開始した。2026-11-30 の Q-001 〜 Q-007 回答で、部分条件分岐の混在検出時の停止 (Q-001 A・Q-002 A)、`--verify` への順序検査追加 (Q-003 A)、`coding-guideline.md` 更新および `app/cplat` 残存 2 ファイル分離 (Q-005 B)、単体テスト 6 パターン追加 (Q-006 A)、Linux 局所検証 + Windows CI 確認 (Q-007 A) の方針が合意され、最終仕様 `261128-reorder-topdown-conditional-blocks-design.md` を作成して第 2 ゲート (承認待ち) へ進んだ。2026-12-02 にユーザーが最終仕様を承認し (第 2 ゲート通過)、`reorder_c_topdown.py` に混在する部分的な分岐の検出と停止、`--verify` の順序検査 (関数定義以外の要素の後退、同じ条件の要素同士と変数同士の順序、変数の前方への移動) を追加し、`app/cplat` の `process.c`・`sym_loader_resolve.c` の混在する分岐を分離した。2026-12-02 に CI 46774395128 (ルート `2a893d11`、`app/cplat` `41c8d58e`) の全ジョブの成功を確かめ、対策済みとした。
 
 ### 影響範囲とリスク
 
