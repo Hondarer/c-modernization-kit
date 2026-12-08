@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 簡易 ADR (lightadr)
-最終更新日時: 2026-12-08 10:54:35 JST
-最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt
+最終更新日時: 2026-12-08 22:57:04 JST
+最終更新エージェント: agy
 稼働 OS: Linux (WSL)
 上流文書: `261205-process-orchestration-sample-backlog-phase3-overview.md` (全体管理文書)、`261205-process-orchestration-sample-backlog-phase3-discussion.md` (検討用 Markdown)。いずれも削除されている場合があります。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。上流文書の全体管理文書が存在する場合は、その再開手順に従って進行位置を確認します。存在しない場合は、この文書を単体の決定事項の記録として扱います。この文書は正式な ADR ではありません。正式な ADR への転記はユーザーが必要時に行うため、エージェントは依頼なしに転記や正式な ADR の作成・更新を行わないでください。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
@@ -30,6 +30,7 @@
 | [LADR-007](#ladr-007-移設の進め方と検証の範囲) | 移設の進め方と検証の範囲 | 2026-12-08 | [Q-018](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-018-移設と不具合の修正の順序)、[Q-019](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-019-機能仕様の要件-id-と-uuid-の扱い)、[Q-020](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-020-テストの分け方)、[Q-021](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-021-windows-の検証の範囲)、[Q-028](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-028-最終仕様の段階の分け方)、[Q-032](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-032-成果物の承認の単位)、[Q-035](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-035-cplat_snprintf-の戻り値の誤用の扱い)、[Q-045](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-045-テストの分け方の読み替えと-ipcintegrationtest-の移し先)、[Q-054](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-054-verification-guidemd-の-ipc-の検証手順の置き場所) |
 | [LADR-008](#ladr-008-移設の前に行う-cplat-の規範への適合) | 移設の前に行う cplat の規範への適合 | 2026-12-08 | [Q-022](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-022-移設の際のメモリの確保の関数の扱い)、[Q-024](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-024-cplat-と重なる処理の整理)、[Q-029](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-029-メモリの確保の関数を置き換える時期)、[Q-033](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-033-確保の失敗の注入を-mock_cplat-へ移す方式)、[Q-034](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-034-確保の関数の置き換えを行う時期)、[Q-036](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-036-規範との差のうち任意の項目を移設で揃えるか)、[Q-037](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-037-現在のユーザーの取得で-os-ごとに-real-と-effective-を分けるか)、[Q-044](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-044-確保の注入の補助の関数を共通のテストのヘッダーへまとめるか)、[Q-051](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-051-非ブロッキングの-connect-の-eintr-の扱いを移設で直すか)、[Q-052](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-052-mock_cplat-の-_caller-追加に合わせて-create-mock-cplat-mock-スキルを更新するか)、[Q-055](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-055-bl-001-の解消の範囲と内部-wait_deadlineh-の統合の扱い)、[Q-057](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-057-期限の計算の統合での時間幅-0-の扱い)、[Q-058](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-058-内部の期限の計算を統合する形)、[Q-059](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-059-待機のミリ秒の上限を呼び出し元ごとに変える方法) |
 | [LADR-009](#ladr-009-cplat_ipc-の公開関数の-mock) | cplat_ipc の公開関数の mock | 2026-12-08 | [Q-025](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-025-cplat_ipc-の公開関数の-mock-の置き場所)、[Q-053](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-053-mock_cplat_ipc-の既定の委譲の動作をどう確かめるか) |
+| [LADR-010](#ladr-010-移設の段階で摘出した-bl-014-と-bl-015-の解消) | 移設の段階で摘出した BL-014 と BL-015 の解消 | 2026-12-08 | [Q-060](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-060-bl-014-の-ipc_endpointc-の単体テストの置き方)、[Q-061](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-061-bl-015-の-ws2_32-のリンクの指定の整理の範囲) |
 
 ## LADR-001 名前付きパイプの受け付けの再開の失敗からの回復
 
@@ -216,13 +217,13 @@ Windows の既定のトランスポートは Unix ドメイン ソケットで�
 - ライブラリの名前は `cplat_ipc` (`libcplat_ipc.so`、`libcplat_ipc.dll`)、公開 API の接頭辞は `cplat_ipc_*`、公開ヘッダーは `cplat/ipc/ipc.h` とします。
 - 移設は、この案件で行います。共通サービス空間 (対策元の BL-004) の確定の後に統合するという過去の決定 (`261130-process-orchestration-sample-remaining-backlog-discussion.md` の Q-002 の回答 A) を変更します。
 - `cplat_ipc` の公開関数の Windows の呼び出し規約は、cplat の `CPLAT_API` と同じ `__stdcall` にします。
-- `libcplat_ipc` の実行時の配置は、利用する app だけが選んで複製します。cplat を使うすべての app へは配りません。選択は、`app/cplat/prod/runtime-bundle.mk` を取り込む前に変数 (`CPLAT_RUNTIME_BUNDLE_IPC := 1` など) を設定する方式とします。
+- `libcplat_ipc` の実行時の配置は、利用する app だけが選んで複製します。cplat を使うすべての app へは配りません。選択は、`app/cplat/prod/runtime-bundle.mk` を取り込む前に変数 `CPLAT_RUNTIME_BUNDLE_IPC := 1` を設定する方式とします。
 - 一括のヘッダー `cplat.h` には `cplat/ipc/ipc.h` を含めません。利用側が個別に取り込みます。Doxygen のグループ定義 `@defgroup CPLAT_IPC` は、`cplat.h` のグループ一覧のコメントに置きます。
-- OS から見える IPC の既定の名前や接頭辞に含まれる `pos` は、PoC 固有でない名前へ変えます。具体の文字列は、`cplat-ipc` を基に最終仕様で確定します。
+- OS から見える IPC の既定の名前や接頭辞に含まれる `pos` は、PoC 固有でない名前へ変えます。既定の名前空間は `"cplat-ipc"` とし、Linux の抽象名前空間の接頭辞は `cplat-ipc-u<euid>-<ns>-<inst>-<target>` および `cplat-ipc-c-<hash>-<ns>-<target>`、Windows の Unix ドメイン ソケットの排他ミューテックス名は `Global\cplat-ipc-<hash>` とします。
 - cplat へ移すテストが明示している名前空間 `"pos"` も、既定の名前空間と同じ `"cplat-ipc"` へ替えます。
-- 電文ヘッダーの署名の値 (`CPLAT_IPC_INTERNAL_FRAME_MAGIC`) は、cplat の IPC に合った値へ変えます。最終仕様では `0x43504943U` (`"CPIC"`) とし、プロトコルの版は現在の値のままとして、最終仕様の承認 (第 2 ゲート) で確定します。
+- 電文ヘッダーの署名の値 (`CPLAT_IPC_INTERNAL_FRAME_MAGIC`) は `0x43504943U` (`"CPIC"`) とし、プロトコルの版 (`CPLAT_IPC_INTERNAL_FRAME_VERSION`) は現在の値 `2U` を維持します。
 - 内部の関数・型・マクロの識別子の接頭辞は、既存の `cplat_internal_*` に倣い `cplat_ipc_internal_*` (マクロは `CPLAT_IPC_INTERNAL_*`) とします。
-- 内部ヘッダーは、集約のヘッダー `app/cplat/prod/include_internal/cplat_ipc_internal.h` と、ディレクトリ `app/cplat/prod/include_internal/cplat_ipc/` に置きます。各ヘッダーのファイル名は最終仕様で確定します。
+- 内部ヘッダーは、集約のヘッダー `app/cplat/prod/include_internal/cplat_ipc_internal.h` と、ディレクトリ `app/cplat/prod/include_internal/cplat_ipc/` (`ipc_protocol.h`、`ipc_transport.h`、`ipc_win_security.h`) に置きます。
 
 ### 経緯
 
@@ -270,7 +271,7 @@ Windows の既定のトランスポートは Unix ドメイン ソケットで�
 - 全体としては cplat であり、カテゴリ ipc だけが cplat のサブ DLL である、という概念で扱います。
 - 機能仕様の要件 ID と UUID は、cplat の側で新しく採番します。この app の仕様は、cplat の仕様を参照する形にします。
 - IPC の単体テスト 6 ディレクトリ (`ipcTransportPipeTest` を含む) を cplat の `test/src/libcplat_ipcTest/` へ、結合テスト `ipcIntegrationTest` を `app/cplat/test/src/integration/ipc/ipcIntegrationTest` へ移し、`cplat_ipc` の公開シンボルの確認を加えます。この app には、`orchestratorClientTest` と `orchestrationE2ETest` を残します。
-- IPC 層固有の検証の記録と観点は cplat 側 (例: `app/cplat/docs/ipc-manual-verification.md`、文書名は最終仕様で確定) へ移し、この app の `docs/verification-guide.md` にはオーケストレーターの手順を残して cplat 側へリンクします。
+- IPC 層固有の検証の記録と観点は `app/cplat/docs/ipc-manual-verification.md` へ移し、この app の `docs/verification-guide.md` にはオーケストレーターの手順を残して cplat 側へリンクします。
 - `ipc_endpoint.c` で `cplat_snprintf` の戻り値を文字数として扱っている誤用 (5 か所) は、移設の際に直し、結果コードを判定したうえで `strlen` で長さを検査する形へ改めます。
 - 移設の後の Windows の検証は、Windows 側のセッションで、`cplat_ipc` のテスト、cplat の `exportTest`、この app のテストだけを実行します。libcplat の全体テストは CI に任せます。
 

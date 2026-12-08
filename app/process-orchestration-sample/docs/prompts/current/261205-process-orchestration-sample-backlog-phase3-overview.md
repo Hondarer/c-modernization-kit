@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-08 22:06:31 JST
+最終更新日時: 2026-12-08 23:01:02 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261130-process-orchestration-sample-remaining-backlog-backlog.md` (BL-003、BL-005、BL-007、BL-008、BL-009、BL-010)。削除されている場合があります。
@@ -68,10 +68,10 @@
     - ✅ 6.5. M5: 移設の際の cplat の規範への適合 (項目ごとに Linux のテスト。Windows だけの項目は Windows 側のセッション) (M5 を kiro opus へ委譲 (6.4 の Windows の確認と並行)) (Linux 合格 (ipcClient 26、ipcServer 50、UnixLinux 83、ipcIntegrationTest 17、orchestratorClientTest 30、E2E 4)。仕様の訂正: cplat_path_normalize_sep は失敗を表さないため (void) を外すだけ、AC-34 の (void)cplat_ は理由のコメント付きを許す (ipc_server.c の 4 か所に理由を追加)。BL-014 (ipc_endpoint.c の網羅の計測)、BL-015 (ws2_32 の pragma の重複) を追加。Windows の確認と AC-35 の実機の確認を c-mod-win に依頼中) (Windows で合格 (ipcClient 23、ipcServer 50、Pipe 14、UnixWindows 12、WinSecurity 4、UnixLinux 0、exportTest 1、ipcIntegrationTest 27、orchestratorClientTest 30、E2E 4)。警告なし。AC-35 の実機の確認 (一時的なテスト。SID の文字列の一致と、ミューテックスの名前のハッシュの置き換えの前後の一致 (アドレス 3 通り)) に合格し、一時的なテストは元に戻した。権限が 2^32 以上の SID は未確認)
     - ✅ 6.6. M6: OS から見える名前と電文の署名の値の変更 (M6 を kiro opus へ委譲 (6.5 の Windows の確認と並行)) (Linux 合格 (件数は M5 と同じ)。AC-32 の Linux の部分を確認。名前空間は M5 の追加分を含め 11 か所を替えた。cplat 9b8a3e1e。Windows の確認を c-mod-win に依頼中) (Windows で合格 (件数は M5 と同じ。ipcIntegrationTest 27。新しい署名の版の不一致と、Global\cplat-ipc-<hash> での二重起動の検出を両バックエンドで確認。orchestratorClientTest 30、E2E 4)。警告なし)
     - ✅ 6.7. M10: 文書の更新 (cplat の機能仕様、チート シート、実機検証手順、AGENTS.md と README、スキル) (文書を agy (m10a) へ委譲。タグの置き換えなどのコードは後で kiro へ) (agy (m10a) で文書、統括がテストの要件の参照 60 か所を cplat-req へ置き換え、ソースの see: を cplat の手順書へ。check_functional_spec.py 合格、make doxy (cplat、この app) で警告なし。cplat a5803b1f)
-    - 🔄 6.8. 移設の後の検証 (Linux の cplat とこの app の局所テスト、Windows 側のセッション、機械的な検査、CI) (CI を e3a3a1cd で起動) (CI を起動 (M3 から M10、6.12 を含む)) ← **CURRENT**
-    - ⏸️ 6.9. 受入条件 (AC-01 から AC-47。修正の段階の AC-13、AC-20、AC-21 を含む) への適合確認
-    - ⏸️ 6.10. 簡易 ADR の最終確認
-    - ⏸️ 6.11. 残課題一覧 (`261205-process-orchestration-sample-backlog-phase3-backlog.md`) の再構築と整理 (対策元の BL-004 と、BL-009 の Windows 専用の 3 つ、古い Windows の版での未確認の事項の転記、対策元の最終状態の確定)
+    - 🔄 6.8. 移設の後の検証 (Linux の cplat とこの app の局所テスト、Windows 側のセッション、機械的な検査、CI) (CI を e3a3a1cd で起動) (CI を起動 (M3 から M10、6.12 を含む))
+    - ⚠️ 6.9. 受入条件 (AC-01 から AC-47。修正の段階の AC-13、AC-20、AC-21 を含む) への適合確認 (AC の証拠集めを kiro opus (pos69、調べるだけ) へ委譲。CI 48066587377 と並行) (AC の証拠を kiro (pos69) で集め、AC-42 の空行と ipc.h のコメントを修正 (cplat 821a0cef)、doxy 再生成で警告 0、最終仕様の事実の食い違い 10 件を訂正 (2cd437a0)。未確認: AC-19、AC-22、AC-44、AC-46 の CI 48073787171 の結果 (確認方法: 全ジョブ成功と *-warns の空、注釈なし)。条件付き: AC-16 (テストの既存の空行の指摘)、AC-30 (cplat の docs/prompts の別案件の記録) は第 3 ゲートで報告)
+    - ✅ 6.10. 簡易 ADR の最終確認 (簡易 ADR と残課題一覧の整理を agy (pos611) へ委譲) (LADR-001〜010 を成果物と照合し、食い違いなし。LADR-006、007 の確定前の表現を最終の姿へ、決定事項一覧に LADR-010 を追記 (agy pos611))
+    - ✅ 6.11. 残課題一覧 (`261205-process-orchestration-sample-backlog-phase3-backlog.md`) の再構築と整理 (対策元の BL-004 と、BL-009 の Windows 専用の 3 つ、古い Windows の版での未確認の事項の転記、対策元の最終状態の確定) (agy (pos611) の再構築を確認) (解消した BL-001、011、014、015 を削除。BL-002、003、012、013 を残し、BL-016〜018 を対策元から転記、BL-019〜022 を新規 (この app の ws2_32 の指定、2^32 以上の SID、cplat の手順書からこの app へのリンク、テストの空行の既存の指摘 124 件)。対策元の状態を最終化 (BL-003、005、007、010 対策済み、BL-004 移管済 BL-016、BL-008 と BL-009 は一部を移管))
     - ✅ 6.12. BL-014 と BL-015 の解消 (Q-060 の A、Q-061 の B。LADR-010): `libcplat_ipcTest/ipcEndpointTest` の新設と、`ws2_32` のリンクの指定の `windows_sdk.h` への集約。M6 の後、M10 の前に実施する (kiro auto へ委譲 (テストが自分で作る一時の名前の pos_ の接頭辞の置き換えを含む)) (Linux 合格 (ipcEndpointTest 19、ほかは件数不変)。ipc_endpoint.c の未到達は Windows の名前付きパイプの組み立てだけで、理由のコメントあり。ws2_32 の指定は windows_sdk.h だけ。テストの一時の名前の接頭辞を cplat_ipc_ に置き換え (統括の判断、第 3 ゲートで報告)。cplat 2778b1c9。Windows の確認を c-mod-win に依頼中) (Windows で ipcEndpointTest の 2 件が失敗 (mock の cplat_snprintf は展開後の文字列を受け取るのに、書式の文字列で照合していた)。照合を展開後の文字列の末尾に替えて修正 (cplat 27115204)、Windows の再確認を依頼中。ほかは合格 (UnixWindows 12 は cplat_ipc_uw_ でも前提を満たす、ipcIntegrationTest 27)) (ipcEndpointTest の 2 件の照合を直し (cplat 27115204、092ae02e)、Windows で 17/17 合格。ほかの libcplat_ipcTest と ipcIntegrationTest も Windows で前回と同じ件数で合格)
 - ⏸️ 7. 成果物の承認の受付 (第 3 ゲート。修正の段階と移設の段階をまとめた案件全体。Q-032 の回答)
     - ⏸️ 7.1. 成果物・検証結果・残課題の提示 (修正の段階と移設の段階の両方)
