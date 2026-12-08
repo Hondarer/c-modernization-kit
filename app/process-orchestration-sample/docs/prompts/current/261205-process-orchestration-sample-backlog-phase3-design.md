@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 最終仕様 (design)
-最終更新日時: 2026-12-08 11:04:12 JST
-最終更新エージェント: kiro-cli claude-opus-5.5 / セッション ID: sess_487f0c66-bef2-4ece-a27b-d920874b2176
+最終更新日時: 2026-12-08 22:49:44 JST
+最終更新エージェント: agy / セッション ID: 112ed069-7434-475d-86b1-00a9d9af4653
 稼働 OS: Linux (WSL)
 上流文書: `261205-process-orchestration-sample-backlog-phase3-overview.md` (全体管理文書)、`261205-process-orchestration-sample-backlog-phase3-discussion.md` (検討用 Markdown)、`261205-process-orchestration-sample-backlog-phase3-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。上流文書の全体管理文書が存在する場合は、その再開手順に従って進行位置を確認し、決定事項を簡易 ADR で、判断の経緯を検討用 Markdown の Q&A で確認します。存在しない場合は、この文書を単体の最終仕様として扱います。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
@@ -66,7 +66,7 @@ Table: 移設の段階の対象
 
 | 項目 | 内容 | 対策元の課題 |
 | --- | --- | --- |
-| M1 | `mock_cplat` の呼び出し元の情報を渡す確保の関数と、確保の注入の共通のテストのヘッダー | BL-011 (この案件の残課題) |
+| M1 | `mock_cplat` の呼び出し元の情報を渡す確保の関数、確保の注入の共通のテストのヘッダー、スキルの更新 | BL-011 (この案件の残課題) |
 | M2 | この app の中での確保の関数の置き換え (F6 の実施) と、条件網羅の残りの分岐のテスト | BL-011、BL-009 |
 | M3 | cplat の時計の機能への、待機の期限を計算する公開関数の追加と、cplat の内部の期限の計算の統合 | BL-001 (この案件の残課題) |
 | M4 | `cplat_ipc` の新設と、汎用 IPC のソースとヘッダーの移設と改名 | BL-005 |
@@ -75,14 +75,14 @@ Table: 移設の段階の対象
 | M7 | `runtime-bundle.mk` による `libcplat_ipc` の選択と複製 | BL-005 |
 | M8 | IPC のテストの移設と、`mock_cplat_ipc` と `exportTest` の新設 | BL-005 |
 | M9 | この app に残るオーケストレーター、コマンド、テストの追従 | BL-005 |
-| M10 | 機能仕様、チート シート、実機検証手順、AGENTS.md、README、スキルの更新 | BL-005 |
+| M10 | 機能仕様、チート シート、実機検証手順、AGENTS.md、README の更新 | BL-005 |
 
 書き込み先は、サブモジュール `app/cplat`、`app/process-orchestration-sample/`、ルートの `.vscode/c_cpp_properties.json` (生成器が差分を出す場合だけ) です。ルートの `.agents/skills/` と `.claude/skills/` は、`make skills` が作る射影先で、手で書き込みません。`framework/testfw` と `framework/makefw` には書き込みません。
 
 ### 対象外
 
 - **共通サービス空間** (対策元の BL-004): 対象外です。
-- **Windows 専用の 3 つの単体テストの条件網羅** (`ipcTransportUnixWindowsTest`、`ipcTransportPipeWindowsTest`、`ipcWinSecurityTest`): 対象外です。実測で完了を判定する手段がないため、残課題に残します。
+- **Windows 専用の 3 つの単体テストの条件網羅** (`ipcTransportUnixWindowsTest`、`ipcTransportPipeTest`、`ipcWinSecurityTest`): 対象外です。実測で完了を判定する手段がないため、残課題に残します。
 - **古い Windows の版 (1803、1809 など) での実機の確認**: 行いません。未確認と明記します。
 - **修正の段階の公開 API の変更**: 修正の段階では、`prod/include/process_orchestration/ipc.h` の関数と型のシグネチャは変えません。変更は Doxygen コメントだけです。移設の段階の改名と呼び出し規約の変更は、M4 のとおりです。
 - **makefw とほかの app の変更**: 行いません。例外は、M7 の `runtime-bundle.mk` (cplat の断片) と、M1 の `mock_cplat` の追加 (既存のシグネチャを変えないため、ほかの app のテストは変わらない) です。
@@ -99,8 +99,8 @@ Table: 移設の段階の対象
 - `test/makepart.mk` の `LIBS += process_orchestration cplat` (2 行) を削除します。Windows の `LIBS += ws2_32` は残します。
 - 実ライブラリを使う 8 つのテストのディレクトリの `makepart.mk` に、`LIBS += process_orchestration cplat` を加えます。
     - 既存の `makepart.mk` へ追記: `test/src/libprocess_orchestrationTest/ipcClientTest`、`ipcServerTest`、`ipcTransportUnixLinuxTest`、`ipcTransportUnixWindowsTest`、`ipcWinSecurityTest`、`orchestratorClientTest`
-    - `makepart.mk` を新設: `test/src/libprocess_orchestrationTest/ipcUnitTest`、`test/src/integration/orchestrationE2ETest`
-- `test/src/libprocess_orchestrationTest/ipcTransportPipeWindowsTest/makepart.mk` から、Windows の `LIBS := $(filter-out process_orchestration cplat,$(LIBS))` と、その説明のコメントのうち除外に関する部分を削除します。Windows 以外では、現在と同じ実ライブラリをリンクします。`ADD_SRCS` と `/DCPLAT_STATIC` は維持します。
+    - `makepart.mk` を新設: `test/src/integration/ipcIntegrationTest`、`test/src/integration/orchestrationE2ETest`
+- `test/src/libprocess_orchestrationTest/ipcTransportPipeTest/makepart.mk` から、Windows の `LIBS := $(filter-out process_orchestration cplat,$(LIBS))` と、その説明のコメントのうち除外に関する部分を削除します。Windows 以外では、現在と同じ実ライブラリをリンクします。`ADD_SRCS` と `/DCPLAT_STATIC` は維持します。
 - 各テストのリンクの順序は、現在と同じ (実ライブラリ、`ws2_32`、mock の順) を保ちます。
 - 実ライブラリの指定を忘れたテストは、リンクの失敗として検出されます。
 
@@ -117,7 +117,7 @@ Table: 移設の段階の対象
 - `reactor_drain` の開始後は、受け付けを再開しません (既存の契約を維持)。受け付けが止まっている状態では `accept_pending` が 0 のため、`reactor_drain` は受け付けの完了通知を待ちません。
 - 受け付けの失敗は、利用側へ通知しません。失敗が続く間、クライアントは接続の期限切れとして観測します。
 
-テストは `test/src/libprocess_orchestrationTest/ipcTransportPipeWindowsTest/` に加えます。
+テストは `test/src/libprocess_orchestrationTest/ipcTransportPipeTest/` に加えます。
 
 - パイプのインスタンスの作成の失敗は、`mock_cplat` の `CreateNamedPipeU` で注入します。
 - `ERROR_PIPE_CONNECTED` と `PostQueuedCompletionStatus` の失敗は、testfw の `mock_windows` に `ConnectNamedPipe` と `PostQueuedCompletionStatus` の mock を追加して注入します。いまの testfw に、この 2 つの mock はありません。
@@ -176,7 +176,7 @@ Table: 送信側を閉じる操作のトランスポートごとの実装
 
 テストは次のとおりです。
 
-- `test/src/libprocess_orchestrationTest/ipcUnitTest/ipcUnitTest.cc`: 既存の Linux のテスト (`IpcLinuxRawTest.VersionMismatchIsReportedThenClosed`、960 行付近) を維持します。Windows の Unix ドメイン ソケットと名前付きパイプで、版の異なる要求の全体を送り、版の不一致の応答を受け取れることを確かめるテストを加えます。
+- `test/src/integration/ipcIntegrationTest/` (`ipcIntegrationLinuxRawTest.cc`、`ipcIntegrationWindowsRawTest.cc`): 既存の Linux のテスト (`ipcIntegrationLinuxRawTest.VersionMismatchIsReportedThenClosed`) を維持し、`ipcIntegrationWindowsRawTest.cc` に、Windows の Unix ドメイン ソケットと名前付きパイプで、版の異なる要求の全体を送り、版の不一致の応答を受け取れることを確かめるテストを加えます。
 - `test/src/libprocess_orchestrationTest/ipcServerTest/`: 読み捨ての後に相手が閉じた場合の解放と、相手が閉じない場合の `io_timeout` による解放を確かめます。
 
 ### F6 メモリの確保の関数の置き換え
@@ -188,8 +188,8 @@ F6 は、移設の段階の M1 (`mock_cplat` の拡張) の後に、M2 として
 - 確保した領域は、すべて IPC の内部で解放します。公開ヘッダー `ipc.h` に、利用側が解放する領域を返す関数はないため、公開 API の契約は変わりません。
 - オーケストレーターのソース (`prod/libsrc/process_orchestration/orchestrator/orchestrator_client.c` の 2 行) は置き換えません。オーケストレーターは移設せずにこの app に残り、この app の規範 (`app/general/docs/coding-guideline.md`) は標準の確保の関数の使用を認めているためです。
 - テストの確保の失敗の注入先を、testfw の `mock_libc` (`malloc`、`calloc`、`free`) から `mock_cplat` へ変えます。対象は、IPC のソースを `TEST_SRCS` に持ち、確保の失敗を注入する 6 つのディレクトリ (`ipcClientTest`、`ipcServerTest`、`ipcTransportUnixLinuxTest`、`ipcTransportUnixWindowsTest`、`ipcWinSecurityTest`、`ipcTransportPipeTest`) です。注入の値と確認の内容は変えません。
-- 注入先を変えるテストの `makepart.mk` は、`LIBS += mock_cplat` を指定し、`cplat` を並べません (`app/override-sample/test/src/cmd/override-sampleIoTest/makepart.mk` と同じ形。cplat の実体は `mock_cplat` の既定の委譲で呼びます)。F1 で加えた `cplat` の指定は、このとき外します。Windows では、`ipcTransportPipeTest` と同じく、`/DCPLAT_STATIC` を指定し、`process_orchestration` の静的ライブラリをリンクせず、対象のソースが使うほかの IPC のソースを `ADD_SRCS` で取り込みます。OS の API の失敗の注入に `mock_libc` を使うテストは、`mock_libc` の指定を残します。確保の関数の mock のためだけの指定 (`TESTFW_MOCK_STDLIB_FREE` など) は、使われなくなった場合に外します。
-- `orchestratorClientTest` と `ipcUnitTest`、結合テストは、注入先を変えません。
+- 注入先を変えるテストの `makepart.mk` は、`LIBS += mock_cplat mock_libc` を指定し、`cplat` を並べません (`app/override-sample/test/src/cmd/override-sampleIoTest/makepart.mk` と同じ形。cplat の実体は `mock_cplat` の既定の委譲で呼びます)。F1 で加えた `cplat` の指定は、このとき外します。Windows では、`ipcTransportPipeTest` と同じく、`/DCPLAT_STATIC` を指定し、`process_orchestration` の静的ライブラリをリンクせず、対象のソースが使うほかの IPC のソースを `ADD_SRCS` で取り込みます。testfw の置き換えのヘッダーが `TEST_SRCS` に常に適用されるため、すべてのテストで `mock_libc` も指定します。確保の関数の mock のためだけの指定 (`TESTFW_MOCK_STDLIB_FREE` など) は、使われなくなった場合に外します。
+- `orchestratorClientTest` と結合テスト (`ipcIntegrationTest`、`orchestrationE2ETest`) は、注入先を変えません。
 
 ### F5 単体テストの条件網羅の充足
 
@@ -217,6 +217,7 @@ Table: M1 の変更の対象
 | `test/libsrc/mock_cplat/mock_cplat.cc` | 変更 | 新しい `MOCK_METHOD` の `ON_CALL` の既定 |
 | `test/libsrc/mock_cplat/crt/mock_cplat_<関数>_caller.cc` (6 ファイル) | 新設 | ラッパーの定義 |
 | `docs/mock-cplat-guideline.md` | 変更 | 呼び出し元の情報を渡す確保の関数の節 |
+| `.agents/skills/create-mock-cplat-mock/SKILL.md` | 変更 | 呼び出し元の情報を渡す確保の関数の扱いと参照先 |
 
 Table: M1 の変更の対象 (この app)
 
@@ -249,6 +250,11 @@ Table: M1 の変更の対象 (この app)
     - 補助関数は `NiceMock<Mock_cplat>` を受け取り、`cplat_calloc_caller`、`cplat_malloc_caller`、`cplat_free_caller` に期待値を設定します。判定の論理 (関数名で絞る、n 回目だけ失敗させる、解放を記録する) は、現在の各テストの定義と同じです。
     - 各テストは `#include "../ipc_test_alloc_inject.h"` で取り込みます (`app/cplat/test/src/cplat_test_timespan.h` と同じ、相対パスの取り込み)。
 
+#### スキル
+
+- `create-mock-cplat-mock` スキルの正本 `app/cplat/.agents/skills/create-mock-cplat-mock/SKILL.md` に、呼び出し元の情報を渡す確保の関数 (`mock_cplat_<関数>_caller`) は `MOCK_WEAK_IMPL` を使わない通常の関数であり、詳細は `app/cplat/docs/mock-cplat-guideline.md` を参照することを、1 文で加えます。
+- 変更の後、`app/general/docs/skill-sync.md` の「追加と更新」の手順に従い、frontmatter を検証してから、ルートで `make skills` を実行します。ルートの `.agents/skills/create-mock-cplat-mock` と `.claude/skills/create-mock-cplat-mock` (Linux では正本へのシンボリック リンク) が、変更後の正本を指すことを確かめます。生成されたルート側のファイルは、手で変えません。
+
 #### 確認の方法
 
 - Linux で `app/cplat` の `test/libsrc` を作り直し、`mock_cplat` の確保の関数を使う cplat の既存の単体テストが、テストを変えずに合格することを確かめます。
@@ -267,15 +273,15 @@ F6 の内容を、M1 の手段で、移設の前にこの app の中で実施し
 #### 変更の内容
 
 - **製品のソース**: F6 のとおり、`malloc`、`calloc`、`free` を `cplat_malloc`、`cplat_calloc`、`cplat_free` へ置き換えます。
-- **注入**: 31 か所の注入 (`fail_nth_calloc` が 25 か所、`fail_nth_malloc` が 6 か所) を、M1 の共通のテストのヘッダーの補助関数へ替えます。呼び出し元の関数名 (`pos_ipc_server_create`、`pos_ipc_server_start`、`finish_header`、`accept_peer`、`unix_linux_*`、`unix_win_*`、`pipe_win_*`、`read_token_user`) と n 回目は変えません。
+- **注入**: 確保の失敗の注入 (M2 の時点では 31 か所: `fail_nth_calloc` 23 か所、`cplat_calloc_caller` の `EXPECT_CALL` 2 か所、`fail_nth_malloc` 6 か所。M5 で `ipcWinSecurityTest` の 2 件を `cplat_account_get_current` の失敗の注入へ書き直した後は 29 か所: `fail_nth_calloc` 23 か所、`cplat_calloc_caller` の `EXPECT_CALL` 2 か所、`fail_nth_malloc` 4 か所) を、M1 の共通のテストのヘッダーの補助関数へ替えます。呼び出し元の関数名 (`pos_ipc_server_create`、`pos_ipc_server_start`、`finish_header`、`accept_peer`、`unix_linux_*`、`unix_win_*`、`pipe_win_*`、`read_token_user`) と n 回目は変えません。
 - **`makepart.mk`**: 6 つのディレクトリを、両 OS で次の形にします。
     - `DEFINES += MOCK_CPLAT_ENABLE_CALLER` を加えます。
-    - 実ライブラリ (`process_orchestration`、`cplat`) をリンクしません。`LIBS := process_orchestration cplat $(LIBS)` を消し、`LIBS += mock_cplat` を指定します。OS の API の失敗の注入に `mock_libc` を使うテストは、`mock_libc` も指定します。
+    - 実ライブラリ (`process_orchestration`、`cplat`) をリンクしません。`LIBS := process_orchestration cplat $(LIBS)` を消し、`LIBS += mock_cplat mock_libc` を指定します (testfw の置き換えのヘッダーが `TEST_SRCS` に常に適用されるため、すべての単体テストで `mock_libc` も指定します)。
     - 対象のソースが使うほかの IPC のソースを `ADD_SRCS` で取り込みます。`ADD_SRCS` のソースには置き換えのヘッダーが適用されないため、その中の確保は `*_caller` の注入の対象になりません。
     - Windows では `/DCPLAT_STATIC` を指定します (`ipcTransportPipeTest/makepart.mk` と同じ)。
     - 確保の関数の mock のためだけの指定 (`TESTFW_MOCK_STDLIB_FREE`) は外します。
     - Linux でも実ライブラリをリンクしないため、テストの実行体は `cplat_*` を動的シンボル表へ出さず、`libcplat.so` の内部の確保はテストの `mock_cplat` を通りません。確保の回数は OS によらず同じです。
-- **条件網羅の残りの分岐**: F5 の時点で、cplat の関数の失敗を起こさないと到達できない分岐が 14 個残っています (`ipcServerTest` 12、`ipcClientTest` 1、`ipcTransportUnixLinuxTest` 1)。`mock_cplat` で該当の cplat の関数の失敗を注入するテストを加え、AC-13 を満たします。
+- **条件網羅の残りの分岐**: F5 の時点で、cplat の関数の失敗を起こさないと到達できない分岐が 13 個残っています (`ipcServerTest` 11、`ipcClientTest` 1、`ipcTransportUnixLinuxTest` 1)。`mock_cplat` で該当の cplat の関数の失敗を注入するテストを加え、AC-13 を満たします。
 
 #### 確認の方法
 
@@ -446,7 +452,7 @@ Table: 残り時間のミリ秒の呼び出しの置き換え (行は `app/cplat
 - `app/cplat/prod/libsrc/cplat_ipc/` に、テンプレートの `makefile`、`makepart.mk`、`exports.map` を置きます。
 - `makepart.mk` には、次を書きます。
     - `LIB_TYPE = shared`、`LIBS += cplat`。
-    - Windows: `CFLAGS` と `CXXFLAGS` に `/DCPLAT_IPC_EXPORTS`、`LIBS += ws2_32`。
+    - Windows: `CFLAGS` と `CXXFLAGS` に `/DCPLAT_IPC_EXPORTS` を指定します。`ws2_32` は `prod/include/cplat/base/windows_sdk.h` の `#pragma comment(lib, "ws2_32.lib")` でリンクするため、`makepart.mk` には書きません。
     - Linux: `LDFLAGS += -Wl,-z,origin -Wl,-rpath,'$$ORIGIN'` (`libcplat.so` を同じディレクトリから解決する) と、`LDFLAGS += -Wl,--version-script="$(CURDIR)/exports.map"`。
 - `exports.map` は、公開する 9 つの関数の名前を明示し、ほかを `local: *;` にします。`cplat_ipc_*` の型の指定にしない理由は、内部の識別子 (`cplat_ipc_internal_*`) も同じ型に合うためです。
 - `app/cplat/prod/libsrc/makelocal.mk` の `SUBDIRS` に、`cplat` の後へ `cplat_ipc` を加えます。`SUBDIRS` を指定すると、その順に 1 つずつ処理します (`framework/makefw/docs/subfolder-compilation.md` の 88 行)。
@@ -590,10 +596,10 @@ Table: 内部の識別子の改名の例
 
 M5 の作業の後、M6 の後に、次の 2 つを行います。
 
-- **`ipcEndpointTest`**: `app/cplat/test/src/libcplat_ipcTest/ipcEndpointTest/` (`makefile`、`makepart.mk`、`ipcEndpointTest.cc`) を新設し、`prod/libsrc/cplat_ipc/ipc_endpoint.c` を `TEST_SRCS` に置きます。`makepart.mk` の形は、ほかの 6 つの単体テストと同じです (実ライブラリをリンクせず `mock_cplat` を使い、対象のソースが参照するほかの `cplat_ipc` のソースを `ADD_SRCS` に並べる)。ほかのテストの `ADD_SRCS` は変えません。
+- **`ipcEndpointTest`**: `app/cplat/test/src/libcplat_ipcTest/ipcEndpointTest/` (`makefile`、`makepart.mk`、`ipcEndpointTest.cc`) を新設し、`prod/libsrc/cplat_ipc/ipc_endpoint.c` を `TEST_SRCS` に置きます。`makepart.mk` の形は、ほかの 6 つの単体テストと同じです (実ライブラリをリンクせず `mock_cplat` と `mock_libc` を使い、対象のソースが参照するほかの `cplat_ipc` のソースを `ADD_SRCS` に並べる)。ほかのテストの `ADD_SRCS` は変えません。
     - 確かめる内容: `cplat_ipc_internal_endpoint_resolve` の名前の解決 (Linux の抽象名、Windows のソケットのパスと名前付きパイプの名前) の正常系、名前の長さの境界、引数の検査、`mock_cplat` による `cplat_snprintf` と `cplat_account_*` の失敗の注入。`cplat_ipc_internal_transport_get_ops` の通信方式ごとの結果。
     - 到達できない分岐は、テストのファイルの末尾に理由のコメントを置きます。
-- **`ws2_32` のリンクの指定**: `prod/libsrc/cplat_ipc/ipc_transport_unix_windows.c` の `#pragma comment(lib, "ws2_32.lib")` と、`makepart.mk` の 8 か所 (`prod/libsrc/cplat_ipc/makepart.mk`、`test/src/libcplat_ipcTest/` の 6 つ、`test/src/integration/ipc/ipcIntegrationTest/makepart.mk`) の `LIBS += ws2_32` を削除します。`ws2_32` は、libcplat 本体と同じく `prod/include/cplat/base/windows_sdk.h` の `#pragma comment(lib, "ws2_32.lib")` でリンクします。
+- **`ws2_32` のリンクの指定**: `prod/libsrc/cplat_ipc/ipc_transport_unix_windows.c` の `#pragma comment(lib, "ws2_32.lib")` を削除します。`ws2_32` は、libcplat 本体と同じく `prod/include/cplat/base/windows_sdk.h` の `#pragma comment(lib, "ws2_32.lib")` でリンクし、`cplat_ipc` とそのテストの `makepart.mk` には `LIBS += ws2_32` を書きません。
 
 ### M6 OS から見える名前と電文の署名の値の変更
 
@@ -613,7 +619,8 @@ Table: OS から見える名前の変更
 
 - `<uid>`、`<hash>`、`<ns>`、`<inst>`、`<target>` は、それぞれ実効ユーザーの uid、FNV-1a の 64 ビットのハッシュ (16 桁の 16 進)、名前空間、インスタンス名、宛先名です。
 - 既定の名前空間の Linux の抽象名は、`pos-u1000-pos-default-` (22 バイト) から `cplat-ipc-u1000-cplat-ipc-default-` (34 バイト) になり、宛先名に使える長さが 12 バイト短くなります。上限 (107 バイト) は変えません。
-- 移すテスト (M8) が名前空間に明示している `"pos"` (9 つのファイルの 10 か所) は、既定の名前空間と同じ `"cplat-ipc"` へ替えます。テスト専用の名前空間は設けません。対象は、`ipcClientTest.cc` の 322 行、`ipcServerTest.cc` の 289 行、`ipcServerApiTest.cc` の 122 行、`ipcServerEventTest.cc` の 644 行、`ipcTransportUnixWindowsTest.cc` の 153 行、`ipcIntegrationTest.cc` の 65 行と 87 行、`ipcIntegrationBackendTest.cc` の 117 行、`ipcIntegrationLinuxRawTest.cc` の 92 行、`ipcIntegrationWindowsRawTest.cc` の 204 行です。名前の期待値 (`ipcIntegrationTest.cc` の 73 行の `"pos-u"`、`ipcIntegrationLinuxRawTest.cc` の 49 行の `"pos-c-..."` など) と、名前の形を説明するコメントも合わせて替えます。
+- 移すテスト (M8) が名前空間に明示している `"pos"` (9 つのファイルの 11 か所) は、既定の名前空間と同じ `"cplat-ipc"` へ替えます。テスト専用の名前空間は設けません。対象は、`ipcClientTest.cc` の 322 行、`ipcServerTest.cc` の 289 行、`ipcServerApiTest.cc` の 122 行、`ipcServerEventTest.cc` の 644 行、`ipcTransportUnixWindowsTest.cc` の 153 行と M5 で追加する `TooLongSocketPathIsRejectedBeforeMakedirs`、`ipcIntegrationTest.cc` の 65 行と 87 行、`ipcIntegrationBackendTest.cc` の 117 行、`ipcIntegrationLinuxRawTest.cc` の 92 行、`ipcIntegrationWindowsRawTest.cc` の 204 行です。名前の期待値 (`ipcIntegrationTest.cc` の 73 行の `"pos-u"`、`ipcIntegrationLinuxRawTest.cc` の 49 行の `"pos-c-..."` など) と、名前の形を説明するコメントも合わせて替えます。
+- 移すテストが自分で作る一時ディレクトリの接頭辞 (7 か所: `ipcClientTest.cc` の `"pos_c_"`、`ipcServerTest.cc` の `"pos_s_"`、`ipcServerApiTest.cc` の `"pos_a_"`、`ipcTransportUnixWindowsTest.cc` の `"pos_uw_"`、`ipcIntegrationBackendTest.cc` の `"pos_u_"`、`ipcIntegrationLinuxRawTest.cc` の `"pos_raw_"`、`ipcIntegrationWindowsRawTest.cc` の `"pos_wraw_"`) を `cplat_ipc_` 接頭辞 (`"cplat_ipc_c_"` など) へ替えます。また、トランスポートのテストが直接組み立てるアドレス (3 か所: `ipcTransportUnixLinuxTestSupport.h` の `"pos-transport-test-%u-%u"`、`ipcTransportPipeTest.cc` の `"\\\\.\\pipe\\pos-transport-test-%u-%u"`、`ipcTransportPipeProtectionTest.cc` の `"\\\\.\\pipe\\pos-protection-test-%u-%u"`) を `cplat-ipc-` 接頭辞へ替えます。
 - この app のコマンドとテストが明示している名前空間 `"pos"` (`prod/src/cmd/orchestrator-*/main.c` の 4 か所、`orchestratorClientTest.cc`、`orchestrationE2ETest.cc`) は、この app の名前空間のため変えません。
 - `ipc.h` と `ipc_endpoint.c` の Doxygen コメントの名前の形の説明を、変更後の名前に合わせます。
 
@@ -684,9 +691,9 @@ Table: 移すテストと移動先
 - **`makepart.mk`** (6 つの単体テスト):
     - `TEST_SRCS` を `$(MYAPP_DIR)/prod/libsrc/cplat_ipc/<ファイル>.c` へ替えます。
     - `cplat_ipc` の内部関数は共有ライブラリの外に見えないため、テストが使うほかの `cplat_ipc` のソースを `ADD_SRCS` に並べます。`ipcServerTest` は、`ipc_endpoint.c` がすべてのトランスポートの操作の表を参照するため、実質的に残りの 7 つのソースが要ります。`ipcServerTest` は、`cplat_monotonic_time_now` に時刻や失敗を注入するため、libcplat の `deadline.c` も `ADD_SRCS` で取り込みます (M3 の `syncTest` などと同じ理由)。
-    - 実ライブラリ (`cplat_ipc`、`cplat`) はリンクせず、`LIBS += mock_cplat` (OS の API の失敗を注入するテストは `mock_libc` も) にします。`app/cplat/test/src/libcplatTest/account/accountLinuxTest/makepart.mk` と同じ形です。
+    - 実ライブラリ (`cplat_ipc`、`cplat`) はリンクせず、`LIBS += mock_cplat mock_libc` にします (testfw の置き換えのヘッダーが `TEST_SRCS` に常に適用されるため、`ipcEndpointTest` を含む 7 つの単体テストすべてで `mock_libc` を指定します)。`app/cplat/test/src/libcplatTest/account/accountLinuxTest/makepart.mk` と同じ形です。
     - `DEFINES += MOCK_CPLAT_ENABLE_CALLER` を指定します (確保の失敗を注入するテスト)。
-    - Windows では、`app/cplat/test/makepart.mk` がすべてのテストに `/DCPLAT_STATIC` を与えます。それに加えて `/DCPLAT_IPC_STATIC` と `LIBS += ws2_32` を指定します。
+    - Windows では、`app/cplat/test/makepart.mk` がすべてのテストに `/DCPLAT_STATIC` を与えます。それに加えて `/DCPLAT_IPC_STATIC` を指定します。`ws2_32` は `windows_sdk.h` の `#pragma comment(lib, "ws2_32.lib")` でリンクするため、`makepart.mk` には書きません。
 - **`ipcIntegrationTest`**:
     - 結合テストのため `TEST_SRCS` を宣言しません (`app/cplat/test/src/integration/hashtable/hashtableIntegrationTest/makepart.mk` と同じ)。`LIBS += cplat_ipc cplat` を指定します。
     - 内部関数 `cplat_ipc_internal_endpoint_resolve` を 2 か所で呼ぶため、`ADD_SRCS` に `ipc_endpoint.c` と、その参照を満たすソースを並べます。Windows では、`ADD_SRCS` のソースのために `/DCPLAT_IPC_STATIC` を指定します。
@@ -733,11 +740,11 @@ Table: 移すテストと移動先
 - **オーケストレーターの公開ヘッダー**: `prod/include/process_orchestration/orchestrator.h` の 31 行の `#include <process_orchestration/ipc.h>` を `#include <cplat/ipc/ipc.h>` へ替え、`pos_ipc_*` の 12 か所を改名します。228 行と 239 行の `@ref pos_ipc_scope` と `@ref pos_ipc_backend` は、この app の Doxygen の入力の外の記号を指すため、`@ref` を使わずにバッククォートの表記 (`` `cplat_ipc_scope` ``) にします。
 - **オーケストレーターのソース**: `prod/libsrc/process_orchestration/orchestrator/` の 20 か所の `pos_ipc_*` を改名します。`pos_orch_*` は変えません。
 - **コマンド**:
-    - `prod/src/cmd/` の 65 か所の `pos_ipc_*` と、`#include <process_orchestration/ipc.h>` の 12 行を改名します。
+    - `prod/src/cmd/` の 65 か所の `pos_ipc_*` と、`#include <process_orchestration/ipc.h>` の 4 行を改名します (`orchestrator-parent/main.c` の `#include <process_orchestration/ipc_transport.h>` 1 行は下のとおりです)。
     - `prod/src/cmd/makepart.mk` の `LIBS += process_orchestration cplat` に `cplat_ipc` を加えます (`LIBS += process_orchestration cplat_ipc cplat`)。
     - `prod/src/cmd/orchestrator-parent/main.c` の 14 行の `#include <process_orchestration/ipc_transport.h>` を `#include <cplat/clock/deadline.h>` へ替え、`pos_ipc_deadline`、`pos_ipc_deadline_from_timeout`、`pos_ipc_deadline_remaining` (720、761、773、880、884、931 行) を、`cplat_deadline`、`cplat_deadline_from_timespan`、`cplat_deadline_remaining` へ替えます。
 - **テスト**:
-    - `test/src/libprocess_orchestrationTest/orchestratorClientTest/` の 253 か所と、`test/src/integration/orchestrationE2ETest/` の 61 か所の `pos_ipc_*` を改名します。
+    - `test/src/libprocess_orchestrationTest/orchestratorClientTest/` の 76 か所と、`test/src/integration/orchestrationE2ETest/` の 11 か所の `pos_ipc_*` を改名します (いずれも `pos_ipc` と `POS_IPC` の出現を大小文字を区別せずに数えた数)。
     - 両方の `makepart.mk` の `LIBS` に `cplat_ipc` を加えます (`process_orchestration cplat_ipc cplat` の順)。
     - `orchestrator_client.c` の確保の失敗の注入 (`mock_libc`) は変えません。
 - **実行時の配置**: M7 のとおりです。
@@ -798,11 +805,6 @@ Table: この app の `docs/verification-guide.md` の節の移し先
 - `ipc_transport_unix_windows.c` の 1144 行の `see: docs/verification-guide.md の「Windows の AF_UNIX の接続相手の確認」` は、移した後のソースで、cplat の手順書 (`docs/ipc-manual-verification.md`) の該当の節を指す記載に替えます。
 - `app/cplat/docs/README.md` の手順書の一覧には、この案件では加えません。cplat の作業ツリーにある別の案件の未コミットの変更と衝突させないためです (「並行する案件との関係とコミットの順序」)。
 
-#### スキル
-
-- `create-mock-cplat-mock` スキルの正本 `app/cplat/.agents/skills/create-mock-cplat-mock/SKILL.md` に、呼び出し元の情報を渡す確保の関数 (`mock_cplat_<関数>_caller`) は `MOCK_WEAK_IMPL` を使わない通常の関数であり、詳細は `app/cplat/docs/mock-cplat-guideline.md` を参照することを、1 文で加えます。
-- 変更の後、`app/general/docs/skill-sync.md` の「追加と更新」の手順に従い、frontmatter を検証してから、ルートで `make skills` を実行します。ルートの `.agents/skills/create-mock-cplat-mock` と `.claude/skills/create-mock-cplat-mock` (Linux では正本へのシンボリック リンク) が、変更後の正本を指すことを確かめます。生成されたルート側のファイルは、手で変えません。
-
 #### チート シート
 
 - `app/cplat/docs/api-cheatsheet.md` の「独自機能 API」に「プロセス間通信 (ipc)」の節を加え、9 つの関数と、公開ヘッダー、リンクするライブラリ (`cplat_ipc`)、実行時の配置の選択 (M7) を記載します。「公開関数名の補助索引」(1168 行) にも加えます。
@@ -861,7 +863,7 @@ Table: 書き込み先のファイル (修正の段階、ルートのリポジ�
 | `test/src/libprocess_orchestrationTest/ipcWinSecurityTest/makepart.mk` | 変更 | F1、F6 |
 | `test/src/libprocess_orchestrationTest/orchestratorClientTest/makepart.mk` | 変更 | F1 |
 | `test/src/libprocess_orchestrationTest/ipcTransportPipeTest/makepart.mk` | 変更 | F1、F6 |
-| `test/src/libprocess_orchestrationTest/ipcUnitTest/makepart.mk` | 新設 | F1 |
+| `test/src/integration/ipcIntegrationTest/makepart.mk` | 新設 | F1 |
 | `test/src/integration/orchestrationE2ETest/makepart.mk` | 新設 | F1 |
 | `prod/libsrc/process_orchestration/ipc/ipc_transport_pipe_windows.c` | 変更 | F2、F4、F6 |
 | `prod/libsrc/process_orchestration/ipc/ipc_transport_unix_windows.c` | 変更 | F3、F4、F6 |
@@ -873,7 +875,7 @@ Table: 書き込み先のファイル (修正の段階、ルートのリポジ�
 | `test/src/libprocess_orchestrationTest/ipcTransportPipeTest/ipcTransportPipeTest.cc` | 変更 | F2、F6 |
 | `test/src/libprocess_orchestrationTest/ipcTransportUnixWindowsTest/ipcTransportUnixWindowsTest.cc` | 変更 | F3、F6 |
 | `test/src/libprocess_orchestrationTest/ipcWinSecurityTest/ipcWinSecurityTest.cc` | 変更 | F6 |
-| `test/src/libprocess_orchestrationTest/ipcUnitTest/ipcUnitTest.cc` | 変更 | F4 |
+| `test/src/integration/ipcIntegrationTest/ipcIntegrationLinuxRawTest.cc`、`ipcIntegrationWindowsRawTest.cc` | 変更 | F4 |
 | `test/src/libprocess_orchestrationTest/ipcServerTest/ipcServerTest.cc` | 変更 | F4、F5、F6 |
 | `test/src/libprocess_orchestrationTest/ipcServerTest/ipc_server.inject.c`、`ipc_server.inject.h` | 変更 (必要な場合) | F4、F5 |
 | `test/src/libprocess_orchestrationTest/ipcClientTest/ipcClientTest.cc` | 変更 | F5、F6 |
@@ -912,7 +914,7 @@ Table: 書き込み先のファイル (移設の段階、app/cplat)
 | `test/libsrc/mock_cplat/crt/mock_cplat_*_caller.cc` (6 ファイル) | 新設 | M1 |
 | `test/libsrc/mock_cplat/clock/mock_cplat_*.cc` (5 ファイル) | 新設 | M3 |
 | `docs/mock-cplat-guideline.md` | 変更 | M1 |
-| `.agents/skills/create-mock-cplat-mock/SKILL.md` | 変更 | M10 |
+| `.agents/skills/create-mock-cplat-mock/SKILL.md` | 変更 | M1 |
 | `prod/include/cplat/clock/deadline.h` | 新設 | M3 |
 | `prod/include/cplat/clock/clock.h` | 変更 | M3 |
 | `prod/include/cplat.h` | 変更 (`#include` の追加と、`@defgroup CPLAT_IPC` のコメント) | M3、M4 |
@@ -990,7 +992,7 @@ Table: 書き込み先のファイル (移設の段階、ルートのリポジ�
 ### 修正の段階
 
 - **着手の前提**: 案件 261205-makefw-windows-long-path と 261205-blank-line-migration の完了とコミットの後に着手します。
-- **`test/src/libprocess_orchestrationTest/ipcUnitTest/ipcUnitTest.cc`**: 案件 porter-test-diagnostics が、このファイルのテストのスイート名を直し (`IpcBackendTest` を `ipcBackendTest`、`IpcLinuxRawTest` を `ipcLinuxRawTest`)、同じディレクトリの 3 本 (`ipcUnitTest.cc`、`ipcBackendTest.cc`、`ipcLinuxRawTest.cc`) に分割します。porter-test-diagnostics のコミットを先にし、この案件は、分割の後のファイルを編集します。この文書が `ipcUnitTest.cc` と書いている F4 のテストは、分割の後は、対象のスイートを収めるファイル (Linux の既存のテストは `ipcLinuxRawTest.cc`) に加えます。`makepart.mk` の新設 (F1) は、ディレクトリの単位のため、分割の影響を受けません。
+- **`test/src/integration/ipcIntegrationTest/`**: 案件 porter-test-diagnostics によるテストのスイート名の修正と分割の後の構成 (`ipcIntegrationTest.cc`、`ipcIntegrationBackendTest.cc`、`ipcIntegrationLinuxRawTest.cc`、`ipcIntegrationWindowsRawTest.cc`) を前提とし、porter-test-diagnostics のコミットの後に編集します。F4 のテストは、`ipcIntegrationLinuxRawTest.cc` と `ipcIntegrationWindowsRawTest.cc` を対象とします。`makepart.mk` の新設 (F1) は、ディレクトリの単位のため、分割の影響を受けません。
 - **テストの確認のタグ**: 案件 test-tag-placement が、確認のタグの置き場所の規則を変え、既存のテストのタグを一括で移します (`EXPECT_CALL` と `ON_CALL` のタグを含む)。この案件が追加・変更するテストは、test-tag-placement のコミットの後に書き、新しい規則に従います。
 - **framework/testfw**: testfw への書き込みは、(1) 261204-managed-system、(2) porter-test-diagnostics、(3) test-tag-placement、(4) test-hang-and-bin-test-skip、(5) service-dispatcher-testfw-mock の後に、この案件の mock の追加を行います。最後に置く理由は、この案件の追加が新しい mock の 2 つだけで、ほかの案件の変更に依存されないことと、ほかの案件が同じファイルを変更した後の内容へ足すほうが、衝突の解消が要らないことです。`include/mock_windows.h` をほかの案件が変更する場合は、そのコミットの後の内容に対して追加します。
 - **app/cplat**: 修正の段階は cplat に書き込まないため、cplat へ書き込む案件のコミットの順序を待ちません。ただし、テストは `libcplat` と `mock_cplat` をリンクします。ほかの案件が `mock_cplat.h` を変更した場合は、cplat を作り直してから、この app をテストします。cplat の make とこの app の make は、直列に行います。
@@ -1073,17 +1075,17 @@ Table: 受入条件と検証の手段 (修正の段階)
 
 | ID | 受入条件 | 検証の手段 |
 | --- | --- | --- |
-| AC-01 | `test/makepart.mk` に実ライブラリ (`process_orchestration`、`cplat`) の指定がなく、`ipcTransportPipeWindowsTest/makepart.mk` に `filter-out` がない | Linux (ファイルの検索) |
+| AC-01 | `test/makepart.mk` に実ライブラリ (`process_orchestration`、`cplat`) の指定がなく、`ipcTransportPipeTest/makepart.mk` に `filter-out` がない | Linux (ファイルの検索) |
 | AC-02 | Linux で、9 つのテストのディレクトリがすべてリンクでき、テストが合格する | Linux |
-| AC-03 | Windows で、9 つのテストのディレクトリがすべてリンクでき、テストが合格する。`ipcTransportPipeWindowsTest` の実行体が `libcplat.dll` をインポートしない (`dumpbin /imports`) | Windows |
-| AC-04 | パイプのインスタンスの作成の失敗を注入すると、受け付けが止まり、次の `reactor_wait` で再開されて、その後の接続を受け付ける。既存の接続は維持される | Windows (`ipcTransportPipeWindowsTest`) |
-| AC-05 | `PostQueuedCompletionStatus` の失敗を注入した場合も、AC-04 と同じく回復する | Windows (`ipcTransportPipeWindowsTest`) |
-| AC-06 | 受け付けが止まっている状態で `reactor_drain` を開始すると、受け付けを再開せず、期限内に完了する | Windows (`ipcTransportPipeWindowsTest`) |
+| AC-03 | Windows で、9 つのテストのディレクトリがすべてリンクでき、テストが合格する。`ipcTransportPipeTest` の実行体が `libcplat.dll` をインポートしない (`dumpbin /imports`) | Windows |
+| AC-04 | パイプのインスタンスの作成の失敗を注入すると、受け付けが止まり、次の `reactor_wait` で再開されて、その後の接続を受け付ける。既存の接続は維持される | Windows (`ipcTransportPipeTest`) |
+| AC-05 | `PostQueuedCompletionStatus` の失敗を注入した場合も、AC-04 と同じく回復する | Windows (`ipcTransportPipeTest`) |
+| AC-06 | 受け付けが止まっている状態で `reactor_drain` を開始すると、受け付けを再開せず、期限内に完了する | Windows (`ipcTransportPipeTest`) |
 | AC-07 | `SIO_AF_UNIX_GETPEERPID` の `WSAIoctl` の失敗を注入すると、クライアントの接続が `CPLAT_ERR_UNSUPPORTED` で失敗し、詳細エラーに WSA のエラー番号が残る。サーバー側は、その接続を閉じて受け付けを続ける | Windows (`ipcTransportUnixWindowsTest`) |
 | AC-08 | 相手が別のユーザーの場合の結果コードが `CPLAT_ERR_PERMISSION_DENIED` のまま変わらない | Windows (`ipcTransportUnixWindowsTest`、`ipcWinSecurityTest`) |
 | AC-09 | `ipc.h` の Doxygen コメント、`docs/functional-spec/ipc.md` の「前提と制約」、`docs/verification-guide.md` が、仕様の F3 のとおりに更新されている。`check_functional_spec.py` と `text_style_jp.py --dry-run` に指摘がない | Linux |
-| AC-10 | Linux で、版の異なる要求の全体を送ったクライアントが、版の不一致の応答を受け取り、その後に切断を観測する | Linux (`ipcUnitTest`) |
-| AC-11 | Windows の Unix ドメイン ソケットと名前付きパイプのそれぞれで、版の異なる要求の全体を送ったクライアントが、版の不一致の応答を受け取る | Windows (`ipcUnitTest`) |
+| AC-10 | Linux で、版の異なる要求の全体を送ったクライアントが、版の不一致の応答を受け取り、その後に切断を観測する | Linux (`ipcIntegrationTest`) |
+| AC-11 | Windows の Unix ドメイン ソケットと名前付きパイプのそれぞれで、版の異なる要求の全体を送ったクライアントが、版の不一致の応答を受け取る | Windows (`ipcIntegrationTest`) |
 | AC-12 | 版の不一致の応答の後、相手が閉じない接続が、`io_timeout` の経過で閉じられ、スロットが解放される | Linux (`ipcServerTest`) |
 | AC-13 | `ipcServerTest`、`ipcClientTest`、`orchestratorClientTest`、`ipcTransportUnixLinuxTest` の対象のソースで、未到達の条件がないか、残る条件のすべてに、到達できない理由のコメントがある | Linux (gcov と gcovr) |
 | AC-14 | F1 から F6 の前からあるテストが、期待値を変えずに合格する。例外は、`WSAIoctl` の失敗の結果コードを確かめる既存のテスト (F3) と、確保の失敗の注入先を `mock_cplat` へ変えたテスト (F6。注入の値と確認の内容は変えない) だけ | Linux、Windows |
@@ -1106,9 +1108,9 @@ Table: 受入条件と検証の手段 (移設の段階)
 | ID | 受入条件 | 検証の手段 |
 | --- | --- | --- |
 | AC-22 | `mock_cplat` に 6 つの `mock_cplat_<関数>_caller` と、対応する `MOCK_METHOD` がある。既存の確保の関数の `MOCK_METHOD` のシグネチャに差分がない。`MOCK_CPLAT_ENABLE_CALLER` を定義しない cplat の既存のテストが、テストを変えずに合格する。`create-mock-cplat-mock` スキルの正本に `*_caller` の扱いと参照先があり、`make skills` の後のルートの射影先が正本と一致する | Linux (差分の確認と、`mock_cplat` の確保の関数を使う cplat の局所テスト)、CI (ほかの app) |
-| AC-23 | 確保の失敗を注入する 6 つのテストが、`mock_cplat` の `*_caller` で、変更の前と同じ関数名と回数を注入し、変更の前と同じ件数以上のテストが合格する。Linux の実行体の `readelf -d` に `libcplat.so` がなく、Windows の実行体が `libcplat.dll` をインポートしない。移設の前 (M2) と移設の後 (M8) の両方で満たす | Linux、Windows |
+| AC-23 | 確保の失敗を注入する 6 つのテストが、`mock_cplat` の `*_caller` で、変更の前と同じ関数名と回数を注入し (M5 でアカウントの取得の失敗の注入へ書き直す `ipcWinSecurityTest` の 2 件を除く 29 か所: `fail_nth_calloc` 23 か所、`cplat_calloc_caller` の `EXPECT_CALL` 2 か所、`fail_nth_malloc` 4 か所)、変更の前と同じ件数以上のテストが合格する。Linux の実行体の `readelf -d` に `libcplat.so` がなく、Windows の実行体が `libcplat.dll` をインポートしない。移設の前 (M2、31 か所) と移設の後 (M8、M5 適用後は 29 か所) の両方で満たす | Linux、Windows |
 | AC-24 | 確保の注入の補助関数 (`record_free`、`fail_nth_calloc`、`fail_nth_malloc`) の定義が、共通のテストのヘッダーの 1 か所だけにある | Linux (ファイルの検索) |
-| AC-25 | M2 の完了の時点で、AC-13 と AC-20 を満たす。F5 で残った、cplat の関数の失敗を要する 14 の分岐に、テストがあるか、到達できない理由のコメントがある | Linux (gcov と gcovr、ファイルの検索) |
+| AC-25 | M2 の完了の時点で、AC-13 と AC-20 を満たす。F5 で残った、cplat の関数の失敗を要する 13 の分岐に、テストがあるか、到達できない理由のコメントがある | Linux (gcov と gcovr、ファイルの検索) |
 | AC-26 | `cplat/clock/deadline.h` に、`cplat_deadline` (`no_wait` のメンバーを持ち、大きさが 24 [byte]) と 5 つの関数が Doxygen コメントつきで宣言され、`deadlineTest` が両 OS で合格する。`deadlineTest` で、時間幅 0 の期限の作成と残り時間の計算が時計を読まないことと、残り時間のミリ秒が `INT32_MAX` で飽和することを確かめている。`mock_cplat`、`exportTest` の `CPLAT_EXPORT_TABLE_COMMON`、`api-cheatsheet.md`、`clock.md` に 5 つの関数 (機能仕様は要件) が反映されている | Linux、Windows |
 | AC-27 | `ipc_deadline.c` がなく、`pos_ipc_deadline` と期限の内部関数の識別子が残っていない。`cplat_ipc` と `orchestrator-parent/main.c` が M3 の公開関数を使い、`main.c` が IPC の内部ヘッダーを取り込まない | Linux (ファイルの検索)、Linux と Windows (`orchestrationE2ETest`) |
 | AC-28 | `libcplat_ipc.so` と `libcplat_ipc.dll` が `app/cplat/prod/lib/` にできる。Linux の公開シンボルが 9 つの関数だけで、`RPATH` が `$ORIGIN` である。`libcplat_ipcTest/exportTest` が両 OS で合格する | Linux (`nm -D`、`readelf -d`)、Windows |
