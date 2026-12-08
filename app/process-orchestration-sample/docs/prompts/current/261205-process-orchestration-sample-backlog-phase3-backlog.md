@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-08 06:00:32 JST
-最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt
+最終更新日時: 2026-12-08 10:10:21 JST
+最終更新エージェント: kiro-cli claude-opus-5.5 / セッション ID: sess_91a7dd81-df50-477e-8f7a-86de18b2fd74
 稼働 OS: Linux (WSL)
 上流文書: `261205-process-orchestration-sample-backlog-phase3-overview.md` (全体管理文書)、`261205-process-orchestration-sample-backlog-phase3-design.md` (最終仕様)、`261205-process-orchestration-sample-backlog-phase3-discussion.md` (検討用 Markdown)、`261205-process-orchestration-sample-backlog-phase3-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
 下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。
@@ -27,11 +27,12 @@
 
 | 課題 ID | 題名 | 区分 | 優先度 / 影響度 | 状態 |
 | --- | --- | --- | --- | --- |
-| [BL-001](#bl-001-cplat-に待機の期限を計算する公開関数がない) | cplat に待機の期限を計算する公開関数がない | 検討時見送り | 低 | 対応予定 (移設の段階で解消する。LADR-008) |
+| [BL-001](#bl-001-cplat-に待機の期限を計算する公開関数がない) | cplat に待機の期限を計算する公開関数がない | 検討時見送り | 低 | 対応予定 (移設の段階で、公開関数の追加と cplat の内部の wait_deadline.h の統合により解消する。LADR-008) |
 | [BL-002](#bl-002-cplat-に別のプロセスや接続相手のアカウントを取得する公開関数がない) | cplat に別のプロセスや接続相手のアカウントを取得する公開関数がない | 検討時見送り | 中 | 未着手 |
 | [BL-003](#bl-003-cplat-に所有者だけに許可するセキュリティ属性を作る公開関数がない) | cplat に所有者だけに許可するセキュリティ属性を作る公開関数がない | 検討時見送り | 低 | 未着手 |
 | [BL-011](#bl-011-確保の失敗の注入を-mock_cplat-へ移す方式が決まらない-f6) | 確保の失敗の注入を mock_cplat へ移す方式が決まらない (F6) | 作業中摘出 | 中 | 未着手 |
 | [BL-012](#bl-012-事前の条件で値が常に決まる製品のソースの条件) | 事前の条件で値が常に決まる製品のソースの条件 | 作業中摘出 | 低 | 未着手 |
+| [BL-013](#bl-013-mock_cplat_ipc-の実行時の委譲を確かめていない) | mock_cplat_ipc の実行時の委譲を確かめていない | 検討時見送り | 低 | 未着手 |
 
 ## BL-001 cplat に待機の期限を計算する公開関数がない
 
@@ -148,3 +149,40 @@
 ### 推奨される対応策
 
 - **恒久対応案**: 移設の段階で `cplat_ipc` へ移す際に、各条件を消すか、表明 (assert) に変えるか、移植性のために残すかを決めます。
+
+## BL-013 mock_cplat_ipc の実行時の委譲を確かめていない
+
+### 概要と問題点
+
+- **現状の事象**: 移設の段階 (最終仕様の M8) で、`cplat_ipc` の公開の 9 つの関数の mock ライブラリ `mock_cplat_ipc` (`app/cplat/test/libsrc/mock_cplat_ipc/`、`app/cplat/test/include/mock_cplat_ipc.h`) を新設します。既定の動作は、`mock_cplat` と同じく、実 `libcplat_ipc` を動的に開いて関数を解決し、委譲することです。この案件では、両 OS でライブラリがビルドできることだけを確かめ、実行時の委譲は確かめません。`mock_cplat_ipc` をリンクするテストがないためです。移す 6 つの単体テストは `cplat_ipc` のソースを取り込んで `mock_cplat` を使い、`ipcIntegrationTest`、`libcplat_ipcTest/exportTest`、この app の `orchestratorClientTest` と `orchestrationE2ETest` は実ライブラリをリンクします。
+- **本来あるべき姿**: `mock_cplat_ipc` を使うテストで、未注入の場合に 9 つの関数が実 `libcplat_ipc` へ委譲されることと、`EXPECT_CALL` で差し替えられることが、両 OS で確かめられていること。
+
+### 経緯と見送り理由
+
+- **摘出契機**: 前提検討時に見送り (簡易 ADR の LADR-009)。
+- **今回の見送り理由**: 確認のためだけのテストは設けません。ユーザーの補足「むやみにテストを増やすことは歓迎されない。最終的にサンプルを作成した場合は、そのテストで呼び出すことになる。」に従い、実行時の委譲の確認は、`mock_cplat_ipc` を使う将来の利用側のテストに委ねます。
+- **継続作業での経緯と対処**: 未着手。
+
+### 影響範囲とリスク
+
+- **影響対象**: `app/cplat/test/libsrc/mock_cplat_ipc/` の real delegate と関数ラッパー、`app/cplat/test/include/mock_cplat_ipc.h` の `MOCK_CPLAT_IPC_LINK_IMPL`。`mock_cplat_ipc` を最初に使うテスト。
+- **放置した場合のリスク**: 動的に解決する関数の名前の誤り、共有ライブラリの名前の誤り、Windows の `MOCK_CPLAT_IPC_LINK_IMPL` の登録の漏れは、ビルドでは見つかりません。最初に `mock_cplat_ipc` を使うテストで、実行時の終了 (シンボルを解決できない) や、MSVC で弱リンクの実装が取り込まれないことによる委譲の失敗として現れます。原因が利用側のテストではなく mock にあることの切り分けに、手間がかかります。
+
+### 推奨される対応策
+
+- **恒久対応案**: `mock_cplat_ipc` を使う最初のテスト (`cplat_ipc` を使うサンプルの単体テストなど) を作る案件で、そのテストの中で 9 つの関数の既定の委譲と差し替えを確かめます。確かめる観点は、`app/cplat/docs/mock-cplat-guideline.md` の「変更時の確認」と同じです。
+- **参考情報**: `261205-process-orchestration-sample-backlog-phase3-design.md` の M8 の「mock_cplat_ipc」と AC-38、`app/cplat/docs/mock-cplat-guideline.md`。
+
+### 着手前の調査 (2026-12-08)
+
+移設の段階の最終仕様の作成の時点での、読み取りの調査です (ルート 3a53557c、`app/cplat` d636e2fa の作業ツリー)。`mock_cplat_ipc` はまだ実装していません。
+
+- **前提の確認結果**: `app/cplat/docs/mock-cplat-guideline.md` の「既定動作」は、実シンボルを `resolveSharedSymbolOrExit()` で解決し、開けない場合やシンボルが見つからない場合は標準エラーへ理由を出して終了すると定めています。「Windows のリンク保持」は、real delegate から直接参照されない関数を `MOCK_CPLAT_LINK_IMPL` に登録すると定めています。`mock_cplat_ipc` も同じ形にするため、同じ種類の誤りがビルドでは見つからないという前提は成り立ちます。
+- **対策の選択肢**:
+    - 案 A: `mock_cplat_ipc` を使う最初の利用側のテストの中で、委譲と差し替えを確かめる。確認のためだけのテストを増やしません。
+    - 案 B: `app/cplat/test/src/libcplat_ipcTest/` に、`mock_cplat_ipc` の委譲と差し替えだけを確かめる小さなテストを設ける。cplat の中で確認が完結しますが、テストが増えます。
+- **推奨案**: 案 A。見送りの理由 (確認のためだけのテストを増やさない) と一致します。利用側のテストが長く現れない場合は、案 B を改めて検討します。
+- **着手前に確認する事項**:
+    - 最初の利用側のテストをどの案件で作るか。
+    - 利用側のテストで、9 つの関数のすべての既定の委譲を確かめるか、そのテストが使う関数だけにするか。
+- **検証の環境と方法**: Linux (WSL) と Windows 側のセッションで、利用側のテストの `make` と `make test` を実行します。Windows では、`MOCK_CPLAT_IPC_LINK_IMPL` に登録した関数の弱リンクの実装が実行体に取り込まれていることを、テストの委譲の結果で確かめます。専用の実機、管理者権限、別ユーザーは不要です。
