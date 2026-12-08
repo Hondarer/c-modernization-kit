@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-07 09:30:00 JST
+最終更新日時: 2026-12-08 12:05:32 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt
 稼働 OS: Linux (WSL)
 上流文書: `261130-consumable-backlog-items-phase2-overview.md` (全体管理文書)、`261130-consumable-backlog-items-phase2-discussion.md` (検討用 Markdown)、`261130-consumable-backlog-items-phase2-lightadr.md` (簡易 ADR)、`261130-consumable-backlog-items-phase2-design.md` (最終仕様)。いずれも削除されている場合があります。
@@ -28,8 +28,8 @@
 | BL-002 | porterSendRecvTest の tcp_allocation_failure_test.cc のファイル名とスイート名が lowerCamelCase でない | 作業中摘出 | 低 | 対応済み (継続案件 261205-porter-test-diagnostics) |
 | BL-003 | Windows で inject ファイルやフィルター ファイルを削除しても、古いコピーが使われ続ける可能性がある (makefw の案件へ移管) | 過去 backlog からの転記 | 低 | 移管先で対策済み (makefw df3c627、記録 8eb591d) |
 | BL-004 | 確認のタグを行末に置く規則のため、120 桁を超える確認の文が不自然に折り返される | 作業中摘出 | 低 | 対応済み (継続案件 261205-test-tag-placement) |
-| BL-005 | string-catalog-filter-sampleTest の worker_stops_when_wait_fails は、mock が呼び出しを横取りしないと終わらない | 作業中摘出 | 中 | 対応中 (継続案件 261205-test-hang-and-bin-test-skip) |
-| BL-006 | Windows の bin-test で、環境に依存するスキップが想定外のスキップとして失敗に数えられる | 作業中摘出 | 低 | 対応中 (継続案件 261205-test-hang-and-bin-test-skip) |
+| BL-005 | string-catalog-filter-sampleTest の worker_stops_when_wait_fails は、mock が呼び出しを横取りしないと終わらない | 作業中摘出 | 中 | 対応済み (継続案件 261205-test-hang-and-bin-test-skip。第 3 ゲート待ち) |
+| BL-006 | Windows の bin-test で、環境に依存するスキップが想定外のスキップとして失敗に数えられる | 作業中摘出 | 低 | 対応済み (継続案件 261205-test-hang-and-bin-test-skip。第 3 ゲート待ち) |
 | BL-007 | BOM のない PowerShell のスクリプトが残っている | 作業中摘出 | 低 | 対策済み (継続案件 261205-makefw-windows-long-path) |
 | BL-008 | cjson、lua、sqlite の test が libsrc と src の順序を定めず、clean の直後の make -j で mock のライブラリのリンクに失敗する | 作業中摘出 | 低 | 対策済み (継続案件 261205-makefw-windows-long-path) |
 | BL-009 | Windows で一時ディレクトリのパスが長いと、testfw の test_long_add_srcs_keeps_recipes_short が MAX_PATH の制約で失敗する | 作業中摘出 | 中 | 対策済み (継続案件 261205-makefw-windows-long-path) |
@@ -137,7 +137,7 @@
 
 - **摘出契機**: この案件の段階 4 の検証で、string-catalog-sample の `make test` が止まり、原因を調べました。この案件の変更 (タグのコメントと clang-format) は、コメントと空白を除くとコードが同じです。
 - **今回の見送り理由**: テストの作りの変更で、この案件の対象の 11 件に含まれません。
-- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-test-hang-and-bin-test-skip` (全体管理文書 `261205-test-hang-and-bin-test-skip-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 2026-12-05 09:06 の回答で、方針を合意しました (簡易 ADR `261205-test-hang-and-bin-test-skip-lightadr.md` の LADR-001 と LADR-002)。このテストに見張りのスレッドと停止用の関数を加える対策と、testfw の実行スクリプトにテスト 1 件あたりの上限時間を設ける対策の、両方を行います。上限時間は既定で有効にし、変数で延長と無効化ができるようにします。 2026-12-05 に最終仕様 (`261205-test-hang-and-bin-test-skip-design.md`) を作成しました (状態: 対応中。第 2 ゲートの承認待ち)。確定した方針は、テストに上限時間 10 秒の見張りのスレッドを置き、inject に停止用の関数 `test_filter_sample_request_worker_stop()` を追加することと、testfw の `exec_test_c_cpp.sh` に変数 `TESTFW_TEST_TIMEOUT` (既定で 300 秒、0 で無効) による上限時間を設けることです。
+- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-test-hang-and-bin-test-skip` (全体管理文書 `261205-test-hang-and-bin-test-skip-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 2026-12-05 09:06 の回答で、方針を合意しました (簡易 ADR `261205-test-hang-and-bin-test-skip-lightadr.md` の LADR-001 と LADR-002)。このテストに見張りのスレッドと停止用の関数を加える対策と、testfw の実行スクリプトにテスト 1 件あたりの上限時間を設ける対策の、両方を行います。上限時間は既定で有効にし、変数で延長と無効化ができるようにします。 2026-12-05 に最終仕様 (`261205-test-hang-and-bin-test-skip-design.md`) を作成しました (状態: 対応中。第 2 ゲートの承認待ち)。確定した方針は、テストに上限時間 10 秒の見張りのスレッドを置き、inject に停止用の関数 `test_filter_sample_request_worker_stop()` を追加することと、testfw の `exec_test_c_cpp.sh` に変数 `TESTFW_TEST_TIMEOUT` (既定で 300 秒、0 で無効) による上限時間を設けることです。 2026-12-08 12:20 に対処を完了しました。テストの実行に上限時間 (既定 300 秒、`TESTFW_TEST_TIMEOUT_SEC`) を設け、上限を超えたテストを FAILED として記録して後続のテストを続けます (`framework/testfw`)。Linux の局所テストと、CI 47911256388 の Linux の bin-test、CI 47837139636 の Windows の bin-test で確かめました。
 
 ### 影響範囲とリスク
 
@@ -173,7 +173,7 @@
 
 - **摘出契機**: この案件の U11、U12、U18 の Windows 側の検証で見つかりました。どちらも、この案件で変えていないファイルで起きています。
 - **今回の見送り理由**: 以前からの問題で、この案件の対象の 11 件に含まれません。
-- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-test-hang-and-bin-test-skip` (全体管理文書 `261205-test-hang-and-bin-test-skip-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 2026-12-05 09:06 の回答で、方針を合意しました (簡易 ADR `261205-test-hang-and-bin-test-skip-lightadr.md` の LADR-003 から LADR-005)。`test_ident_batch.py` は、偽のコンパイルへ置き換えて `cc` への依存とスキップをなくします。シンボリック リンクのスキップは、`run-bin-tests.py` に権限に依存するスキップのタグを加え、手元では想定どおり、CI では失敗として扱います。受入には、Windows 側のセッションでの実行の確認を必須にします。着手は、案件 `261205-makefw-windows-long-path` の完了の後です。 2026-12-05 に最終仕様 (`261205-test-hang-and-bin-test-skip-design.md`) を作成しました (状態: 対応中。第 2 ゲートの承認待ち)。確定した方針は、`test_ident_batch.py` のコンパイルの行を偽のコンパイルへ置き換えることと、`run-bin-tests.py` に `[Privilege]` のタグ (環境変数 `CI` が空でなければ失敗、手元では想定どおり) を加え、`test_subprocedure_reports.py` と `app/general/bin_test/test_check_c_topdown.py` のシンボリック リンクのスキップに適用することです。
+- **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-test-hang-and-bin-test-skip` (全体管理文書 `261205-test-hang-and-bin-test-skip-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 2026-12-05 09:06 の回答で、方針を合意しました (簡易 ADR `261205-test-hang-and-bin-test-skip-lightadr.md` の LADR-003 から LADR-005)。`test_ident_batch.py` は、偽のコンパイルへ置き換えて `cc` への依存とスキップをなくします。シンボリック リンクのスキップは、`run-bin-tests.py` に権限に依存するスキップのタグを加え、手元では想定どおり、CI では失敗として扱います。受入には、Windows 側のセッションでの実行の確認を必須にします。着手は、案件 `261205-makefw-windows-long-path` の完了の後です。 2026-12-05 に最終仕様 (`261205-test-hang-and-bin-test-skip-design.md`) を作成しました (状態: 対応中。第 2 ゲートの承認待ち)。確定した方針は、`test_ident_batch.py` のコンパイルの行を偽のコンパイルへ置き換えることと、`run-bin-tests.py` に `[Privilege]` のタグ (環境変数 `CI` が空でなければ失敗、手元では想定どおり) を加え、`test_subprocedure_reports.py` と `app/general/bin_test/test_check_c_topdown.py` のシンボリック リンクのスキップに適用することです。 2026-12-08 12:20 に対処を完了しました。環境に依存するテストに `[Privilege]` の印を付け、CI ではスキップが起きないことを確かめました (CI 47837139636 の Windows、CI 47911256388 の Linux の bin-test で、スキップ 0 件)。
 
 ### 影響範囲とリスク
 

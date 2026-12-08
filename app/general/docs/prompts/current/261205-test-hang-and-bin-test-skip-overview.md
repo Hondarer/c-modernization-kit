@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-08 07:03:15 JST
+最終更新日時: 2026-12-08 12:06:05 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧 `261130-consumable-backlog-items-phase2-backlog.md` (BL-005、BL-006)。削除されている場合があります。
@@ -43,18 +43,18 @@
     - ✅ 3.1. `261205-test-hang-and-bin-test-skip-design.md` の作成 (CI の run 47219446999 の成果物から全テストの所要時間の最大値を集計し、既定の値として 300 秒を提示。対策元 backlog の状態を「対応中」へ更新)
     - ✅ 3.2. 最終仕様における受入条件と整合性の確認 (受入条件 AC-01 から AC-12 を、Linux の局所テスト、Windows 側のセッションへの依頼、CI に対応づけた。書き込み先のファイルと行番号を、ルート 5b6312c5、testfw ccd54c1、makefw c7c82ae の作業ツリーで確認)
     - ✅ 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート) (2026-12-07 08:25 にユーザーが対話で承認)
-- 🚫 4. 承認された最終仕様に従った作業の実施
+- ⚠️ 4. 承認された最終仕様に従った作業の実施
     - ✅ 4.1. BL-005: `app/string-catalog-sample/test/src/cmd/string-catalog-filter-sampleTest/` の `string-catalog-filter-sampleTest.cc`、`string-catalog-filter-sample.inject.c`、`string-catalog-filter-sample.inject.h` の変更 (見張りのスレッドと停止用の関数) (test-tag-placement のタグの移動の後に着手) (停止理由: test-tag-placement のタグの移動のコミット待ち (最終仕様の重なるファイルの順序)) (18:10 test-tag-placement のコミット (ルート e7972254) の後に着手。委譲 (kiro opus、ths1)) (18:19 委譲先が完了。見張りのスレッド (10 秒) と test_filter_sample_request_worker_stop() を追加。make test 3 件合格、.warn は空。WillOnce を一時的に外して 10 秒で失敗することを確認し (AC-02)、元に戻した)
     - ✅ 4.2. BL-005: testfw のテスト 1 件あたりの上限時間 (`framework/testfw/bin_internal/exec_test_c_cpp.sh`、.NET のテストの `framework/testfw/bin_internal/exec_test_dotnet.sh`、testfw の単体テスト `framework/testfw/bin_test/test_exec_timeout.py` の新設、`framework/testfw/docs/how-to-test.md`) (委譲先 kiro opus。testfw のコミットは test-tag-placement の後) (09:32 委譲先 (kiro opus) が完了し、統括がレビュー。TESTFW_TEST_TIMEOUT_SEC (既定 300、0 で無効)。test_exec_timeout.py 9 件、app/calc の addTest が合格。Windows の動作は 4.6 で確認。testfw のコミットは test-tag-placement の後)
     - ✅ 4.3. BL-006: `framework/makefw/bin_test/test_ident_batch.py` の偽のコンパイルへの置き換え (案件 `261205-makefw-windows-long-path` の完了後) (08:32 委譲先 (kiro auto) が完了。統括がレビューし、test_ident_batch.py の合格を確認)
     - ✅ 4.4. BL-006: 権限に依存するスキップのタグ (`app/general/bin_internal/run-bin-tests.py`、`app/general/bin_test/test_run_bin_tests_python.py`、`framework/testfw/bin_test/test_subprocedure_reports.py`、`app/general/bin_test/test_check_c_topdown.py`、`app/general/docs/workspace-agent-workflow.md`) (案件 `261205-makefw-windows-long-path` の完了後) (08:32 委譲先が完了。同じ形のスキップ 2 件目 (test_untracked_symbolic_link_is_excluded) にも適用 (最終仕様の洗い出しの方針どおり)。統括がレビューし、3 つの bin_test の合格を確認)
     - ✅ 4.5. 局所テスト (string-catalog-sample の `make test`、testfw の局所テスト、`make bin-test` の対象の群) と `.warn` の確認 (18:32 string-catalog-filter-sampleTest の make test 3 件合格、.warn は空 (4.1)。make bin-test (framework/testfw、framework/makefw、app/general) の 10 群がすべて PASSED (想定外のスキップ 0))
     - ⚠️ 4.6. Windows の確認 (Windows 側のセッションへの依頼による対象の `bin_test` の実行と、CI の Windows の bin-test と通常のテスト) (19:00 c-mod-win の報告: 権限のない Windows で makefw、testfw、app/general の bin-test がすべて PASSED、想定外のスキップ 0 (AC-10)。privilege skip は 3 件で、最終仕様の想定の 2 件より 1 件多い。増えた 1 件は、最終仕様の作成の後に案件 261205-c-checker-followup (1122439c) が追加した test_untracked_symbolic_link_is_excluded で、委譲先が同じ理由の [Windows] のタグを [Privilege] へ変えたもの (最終仕様の範囲を 1 行超える。第 3 ゲートで報告)。理由の文言の語尾の違い (できない、できません) は、最終仕様が元の文言を保つと定めたとおり。CI の bin-test (AC-03、04、11、13) は CI の枠が空き次第) (07:03 ローカルの ol10 のコンテナー (oracle-linux-10-wsl-build、GCC 14.3.1、ルート 5445de4a の複製、CI=true) で CI の Linux のジョブと同じ順に実行し、前段の検査、make、パス長、quicktest、bin-test (30 群) がすべて合格、内容のある .warn 0 (ipcClientTest の GCC 14 の警告は解消)。CI の Windows の bin-test は CI 47837139636 で合格済み。残りは CI での ol10 の確認)
-    - 🚫 4.7. 受入条件への適合確認 (07:03 CI 47911256388 (ルート 281657a5) の結果待ち (AC-03、04、11、13 の CI の確認)) ← **CURRENT**
+    - ✅ 4.7. 受入条件への適合確認 (07:03 CI 47911256388 (ルート 281657a5) の結果待ち (AC-03、04、11、13 の CI の確認)) (12:05 CI 47911256388 (281657a5): Linux の ol8、ol9、ol10 の bin-test が 30 グループすべて合格し、[Privilege] のスキップなし、警告なし。Windows はビルドとテストが成功したが、bin-test の途中でジョブが 6 時間の上限に達して取り消された (ビルドが 4 時間 43 分かかった)。Windows の bin-test は、THS を含む CI 47837139636 (06cf8cc2) で 35 グループすべて合格し、[Privilege] のスキップなし。その後の変更は ipcClientTest だけで、スクリプトに影響しない。AC-03、04、11、13 は合格)
     - ✅ 4.8. 簡易 ADR の最終確認 (00:52 LADR-001 から 005 の決定と実施を照合。LADR-004 の経緯に、最終仕様の列挙より 1 件多く [Privilege] を付けたことを記録。4.7 と 4.9 は CI 47837139636 の結果の後)
-    - ⏸️ 4.9. 残課題一覧の再構築と整理、対策元 backlog の最終状態の確定
-- ⏸️ 5. 成果物の承認の受付 (第 3 ゲート)
-    - ⏸️ 5.1. 成果物・検証結果・残課題の提示
+    - ✅ 4.9. 残課題一覧の再構築と整理、対策元 backlog の最終状態の確定 (12:06 残課題一覧を新設し整理済みにした (BL-001: CI の Windows のジョブが 6 時間の上限に近い。CI 47911256388 で発覚)。対策元 phase2 の BL-005、BL-006 を対応済みにした)
+- 🔄 5. 成果物の承認の受付 (第 3 ゲート)
+    - 🔄 5.1. 成果物・検証結果・残課題の提示 (12:06 第 3 ゲートの一括提示を待つ) ← **CURRENT**
     - ⏸️ 5.2. 対話セッションにおける成果物の承認の受付
 
 ## 対象と参照資料
