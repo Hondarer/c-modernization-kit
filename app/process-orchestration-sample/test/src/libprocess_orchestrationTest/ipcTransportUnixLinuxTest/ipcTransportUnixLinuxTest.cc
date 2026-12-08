@@ -233,13 +233,13 @@ TEST_F(ipcTransportUnixLinuxTest, ClientConnectConnAllocationFailure)
 {
     // Arrange
     open_listener(); // [サブ手順参照 名前=ipcTransportUnixLinuxTest.open_listener]
-    NiceMock<Mock_stdlib> mock_stdlib;
+    NiceMock<Mock_cplat> mock_cplat;
     AllocationRecord record;
 
     // Pre-Assert
-    fail_nth_calloc(mock_stdlib, "unix_linux_client_connect", 1, record);
-    // [Pre-Assert確認_異常系] - unix_linux_client_connect() の中の calloc() が 1 回以上呼び出されること。
-    // [Pre-Assert手順] - 1 回目の calloc() は NULL を返す。
+    fail_nth_calloc(mock_cplat, "unix_linux_client_connect", 1, record);
+    // [Pre-Assert確認_異常系] - unix_linux_client_connect() の中の cplat_calloc() が 1 回以上呼び出されること。
+    // [Pre-Assert手順] - 1 回目の cplat_calloc() は NULL を返す。
 
     // Act
     const int rc = ops_->client_connect(&resolved_, deadline_after_2s(), &client_, nullptr);
@@ -263,13 +263,13 @@ TEST_F(ipcTransportUnixLinuxTest, ClientConnectConnAllocationFailure)
 TEST_F(ipcTransportUnixLinuxTest, ListenerOpenListenerAllocationFailure)
 {
     // Arrange
-    NiceMock<Mock_stdlib> mock_stdlib;
+    NiceMock<Mock_cplat> mock_cplat;
     AllocationRecord record;
 
     // Pre-Assert
-    fail_nth_calloc(mock_stdlib, "unix_linux_listener_open", 1, record);
-    // [Pre-Assert確認_異常系] - unix_linux_listener_open() の中の calloc() が 1 回以上呼び出されること。
-    // [Pre-Assert手順] - 1 回目の calloc() は NULL を返す。
+    fail_nth_calloc(mock_cplat, "unix_linux_listener_open", 1, record);
+    // [Pre-Assert確認_異常系] - unix_linux_listener_open() の中の cplat_calloc() が 1 回以上呼び出されること。
+    // [Pre-Assert手順] - 1 回目の cplat_calloc() は NULL を返す。
 
     // Act
     const int rc = ops_->listener_open(&resolved_, nullptr, &listener_, nullptr);
@@ -286,13 +286,13 @@ TEST_F(ipcTransportUnixLinuxTest, ReactorCreateReactorAllocationFailure)
     // Arrange
     // [状態確認] - リスナーを開けること。
     ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
-    NiceMock<Mock_stdlib> mock_stdlib;
+    NiceMock<Mock_cplat> mock_cplat;
     AllocationRecord record;
 
     // Pre-Assert
-    fail_nth_calloc(mock_stdlib, "unix_linux_reactor_create", 1, record);
-    // [Pre-Assert確認_異常系] - unix_linux_reactor_create() の中の calloc() が 1 回以上呼び出されること。
-    // [Pre-Assert手順] - 1 回目の calloc() は NULL を返す。
+    fail_nth_calloc(mock_cplat, "unix_linux_reactor_create", 1, record);
+    // [Pre-Assert確認_異常系] - unix_linux_reactor_create() の中の cplat_calloc() が 1 回以上呼び出されること。
+    // [Pre-Assert手順] - 1 回目の cplat_calloc() は NULL を返す。
 
     // Act
     const int rc = ops_->reactor_create(listener_, 8U, &reactor_, nullptr);
@@ -308,13 +308,13 @@ TEST_F(ipcTransportUnixLinuxTest, ReactorCreateEntriesAllocationFailure)
     // Arrange
     // [状態確認] - リスナーを開けること。
     ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
-    NiceMock<Mock_stdlib> mock_stdlib;
+    NiceMock<Mock_cplat> mock_cplat;
     AllocationRecord record;
 
     // Pre-Assert
-    fail_nth_calloc(mock_stdlib, "unix_linux_reactor_create", 2, record);
-    // [Pre-Assert確認_異常系] - unix_linux_reactor_create() の中の calloc() が 2 回以上呼び出されること。
-    // [Pre-Assert手順] - 2 回目の calloc() (entries) は NULL を返す。
+    fail_nth_calloc(mock_cplat, "unix_linux_reactor_create", 2, record);
+    // [Pre-Assert確認_異常系] - unix_linux_reactor_create() の中の cplat_calloc() が 2 回以上呼び出されること。
+    // [Pre-Assert手順] - 2 回目の cplat_calloc() (entries) は NULL を返す。
 
     // Act
     const int rc = ops_->reactor_create(listener_, 8U, &reactor_, nullptr);
@@ -322,8 +322,10 @@ TEST_F(ipcTransportUnixLinuxTest, ReactorCreateEntriesAllocationFailure)
     // Assert
     EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc); // [確認_異常系] - 確保の失敗を CPLAT_ERR_OUT_OF_MEMORY で返すこと。
     EXPECT_EQ(nullptr, reactor_);           // [確認_異常系] - リアクターを返さないこと。
-    EXPECT_EQ(3U, record.allocated.size()); // [確認_異常系] - 失敗の前後で、ほかの 3 つの calloc() が成功していること。
-    // [確認_異常系] - 成功した calloc() の領域が、それぞれ 1 回ずつ解放されること。
+
+    // [確認_異常系] - 失敗の前後で、ほかの 3 つの cplat_calloc() が成功していること。
+    EXPECT_EQ(3U, record.allocated.size());
+    // [確認_異常系] - 成功した cplat_calloc() の領域が、それぞれ 1 回ずつ解放されること。
     EXPECT_TRUE(all_allocations_freed_once(record));
 }
 
@@ -333,13 +335,13 @@ TEST_F(ipcTransportUnixLinuxTest, ReactorCreatePollFdsAllocationFailure)
     // Arrange
     // [状態確認] - リスナーを開けること。
     ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
-    NiceMock<Mock_stdlib> mock_stdlib;
+    NiceMock<Mock_cplat> mock_cplat;
     AllocationRecord record;
 
     // Pre-Assert
-    fail_nth_calloc(mock_stdlib, "unix_linux_reactor_create", 3, record);
-    // [Pre-Assert確認_異常系] - unix_linux_reactor_create() の中の calloc() が 3 回以上呼び出されること。
-    // [Pre-Assert手順] - 3 回目の calloc() (poll_fds) は NULL を返す。
+    fail_nth_calloc(mock_cplat, "unix_linux_reactor_create", 3, record);
+    // [Pre-Assert確認_異常系] - unix_linux_reactor_create() の中の cplat_calloc() が 3 回以上呼び出されること。
+    // [Pre-Assert手順] - 3 回目の cplat_calloc() (poll_fds) は NULL を返す。
 
     // Act
     const int rc = ops_->reactor_create(listener_, 8U, &reactor_, nullptr);
@@ -347,8 +349,10 @@ TEST_F(ipcTransportUnixLinuxTest, ReactorCreatePollFdsAllocationFailure)
     // Assert
     EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc); // [確認_異常系] - 確保の失敗を CPLAT_ERR_OUT_OF_MEMORY で返すこと。
     EXPECT_EQ(nullptr, reactor_);           // [確認_異常系] - リアクターを返さないこと。
-    EXPECT_EQ(3U, record.allocated.size()); // [確認_異常系] - 失敗の前後で、ほかの 3 つの calloc() が成功していること。
-    // [確認_異常系] - 成功した calloc() の領域が、それぞれ 1 回ずつ解放されること。
+
+    // [確認_異常系] - 失敗の前後で、ほかの 3 つの cplat_calloc() が成功していること。
+    EXPECT_EQ(3U, record.allocated.size());
+    // [確認_異常系] - 成功した cplat_calloc() の領域が、それぞれ 1 回ずつ解放されること。
     EXPECT_TRUE(all_allocations_freed_once(record));
 }
 
@@ -358,13 +362,13 @@ TEST_F(ipcTransportUnixLinuxTest, ReactorCreatePollMapAllocationFailure)
     // Arrange
     // [状態確認] - リスナーを開けること。
     ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
-    NiceMock<Mock_stdlib> mock_stdlib;
+    NiceMock<Mock_cplat> mock_cplat;
     AllocationRecord record;
 
     // Pre-Assert
-    fail_nth_calloc(mock_stdlib, "unix_linux_reactor_create", 4, record);
-    // [Pre-Assert確認_異常系] - unix_linux_reactor_create() の中の calloc() が 4 回以上呼び出されること。
-    // [Pre-Assert手順] - 4 回目の calloc() (poll_map) は NULL を返す。
+    fail_nth_calloc(mock_cplat, "unix_linux_reactor_create", 4, record);
+    // [Pre-Assert確認_異常系] - unix_linux_reactor_create() の中の cplat_calloc() が 4 回以上呼び出されること。
+    // [Pre-Assert手順] - 4 回目の cplat_calloc() (poll_map) は NULL を返す。
 
     // Act
     const int rc = ops_->reactor_create(listener_, 8U, &reactor_, nullptr);
@@ -372,9 +376,39 @@ TEST_F(ipcTransportUnixLinuxTest, ReactorCreatePollMapAllocationFailure)
     // Assert
     EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc); // [確認_異常系] - 確保の失敗を CPLAT_ERR_OUT_OF_MEMORY で返すこと。
     EXPECT_EQ(nullptr, reactor_);           // [確認_異常系] - リアクターを返さないこと。
-    EXPECT_EQ(3U, record.allocated.size()); // [確認_異常系] - 失敗の前後で、ほかの 3 つの calloc() が成功していること。
-    // [確認_異常系] - 成功した calloc() の領域が、それぞれ 1 回ずつ解放されること。
+
+    // [確認_異常系] - 失敗の前後で、ほかの 3 つの cplat_calloc() が成功していること。
+    EXPECT_EQ(3U, record.allocated.size());
+    // [確認_異常系] - 成功した cplat_calloc() の領域が、それぞれ 1 回ずつ解放されること。
     EXPECT_TRUE(all_allocations_freed_once(record));
+}
+
+// リアクターの排他の作成に失敗した場合に、その結果コードを返し、起床用の記述子とリアクターの領域を解放することを確認する。
+TEST_F(ipcTransportUnixLinuxTest, ReactorCreateLockCreateFailure)
+{
+    // Arrange
+    // [状態確認] - リスナーを開けること。
+    ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
+    NiceMock<Mock_cplat> mock_cplat;
+    NiceMock<Mock_unistd> mock_unistd;
+
+    // Pre-Assert
+    // [Pre-Assert確認_異常系] - cplat_local_lock_create() が 1 回呼び出されること。
+    // [Pre-Assert手順] - CPLAT_ERR_OUT_OF_MEMORY を返す。
+    EXPECT_CALL(mock_cplat, cplat_local_lock_create(_)).WillOnce(Return(CPLAT_ERR_OUT_OF_MEMORY));
+
+    // [Pre-Assert確認_異常系] - unix_linux_reactor_create() の中の close() が 1 回呼び出されること (起床用の記述子)。
+    EXPECT_CALL(mock_unistd, close(_, _, StrEq("unix_linux_reactor_create"), _)).Times(1);
+
+    // [Pre-Assert確認_異常系] - unix_linux_reactor_create() の中の cplat_free() が 1 回呼び出されること。
+    EXPECT_CALL(mock_cplat, cplat_free_caller(_, _, StrEq("unix_linux_reactor_create"), _)).Times(1);
+
+    // Act
+    const int rc = ops_->reactor_create(listener_, 8U, &reactor_, nullptr);
+
+    // Assert
+    EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc); // [確認_異常系] - 排他の作成の失敗の結果コードを返すこと。
+    EXPECT_EQ(nullptr, reactor_);           // [確認_異常系] - リアクターを返さないこと。
 }
 
 // 受け付けた接続の領域の確保に失敗した場合に、受け付けのイベントを返さずに接続を閉じ、次の接続は受け付けることを確認する。
@@ -384,13 +418,13 @@ TEST_F(ipcTransportUnixLinuxTest, AcceptPeerConnAllocationFailure)
     open_listener(); // [サブ手順参照 名前=ipcTransportUnixLinuxTest.open_listener]
     // [状態確認] - クライアントが接続できること。
     ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_2s(), &client_, nullptr));
-    NiceMock<Mock_stdlib> mock_stdlib;
+    NiceMock<Mock_cplat> mock_cplat;
     AllocationRecord record;
 
     // Pre-Assert
-    fail_nth_calloc(mock_stdlib, "accept_peer", 1, record);
-    // [Pre-Assert確認_異常系] - accept_peer() の中の calloc() が 1 回以上呼び出されること。
-    // [Pre-Assert手順] - 1 回目の calloc() は NULL を返す。
+    fail_nth_calloc(mock_cplat, "accept_peer", 1, record);
+    // [Pre-Assert確認_異常系] - accept_peer() の中の cplat_calloc() が 1 回以上呼び出されること。
+    // [Pre-Assert手順] - 1 回目の cplat_calloc() は NULL を返す。
 
     // Act
     pos_ipc_reactor_event events[4];

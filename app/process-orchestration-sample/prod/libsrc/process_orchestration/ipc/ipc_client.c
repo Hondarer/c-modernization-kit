@@ -14,10 +14,10 @@
 #include <process_orchestration/ipc_protocol.h>
 #include <process_orchestration/ipc_transport.h>
 
+#include <cplat/crt/stdlib.h>
 #include <cplat/sync/sync.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <stdlib.h>
 #include <string.h>
 
 struct pos_ipc_client
@@ -163,7 +163,7 @@ int POS_API pos_ipc_client_open(const pos_ipc_endpoint *endpoint, cplat_timespan
         return rc;
     }
 
-    client = (pos_ipc_client *)calloc(1U, sizeof(*client));
+    client = (pos_ipc_client *)cplat_calloc(1U, sizeof(*client));
     if (client == NULL)
     {
         return CPLAT_ERR_OUT_OF_MEMORY;
@@ -177,14 +177,14 @@ int POS_API pos_ipc_client_open(const pos_ipc_endpoint *endpoint, cplat_timespan
 
     if (rc != CPLAT_OK)
     {
-        free(client);
+        cplat_free(client);
         return rc;
     }
 
     rc = cplat_local_lock_create(&client->lock);
     if (rc != CPLAT_OK)
     {
-        free(client);
+        cplat_free(client);
         return rc;
     }
 
@@ -192,7 +192,7 @@ int POS_API pos_ipc_client_open(const pos_ipc_endpoint *endpoint, cplat_timespan
     if (rc != CPLAT_OK)
     {
         cplat_local_lock_dispose(client->lock);
-        free(client);
+        cplat_free(client);
         return rc;
     }
 
@@ -293,7 +293,7 @@ void POS_API pos_ipc_client_close(pos_ipc_client *client)
         cplat_local_lock_dispose(client->lock);
     }
 
-    free(client);
+    cplat_free(client);
 }
 
 /* Doxygen コメントは、宣言に記載 */

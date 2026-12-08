@@ -5,13 +5,14 @@
     #define _HAS_STD_BYTE 0
     #include <testfw.h>
     #include <mock_cplat.h>
-    #include <mock_stdlib.h>
     #include <mock_windows.h>
 
     #include <cplat/base/result.h>
     #include <cplat/clock/timespan.h>
     #include <cplat/runtime/process.h>
     #include <process_orchestration/ipc_transport.h>
+
+    #include "../ipc_test_alloc_inject.h"
 
     #include <algorithm>
     #include <atomic>
@@ -34,36 +35,6 @@ namespace
 {
 
 std::atomic<uint32_t> g_pipe_seq{1U};
-
-// free に渡されたポインターを記録する。
-struct FreeRecord
-{
-    std::mutex mutex;
-    std::vector<void *> freed;
-
-    // 指定したポインターが free に渡された回数を返す。
-    size_t count(const void *ptr)
-    {
-        std::lock_guard<std::mutex> lock(mutex);
-        return static_cast<size_t>(std::count(freed.begin(), freed.end(), ptr));
-    }
-};
-
-// free を、渡されたポインターを記録してから実体へ委ねる動作にする。
-void record_free(NiceMock<Mock_stdlib> &mock, FreeRecord &record)
-{
-    ON_CALL(mock, free(_, _, _, _))
-        .WillByDefault(Invoke(
-            [&record](const char *file, const int line, const char *caller, void *ptr)
-            {
-                {
-                    std::lock_guard<std::mutex> lock(record.mutex);
-                    record.freed.push_back(ptr);
-                }
-
-                delegate_real_free(file, line, caller, ptr);
-            }));
-}
 
 // 完了通知を取り出せずに期限が切れた場合の GetQueuedCompletionStatus の結果を返す。
 BOOL gqcs_timed_out(const char *, const int, const char *, HANDLE, LPDWORD, PULONG_PTR, LPOVERLAPPED *overlapped, DWORD)
@@ -93,29 +64,6 @@ BOOL post_completion_fails(const char *, const int, const char *, HANDLE, DWORD,
 {
     SetLastError(ERROR_NOT_ENOUGH_MEMORY);
     return FALSE;
-}
-
-// 指定した関数の中の nth 回目 (1 始まり) の calloc だけを失敗させ、それ以外は実体へ委ねる。
-void fail_nth_calloc(NiceMock<Mock_stdlib> &mock, const char *func, int nth)
-{
-    auto count = std::make_shared<size_t>(0U);
-    const size_t target = static_cast<size_t>(nth);
-
-    // 対象の関数以外の calloc は、既定の動作 (実体への委譲) のまま何回でも許す。
-    EXPECT_CALL(mock, calloc(_, _, _, _, _)).Times(AnyNumber());
-    EXPECT_CALL(mock, calloc(_, _, StrEq(func), _, _))
-        .Times(AtLeast(nth))
-        .WillRepeatedly(Invoke(
-            [count, target](const char *file, const int line, const char *caller, size_t nmemb, size_t size) -> void *
-            {
-                *count += 1;
-                if (*count == target)
-                {
-                    return nullptr;
-                }
-
-                return delegate_real_calloc(file, line, caller, nmemb, size);
-            }));
 }
 
 cplat_timespan span_ms(int64_t milliseconds)
@@ -328,17 +276,17 @@ TEST_F(ipcTransportPipeTest, DrainReleasesClosedConnectionAfterCancelledRead)
     // Arrange
     open_listener();     // [サブ手順参照 名前=ipcTransportPipeTest.open_listener]
     connect_and_watch(); // [サブ手順参照 名前=ipcTransportPipeTest.connect_and_watch]
-    NiceMock<Mock_stdlib> mock_stdlib;
-    FreeRecord record;
-    record_free(mock_stdlib, record);
+    NiceMock<Mock_cplat> mock_cplat;
+    AllocationRecord record;
+    record_free(mock_cplat, record);
     void *const conn_ptr = server_conn_;
 
     // Act
     ops_->conn_close(server_conn_);
     server_conn_ = nullptr; // [手順] - 読み込みの完了通知が届いていない接続を閉じる。
-    const size_t freed_after_close = record.count(conn_ptr);
+    const size_t freed_after_close = record.freed_count(conn_ptr);
     const int rc = ops_->reactor_drain(reactor_, deadline_after_ms(2000), nullptr);
-    const size_t freed_after_drain = record.count(conn_ptr);
+    const size_t freed_after_drain = record.freed_count(conn_ptr);
 
     // Assert
     EXPECT_EQ(0U, freed_after_close); // [確認_正常系] - 閉じた時点では、接続の領域を解放しないこと。
@@ -381,9 +329,9 @@ TEST_F(ipcTransportPipeTest, DrainTimesOutThenResumes)
     // Arrange
     open_listener();     // [サブ手順参照 名前=ipcTransportPipeTest.open_listener]
     connect_and_watch(); // [サブ手順参照 名前=ipcTransportPipeTest.connect_and_watch]
-    NiceMock<Mock_stdlib> mock_stdlib;
-    FreeRecord record;
-    record_free(mock_stdlib, record);
+    NiceMock<Mock_cplat> mock_cplat;
+    AllocationRecord record;
+    record_free(mock_cplat, record);
     NiceMock<Mock_windows> mock_windows;
     void *const conn_ptr = server_conn_;
     ops_->conn_close(server_conn_);
@@ -398,9 +346,9 @@ TEST_F(ipcTransportPipeTest, DrainTimesOutThenResumes)
 
     // Act
     const int first_rc = ops_->reactor_drain(reactor_, deadline_after_ms(2000), nullptr);
-    const size_t freed_after_first = record.count(conn_ptr);
+    const size_t freed_after_first = record.freed_count(conn_ptr);
     const int second_rc = ops_->reactor_drain(reactor_, deadline_after_ms(2000), nullptr);
-    const size_t freed_after_second = record.count(conn_ptr);
+    const size_t freed_after_second = record.freed_count(conn_ptr);
 
     // Assert
     EXPECT_EQ(CPLAT_ERR_TIMEOUT, first_rc); // [確認_異常系] - 期限までに受け取れなければ CPLAT_ERR_TIMEOUT を返すこと。
@@ -416,13 +364,14 @@ TEST_F(ipcTransportPipeTest, ClientConnectConnAllocationFailure)
 {
     // Arrange
     open_listener(); // [サブ手順参照 名前=ipcTransportPipeTest.open_listener]
-    NiceMock<Mock_stdlib> mock_stdlib;
+    NiceMock<Mock_cplat> mock_cplat;
+    AllocationRecord record;
 
     // Pre-Assert
-    fail_nth_calloc(mock_stdlib, "pipe_win_client_connect", 1);
+    fail_nth_calloc(mock_cplat, "pipe_win_client_connect", 1, record);
 
-    // [Pre-Assert確認_異常系] - pipe_win_client_connect() の中の calloc() が 1 回以上呼び出されること。
-    // [Pre-Assert手順] - 1 回目の calloc() は NULL を返す。
+    // [Pre-Assert確認_異常系] - pipe_win_client_connect() の中の cplat_calloc() が 1 回以上呼び出されること。
+    // [Pre-Assert手順] - 1 回目の cplat_calloc() は NULL を返す。
 
     // Act
     const int rc = ops_->client_connect(&resolved_, deadline_after_ms(2000), &client_, nullptr);
@@ -436,13 +385,14 @@ TEST_F(ipcTransportPipeTest, ClientConnectConnAllocationFailure)
 TEST_F(ipcTransportPipeTest, ListenerOpenListenerAllocationFailure)
 {
     // Arrange
-    NiceMock<Mock_stdlib> mock_stdlib;
+    NiceMock<Mock_cplat> mock_cplat;
+    AllocationRecord record;
 
     // Pre-Assert
-    fail_nth_calloc(mock_stdlib, "pipe_win_listener_open", 1);
+    fail_nth_calloc(mock_cplat, "pipe_win_listener_open", 1, record);
 
-    // [Pre-Assert確認_異常系] - pipe_win_listener_open() の中の calloc() が 1 回以上呼び出されること。
-    // [Pre-Assert手順] - 1 回目の calloc() は NULL を返す。
+    // [Pre-Assert確認_異常系] - pipe_win_listener_open() の中の cplat_calloc() が 1 回以上呼び出されること。
+    // [Pre-Assert手順] - 1 回目の cplat_calloc() は NULL を返す。
 
     // Act
     const int rc = ops_->listener_open(&resolved_, nullptr, &listener_, nullptr);
@@ -459,13 +409,14 @@ TEST_F(ipcTransportPipeTest, ReactorCreateReactorAllocationFailure)
     // Arrange
     // [状態確認] - 名前付きパイプのリスナーを開けること。
     ASSERT_EQ(CPLAT_OK, ops_->listener_open(&resolved_, nullptr, &listener_, nullptr));
-    NiceMock<Mock_stdlib> mock_stdlib;
+    NiceMock<Mock_cplat> mock_cplat;
+    AllocationRecord record;
 
     // Pre-Assert
-    fail_nth_calloc(mock_stdlib, "pipe_win_reactor_create", 1);
+    fail_nth_calloc(mock_cplat, "pipe_win_reactor_create", 1, record);
 
-    // [Pre-Assert確認_異常系] - pipe_win_reactor_create() の中の calloc() が 1 回以上呼び出されること。
-    // [Pre-Assert手順] - 1 回目の calloc() は NULL を返す。
+    // [Pre-Assert確認_異常系] - pipe_win_reactor_create() の中の cplat_calloc() が 1 回以上呼び出されること。
+    // [Pre-Assert手順] - 1 回目の cplat_calloc() は NULL を返す。
 
     // Act
     const int rc = ops_->reactor_create(listener_, 8U, &reactor_, nullptr);
@@ -484,13 +435,14 @@ TEST_F(ipcTransportPipeTest, ReactorWaitConnAllocationFailure)
 
     // [状態確認] - クライアントが接続できること。
     ASSERT_EQ(CPLAT_OK, ops_->client_connect(&resolved_, deadline_after_ms(2000), &client_, nullptr));
-    NiceMock<Mock_stdlib> mock_stdlib;
+    NiceMock<Mock_cplat> mock_cplat;
+    AllocationRecord record;
 
     // Pre-Assert
-    fail_nth_calloc(mock_stdlib, "pipe_win_reactor_wait", 1);
+    fail_nth_calloc(mock_cplat, "pipe_win_reactor_wait", 1, record);
 
-    // [Pre-Assert確認_異常系] - pipe_win_reactor_wait() の中の calloc() が 1 回以上呼び出されること。
-    // [Pre-Assert手順] - 1 回目の calloc() は NULL を返す。
+    // [Pre-Assert確認_異常系] - pipe_win_reactor_wait() の中の cplat_calloc() が 1 回以上呼び出されること。
+    // [Pre-Assert手順] - 1 回目の cplat_calloc() は NULL を返す。
 
     // Act
     pos_ipc_reactor_event events[4];

@@ -20,13 +20,13 @@
 
 #if defined(PLATFORM_LINUX)
 
+    #include <cplat/crt/stdlib.h>
     #include <cplat/sync/sync.h>
     #include <errno.h>
     #include <fcntl.h>
     #include <poll.h>
     #include <stddef.h>
     #include <stdint.h>
-    #include <stdlib.h>
     #include <string.h>
     #include <sys/eventfd.h>
     #include <sys/socket.h>
@@ -352,7 +352,7 @@ static int unix_linux_client_connect(const pos_ipc_resolved_endpoint *resolved, 
         return rc;
     }
 
-    conn = (pos_ipc_transport_conn *)calloc(1U, sizeof(*conn));
+    conn = (pos_ipc_transport_conn *)cplat_calloc(1U, sizeof(*conn));
     if (conn == NULL)
     {
         close(fd);
@@ -565,7 +565,7 @@ static void unix_linux_conn_close(pos_ipc_transport_conn *conn)
         conn->fd = -1;
     }
 
-    free(conn);
+    cplat_free(conn);
 }
 
 /* Doxygen コメントは、宣言に記載 */
@@ -613,7 +613,7 @@ static int unix_linux_listener_open(const pos_ipc_resolved_endpoint *resolved, c
         return map_errno_result(err, detail_out);
     }
 
-    listener = (pos_ipc_transport_listener *)calloc(1U, sizeof(*listener));
+    listener = (pos_ipc_transport_listener *)cplat_calloc(1U, sizeof(*listener));
     if (listener == NULL)
     {
         close(fd);
@@ -642,7 +642,7 @@ static void unix_linux_listener_close(pos_ipc_transport_listener *listener)
         listener->fd = -1;
     }
 
-    free(listener);
+    cplat_free(listener);
 }
 
 /* Doxygen コメントは、宣言に記載 */
@@ -654,7 +654,7 @@ static int unix_linux_reactor_create(pos_ipc_transport_listener *listener, uint3
     int rc;
 
     *reactor_out = NULL;
-    reactor = (pos_ipc_transport_reactor *)calloc(1U, sizeof(*reactor));
+    reactor = (pos_ipc_transport_reactor *)cplat_calloc(1U, sizeof(*reactor));
     if (reactor == NULL)
     {
         return CPLAT_ERR_OUT_OF_MEMORY;
@@ -666,7 +666,7 @@ static int unix_linux_reactor_create(pos_ipc_transport_listener *listener, uint3
     if (reactor->wakeup_fd < 0)
     {
         int err = errno;
-        free(reactor);
+        cplat_free(reactor);
         return map_errno_result(err, detail_out);
     }
 
@@ -674,13 +674,13 @@ static int unix_linux_reactor_create(pos_ipc_transport_listener *listener, uint3
     if (rc != CPLAT_OK)
     {
         close(reactor->wakeup_fd);
-        free(reactor);
+        cplat_free(reactor);
         return rc;
     }
 
-    reactor->entries = (pos_ipc_linux_entry *)calloc((size_t)max_connections, sizeof(*reactor->entries));
-    reactor->poll_fds = (struct pollfd *)calloc((size_t)max_connections + 2U, sizeof(*reactor->poll_fds));
-    reactor->poll_map = (pos_ipc_linux_entry **)calloc((size_t)max_connections + 2U, sizeof(*reactor->poll_map));
+    reactor->entries = (pos_ipc_linux_entry *)cplat_calloc((size_t)max_connections, sizeof(*reactor->entries));
+    reactor->poll_fds = (struct pollfd *)cplat_calloc((size_t)max_connections + 2U, sizeof(*reactor->poll_fds));
+    reactor->poll_map = (pos_ipc_linux_entry **)cplat_calloc((size_t)max_connections + 2U, sizeof(*reactor->poll_map));
     if ((reactor->entries == NULL) || (reactor->poll_fds == NULL) || (reactor->poll_map == NULL))
     {
         unix_linux_reactor_destroy(reactor);
@@ -925,9 +925,9 @@ static void unix_linux_reactor_destroy(pos_ipc_transport_reactor *reactor)
         return;
     }
 
-    free(reactor->poll_map);
-    free(reactor->poll_fds);
-    free(reactor->entries);
+    cplat_free(reactor->poll_map);
+    cplat_free(reactor->poll_fds);
+    cplat_free(reactor->entries);
 
     if (reactor->lock != NULL)
     {
@@ -939,7 +939,7 @@ static void unix_linux_reactor_destroy(pos_ipc_transport_reactor *reactor)
         close(reactor->wakeup_fd);
     }
 
-    free(reactor);
+    cplat_free(reactor);
 }
 
 /* Doxygen コメントは、宣言に記載 */
@@ -1004,7 +1004,7 @@ static int accept_peer(int listener_fd, pos_ipc_transport_conn **conn_out)
         return rc;
     }
 
-    accepted = (pos_ipc_transport_conn *)calloc(1U, sizeof(*accepted));
+    accepted = (pos_ipc_transport_conn *)cplat_calloc(1U, sizeof(*accepted));
     if (accepted == NULL)
     {
         close(client_fd);

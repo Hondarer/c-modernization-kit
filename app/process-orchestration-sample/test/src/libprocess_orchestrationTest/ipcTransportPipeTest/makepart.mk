@@ -2,22 +2,19 @@
 TEST_SRCS := \
 	$(MYAPP_DIR)/prod/libsrc/process_orchestration/ipc/ipc_transport_pipe_windows.c
 
-ifndef PLATFORM_WINDOWS
-    # 実ライブラリをリンクする。
-    # 親の makepart.mk が先に評価されるため、先頭へ加え、実ライブラリ、mock の順を保つ。
-    # Windows では、実ライブラリをリンクしない。mock_cplat の実装は弱リンクのため、cplat のインポート
-    # ライブラリをリンクすると、cplat の関数がすべて実体の DLL へ解決され、mock を経由しなくなる。
-    # process_orchestration の静的ライブラリも、cplat をインポートで参照するため、リンクしない。
-    LIBS := process_orchestration cplat $(LIBS)
-endif
+# 確保の関数 (cplat_malloc、cplat_calloc、cplat_free) の呼び出しを、呼び出し元の情報を受け取る
+# mock_cplat_<関数>_caller へ置き換え、呼び出し元の関数名と回数を指定して確保の失敗を注入する。
+DEFINES += MOCK_CPLAT_ENABLE_CALLER
 
-# OS API の失敗と遅延を注入するため、testfw と cplat の mock をリンクする
+# 実ライブラリ (process_orchestration、cplat) はリンクしない。
+# cplat の実体は mock_cplat が既定で委譲して呼び出す。cplat を直接並べると、テスト対象の呼び出しが
+# mock を通らずに実体へ解決されるため、並べない。
+# mock_libc は、OS の API の失敗と遅延を注入するため、また testfw の置き換えのヘッダーがテスト対象の
+# 標準関数と OS の API を mock へ置き換えるためにリンクする。
 LIBS += mock_cplat mock_libc
 
-# 接続の領域の解放を確かめるため、free も mock にする
-DEFINES += TESTFW_MOCK_STDLIB_FREE
-
-# 対象のソースが使う IPC 層のソースを、テスト実行体へ直接取り込む (理由は上の実ライブラリの指定を参照)。
+# 対象のソースが使うほかの IPC 層のソースを、テスト実行体へ直接取り込む (理由は上の実ライブラリの指定を参照)。
+# 置き換えのヘッダーは適用されないため、これらのソースの中の確保は、*_caller の注入の対象にならない。
 # 生成される .gitignore を OS で揃えるため、OS を問わず指定する。
 ADD_SRCS += \
 	$(MYAPP_DIR)/prod/libsrc/process_orchestration/ipc/ipc_deadline.c \

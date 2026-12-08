@@ -16,18 +16,18 @@
 
 #if defined(PLATFORM_WINDOWS)
 
+    #include <cplat/crt/stdlib.h>
     #include <sddl.h>
     #include <stdint.h>
-    #include <stdlib.h>
     #include <string.h>
     #include <wchar.h>
 
     #pragma comment(lib, "advapi32.lib")
 
 /**
- *  @brief          トークンのユーザー情報を、呼び出し側が free するバッファーへ取得します。
+ *  @brief          トークンのユーザー情報を、呼び出し側が cplat_free で解放するバッファーへ取得します。
  *  @param[in]      token      対象のトークン。
- *  @param[out]     user_out   ユーザー情報の格納先 (呼び出し側が free する)。
+ *  @param[out]     user_out   ユーザー情報の格納先 (呼び出し側が cplat_free で解放する)。
  *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
@@ -65,7 +65,7 @@ int pos_ipc_win_get_current_user_sid_string(wchar_t *sid_out, size_t sid_chars, 
     if (!ConvertSidToStringSidW(user->User.Sid, &sid_text))
     {
         cplat_error_capture_current_windows_error(detail_out);
-        free(user);
+        cplat_free(user);
         return CPLAT_ERR_UNKNOWN;
     }
 
@@ -73,14 +73,14 @@ int pos_ipc_win_get_current_user_sid_string(wchar_t *sid_out, size_t sid_chars, 
     if (length >= sid_chars)
     {
         LocalFree(sid_text);
-        free(user);
+        cplat_free(user);
         return CPLAT_ERR_BUFFER_TOO_SMALL;
     }
 
     memcpy(sid_out, sid_text, (length + 1U) * sizeof(wchar_t));
 
     LocalFree(sid_text);
-    free(user);
+    cplat_free(user);
 
     return CPLAT_OK;
 }
@@ -184,8 +184,8 @@ int pos_ipc_win_verify_process_user(DWORD process_id, cplat_error *detail_out)
         }
     }
 
-    free(peer_user);
-    free(self_user);
+    cplat_free(peer_user);
+    cplat_free(self_user);
 
     if (peer_token != NULL)
     {
@@ -214,7 +214,7 @@ static int read_token_user(HANDLE token, PTOKEN_USER *user_out, cplat_error *det
         return CPLAT_ERR_UNKNOWN;
     }
 
-    user = (PTOKEN_USER)malloc((size_t)needed);
+    user = (PTOKEN_USER)cplat_malloc((size_t)needed);
     if (user == NULL)
     {
         return CPLAT_ERR_OUT_OF_MEMORY;
@@ -223,7 +223,7 @@ static int read_token_user(HANDLE token, PTOKEN_USER *user_out, cplat_error *det
     if (!GetTokenInformation(token, TokenUser, user, needed, &needed))
     {
         cplat_error_capture_current_windows_error(detail_out);
-        free(user);
+        cplat_free(user);
         return CPLAT_ERR_UNKNOWN;
     }
 

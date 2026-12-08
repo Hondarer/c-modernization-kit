@@ -187,8 +187,8 @@ F6 は、移設の段階の M1 (`mock_cplat` の拡張) の後に、M2 として
 - `malloc` を `cplat_malloc`、`calloc` を `cplat_calloc`、`free` を `cplat_free` へ置き換えます。対応は、`app/cplat/docs/coding-guideline.md` の標準関数の代替の表のとおりです。`realloc` の呼び出しはありません。
 - 確保した領域は、すべて IPC の内部で解放します。公開ヘッダー `ipc.h` に、利用側が解放する領域を返す関数はないため、公開 API の契約は変わりません。
 - オーケストレーターのソース (`prod/libsrc/process_orchestration/orchestrator/orchestrator_client.c` の 2 行) は置き換えません。オーケストレーターは移設せずにこの app に残り、この app の規範 (`app/general/docs/coding-guideline.md`) は標準の確保の関数の使用を認めているためです。
-- テストの確保の失敗の注入先を、testfw の `mock_libc` (`malloc`、`calloc`、`free`) から `mock_cplat` へ変えます。対象は、IPC のソースを `TEST_SRCS` に持ち、確保の失敗を注入する 6 つのディレクトリ (`ipcClientTest`、`ipcServerTest`、`ipcTransportUnixLinuxTest`、`ipcTransportUnixWindowsTest`、`ipcWinSecurityTest`、`ipcTransportPipeWindowsTest`) です。注入の値と確認の内容は変えません。
-- 注入先を変えるテストの `makepart.mk` は、`LIBS += mock_cplat` を指定し、`cplat` を並べません (`app/override-sample/test/src/cmd/override-sampleIoTest/makepart.mk` と同じ形。cplat の実体は `mock_cplat` の既定の委譲で呼びます)。F1 で加えた `cplat` の指定は、このとき外します。Windows では、`ipcTransportPipeWindowsTest` と同じく、`/DCPLAT_STATIC` を指定し、`process_orchestration` の静的ライブラリをリンクせず、対象のソースが使うほかの IPC のソースを `ADD_SRCS` で取り込みます。OS の API の失敗の注入に `mock_libc` を使うテストは、`mock_libc` の指定を残します。確保の関数の mock のためだけの指定 (`TESTFW_MOCK_STDLIB_FREE` など) は、使われなくなった場合に外します。
+- テストの確保の失敗の注入先を、testfw の `mock_libc` (`malloc`、`calloc`、`free`) から `mock_cplat` へ変えます。対象は、IPC のソースを `TEST_SRCS` に持ち、確保の失敗を注入する 6 つのディレクトリ (`ipcClientTest`、`ipcServerTest`、`ipcTransportUnixLinuxTest`、`ipcTransportUnixWindowsTest`、`ipcWinSecurityTest`、`ipcTransportPipeTest`) です。注入の値と確認の内容は変えません。
+- 注入先を変えるテストの `makepart.mk` は、`LIBS += mock_cplat` を指定し、`cplat` を並べません (`app/override-sample/test/src/cmd/override-sampleIoTest/makepart.mk` と同じ形。cplat の実体は `mock_cplat` の既定の委譲で呼びます)。F1 で加えた `cplat` の指定は、このとき外します。Windows では、`ipcTransportPipeTest` と同じく、`/DCPLAT_STATIC` を指定し、`process_orchestration` の静的ライブラリをリンクせず、対象のソースが使うほかの IPC のソースを `ADD_SRCS` で取り込みます。OS の API の失敗の注入に `mock_libc` を使うテストは、`mock_libc` の指定を残します。確保の関数の mock のためだけの指定 (`TESTFW_MOCK_STDLIB_FREE` など) は、使われなくなった場合に外します。
 - `orchestratorClientTest` と `ipcUnitTest`、結合テストは、注入先を変えません。
 
 ### F5 単体テストの条件網羅の充足
@@ -239,7 +239,7 @@ Table: M1 の変更の対象 (この app)
 - **既定の動作**: 新しい `MOCK_METHOD` の `ON_CALL` の既定は、既存の `cplat_<関数>` の `MOCK_METHOD` を呼びます。既存の `cplat_<関数>` の既定は実 libcplat への委譲 (`delegate_real_cplat_<関数>`) のため、注入しない場合は実体の確保になります。既存の `cplat_<関数>` に設定した期待値も、引き続き働きます。
 - **ラッパー**: `mock_cplat_<関数>_caller` は、弱定義 (`MOCK_WEAK_IMPL`) ではない通常の関数として定義します。cplat の製品の関数を置き換える関数ではなく、テストの翻訳単位から直接参照されるためです。
 - **置き換えのヘッダー** (`test/include_override/cplat/crt/stdlib.h`):
-    - 実際の `cplat/crt/stdlib.h` を取り込みます。Linux は `#include_next <cplat/crt/stdlib.h>`、Windows は `../../../prod/include/cplat/crt/stdlib.h` の相対パスです。
+    - 実際の `cplat/crt/stdlib.h` を取り込みます。Linux は `#include_next <cplat/crt/stdlib.h>`、Windows は `../../../../prod/include/cplat/crt/stdlib.h` の相対パスです。
     - `MOCK_CPLAT_ENABLE_CALLER` が定義されている場合だけ、実際のヘッダーを取り込んだ後に、`#define cplat_calloc(count, size) mock_cplat_calloc_caller(__FILE__, __LINE__, __func__, (count), (size))` などの 6 つのマクロを定義します。
     - makefw は、依存先の app の `test/include_override` も `TEST_SRCS` のコンパイルに適用します。`MOCK_CPLAT_ENABLE_CALLER` を定義しないテストには、置き換えが起きません。
 - **制約**: cplat の確保の関数の実装のソース (`prod/libsrc/cplat/crt/` の確保の実装) を `TEST_SRCS` に持つテストで `MOCK_CPLAT_ENABLE_CALLER` を定義すると、関数の定義の名前がマクロで展開されて壊れます。この制約を `docs/mock-cplat-guideline.md` に記載します。
@@ -850,7 +850,7 @@ Table: 書き込み先のファイル (修正の段階、ルートのリポジ�
 | `test/src/libprocess_orchestrationTest/ipcTransportUnixWindowsTest/makepart.mk` | 変更 | F1、F6 |
 | `test/src/libprocess_orchestrationTest/ipcWinSecurityTest/makepart.mk` | 変更 | F1、F6 |
 | `test/src/libprocess_orchestrationTest/orchestratorClientTest/makepart.mk` | 変更 | F1 |
-| `test/src/libprocess_orchestrationTest/ipcTransportPipeWindowsTest/makepart.mk` | 変更 | F1、F6 |
+| `test/src/libprocess_orchestrationTest/ipcTransportPipeTest/makepart.mk` | 変更 | F1、F6 |
 | `test/src/libprocess_orchestrationTest/ipcUnitTest/makepart.mk` | 新設 | F1 |
 | `test/src/integration/orchestrationE2ETest/makepart.mk` | 新設 | F1 |
 | `prod/libsrc/process_orchestration/ipc/ipc_transport_pipe_windows.c` | 変更 | F2、F4、F6 |
@@ -860,7 +860,7 @@ Table: 書き込み先のファイル (修正の段階、ルートのリポジ�
 | `prod/libsrc/process_orchestration/ipc/ipc_client.c`、`ipc_win_security.c` | 変更 | F6 |
 | `prod/include_internal/process_orchestration/ipc_transport.h` | 変更 | F4 |
 | `prod/include/process_orchestration/ipc.h` | 変更 (Doxygen コメントだけ) | F3 |
-| `test/src/libprocess_orchestrationTest/ipcTransportPipeWindowsTest/ipcTransportPipeWindowsTest.cc` | 変更 | F2、F6 |
+| `test/src/libprocess_orchestrationTest/ipcTransportPipeTest/ipcTransportPipeTest.cc` | 変更 | F2、F6 |
 | `test/src/libprocess_orchestrationTest/ipcTransportUnixWindowsTest/ipcTransportUnixWindowsTest.cc` | 変更 | F3、F6 |
 | `test/src/libprocess_orchestrationTest/ipcWinSecurityTest/ipcWinSecurityTest.cc` | 変更 | F6 |
 | `test/src/libprocess_orchestrationTest/ipcUnitTest/ipcUnitTest.cc` | 変更 | F4 |

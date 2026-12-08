@@ -24,6 +24,7 @@
     #include <afunix.h>
     #include <windows.h>
 
+    #include <cplat/crt/stdlib.h>
     #include <cplat/crt/string.h>
     #include <cplat/crt/sys/stat.h>
     #include <cplat/sync/sync.h>
@@ -31,7 +32,6 @@
     #include <process_orchestration/ipc_win_security.h>
     #include <stddef.h>
     #include <stdint.h>
-    #include <stdlib.h>
     #include <string.h>
 
     #pragma comment(lib, "ws2_32.lib")
@@ -451,7 +451,7 @@ static int unix_win_client_connect(const pos_ipc_resolved_endpoint *resolved, po
         return rc;
     }
 
-    conn = (pos_ipc_transport_conn *)calloc(1U, sizeof(*conn));
+    conn = (pos_ipc_transport_conn *)cplat_calloc(1U, sizeof(*conn));
     if (conn == NULL)
     {
         closesocket(sock);
@@ -642,7 +642,7 @@ static void unix_win_conn_close(pos_ipc_transport_conn *conn)
         conn->sock = INVALID_SOCKET;
     }
 
-    free(conn);
+    cplat_free(conn);
 }
 
 /* Doxygen コメントは、宣言に記載 */
@@ -721,7 +721,7 @@ static int unix_win_listener_open(const pos_ipc_resolved_endpoint *resolved, con
         return map_wsa_result(err, detail_out);
     }
 
-    listener = (pos_ipc_transport_listener *)calloc(1U, sizeof(*listener));
+    listener = (pos_ipc_transport_listener *)cplat_calloc(1U, sizeof(*listener));
     if (listener == NULL)
     {
         closesocket(sock);
@@ -735,7 +735,7 @@ static int unix_win_listener_open(const pos_ipc_resolved_endpoint *resolved, con
     rc = cplat_strcpy(listener->address, sizeof(listener->address), resolved->address);
     if (rc != CPLAT_OK)
     {
-        free(listener);
+        cplat_free(listener);
         closesocket(sock);
         remove_socket_file(resolved->address);
         CloseHandle(instance_mutex);
@@ -775,7 +775,7 @@ static void unix_win_listener_close(pos_ipc_transport_listener *listener)
         listener->instance_mutex = NULL;
     }
 
-    free(listener);
+    cplat_free(listener);
 }
 
 /* Doxygen コメントは、宣言に記載 */
@@ -787,7 +787,7 @@ static int unix_win_reactor_create(pos_ipc_transport_listener *listener, uint32_
     int rc;
 
     *reactor_out = NULL;
-    reactor = (pos_ipc_transport_reactor *)calloc(1U, sizeof(*reactor));
+    reactor = (pos_ipc_transport_reactor *)cplat_calloc(1U, sizeof(*reactor));
     if (reactor == NULL)
     {
         return CPLAT_ERR_OUT_OF_MEMORY;
@@ -801,7 +801,7 @@ static int unix_win_reactor_create(pos_ipc_transport_listener *listener, uint32_
     rc = create_wakeup_pair(&reactor->wakeup_read, &reactor->wakeup_write, detail_out);
     if (rc != CPLAT_OK)
     {
-        free(reactor);
+        cplat_free(reactor);
         return rc;
     }
 
@@ -812,9 +812,10 @@ static int unix_win_reactor_create(pos_ipc_transport_listener *listener, uint32_
         return rc;
     }
 
-    reactor->entries = (pos_ipc_win_unix_entry *)calloc((size_t)max_connections, sizeof(*reactor->entries));
-    reactor->poll_fds = (WSAPOLLFD *)calloc((size_t)max_connections + 2U, sizeof(*reactor->poll_fds));
-    reactor->poll_map = (pos_ipc_win_unix_entry **)calloc((size_t)max_connections + 2U, sizeof(*reactor->poll_map));
+    reactor->entries = (pos_ipc_win_unix_entry *)cplat_calloc((size_t)max_connections, sizeof(*reactor->entries));
+    reactor->poll_fds = (WSAPOLLFD *)cplat_calloc((size_t)max_connections + 2U, sizeof(*reactor->poll_fds));
+    reactor->poll_map =
+        (pos_ipc_win_unix_entry **)cplat_calloc((size_t)max_connections + 2U, sizeof(*reactor->poll_map));
     if ((reactor->entries == NULL) || (reactor->poll_fds == NULL) || (reactor->poll_map == NULL))
     {
         unix_win_reactor_destroy(reactor);
@@ -971,7 +972,7 @@ static int unix_win_reactor_wait(pos_ipc_transport_reactor *reactor, cplat_times
             }
 
             {
-                pos_ipc_transport_conn *accepted = (pos_ipc_transport_conn *)calloc(1U, sizeof(*accepted));
+                pos_ipc_transport_conn *accepted = (pos_ipc_transport_conn *)cplat_calloc(1U, sizeof(*accepted));
                 if (accepted == NULL)
                 {
                     closesocket(client_sock);
@@ -1071,9 +1072,9 @@ static void unix_win_reactor_destroy(pos_ipc_transport_reactor *reactor)
         return;
     }
 
-    free(reactor->poll_map);
-    free(reactor->poll_fds);
-    free(reactor->entries);
+    cplat_free(reactor->poll_map);
+    cplat_free(reactor->poll_fds);
+    cplat_free(reactor->entries);
 
     if (reactor->lock != NULL)
     {
@@ -1090,7 +1091,7 @@ static void unix_win_reactor_destroy(pos_ipc_transport_reactor *reactor)
         closesocket(reactor->wakeup_write);
     }
 
-    free(reactor);
+    cplat_free(reactor);
 }
 
 /* Doxygen コメントは、宣言に記載 */

@@ -15,10 +15,10 @@
 #include <process_orchestration/ipc_transport.h>
 
 #include <cplat/clock/monotonic_time.h>
+#include <cplat/crt/stdlib.h>
 #include <cplat/sync/sync.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <stdlib.h>
 #include <string.h>
 
 #define POS_IPC_MAX_EVENT_BATCH 32U
@@ -297,7 +297,7 @@ int POS_API pos_ipc_server_create(const pos_ipc_endpoint *endpoint, const pos_ip
         return rc;
     }
 
-    server = (pos_ipc_server *)calloc(1U, sizeof(*server));
+    server = (pos_ipc_server *)cplat_calloc(1U, sizeof(*server));
     if (server == NULL)
     {
         return CPLAT_ERR_OUT_OF_MEMORY;
@@ -330,21 +330,21 @@ int POS_API pos_ipc_server_create(const pos_ipc_endpoint *endpoint, const pos_ip
                                  &server->idle_timeout);
     if (rc != CPLAT_OK)
     {
-        free(server);
+        cplat_free(server);
         return rc;
     }
 
     rc = resolve_timeout_setting(&server->options.io_timeout, POS_IPC_DEFAULT_IO_TIMEOUT_SECONDS, &server->io_timeout);
     if (rc != CPLAT_OK)
     {
-        free(server);
+        cplat_free(server);
         return rc;
     }
 
     rc = cplat_local_lock_create(&server->lock);
     if (rc != CPLAT_OK)
     {
-        free(server);
+        cplat_free(server);
         return rc;
     }
 
@@ -352,17 +352,17 @@ int POS_API pos_ipc_server_create(const pos_ipc_endpoint *endpoint, const pos_ip
     if (rc != CPLAT_OK)
     {
         cplat_local_lock_dispose(server->lock);
-        free(server);
+        cplat_free(server);
         return rc;
     }
 
-    server->slots = (pos_ipc_conn_slot *)calloc((size_t)server->options.max_connections, sizeof(*server->slots));
+    server->slots = (pos_ipc_conn_slot *)cplat_calloc((size_t)server->options.max_connections, sizeof(*server->slots));
     server->work_queue =
-        (pos_ipc_conn_slot **)calloc((size_t)server->options.max_connections, sizeof(*server->work_queue));
+        (pos_ipc_conn_slot **)cplat_calloc((size_t)server->options.max_connections, sizeof(*server->work_queue));
     server->worker_threads =
-        (cplat_thread **)calloc((size_t)server->options.worker_count, sizeof(*server->worker_threads));
+        (cplat_thread **)cplat_calloc((size_t)server->options.worker_count, sizeof(*server->worker_threads));
     server->worker_ctxs =
-        (pos_ipc_worker_ctx *)calloc((size_t)server->options.worker_count, sizeof(*server->worker_ctxs));
+        (pos_ipc_worker_ctx *)cplat_calloc((size_t)server->options.worker_count, sizeof(*server->worker_ctxs));
 
     if ((server->slots == NULL) || (server->work_queue == NULL) || (server->worker_threads == NULL) ||
         (server->worker_ctxs == NULL))
@@ -449,7 +449,7 @@ int POS_API pos_ipc_server_start(pos_ipc_server *server, cplat_error *detail_out
     for (i = 0U; i < server->options.worker_count; ++i)
     {
         server->worker_ctxs[i].server = server;
-        server->worker_ctxs[i].response_buffer = (uint8_t *)malloc((size_t)server->options.max_payload_size);
+        server->worker_ctxs[i].response_buffer = (uint8_t *)cplat_malloc((size_t)server->options.max_payload_size);
         if (server->worker_ctxs[i].response_buffer == NULL)
         {
             free_worker_buffers(server);
@@ -601,10 +601,10 @@ void POS_API pos_ipc_server_dispose(pos_ipc_server *server)
         return;
     }
 
-    free(server->worker_ctxs);
-    free(server->worker_threads);
-    free(server->work_queue);
-    free(server->slots);
+    cplat_free(server->worker_ctxs);
+    cplat_free(server->worker_threads);
+    cplat_free(server->work_queue);
+    cplat_free(server->slots);
 
     if (server->queue_cv != NULL)
     {
@@ -616,7 +616,7 @@ void POS_API pos_ipc_server_dispose(pos_ipc_server *server)
         cplat_local_lock_dispose(server->lock);
     }
 
-    free(server);
+    cplat_free(server);
 }
 
 /* Doxygen コメントは、宣言に記載 */
@@ -936,7 +936,7 @@ static int finish_header(pos_ipc_server *server, pos_ipc_conn_slot *slot)
 
     if (slot->header.payload_size > 0U)
     {
-        slot->payload = (uint8_t *)malloc((size_t)slot->header.payload_size);
+        slot->payload = (uint8_t *)cplat_malloc((size_t)slot->header.payload_size);
         if (slot->payload == NULL)
         {
             /*
@@ -1072,7 +1072,7 @@ static void finish_request_locked(pos_ipc_server *server, pos_ipc_conn_slot *slo
 
 static void reset_rx_state(pos_ipc_conn_slot *slot)
 {
-    free(slot->payload);
+    cplat_free(slot->payload);
     slot->payload = NULL;
     memset(&slot->rx_start_time, 0, sizeof(slot->rx_start_time));
     slot->rx_started = 0;
@@ -1216,7 +1216,7 @@ static void free_worker_buffers(pos_ipc_server *server)
 
     for (i = 0U; i < server->options.worker_count; ++i)
     {
-        free(server->worker_ctxs[i].response_buffer);
+        cplat_free(server->worker_ctxs[i].response_buffer);
         server->worker_ctxs[i].response_buffer = NULL;
     }
 }

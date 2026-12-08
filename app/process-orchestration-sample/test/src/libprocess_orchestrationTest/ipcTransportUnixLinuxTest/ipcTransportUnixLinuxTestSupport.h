@@ -7,7 +7,7 @@
 
     #include <testfw.h>
     #include <mock_poll.h>
-    #include <mock_stdlib.h>
+    #include <mock_cplat.h>
     #include <mock_unistd.h>
     #include <sys/mock_eventfd.h>
     #include <sys/mock_socket.h>
@@ -20,6 +20,7 @@
     #include <process_orchestration/ipc.h>
     #include <process_orchestration/ipc_transport.h>
 
+    #include "../ipc_test_alloc_inject.h"
     #include "ipc_transport_unix_linux.inject.h"
 
     #include <algorithm>
@@ -102,69 +103,6 @@ inline int connect_then_report_in_progress(const char *file, const int line, con
     errno = err;
 
     return -1;
-}
-
-// 委譲した確保が返したポインターと、まだ free に渡されていないポインターを記録する。
-// free は、対象の外の確保 (別の関数や別のサーバー) の解放でも呼ばれ、解放の後に同じアドレスが再び確保される。
-// このため、free の回数は数えず、記録した確保のうち未解放のものだけを live に残す。
-struct AllocationRecord
-{
-    std::mutex mutex;
-    std::vector<void *> allocated;
-    std::vector<void *> live;
-};
-
-// 指定した関数の中の nth 回目 (1 始まり) の calloc だけを失敗させ、それ以外は実体へ委ねて結果を記録する。
-// free は、実体へ委ねる前に渡されたポインターを記録する。
-inline void fail_nth_calloc(NiceMock<Mock_stdlib> &mock, const char *func, int nth, AllocationRecord &record)
-{
-    auto count = std::make_shared<size_t>(0U);
-    const size_t target = static_cast<size_t>(nth);
-
-    // 対象の関数以外の calloc は、既定の動作 (実体への委譲) のまま何回でも許す。
-    EXPECT_CALL(mock, calloc(_, _, _, _, _)).Times(AnyNumber());
-    EXPECT_CALL(mock, calloc(_, _, StrEq(func), _, _))
-        .Times(AtLeast(nth))
-        .WillRepeatedly(Invoke(
-            [count, &record, target](const char *file, const int line, const char *caller, size_t nmemb,
-                                     size_t size) -> void *
-            {
-                *count += 1;
-                if (*count == target)
-                {
-                    return nullptr;
-                }
-
-                void *ptr = delegate_real_calloc(file, line, caller, nmemb, size);
-                std::lock_guard<std::mutex> lock(record.mutex);
-                record.allocated.push_back(ptr);
-                record.live.push_back(ptr);
-                return ptr;
-            }));
-    ON_CALL(mock, free(_, _, _, _))
-        .WillByDefault(Invoke(
-            [&record](const char *file, const int line, const char *caller, void *ptr)
-            {
-                {
-                    std::lock_guard<std::mutex> lock(record.mutex);
-                    const auto it = std::find(record.live.begin(), record.live.end(), ptr);
-                    if (it != record.live.end())
-                    {
-                        record.live.erase(it);
-                    }
-                }
-
-                delegate_real_free(file, line, caller, ptr);
-            }));
-}
-
-// 委譲した確保のすべてが free に渡されたかを返す。
-// 同じポインターの 2 回目の free は、実体の free が異常として検出する。
-inline bool all_allocations_freed_once(AllocationRecord &record)
-{
-    std::lock_guard<std::mutex> lock(record.mutex);
-
-    return record.live.empty();
 }
 
 // テストごとに異なる抽象名前空間の名前を解決済みエンドポイントへ設定する。

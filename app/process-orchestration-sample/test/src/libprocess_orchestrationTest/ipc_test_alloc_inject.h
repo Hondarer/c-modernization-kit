@@ -123,4 +123,13 @@ inline void fail_nth_malloc(testing::NiceMock<Mock_cplat> &mock_cplat, const cha
     record_free(mock_cplat, record);
 }
 
+// 委譲した確保のすべてが解放に渡されたかを返す。
+// 同じポインターの 2 回目の解放は、実体の解放が異常として検出する。
+inline bool all_allocations_freed_once(AllocationRecord &record)
+{
+    std::lock_guard<std::mutex> lock(record.mutex);
+
+    return record.live.empty();
+}
+
 #endif /* IPC_TEST_ALLOC_INJECT_H */

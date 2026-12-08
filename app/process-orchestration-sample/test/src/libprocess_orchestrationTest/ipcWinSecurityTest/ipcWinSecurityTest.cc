@@ -4,10 +4,12 @@
 
     #define _HAS_STD_BYTE 0
     #include <testfw.h>
-    #include <mock_stdlib.h>
+    #include <mock_cplat.h>
 
     #include <cplat/base/result.h>
     #include <process_orchestration/ipc_win_security.h>
+
+    #include "../ipc_test_alloc_inject.h"
 
     #include <algorithm>
     #include <memory>
@@ -24,68 +26,6 @@ using testing::StrEq;
 namespace
 {
 
-// 委譲した確保が返したポインターと、まだ free に渡されていないポインターを記録する。
-// free は、対象の外の確保の解放でも呼ばれ、解放の後に同じアドレスが再び確保される。
-// このため、free の回数は数えず、記録した確保のうち未解放のものだけを live に残す。
-struct AllocationRecord
-{
-    std::mutex mutex;
-    std::vector<void *> allocated;
-    std::vector<void *> live;
-};
-
-// 指定した関数の中の nth 回目 (1 始まり) の malloc だけを失敗させ、それ以外は実体へ委ねて結果を記録する。
-// free は、実体へ委ねる前に渡されたポインターを記録する。
-void fail_nth_malloc(NiceMock<Mock_stdlib> &mock, const char *func, int nth, AllocationRecord &record)
-{
-    auto count = std::make_shared<size_t>(0U);
-    const size_t target = static_cast<size_t>(nth);
-
-    // 対象の関数以外の malloc は、既定の動作 (実体への委譲) のまま何回でも許す。
-    EXPECT_CALL(mock, malloc(_, _, _, _)).Times(AnyNumber());
-    EXPECT_CALL(mock, malloc(_, _, StrEq(func), _))
-        .Times(AtLeast(nth))
-        .WillRepeatedly(Invoke(
-            [count, &record, target](const char *file, const int line, const char *caller, size_t size) -> void *
-            {
-                *count += 1;
-                if (*count == target)
-                {
-                    return nullptr;
-                }
-
-                void *ptr = delegate_real_malloc(file, line, caller, size);
-                std::lock_guard<std::mutex> lock(record.mutex);
-                record.allocated.push_back(ptr);
-                record.live.push_back(ptr);
-                return ptr;
-            }));
-    ON_CALL(mock, free(_, _, _, _))
-        .WillByDefault(Invoke(
-            [&record](const char *file, const int line, const char *caller, void *ptr)
-            {
-                {
-                    std::lock_guard<std::mutex> lock(record.mutex);
-                    const auto it = std::find(record.live.begin(), record.live.end(), ptr);
-                    if (it != record.live.end())
-                    {
-                        record.live.erase(it);
-                    }
-                }
-
-                delegate_real_free(file, line, caller, ptr);
-            }));
-}
-
-// 委譲した確保のすべてが free に渡されたかを返す。
-// 同じポインターの 2 回目の free は、実体の free が異常として検出する。
-bool all_allocations_freed_once(AllocationRecord &record)
-{
-    std::lock_guard<std::mutex> lock(record.mutex);
-
-    return record.live.empty();
-}
-
 class ipcWinSecurityTest : public ::testing::Test
 {
 };
@@ -95,14 +35,14 @@ class ipcWinSecurityTest : public ::testing::Test
 TEST_F(ipcWinSecurityTest, GetCurrentUserSidStringTokenUserAllocationFailure)
 {
     // Arrange
-    NiceMock<Mock_stdlib> mock_stdlib;
+    NiceMock<Mock_cplat> mock_cplat;
     AllocationRecord record;
     wchar_t sid_text[POS_IPC_WIN_SID_STRING_MAX] = {};
 
     // Pre-Assert
-    fail_nth_malloc(mock_stdlib, "read_token_user", 1, record);
-    // [Pre-Assert確認_異常系] - read_token_user() の中の malloc() が 1 回以上呼び出されること。
-    // [Pre-Assert手順] - 1 回目の malloc() は NULL を返す。
+    fail_nth_malloc(mock_cplat, "read_token_user", 1, record);
+    // [Pre-Assert確認_異常系] - read_token_user() の中の cplat_malloc() が 1 回以上呼び出されること。
+    // [Pre-Assert手順] - 1 回目の cplat_malloc() は NULL を返す。
 
     // Act
     const int rc = pos_ipc_win_get_current_user_sid_string(sid_text, POS_IPC_WIN_SID_STRING_MAX, nullptr);
@@ -116,15 +56,15 @@ TEST_F(ipcWinSecurityTest, GetCurrentUserSidStringTokenUserAllocationFailure)
 TEST_F(ipcWinSecurityTest, MakeOwnerSecurityTokenUserAllocationFailure)
 {
     // Arrange
-    NiceMock<Mock_stdlib> mock_stdlib;
+    NiceMock<Mock_cplat> mock_cplat;
     AllocationRecord record;
     SECURITY_ATTRIBUTES attributes{};
     PSECURITY_DESCRIPTOR descriptor = reinterpret_cast<PSECURITY_DESCRIPTOR>(&attributes);
 
     // Pre-Assert
-    fail_nth_malloc(mock_stdlib, "read_token_user", 1, record);
-    // [Pre-Assert確認_異常系] - read_token_user() の中の malloc() が 1 回以上呼び出されること。
-    // [Pre-Assert手順] - 1 回目の malloc() は NULL を返す。
+    fail_nth_malloc(mock_cplat, "read_token_user", 1, record);
+    // [Pre-Assert確認_異常系] - read_token_user() の中の cplat_malloc() が 1 回以上呼び出されること。
+    // [Pre-Assert手順] - 1 回目の cplat_malloc() は NULL を返す。
 
     // Act
     const int rc = pos_ipc_win_make_owner_security(1, &attributes, &descriptor, nullptr);
@@ -139,13 +79,13 @@ TEST_F(ipcWinSecurityTest, MakeOwnerSecurityTokenUserAllocationFailure)
 TEST_F(ipcWinSecurityTest, VerifyProcessUserSelfTokenUserAllocationFailure)
 {
     // Arrange
-    NiceMock<Mock_stdlib> mock_stdlib;
+    NiceMock<Mock_cplat> mock_cplat;
     AllocationRecord record;
 
     // Pre-Assert
-    fail_nth_malloc(mock_stdlib, "read_token_user", 1, record);
-    // [Pre-Assert確認_異常系] - read_token_user() の中の malloc() が 1 回以上呼び出されること。
-    // [Pre-Assert手順] - 1 回目の malloc() (自身のトークン) は NULL を返す。
+    fail_nth_malloc(mock_cplat, "read_token_user", 1, record);
+    // [Pre-Assert確認_異常系] - read_token_user() の中の cplat_malloc() が 1 回以上呼び出されること。
+    // [Pre-Assert手順] - 1 回目の cplat_malloc() (自身のトークン) は NULL を返す。
 
     // Act
     const int rc = pos_ipc_win_verify_process_user(GetCurrentProcessId(), nullptr);
@@ -159,20 +99,22 @@ TEST_F(ipcWinSecurityTest, VerifyProcessUserSelfTokenUserAllocationFailure)
 TEST_F(ipcWinSecurityTest, VerifyProcessUserPeerTokenUserAllocationFailure)
 {
     // Arrange
-    NiceMock<Mock_stdlib> mock_stdlib;
+    NiceMock<Mock_cplat> mock_cplat;
     AllocationRecord record;
 
     // Pre-Assert
-    fail_nth_malloc(mock_stdlib, "read_token_user", 2, record);
-    // [Pre-Assert確認_異常系] - read_token_user() の中の malloc() が 2 回以上呼び出されること。
-    // [Pre-Assert手順] - 2 回目の malloc() (相手のトークン) は NULL を返す。
+    fail_nth_malloc(mock_cplat, "read_token_user", 2, record);
+    // [Pre-Assert確認_異常系] - read_token_user() の中の cplat_malloc() が 2 回以上呼び出されること。
+    // [Pre-Assert手順] - 2 回目の cplat_malloc() (相手のトークン) は NULL を返す。
 
     // Act
     const int rc = pos_ipc_win_verify_process_user(GetCurrentProcessId(), nullptr);
 
     // Assert
     EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc); // [確認_異常系] - 確保の失敗を CPLAT_ERR_OUT_OF_MEMORY で返すこと。
-    EXPECT_EQ(1U, record.allocated.size()); // [確認_異常系] - 1 回目の malloc() (自身のトークン) が成功していること。
+
+    // [確認_異常系] - 1 回目の cplat_malloc() (自身のトークン) が成功していること。
+    EXPECT_EQ(1U, record.allocated.size());
     EXPECT_TRUE(all_allocations_freed_once(record)); // [確認_異常系] - 1 回目のバッファーが 1 回だけ解放されること。
 }
 

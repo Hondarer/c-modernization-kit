@@ -21,13 +21,13 @@
     #endif
     #include <windows.h>
 
+    #include <cplat/crt/stdlib.h>
     #include <cplat/crt/string.h>
     #include <cplat/sync/sync.h>
     #include <cplat/win32/win32.h>
     #include <process_orchestration/ipc_win_security.h>
     #include <stddef.h>
     #include <stdint.h>
-    #include <stdlib.h>
     #include <string.h>
 
     #define POS_IPC_PIPE_BUF_SIZE   65536U
@@ -368,7 +368,7 @@ static int pipe_win_client_connect(const pos_ipc_resolved_endpoint *resolved, po
         return rc;
     }
 
-    conn = (pos_ipc_transport_conn *)calloc(1U, sizeof(*conn));
+    conn = (pos_ipc_transport_conn *)cplat_calloc(1U, sizeof(*conn));
     if (conn == NULL)
     {
         CloseHandle(handle);
@@ -554,7 +554,7 @@ static void pipe_win_conn_close(pos_ipc_transport_conn *conn)
 
     if ((previous & POS_IPC_PIPE_STATE_READ_PENDING) == 0)
     {
-        free(conn);
+        cplat_free(conn);
     }
 }
 
@@ -581,7 +581,7 @@ static int pipe_win_listener_open(const pos_ipc_resolved_endpoint *resolved, con
         return (err == ERROR_ACCESS_DENIED) ? CPLAT_ERR_BUSY : map_win32_result(err, detail_out);
     }
 
-    listener = (pos_ipc_transport_listener *)calloc(1U, sizeof(*listener));
+    listener = (pos_ipc_transport_listener *)cplat_calloc(1U, sizeof(*listener));
     if (listener == NULL)
     {
         CloseHandle(first_pipe);
@@ -593,7 +593,7 @@ static int pipe_win_listener_open(const pos_ipc_resolved_endpoint *resolved, con
     if (rc != CPLAT_OK)
     {
         CloseHandle(first_pipe);
-        free(listener);
+        cplat_free(listener);
         return rc;
     }
 
@@ -617,7 +617,7 @@ static void pipe_win_listener_close(pos_ipc_transport_listener *listener)
         listener->first_pipe = INVALID_HANDLE_VALUE;
     }
 
-    free(listener);
+    cplat_free(listener);
 }
 
 /* Doxygen コメントは、宣言に記載 */
@@ -632,7 +632,7 @@ static int pipe_win_reactor_create(pos_ipc_transport_listener *listener, uint32_
     (void)max_connections;
     *reactor_out = NULL;
 
-    reactor = (pos_ipc_transport_reactor *)calloc(1U, sizeof(*reactor));
+    reactor = (pos_ipc_transport_reactor *)cplat_calloc(1U, sizeof(*reactor));
     if (reactor == NULL)
     {
         return CPLAT_ERR_OUT_OF_MEMORY;
@@ -644,7 +644,7 @@ static int pipe_win_reactor_create(pos_ipc_transport_listener *listener, uint32_
     if (reactor->iocp == NULL)
     {
         DWORD err = GetLastError();
-        free(reactor);
+        cplat_free(reactor);
         return map_win32_result(err, detail_out);
     }
 
@@ -652,7 +652,7 @@ static int pipe_win_reactor_create(pos_ipc_transport_listener *listener, uint32_
     if (rc != CPLAT_OK)
     {
         CloseHandle(reactor->iocp);
-        free(reactor);
+        cplat_free(reactor);
         return rc;
     }
 
@@ -805,7 +805,7 @@ static int pipe_win_reactor_wait(pos_ipc_transport_reactor *reactor, cplat_times
 
         if (ok && (accepted_handle != INVALID_HANDLE_VALUE))
         {
-            pos_ipc_transport_conn *conn = (pos_ipc_transport_conn *)calloc(1U, sizeof(*conn));
+            pos_ipc_transport_conn *conn = (pos_ipc_transport_conn *)cplat_calloc(1U, sizeof(*conn));
             if (conn != NULL)
             {
                 conn->handle = accepted_handle;
@@ -851,7 +851,7 @@ static int pipe_win_reactor_wait(pos_ipc_transport_reactor *reactor, cplat_times
         /* 取り消した読み込みを含め、完了通知を受け取った時点で、閉じられた接続を解放する。 */
         if ((previous & POS_IPC_PIPE_STATE_CLOSING) != 0)
         {
-            free(conn);
+            cplat_free(conn);
             return CPLAT_OK;
         }
 
@@ -972,7 +972,7 @@ static int pipe_win_reactor_drain(pos_ipc_transport_reactor *reactor, pos_ipc_de
 
             if ((previous & POS_IPC_PIPE_STATE_CLOSING) != 0)
             {
-                free(conn);
+                cplat_free(conn);
             }
             else
             {
@@ -1017,7 +1017,7 @@ static void pipe_win_reactor_destroy(pos_ipc_transport_reactor *reactor)
         cplat_local_lock_dispose(reactor->lock);
     }
 
-    free(reactor);
+    cplat_free(reactor);
 }
 
 /* Doxygen コメントは、宣言に記載 */

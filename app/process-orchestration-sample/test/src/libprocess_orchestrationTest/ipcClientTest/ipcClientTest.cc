@@ -10,7 +10,7 @@
     #define _HAS_STD_BYTE 0
 #endif
 #include <testfw.h>
-#include <mock_stdlib.h>
+#include <mock_cplat.h>
 
 #include "ipc_client.inject.h"
 
@@ -34,8 +34,10 @@
 
 using testing::_;
 using testing::AtLeast;
+using testing::DoDefault;
 using testing::Invoke;
 using testing::NiceMock;
+using testing::Return;
 using testing::StrEq;
 
 namespace
@@ -375,12 +377,12 @@ TEST_F(ipcClientTest, ClientOpenClientAllocationFailure)
 {
     // Arrange
     pos_ipc_client *client = nullptr;
-    NiceMock<Mock_stdlib> mock_stdlib;
+    NiceMock<Mock_cplat> mock_cplat;
 
     // Pre-Assert
-    // [Pre-Assert確認_異常系] - pos_ipc_client_open() の中の calloc() が 1 回呼び出されること。
+    // [Pre-Assert確認_異常系] - pos_ipc_client_open() の中の cplat_calloc() が 1 回呼び出されること。
     // [Pre-Assert手順] - NULL を返す。
-    EXPECT_CALL(mock_stdlib, calloc(_, _, StrEq("pos_ipc_client_open"), _, _))
+    EXPECT_CALL(mock_cplat, cplat_calloc_caller(_, _, StrEq("pos_ipc_client_open"), _, _))
         .WillOnce(Invoke([](const char *, const int, const char *, size_t, size_t) -> void * { return nullptr; }));
 
     // Act
@@ -388,6 +390,32 @@ TEST_F(ipcClientTest, ClientOpenClientAllocationFailure)
 
     // Assert
     EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc); // [確認_異常系] - 確保の失敗を CPLAT_ERR_OUT_OF_MEMORY で返すこと。
+    EXPECT_EQ(nullptr, client);             // [確認_異常系] - クライアントを返さないこと。
+    EXPECT_EQ(0, g_handler_calls.load());   // [確認_異常系] - サーバーの処理側の関数が呼ばれないこと。
+}
+
+// クライアントの排他の作成に失敗した場合に、その結果コードを返し、確保したクライアントの領域を解放することを確認する。
+TEST_F(ipcClientTest, ClientOpenLockCreateFailure)
+{
+    // Arrange
+    pos_ipc_client *client = nullptr;
+    NiceMock<Mock_cplat> mock_cplat;
+
+    // Pre-Assert
+    // [Pre-Assert確認_異常系] - cplat_local_lock_create() が 1 回以上呼び出されること。
+    // [Pre-Assert手順] - 1 回目は CPLAT_ERR_OUT_OF_MEMORY を返し、以後は実体へ委ねる。
+    EXPECT_CALL(mock_cplat, cplat_local_lock_create(_))
+        .WillOnce(Return(CPLAT_ERR_OUT_OF_MEMORY))
+        .WillRepeatedly(DoDefault());
+
+    // [Pre-Assert確認_異常系] - pos_ipc_client_open() の中の cplat_free() が 1 回呼び出されること。
+    EXPECT_CALL(mock_cplat, cplat_free_caller(_, _, StrEq("pos_ipc_client_open"), _)).Times(1);
+
+    // Act
+    const int rc = pos_ipc_client_open(&endpoint_, span_ms(2000), &client, nullptr);
+
+    // Assert
+    EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc); // [確認_異常系] - 排他の作成の失敗の結果コードを返すこと。
     EXPECT_EQ(nullptr, client);             // [確認_異常系] - クライアントを返さないこと。
     EXPECT_EQ(0, g_handler_calls.load());   // [確認_異常系] - サーバーの処理側の関数が呼ばれないこと。
 }
@@ -719,11 +747,11 @@ TEST_F(ipcClientTest, ClientOpenReportsDeadlineOverflow)
 {
     // Arrange
     pos_ipc_client *client = nullptr;
-    NiceMock<Mock_stdlib> mock_stdlib;
+    NiceMock<Mock_cplat> mock_cplat;
 
     // Pre-Assert
-    EXPECT_CALL(mock_stdlib, calloc(_, _, StrEq("pos_ipc_client_open"), _, _))
-        .Times(0); // [Pre-Assert確認_異常系] - pos_ipc_client_open() の中の calloc() が呼び出されないこと。
+    EXPECT_CALL(mock_cplat, cplat_calloc_caller(_, _, StrEq("pos_ipc_client_open"), _, _))
+        .Times(0); // [Pre-Assert確認_異常系] - pos_ipc_client_open() の中の cplat_calloc() が呼び出されないこと。
 
     // Act
     // [手順] - 秒部が INT64_MAX の待機時間を指定して、pos_ipc_client_open() を呼び出す。
@@ -743,11 +771,11 @@ TEST_F(ipcClientTest, ClientOpenReleasesClientWhenResolveFails)
     pos_ipc_endpoint ep = endpoint_;
     ep.scope = POS_IPC_SCOPE_SYSTEM; // [状態] - エンドポイントの空間を共通サービス空間にする。
     pos_ipc_client *client = nullptr;
-    NiceMock<Mock_stdlib> mock_stdlib;
+    NiceMock<Mock_cplat> mock_cplat;
 
     // Pre-Assert
-    EXPECT_CALL(mock_stdlib, free(_, _, StrEq("pos_ipc_client_open"), _))
-        .Times(1); // [Pre-Assert確認_異常系] - pos_ipc_client_open() の中の free() が 1 回呼び出されること。
+    EXPECT_CALL(mock_cplat, cplat_free_caller(_, _, StrEq("pos_ipc_client_open"), _))
+        .Times(1); // [Pre-Assert確認_異常系] - pos_ipc_client_open() の中の cplat_free() が 1 回呼び出されること。
 
     // Act
     const int rc =
@@ -765,11 +793,11 @@ TEST_F(ipcClientTest, ClientOpenReleasesClientWhenConnectFails)
     // Arrange
     const pos_ipc_endpoint ep = make_endpoint("missing"); // [状態] - サーバーが待ち受けないエンドポイントを用意する。
     pos_ipc_client *client = nullptr;
-    NiceMock<Mock_stdlib> mock_stdlib;
+    NiceMock<Mock_cplat> mock_cplat;
 
     // Pre-Assert
-    EXPECT_CALL(mock_stdlib, free(_, _, StrEq("pos_ipc_client_open"), _))
-        .Times(1); // [Pre-Assert確認_異常系] - pos_ipc_client_open() の中の free() が 1 回呼び出されること。
+    EXPECT_CALL(mock_cplat, cplat_free_caller(_, _, StrEq("pos_ipc_client_open"), _))
+        .Times(1); // [Pre-Assert確認_異常系] - pos_ipc_client_open() の中の cplat_free() が 1 回呼び出されること。
 
     // Act
     const int rc =
@@ -965,15 +993,15 @@ TEST_F(ipcClientTest, ClientCallClosesConnectionAfterTimeout)
 TEST_F(ipcClientTest, ClientCloseAcceptsNullAndUnopenedClient)
 {
     // Arrange
-    NiceMock<Mock_stdlib> mock_stdlib;
+    NiceMock<Mock_cplat> mock_cplat;
 
     // [状態] - inject で、ゼロ初期化したクライアントの領域を確保する。
     pos_ipc_client *unopened = ipc_client_inject_create_unopened();
     ASSERT_NE(nullptr, unopened); // [状態確認] - unopened が nullptr 以外であること。
 
     // Pre-Assert
-    EXPECT_CALL(mock_stdlib, free(_, _, StrEq("pos_ipc_client_close"), _))
-        .Times(1); // [Pre-Assert確認_正常系] - pos_ipc_client_close() の中の free() が 1 回呼び出されること。
+    EXPECT_CALL(mock_cplat, cplat_free_caller(_, _, StrEq("pos_ipc_client_close"), _))
+        .Times(1); // [Pre-Assert確認_正常系] - pos_ipc_client_close() の中の cplat_free() が 1 回呼び出されること。
 
     // Act
     pos_ipc_client_close(nullptr);  // [手順] - nullptr を指定して、pos_ipc_client_close() を呼び出す。
