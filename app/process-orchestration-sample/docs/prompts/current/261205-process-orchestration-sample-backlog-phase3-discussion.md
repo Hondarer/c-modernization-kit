@@ -3285,7 +3285,7 @@ result = cplat_deadline_remaining_wait_milliseconds(&deadline, &wait_ms);
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -3311,12 +3311,23 @@ TEST_SRCS := .../ipc_client.c .../ipc_endpoint.c
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) `ipcEndpointTest` を新設し、`ipc_endpoint.c` を `TEST_SRCS` に置く。
+- [x] A: (推奨) `ipcEndpointTest` を新設し、`ipc_endpoint.c` を `TEST_SRCS` に置く。
 - [ ] B: 既存の `ipcClientTest` の `TEST_SRCS` に加える。
 - [ ] C: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-08 20:13:10 JST
+
+**Assessment**
+
+対話で A が選ばれ (「A, B でどちらも推奨としてください」)、補足はない。app/cplat/test/src/libcplat_ipcTest/ipcEndpointTest を新設し、ipc_endpoint.c を TEST_SRCS に置く。ほかの 4 つのテストの ADD_SRCS は変えない。名前の解決の正常系、長さの境界、mock_cplat による cplat_snprintf と cplat_account_* の失敗の注入を、このテストで確かめる。BL-014 は解消の対象になる。LADR-010 に記録する。
+
+**History**
+
+- 2026-12-08 20:13 対話での回答 A を記録し、解決済みにした
 
 **Recommendation**
 
@@ -3332,7 +3343,7 @@ TEST_SRCS := .../ipc_client.c .../ipc_endpoint.c
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -3354,11 +3365,22 @@ BL-015 (`ws2_32` の pragma の重複) をこの作業で解消する際、`ws2_
 選択方式: 単一選択
 
 - [ ] A: `ipc_transport_unix_windows.c` の pragma だけを削除する。
-- [ ] B: (推奨) pragma と `makepart.mk` の `LIBS += ws2_32` を削除し、`windows_sdk.h` の指定だけにする。
+- [x] B: (推奨) pragma と `makepart.mk` の `LIBS += ws2_32` を削除し、`windows_sdk.h` の指定だけにする。
 - [ ] C: その他
 - [ ] X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-08 20:13:10 JST
+
+**Assessment**
+
+対話で B が選ばれ (「A, B でどちらも推奨としてください」)、補足はない。ipc_transport_unix_windows.c の #pragma comment(lib, "ws2_32.lib") と、makepart.mk の 8 か所 (prod/libsrc/cplat_ipc と、移したテスト 7 つ) の LIBS += ws2_32 を削除し、windows_sdk.h の指定だけにする。Windows で 8 か所のビルドを確かめる。BL-015 は解消の対象になる。LADR-010 に記録する。
+
+**History**
+
+- 2026-12-08 20:13 対話での回答 B を記録し、解決済みにした
 
 **Recommendation**
 

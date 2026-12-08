@@ -383,3 +383,30 @@ cplat の規則は、公開関数の追加と同じ変更で mock を加える�
 | --- | --- | --- | --- | --- |
 | 2026-12-05 16:31 | [Q-025](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-025-cplat_ipc-の公開関数の-mock-の置き場所) | B: 別の mock ライブラリ `mock_cplat_ipc` を新設する (推奨) | なし | 新規に決定 |
 | 2026-12-08 08:48 | [Q-053](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-053-mock_cplat_ipc-の既定の委譲の動作をどう確かめるか) | C: ビルドの確認だけにとどめ、実行時の委譲の確認は将来の利用側テストに委ねる (推奨は A) | 「むやみにテストを増やすことは歓迎されない。最終的にサンプルを作成した場合は、そのテストで呼び出すことになる。」 | 決定を補足 (`mock_cplat_ipc` の確認範囲と残課題への記録を追加) |
+
+## LADR-010 移設の段階で摘出した BL-014 と BL-015 の解消
+
+決定者: Tetsuo Honda  
+最終更新日: 2026-12-08
+
+### 背景と課題
+
+移設の段階の M5 の作業中に、`ipc_endpoint.c` の分岐の網羅を計測するテストがないこと (BL-014) と、`ws2_32` のリンクの指定が重複していること (BL-015) を摘出し、残課題一覧に記録しました。ユーザーから、この作業で解消できないかとの指示を受け、解消の方法を決める必要がありました。
+
+### 得られた事実
+
+- `app/cplat/prod/libsrc/cplat_ipc/ipc_endpoint.c` は、4 つのテスト (`ipcClientTest`、`ipcServerTest`、`ipcTransportUnixWindowsTest`、`ipcIntegrationTest`) の `ADD_SRCS` で取り込まれるだけで、どのテストの `TEST_SRCS` にもありません。gcov と gcovr は `TEST_SRCS` のソースだけを計測します。
+- `ws2_32` のリンクは、`app/cplat/prod/include/cplat/base/windows_sdk.h` の `#pragma comment(lib, "ws2_32.lib")` で指定されています。libcplat 本体は、この指定だけに頼っています。`cplat_ipc` には、`ipc_transport_unix_windows.c` の同じ pragma と、`makepart.mk` の 8 か所の `LIBS += ws2_32` があります。
+
+### 決定
+
+- BL-014 と BL-015 を、移設の段階で解消します。
+- `app/cplat/test/src/libcplat_ipcTest/ipcEndpointTest/` を新設し、`ipc_endpoint.c` を `TEST_SRCS` に置きます。ほかのテストの `ADD_SRCS` は変えません。
+- `ipc_transport_unix_windows.c` の `ws2_32` の pragma と、`makepart.mk` の 8 か所の `LIBS += ws2_32` を削除し、`windows_sdk.h` の指定だけにします。
+
+### 経緯
+
+| 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
+| --- | --- | --- | --- | --- |
+| 2026-12-08 20:13 | [Q-060](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-060-bl-014-の-ipc_endpointc-の単体テストの置き方) | A: `ipcEndpointTest` を新設する (推奨) | 「A, B でどちらも推奨としてください。」(対話) | 新規に決定 |
+| 2026-12-08 20:13 | [Q-061](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-061-bl-015-の-ws2_32-のリンクの指定の整理の範囲) | B: pragma と `makepart.mk` の指定を削除し、`windows_sdk.h` の指定だけにする (推奨) | 同上 | 新規に決定 |

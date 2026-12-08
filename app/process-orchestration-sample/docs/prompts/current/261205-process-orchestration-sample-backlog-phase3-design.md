@@ -12,7 +12,7 @@
 
 ファイル名: `261205-process-orchestration-sample-backlog-phase3-design.md`
 
-この文書は、案件の 2 つの段階の最終仕様です。「修正の段階」は F1 から F6 と受入条件 AC-01 から AC-21、「移設の段階」は M1 から M10 と受入条件 AC-22 から AC-46 です。最終仕様の承認 (第 2 ゲート) は段階ごとに受けます。成果物の承認 (第 3 ゲート) は、段階ごとには受けず、移設の段階の完了時に案件全体について 1 回だけ受けます。
+この文書は、案件の 2 つの段階の最終仕様です。「修正の段階」は F1 から F6 と受入条件 AC-01 から AC-21、「移設の段階」は M1 から M10 と受入条件 AC-22 から AC-47 です。最終仕様の承認 (第 2 ゲート) は段階ごとに受けます。成果物の承認 (第 3 ゲート) は、段階ごとには受けず、移設の段階の完了時に案件全体について 1 回だけ受けます。
 
 パスは、断りがない限り `app/process-orchestration-sample/` からの相対パスです。`app/cplat/` の中のパスは、`app/cplat/` から書きます。
 
@@ -586,6 +586,15 @@ Table: 内部の識別子の改名の例
     - SDDL による名前付きパイプとディレクトリの保護が変わらないこと (`ipcTransportPipeProtectionTest`、`ipcWinSecurityTest`)。
 - `app/cplat/docs/coding-guideline.md` の 962 行から 966 行の検証の検索で、`cplat_ipc` に `volatile` と `Interlocked` の直接の使用がないことを確かめます。
 
+#### ipc_endpoint.c の単体テストと ws2_32 のリンクの指定
+
+M5 の作業の後、M6 の後に、次の 2 つを行います。
+
+- **`ipcEndpointTest`**: `app/cplat/test/src/libcplat_ipcTest/ipcEndpointTest/` (`makefile`、`makepart.mk`、`ipcEndpointTest.cc`) を新設し、`prod/libsrc/cplat_ipc/ipc_endpoint.c` を `TEST_SRCS` に置きます。`makepart.mk` の形は、ほかの 6 つの単体テストと同じです (実ライブラリをリンクせず `mock_cplat` を使い、対象のソースが参照するほかの `cplat_ipc` のソースを `ADD_SRCS` に並べる)。ほかのテストの `ADD_SRCS` は変えません。
+    - 確かめる内容: `cplat_ipc_internal_endpoint_resolve` の名前の解決 (Linux の抽象名、Windows のソケットのパスと名前付きパイプの名前) の正常系、名前の長さの境界、引数の検査、`mock_cplat` による `cplat_snprintf` と `cplat_account_*` の失敗の注入。`cplat_ipc_internal_transport_get_ops` の通信方式ごとの結果。
+    - 到達できない分岐は、テストのファイルの末尾に理由のコメントを置きます。
+- **`ws2_32` のリンクの指定**: `prod/libsrc/cplat_ipc/ipc_transport_unix_windows.c` の `#pragma comment(lib, "ws2_32.lib")` と、`makepart.mk` の 8 か所 (`prod/libsrc/cplat_ipc/makepart.mk`、`test/src/libcplat_ipcTest/` の 6 つ、`test/src/integration/ipc/ipcIntegrationTest/makepart.mk`) の `LIBS += ws2_32` を削除します。`ws2_32` は、libcplat 本体と同じく `prod/include/cplat/base/windows_sdk.h` の `#pragma comment(lib, "ws2_32.lib")` でリンクします。
+
 ### M6 OS から見える名前と電文の署名の値の変更
 
 OS から見える既定の名前と接頭辞に含まれる `pos` を、`cplat-ipc` へ変えます。名前の組み立ての形は変えず、文字列だけを変えます。汎用 IPC には、ログやイベントの名前はありません。
@@ -834,7 +843,7 @@ Table: この app の `docs/verification-guide.md` の節の移し先
 7. M6。
 8. M10。
 9. 検証 (Linux の局所テスト、Windows 側のセッション、機械的な検査、CI)。
-10. 受入条件 (AC-01 から AC-46) への適合確認の後、案件全体の成果物の承認を受けます。
+10. 受入条件 (AC-01 から AC-47) への適合確認の後、案件全体の成果物の承認を受けます。
 
 ## 書き込み先のファイル
 
@@ -1121,6 +1130,7 @@ Table: 受入条件と検証の手段 (移設の段階)
 | AC-44 | CI の両 OS のジョブが成功し、警告のまとめに、この案件による新しい警告がない。libcplat の全体テストは CI で合格する | CI |
 | AC-45 | cplat のこの案件のコミットが、cplat のコミットの順序の (5) にあり、`docs/README.md` と `docs/service-systemd-manual-verification.md` を含まない。この 2 つのファイルの未コミットの変更が、作業の後も作業ツリーに残っている | Linux (`git show --stat`、`git status`) |
 | AC-46 | `app/cplat` に `prod/include_internal/cplat/base/wait_deadline.h` がなく、`prod/` と `test/` に `cplat/base/wait_deadline.h` と `cplat_internal_wait_` がない。libcplat の 8 つのソースが M3 の公開の型と関数を直接使い、`net/socket_watch_windows.c` に `get_deadline_remaining` がない。`prod/libsrc/cplat`、`prod/src/cmd/etw-viewer`、`prod/src/cmd/pinned-prompt` が両 OS でビルドできる。置き換えたソースを試す libcplat のテストのディレクトリ (M3 の「確認の方法」) が両 OS で合格し、期待値を変えたテストが M3 の記載のもの (`syncClockFailureTest.cc` の `expired` の確認の削除) だけである。libcplat の全体テストは CI で合格する | Linux (`git grep`)、Linux と Windows (ビルドとテスト)、CI |
+| AC-47 | `libcplat_ipcTest/ipcEndpointTest` が `ipc_endpoint.c` を `TEST_SRCS` に持ち、両 OS で合格する。Linux の gcov と gcovr で、`ipc_endpoint.c` の未到達の条件がないか、残る条件のすべてに到達できない理由のコメントがある。`app/cplat` の `cplat_ipc` のソースと `makepart.mk` に `ws2_32` の指定がなく (`windows_sdk.h` を除く)、Windows で `cplat_ipc` と移したテストがリンクできる | Linux (gcov と gcovr、`git grep`)、Windows |
 
 Windows 側のセッションへ依頼する範囲は、次のとおりです。libcplat の全体テストは依頼しません。
 

@@ -69,9 +69,10 @@
     - 🔄 6.6. M6: OS から見える名前と電文の署名の値の変更 (M6 を kiro opus へ委譲 (6.5 の Windows の確認と並行)) ← **CURRENT**
     - ⏸️ 6.7. M10: 文書の更新 (cplat の機能仕様、チート シート、実機検証手順、AGENTS.md と README、スキル)
     - ⏸️ 6.8. 移設の後の検証 (Linux の cplat とこの app の局所テスト、Windows 側のセッション、機械的な検査、CI)
-    - ⏸️ 6.9. 受入条件 (AC-01 から AC-46。修正の段階の AC-13、AC-20、AC-21 を含む) への適合確認
+    - ⏸️ 6.9. 受入条件 (AC-01 から AC-47。修正の段階の AC-13、AC-20、AC-21 を含む) への適合確認
     - ⏸️ 6.10. 簡易 ADR の最終確認
     - ⏸️ 6.11. 残課題一覧 (`261205-process-orchestration-sample-backlog-phase3-backlog.md`) の再構築と整理 (対策元の BL-004 と、BL-009 の Windows 専用の 3 つ、古い Windows の版での未確認の事項の転記、対策元の最終状態の確定)
+    - ⏸️ 6.12. BL-014 と BL-015 の解消 (Q-060 の A、Q-061 の B。LADR-010): `libcplat_ipcTest/ipcEndpointTest` の新設と、`ws2_32` のリンクの指定の `windows_sdk.h` への集約。M6 の後、M10 の前に実施する
 - ⏸️ 7. 成果物の承認の受付 (第 3 ゲート。修正の段階と移設の段階をまとめた案件全体。Q-032 の回答)
     - ⏸️ 7.1. 成果物・検証結果・残課題の提示 (修正の段階と移設の段階の両方)
     - ⏸️ 7.2. 対話セッションにおける成果物の承認の受付
@@ -211,8 +212,8 @@ Table: 移設に関する未決の事項
 | [Q-057](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-057-期限の計算の統合での時間幅-0-の扱い) | 期限の計算の統合での時間幅 0 の扱い | 解決済み | Q-042、Q-049、Q-055 | LADR-008 |
 | [Q-058](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-058-内部の期限の計算を統合する形) | 内部の期限の計算を統合する形 | 解決済み | Q-055、Q-057、Q-059 | LADR-008 |
 | [Q-059](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-059-待機のミリ秒の上限を呼び出し元ごとに変える方法) | 待機のミリ秒の上限を呼び出し元ごとに変える方法 | 解決済み | Q-055、Q-058 | LADR-008 |
-| [Q-060](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-060-bl-014-の-ipc_endpointc-の単体テストの置き方) | BL-014 の ipc_endpoint.c の単体テストの置き方 | 未回答 | Q-061 | 未定 |
-| [Q-061](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-061-bl-015-の-ws2_32-のリンクの指定の整理の範囲) | BL-015 の ws2_32 のリンクの指定の整理の範囲 | 未回答 | Q-060 | 未定 |
+| [Q-060](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-060-bl-014-の-ipc_endpointc-の単体テストの置き方) | BL-014 の ipc_endpoint.c の単体テストの置き方 | 解決済み | Q-061 | LADR-010 |
+| [Q-061](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-061-bl-015-の-ws2_32-のリンクの指定の整理の範囲) | BL-015 の ws2_32 のリンクの指定の整理の範囲 | 解決済み | Q-060 | LADR-010 |
 
 ## 対象成果物と合意版
 
@@ -261,6 +262,7 @@ Table: 移設に関する未決の事項
 | 2026-12-08 10:54 | 回答の反映 | Q-057 (A: 時間幅 0 は時計を読まず「待たない」)、Q-058 (B: wait_deadline.h を削除し公開関数へ直接置き換える)、Q-059 (A: 公開関数は INT32_MAX で飽和、小さい上限は呼び出し元で比べる) の回答を検証し、解決済みにした。LADR-008 に反映し、最終仕様の仕上げに進む |
 | 2026-12-08 12:41 | 第 2 ゲートの通過 (移設の段階) | ユーザーが対話で移設の段階の最終仕様を承認した。作業 WBS の項目 6 を、最終仕様の「作業の順序」(移設の段階) に合わせて 6.1 から 6.11 に見直した |
 | 2026-12-08 20:09 | 確認項目の追加 (BL-014 と BL-015 の解消) | ユーザーから、移設の段階の M5 で摘出した BL-014 と BL-015 をこの作業で解消できないかとの指示を受け、解消の方法を [Q-060](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-060-bl-014-の-ipc_endpointc-の単体テストの置き方) と [Q-061](261205-process-orchestration-sample-backlog-phase3-discussion.md#q-061-bl-015-の-ws2_32-のリンクの指定の整理の範囲) として追加。検討用 Markdown の版を 12 に更新 |
+| 2026-12-08 20:13 | 回答の反映 (Q-060、Q-061) | 対話での回答 (Q-060 は A、Q-061 は B。どちらも推奨) を記録して解決済みにし、簡易 ADR の LADR-010 に記録。最終仕様に BL-014 と BL-015 の解消を加え (M5 の追加の小節と AC-47)、作業 WBS に 6.12 を追加 |
 
 ## 反映と検証の記録
 
