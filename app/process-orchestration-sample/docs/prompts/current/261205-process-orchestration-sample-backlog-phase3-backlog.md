@@ -33,6 +33,8 @@
 | [BL-011](#bl-011-確保の失敗の注入を-mock_cplat-へ移す方式が決まらない-f6) | 確保の失敗の注入を mock_cplat へ移す方式が決まらない (F6) | 作業中摘出 | 中 | 未着手 |
 | [BL-012](#bl-012-事前の条件で値が常に決まる製品のソースの条件) | 事前の条件で値が常に決まる製品のソースの条件 | 作業中摘出 | 低 | 未着手 |
 | [BL-013](#bl-013-mock_cplat_ipc-の実行時の委譲を確かめていない) | mock_cplat_ipc の実行時の委譲を確かめていない | 検討時見送り | 低 | 未着手 |
+| [BL-014](#bl-014-ipc_endpointc-の分岐の網羅を計測するテストがない) | ipc_endpoint.c の分岐の網羅を計測するテストがない | 作業中摘出 | 低 | 未着手 |
+| [BL-015](#bl-015-ipc_transport_unix_windowsc-に-ws2_32-の-pragma-が重複して残る) | ipc_transport_unix_windows.c に ws2_32 の pragma が重複して残る | 作業中摘出 | 低 | 未着手 |
 
 ## BL-001 cplat に待機の期限を計算する公開関数がない
 
@@ -186,3 +188,49 @@
     - 最初の利用側のテストをどの案件で作るか。
     - 利用側のテストで、9 つの関数のすべての既定の委譲を確かめるか、そのテストが使う関数だけにするか。
 - **検証の環境と方法**: Linux (WSL) と Windows 側のセッションで、利用側のテストの `make` と `make test` を実行します。Windows では、`MOCK_CPLAT_IPC_LINK_IMPL` に登録した関数の弱リンクの実装が実行体に取り込まれていることを、テストの委譲の結果で確かめます。専用の実機、管理者権限、別ユーザーは不要です。
+
+## BL-014 ipc_endpoint.c の分岐の網羅を計測するテストがない
+
+### 概要と問題点
+
+- **現状の事象**: `app/cplat/prod/libsrc/cplat_ipc/ipc_endpoint.c` (接続先の名前の解決。Linux の抽象名と Windows のソケットのパスや名前付きパイプの名前を作る) は、`app/cplat/test/src/libcplat_ipcTest/` のどの単体テストの `TEST_SRCS` にもなく、ほかのテストの `ADD_SRCS` で取り込まれるだけです。そのため、gcov と gcovr でこのファイルの分岐の網羅を計測できません。移設の段階の M5 で、このファイルに `cplat_snprintf` の戻り値の検査と、名前の長さの検査を加えました。
+- **本来あるべき姿**: `ipc_endpoint.c` を `TEST_SRCS` に持つテストがあり、名前の長さの上限 (Linux の 107 バイトと 108 バイト、Windows のソケットのパスの長さ) と、書式化の失敗の分岐の網羅が計測されていること。
+
+### 経緯と見送り理由
+
+- **摘出契機**: 移設の段階の M5 の作業中に摘出 (2026-12-08)。
+- **今回の見送り理由**: 単体テストの構成 (どのテストの `TEST_SRCS` に置くか) は、最終仕様の M8 で移設の前の構成を引き継ぐと決めており、M5 の範囲の外です。名前の長さの振る舞い (AC-33) は、既存のテストと `ipcIntegrationTest` で確かめています。
+- **継続作業での経緯と対処**: 未着手。
+
+### 影響範囲とリスク
+
+- **影響対象**: `app/cplat/prod/libsrc/cplat_ipc/ipc_endpoint.c`、`app/cplat/test/src/libcplat_ipcTest/`。
+- **放置した場合のリスク**: 名前の作成の失敗の分岐 (書式化の失敗や長さの超過) が、テストで通っていないことに気付けません。
+
+### 推奨される対応策
+
+- **恒久対応案**: `app/cplat/test/src/libcplat_ipcTest/` に、`ipc_endpoint.c` を `TEST_SRCS` に持つテストのディレクトリ (`ipcEndpointTest` など) を設けるか、既存のテストの `ADD_SRCS` から `TEST_SRCS` へ移し、名前の長さの境界と、`mock_cplat` で `cplat_snprintf` の失敗を注入する分岐を確かめます。
+- **参考情報**: `261205-process-orchestration-sample-backlog-phase3-design.md` の M5 の「cplat_snprintf の戻り値の誤用の修正」と AC-33。`framework/testfw/docs/how-to-test.md`。
+
+## BL-015 ipc_transport_unix_windows.c に ws2_32 の pragma が重複して残る
+
+### 概要と問題点
+
+- **現状の事象**: `app/cplat/prod/libsrc/cplat_ipc/ipc_transport_unix_windows.c` に `#pragma comment(lib, "ws2_32.lib")` が残っています。`ws2_32` のリンクは、`cplat_ipc` の `makepart.mk` の `LIBS += ws2_32` と、cplat の `windows_sdk.h` の指定でも行われ、重複しています。
+- **本来あるべき姿**: ライブラリのリンクの指定が 1 か所にまとまっていること。
+
+### 経緯と見送り理由
+
+- **摘出契機**: 移設の段階の M5 の作業中に摘出 (2026-12-08)。
+- **今回の見送り理由**: 最終仕様の M5 が削除の対象とした pragma は `advapi32.lib` だけで、`ws2_32.lib` は対象外です。重複していても、ビルドと動作に影響はありません。
+- **継続作業での経緯と対処**: 未着手。
+
+### 影響範囲とリスク
+
+- **影響対象**: `app/cplat/prod/libsrc/cplat_ipc/ipc_transport_unix_windows.c`。
+- **放置した場合のリスク**: リンクの指定を変える際に、片方だけを直す誤りが起きえます。
+
+### 推奨される対応策
+
+- **恒久対応案**: `windows_sdk.h` と `makepart.mk` の指定の役割を確かめたうえで、`ipc_transport_unix_windows.c` の `#pragma comment(lib, "ws2_32.lib")` を削除し、Windows のビルドで確かめます。
+- **参考情報**: `app/cplat/docs/coding-guideline.md` の Windows の SDK の取り込みの節。
