@@ -26,7 +26,7 @@ Table: 対策する項目
 | 6. 過去の課題 ID の参照の整理 | テストと検証手順書から課題 ID を消し、機能仕様の ID へ置き換えます | 当該作業の BL-002 |
 | 7. 既存の空行の規則の指摘の修正 | 製品のソースにすでにある 11 件の指摘を、ほかの項目より先に直します。以後は、空行の規則の検査を「指摘が 0 件」で判定します | 当該作業の BL-006 |
 
-課題の名前の「review-fix」は `docs/prompts/past/261128-process-orchestration-sample-review-fix-backlog.md`、「261130」は `docs/prompts/current/261130-process-orchestration-sample-backlog.md` の課題を指します。
+課題の名前の「review-fix」は `docs/prompts/past/261128-process-orchestration-sample-review-fix-backlog.md`、「261130」は `docs/prompts/past/261130-process-orchestration-sample-backlog.md` の課題を指します。
 
 共通サービス空間 (`POS_IPC_SCOPE_SYSTEM`、アクセス権ポリシーの拡張、受信バッファーの合計の上限) と、`app/cplat` への汎用 IPC の統合は、この仕様の対象外です。
 
@@ -984,7 +984,7 @@ Table: 更新予定の成果物
 | テスト | `test/src/libprocess_orchestrationTest/` の `ipcServerTest`、`ipcClientTest`、`orchestratorClientTest`、`ipcTransportUnixLinuxTest`、`ipcTransportUnixWindowsTest`、`ipcTransportPipeWindowsTest`、`ipcWinSecurityTest` (`ipcTransportTest` は分割して削除)、`ipcUnitTest/ipcUnitTest.cc`、`test/src/integration/orchestrationE2ETest/orchestrationE2ETest.cc` |
 | testfw | `framework/testfw/include/mock_windows.h`、`framework/testfw/include/mock_winsock.h` (U8 を行う場合)、`framework/testfw/libsrc/mock_libc/` |
 | 文書 | `docs/verification-guide.md`、`docs/functional-spec/ipc.md` と `README.md` (U10 で既定を変える場合) |
-| 対策元の残課題一覧 | `docs/prompts/current/261130-process-orchestration-sample-backlog.md`、`docs/prompts/past/261128-process-orchestration-sample-review-fix-backlog.md`、`docs/prompts/past/261127-process-orchestration-sample-backlog.md` (状態と経緯の更新) |
+| 対策元の残課題一覧 | `docs/prompts/past/261130-process-orchestration-sample-backlog.md`、`docs/prompts/past/261128-process-orchestration-sample-review-fix-backlog.md`、`docs/prompts/past/261127-process-orchestration-sample-backlog.md` (状態と経緯の更新) |
 
 パスは、`framework/` で始まるものを除き、`app/process-orchestration-sample/` からの相対パスです。
 

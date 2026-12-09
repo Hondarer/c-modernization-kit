@@ -5,7 +5,7 @@
 最終更新エージェント: claude code (Opus 5.5。主セッション session_01KJc53TZjC4n3HNnmdD9bpw から起動したサブエージェント)
 稼働 OS: Linux (WSL)
 上流文書: `261125-consumable-backlog-items-overview.md` (全体管理文書)、`261125-consumable-backlog-items-design.md` (最終仕様)、`261125-consumable-backlog-items-discussion.md` (検討用 Markdown)、`261125-consumable-backlog-items-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
-下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。BL-006、BL-008、BL-009 の継続作業: 継続案件 `261130-consumable-backlog-items-phase2` (`../current/261130-consumable-backlog-items-phase2-overview.md`、`../current/261130-consumable-backlog-items-phase2-discussion.md`)。 最終仕様: `../current/261130-consumable-backlog-items-phase2-design.md`。 2026-12-03 の棚卸しで、一覧の未着手の項目のうち BL-001、BL-002、BL-003、BL-004、BL-005、BL-007、BL-010、BL-011、BL-012 を `../current/261203-past-backlog-inventory-backlog.md` へ移管した (移管先の ID は一覧表の状態の列を参照)。
+下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。BL-006、BL-008、BL-009 の継続作業: 継続案件 `261130-consumable-backlog-items-phase2` (`../past/261130-consumable-backlog-items-phase2-overview.md`、`../past/261130-consumable-backlog-items-phase2-discussion.md`)。 最終仕様: `../past/261130-consumable-backlog-items-phase2-design.md`。 2026-12-03 の棚卸しで、一覧の未着手の項目のうち BL-001、BL-002、BL-003、BL-004、BL-005、BL-007、BL-010、BL-011、BL-012 を `../current/261203-past-backlog-inventory-backlog.md` へ移管した (移管先の ID は一覧表の状態の列を参照)。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。「整理状態」が「随時追記中」であれば、案件の作業中です。気付いた事項を追記し、第 3 ゲートの前に文書を再構築して整理します。上流文書が存在する場合は、各課題の背景と見送りの判断を上流文書で確認します。存在しない場合は、この文書を単体の残課題一覧として扱います。このファイルの残課題を参照して新たな成果物の作成または更新を始めるときは、元案件の再開とは別の作業として扱います。その開始には agree-before-implement を原則として使い、新しい全体管理文書と検討用 Markdown から開始してください。継続作業によってこのファイルの残課題を対策する場合は、このファイルや各項目の記載を削除することなく、継続作業の開始時 (全体管理文書と検討用 Markdown の作成時) から検討・設計・実装・整理の各段階において、このファイルのメタ情報、各項目の状態、および経緯と対処を随時更新することを原則とします。また、フェーズ分けした対策で対処できていない項目がある場合は、当該継続作業の backlog にも必ず転記し、最新作業の backlog を見れば残件が把握できるようにしてください。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
 -->
 
@@ -170,7 +170,7 @@
 - **摘出契機**: 実装作業中に発見 (U9、BL-028 のテストを同じ節へ追加したエージェントが 2026-11-26 に摘出)。
 - **今回の見送り理由**: BL-028 の範囲は、方向別のイベントの競合のテストの追加です。既存のテストのエビデンスの書き直しは範囲外で、U9 で追加した 8 件だけを規範どおりに記載しました。
 - **継続作業での経緯と対処**:
-    - 2026-12-01: 継続案件 `261130-consumable-backlog-items-phase2` (全体管理文書 `../current/261130-consumable-backlog-items-phase2-overview.md`) が、この課題を対象の 1 つとして検討を始めました。ユーザーの許可を受け、この課題の状態を「未着手」から「検討中」へ更新しました。 同案件の調査で、「現状の事象」の前提 (Linux と共通の部分のテストは確認ごとにタグを付けている) が現在は成り立たないことが分かりました。`socketTest.cc` では、この課題の作成後に追加されたテストや共通の部分のテストにもタグの不足があり、不足のあるテストは 28 件です。同案件は、補完の範囲を Windows 専用の 6 件に限らず、ファイル全体としています (同案件の検討用 Markdown の Q-001、選択肢 A)。
+    - 2026-12-01: 継続案件 `261130-consumable-backlog-items-phase2` (全体管理文書 `../past/261130-consumable-backlog-items-phase2-overview.md`) が、この課題を対象の 1 つとして検討を始めました。ユーザーの許可を受け、この課題の状態を「未着手」から「検討中」へ更新しました。 同案件の調査で、「現状の事象」の前提 (Linux と共通の部分のテストは確認ごとにタグを付けている) が現在は成り立たないことが分かりました。`socketTest.cc` では、この課題の作成後に追加されたテストや共通の部分のテストにもタグの不足があり、不足のあるテストは 28 件です。同案件は、補完の範囲を Windows 専用の 6 件に限らず、ファイル全体としています (同案件の検討用 Markdown の Q-001、選択肢 A)。
     - 2026-12-02: 継続案件 `261130-consumable-backlog-items-phase2` の最終仕様がユーザーに承認されました (2026-12-02、対話)。この課題の状態を「検討中」から「対応中」へ更新しました。対策は同案件の最終仕様の作業の単位 U20 で行います。
     - 2026-12-03: 継続案件 `261130-consumable-backlog-items-phase2` の作業の単位 U20 で対策しました。`socketTest.cc` を clang-format で整形し (cplat 4596433c)、Windows 専用の待機のテストを含む全テストに、確認ごとのエビデンスのタグと TearDown の参照を補いました (86 件、cplat 5fab17be)。`check_test_comments.py` の指摘は 0 件です。cplat の Linux の `make test` は成功しました (origin/main の一時ワークスペース、cplat 45fda2fe)。
 
@@ -219,7 +219,7 @@
 - **摘出契機**: 実装作業中に発見 (U10、BL-001 の移行を担当したエージェントが 2026-11-26 に摘出)。
 - **今回の見送り理由**: BL-001 の範囲は、固定のポートの払い出しへの移行です。スイートの分割と、既存のテストのエビデンスの書き直しは範囲外です。U10 で追加した払い出しの行には、タグを付けました。
 - **継続作業での経緯と対処**:
-    - 2026-12-01: 継続案件 `261130-consumable-backlog-items-phase2` (全体管理文書 `../current/261130-consumable-backlog-items-phase2-overview.md`) が、この課題を対象の 1 つとして検討を始めました。ユーザーの許可を受け、この課題の状態を「未着手」から「検討中」へ更新しました。
+    - 2026-12-01: 継続案件 `261130-consumable-backlog-items-phase2` (全体管理文書 `../past/261130-consumable-backlog-items-phase2-overview.md`) が、この課題を対象の 1 つとして検討を始めました。ユーザーの許可を受け、この課題の状態を「未着手」から「検討中」へ更新しました。
     - 2026-12-02: 継続案件 `261130-consumable-backlog-items-phase2` の最終仕様がユーザーに承認されました (2026-12-02、対話)。この課題の状態を「検討中」から「対応中」へ更新しました。対策は同案件の最終仕様の作業の単位 U31 で行います。
     - 2026-12-03: 継続案件 `261130-consumable-backlog-items-phase2` の作業の単位 U31 で対策しました。`certificateTest.cc` を、スイートごとの 6 本 (`certificateTest.cc`、`certificateRejectionTest.cc`、`certificateOpenTest.cc`、`certificateGroupTest.cc`、`certificatePacketTest.cc`、`certificateStopTest.cc`) と共通の補助 (`certificate_test_support.h`、`.cc`) へ分け、タグを補完しました (porter f16921c)。整形は porter c4e657e と 5633735 です。分割の前後でテストの総数 (33) と名前が変わらないことを `--gtest_list_tests` で、porter の clean、build、test (Linux) の成功を確かめました。
 
@@ -245,7 +245,7 @@
 - **摘出契機**: 実装作業中に発見 (U10、BL-001 の移行を担当したエージェントが 2026-11-26 に摘出)。
 - **今回の見送り理由**: BL-001 の範囲は、固定のポートの払い出しへの移行です。既存のテストのエビデンスの書き直しは範囲外です。
 - **継続作業での経緯と対処**:
-    - 2026-12-01: 継続案件 `261130-consumable-backlog-items-phase2` (全体管理文書 `../current/261130-consumable-backlog-items-phase2-overview.md`) が、この課題を対象の 1 つとして検討を始めました。ユーザーの許可を受け、この課題の状態を「未着手」から「検討中」へ更新しました。
+    - 2026-12-01: 継続案件 `261130-consumable-backlog-items-phase2` (全体管理文書 `../past/261130-consumable-backlog-items-phase2-overview.md`) が、この課題を対象の 1 つとして検討を始めました。ユーザーの許可を受け、この課題の状態を「未着手」から「検討中」へ更新しました。
     - 2026-12-02: 継続案件 `261130-consumable-backlog-items-phase2` の最終仕様がユーザーに承認されました (2026-12-02、対話)。この課題の状態を「検討中」から「対応中」へ更新しました。対策は同案件の最終仕様の作業の単位 U31 で行います。
     - 2026-12-03: 継続案件 `261130-consumable-backlog-items-phase2` の作業の単位 U31 で、`nonblockingStopIntegrationTest.cc` と `porterCancelFailureTest.cc` のタグを補完しました (porter f16921c)。整形は porter c4e657e と 5633735 です。`check_test_comments.py` の指摘が 0 件であることと、porter の clean、build、test (Linux) の成功を確かめました。
 

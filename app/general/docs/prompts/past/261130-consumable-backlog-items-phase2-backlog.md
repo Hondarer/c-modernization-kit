@@ -28,8 +28,8 @@
 | BL-002 | porterSendRecvTest の tcp_allocation_failure_test.cc のファイル名とスイート名が lowerCamelCase でない | 作業中摘出 | 低 | 対応済み (継続案件 261205-porter-test-diagnostics) |
 | BL-003 | Windows で inject ファイルやフィルター ファイルを削除しても、古いコピーが使われ続ける可能性がある (makefw の案件へ移管) | 過去 backlog からの転記 | 低 | 移管先で対策済み (makefw df3c627、記録 8eb591d) |
 | BL-004 | 確認のタグを行末に置く規則のため、120 桁を超える確認の文が不自然に折り返される | 作業中摘出 | 低 | 対応済み (継続案件 261205-test-tag-placement) |
-| BL-005 | string-catalog-filter-sampleTest の worker_stops_when_wait_fails は、mock が呼び出しを横取りしないと終わらない | 作業中摘出 | 中 | 対応済み (継続案件 261205-test-hang-and-bin-test-skip。第 3 ゲート待ち) |
-| BL-006 | Windows の bin-test で、環境に依存するスキップが想定外のスキップとして失敗に数えられる | 作業中摘出 | 低 | 対応済み (継続案件 261205-test-hang-and-bin-test-skip。第 3 ゲート待ち) |
+| BL-005 | string-catalog-filter-sampleTest の worker_stops_when_wait_fails は、mock が呼び出しを横取りしないと終わらない | 作業中摘出 | 中 | 対応済み (継続案件 261205-test-hang-and-bin-test-skip) |
+| BL-006 | Windows の bin-test で、環境に依存するスキップが想定外のスキップとして失敗に数えられる | 作業中摘出 | 低 | 対応済み (継続案件 261205-test-hang-and-bin-test-skip) |
 | BL-007 | BOM のない PowerShell のスクリプトが残っている | 作業中摘出 | 低 | 対策済み (継続案件 261205-makefw-windows-long-path) |
 | BL-008 | cjson、lua、sqlite の test が libsrc と src の順序を定めず、clean の直後の make -j で mock のライブラリのリンクに失敗する | 作業中摘出 | 低 | 対策済み (継続案件 261205-makefw-windows-long-path) |
 | BL-009 | Windows で一時ディレクトリのパスが長いと、testfw の test_long_add_srcs_keeps_recipes_short が MAX_PATH の制約で失敗する | 作業中摘出 | 中 | 対策済み (継続案件 261205-makefw-windows-long-path) |

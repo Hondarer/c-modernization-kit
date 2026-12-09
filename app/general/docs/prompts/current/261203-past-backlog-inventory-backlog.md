@@ -193,7 +193,7 @@
 ### 経緯と見送り理由
 
 - **摘出契機**: 最終仕様の検討時に見送り (261123)。
-- **転記元**: `../past/261123-remaining-backlog-items-backlog.md` の BL-014 (2026-12-03 の棚卸しで転記。対象のコードの移動に合わせて参照先を補正した)。`app/cplat/docs/prompts/current/261130-cplat-service-backlog.md` の BL-001 (サービス基盤 API の実機確認) と内容が重なります。
+- **転記元**: `../past/261123-remaining-backlog-items-backlog.md` の BL-014 (2026-12-03 の棚卸しで転記。対象のコードの移動に合わせて参照先を補正した)。`app/cplat/docs/prompts/past/261130-cplat-service-backlog.md` の BL-001 (サービス基盤 API の実機確認) と内容が重なります。
 - **継続作業での経緯と対処**: 2026-12-05 に継続案件 `261205-systemd-live-verification` (全体管理文書 `../../../../cplat/docs/prompts/current/261205-systemd-live-verification-overview.md`) で検討を開始しました (状態: 検討中。次のイテレーションに向けて検討文書を先行して作成し、確認項目の回答待ちです)。 2026-12-05 12:40 に全 11 問の回答に基づく方針を合意し、最終仕様 `../../../../cplat/docs/prompts/current/261205-systemd-live-verification-design.md` を作成しました (状態: 対応中。最終仕様の承認待ち)。合意した方針: (1) 期限切れと (2) 取り消しは、専用のバスと応答しない偽の logind で確認します (実 logind は止めません)。(3) fd の複製は実 logind で確認します。(4) サスペンドとシャットダウンの取り消しは、専用のバスの上のシグナルの模擬で確認し、実際にサスペンドできる Linux での確認は継続案件の残課題一覧に残します。 2026-12-07 に WSL の systemd 239 で S5 を確かめ、合格しました (偽の logind での同期の期限切れと非同期の NoReply の記録、取り消し、実 logind での delay ロック 2 件と fd の保持、開始と終了での解放と再取得)。結果は 手順書 `app/cplat/docs/service-systemd-manual-verification.md` の S5 に記録しました。 実機でのサスペンドとシャットダウンの取り消しの確認は、継続案件の残課題一覧 `../../../../cplat/docs/prompts/current/261205-systemd-live-verification-backlog.md` の BL-003 へ転記しました。
 
 ### 着手前の調査 (2026-12-03)
@@ -1070,13 +1070,13 @@
 
 - Linux は WSL (Oracle Linux 8.10) で、systemd 239 が PID 1 として動いています (`systemctl is-system-running` は `running`、logind も system バスにあります)。パスワードなしの sudo が使えます。GNOME のセッションはありません。ユーザーが sudo の利用を許可しているのは、テスト用のユーザーと systemd のユニットの作成と後片付けに限られます。ネットワーク名前空間の作成、パッケージの導入 (`tcpdump`、`smcroute`)、logind の停止は、この許可の範囲に含まれないため、実施の前にユーザーへ確認します。
 - Windows は、管理者権限なし、ドメイン未参加、別の一般ユーザーなし、10.0.26300 のみです。管理者権限、ドメイン、別のユーザー、別のバージョンを要する確認は、現在の環境ではできません。
-- 過去の記録の「WSL では systemd を確かめられない」(`app/cplat/docs/prompts/current/261130-cplat-service-backlog.md` の BL-001 など) は、この環境では誤りです。
+- 過去の記録の「WSL では systemd を確かめられない」(`app/cplat/docs/prompts/past/261130-cplat-service-backlog.md` の BL-001 など) は、この環境では誤りです。
 
 ### 継続案件の提案
 
 | 優先度 | 継続案件案 | まとめる項目 | 進め方 |
 | --- | --- | --- | --- |
-| 高 | Linux の systemd の実機確認 | BL-004、BL-005、BL-006、BL-011、BL-012、BL-015、BL-009 の Linux 分 | 同じ実験環境を共有できる。着手できる環境がそろっているため、最も容易。`app/cplat/docs/prompts/current/261130-cplat-service-backlog.md` の BL-001 の systemd の部分と統合し、各項目の関数名とパスを cplat 側の現行の名前へ更新してから着手する。確認用の unit は、一時 unit または `--user` の unit にし、永続的な変更を残さない。 |
+| 高 | Linux の systemd の実機確認 | BL-004、BL-005、BL-006、BL-011、BL-012、BL-015、BL-009 の Linux 分 | 同じ実験環境を共有できる。着手できる環境がそろっているため、最も容易。`app/cplat/docs/prompts/past/261130-cplat-service-backlog.md` の BL-001 の systemd の部分と統合し、各項目の関数名とパスを cplat 側の現行の名前へ更新してから着手する。確認用の unit は、一時 unit または `--user` の unit にし、永続的な変更を残さない。 |
 | 高 | 空行規則の一括移行と再発の防止 | BL-027 | 規範の新設後に既存を移していない状態を解消する。app ごとに `--fix` を適用し、局所ビルドで確認する。再発の防止 (CI への組み込みなど) を同じ案件で決める。 |
 | 高 | Windows の長いパスと一時ファイルの整合 | BL-018、BL-019、BL-020、BL-022 | 長いパスの共通変換と寿命管理を先に決める。削除不能の BL-018 と、誤った同一性判定を伴う BL-022 を先行する。昇格の往復の確認は、BL-010 と同じ別環境の工程へ分ける。 |
 | 中 | CI と並列の予算の測定 | BL-008、BL-016、BL-017 | いずれも makefw と CI の測定で性質が同じ。BL-016 は、まず CI の履歴の集計で傾向を見る。BL-008 は手元の Windows で `MAKEFW_CPU_BUDGET` を 4 に揃えて測る。BL-017 は再発待ちで、期限を付けて閉じる。 |

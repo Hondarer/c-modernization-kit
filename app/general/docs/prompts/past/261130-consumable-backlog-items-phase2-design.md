@@ -94,7 +94,7 @@ Table: 対象が重なる別の案件
 | 別の案件 (全体管理文書) | 重なる対象 | 影響する単位 | 着手の条件 |
 | --- | --- | --- | --- |
 | `framework/makefw/docs/prompts/current/261201-makefw-test-src-copy-regeneration-overview.md` (makefw の BL-002 の移管先) | `makesrc_c_cpp.mk` (U18 はテストの実行ファイルのリンクの規則を変更し、別の案件は複製の規則を変更する) | U18 | 別の案件が makefw を未コミットで変更していないこと (着手前の確認で判定) |
-| `app/process-orchestration-sample/docs/prompts/current/261130-process-orchestration-sample-remaining-backlog-overview.md` | `app/process-orchestration-sample/test/` の 3 本 (`ipcTransportTest` のディレクトリの分割と、行番号を指定したコメントの変更を計画している) | U36 | 別の案件の状態が「完了」であること。この案件のほかの単位をすべて終えた時点で完了していない場合は、主エージェントがユーザーに扱いを確認する |
+| `app/process-orchestration-sample/docs/prompts/past/261130-process-orchestration-sample-remaining-backlog-overview.md` | `app/process-orchestration-sample/test/` の 3 本 (`ipcTransportTest` のディレクトリの分割と、行番号を指定したコメントの変更を計画している) | U36 | 別の案件の状態が「完了」であること。この案件のほかの単位をすべて終えた時点で完了していない場合は、主エージェントがユーザーに扱いを確認する |
 
 ### clang-format の適用
 

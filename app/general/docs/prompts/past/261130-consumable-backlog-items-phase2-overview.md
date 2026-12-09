@@ -196,7 +196,7 @@ Table: 前提のずれと最終仕様への反映
 | `socketTest.cc` | 86 件のテスト、指摘 449 件、Windows の節は 2086 行目から 4349 行目 | 変更なし (ab87e317 で Windows のテストを直した後も同じ) | `app/cplat/test/src/libcplatTest/net/socketTest/socketTest.cc` | 変更なし (行番号を明記) |
 | `check_test_comments.py` の実行時間 | 記載なし | 全 1,181 本は 12 並列で約 2 分 30 秒 (CPU 時間は約 29 分) | 2026-12-01 の計測 | U04 に並列実行 (`--jobs`) を追加 |
 | makefw の BL-002 (U17) | この案件で対策 (構成を記録する方式) | makefw の別の案件が、同じ規則を「毎回生成して比べる」方式で作り直す | `framework/makefw/docs/prompts/current/261201-makefw-test-src-copy-regeneration-lightadr.md` の LADR-001 | U17 を保留し、[Q-013](261130-consumable-backlog-items-phase2-discussion.md#q-013-makefw-の-bl-002-を対策する案件) を追加。回答 (A、2026-12-01 19:01:33) により U17 を取りやめ、対策を makefw の案件へ移管 |
-| U36 (process-orchestration-sample のテスト) | `prod/` の未コミットの変更の解消を待つ | 別の案件 (検討中。2026-12-01 15:25 の時点で質問の回答待ち) が、同じ 3 本の移動と変更を計画している | `app/process-orchestration-sample/docs/prompts/current/261130-process-orchestration-sample-remaining-backlog-design.md` の 453 行目から 455 行目、472 行目 | 着手の条件を「別の案件の完了」へ変更 (段階 6 のまま) |
+| U36 (process-orchestration-sample のテスト) | `prod/` の未コミットの変更の解消を待つ | 別の案件 (検討中。2026-12-01 15:25 の時点で質問の回答待ち) が、同じ 3 本の移動と変更を計画している | `app/process-orchestration-sample/docs/prompts/past/261130-process-orchestration-sample-remaining-backlog-design.md` の 453 行目から 455 行目、472 行目 | 着手の条件を「別の案件の完了」へ変更 (段階 6 のまま) |
 
 対策元の過去の残課題一覧の対象の 11 件は、いずれも別の案件で解消されておらず、状態は「未着手」のままです (`261123-porter-remaining-backlog-phase2-backlog.md` は 2026-12-01 に BL-001 だけが完了へ更新されています)。群 1 の 4 ファイルの指摘 (449、5、28、46 件) も変わっていません。
 
