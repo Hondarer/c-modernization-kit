@@ -125,9 +125,6 @@ static_assert(FILTER_SAMPLE_JOB_NAME_SIZE >= (7U + 10U + 1U), "ジョブ名の�
 
 static_assert(FILTER_SAMPLE_DUMP_LINE_SIZE >= (7U + (FILTER_SAMPLE_DUMP_BYTES_PER_LINE * 3U) + 1U), "1 行収容");
 
-/** ISO 8601 の公開時刻の文字列を格納する配列の大きさ [byte] (終端 NUL を含む) です。 */
-#define FILTER_SAMPLE_TIMESTAMP_TEXT_SIZE 64U
-
 /** ワーカー 1 個分の実行状態です。 */
 typedef struct filter_sample_worker
 {
@@ -2421,7 +2418,7 @@ static void command_status(cplat_pinned_prompt *screen)
     cplat_string_catalog_filter_source_status status = {0};
     cplat_string_catalog_filter_source_info info;
     uint64_t own_catalog_id = 0U;
-    char published_at[FILTER_SAMPLE_TIMESTAMP_TEXT_SIZE] = "-";
+    char published_at[CPLAT_UTC_TIME_RFC3339_BUFFER_SIZE] = "-";
     const void *source;
     size_t source_size = 0U;
     int ret;
