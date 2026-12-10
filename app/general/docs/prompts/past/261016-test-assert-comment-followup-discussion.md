@@ -21,7 +21,7 @@
 
 この検討用 Markdown が管理する作業 WBS です。Q&A のターンごとに必要に応じて見直します。フェーズ 3 の項目は、回答によって対象外になったものを削除し、具体的な対象ファイルを追記します。
 
-凡例: ⏸️ 未着手、🔄 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる項目の末尾に `← **CURRENT**` を付けます。
+凡例: ⏸️ 未着手、🔁️ 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる項目の末尾に `← **CURRENT**` を付けます。
 
 - ✅ 1. 検討用 Markdown のための情報収集と質問の実施
     - ✅ 1.1. 前提条件と要求事項の調査 (`prompt/test-assert-comment-backlog.md` の BL-001〜BL-011、現行のテスト コード、`framework/testfw/docs/about-test-phase.md`、`framework/docsfw/docs/text_style_jp.md`)

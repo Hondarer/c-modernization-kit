@@ -26,9 +26,9 @@
 ## 作業 WBS と進捗管理
 
 この案件の作業 WBS です。対策元の残課題一覧 (`../past/261125-topdown-function-order-backlog.md`) の BL-006 (優先度 高) および BL-004 (優先度 中) を対象とし、さらに現行 `app/cplat` に残存する混在分岐 2 ファイルの分離までを含めて進めます。  
-小項目 (末端項目) 1 件ごとに、着手直前 (🔄 への更新と `← **CURRENT**` の付け替え) と完了直後 (✅ への更新と親項目の状態再判定) に都度この文書を更新します。決定事項は簡易 ADR (`261128-reorder-topdown-conditional-blocks-lightadr.md`) に記録し、見送り事項や範囲外の気付きは残課題一覧 (`261128-reorder-topdown-conditional-blocks-backlog.md`) に追記します。あわせて、対策元 `../past/261125-topdown-function-order-backlog.md` の状態と経緯も進行に応じて随時更新します。
+小項目 (末端項目) 1 件ごとに、着手直前 (🔁️ への更新と `← **CURRENT**` の付け替え) と完了直後 (✅ への更新と親項目の状態再判定) に都度この文書を更新します。決定事項は簡易 ADR (`261128-reorder-topdown-conditional-blocks-lightadr.md`) に記録し、見送り事項や範囲外の気付きは残課題一覧 (`261128-reorder-topdown-conditional-blocks-backlog.md`) に追記します。あわせて、対策元 `../past/261125-topdown-function-order-backlog.md` の状態と経緯も進行に応じて随時更新します。
 
-凡例: ⏸️ 未着手、🔄 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる項目の末尾に `← **CURRENT**` を付けます。
+凡例: ⏸️ 未着手、🔁️ 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる項目の末尾に `← **CURRENT**` を付けます。
 
 - ✅ 1. 検討用 Markdown のための情報収集と質問の実施
     - ✅ 1.1. 前提条件と要求事項の調査 (`app/general/bin/reorder_c_topdown.py`・`app/general/bin/check_c_topdown.py`・`app/general/bin_test/` の実装確認、一時ディレクトリでの最小再現と GCC 構文確認、現行 `app/*/prod/` 259 ファイルの混在分岐件数の実測、および対策元 `../past/261125-topdown-function-order-backlog.md` の BL-006・BL-004 の状態更新)

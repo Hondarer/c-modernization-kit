@@ -27,7 +27,7 @@
 
 ## 作業 WBS と進捗管理
 
-凡例: ⏸️ 未着手、🔄 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる項目の末尾に `← **CURRENT**` を付けます。
+凡例: ⏸️ 未着手、🔁️ 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる項目の末尾に `← **CURRENT**` を付けます。
 
 - ✅ 1. 検討用 Markdown のための情報収集と質問の実施
     - ✅ 1.1. 適用される `AGENTS.md` (ルート、`app/general/AGENTS.md`、`app/cplat/AGENTS.md`) と `../past/261114-source-comment-bl002-batch1-backlog.md` の確認

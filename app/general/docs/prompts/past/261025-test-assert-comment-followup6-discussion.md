@@ -23,7 +23,7 @@
 この検討用 Markdown が管理する作業 WBS です。情報収集と質問の実施、残懸念がないことの確認 (第 1 ゲート)、最終仕様 `prompt/current/test-assert-comment-followup6-design.md` の作成、最終仕様の承認の受付 (第 2 ゲート)、承認された最終仕様に従った作業の実施、および作業完了後の成果物の承認の受付 (第 3 ゲート) に至る手順を記載します。  
 Q&A のターンごとに必要に応じて見直します。見送りの決定や範囲外の気付きは、生じた時点で `prompt/current/test-assert-comment-followup6-backlog.md` に追記します。
 
-凡例: ⏸️ 未着手、🔄 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる項目の末尾に `← **CURRENT**` を付けます。
+凡例: ⏸️ 未着手、🔁️ 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる項目の末尾に `← **CURRENT**` を付けます。
 
 - ✅ 1. 検討用 Markdown のための情報収集と質問の実施
     - ✅ 1.1. 前提条件と要求事項の調査 (`prompt/current/test-assert-comment-followup5-backlog.md` の BL-001、前案件の Q-007〜Q-014、CI コンテナーの libclang の導入、libclang のホイールの内容、makefw のコンパイル規則と `.warn` の生成、外部由来のコードの配置、CI と Jenkins の構成、前回の一時点検のスクリプト)

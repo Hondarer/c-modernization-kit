@@ -26,9 +26,9 @@
 ## 作業 WBS と進捗管理
 
 この案件の作業 WBS です。検討用 Markdown のための情報収集と質問の実施、残懸念がないことの確認 (第 1 ゲート: 最終仕様作成への着手)、最終決定事項 (最終仕様) を記載した `261128-process-orchestration-sample-review-fix-design.md` の作成、最終仕様の承認の受付 (第 2 ゲート)、承認された最終仕様に従った作業の実施、および作業完了後の成果物の承認の受付 (第 3 ゲート) に至る手順を記載します。  
-具体的な作業対象は、Q&A での合意内容に応じて各ターンで見直します。各ゲートの通過・承認および作業の進行に従って、小項目 (末端項目) 1 件ごとに着手直前 (🔄 への更新と `← **CURRENT**` の付け替え) と完了直後 (✅ への更新と親項目の状態再判定) に都度この文書を更新します。決定事項は、Q を解決済みにした時点、またはユーザーが決定を明示した時点で `261128-process-orchestration-sample-review-fix-lightadr.md` へ反映します。見送りの決定や範囲外の気付きは、生じた時点で `261128-process-orchestration-sample-review-fix-backlog.md` に追記します。対策元の `261127-process-orchestration-sample-backlog.md` の状態と経緯も、進行の各段階で随時更新します。
+具体的な作業対象は、Q&A での合意内容に応じて各ターンで見直します。各ゲートの通過・承認および作業の進行に従って、小項目 (末端項目) 1 件ごとに着手直前 (🔁️ への更新と `← **CURRENT**` の付け替え) と完了直後 (✅ への更新と親項目の状態再判定) に都度この文書を更新します。決定事項は、Q を解決済みにした時点、またはユーザーが決定を明示した時点で `261128-process-orchestration-sample-review-fix-lightadr.md` へ反映します。見送りの決定や範囲外の気付きは、生じた時点で `261128-process-orchestration-sample-review-fix-backlog.md` に追記します。対策元の `261127-process-orchestration-sample-backlog.md` の状態と経緯も、進行の各段階で随時更新します。
 
-凡例: ⏸️ 未着手、🔄 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる項目の末尾に `← **CURRENT**` を付けます。
+凡例: ⏸️ 未着手、🔁️ 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる項目の末尾に `← **CURRENT**` を付けます。
 
 - ✅ 1. 検討用 Markdown のための情報収集と質問の実施
     - ✅ 1.1. 前提条件と要求事項の調査 (対策元 `261127-process-orchestration-sample-backlog.md` の BL-003 〜 BL-019 の状態を「検討中」へ更新し継続案件の開始を記録、cplat の既存 API (`cplat_stat`、`cplat_mkdir`、`cplat_remove`、`cplat_strcpy`、`cplat_thread_timed_join`、`cplat_once_flag`) と結果コード、機能仕様の記載規範、CI の Windows のジョブの確認)

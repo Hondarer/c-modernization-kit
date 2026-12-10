@@ -23,7 +23,7 @@
 
 この検討用 Markdown が管理する作業 WBS です。Q&A のターンごとに必要に応じて見直します。フェーズ 3 の項目は、[Q-001](#q-001-本案件で対処する残課題) の回答で対象外になったものを削除し、具体的な対象ファイルを追記します。見送りの決定や範囲外の気付きは、どの段階でも生じた時点で `test-assert-comment-followup3-backlog.md` に追記します。
 
-凡例: ⏸️ 未着手、🔄 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる項目の末尾に `← **CURRENT**` を付けます。
+凡例: ⏸️ 未着手、🔁️ 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる項目の末尾に `← **CURRENT**` を付けます。
 
 - ✅ 1. 検討用 Markdown のための情報収集と質問の実施
     - ✅ 1.1. 前提条件と要求事項の調査 (`prompt/current/test-assert-comment-followup2-backlog.md` の BL-001〜BL-004、`framework/docsfw/bin_internal/text_style_jp_engine.py`、`text_style_jp_frontends.py`、`framework/testfw/docs/about-test-phase.md`、`framework/testfw/bin_internal/get_test_code_c_cpp.awk`、`results_markdown.py`、`exec_test_c_cpp.sh`、パラメーター テストの結果、clang-tidy の導入状況)
