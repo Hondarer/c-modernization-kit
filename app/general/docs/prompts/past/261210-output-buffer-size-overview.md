@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理 (overview)
-最終更新日時: 2026-12-10 08:19:10 JST
+最終更新日時: 2026-12-10 09:13:43 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53S9PCyM4B1NyxiMone
 稼働 OS: Linux (WSL)
 関連する上流文書 / 下流文書: 261210-output-buffer-size-discussion.md、261210-output-buffer-size-lightadr.md、261210-output-buffer-size-design.md、261210-output-buffer-size-backlog.md。未作成または削除されている場合があります。
@@ -16,7 +16,7 @@
 
 検討用 Markdown の版: 3
 
-状態: 作業実施中
+状態: 完了
 
 ## 作業 WBS と進捗管理
 
@@ -31,10 +31,10 @@
 - ✅ 3.4. porter-test.c、string-catalog-filter-sample.c、etw-viewer.c、trace_common.h とその利用箇所を確認し、合意した範囲の配列を更新する (担当: Claude のサブエージェント、WSL。etw-viewer は Windows 専用の処理のため、編集は WSL、ビルドと確認は 3.7 で Windows)
 - ✅ 3.5. timeTest、utcTimeTest、localTimeTest の正常系と境界値を確認し、不足する検証を追加する (担当: Claude のサブエージェント、WSL)
 - ✅ 3.6. 変更した翻訳単位とテストの局所ビルド、局所テスト、警告ファイル、cplat の make doxy と文書整形を確認する (担当: Claude のサブエージェント、WSL)
-- 🔄 3.7. Windows/MSVC で、変更した cplat の翻訳単位、etw-viewer、timeTest、utcTimeTest、localTimeTest、porter-test、string-catalog-filter-sample を局所ビルドとテストで確認する (担当: c-mod-sub-win。WSL の変更をコミットして push した後) ← **CURRENT**
+- ✅ 3.7. Windows/MSVC で、変更した cplat の翻訳単位、etw-viewer、timeTest、utcTimeTest、localTimeTest、porter-test、string-catalog-filter-sample を局所ビルドとテストで確認する (担当: c-mod-sub-win。WSL の変更をコミットして push した後)
 - ✅ 3.8. サブエージェントの成果を確認し、差分を最終仕様と照合する (担当: まとめ役)
-- ⏸️ 4.1. 受入条件と照合し、簡易 ADR と残課題を整理する
-- ⏸️ 4.2. 差分と検証結果を提示し、成果物の承認を受ける (第 3 ゲート)
+- ✅ 4.1. 受入条件と照合し、簡易 ADR と残課題を整理する
+- ✅ 4.2. 差分と検証結果を提示し、成果物の承認を受ける (第 3 ゲート)
 
 ## 対象と参照資料
 
@@ -64,7 +64,7 @@
 
 ## 対象成果物と合意版
 
-最終仕様の予定名は `261210-output-buffer-size-design.md` です。第 1 ゲートの合意版は第 3 版、第 2、第 3 ゲートは未承認です。
+最終仕様の予定名は `261210-output-buffer-size-design.md` です。第 1 ゲートの合意版は第 3 版、第 2 ゲートは 2026-12-10 08:03、第 3 ゲートは 2026-12-10 09:13 に承認されました。
 
 受入条件は、推奨配列での成功、既存の最小容量での成功、1 バイト不足時の従来のエラーです。ctime は 26 と 25、UTC は小数秒 0 桁で 21 と 20、9 桁で 31 と 30、ローカル時刻はそれぞれ 26 と 25、36 と 35 バイトを確認します。関数のシグネチャと公開構造体の配置を維持し、Linux と Windows で使える宣言にします。
 
@@ -93,6 +93,10 @@
 
 - 2026-12-10 08:19:10 JST サブエージェントの実装 (3.1〜3.6) を受け取り、差分を最終仕様と照合しました (3.8)。コミットして push し、Windows/MSVC の確認 (3.7) を c-mod-sub-win に依頼します。
 
+- 2026-12-10 08:43:22 JST c-mod-sub-win から Windows/MSVC での確認の合格の報告を受けました (3.7)。受入条件と簡易 ADR を照合し (4.1)、成果物の承認の受付 (第 3 ゲート) に移りました。
+
+- 2026-12-10 09:13:43 JST Tetsuo Honda が成果物を承認しました (第 3 ゲート通過)。残課題がないため、案件の記録を past へ移します。
+
 ## 反映と検証の記録
 
 - 共通コーディング規範の「名前付きの整数定数」に「R6 出力領域の大きさを公開する」を追加し、C++ に適用する範囲の文を「R1 から R6」に改めました。
@@ -100,4 +104,5 @@
 - API 逆引きに対応表と配列の宣言の例を追加しました。
 - porter-test、string-catalog-filter-sample、etw-viewer の配列を公開の定数に置き換え、各アプリの独自の定数を削除しました。トレース専用の容量は維持しました。
 - テストを追加しました (timeTest 1 件、utcTimeTest 2 件、localTimeTest 2 件)。Linux で timeTest 16/16、utcTimeTest 13/13、localTimeTest 22/22 が成功し、警告と内容のある .warn はありません。cplat の make doxy は警告 0 件です。変更した C ファイルの clang-format と規範検査の指摘は 0 件です。
-- 未完了: etw-viewer の書式化の部分は Windows 専用のため、MSVC での確認 (3.7) を待っています。ローカル時刻の境界テストは TZ を固定する既存のテストと同じく Linux だけで実行します。
+- Windows/MSVC (c-mod-sub-win、ルート 67edf768): libcplat、etw-viewer、mock_cplat、porter-test、string-catalog-filter-sample の make がすべて rc=0 でした。timeTest 16/16、utcTimeTest 13/13、localTimeTest 2/2 (TZ を固定するテストは Linux だけで実行)、etw-viewerTest 18/18 が成功しました。内容のある .warn と、ログの warning、error はありません。
+- 受入条件 (推奨配列での成功、最小容量での成功、1 バイト不足での従来のエラー、シグネチャと公開構造体の配置の維持、Linux と Windows での宣言) をすべて満たしました。新しい残課題はありません。
