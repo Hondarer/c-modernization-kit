@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-10 17:51:49 JST
+最終更新日時: 2026-12-10 23:43:52 JST
 最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53S9PCyM4B1NyxiMone
 稼働 OS: Linux (WSL)
 下流文書: `261210-internal-enum-discussion.md` (検討用 Markdown)、`261210-internal-enum-lightadr.md` (簡易 ADR)、`261210-internal-enum-design.md` (最終仕様)、`261210-internal-enum-backlog.md` (残課題一覧)。未作成の場合や、削除されている場合があります。
@@ -14,7 +14,7 @@
 
 検討 ID: 261210-internal-enum  
 検討用 Markdown の版: 7  
-状態: 作業実施中
+状態: 完了
 
 ## 作業 WBS と進捗管理
 
@@ -31,8 +31,8 @@
 - ✅ 4. 第 2 ゲートで最終仕様の承認を受ける。 (2026-12-10 09:13 に承認)
 - ✅ 5. 共通規範の「名前付きの整数定数」の「表現」の箇条を書き換える (案件 261210-output-buffer-size の規範の変更は 67edf768 でコミット済み)。 (担当: Claude のサブエージェント、cplat と同時)
 - ✅ 6. 最終仕様の候補一覧に従い、app ごとに型を変更し、対象ディレクトリで局所ビルドとテストを行う (app ごとの小項目は第 2 ゲートの後に展開する)。 (担当: Claude のサブエージェント。struct-meta の生成器 (Q-016) はまとめ役)
-- 🚫 7. MSVC での確認を c-mod-sub-win に依頼し、結果を記録する。 (コミットと push の許可待ち) ← **CURRENT**
-- ⏸️ 8. 受入条件、簡易 ADR、残課題を照合し、第 3 ゲートで成果物の承認を受ける。
+- ✅ 7. MSVC での確認を c-mod-sub-win に依頼し、結果を記録する。 (担当: c-mod-sub-win)
+- ✅ 8. 受入条件、簡易 ADR、残課題を照合し、第 3 ゲートで成果物の承認を受ける。
 
 ## 対象と参照資料
 
@@ -204,6 +204,12 @@ account と session で `uint32_t` を選んだ理由は、コメントにも設
 - 2026-12-10 17:45:50 JST Q-016 の回答 (A) が保存されました。
 
 - 2026-12-10 17:51:49 JST Q-016 を LADR-016 に記録し、struct-meta の生成器に `<assert.h>` と `static_assert` の出力を加えました。structMetaGenEmitTest に確認を足し、struct-meta の prod と structMetaGenEmitTest、sampleTypesMetaTest、structMetaSampleTest が成功しました。生成物にも出力を確かめました。
+
+- 2026-12-10 17:56:41 JST ユーザーの許可を受け、cplat 2d433e46、porter 9acac02、cjson d811f92、ルート 8bdb527b として [skip ci] 付きでコミットし、main へ push しました。c-mod-sub-win に MSVC での確認を依頼しました。
+
+- 2026-12-10 21:28:05 JST c-mod-sub-win から Windows/MSVC での確認の合格の報告を受けました (ルート 8bdb527b)。cjson、cplat (Windows 専用のファイルを含む)、mock_cplat、porter (tcpServer_windows.c を含む)、struct-meta、process-orchestration-sample、string-catalog-sample、service-sample のビルドが rc=0 でした。cplat の account、session、service、trace、clock、sync、runtime、string_catalog、exportTest、trace-cliTest、etw-viewerTest、eventlog-registerTest、porter の 9 ディレクトリ、calc、struct-meta の 3 ディレクトリ、cjsonJsoncTest のテストがすべて成功し、内容のある .warn とログの warning、error はありません。doxygen-sample は Doxygen の文書用の app でビルド対象のソースを持たず、Linux の make doxy で確認済みです。受入条件と簡易 ADR を照合し、第 3 ゲートに移りました。
+
+- 2026-12-10 23:43:52 JST Tetsuo Honda が成果物を承認しました (第 3 ゲート通過)。残課題がないため、案件の記録を past へ移します。
 
 ## 反映と検証の記録
 
