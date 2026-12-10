@@ -96,5 +96,5 @@ TEST(service_sample_implTest, on_event_traces_session_events_with_and_without_us
 
     // Assert
     // [確認_正常系] - イベントのユーザーの kind が呼び出しの前後で CPLAT_ACCOUNT_KIND_USER のままであること。
-    EXPECT_EQ(static_cast<uint32_t>(CPLAT_ACCOUNT_KIND_USER), with_user.user.kind);
+    EXPECT_EQ(CPLAT_ACCOUNT_KIND_USER, with_user.user.kind);
 }

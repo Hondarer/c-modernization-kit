@@ -75,7 +75,7 @@ extern "C"
      *  @par            スレッド セーフ
      *  本関数はスレッド セーフです。
      */
-    CALC_EXPORT extern int CALC_API calc_handler(int kind, int a, int b, int *result);
+    CALC_EXPORT extern int CALC_API calc_handler(calc_kind kind, int a, int b, int *result);
 
 #ifdef __cplusplus
 }

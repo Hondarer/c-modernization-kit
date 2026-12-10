@@ -11,6 +11,7 @@
 #ifndef STRUCT_META_META_H
 #define STRUCT_META_META_H
 
+#include <assert.h>
 #include <stddef.h>
 
 #include <struct_meta/struct_meta_export.h>
@@ -52,6 +53,7 @@ extern "C"
         STRUCT_META_FIELD_CHAR_ARRAY = 4,       /**< NUL 終端文字列として扱う既定の char 配列です。 */
         STRUCT_META_FIELD_STRUCT = 5            /**< ネストした構造体です。 */
     } struct_meta_field_kind;
+    static_assert(sizeof(struct_meta_field_kind) == sizeof(int), "struct_meta_field_kind must be int-sized");
 
     typedef struct struct_meta_descriptor struct_meta_descriptor;
 

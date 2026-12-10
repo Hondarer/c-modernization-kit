@@ -12,7 +12,7 @@
 class Mock_calc
 {
   public:
-    MOCK_METHOD(int, calc_handler, (int, int, int, int *));
+    MOCK_METHOD(int, calc_handler, (calc_kind, int, int, int *));
 
     Mock_calc();
     virtual ~Mock_calc();

@@ -15,6 +15,8 @@ extern "C"
 
 #include <cstdio>
 #include <cstring>
+#include <fstream>
+#include <iterator>
 #include <string>
 
 namespace
@@ -87,6 +89,14 @@ TEST(structMetaGenEmitTest, emits_source_and_header)
     // Assert
     EXPECT_EQ(0, ret);           // [確認_正常系] - struct_meta_gen_emit() の戻り値が 0 であること。
     EXPECT_TRUE(errors.empty()); // [確認_正常系] - 標準エラー出力へ診断を出さないこと。
+    std::ifstream header_stream(paths.h_path);
+    std::string header_text((std::istreambuf_iterator<char>(header_stream)), std::istreambuf_iterator<char>());
+    EXPECT_NE(std::string::npos,
+              header_text.find("#include <assert.h>")); // [確認_正常系] - 生成ヘッダーが assert.h を include すること。
+    EXPECT_NE(
+        std::string::npos,
+        header_text.find(
+            "static_assert(sizeof(emit_sample_meta_id) == sizeof(int)")); // [確認_正常系] - 生成ヘッダーが列挙 ID の大きさを static_assert で確かめること。
 
     // Cleanup
     struct_meta_catalog_destroy(catalog);

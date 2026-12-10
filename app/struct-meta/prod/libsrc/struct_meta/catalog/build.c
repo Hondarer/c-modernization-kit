@@ -35,7 +35,7 @@ typedef struct build_entry
     const struct_meta_internal_parse_struct *source; /**< 構文解析結果です。 */
     struct_meta_descriptor *descriptor;              /**< 組み立て先です。 */
     size_t alignment;                                /**< 構造体のアラインメントです。 */
-    int state;                                       /**< 組み立ての進み具合です (@ref build_state の値)。 */
+    build_state state;                               /**< 組み立ての進み具合です。 */
     int pad;                                         /**< 明示的アラインメントです。0 を指定します。 */
 } build_entry;
 

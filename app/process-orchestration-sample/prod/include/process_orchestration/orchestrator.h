@@ -29,6 +29,7 @@
 #include <cplat/clock/timespan.h>
 #include <cplat/ipc/ipc.h>
 #include <process_orchestration/export.h>
+#include <assert.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -58,6 +59,7 @@ extern "C"
         POS_CHILD_STATE_EXITED =
             5 /**< 親が要求していない終了のうち、終了コードが 0 の正常終了の状態 (自動再起動なし)。 */
     } pos_child_state;
+    static_assert(sizeof(pos_child_state) == sizeof(int), "pos_child_state must be int-sized");
 
     /** @brief 親プロセスが保持する子プロセスの状態情報。 */
     typedef struct pos_child_status

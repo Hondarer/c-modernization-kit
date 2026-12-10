@@ -21,6 +21,8 @@
 #ifndef CALC_CONST_H
 #define CALC_CONST_H
 
+#include <assert.h>
+
 /**
  *  @ingroup        CALC_PUBLIC_API
  *  @{
@@ -33,7 +35,8 @@
 /**
  *  @brief          演算の種別を表します。
  *
- *  calc_handler() の引数 kind は、ABI を維持するため int 型のままとし、この列挙子の値を渡します。
+ *  calc_handler() の引数 kind は、この型で受け取ります。
+ *  型の大きさは処理系が決めるため、int と同じであることを static_assert で確かめます。
  */
 typedef enum calc_kind
 {
@@ -42,6 +45,7 @@ typedef enum calc_kind
     CALC_KIND_MULTIPLY = 3, /**< 乗算の演算種別を表します。 */
     CALC_KIND_DIVIDE = 4    /**< 除算の演算種別を表します。 */
 } calc_kind;
+static_assert(sizeof(calc_kind) == sizeof(int), "calc_kind must be int-sized");
 
 /** @} */
 

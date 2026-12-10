@@ -17,7 +17,7 @@
 
 /* Doxygen コメントは、宣言に記載 */
 
-int calc_handler(const int kind, const int a, const int b, int *result)
+int calc_handler(const calc_kind kind, const int a, const int b, int *result)
 {
     if (result == NULL)
     {

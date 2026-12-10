@@ -1415,8 +1415,12 @@ API 表は include guard を持たず、展開に必要なマクロが未定義�
 
 - C では、コンパイル時に値が決まる整数の定数をオブジェクト形式マクロ (`#define`) で定義します。C では、`static const` の変数は定数式にならず、`enum` の定数は `int` に限られるためです。
 - C++ の製品コードでは、定数を `constexpr` で定義します。ファイルの中だけで使う定数は、無名の名前空間の中に定義します。R1 から R6 の規則は、C と同じく適用します。
-- 状態や種別のように、互いに排他的な値の集合は、内部でも公開ヘッダーでも `enum` で表します。公開の関数の引数と構造体のメンバーの型は、`int` のままとします (`enum` の型の大きさがコンパイラに依存するため)。
+- 状態や種別のように、互いに排他的な値の集合は、内部でも公開ヘッダーでも `enum` で表します。その値を保持する構造体のメンバーとローカル変数、およびその値を直接受け渡す関数の引数と戻り値は、`int` や固定幅の整数型ではなく、その `enum` の型で宣言します。単一の `.c` で使う型はその `.c` に、複数の実装ファイルで共有する型は利用範囲に合う内部ヘッダーに定義します。公開ヘッダーの `enum` の型には、大きさが `int` と同じことを `static_assert` で書きます (`enum` の型の大きさは処理系が決めるため)。ワイヤーや永続化の形式の欄、atomic の操作の格納先、OS や外部の API が型を定める値は、その形式の整数型で格納し、格納と読み出しの箇所で `enum` の型と変換します。
 - `.c` 内の読み取り専用のデータ (配列、構造体) は、`static const` で表します。
+
+> [!NOTE]
+> 公開の型も `enum` の型で宣言するのは、宣言から値の集合を読み取れるようにするためです。  
+> `enum` の型の大きさが処理系に依存する点は、公開ヘッダーの `static_assert` でビルド時に検出します。
 
 ##### R1 型を合わせる
 
@@ -4901,7 +4905,7 @@ Table: 公開 API の修飾子・マクロにおける宣言と定義の配置�
 宣言 (ヘッダー):
 
 ```c
-EXAMPLE_EXPORT extern int EXAMPLE_API example_handler(int kind, int a, int b, int *result_out);
+EXAMPLE_EXPORT extern int EXAMPLE_API example_handler(example_kind kind, int a, int b, int *result_out);
 ```
 
 定義 (`.c`):
@@ -4909,7 +4913,7 @@ EXAMPLE_EXPORT extern int EXAMPLE_API example_handler(int kind, int a, int b, in
 ```c
 /* Doxygen コメントは、宣言に記載 */
 
-int example_handler(const int kind, const int a, const int b, int *result_out)
+int example_handler(const example_kind kind, const int a, const int b, int *result_out)
 {
     /* ... */
 }

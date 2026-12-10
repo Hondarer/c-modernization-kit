@@ -851,6 +851,7 @@ static int emit_catalog_header(const char *header_out, const char *stem, const c
     (void)fprintf(out, "#define %s_META_H\n\n", prefix);
     (void)fprintf(out, "#include <struct_meta/catalog/catalog.h>\n");
     (void)fprintf(out, "#include <struct_meta/meta/meta.h>\n\n");
+    (void)fprintf(out, "#include <assert.h>\n\n");
     (void)fprintf(out, "#ifdef __cplusplus\n");
     (void)fprintf(out, "extern \"C\"\n");
     (void)fprintf(out, "{\n");
@@ -880,7 +881,9 @@ static int emit_catalog_header(const char *header_out, const char *stem, const c
     }
 
     (void)fprintf(out, "    %s_META_COUNT = %zu,\n", prefix, count);
-    (void)fprintf(out, "} %s_meta_id;\n\n", stem);
+    (void)fprintf(out, "} %s_meta_id;\n", stem);
+    (void)fprintf(out, "static_assert(sizeof(%s_meta_id) == sizeof(int), \"%s_meta_id must be int-sized\");\n\n", stem,
+                  stem);
     (void)fprintf(out, "/**\n");
     (void)fprintf(out, " *  @brief          カタログが持つ型の数を返します。\n");
     (void)fprintf(out, " *  @return         型の数です。\n");
