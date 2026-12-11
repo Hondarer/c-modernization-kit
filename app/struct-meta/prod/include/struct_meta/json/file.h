@@ -28,6 +28,12 @@ extern "C"
      *  @param[in]      descriptor  構造体の記述子です。NULL を渡してはなりません。
      *  @param[in]      instance    保存する構造体インスタンスです。NULL を渡してはなりません。
      *  @param[in]      path        保存先のファイルのパスです。NULL を渡してはなりません。
+     *  @return         成功時は @c CPLAT_OK 、引数不正時は @c CPLAT_ERR_INVALID_ARGUMENT 、
+     *                  JSON 変換に失敗した場合は `struct_meta_json_encode()` の結果コード、
+     *                  メモリ確保に失敗した場合は @c CPLAT_ERR_OUT_OF_MEMORY 、
+     *                  ファイルを開けない場合は `cplat_fopen()` の詳細エラーの結果コード (`cplat_error.result`)、
+     *                  書き出し長が表現範囲を超える場合は @c CPLAT_ERR_OUT_OF_RANGE 、
+     *                  書き込みまたは閉じる処理に失敗した場合は @c CPLAT_ERR_UNKNOWN を返します。
      *
      *  既存のファイルは上書きします。末尾に改行がない場合は、改行を 1 つ付けて書き出します。\n
      *  変換に失敗した場合は、ファイルを作成しません。
@@ -40,6 +46,11 @@ extern "C"
      *  @param[in]      descriptor    構造体の記述子です。NULL を渡してはなりません。
      *  @param[in]      path          読み込むファイルのパスです。NULL を渡してはなりません。
      *  @param[out]     instance_out  復元先の構造体インスタンスです。NULL を渡してはなりません。
+     *  @return         成功時は @c CPLAT_OK 、引数不正時または JSON 構文不正時は @c CPLAT_ERR_INVALID_ARGUMENT 、
+     *                  ファイルを開けない場合は `cplat_fopen()` の詳細エラーの結果コード (`cplat_error.result`)、
+     *                  ファイルの読み込みまたはシークに失敗した場合は @c CPLAT_ERR_UNKNOWN 、
+     *                  メモリ確保に失敗した場合は @c CPLAT_ERR_OUT_OF_MEMORY 、
+     *                  JSON 復元に失敗した場合は `struct_meta_json_decode()` の結果コードを返します。
      *
      *  復元に失敗した場合は、@p instance_out の一部のフィールドだけが更新されている場合があります。
      */

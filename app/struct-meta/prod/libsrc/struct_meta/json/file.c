@@ -19,12 +19,15 @@
 #include <struct_meta/json/file.h>
 #include <struct_meta/json/json.h>
 
+#include <cplat/base/error.h>
 #include <cplat/base/result.h>
 #include <cplat/crt/stdio.h>
 
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+
+/* Doxygen コメントは、宣言に記載 */
 
 int struct_meta_json_file_save(const struct_meta_descriptor *desc, const void *instance, const char *path)
 {
@@ -48,11 +51,13 @@ int struct_meta_json_file_save(const struct_meta_descriptor *desc, const void *i
         return CPLAT_ERR_OUT_OF_MEMORY;
     }
 
-    FILE *stream = cplat_fopen(path, "wb", NULL);
+    cplat_error detail;
+    cplat_error_clear(&detail);
+    FILE *stream = cplat_fopen(path, "wb", &detail);
     if (stream == NULL)
     {
         cjson_app_cJSON_free(text);
-        return CPLAT_ERR_NOT_FOUND;
+        return detail.result;
     }
 
     size_t text_len = strlen(text);
@@ -98,6 +103,8 @@ int struct_meta_json_file_save(const struct_meta_descriptor *desc, const void *i
     return CPLAT_OK;
 }
 
+/* Doxygen コメントは、宣言に記載 */
+
 int struct_meta_json_file_load(const struct_meta_descriptor *desc, const char *path, void *instance)
 {
     if ((desc == NULL) || (instance == NULL) || (path == NULL))
@@ -105,10 +112,12 @@ int struct_meta_json_file_load(const struct_meta_descriptor *desc, const char *p
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
 
-    FILE *stream = cplat_fopen(path, "rb", NULL);
+    cplat_error detail;
+    cplat_error_clear(&detail);
+    FILE *stream = cplat_fopen(path, "rb", &detail);
     if (stream == NULL)
     {
-        return CPLAT_ERR_NOT_FOUND;
+        return detail.result;
     }
 
     if (cplat_fseek(stream, 0, SEEK_END) != 0)

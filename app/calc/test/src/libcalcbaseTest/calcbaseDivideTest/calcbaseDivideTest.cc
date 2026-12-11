@@ -1,4 +1,5 @@
 #include <testfw.h>
+#include <climits>
 #include <mock_stdio.h>
 #include <calcbase/calcbase_spec.h>
 
@@ -90,4 +91,56 @@ TEST_F(calcbaseDivideTest, test_null_result)
     // Assert
     // [確認_異常系] - calcbase_divide() の戻り値が CALC_ERR_INVALID_ARGUMENT であること。
     EXPECT_EQ(CALC_ERR_INVALID_ARGUMENT, actual_ret);
+}
+
+// INT_MIN を -1 で除算する場合に拒否し出力を変更しないことの確認
+TEST_F(calcbaseDivideTest, min_divide_by_minus_one)
+{
+    // Arrange
+    int result = 123;
+    int actual_ret;
+
+    // Pre-Assert
+
+    // Act
+    actual_ret =
+        calcbase_divide(INT_MIN, -1, &result); // [手順] - INT_MIN と -1 を指定して calcbase_divide() を呼び出す。
+
+    // Assert
+    EXPECT_EQ(CALC_ERR_INVALID_ARGUMENT, actual_ret); // [確認_異常系] - 引数エラーを返すこと。
+    EXPECT_EQ(123, result);                           // [確認_異常系] - 出力値が変わらないこと。
+}
+
+// INT_MIN + 1 を -1 で除算した場合に INT_MAX を返すことの確認
+TEST_F(calcbaseDivideTest, min_plus_one_divide_by_minus_one)
+{
+    // Arrange
+    int result = 0;
+    int actual_ret;
+
+    // Pre-Assert
+
+    // Act
+    actual_ret = calcbase_divide(INT_MIN + 1, -1, &result); // [手順] - 結果が INT_MAX となる除算を要求する。
+
+    // Assert
+    EXPECT_EQ(CALC_OK, actual_ret); // [確認_正常系] - 除算に成功すること。
+    EXPECT_EQ(INT_MAX, result);     // [確認_正常系] - result が INT_MAX であること。
+}
+
+// INT_MIN を 1 で除算した場合に INT_MIN を返すことの確認
+TEST_F(calcbaseDivideTest, min_divide_by_one)
+{
+    // Arrange
+    int result = 0;
+    int actual_ret;
+
+    // Pre-Assert
+
+    // Act
+    actual_ret = calcbase_divide(INT_MIN, 1, &result); // [手順] - 結果が INT_MIN となる除算を要求する。
+
+    // Assert
+    EXPECT_EQ(CALC_OK, actual_ret); // [確認_正常系] - 除算に成功すること。
+    EXPECT_EQ(INT_MIN, result);     // [確認_正常系] - result が INT_MIN であること。
 }

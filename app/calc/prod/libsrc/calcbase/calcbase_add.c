@@ -13,12 +13,18 @@
 
 #include <calcbase/calcbase_spec.h>
 #include <stddef.h>
+#include <limits.h>
 
 /* Doxygen コメントは、宣言に記載 */
 
 int calcbase_add(const int a, const int b, int *result)
 {
     if (result == NULL)
+    {
+        return CALC_ERR_INVALID_ARGUMENT;
+    }
+
+    if (((b > 0) && (a > (INT_MAX - b))) || ((b < 0) && (a < (INT_MIN - b))))
     {
         return CALC_ERR_INVALID_ARGUMENT;
     }

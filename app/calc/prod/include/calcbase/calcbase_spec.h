@@ -42,9 +42,10 @@ extern "C"
      *  @param[in]      b 第二オペランド。
      *  @param[out]     result 計算結果を格納するポインター。NULL を渡してはなりません。
      *  @return         成功時は @ref CALC_OK を返します。
-     *  @return         @p result が NULL の場合は @ref CALC_ERR_INVALID_ARGUMENT を返します。
+     *  @return         @p result が NULL の場合、または和が int の範囲外の場合は @ref CALC_ERR_INVALID_ARGUMENT を返します。
      *
      *  この関数は 2 つの整数を受け取り、その合計を result に格納します。
+     *  失敗時は result の値を変更しません。
      *
      *  @par            使用例
         @code{.c}
@@ -54,9 +55,6 @@ extern "C"
             printf("Result: %d\n", result);  // 出力: Result: 30
         }
         @endcode
-     *
-     *  @note           オーバーフローが発生する可能性がある場合は、
-     *                  呼び出し側で範囲チェックを行ってください。
      *
      *  @par            スレッド セーフ
      *  本関数はスレッド セーフです。
@@ -94,9 +92,10 @@ extern "C"
      *  @param[in]      b 第二オペランド。
      *  @param[out]     result 計算結果を格納するポインター。NULL を渡してはなりません。
      *  @return         成功時は @ref CALC_OK を返します。
-     *  @return         @p result が NULL の場合は @ref CALC_ERR_INVALID_ARGUMENT を返します。
+     *  @return         @p result が NULL の場合、または積が int の範囲外の場合は @ref CALC_ERR_INVALID_ARGUMENT を返します。
      *
      *  この関数は 2 つの整数を受け取り、その積を result に格納します。
+     *  失敗時は result の値を変更しません。
      *
      *  @par            使用例
         @code{.c}
@@ -106,9 +105,6 @@ extern "C"
             printf("Result: %d\n", result);  // 出力: Result: 20
         }
         @endcode
-     *
-     *  @note           オーバーフローが発生する可能性がある場合は、
-     *                  呼び出し側で範囲チェックを行ってください。
      *
      *  @par            スレッド セーフ
      *  本関数はスレッド セーフです。
@@ -121,10 +117,11 @@ extern "C"
      *  @param[in]      b 除数。0 を渡してはなりません。
      *  @param[out]     result 計算結果を格納するポインター。NULL を渡してはなりません。
      *  @return         成功時は @ref CALC_OK を返します。
-     *  @return         @p result が NULL の場合、または @p b が 0 の場合は @ref CALC_ERR_INVALID_ARGUMENT を返します。
+     *  @return         @p result が NULL の場合、@p b が 0 の場合、または @p a が INT_MIN かつ @p b が -1 の場合は @ref CALC_ERR_INVALID_ARGUMENT を返します。
      *
      *  この関数は 2 つの整数を受け取り、その商を result に格納します。
      *  整数除算のため、小数点以下は切り捨てられます。
+     *  失敗時は result の値を変更しません。
      *
      *  @par            使用例
         @code{.c}
