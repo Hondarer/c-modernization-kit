@@ -55,16 +55,17 @@ extern "C"
     } struct_meta_field_kind;
     static_assert(sizeof(struct_meta_field_kind) == sizeof(int), "struct_meta_field_kind must be int-sized");
 
+    /** @brief 構造体全体を表す記述子の型です。内容は @ref struct_meta_descriptor を参照してください。 */
     typedef struct struct_meta_descriptor struct_meta_descriptor;
 
-    /** フィールドへ付与する拡張属性です。 */
+    /** @brief フィールドへ付与する拡張属性です。 */
     typedef struct struct_meta_attribute
     {
         const char *key;   /**< 属性名です。NULL を指定してはなりません。 */
         const char *value; /**< 属性値です。値を持たない属性では NULL です。 */
     } struct_meta_attribute;
 
-    /** 構造体の 1 フィールドを表す記述子です。 */
+    /** @brief 構造体の 1 フィールドを表す記述子です。 */
     typedef struct struct_meta_field
     {
         const char *name;                        /**< C フィールド名です。 */
@@ -80,7 +81,7 @@ extern "C"
         size_t attribute_count;                  /**< @p attributes の要素数です。 */
     } struct_meta_field;
 
-    /** 構造体全体を表す記述子です。 */
+    /** @brief 構造体全体を表す記述子です。 */
     struct struct_meta_descriptor
     {
         const char *name;                        /**< 構造体名です。 */

@@ -29,7 +29,7 @@ extern "C"
      *  @param[in]      index        インデックスです。
      *  @param[out]     field_out    取得結果の格納先。NULL を渡してはなりません。
      *  @return         成功時は @c CPLAT_OK 、インデックスが範囲外の場合は @c CPLAT_ERR_OUT_OF_RANGE 、
-     *                  引数不正時は @c CPLAT_ERR_INVALID_ARGUMENT を返します。
+     *                  引数不正時は @c CPLAT_ERR_INVALID_ARGUMENT 、記述子不正時は対応するエラー コードを返します。
      *
      *  @par            スレッド セーフ
      *  本関数は条件付きスレッド セーフです。\n
@@ -47,7 +47,7 @@ extern "C"
      *  @param[in]      name         フィールド名です。NULL を渡してはなりません。
      *  @param[out]     field_out    取得結果の格納先。NULL を渡してはなりません。
      *  @return         成功時は @c CPLAT_OK 、未検出時は @c CPLAT_ERR_NOT_FOUND 、引数不正時は
-     *                  @c CPLAT_ERR_INVALID_ARGUMENT を返します。
+     *                  @c CPLAT_ERR_INVALID_ARGUMENT 、記述子不正時は対応するエラー コードを返します。
      *
      *  @par            スレッド セーフ
      *  本関数は条件付きスレッド セーフです。\n
@@ -93,10 +93,10 @@ extern "C"
     /**
      *  @brief          配列要素を取得します。
      *  @param[in]      field        フィールドです。NULL を渡してはなりません。
-     *  @param[in,out]  instance     親構造体のインスタンスです。NULL を渡してはなりません。
-     *  @param[in]      index        インデックスです。
+     *  @param[in]      instance     親構造体のインスタンスです。NULL を渡してはなりません。返す要素のアドレスを通して、呼び出し元が書き換えられます。
+     *  @param[in]      index        インデックスです。0 以上、@p field の element_count 未満を指定します。
      *  @param[out]     element_out  取得結果の格納先。NULL を渡してはなりません。
-     *  @return         成功時は @c CPLAT_OK 、引数不正時は @c CPLAT_ERR_INVALID_ARGUMENT を返します。
+     *  @return         成功時は @c CPLAT_OK 、引数不正時は @c CPLAT_ERR_INVALID_ARGUMENT 、@p index が範囲外の場合は @c CPLAT_ERR_OUT_OF_RANGE を返します。
      *
      *  @par            スレッド セーフ
      *  本関数は条件付きスレッド セーフです。\n
@@ -110,9 +110,9 @@ extern "C"
      *  @brief          読み取り専用の配列要素を取得します。
      *  @param[in]      field        フィールドです。NULL を渡してはなりません。
      *  @param[in]      instance     親構造体のインスタンスです。NULL を渡してはなりません。
-     *  @param[in]      index        インデックスです。
+     *  @param[in]      index        インデックスです。0 以上、@p field の element_count 未満を指定します。
      *  @param[out]     element_out  取得結果の格納先。NULL を渡してはなりません。
-     *  @return         成功時は @c CPLAT_OK 、引数不正時は @c CPLAT_ERR_INVALID_ARGUMENT を返します。
+     *  @return         成功時は @c CPLAT_OK 、引数不正時は @c CPLAT_ERR_INVALID_ARGUMENT 、@p index が範囲外の場合は @c CPLAT_ERR_OUT_OF_RANGE を返します。
      *
      *  @par            スレッド セーフ
      *  本関数は条件付きスレッド セーフです。\n
@@ -126,12 +126,13 @@ extern "C"
     /**
      *  @brief          パスを変更可能な値へ解決します。
      *  @param[in]      descriptor   構造体記述子です。NULL を渡してはなりません。
-     *  @param[in,out]  instance     構造体インスタンスです。NULL を渡してはなりません。
-     *  @param[in]      path         パス文字列です。NULL を渡してはなりません。
+     *  @param[in]      instance     構造体インスタンスです。NULL を渡してはなりません。返す値のアドレスを通して、呼び出し元が書き換えられます。
+     *  @param[in]      path         パス文字列です。NULL と空文字列を渡してはなりません。
      *  @param[out]     field_out    終端フィールドの格納先。NULL を渡せます。
      *  @param[out]     value_out    終端値の格納先。NULL を渡してはなりません。
      *  @return         成功時は @c CPLAT_OK 、未検出時は @c CPLAT_ERR_NOT_FOUND 、引数不正時は
-     *                  @c CPLAT_ERR_INVALID_ARGUMENT を返します。
+     *                  @c CPLAT_ERR_INVALID_ARGUMENT 、インデックスが範囲外の場合は @c CPLAT_ERR_OUT_OF_RANGE 、
+     *                  記述子不正時は対応するエラー コードを返します。
      *
      *  @par            スレッド セーフ
      *  本関数は条件付きスレッド セーフです。\n
@@ -150,11 +151,12 @@ extern "C"
      *  @brief          パスを読み取り専用の値へ解決します。
      *  @param[in]      descriptor   構造体記述子です。NULL を渡してはなりません。
      *  @param[in]      instance     構造体インスタンスです。NULL を渡してはなりません。
-     *  @param[in]      path         パス文字列です。NULL を渡してはなりません。
+     *  @param[in]      path         パス文字列です。NULL と空文字列を渡してはなりません。
      *  @param[out]     field_out    終端フィールドの格納先。NULL を渡せます。
      *  @param[out]     value_out    終端値の格納先。NULL を渡してはなりません。
      *  @return         成功時は @c CPLAT_OK 、未検出時は @c CPLAT_ERR_NOT_FOUND 、引数不正時は
-     *                  @c CPLAT_ERR_INVALID_ARGUMENT を返します。
+     *                  @c CPLAT_ERR_INVALID_ARGUMENT 、インデックスが範囲外の場合は @c CPLAT_ERR_OUT_OF_RANGE 、
+     *                  記述子不正時は対応するエラー コードを返します。
      *
      *  @par            スレッド セーフ
      *  本関数は条件付きスレッド セーフです。\n

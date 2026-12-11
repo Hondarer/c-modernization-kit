@@ -27,7 +27,7 @@ extern "C"
 {
 #endif /* __cplusplus */
 
-    /** 巡回連番の上限値です。この値を超えると 1 へ戻ります。 */
+    /** @brief 巡回連番の上限値です。この値を超えると 1 へ戻ります。 */
 #define SAMPLECATALOG_SEQUENCE_NUMBER_MAX 999
 
     /**

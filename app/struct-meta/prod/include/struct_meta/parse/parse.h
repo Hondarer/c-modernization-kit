@@ -23,7 +23,7 @@ extern "C"
 {
 #endif /* __cplusplus */
 
-    /** 診断メッセージの最大バイト数です (終端の NUL を含みます)。 */
+    /** @brief 診断メッセージの最大バイト数です (終端の NUL を含みます)。 */
 #define STRUCT_META_DIAGNOSTIC_MESSAGE_SIZE 256
 
     /**

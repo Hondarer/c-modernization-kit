@@ -27,7 +27,9 @@ extern "C"
      *  @brief          フィールドをメニュー形式で選択し、構造体を対話編集します。
      *  @param[in]      descriptor 構造体の記述子です。NULL は指定できません。
      *  @param[in,out]  instance 編集対象の構造体です。NULL は指定できません。
-     *  @return         成功時は @c CPLAT_OK 、失敗時はエラー コードを返します。
+     *  @return         成功時は @c CPLAT_OK 、引数不正時は @c CPLAT_ERR_INVALID_ARGUMENT 、
+     *                  記述子不正時は検査の結果コード、プロンプトを作れない場合は @c CPLAT_ERR_OUT_OF_MEMORY を返します。
+     *                  入力が終端に達した場合は @c CPLAT_OK を返します。
      *
      *  メニューには現在位置と、パス指定に利用できる各候補の C フィールド パスを表示します。
      *  フィールドは番号または現在位置のメンバー名の完全一致で選択できます。
@@ -48,7 +50,11 @@ extern "C"
      *  @param[in]      descriptor 構造体の記述子です。NULL は指定できません。
      *  @param[in,out]  instance 編集対象の構造体です。NULL は指定できません。
      *  @param[in]      path `addresses[0].city` 形式のパスです。NULL と空文字列は指定できません。
-     *  @return         成功時は @c CPLAT_OK 、失敗時はエラー コードを返します。
+     *  @return         成功時は @c CPLAT_OK 、引数不正時は @c CPLAT_ERR_INVALID_ARGUMENT 、
+     *                  パスを解決できない場合は @c CPLAT_ERR_NOT_FOUND 、インデックスが範囲外の場合は
+     *                  @c CPLAT_ERR_OUT_OF_RANGE 、記述子不正時は検査の結果コード、
+     *                  プロンプトを作れない場合は @c CPLAT_ERR_OUT_OF_MEMORY を返します。
+     *                  入力が終端に達した場合は @c CPLAT_OK を返します。
      *
      *  インデックスを省略した配列では要素選択を表示します。\n
      *  構造体で終わるパスでは、その構造体のフィールド選択を表示します。

@@ -38,7 +38,7 @@ extern "C"
 {
 #endif /* __cplusplus */
 
-    /** 記述子の集合です。内容は実装が保持します。 */
+    /** @brief 記述子の集合です。内容は実装が保持します。 */
     typedef struct struct_meta_catalog struct_meta_catalog;
 
     /**
@@ -47,8 +47,9 @@ extern "C"
      *  @param[out]     catalog_out     カタログの格納先。NULL を渡してはなりません。
      *  @param[out]     diagnostic_out  診断の格納先。NULL を渡せます。
      *  @return         @c CPLAT_OK 、@c CPLAT_ERR_INVALID_ARGUMENT 、@c CPLAT_ERR_NOT_FOUND 、
-     *                  @c CPLAT_ERR_OUT_OF_MEMORY 、@c CPLAT_ERR_INVALID_PATTERN 、または
-     *                  @c CPLAT_ERR_CORRUPT_DESCRIPTOR を返します。
+     *                  @c CPLAT_ERR_OUT_OF_MEMORY 、@c CPLAT_ERR_INVALID_PATTERN 、
+     *                  @c CPLAT_ERR_CORRUPT_DESCRIPTOR 、または構造体名が重複する場合は
+     *                  @c CPLAT_ERR_DUPLICATE_KEY を返します。
      *
      *  コンパイラを使いません。レイアウトは x86_64 の規則から求めます。\n
      *  成功したときだけ @p catalog_out へ値を入れます。使い終えたら
@@ -126,7 +127,7 @@ extern "C"
 
     /**
      *  @brief          カタログを破棄します。
-     *  @param[in,out]  catalog  破棄するカタログ。NULL を渡せます。
+     *  @param[in]      catalog  破棄するカタログ。NULL を渡せます。
      *
      *  実行時に構文解析して作ったカタログでは、記述子の記憶域もまとめて解放します。
      *  破棄後に取得済みの記述子を参照してはなりません。\n
@@ -177,8 +178,8 @@ extern "C"
      *  @param[in]      catalog         対象。NULL を渡してはなりません。
      *  @param[in]      name            構造体名。NULL を渡してはなりません。
      *  @param[out]     descriptor_out  記述子の格納先。NULL を渡してはなりません。
-     *  @return         @c CPLAT_OK 、@c CPLAT_ERR_INVALID_ARGUMENT 、または
-     *                  @c CPLAT_ERR_NOT_FOUND を返します。
+     *  @return         @c CPLAT_OK 、@c CPLAT_ERR_INVALID_ARGUMENT 、@c CPLAT_ERR_NOT_FOUND 、
+     *                  または索引が壊れている場合は @c CPLAT_ERR_CORRUPT_DESCRIPTOR を返します。
      *
      *  検索にはハッシュ表を使います。線形走査の経路はありません。
      *

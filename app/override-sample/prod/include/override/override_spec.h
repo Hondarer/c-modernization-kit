@@ -47,7 +47,8 @@ extern "C"
      *
      *                  シグネチャは @ref base_calc_fn に合わせます。\n
      *                  libbase の base_calc から動的にロードされ、呼び出されます。\n
-     *                  a * b を計算して @p result に格納します。
+     *                  a * b を計算して @p result に格納します。\n
+     *                  処理の内容を標準出力へ 1 行出力します。
      *
      *  @par            使用例
         @code{.c}

@@ -64,9 +64,10 @@ extern "C"
     /** @brief 親プロセスが保持する子プロセスの状態情報。 */
     typedef struct pos_child_status
     {
-        uint32_t child_id;           /**< 子 ID (1..3)。 */
-        pos_child_state state;       /**< 現在のライフサイクル状態。 */
-        uint32_t pid;                /**< 稼働中または起動中の PID。STOPPED / CRASHED 時は 0。 */
+        uint32_t child_id;     /**< 子 ID (1..3)。 */
+        pos_child_state state; /**< 現在のライフサイクル状態。 */
+        uint32_t
+            pid; /**< 稼働中 (`POS_CHILD_STATE_RUNNING`) と停止処理中 (`POS_CHILD_STATE_STOPPING`) の PID。それ以外の状態 (`POS_CHILD_STATE_STOPPED`、`POS_CHILD_STATE_STARTING`、`POS_CHILD_STATE_CRASHED`、`POS_CHILD_STATE_EXITED`) では 0。 */
         uint32_t start_count;        /**< 累計起動回数 (初期起動 + 外部「子の起動」指示)。 */
         int32_t last_exit_code;      /**< 直近の終了コード (`has_last_exit_code == 1` の時有効)。 */
         uint32_t has_last_exit_code; /**< 終了コード取得済みなら 1、未終了・未取得なら 0。 */
@@ -93,7 +94,7 @@ extern "C"
     /**
      *  @brief          親プロセス用の IPC エンドポイントを構築します。
      *  @param[in]      config       空間設定。NULL 不可。
-     *  @param[out]     endpoint_out 構築先エンドポイント。NULL 不可。
+     *  @param[out]     endpoint_out 構築先エンドポイント。NULL 不可。@p config が指す文字列を複製しないため、@p endpoint_out を使い終えるまで、それらの文字列を有効にしてください。
      *  @return         `CPLAT_OK` または `CPLAT_ERR_INVALID_ARGUMENT` を返します。
      *
      *  @par            スレッド セーフ
@@ -105,8 +106,8 @@ extern "C"
     /**
      *  @brief          指定した子プロセス用の IPC エンドポイントを構築します。
      *  @param[in]      config       空間設定。NULL 不可。
-     *  @param[in]      child_id     子 ID (1〜3)。
-     *  @param[out]     endpoint_out 構築先エンドポイント。NULL 不可。
+     *  @param[in]      child_id     子 ID (1〜3)。範囲外の場合は `CPLAT_ERR_INVALID_ARGUMENT` を返します。
+     *  @param[out]     endpoint_out 構築先エンドポイント。NULL 不可。@p config が指す文字列を複製しないため、@p endpoint_out を使い終えるまで、それらの文字列を有効にしてください。
      *  @return         `CPLAT_OK` または `CPLAT_ERR_INVALID_ARGUMENT` を返します。
      *
      *  @par            スレッド セーフ
@@ -137,7 +138,7 @@ extern "C"
      *  @param[out]     status_out 起動後の子状態の格納先。NULL 可。
      *  @param[in]      timeout    正規形の非負待機時間または無期限。無期限は `cplat_timespan_infinity()` を渡します。
      *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
-     *  @return         `CPLAT_OK`、`CPLAT_ERR_BUSY` (すでに稼働中)、またはその他の `CPLAT_ERR_*` を返します。
+     *  @return         `CPLAT_OK`、`CPLAT_ERR_BUSY` (子が起動中、稼働中、または停止中)、`CPLAT_ERR_INVALID_ARGUMENT` (@p child_id が範囲外)、またはその他の `CPLAT_ERR_*` を返します。
      *
      *  @par            スレッド セーフ
      *  本関数はスレッド セーフです。
@@ -153,7 +154,7 @@ extern "C"
      *  @param[out]     status_out 終了後の子状態の格納先。NULL 可。
      *  @param[in]      timeout    正規形の非負待機時間または無期限。無期限は `cplat_timespan_infinity()` を渡します。
      *  @param[out]     detail_out 詳細エラーの格納先。NULL 可。
-     *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
+     *  @return         `CPLAT_OK`、`CPLAT_ERR_BUSY` (子が起動中または停止中)、`CPLAT_ERR_INVALID_ARGUMENT` (@p child_id が範囲外)、またはその他の `CPLAT_ERR_*` を返します。
      *
      *  @par            スレッド セーフ
      *  本関数はスレッド セーフです。
@@ -182,13 +183,13 @@ extern "C"
      *  @brief          指定した子プロセスへ親を経由せず直接エコー バック要求を送ります (単発接続)。
      *  @param[in]      config           空間設定。NULL 不可。
      *  @param[in]      child_id         宛先の子 ID (1〜3)。
-     *  @param[in]      message          送信する UTF-8 文字列。NULL 不可 (空文字列可)。
-     *  @param[out]     echo_buffer      応答文字列格納先 (NUL 終端)。`echo_buffer_size == 0` 時は NULL 可。
+     *  @param[in]      message          送信する UTF-8 文字列。NULL 不可 (空文字列可)。長さは 1048568 [byte] (`CPLAT_IPC_DEFAULT_MAX_PAYLOAD_SIZE` から応答の識別情報 8 [byte] を引いた値) 以下とし、超える場合は `CPLAT_ERR_LIMIT_EXCEEDED` を返します。
+     *  @param[out]     echo_buffer      応答文字列格納先 (NUL 終端)。@p echo_buffer_size が 1 以上の場合は NULL 不可。
      *  @param[in]      echo_buffer_size @p echo_buffer の容量 [byte] (終端 NUL 分を含む)。
-     *  @param[out]     result_out       応答メタ情報 (子 ID、子 PID、メッセージ長) の格納先。NULL 可。
-     *  @param[in]      timeout          正規形の非負待機時間または無期限。無期限は `cplat_timespan_infinity()` を渡します。
+     *  @param[out]     result_out       応答メタ情報 (子 ID、子 PID、メッセージ長) の格納先。NULL 可。`CPLAT_OK` または `CPLAT_ERR_BUFFER_TOO_SMALL` を返した場合に格納します。
+     *  @param[in]      timeout          正規形の非負待機時間または無期限。無期限は `cplat_timespan_infinity()` を渡します。子エンドポイントへの接続と要求のそれぞれに適用します。
      *  @param[out]     detail_out       詳細エラーの格納先。NULL 可。
-     *  @return         `CPLAT_OK`、`CPLAT_ERR_BUFFER_TOO_SMALL`、またはその他の `CPLAT_ERR_*` を返します。
+     *  @return         `CPLAT_OK`、`CPLAT_ERR_BUFFER_TOO_SMALL` (応答文字列と終端 NUL が @p echo_buffer_size [byte] に収まらない)、またはその他の `CPLAT_ERR_*` を返します。
      *
      *  @par            スレッド セーフ
      *  本関数はスレッド セーフです。
@@ -199,15 +200,15 @@ extern "C"
                                                cplat_error *detail_out);
 
     /**
-     *  @brief          開済みの持続接続クライアント経由で子プロセスへ直接エコー バック要求を送ります。
+     *  @brief          接続済みの持続接続クライアント経由で子プロセスへ直接エコー バック要求を送ります。
      *  @param[in]      client           子エンドポイントへ接続済みの持続接続ハンドル。NULL 不可。
-     *  @param[in]      message          送信する UTF-8 文字列。NULL 不可 (空文字列可)。
-     *  @param[out]     echo_buffer      応答文字列格納先 (NUL 終端)。`echo_buffer_size == 0` 時は NULL 可。
+     *  @param[in]      message          送信する UTF-8 文字列。NULL 不可 (空文字列可)。長さは 1048568 [byte] (`CPLAT_IPC_DEFAULT_MAX_PAYLOAD_SIZE` から応答の識別情報 8 [byte] を引いた値) 以下とし、超える場合は `CPLAT_ERR_LIMIT_EXCEEDED` を返します。
+     *  @param[out]     echo_buffer      応答文字列格納先 (NUL 終端)。@p echo_buffer_size が 1 以上の場合は NULL 不可。
      *  @param[in]      echo_buffer_size @p echo_buffer の容量 [byte] (終端 NUL 分を含む)。
-     *  @param[out]     result_out       応答メタ情報 (子 ID、子 PID、メッセージ長) の格納先。NULL 可。
+     *  @param[out]     result_out       応答メタ情報 (子 ID、子 PID、メッセージ長) の格納先。NULL 可。`CPLAT_OK` または `CPLAT_ERR_BUFFER_TOO_SMALL` を返した場合に格納します。
      *  @param[in]      timeout          正規形の非負待機時間または無期限。無期限は `cplat_timespan_infinity()` を渡します。
      *  @param[out]     detail_out       詳細エラーの格納先。NULL 可。
-     *  @return         `CPLAT_OK`、`CPLAT_ERR_BUFFER_TOO_SMALL`、またはその他の `CPLAT_ERR_*` を返します。
+     *  @return         `CPLAT_OK`、`CPLAT_ERR_BUFFER_TOO_SMALL` (応答文字列と終端 NUL が @p echo_buffer_size [byte] に収まらない)、またはその他の `CPLAT_ERR_*` を返します。
      *
      *  @par            スレッド セーフ
      *  本関数はスレッド セーフです。同一 @p client への同時呼び出しは内部で直列化されます。
@@ -220,7 +221,7 @@ extern "C"
     /**
      *  @brief          @ref pos_child_state の表示用 ASCII 文字列を返します。
      *  @param[in]      state 状態値。
-     *  @return         `"STOPPED"` などの固定文字列 (不正値は `"UNKNOWN"`) を返します。
+     *  @return         `"STOPPED"` などの固定文字列 (不正値は `"UNKNOWN"`) を返します。返す文字列は静的領域にあるため、解放しないでください。
      *
      *  @par            スレッド セーフ
      *  本関数はスレッド セーフです。
