@@ -12,6 +12,13 @@ permissions:
   pages: write
   id-token: write
 
+# 同じプル リクエストの古い実行を自動で取り消す。main への push の実行は取り消さない。
+# push の実行は github.sha ごとに別のグループになり、cancel-in-progress も false になる。
+# see: https://docs.github.com/actions/using-jobs/using-concurrency
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 # framework home 系 (MAKEFW_HOME など) と実行時パスは .vscode/.env.* を源泉とし、
 # 各ジョブの Load app environment ステップで読み込む。ここには定義しない。
 env:
@@ -106,6 +113,33 @@ jobs:
       - name: Make build log directory
         run: mkdir -p logs
 
+      # 並列の予算の根拠にするため、ランナーの論理 CPU 数とメモリの総量を記録する。
+      - name: Record runner resources
+        run: |
+          echo "論理 CPU 数: $(nproc)"
+          free -m
+
+      # ビルド中のコンパイラのプロセス数、ロード アベレージ、空きメモリを 30 秒ごとに採取する。
+      # 採取はバックグラウンドで動かし、Stop resource sampler ステップで止める。
+      # コンテナーの /proc/meminfo はホスト (ランナー) の値を返す。
+      - name: Start resource sampler
+        run: |
+          cat > "$RUNNER_TEMP/sample-resources.sh" <<'EOF'
+          out="$1"
+          echo "time,cc1,cc1plus,loadavg_1min,mem_available_mb" > "$out"
+          while true; do
+            now=$(date +%Y-%m-%dT%H:%M:%S%z)
+            cc1=$(cat /proc/[0-9]*/comm 2>/dev/null | grep -cx cc1 || true)
+            cc1plus=$(cat /proc/[0-9]*/comm 2>/dev/null | grep -cx cc1plus || true)
+            load=$(cut -d' ' -f1 /proc/loadavg)
+            mem=$(awk '/^MemAvailable:/ {printf "%d", $2 / 1024}' /proc/meminfo)
+            echo "$now,$cc1,$cc1plus,$load,$mem" >> "$out"
+            sleep 30
+          done
+          EOF
+          setsid bash "$RUNNER_TEMP/sample-resources.sh" "logs/linux-${{ matrix.os-name }}-resource-samples.csv" > /dev/null 2>&1 &
+          echo $! > "$RUNNER_TEMP/sample-resources.pid"
+
       - name: Build
         env:
           # ランナーは 4 論理 CPU でビルド専用のため、CPU をすべて使う。
@@ -118,6 +152,14 @@ jobs:
           set -o pipefail
           df -h "$GITHUB_WORKSPACE"
           make 2>&1 | tee logs/linux-${{ matrix.os-name }}-build.log
+
+      - name: Stop resource sampler
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/sample-resources.pid" ]; then
+            kill "$(cat "$RUNNER_TEMP/sample-resources.pid")" || true
+          fi
+          wc -l "logs/linux-${{ matrix.os-name }}-resource-samples.csv" || true
 
       # Windows でルートが 100 文字のワークスペースでも、ビルドが開くパスが 260 文字の上限に収まることを、
       # Linux のビルド後の作業ツリーで確かめる。
@@ -180,6 +222,14 @@ jobs:
         with:
           name: linux-${{ matrix.os-name }}-logs
           path: logs/linux-${{ matrix.os-name }}-build.log
+          if-no-files-found: warn
+
+      - name: Upload resource samples
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-${{ matrix.os-name }}-resource-samples
+          path: logs/linux-${{ matrix.os-name }}-resource-samples.csv
           if-no-files-found: warn
 
       - name: Identify docsfw Node cache
@@ -546,6 +596,38 @@ jobs:
         run: New-Item -ItemType Directory -Force -Path logs
         shell: pwsh
 
+      # 並列の予算の根拠にするため、ランナーの論理 CPU 数とメモリの総量を記録する。
+      - name: Record runner resources
+        run: |
+          Write-Host "論理 CPU 数: $env:NUMBER_OF_PROCESSORS"
+          $totalMemory = (Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory
+          Write-Host ("メモリの総量: {0} MB" -f [math]::Round($totalMemory / 1MB))
+        shell: pwsh
+
+      # ビルド中の cl.exe と MSBuild のプロセス数、CPU の使用率、空きメモリを 30 秒ごとに採取する。
+      # 採取はバックグラウンドで動かし、Stop resource sampler ステップで止める。
+      - name: Start resource sampler
+        run: |
+          $script = Join-Path $env:RUNNER_TEMP 'sample-resources.ps1'
+          $out = Join-Path $env:GITHUB_WORKSPACE 'logs\windows-resource-samples.csv'
+          @'
+          param([string]$Out)
+          'time,cl_exe,msbuild,cpu_percent,free_memory_mb' | Set-Content -Path $Out -Encoding utf8
+          while ($true) {
+            $now = Get-Date -Format 'yyyy-MM-ddTHH:mm:sszzz'
+            $cl = @(Get-Process -Name cl -ErrorAction SilentlyContinue).Count
+            $msbuild = @(Get-Process -Name MSBuild -ErrorAction SilentlyContinue).Count
+            $cpu = [math]::Round((Get-Counter '\Processor(_Total)\% Processor Time').CounterSamples[0].CookedValue, 1)
+            $free = [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1024)
+            "$now,$cl,$msbuild,$cpu,$free" | Add-Content -Path $Out -Encoding utf8
+            Start-Sleep -Seconds 30
+          }
+          '@ | Set-Content -Path $script -Encoding utf8
+          $process = Start-Process -FilePath pwsh -PassThru -WindowStyle Hidden `
+            -ArgumentList '-NoProfile', '-File', "`"$script`"", '-Out', "`"$out`""
+          $process.Id | Set-Content -Path (Join-Path $env:RUNNER_TEMP 'sample-resources.pid')
+        shell: pwsh
+
       - name: Build
         env:
           # build-and-test-linux の Build ステップと同じ理由で指定する。
@@ -559,6 +641,15 @@ jobs:
           make 2>&1 | tee logs/windows-build.log
         shell: bash
 
+      # C1060 (コンパイラのヒープ不足) の発生回数を数える。
+      # see: https://learn.microsoft.com/cpp/error-messages/compiler-errors-1/fatal-error-c1060
+      - name: Count C1060 occurrences
+        if: always()
+        run: |
+          count=$(grep -c 'C1060' logs/windows-build.log || true)
+          echo "C1060 の回数: ${count:-0}" | tee logs/windows-c1060-count.txt
+        shell: bash
+
       - name: Run tests
         env:
           # Build ステップと同じ理由で指定する。テストの同時実行数も make の並列度と同じ 4 になる。
@@ -568,6 +659,16 @@ jobs:
           set -o pipefail
           make quicktest 2>&1 | tee logs/windows-test.log
         shell: bash
+
+      # ビルドとテストの間の採取を止める。
+      - name: Stop resource sampler
+        if: always()
+        run: |
+          $pidFile = Join-Path $env:RUNNER_TEMP 'sample-resources.pid'
+          if (Test-Path $pidFile) {
+            Stop-Process -Id ([int](Get-Content $pidFile)) -ErrorAction SilentlyContinue
+          }
+        shell: pwsh
 
       - name: Upload test results artifacts
         uses: actions/upload-artifact@v7
@@ -595,6 +696,16 @@ jobs:
         with:
           name: windows-logs
           path: logs/windows-build.log
+          if-no-files-found: warn
+
+      - name: Upload resource samples
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-resource-samples
+          path: |
+            logs/windows-resource-samples.csv
+            logs/windows-c1060-count.txt
           if-no-files-found: warn
 
       - name: Identify livedocs Python cache
