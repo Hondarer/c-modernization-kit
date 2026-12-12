@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-12 10:13:57 JST
+最終更新日時: 2026-12-12 19:54:29 JST
 最終更新エージェント: claude code (Opus 5.5、セッション c-mod-main-wsl)
 稼働 OS: Linux (WSL)
 上流文書: `261205-process-orchestration-sample-backlog-phase3-overview.md` (全体管理文書)、`261205-process-orchestration-sample-backlog-phase3-design.md` (最終仕様)、`261205-process-orchestration-sample-backlog-phase3-discussion.md` (検討用 Markdown)、`261205-process-orchestration-sample-backlog-phase3-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
@@ -29,14 +29,14 @@
 | --- | --- | --- | --- | --- |
 | [BL-002](#bl-002-cplat-に別のプロセスや接続相手のアカウントを取得する公開関数がない) | cplat に別のプロセスや接続相手のアカウントを取得する公開関数がない | 検討時見送り | 中 | 未着手 |
 | [BL-003](#bl-003-cplat-に所有者だけに許可するセキュリティ属性を作る公開関数がない) | cplat に所有者だけに許可するセキュリティ属性を作る公開関数がない | 検討時見送り | 低 | 未着手 |
-| [BL-012](#bl-012-事前の条件で値が常に決まる製品のソースの条件) | 事前の条件で値が常に決まる製品のソースの条件 | 作業中摘出 | 低 | 対応中 (継続案件 261212-cplat-defect-suspects) |
+| [BL-012](#bl-012-事前の条件で値が常に決まる製品のソースの条件) | 事前の条件で値が常に決まる製品のソースの条件 | 作業中摘出 | 低 | 対策済み (継続案件 261212-cplat-defect-suspects) |
 | [BL-013](#bl-013-mock_cplat_ipc-の実行時の委譲を確かめていない) | mock_cplat_ipc の実行時の委譲を確かめていない | 検討時見送り | 低 | 未着手 |
 | [BL-016](#bl-016-共通サービス空間の実装と異ユーザーの実機検証) | 共通サービス空間の実装と異ユーザーの実機検証 | 過去 backlog からの転記 | 中 | 未着手 |
 | [BL-017](#bl-017-windows-専用の-ipc-単体テスト-3-ディレクトリの条件網羅-c2-の確認) | Windows 専用の IPC 単体テスト 3 ディレクトリの条件網羅 (C2) の確認 | 過去 backlog からの転記 | 低 | 未着手 |
 | [BL-018](#bl-018-古い-windows-の版での-sio_af_unix_getpeerpid-の実機確認) | 古い Windows の版での SIO_AF_UNIX_GETPEERPID の実機確認 | 過去 backlog からの転記 | 低 | 対策不要 (古い Windows の版はサポート対象外) |
-| [BL-019](#bl-019-process-orchestration-sample-の-makepartmk-に残る-windows-の-libs--ws2_32-の要否調査と整理) | process-orchestration-sample の makepart.mk に残る Windows の LIBS += ws2_32 の要否調査と整理 | 作業中摘出 | 低 | 対応中 (継続案件 261212-cplat-defect-suspects) |
+| [BL-019](#bl-019-process-orchestration-sample-の-makepartmk-に残る-windows-の-libs--ws2_32-の要否調査と整理) | process-orchestration-sample の makepart.mk に残る Windows の LIBS += ws2_32 の要否調査と整理 | 作業中摘出 | 低 | 対策済み (継続案件 261212-cplat-defect-suspects) |
 | [BL-020](#bl-020-権限が-232-以上の-sid-の文字列化の-windows-実機確認) | 権限が 2^32 以上の SID の文字列化の Windows 実機確認 | 作業中摘出 | 低 | 未着手 |
-| [BL-021](#bl-021-cplat-の-ipc-実機検証手順から個別-app-への参照の解消) | cplat の IPC 実機検証手順から個別 app への参照の解消 | 作業中摘出 | 低 | 対応中 (継続案件 261212-cplat-defect-suspects) |
+| [BL-021](#bl-021-cplat-の-ipc-実機検証手順から個別-app-への参照の解消) | cplat の IPC 実機検証手順から個別 app への参照の解消 | 作業中摘出 | 低 | 対策済み (継続案件 261212-cplat-defect-suspects) |
 | [BL-022](#bl-022-cplat-の-ipc-テストのソースに残る-check_c_blank_linespy-の既存指摘の解消) | cplat の IPC テストのソースに残る check_c_blank_lines.py の既存指摘の解消 | 作業中摘出 | 低 | 未着手 |
 
 ## BL-002 cplat に別のプロセスや接続相手のアカウントを取得する公開関数がない
@@ -101,7 +101,7 @@
 
 - **摘出契機**: 作業 4.7 (F5) および作業 6.4 (M4) の条件網羅の確認で摘出。Q-048 (LADR-005) で、移設の際にそのまま移して残課題に残すと合意しました。
 - **今回の見送り理由**: この案件では製品ソースの条件整理を行わず、理由コメントで記録する方針としました (LADR-005)。
-- **継続作業での経緯と対処**: 未着手。 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P03 に割り当てました (状態: 未着手)。 2026-12-12: 推進計画の案件 P03 として継続案件 `261212-cplat-defect-suspects` (全体管理文書 `../../../../cplat/docs/prompts/current/261212-cplat-defect-suspects-overview.md`) を開始しました (状態: 検討中)。 2026-12-12: 継続案件 `261212-cplat-defect-suspects` の Q&A で、方針が決まりました (LADR-004)。表明は static_assert に限り、2 件を削除、EWOULDBLOCK の比較 4 件は static_assert を置いて除き、4 件は理由のコメントを製品のソースにも置いて残します。 2026-12-12: 継続案件の最終仕様 (`../../../cplat/docs/prompts/current/261212-cplat-defect-suspects-design.md`) を作成し、状態を「対応中」にしました。第 2 ゲートの承認の後に実装します。
+- **継続作業での経緯と対処**: 未着手。 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P03 に割り当てました (状態: 未着手)。 2026-12-12: 推進計画の案件 P03 として継続案件 `261212-cplat-defect-suspects` (全体管理文書 `../../../../cplat/docs/prompts/current/261212-cplat-defect-suspects-overview.md`) を開始しました (状態: 検討中)。 2026-12-12: 継続案件 `261212-cplat-defect-suspects` の Q&A で、方針が決まりました (LADR-004)。表明は static_assert に限り、2 件を削除、EWOULDBLOCK の比較 4 件は static_assert を置いて除き、4 件は理由のコメントを製品のソースにも置いて残します。 2026-12-12: 継続案件の最終仕様 (`../../../cplat/docs/prompts/current/261212-cplat-defect-suspects-design.md`) を作成し、状態を「対応中」にしました。第 2 ゲートの承認の後に実装します。 2026-12-12: 継続案件 `261212-cplat-defect-suspects` で対策しました (状態: 対策済み)。`EAGAIN` と `EWOULDBLOCK` が等しいことを static_assert で確かめ、値が常に決まる条件を整理しました (cplat b51dbc46)。
 
 ### 影響範囲とリスク
 
@@ -225,7 +225,7 @@
 
 - **摘出契機**: 作業 6.12 (LADR-010) で `cplat_ipc` の `ws2_32` リンク指定を整理した際に摘出。
 - **今回の見送り理由**: LADR-010 の対象は `cplat_ipc` 側であり、`process-orchestration-sample` 側の削除可否を判断するには Windows/MSVC でのリンク検証が必要なため、本案件の整理対象外としました。
-- **継続作業での経緯と対処**: 未着手。 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P03 に割り当てました (状態: 未着手)。 2026-12-12: 推進計画の案件 P03 として継続案件 `261212-cplat-defect-suspects` (全体管理文書 `../../../../cplat/docs/prompts/current/261212-cplat-defect-suspects-overview.md`) を開始しました (状態: 検討中)。 2026-12-12: 継続案件 `261212-cplat-defect-suspects` の Q&A で、方針が決まりました (LADR-005)。3 か所の LIBS += ws2_32 を削除し、test/makepart.mk はファイルごと削除します。 2026-12-12: 継続案件の最終仕様 (`../../../cplat/docs/prompts/current/261212-cplat-defect-suspects-design.md`) を作成し、状態を「対応中」にしました。第 2 ゲートの承認の後に実装します。
+- **継続作業での経緯と対処**: 未着手。 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P03 に割り当てました (状態: 未着手)。 2026-12-12: 推進計画の案件 P03 として継続案件 `261212-cplat-defect-suspects` (全体管理文書 `../../../../cplat/docs/prompts/current/261212-cplat-defect-suspects-overview.md`) を開始しました (状態: 検討中)。 2026-12-12: 継続案件 `261212-cplat-defect-suspects` の Q&A で、方針が決まりました (LADR-005)。3 か所の LIBS += ws2_32 を削除し、test/makepart.mk はファイルごと削除します。 2026-12-12: 継続案件の最終仕様 (`../../../cplat/docs/prompts/current/261212-cplat-defect-suspects-design.md`) を作成し、状態を「対応中」にしました。第 2 ゲートの承認の後に実装します。 2026-12-12: 継続案件 `261212-cplat-defect-suspects` で対策しました (状態: 対策済み)。使っていない Windows の `LIBS += ws2_32` を makepart.mk から除きました (ルート debab1ca)。Linux と Windows の make test は成功しました。
 
 ### 影響範囲とリスク
 
@@ -273,7 +273,7 @@
 
 - **摘出契機**: 作業 6.7 (M10) で IPC 固有の検証記録を `app/cplat/docs/ipc-manual-verification.md` へ移設した際に摘出。
 - **今回の見送り理由**: ベンチマーク コマンド (`orchestrator-bench`) の移設や `cplat` 側への計測ツールの新設は、この案件の移設範囲 (LADR-006、LADR-007) を超えるため、暫定的にリンクを残して残課題としました。
-- **継続作業での経緯と対処**: 未着手。 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P03 に割り当てました (状態: 未着手)。 2026-12-12: 推進計画の案件 P03 として継続案件 `261212-cplat-defect-suspects` (全体管理文書 `../../../../cplat/docs/prompts/current/261212-cplat-defect-suspects-overview.md`) を開始しました (状態: 検討中)。 2026-12-12: 継続案件 `261212-cplat-defect-suspects` の Q&A で、方針が決まりました (LADR-006)。リンクを外し、計測の条件の記述だけにします。 2026-12-12: 継続案件の最終仕様 (`../../../cplat/docs/prompts/current/261212-cplat-defect-suspects-design.md`) を作成し、状態を「対応中」にしました。第 2 ゲートの承認の後に実装します。
+- **継続作業での経緯と対処**: 未着手。 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P03 に割り当てました (状態: 未着手)。 2026-12-12: 推進計画の案件 P03 として継続案件 `261212-cplat-defect-suspects` (全体管理文書 `../../../../cplat/docs/prompts/current/261212-cplat-defect-suspects-overview.md`) を開始しました (状態: 検討中)。 2026-12-12: 継続案件 `261212-cplat-defect-suspects` の Q&A で、方針が決まりました (LADR-006)。リンクを外し、計測の条件の記述だけにします。 2026-12-12: 継続案件の最終仕様 (`../../../cplat/docs/prompts/current/261212-cplat-defect-suspects-design.md`) を作成し、状態を「対応中」にしました。第 2 ゲートの承認の後に実装します。 2026-12-12: 継続案件 `261212-cplat-defect-suspects` で対策しました (状態: 対策済み)。cplat の IPC の実機検証手順 (`docs/ipc-manual-verification.md`) から、個別 app への参照を除きました (cplat b51dbc46)。
 
 ### 影響範囲とリスク
 
