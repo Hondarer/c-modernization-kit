@@ -296,6 +296,7 @@ cjson と subfolder-sample に `prod/Doxyfile.part.public` を新設し、ほか
 - 実装の側の誤りもこの案件の中で直し、最終仕様を改版します。calc の `calcbase_add` と `calcbase_multiply` は、`calcbase_subtract` と同じく結果が `int` の範囲外になる場合を検出して `CALC_ERR_INVALID_ARGUMENT` を返します。`calcbase_divide` は、`INT_MIN / -1` を検出して `CALC_ERR_INVALID_ARGUMENT` を返します。struct-meta の `struct_meta_json_file_save` と `struct_meta_json_file_load` は、ファイルを開けない場合に `cplat_fopen` の詳細の結果コードをそのまま返します。porter の先読みの期限のリテラルは、既存のマクロに置き換えます (動作は変わりません)。
 - 引数の指す内容を読み書きせず、アドレスを計算して返すだけの関数の引数は `[in]` とし、返したアドレスを通して書き換えてよいことを説明に書きます。
 - doxygen-sample は、意図が書かれていない省略 (`direction_func` と `table.h` の関数の `@brief`、`merge.h` の `@file`) を書き足し、意図して残す省略は README に明記されたものだけとします。説明のない構造体のサンプル `SAMPLE_STRUCT_NO_BRIEF` は、ほかの app と同じく検出の警告を 0 件にそろえるため削除し、説明のない構造体でも Doxygen が概要の節を出すことは doxygen-sample の `README.md` に記載します。関数の `@par スレッド セーフ` は、実装のある 2 関数は実装に合わせ、宣言だけの関数は最小の文面で書き足します。
+- `cplat_path_join_n` は、断片の境界で区切りとみなす文字を OS に合わせます (Linux は `/` だけ、Windows は `/` と `\`)。補う区切りは両 OS で `/` のままです。
 - cplat の公開ヘッダーの突き合わせで見つかった実装の側の誤り 18 件のうち 17 件は、宣言 (と規範) に合わせて実装を直します。account_token の NULL の格納の時期、`cplat_result_to_string` の 4 個の結果コード、Linux の GAI の切り詰め、汎用の errno の変換、`cplat_local_time_get_nanosecond` の `const`、`add_days` の範囲の検査、`add_years` の検査の順序、Linux の `cplat_path_get_full` の `\` の扱い、`cplat_fopen_temp` の接頭辞の UTF-8 の扱いと空文字列、自動拡張のハッシュ テーブルの大きいキー (容量が固定のテーブルの振る舞いは変えない)、読み取り専用のマップのフラッシュ (何もせず `CPLAT_SKIPPED` を返し、宣言に注意を書く)、ソケットの不正な引数での出力の初期化と Winsock の初期化の戻り値、Linux の `cplat_session_token_from_id` の種別の検査、文字列カタログの `dest` の初期化、`GetVolumePathNameU` の不正な出力のバッファーです。
 - IPC クライアントのペイロードの上限は、変えられるよう拡張します。拡張は新しい案件として推進計画に加え、この案件では今の 1 MiB の制約を `ipc.h` の宣言に正しく書きます。
 - cplat の結果コードの判定の統一は、この案件では行わず新しい案件にします ([LADR-012](#ladr-012-結果コードの判定の統一の扱い))。この案件では、`CPLAT_SKIPPED` を返す関数の宣言に今の約束を正しく書きます。
@@ -336,6 +337,7 @@ cjson と subfolder-sample に `prod/Doxyfile.part.public` を新設し、ほか
 | 2026-12-12 09:49 | [Q-044](261211-public-header-doxygen-inventory-discussion.md#q-044-読み取り専用のマップのフラッシュの戻り値) | A: `CPLAT_SKIPPED` を返し、宣言に注意を書く | cplat は 0 以上であれば異常ではない。`戻り変数 >= CPLAT_OK` とすれば問題ない。これを規範に盛り込み、利用箇所を統一すると良いと思う。詳細検討して追加 Q をください。 | フラッシュの戻り値を確定、判定の統一は追加の Q へ |
 | 2026-12-12 14:42 | [Q-061](261211-public-header-doxygen-inventory-discussion.md#q-061-linux-で不正な-utf-8-の-prefix-を渡したときの扱い) (対話) | B: Linux でも検査し、不正なら `CPLAT_ERR_INVALID_ENCODING` を返す | なし | Linux の不正な UTF-8 の扱いを追記 |
 | 2026-12-12 15:28 | [Q-062](261211-public-header-doxygen-inventory-discussion.md#q-062-linux-の-utf-8-の検査の置き場所) (対話) | A: `crt/utf8.h` と `utf8.c` に共通の検査の関数を加える | 最近の UTF-8 の検査のアルゴリズムの新発見を、活用できるなら活用してほしい | 検査の置き場所を追記。新しい手法はライセンスと MSVC の制約、入力の短さから今回は採用せず、残課題一覧の BL-004 に記録 |
+| 2026-12-12 18:59 | [Q-063](261211-public-header-doxygen-inventory-discussion.md#q-063-cplat_path_join_n-が断片の境界で区切りとみなす文字) (対話) | A: 境界の判定を OS に合わせる | なし | `cplat_path_join_n` の境界の区切りの判定を追記 |
 | 2026-12-12 18:53 | [Q-064](261211-public-header-doxygen-inventory-discussion.md#q-064-doxygen-sample-の意図した説明の省略に出る警告の扱い) (対話) | Y: その他 | 統一してのため、当該サンプルを削除してドキュメント言及のみにする | `SAMPLE_STRUCT_NO_BRIEF` を削除し、説明のない構造体の出力は README に記載することを追記 |
 
 ## LADR-012 結果コードの判定の統一の扱い

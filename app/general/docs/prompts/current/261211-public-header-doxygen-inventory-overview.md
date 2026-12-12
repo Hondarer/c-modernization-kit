@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-12 18:45:28 JST
+最終更新日時: 2026-12-12 19:12:07 JST
 最終更新エージェント: claude code (Opus 5.5、セッション c-mod-main-wsl)
 稼働 OS: Linux (WSL)
 上流文書: なし (ユーザーの依頼から開始)
@@ -42,7 +42,7 @@
     - ✅ 3.2. 最終仕様における受入条件と整合性の確認
     - ✅ 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート)
 - 🔁️ 4. 承認された最終仕様に従った作業の実施
-    - 🔁️ 4.1. 段階 1: 検出の仕組みの作成 (doxyfw と各 app の `Doxyfile.part*`、kiro-cli)。設定のある 8 app は実装と確認を完了。cjson と subfolder-sample の `Doxyfile.part.public` を新設済み。cjson の `CJSON_PUBLIC(type)` の読み違いは、段階 3 の 1 回目の `PREDEFINED` で解消済み (cjson の `make doxy` の警告 0 件)。12 app の `make doxy` は doxygen-sample の意図した省略の 2 行を除き警告 0 件。Q-064 の回答 (サンプルを削除して README での言及だけにする) に従い、`SAMPLE_STRUCT_NO_BRIEF` を削除してから push する
+    - ✅ 4.1. 段階 1: 検出の仕組みの作成 (doxyfw と各 app の `Doxyfile.part*`、kiro-cli)。doxyfw 3bc2294、cjson 4fd7c34、ルート 51817e37 でコミット。12 app の `make doxy` の警告は 0 件 (doxygen-sample の意図した省略のサンプルは Q-064 で削除)
     - ✅ 4.2. 段階 1 の Windows での `make doxy` の確認 (c-mod-sub-win。doxygen-sample で `SAMPLE_STRUCT_NO_BRIEF` の 2 行を検出、自己テスト 3 件成功)
     - ✅ 4.3. ファイルごとの進捗の表の作成 (この文書の「反映と検証の記録」)
     - 🔁️ 4.4. 段階 2 と 3: 小さい app (subfolder-sample、process-orchestration-sample、string-catalog-sample と生成元、cjson、calc、porter、override-sample、struct-meta、doxygen-sample) の突き合わせと書き込み。段階 2 を kiro-cli (`claude-sonnet-5.5`) に依頼中。段階 2 (突き合わせ) は完了 (不備の一覧 9 件)。段階 3 の 1 回目 (スレッド セーフと、実装の直し方が未決の calc と struct-meta の戻り値を除く書き込み、cjson の `PREDEFINED`) は agy (`gemini-4-neon-medium`) が完了。実装の修正は完了 (0f449b36、app/porter 573b455)。スレッド セーフの 2 回目は 7 app (subfolder-sample、cjson、calc、porter、override-sample、struct-meta、doxygen-sample) を完了 (agy。書き足し 23、直し 14。ルート d3faf997、app/cjson 129ee7a)。process-orchestration-sample はスレッド セーフの不備なし。string-catalog-sample は生成物のため、生成器 (`app/cplat/bin_internal/string_catalog_gen.py`) の修正は cplat の生成器の変更として完了 (生成器のテスト 174 件、string-catalog-sample の make、make test、make doxy は成功)
@@ -52,7 +52,7 @@
         - ✅ 4.5.3. Q の回答の受付と、実装の修正の要否の確定。Q-025 から Q-059 は解決済み (結果コードの判定の統一は新しい案件へ、LADR-012)
         - ✅ 4.5.3.1. 最終仕様の改版 (cplat の実装の修正 16 項目、IPC クライアントの上限と `CPLAT_SKIPPED` を返す関数の宣言の記述) と第 2 ゲートの再承認 (2026-12-12 にユーザーが承認)
         - ✅ 4.5.3.2. cplat の実装の修正とテストの追加 (kiro-cli の `claude-opus-5.5`)。18 項目を実装し、Linux の make と make test はすべて成功。Windows での確認は成功 (MSVC で cplat、cplat_ipc、mock_cplat の make、accountTokenWindowsTest 27 件、socketTest 69 件、fileApiTest 18 件、stdioTempTest 10 件、tempFileTest 15 件、pathTest 33 件、mmapTest 20 件、localTimeTest 6 件、errorTest 18 件、errorMessageTest 9 件、hashtableTest 179 件、stringCatalogFilterSlotTest 121 件、exportTest 2 件)。Q-061 と Q-062 の A の修正 (`crt/utf8.h` の `cplat_internal_utf8_is_valid` の追加、Linux の prefix の検査) も完了 (Linux の utf8Test、stdioTempTest、tempFileTest が成功、utf8.c の行と分岐のカバレッジ 100%)。この分の Windows での確認も成功 (utf8Test 3 件、stdioTempTest 10 件、tempFileTest 15 件、fileApiTest 18 件、argparserTest 102 件)。cplat b51dbc46 として push 済み
-        - 🔁️ 4.5.4. 段階 3 の書き込み (agy。スレッド セーフの追記を含む。Q-060 の A で担当を確定。cplat の実装の修正の後に行う)。第 1 群 (findings-cplat-1、スレッド セーフ以外) は cplat 5a019594 で完了。第 2 群は 8712be3a で完了 (`cplat_path_join_n` の境界の判定は Q-063 の回答待ち)。第 3 群は 62d9153d で完了。第 4 群は 69c7a24c で完了。スレッド セーフの記述 (4 群の 15 行、70 関数) は 53af4819 で完了。cplat の `make doxy` の公開ヘッダーの警告は 0 件。残りは Q-063 の `cplat_path_join_n`。スレッド セーフは別のコミットのため、4 群の後に別の回で行う
+        - ⚠️ 4.5.4. 段階 3 の書き込み (agy。スレッド セーフの追記を含む。Q-060 の A で担当を確定。cplat の実装の修正の後に行う)。第 1 群 (findings-cplat-1、スレッド セーフ以外) は cplat 5a019594 で完了。第 2 群は 8712be3a で完了 (`cplat_path_join_n` の境界の判定は Q-063 の回答待ち)。第 3 群は 62d9153d で完了。第 4 群は 69c7a24c で完了。スレッド セーフの記述 (4 群の 15 行、70 関数) は 53af4819 で完了。cplat の `make doxy` の公開ヘッダーの警告は 0 件。`cplat_path_join_n` (Q-063 の A) は 8bed1d35 で完了 (Windows の確認は取り込み時に依頼)。スレッド セーフは別のコミットのため、4 群の後に別の回で行う。未確認: Windows での pathNameTest (`cplat_path_join_n` の新しいテスト) と `make doxy`。取り込み時に c-mod-sub-win で確かめる
     - ⏸️ 4.6. 段階 4: `app/general/docs/doxygen-comment-guideline.md` と doxyfw の文書への反映
     - ⏸️ 4.7. 機械的検証と受入条件への適合確認 (警告 0 件、`make doxy`、`make`、clang-format、text_style、欠落を 1 件作った検出の確認)
     - ⏸️ 4.8. 簡易 ADR の最終確認と、残課題一覧の再構築と整理
@@ -152,7 +152,7 @@
 | [Q-060](261211-public-header-doxygen-inventory-discussion.md#q-060-段階-3-の書き込みの担当) | 段階 3 の書き込みの担当 | 解決済み | Q-013、Q-024 | LADR-001 |
 | [Q-061](261211-public-header-doxygen-inventory-discussion.md#q-061-linux-で不正な-utf-8-の-prefix-を渡したときの扱い) | Linux で不正な UTF-8 の prefix の扱い | 解決済み | Q-033、Q-034 | LADR-011 |
 | [Q-062](261211-public-header-doxygen-inventory-discussion.md#q-062-linux-の-utf-8-の検査の置き場所) | Linux の UTF-8 の検査の置き場所 | 解決済み | Q-061 | LADR-011 |
-| [Q-063](261211-public-header-doxygen-inventory-discussion.md#q-063-cplat_path_join_n-が断片の境界で区切りとみなす文字) | cplat_path_join_n が断片の境界で区切りとみなす文字 | 未回答 | なし | (回答後に決定) |
+| [Q-063](261211-public-header-doxygen-inventory-discussion.md#q-063-cplat_path_join_n-が断片の境界で区切りとみなす文字) | cplat_path_join_n が断片の境界で区切りとみなす文字 | 解決済み | なし | LADR-011 |
 | [Q-064](261211-public-header-doxygen-inventory-discussion.md#q-064-doxygen-sample-の意図した説明の省略に出る警告の扱い) | doxygen-sample の意図した説明の省略に出る警告の扱い | 解決済み | Q-019 | LADR-011 |
 
 ## 対象成果物と合意版
@@ -376,3 +376,7 @@ Table: ファイルごとの進捗 (突き合わせは kiro-cli または Fable�
 - 2026-12-12 18:44: cjson の `make doxy` を実行し、内容のある `.warn` がないことを確かめました (`CJSON_PUBLIC(type)` の読み違いは解消済み)。段階 1 の検出の仕組みを push する前に、Doxygen の設定のある 12 app で `make doxy` を直列に実行しています。
 - 2026-12-12 18:45: 12 app の `make doxy` はすべて成功し、内容のある `.warn` は doxygen-sample の `SAMPLE_STRUCT_NO_BRIEF` の 2 行 (意図した省略) だけでした。段階 1 を push すると CI の警告のまとめに毎回出るため、扱いを問う Q-064 を追記しました (検討用 Markdown の版 17)。段階 1 の push は回答の後に行います。
 - 2026-12-12 18:53: Q-064 の対話での回答 (Y: 統一のため、サンプルを削除して文書での言及だけにする) を記録し、解決済みにしました (LADR-011)。
+- 2026-12-12 18:54: Q-064 に従い doxygen-sample の `SAMPLE_STRUCT_NO_BRIEF` を削除し、README に説明のない構造体の出力を記載しました (make と `make doxy` は成功、警告 0 件)。段階 1 を doxyfw 3bc2294 と cjson 4fd7c34 として push し、ルートを 51817e37 としてコミットしました。ルートの push は、実行中の CI が 1 本終わってから行います (CI は 2 本まで)。
+- 2026-12-12 18:59: Q-063 の対話での回答 (A: 境界の判定を OS に合わせる) を記録し、解決済みにしました (LADR-011)。修正を kiro-cli に依頼します。
+- 2026-12-12 19:00: Q-063 の A に従う `cplat_path_join_n` の修正 (実装、テスト、ヘッダー) を kiro-cli に依頼しました。
+- 2026-12-12 19:12: `cplat_path_join_n` の修正を確認し、cplat 8bed1d35 として push しました (pathNameTest 59 件成功、`path_name.c` の行と分岐のカバレッジ 100%、cplat の `make doxy` の警告 0 件)。Windows での確認が残るため、4.5.4 を要注意にしました。
