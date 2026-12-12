@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-10 07:21:18 JST
-最終更新エージェント: agy (gemini-4-neon-medium) / セッション ID: 4016f1b5-1996-43bc-9ae4-c31b1f3211bb
+最終更新日時: 2026-12-11 07:51:32 JST
+最終更新エージェント: claude code (Opus 5.5、セッション c-mod-main-wsl)
 稼働 OS: Linux (WSL)
 上流文書: なし。きっかけの案件は、別リポジトリ backscratcher-mcp の `docs/prompts/current/261208-backlog-iteration4-overview.md` (全体管理文書) と `docs/prompts/current/261208-backlog-iteration3-backlog.md` (対策元の残課題一覧) です。いずれも削除または `past/` へ移動されている場合があります。
 下流文書: `261210-agree-before-implement-progress-retro-overview.md` (全体管理文書)、`261210-agree-before-implement-progress-retro-discussion.md` (検討用 Markdown)、`261210-agree-before-implement-progress-retro-lightadr.md` (簡易 ADR)、`261210-agree-before-implement-progress-retro-design.md` (最終仕様)。未作成の関連文書 (`backlog`) がある場合や、削除されている場合があります。
@@ -17,7 +17,7 @@
 
 案件名: `261209-agree-before-implement-progress-retro`  
 作成日: `2026-12-09`  
-整理状態: 随時追記中
+整理状態: 整理済み
 
 この文書は、agree-before-implement スキルを使った案件で、第 2 ゲートの通過の後の作業実施中に、全体管理文書と対策元の残課題一覧が更新されなかった事例を振り返り、スキル (`.agents/skills/agree-before-implement/`) に対して検討する改善の候補を記録したものです。ユーザーの依頼により、精査の前の段階で記録しています。各項目の要否と内容は、精査で決めます。
 

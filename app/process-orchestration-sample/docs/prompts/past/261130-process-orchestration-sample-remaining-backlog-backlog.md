@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-08 22:57:04 JST
-最終更新エージェント: agy
+最終更新日時: 2026-12-11 07:51:32 JST
+最終更新エージェント: claude code (Opus 5.5、セッション c-mod-main-wsl)
 稼働 OS: Linux (WSL)
 上流文書: `261130-process-orchestration-sample-remaining-backlog-overview.md` (全体管理文書)、`261130-process-orchestration-sample-remaining-backlog-design.md` (最終仕様)、`261130-process-orchestration-sample-remaining-backlog-discussion.md` (検討用 Markdown)、`261130-process-orchestration-sample-remaining-backlog-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
 下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。 継続案件 (BL-003、BL-005、BL-007、BL-008、BL-009、BL-010、および BL-004 の転記): `261205-process-orchestration-sample-backlog-phase3-overview.md` (全体管理文書)、`261205-process-orchestration-sample-backlog-phase3-discussion.md` (検討用 Markdown)、`261205-process-orchestration-sample-backlog-phase3-lightadr.md` (簡易 ADR)、`261205-process-orchestration-sample-backlog-phase3-design.md` (最終仕様。修正の段階と移設の段階)、`261205-process-orchestration-sample-backlog-phase3-backlog.md` (残課題一覧)。
@@ -31,7 +31,7 @@
 | [BL-006](#bl-006-製品のソースに空行の規則の指摘が-11-件ある) | 製品のソースに空行の規則の指摘が 11 件ある | 作業中摘出 | 低 | 対策済み |
 | [BL-007](#bl-007-テスト全体の-libs-が-cplat-のインポート-ライブラリを加えるため-windows-で-mock_cplat-を使うテストが個別に除く必要がある) | テスト全体の LIBS が cplat のインポート ライブラリを加えるため、Windows で mock_cplat を使うテストが個別に除く必要がある | 作業中摘出 | 低 | 対策済み |
 | [BL-008](#bl-008-windows-の-af_unix-の接続相手の確認が使えない版では既定のトランスポートの接続がすべて拒否される) | Windows の AF_UNIX の接続相手の確認が使えない版では既定のトランスポートの接続がすべて拒否される | 作業中摘出 | 中 | 対策済み (古い版の未確認事項は 261205-process-orchestration-sample-backlog-phase3-backlog.md BL-018 へ移管済) |
-| [BL-009](#bl-009-新設した単体テストのディレクトリで対象のソースの条件網羅-c2-を満たしていない) | 新設した単体テストのディレクトリで、対象のソースの条件網羅 (C2) を満たしていない | 検討時見送り | 低 | 一部対策済み (Windows 専用 3 件は 261205-process-orchestration-sample-backlog-phase3-backlog.md BL-017 へ移管済) |
+| [BL-009](#bl-009-新設した単体テストのディレクトリで対象のソースの条件網羅-c2-を満たしていない) | 新設した単体テストのディレクトリで、対象のソースの条件網羅 (C2) を満たしていない | 検討時見送り | 低 | 移管済 (一部対策済み (Windows 専用 3 件は 261205-process-orchestration-sample-backlog-phase3-backlog.md BL-017 へ移管済)) |
 | [BL-010](#bl-010-版の不一致の応答の後に未読のデータを残して閉じると-windows-で応答が失われる場合がある) | 版の不一致の応答の後に、未読のデータを残して閉じると、Windows で応答が失われる場合がある | 作業中摘出 | 低 | 対策済み |
 
 ## BL-001 名前付きパイプのリアクターの破棄で受け付けの OVERLAPPED を完了の前に解放する

@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-11-15 14:11:30 JST
-最終更新エージェント: grok (セッション ID: 01a1dd8f-3288-7e31-9b7f-aba93a5e1ef7)
+最終更新日時: 2026-12-11 07:51:32 JST
+最終更新エージェント: claude code (Opus 5.5、セッション c-mod-main-wsl)
 稼働 OS: Linux (WSL)
 検討 ID: makefw-windows-backlog-20261114
 上流文書: `261114-makefw-windows-backlog-design.md`、`261114-makefw-windows-backlog-discussion.md`。削除されている場合があります。
@@ -25,7 +25,7 @@ Table: 本案件で残す環境上の課題
 
 | 課題 ID | 題名 | 区分 | 優先度 / 影響度 | 状態 |
 | --- | --- | --- | --- | --- |
-| BL-001 | Linux の旧 OpenSSL mock が現行 app の mock より優先される | 作業中摘出・既存環境 | 中 | 対策しない |
+| BL-001 | Linux の旧 OpenSSL mock が現行 app の mock より優先される | 作業中摘出・既存環境 | 中 | 対策不要 (対策しない) |
 
 ## BL-001 Linux の旧 OpenSSL mock が現行 app の mock より優先される
 

@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-08 12:05:32 JST
-最終更新エージェント: claude code (Opus 5.5) / セッション ID: session_01KJc53QX58Mr98Ysb42caFt
+最終更新日時: 2026-12-11 07:51:32 JST
+最終更新エージェント: claude code (Opus 5.5、セッション c-mod-main-wsl)
 稼働 OS: Linux (WSL)
 上流文書: `261130-consumable-backlog-items-phase2-overview.md` (全体管理文書)、`261130-consumable-backlog-items-phase2-discussion.md` (検討用 Markdown)、`261130-consumable-backlog-items-phase2-lightadr.md` (簡易 ADR)、`261130-consumable-backlog-items-phase2-design.md` (最終仕様)。いずれも削除されている場合があります。
 下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。継続案件 (BL-007、BL-008、BL-009): `../../../../../framework/makefw/docs/prompts/past/261205-makefw-windows-long-path-overview.md` (全体管理文書)、`../../../../../framework/makefw/docs/prompts/past/261205-makefw-windows-long-path-discussion.md` (検討用 Markdown)、`../../../../../framework/makefw/docs/prompts/past/261205-makefw-windows-long-path-design.md` (最終仕様)。 継続案件 (BL-002): `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-overview.md` (全体管理文書)、`../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-discussion.md` (検討用 Markdown)、`../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-design.md` (最終仕様)。 継続案件 (BL-004): `261205-test-tag-placement-overview.md` (全体管理文書)、`261205-test-tag-placement-discussion.md` (検討用 Markdown)、`261205-test-tag-placement-lightadr.md` (簡易 ADR)、`261205-test-tag-placement-design.md` (最終仕様)。 継続案件 (BL-005、BL-006): `261205-test-hang-and-bin-test-skip-overview.md` (全体管理文書)、`261205-test-hang-and-bin-test-skip-discussion.md` (検討用 Markdown)、`261205-test-hang-and-bin-test-skip-lightadr.md` (簡易 ADR)、`261205-test-hang-and-bin-test-skip-design.md` (最終仕様)。
@@ -26,7 +26,7 @@
 | 課題 ID | 題名 | 区分 | 優先度 / 影響度 | 状態 |
 | --- | --- | --- | --- | --- |
 | BL-002 | porterSendRecvTest の tcp_allocation_failure_test.cc のファイル名とスイート名が lowerCamelCase でない | 作業中摘出 | 低 | 対応済み (継続案件 261205-porter-test-diagnostics) |
-| BL-003 | Windows で inject ファイルやフィルター ファイルを削除しても、古いコピーが使われ続ける可能性がある (makefw の案件へ移管) | 過去 backlog からの転記 | 低 | 移管先で対策済み (makefw df3c627、記録 8eb591d) |
+| BL-003 | Windows で inject ファイルやフィルター ファイルを削除しても、古いコピーが使われ続ける可能性がある (makefw の案件へ移管) | 過去 backlog からの転記 | 低 | 対策済み (移管先で対策済み (makefw df3c627、記録 8eb591d)) |
 | BL-004 | 確認のタグを行末に置く規則のため、120 桁を超える確認の文が不自然に折り返される | 作業中摘出 | 低 | 対応済み (継続案件 261205-test-tag-placement) |
 | BL-005 | string-catalog-filter-sampleTest の worker_stops_when_wait_fails は、mock が呼び出しを横取りしないと終わらない | 作業中摘出 | 中 | 対応済み (継続案件 261205-test-hang-and-bin-test-skip) |
 | BL-006 | Windows の bin-test で、環境に依存するスキップが想定外のスキップとして失敗に数えられる | 作業中摘出 | 低 | 対応済み (継続案件 261205-test-hang-and-bin-test-skip) |

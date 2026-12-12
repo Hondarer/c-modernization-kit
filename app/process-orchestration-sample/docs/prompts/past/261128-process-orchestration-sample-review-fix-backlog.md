@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-02 11:30:00 JST
-最終更新エージェント: claude code (統括 c-modernization-kit-c6 から起動した担当サブエージェント)
+最終更新日時: 2026-12-11 07:51:32 JST
+最終更新エージェント: claude code (Opus 5.5、セッション c-mod-main-wsl)
 稼働 OS: Linux (WSL)
 上流文書: `261128-process-orchestration-sample-review-fix-overview.md` (全体管理文書)、`261128-process-orchestration-sample-review-fix-design.md` (最終仕様)、`261128-process-orchestration-sample-review-fix-discussion.md` (検討用 Markdown)、`261128-process-orchestration-sample-review-fix-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
 下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。BL-001、BL-002、BL-003、BL-007、BL-008、BL-009、BL-010 の継続案件 `261130-process-orchestration-sample-remaining-backlog`: `../past/261130-process-orchestration-sample-remaining-backlog-overview.md` (全体管理文書)、`../past/261130-process-orchestration-sample-remaining-backlog-discussion.md` (検討用 Markdown)、`../past/261130-process-orchestration-sample-remaining-backlog-lightadr.md` (簡易 ADR)、`../past/261130-process-orchestration-sample-remaining-backlog-backlog.md` (残課題一覧)。
@@ -34,7 +34,7 @@
 | [BL-003](#bl-003-windows-の-af_unix-で接続相手を確かめる手段の調査) | Windows の AF_UNIX で接続相手を確かめる手段の調査 | 検討時見送り | 低 | 対策済み |
 | [BL-007](#bl-007-サーバー停止時に名前付きパイプの取り消し待ちの接続が解放されない) | サーバー停止時に名前付きパイプの取り消し待ちの接続が解放されない | 作業中摘出 | 低 | 対策済み |
 | [BL-008](#bl-008-共通サービス空間の異ユーザー権限と実機検証) | 共通サービス空間の異ユーザー権限と実機検証 | 過去 backlog からの転記 | 中 | 移管済 (../past/261130-process-orchestration-sample-remaining-backlog-backlog.md の BL-004)。それまでの状態: 次フェーズへ転記 |
-| [BL-009](#bl-009-windows-の性能比較と-cplat-への-ipc-統合) | Windows の性能比較と cplat への IPC 統合 | 過去 backlog からの転記 | 中 | 前半は対策済み、後半は移管済 (../past/261130-process-orchestration-sample-remaining-backlog-backlog.md の BL-005)。それまでの状態: 前半は対策済み、後半は次フェーズへ転記 |
+| [BL-009](#bl-009-windows-の性能比較と-cplat-への-ipc-統合) | Windows の性能比較と cplat への IPC 統合 | 過去 backlog からの転記 | 中 | 移管済 (前半は対策済み、後半は移管済 (../past/261130-process-orchestration-sample-remaining-backlog-backlog.md の BL-005)。それまでの状態: 前半は対策済み、後半は次フェーズへ転記) |
 | [BL-010](#bl-010-名前付きパイプの保護-daclリモート接続の拒否作成ユーザーの確認-を直接確かめるテストの要否の評価) | 名前付きパイプの保護 (DACL、リモート接続の拒否、作成ユーザーの確認) を直接確かめるテストの要否の評価 | 検討時見送り | 中 | 対策済み |
 
 ## BL-001 Linux の SYSTEM スコープのアドレス方式の決定

@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新エージェント: codex
+最終更新エージェント: claude code (Opus 5.5、セッション c-mod-main-wsl)
 上流文書: `261108-source-comment-residual-discussion.md`、`261108-source-comment-residual-design.md`。削除されている場合があります。
 対処元: ../past/261108-source-comment-cleanup-backlog.md
 再開手順: agree-before-implement スキルと存在する上流文書を読み、進捗と承認範囲を確認してください。作業中は随時追記し、第 3 ゲート前に未対処の残件だけへ整理します。
@@ -24,8 +24,8 @@ Table: 今回の作業から引き継ぐ残課題
 
 | 課題 ID | 題名 | 状態 |
 | --- | --- | --- |
-| BL-003 | cplat の map_wait_rc() が EACCES を使用中に対応付ける理由が不明 | 後続案件で対処済み |
-| BL-004 | struct-meta の find_doc_tag_last() が最後の @brief を採る理由が文書化されていない | 後続案件で対処済み |
+| BL-003 | cplat の map_wait_rc() が EACCES を使用中に対応付ける理由が不明 | 対策済み (後続案件で対処済み) |
+| BL-004 | struct-meta の find_doc_tag_last() が最後の @brief を採る理由が文書化されていない | 対策済み (後続案件で対処済み) |
 | BL-008 | 理由を確認できず実装コメントを記述しなかった箇所がある | 対策済み (261120-source-comment-bl003-remaining-57-backlog.md までの連鎖で全件対処。実機確認と原因調査の残件は ../current/261203-past-backlog-inventory-backlog.md の BL-009、BL-013 へ移管済)。それまでの状態: 未対処 |
 | BL-011 | Doxygen コメントの配置や表記が規則に従っていない箇所がある | 対策済み (261109-source-comment-backlog-followup-backlog.md の 2026-11-10 の対処結果)。それまでの状態: 未対処 |
 | BL-014 | 到達しない分岐や冗長な実装がある | 対策済み (261109-source-comment-backlog-followup-backlog.md の 2026-11-10 の対処結果)。それまでの状態: 未対処 |
@@ -37,7 +37,7 @@ Table: 今回の作業から引き継ぐ残課題
 | BL-021 | サンプル app の記述が規範と異なる箇所がある | 対策済み (261109-source-comment-backlog-followup-backlog.md の 2026-11-10 の対処結果)。それまでの状態: 未対処 |
 | BL-024 | Windows 実機で変更した ABI とソケット受け渡しを検証する | 対策済み (261113-source-comment-bl029-backlog.md の BL-003)。それまでの状態: 未対処 |
 | BL-025 | TCP 双方向 N:1 通信の実施要否を判断する | 完了 (実施しない。261113-source-comment-bl029-backlog.md の BL-004 を経て、porter の 261123-porter-remaining-backlog-phase2-backlog.md の BL-001 で 2026-12-01 にユーザーが判断)。それまでの状態: 未対処 |
-| BL-028 | 過去の検討文書の要件 ID 参照へ UUID を併記する | 後続案件で対処済み |
+| BL-028 | 過去の検討文書の要件 ID 参照へ UUID を併記する | 対策済み (後続案件で対処済み) |
 
 ## BL-003 cplat の map_wait_rc() が EACCES を使用中に対応付ける理由が不明
 
