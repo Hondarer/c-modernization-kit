@@ -646,9 +646,10 @@ jobs:
 
       - name: Build
         env:
-          # build-and-test-linux の Build ステップと同じ理由で指定する。
-          # Windows でも make は -j4 になり、MSVC の /MP は 1 のまま変わらない。
-          MAKEFW_CPU_BUDGET: "8"
+          # build-and-test-linux の Build ステップより大きい予算にする。
+          # Windows のビルドの時間帯は CPU 使用率の平均が 80% 未満で、空きメモリにも余裕があるため、
+          # 12 にしてコンパイルの予算を 4 から 6 に増やす (単独の make では -j5、/MP は 1)。
+          MAKEFW_CPU_BUDGET: "12"
           # ワークスペース内の app はすべて既定の RelWithDebInfo / shared (md) でリンクするため、
           # testfw も md のみをビルドし、未使用の mdd / mt / mtd のビルドを省く。
           TESTFW_WINDOWS_VARIANTS: "md"
