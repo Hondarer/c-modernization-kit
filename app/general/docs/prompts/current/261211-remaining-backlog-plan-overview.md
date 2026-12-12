@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-12 19:55:39 JST
+最終更新日時: 2026-12-12 23:54:56 JST
 最終更新エージェント: claude code (親セッション c-mod-main-wsl)
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧は、この文書の「棚卸しした残課題一覧のファイル」の表の F01 から F17 です。いずれも削除されている場合があります。
@@ -56,7 +56,9 @@
         - ✅ 4.7.1. P01 testfw の署名のメモリとテスト用ポート (`261211-testfw-signature-memory`)。作業 4 まで完了。第 3 ゲートは全案件の完了時にまとめて提示
         - 🔁️ 4.7.2. P02 CI の時間とビルドの予算 (`261211-ci-windows-job-time`)。段階 2 の実装を実施中
         - ✅ 4.7.3. P03 cplat の欠陥の疑いと小さな修正 (`261212-cplat-defect-suspects`)。作業 4 まで完了 (cplat b51dbc46 ほか、Linux と Windows で確認)。第 3 ゲートは全案件の完了時にまとめて提示
-        - ⏸️ 4.7.4. P04 から P18 (推進計画の順序と並行の想定に従い、着手時に子項目を追加する)
+        - 🔁️ 4.7.4. P04 Windows の長いパス (`windows-long-path-cplat`)。着手前の調査を kiro-cli (`claude-opus-5.5`) で実施中
+        - 🔁️ 4.7.5. P05 空白を含む場所での OpenSSL のビルド (`openssl-path-space-build`)。着手前の調査を kiro-cli (auto) で実施中
+        - ⏸️ 4.7.6. P06 から P18 (推進計画の順序と並行の想定に従い、着手時に子項目を追加する)
     - ⏸️ 4.8. 作成・更新した Markdown の機械的検証 (`text_style_jp.py --dry-run` と `--in-place`)
     - ⏸️ 4.9. 受入条件への適合確認
     - ⏸️ 4.10. 簡易 ADR の最終確認
@@ -359,3 +361,4 @@ current の 17 ファイルです。上流の案件はすべて第 3 ゲート�
 - 2026-12-12 16:08: CI (実行 48910997108) の ol9 で、cplat_ipc の ipcClientTest が `cplat_local_lock_dispose` の異常終了 (ロックの破棄の失敗) で落ちました。ユーザーの指示で先送りとし、Fable に深掘りを依頼しました。結果: 根因は mock_cplat のコンストラクターが `TESTFW_REGISTER_MOCK_INSTANCE` を待機系 API (`cplat_local_lock_lock` など) の ON_CALL より前に実行していることです (`app/cplat/test/libsrc/mock_cplat/mock_cplat.cc` 1032 行、まとめ役が確認)。この間にサーバーのスレッドが lock を呼ぶと、gmock の既定値 0 が返ってロックを取らずに進み、続く実体の unlock で mutex の利用数がずれ、破棄が EBUSY になります。gdb で決定的に再現し、製品コードの不具合ではないと判断されました。対策の候補は、(1) 登録をコンストラクターの末尾へ移す (testfw の `mock_factory_head.h` はすでにこの順)、(2) バックグラウンドのスレッドが動いている間は mock を生成も破棄もしないテストの規則 (ipcClientTest 7 か所、ipcServerTest 17 か所ほか)、(3) 他 app の mock (calc、cjson、openssl、lua、porter、zlib、sqlite、mock_cplat_ipc) の同じ並びの確認、です。新しい案件として推進計画に加えます (案件の番号と順序は、推進計画の改版の際に決めます)。
 - 2026-12-12 16:31: ユーザーの指示で、ipcClientTest の異常終了の修正 (mock_cplat の登録の順序) は P03 (261212-cplat-defect-suspects) の中で行うことになりました。推進計画の新しい案件には加えません。破棄側の競合は P03 の残課題一覧の BL-004 に記録しました。
 - 2026-12-12 19:55: P03 が作業 4 まで完了しました。ipcClientTest の異常終了の原因 (mock_cplat の登録の順序) の修正も P03 に含めて完了しています。親項目 4 と 4.7 の状態を、子項目から導き直して実施中にしました (ブロック中の子項目がないため)。
+- 2026-12-12 23:54: ユーザーの指示 (「すでに手元は clean なので修正を進めても良さそうです。」) を受け、CI 48973838464 (P03 の修正の確認) を待つ間に、段階 3 の P04 と P05 に並行して着手しました。両案件の着手前の調査を kiro-cli に依頼しました (読み取りだけ)。P03 は作業 4.8 (CI の失敗の修正) を加えて完了しています。
