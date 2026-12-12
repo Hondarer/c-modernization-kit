@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-12 16:38:06 JST
+最終更新日時: 2026-12-12 18:45:28 JST
 最終更新エージェント: claude code (Opus 5.5、セッション c-mod-main-wsl)
 稼働 OS: Linux (WSL)
 上流文書: なし (ユーザーの依頼から開始)
@@ -19,7 +19,7 @@
 
 検討 ID: 261211-public-header-doxygen-inventory
 
-検討用 Markdown の版: 15
+検討用 Markdown の版: 17
 
 状態: 実施中
 
@@ -42,17 +42,17 @@
     - ✅ 3.2. 最終仕様における受入条件と整合性の確認
     - ✅ 3.3. 対話セッションにおける最終仕様の承認の受付 (第 2 ゲート)
 - 🔁️ 4. 承認された最終仕様に従った作業の実施
-    - 🔁️ 4.1. 段階 1: 検出の仕組みの作成 (doxyfw と各 app の `Doxyfile.part*`、kiro-cli)。設定のある 8 app は実装と確認を完了。cjson と subfolder-sample の `Doxyfile.part.public` を新設済み。残り: cjson の `CJSON_PUBLIC(type)` の読み違い (警告 7 件) の解消。段階 2 の kiro-cli の作業 (cjson の `make doxy` を含む) の終了を待って行う
+    - 🔁️ 4.1. 段階 1: 検出の仕組みの作成 (doxyfw と各 app の `Doxyfile.part*`、kiro-cli)。設定のある 8 app は実装と確認を完了。cjson と subfolder-sample の `Doxyfile.part.public` を新設済み。cjson の `CJSON_PUBLIC(type)` の読み違いは、段階 3 の 1 回目の `PREDEFINED` で解消済み (cjson の `make doxy` の警告 0 件)。12 app の `make doxy` は doxygen-sample の意図した省略の 2 行を除き警告 0 件。Q-064 の回答 (サンプルを削除して README での言及だけにする) に従い、`SAMPLE_STRUCT_NO_BRIEF` を削除してから push する
     - ✅ 4.2. 段階 1 の Windows での `make doxy` の確認 (c-mod-sub-win。doxygen-sample で `SAMPLE_STRUCT_NO_BRIEF` の 2 行を検出、自己テスト 3 件成功)
     - ✅ 4.3. ファイルごとの進捗の表の作成 (この文書の「反映と検証の記録」)
-    - 🔁️ 4.4. 段階 2 と 3: 小さい app (subfolder-sample、process-orchestration-sample、string-catalog-sample と生成元、cjson、calc、porter、override-sample、struct-meta、doxygen-sample) の突き合わせと書き込み。段階 2 を kiro-cli (`claude-sonnet-5.5`) に依頼中。段階 2 (突き合わせ) は完了 (不備の一覧 9 件)。段階 3 の 1 回目 (スレッド セーフと、実装の直し方が未決の calc と struct-meta の戻り値を除く書き込み、cjson の `PREDEFINED`) は agy (`gemini-4-neon-medium`) が完了。実装の修正は完了 (0f449b36、app/porter 573b455)。スレッド セーフの 2 回目は 7 app (subfolder-sample、cjson、calc、porter、override-sample、struct-meta、doxygen-sample) を完了 (agy。書き足し 23、直し 14。ルート d3faf997、app/cjson 129ee7a)。process-orchestration-sample と string-catalog-sample は、P03 の実装の終了の後に行う
+    - 🔁️ 4.4. 段階 2 と 3: 小さい app (subfolder-sample、process-orchestration-sample、string-catalog-sample と生成元、cjson、calc、porter、override-sample、struct-meta、doxygen-sample) の突き合わせと書き込み。段階 2 を kiro-cli (`claude-sonnet-5.5`) に依頼中。段階 2 (突き合わせ) は完了 (不備の一覧 9 件)。段階 3 の 1 回目 (スレッド セーフと、実装の直し方が未決の calc と struct-meta の戻り値を除く書き込み、cjson の `PREDEFINED`) は agy (`gemini-4-neon-medium`) が完了。実装の修正は完了 (0f449b36、app/porter 573b455)。スレッド セーフの 2 回目は 7 app (subfolder-sample、cjson、calc、porter、override-sample、struct-meta、doxygen-sample) を完了 (agy。書き足し 23、直し 14。ルート d3faf997、app/cjson 129ee7a)。process-orchestration-sample はスレッド セーフの不備なし。string-catalog-sample は生成物のため、生成器 (`app/cplat/bin_internal/string_catalog_gen.py`) の修正は cplat の生成器の変更として完了 (生成器のテスト 174 件、string-catalog-sample の make、make test、make doxy は成功)
     - 🔁️ 4.5. 段階 2 と 3: cplat のサブディレクトリごとの突き合わせと書き込み
         - ✅ 4.5.1. 段階 2 の突き合わせ (4 群、agy。`261211-public-header-doxygen-inventory-findings-cplat-1.md` から `-4.md`)
         - ✅ 4.5.2. 実装の側の誤りの可能性がある項目の Q の作成 (20 項目を Q-025 から Q-042 の 18 問に。agy が下書き、まとめ役が確認して追記)
         - ✅ 4.5.3. Q の回答の受付と、実装の修正の要否の確定。Q-025 から Q-059 は解決済み (結果コードの判定の統一は新しい案件へ、LADR-012)
         - ✅ 4.5.3.1. 最終仕様の改版 (cplat の実装の修正 16 項目、IPC クライアントの上限と `CPLAT_SKIPPED` を返す関数の宣言の記述) と第 2 ゲートの再承認 (2026-12-12 にユーザーが承認)
-        - 🔁️ 4.5.3.2. cplat の実装の修正とテストの追加 (kiro-cli の `claude-opus-5.5`)。18 項目を実装し、Linux の make と make test はすべて成功。Windows での確認は成功 (MSVC で cplat、cplat_ipc、mock_cplat の make、accountTokenWindowsTest 27 件、socketTest 69 件、fileApiTest 18 件、stdioTempTest 10 件、tempFileTest 15 件、pathTest 33 件、mmapTest 20 件、localTimeTest 6 件、errorTest 18 件、errorMessageTest 9 件、hashtableTest 179 件、stringCatalogFilterSlotTest 121 件、exportTest 2 件)。Q-061 と Q-062 の A の修正 (`crt/utf8.h` の `cplat_internal_utf8_is_valid` の追加、Linux の prefix の検査) も完了 (Linux の utf8Test、stdioTempTest、tempFileTest が成功、utf8.c の行と分岐のカバレッジ 100%)。この分の Windows での確認も成功 (utf8Test 3 件、stdioTempTest 10 件、tempFileTest 15 件、fileApiTest 18 件、argparserTest 102 件)
-        - ⏸️ 4.5.4. 段階 3 の書き込み (agy。スレッド セーフの追記を含む。Q-060 の A で担当を確定。cplat の実装の修正の後に行う)
+        - ✅ 4.5.3.2. cplat の実装の修正とテストの追加 (kiro-cli の `claude-opus-5.5`)。18 項目を実装し、Linux の make と make test はすべて成功。Windows での確認は成功 (MSVC で cplat、cplat_ipc、mock_cplat の make、accountTokenWindowsTest 27 件、socketTest 69 件、fileApiTest 18 件、stdioTempTest 10 件、tempFileTest 15 件、pathTest 33 件、mmapTest 20 件、localTimeTest 6 件、errorTest 18 件、errorMessageTest 9 件、hashtableTest 179 件、stringCatalogFilterSlotTest 121 件、exportTest 2 件)。Q-061 と Q-062 の A の修正 (`crt/utf8.h` の `cplat_internal_utf8_is_valid` の追加、Linux の prefix の検査) も完了 (Linux の utf8Test、stdioTempTest、tempFileTest が成功、utf8.c の行と分岐のカバレッジ 100%)。この分の Windows での確認も成功 (utf8Test 3 件、stdioTempTest 10 件、tempFileTest 15 件、fileApiTest 18 件、argparserTest 102 件)。cplat b51dbc46 として push 済み
+        - 🔁️ 4.5.4. 段階 3 の書き込み (agy。スレッド セーフの追記を含む。Q-060 の A で担当を確定。cplat の実装の修正の後に行う)。第 1 群 (findings-cplat-1、スレッド セーフ以外) は cplat 5a019594 で完了。第 2 群は 8712be3a で完了 (`cplat_path_join_n` の境界の判定は Q-063 の回答待ち)。第 3 群は 62d9153d で完了。第 4 群は 69c7a24c で完了。スレッド セーフの記述 (4 群の 15 行、70 関数) は 53af4819 で完了。cplat の `make doxy` の公開ヘッダーの警告は 0 件。残りは Q-063 の `cplat_path_join_n`。スレッド セーフは別のコミットのため、4 群の後に別の回で行う
     - ⏸️ 4.6. 段階 4: `app/general/docs/doxygen-comment-guideline.md` と doxyfw の文書への反映
     - ⏸️ 4.7. 機械的検証と受入条件への適合確認 (警告 0 件、`make doxy`、`make`、clang-format、text_style、欠落を 1 件作った検出の確認)
     - ⏸️ 4.8. 簡易 ADR の最終確認と、残課題一覧の再構築と整理
@@ -152,6 +152,8 @@
 | [Q-060](261211-public-header-doxygen-inventory-discussion.md#q-060-段階-3-の書き込みの担当) | 段階 3 の書き込みの担当 | 解決済み | Q-013、Q-024 | LADR-001 |
 | [Q-061](261211-public-header-doxygen-inventory-discussion.md#q-061-linux-で不正な-utf-8-の-prefix-を渡したときの扱い) | Linux で不正な UTF-8 の prefix の扱い | 解決済み | Q-033、Q-034 | LADR-011 |
 | [Q-062](261211-public-header-doxygen-inventory-discussion.md#q-062-linux-の-utf-8-の検査の置き場所) | Linux の UTF-8 の検査の置き場所 | 解決済み | Q-061 | LADR-011 |
+| [Q-063](261211-public-header-doxygen-inventory-discussion.md#q-063-cplat_path_join_n-が断片の境界で区切りとみなす文字) | cplat_path_join_n が断片の境界で区切りとみなす文字 | 未回答 | なし | (回答後に決定) |
+| [Q-064](261211-public-header-doxygen-inventory-discussion.md#q-064-doxygen-sample-の意図した説明の省略に出る警告の扱い) | doxygen-sample の意図した説明の省略に出る警告の扱い | 解決済み | Q-019 | LADR-011 |
 
 ## 対象成果物と合意版
 
@@ -361,3 +363,16 @@ Table: ファイルごとの進捗 (突き合わせは kiro-cli または Fable�
 - 2026-12-12 15:37: c-mod-sub-win から、cplat の実装の修正 (18 項目) の Windows での確認の結果 (すべて成功) を受領しました。Q-061 と Q-062 の修正の分は、完了後に改めて確認を依頼します。
 - 2026-12-12 15:43: kiro-cli から UTF-8 の検査の関数の追加の結果を受領しました (Linux の確認はすべて成功)。stdioTempTest の `makepart.mk` への utf8.c の追加は、承認済みの方針から当然に必要となる構成の変更として、まとめ役が認めました。Windows での確認を c-mod-sub-win に依頼しました。
 - 2026-12-12 16:38: c-mod-sub-win から、UTF-8 の検査の関数の追加を含むパッチの Windows での確認の結果 (すべて成功) を受領しました。
+- 2026-12-12 17:24: 4.5.3.2 を完了にしました (cplat b51dbc46、ルート debab1ca。CI 48951989050)。次は段階 3 (4.5.4、agy) です。
+- 2026-12-12 17:26: 段階 3 の第 1 群を agy に依頼しました。依頼の時点の agy の Gemini の残量は、週の枠が 9% (2026-12-13 08:32 JST に回復)、5 時間の枠が 98% です。枠が尽きた場合は止めて、回復後に再開します。
+- 2026-12-12 17:37: 第 1 群の差分を確認しました。console.h の「失敗を受けて取れる手段がない」を agy が「失敗を受け取れる手段がない」と意味を変えて書き換えていたため、「失敗を知っても、呼び出し側に取れる手段がない」に直しました。agy が保留した cplat.h のアンブレラ ヘッダーの漏れ (elevated_process.h と filter.h。どちらも両 OS の libcplat の公開 API で、除外ヘッダーの一覧にない) は、#include を加えて直しました (6f3b903e。C と C++ の構文の確認は成功)。第 1 群を 5a019594 として push し、第 2 群を agy に依頼しました。Gemini の週の枠の残りは 7% です。
+- 2026-12-12 17:50: 第 2 群 (15 ファイル) の差分を確認しました。agy が保留した 3 件のうち、`cplat_hashtable_attach` の `buf_mgmt` の方向は、関数が読むだけで呼び出し元も同じポインターから読み戻さないため、規範どおり `[in]` にしました。`CPLAT_CRYPTO_RANDOM_MAX_BYTES` の定義は `@{` の内側へ移しました。`ipc.h` の `custom_dir` の重複した記述を整えました。`cplat_path_join_n` の境界の区切りの判定は契約の判断が要るため、Q-063 を追記しました (検討用 Markdown の版 16)。
+- 2026-12-12 17:51: 第 2 群を cplat 8712be3a として push し、第 3 群を agy に依頼しました。Gemini の週の枠の残りは 5% です。
+- 2026-12-12 17:59: 第 3 群 (11 ファイル) の差分を確認しました。戻り値の一覧から外した `CPLAT_ERR_UNSUPPORTED` (regex) と、Linux でも `result_message` を空にする記述 (elevated_process) は、実装と一致することを確かめました。cplat 62d9153d として push し、第 4 群を agy に依頼しました。Gemini の週の枠の残りは 4% です。
+- 2026-12-12 18:10: 第 4 群 (10 ファイル) の差分を確認しました。意味の変わる書き換えが不備の一覧の行に対応することと、破棄の関数の NULL の扱いが両 OS の実装と一致することを確かめ、cplat 69c7a24c として push しました。スレッド セーフの記述 (15 行) を agy に依頼しました。Gemini の週の枠の残りは 3% です。
+- 2026-12-12 18:19: スレッド セーフの記述 (70 関数、保留 0) を確認し、cplat 53af4819 として push しました。agy の報告では、cplat の `make doxy` で内容のある `.warn` は 0 件です。cplat の段階 3 で残るのは、Q-063 の回答待ちの `cplat_path_join_n` だけです。
+- 2026-12-12 18:20: process-orchestration-sample の不備の一覧に、スレッド セーフの欠落がないことを確かめました。string-catalog-sample の 6 件は生成物のキーごとの関数のため、生成器に `@par スレッド セーフ` を加える修正を kiro-cli に依頼しました (agy の Gemini の週の枠の残りが 2% のため)。
+- 2026-12-12 18:44: 生成器の修正 (messages と trace のキーごとの関数への `@par スレッド セーフ`) を確認し、cplat に push しました。関数形式マクロ `<prefix>_key_<name>` は関数ではないため、規範どおり対象外としました。
+- 2026-12-12 18:44: cjson の `make doxy` を実行し、内容のある `.warn` がないことを確かめました (`CJSON_PUBLIC(type)` の読み違いは解消済み)。段階 1 の検出の仕組みを push する前に、Doxygen の設定のある 12 app で `make doxy` を直列に実行しています。
+- 2026-12-12 18:45: 12 app の `make doxy` はすべて成功し、内容のある `.warn` は doxygen-sample の `SAMPLE_STRUCT_NO_BRIEF` の 2 行 (意図した省略) だけでした。段階 1 を push すると CI の警告のまとめに毎回出るため、扱いを問う Q-064 を追記しました (検討用 Markdown の版 17)。段階 1 の push は回答の後に行います。
+- 2026-12-12 18:53: Q-064 の対話での回答 (Y: 統一のため、サンプルを削除して文書での言及だけにする) を記録し、解決済みにしました (LADR-011)。
