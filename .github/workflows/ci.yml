@@ -113,11 +113,16 @@ jobs:
       - name: Make build log directory
         run: mkdir -p logs
 
-      # 並列の予算の根拠にするため、ランナーの論理 CPU 数とメモリの総量を記録する。
+      # 並列の予算の根拠にするため、ランナーの論理 CPU 数、メモリの総量、CPU の型番、リージョンを記録する。
+      # リージョンは Azure のインスタンス メタデータ サービスから得る。得られない場合は「不明」とする。
+      # see: https://learn.microsoft.com/azure/virtual-machines/instance-metadata-service
       - name: Record runner resources
         run: |
           echo "論理 CPU 数: $(nproc)"
           free -m
+          echo "CPU の型番: $(sed -n 's/^model name[[:space:]]*: //p' /proc/cpuinfo | head -n 1)"
+          region=$(curl -s -m 5 -H 'Metadata: true' 'http://169.254.169.254/metadata/instance/compute/location?api-version=2021-02-01&format=text' || true)
+          echo "リージョン: ${region:-不明}"
 
       # ビルド中のコンパイラのプロセス数、ロード アベレージ、空きメモリを 30 秒ごとに採取する。
       # 採取はバックグラウンドで動かし、Stop resource sampler ステップで止める。
@@ -596,12 +601,23 @@ jobs:
         run: New-Item -ItemType Directory -Force -Path logs
         shell: pwsh
 
-      # 並列の予算の根拠にするため、ランナーの論理 CPU 数とメモリの総量を記録する。
+      # 並列の予算の根拠にするため、ランナーの論理 CPU 数、メモリの総量、CPU の型番、リージョンを記録する。
+      # リージョンは Azure のインスタンス メタデータ サービスから得る。得られない場合は「不明」とする。
+      # see: https://learn.microsoft.com/azure/virtual-machines/instance-metadata-service
       - name: Record runner resources
         run: |
           Write-Host "論理 CPU 数: $env:NUMBER_OF_PROCESSORS"
           $totalMemory = (Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory
           Write-Host ("メモリの総量: {0} MB" -f [math]::Round($totalMemory / 1MB))
+          $cpuName = (Get-CimInstance Win32_Processor | Select-Object -First 1).Name
+          Write-Host "CPU の型番: $cpuName"
+          try {
+            $region = Invoke-RestMethod -Headers @{ Metadata = 'true' } -TimeoutSec 5 -Uri 'http://169.254.169.254/metadata/instance/compute/location?api-version=2021-02-01&format=text'
+          } catch {
+            $region = ''
+          }
+          if (-not $region) { $region = '不明' }
+          Write-Host "リージョン: $region"
         shell: pwsh
 
       # ビルド中の cl.exe と MSBuild のプロセス数、CPU の使用率、空きメモリを 30 秒ごとに採取する。
