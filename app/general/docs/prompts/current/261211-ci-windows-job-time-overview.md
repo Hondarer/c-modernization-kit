@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-12 16:13:36 JST
+最終更新日時: 2026-12-13 01:27:37 JST
 最終更新エージェント: claude code (Opus 5.5、セッション c-mod-main-wsl)
 稼働 OS: Linux (WSL)
 上流文書: 推進計画 `261211-remaining-backlog-plan-overview.md` (案件 P02)。対策元の残課題一覧 `261205-test-hang-and-bin-test-skip-backlog.md` の BL-001、`261203-past-backlog-inventory-backlog.md` の BL-008 と BL-016。削除されている場合があります。
@@ -51,7 +51,7 @@
         - ✅ 4.2.4. 段階 2 の WSL での確認 (Claude Code の CLI が小さい 3 app で `INFO: grow` と `-j2` を確認。まとめ役が自己テストを再実行)
         - ✅ 4.2.5. 段階 2 の Windows での確認 (c-mod-sub-win。単体テスト 30 件と入れ子の並列のテストが成功。3 app の make で `INFO: grow`、`INFO: waiting`、`INFO: running` を確認。予算のファイルの読み直しで `-j` が増えることを、並列度の解決の処理だけを呼んで確認。`app_compile_budget_selftest.py` は Linux 専用の印が変更前からあり対象外)
         - ✅ 4.2.6. 資源の採取へのリージョンと CPU の型番の追加 (`ci.yml`)。Linux は `/proc/cpuinfo` と Azure のインスタンス メタデータ サービス、Windows は `Win32_Processor` と同じサービスから得て、得られない場合は「不明」とする。YAML の構文とローカルでの不明の表示は確認済み。未確認: CI で値が出ること (4.3 の最初の CI の実行のログで確かめる)。CI (実行 48910997108) で 4 ジョブとも値を記録できることを確認 (Windows: AMD EPYC 7763、eastus。ol10: Intel Xeon Platinum 8573C、centralus。ol9: AMD EPYC 9V74、westus2。ol8: AMD EPYC 7763、eastus。いずれも論理 CPU 4)
-    - 🔁️ 4.3. 変更後の測定と比較 (段階 3。push の許可を受けて、3 回以上の CI の実行の傾向を比べる)。段階 1 の CI (実行 48684272249) は完了。1 回目の CI (実行 48910997108、framework/makefw 09f462b、ルート 71968ea1) を実行中 ← **CURRENT**
+    - 🔁️ 4.3. 変更後の測定と比較 (段階 3。3 回以上の CI の実行の傾向を比べる)。変更後の 4 回の実行 (48910997108、48943985458、48951989050、48973838464) が完了し、Build の所要時間を記録した。相対時間、資源、目標との照合の分析を kiro-cli (auto) に依頼中 ← **CURRENT**
     - ⏸️ 4.4. 正本ドキュメントへの永続的知見の反映 (`framework/makefw/docs/build-configurations.md` など)
     - ⏸️ 4.5. 機械的検証と受入条件への適合確認、対策元の残課題一覧の状態の更新
     - ⏸️ 4.6. 簡易 ADR の最終確認と、残課題一覧 (`261211-ci-windows-job-time-backlog.md`) の再構築と整理
@@ -191,3 +191,4 @@
 - 2026-12-12 10:10: framework/makefw の段階 2 を 09f462b、ルートの `ci.yml` と makefw のポインターを 71968ea1 としてコミットし、push しました。段階 3 の 1 回目の CI (実行 48910997108) が始まりました。
 - 2026-12-12 15:55: CI の 1 本目 (実行 48910997108) が失敗で終わりました。Windows のジョブは Linux と並行して 01:10 から 06:42 (5 時間 32 分) で完了し、前回 (実行 48684272249、Linux の後に開始して 6 時間で打ち切り、全体で約 12 時間) から全体の所要時間が約 5 時間 30 分に縮みました。失敗の原因は 2 つです。(1) Windows: 段階 2 で加えた makefw のテスト `test_done_reports_remaining_children` の省略の理由に `[Linux]` の印がなく、bin_test の集計が想定外の省略として失敗扱いにした (実行 48913143543 も同じ)。makefw beaf3b8 で印を付け、ルート 2db5ce9c で取り込んで push しました (CI 48943985458)。(2) ol9: cplat_ipc の ipcClientTest で `cplat_local_lock_dispose` の異常終了 (ロックしたままの破棄)。同じ cplat の実行 48913143543 の ol9 では起きておらず、間欠的な競合とみられます。P02 の変更とは無関係のため、計画の残課題として調べます。
 - 2026-12-12 16:13: 4.2.6 を完了にしました。実行 48910997108 の 4 ジョブで CPU の型番とリージョンが記録されていました。同じ 4 CPU でも、ジョブごとに CPU の型番とリージョンが異なります。
+- 2026-12-13 01:27: 変更後の CI の 4 回の実行が完了しました。Build の所要時間 (分) は、Windows が 249、217、185、154、ol8 が 260、220、205、200、ol9 が 201、206、167、188、ol10 が 139、181、193、183 です (実行の順)。Run tests の失敗は、P03 の既知の不具合 (ipcClientTest の異常終了、processTest の 2 件) によるもので、ビルドの時間とは関係しません。相対時間と資源による傾向の分析を kiro-cli (auto) に依頼しました。
