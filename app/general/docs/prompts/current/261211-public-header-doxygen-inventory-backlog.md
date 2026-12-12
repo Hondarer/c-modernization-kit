@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-12 15:28:16 JST
+最終更新日時: 2026-12-12 19:53:23 JST
 最終更新エージェント: claude code (Opus 5.5、セッション c-mod-main-wsl)
 稼働 OS: Linux (WSL)
 上流文書: `261211-public-header-doxygen-inventory-overview.md` (全体管理文書)、`261211-public-header-doxygen-inventory-design.md` (最終仕様)、`261211-public-header-doxygen-inventory-discussion.md` (検討用 Markdown)、`261211-public-header-doxygen-inventory-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
@@ -17,7 +17,7 @@
 
 案件名: `261211-public-header-doxygen-inventory`  
 作成日: `2026-12-11`  
-整理状態: 随時追記中
+整理状態: 整理済み
 
 この文書は、見送る決定がなされた問題点や、作業中に潜在的な問題や別問題として判明したものの、今回は対策しなかった最終的な残渣 (残課題) を記録したものです。作業期間中は気付いた時点で随時追記し、設計および実装・検証作業がすべて完了した後に、再構築して整理しています。当該作業中に解消した問題や、仕様・制約として容認した問題点は整理時に除外しています。後続の継続作業でこの文書の残課題を対策する場合は、このファイルや記載を削除せず、継続作業の開始時から進行に応じて各項目の状態および経緯と対処を随時更新します。また、フェーズ分けした対策で未対処の項目がある場合は、最新作業の backlog にも転記します。各項目はチケット管理システム (GitHub Issues、Jira など) への起票にそのまま利用できる詳細度・具体性で記載されています。
 
@@ -29,6 +29,7 @@
 | [BL-002](#bl-002-警告の抽出が-doxygen-の続きの行を落とす) | 警告の抽出が Doxygen の続きの行を落とす | 未着手 |
 | [BL-003](#bl-003-cjson-と-subfolder-sample-の公開文書の索引) | cjson と subfolder-sample の公開文書の索引 | 未着手 |
 | [BL-004](#bl-004-長い文字列の-utf-8-の検査の高速化) | 長い文字列の UTF-8 の検査の高速化 | 未着手 |
+| [BL-005](#bl-005-string-catalog-の生成器の-messages-のスレッド-セーフの文面の重複) | string catalog の生成器の messages のスレッド セーフの文面の重複 | 未着手 |
 
 ## BL-001 doxy のスタンプが doxyfw のスクリプトの変更を検知しない
 
@@ -105,3 +106,21 @@ cplat の内部の UTF-8 の検査 (`crt/utf8.h` の検査の関数) は、Unico
 ### 推奨される対応策
 
 長い文字列の検査が必要になった時点で、ASCII の高速な経路 (8 バイトや 16 バイト単位で上位ビットを調べる) を先に加えます。さらに速さが要る場合は、ライセンスが明確な実装 (simdutf など) の採用か、記事の手法を独自に導出し直して実装することを検討します。
+
+## BL-005 string catalog の生成器の messages のスレッド セーフの文面の重複
+
+### 概要と問題点
+
+cplat の生成器 `app/cplat/bin_internal/string_catalog_gen.py` は、文字列キーごとの型付きラッパーに出す `@par スレッド セーフ` の文面を、共通の文字列 `FORMAT_WRAPPER_THREAD_SAFETY` から出します。一方、同じ条件の文面が、`ACCESSOR_DECLARATIONS` の `<prefix>_format`、`<prefix>_vformat`、`<prefix>_note` の宣言にも、それぞれ直接書かれています。trace の側は、ラッパーと `<prefix>_write` の宣言が共通の文字列 `TRACE_WRITE_THREAD_SAFETY` を共用しており、messages の側だけが重複したままです。
+
+### 経緯と見送り理由
+
+公開ヘッダーの棚卸しの段階 3 で、string-catalog-sample の生成ヘッダーのキーごとの関数にスレッド セーフの記述を加えた際、kiro-cli が報告しました。今回の不備の一覧の対象はキーごとの関数だけで、出力される文面は今も一致しているため、宣言側のまとめ直しは見送りました。
+
+### 影響範囲とリスク
+
+生成ヘッダーの出力は今も一致しています。将来、どちらか一方の文面だけを直すと、ラッパーと `<prefix>_format` などの宣言でスレッド セーフの条件が食い違います。
+
+### 推奨される対応策
+
+`ACCESSOR_DECLARATIONS` の 3 つの宣言の `@par スレッド セーフ` を、`FORMAT_WRAPPER_THREAD_SAFETY` から組み立てる形に改めます。trace の `TRACE_WRITE_DECLARATION` と同じ書き方にします。生成器のテスト (`app/cplat/bin_test/test_string_catalog_gen.py`) に、ラッパーと 3 つの宣言の文面が一致することの確認を加えます。生成物の出力は変わらないことを、再生成の差分で確かめます。
