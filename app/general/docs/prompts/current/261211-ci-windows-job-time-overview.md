@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-13 01:53:24 JST
+最終更新日時: 2026-12-13 07:41:57 JST
 最終更新エージェント: claude code (Opus 5.5、セッション c-mod-main-wsl)
 稼働 OS: Linux (WSL)
 上流文書: 推進計画 `261211-remaining-backlog-plan-overview.md` (案件 P02)。対策元の残課題一覧 `261205-test-hang-and-bin-test-skip-backlog.md` の BL-001、`261203-past-backlog-inventory-backlog.md` の BL-008 と BL-016。削除されている場合があります。
@@ -19,7 +19,7 @@
 
 検討 ID: 261211-ci-windows-job-time
 
-検討用 Markdown の版: 12
+検討用 Markdown の版: 13
 
 状態: 実施中
 
@@ -51,7 +51,7 @@
         - ✅ 4.2.4. 段階 2 の WSL での確認 (Claude Code の CLI が小さい 3 app で `INFO: grow` と `-j2` を確認。まとめ役が自己テストを再実行)
         - ✅ 4.2.5. 段階 2 の Windows での確認 (c-mod-sub-win。単体テスト 30 件と入れ子の並列のテストが成功。3 app の make で `INFO: grow`、`INFO: waiting`、`INFO: running` を確認。予算のファイルの読み直しで `-j` が増えることを、並列度の解決の処理だけを呼んで確認。`app_compile_budget_selftest.py` は Linux 専用の印が変更前からあり対象外)
         - ✅ 4.2.6. 資源の採取へのリージョンと CPU の型番の追加 (`ci.yml`)。Linux は `/proc/cpuinfo` と Azure のインスタンス メタデータ サービス、Windows は `Win32_Processor` と同じサービスから得て、得られない場合は「不明」とする。YAML の構文とローカルでの不明の表示は確認済み。未確認: CI で値が出ること (4.3 の最初の CI の実行のログで確かめる)。CI (実行 48910997108) で 4 ジョブとも値を記録できることを確認 (Windows: AMD EPYC 7763、eastus。ol10: Intel Xeon Platinum 8573C、centralus。ol9: AMD EPYC 9V74、westus2。ol8: AMD EPYC 7763、eastus。いずれも論理 CPU 4)
-    - 🚫 4.3. 変更後の測定と比較 (段階 3)。変更後の 4 回の実行の分析を終えた。目標の判定に使う実行と、予算を 12 に上げる試行の範囲が最終仕様で定まっていないため、ユーザーの回答待ち ([Q-025](261211-ci-windows-job-time-discussion.md#q-025-目標の判定に使う-3-回の実行)、[Q-026](261211-ci-windows-job-time-discussion.md#q-026-予算を-12-に上げる試行の範囲)) ← **CURRENT**
+    - 🚫 4.3. 変更後の測定と比較 (段階 3)。変更後の 5 回の実行の分析を終えた。遅いランナーの 2 回で Windows が 300 分を超えたため、目標の判定と、予算を 12 に上げる試行の範囲について、ユーザーの回答待ち ([Q-027](261211-ci-windows-job-time-discussion.md#q-027-遅いランナーでの超過と目標の判定)、[Q-026](261211-ci-windows-job-time-discussion.md#q-026-予算を-12-に上げる試行の範囲)) ← **CURRENT**
     - ⏸️ 4.4. 正本ドキュメントへの永続的知見の反映 (`framework/makefw/docs/build-configurations.md` など)
     - ⏸️ 4.5. 機械的検証と受入条件への適合確認、対策元の残課題一覧の状態の更新
     - ⏸️ 4.6. 簡易 ADR の最終確認と、残課題一覧 (`261211-ci-windows-job-time-backlog.md`) の再構築と整理
@@ -135,8 +135,9 @@
 | [Q-022](261211-ci-windows-job-time-discussion.md#q-022-app-ごとの予算の上限の定義) | app ごとの予算の上限の定義 | 解決済み | 段階 2 の実装 | LADR-006 |
 | [Q-023](261211-ci-windows-job-time-discussion.md#q-023-windows-で子プロセスが残っていないかの表示) | Windows で子プロセスが残っていないかの表示 | 解決済み | 段階 2 の実装 | LADR-007 |
 | [Q-024](261211-ci-windows-job-time-discussion.md#q-024-windows-で残った子プロセスを調べる方法) | Windows で残った子プロセスを調べる方法 | 解決済み | Q-023 | LADR-007 |
-| [Q-025](261211-ci-windows-job-time-discussion.md#q-025-目標の判定に使う-3-回の実行) | 目標の判定に使う 3 回の実行 | 未回答 | Q-026 | 未定 |
+| [Q-025](261211-ci-windows-job-time-discussion.md#q-025-目標の判定に使う-3-回の実行) | 目標の判定に使う 3 回の実行 | 取り下げ (Q-027 で再質問) | Q-026 | 未定 |
 | [Q-026](261211-ci-windows-job-time-discussion.md#q-026-予算を-12-に上げる試行の範囲) | 予算を 12 に上げる試行の範囲 | 未回答 | Q-025 | 未定 |
+| [Q-027](261211-ci-windows-job-time-discussion.md#q-027-遅いランナーでの超過と目標の判定) | 遅いランナーでの超過と目標の判定 | 未回答 | Q-025、Q-026 | 未定 |
 
 ## 対象成果物と合意版
 
@@ -195,3 +196,4 @@
 - 2026-12-12 16:13: 4.2.6 を完了にしました。実行 48910997108 の 4 ジョブで CPU の型番とリージョンが記録されていました。同じ 4 CPU でも、ジョブごとに CPU の型番とリージョンが異なります。
 - 2026-12-13 01:27: 変更後の CI の 4 回の実行が完了しました。Build の所要時間 (分) は、Windows が 249、217、185、154、ol8 が 260、220、205、200、ol9 が 201、206、167、188、ol10 が 139、181、193、183 です (実行の順)。Run tests の失敗は、P03 の既知の不具合 (ipcClientTest の異常終了、processTest の 2 件) によるもので、ビルドの時間とは関係しません。相対時間と資源による傾向の分析を kiro-cli (auto) に依頼しました。
 - 2026-12-13 01:53: 変更後の 4 回の傾向の分析 (kiro-cli (auto)) を受領しました。直近 3 回は全ジョブが 300 分以下で、最初の実行の Windows (332 分) は、変更前に上限で取り消されたのと同じ遅さのランナーでした (相対時間は改善)。porter の相対時間は Windows で約 36%、ol8 で約 52% 短くなり、Build 全体の相対時間は 16 から 21% 短くなりました。予算を 12 に上げる条件は Windows で満たします。判定に使う実行と試行の範囲を Q-025、Q-026 にしました (版 12)。
+- 2026-12-13 07:41: 5 回目の実行 48997523675 (cdac5f7e) が成功で完了しました。ジョブの合計は Windows 334 分、ol8 249 分、ol9 183 分、ol10 150 分で、Windows が 300 分を超えました。Windows の指標 (変更していない 4 app の合計) は 23.1 分の遅いランナーで、相対時間はジョブ全体 14.5、porter 3.5 と改善を保っています。直近の 3 回で判定する Q-025 の前提が変わったため取り下げ、Q-027 を追加しました (版 13)。
