@@ -1,11 +1,11 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-11 17:36:37 JST
-最終更新エージェント: claude code (Opus 5.5、セッション c-mod-main-wsl)
+最終更新日時: 2026-12-13 00:17:41 JST
+最終更新エージェント: claude code (session_01KJc53T1R1GDcwNHSVt5a4a)
 稼働 OS: Linux (WSL)
 上流文書: 転記元の過去の残課題一覧は次の 3 つです。`../past/261016-test-assert-comment-followup-backlog.md`、`../past/261123-remaining-backlog-items-backlog.md`、`../past/261125-consumable-backlog-items-backlog.md`。いずれも削除されている場合があります。
-下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。継続案件 (BL-027): `261205-blank-line-migration-overview.md` (全体管理文書)、`261205-blank-line-migration-discussion.md` (検討用 Markdown)、`261205-blank-line-migration-design.md` (最終仕様)。 継続案件 (BL-001): `261205-test-tag-placement-overview.md` (全体管理文書)、`261205-test-tag-placement-discussion.md` (検討用 Markdown)、`261205-test-tag-placement-lightadr.md` (簡易 ADR)、`261205-test-tag-placement-design.md` (最終仕様)。 継続案件 (BL-004、BL-005、BL-006、BL-009、BL-011、BL-012、BL-015): `../../../../cplat/docs/prompts/current/261205-systemd-live-verification-overview.md` (全体管理文書)、`../../../../cplat/docs/prompts/current/261205-systemd-live-verification-discussion.md` (検討用 Markdown)、`../../../../cplat/docs/prompts/current/261205-systemd-live-verification-lightadr.md` (簡易 ADR)、`../../../../cplat/docs/prompts/current/261205-systemd-live-verification-design.md` (最終仕様)。 継続案件 (BL-023): `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-overview.md` (全体管理文書)、`../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-discussion.md` (検討用 Markdown)、`../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-design.md` (最終仕様)。 推進計画 (261211-remaining-backlog-plan): `261211-remaining-backlog-plan-overview.md` (全体管理文書)、`261211-remaining-backlog-plan-design.md` (最終仕様)。 継続案件 P01 (BL-026): `../../../../../framework/testfw/docs/prompts/current/261211-testfw-signature-memory-overview.md` (全体管理文書)、`../../../../../framework/testfw/docs/prompts/current/261211-testfw-signature-memory-discussion.md` (検討用 Markdown)。 継続案件 P02 (BL-008、BL-016): `261211-ci-windows-job-time-overview.md` (全体管理文書)、`261211-ci-windows-job-time-discussion.md` (検討用 Markdown)。 `../../../../../framework/testfw/docs/prompts/current/261211-testfw-signature-memory-design.md` (最終仕様)。 `261211-ci-windows-job-time-design.md` (最終仕様)。
+下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。継続案件 (BL-027): `261205-blank-line-migration-overview.md` (全体管理文書)、`261205-blank-line-migration-discussion.md` (検討用 Markdown)、`261205-blank-line-migration-design.md` (最終仕様)。 継続案件 (BL-001): `261205-test-tag-placement-overview.md` (全体管理文書)、`261205-test-tag-placement-discussion.md` (検討用 Markdown)、`261205-test-tag-placement-lightadr.md` (簡易 ADR)、`261205-test-tag-placement-design.md` (最終仕様)。 継続案件 (BL-004、BL-005、BL-006、BL-009、BL-011、BL-012、BL-015): `../../../../cplat/docs/prompts/current/261205-systemd-live-verification-overview.md` (全体管理文書)、`../../../../cplat/docs/prompts/current/261205-systemd-live-verification-discussion.md` (検討用 Markdown)、`../../../../cplat/docs/prompts/current/261205-systemd-live-verification-lightadr.md` (簡易 ADR)、`../../../../cplat/docs/prompts/current/261205-systemd-live-verification-design.md` (最終仕様)。 継続案件 (BL-023): `../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-overview.md` (全体管理文書)、`../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-discussion.md` (検討用 Markdown)、`../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-design.md` (最終仕様)。 推進計画 (261211-remaining-backlog-plan): `261211-remaining-backlog-plan-overview.md` (全体管理文書)、`261211-remaining-backlog-plan-design.md` (最終仕様)。 継続案件 P01 (BL-026): `../../../../../framework/testfw/docs/prompts/current/261211-testfw-signature-memory-overview.md` (全体管理文書)、`../../../../../framework/testfw/docs/prompts/current/261211-testfw-signature-memory-discussion.md` (検討用 Markdown)。 継続案件 P02 (BL-008、BL-016): `261211-ci-windows-job-time-overview.md` (全体管理文書)、`261211-ci-windows-job-time-discussion.md` (検討用 Markdown)。 `../../../../../framework/testfw/docs/prompts/current/261211-testfw-signature-memory-design.md` (最終仕様)。 `261211-ci-windows-job-time-design.md` (最終仕様)。 継続案件 (P04): `../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md` (全体管理文書)、`../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-discussion.md` (検討用 Markdown)。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。「整理状態」が「随時追記中」であれば、案件の作業中です。気付いた事項を追記し、第 3 ゲートの前に文書を再構築して整理します。上流文書が存在する場合は、各課題の背景と見送りの判断を上流文書で確認します。存在しない場合は、この文書を単体の残課題一覧として扱います。このファイルの残課題を参照して新たな成果物の作成または更新を始めるときは、元案件の再開とは別の作業として扱います。その開始には agree-before-implement を原則として使い、新しい全体管理文書と検討用 Markdown から開始してください。継続作業によってこのファイルの残課題を対策する場合は、このファイルや各項目の記載を削除することなく、継続作業の開始時 (全体管理文書と検討用 Markdown の作成時) から検討・設計・実装・整理の各段階において、このファイルのメタ情報、各項目の状態、および経緯と対処を随時更新することを原則とします。また、フェーズ分けした対策で対処できていない項目がある場合は、当該継続作業の backlog にも必ず転記し、最新作業の backlog を見れば残件が把握できるようにしてください。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
 -->
 
@@ -47,14 +47,14 @@
 | BL-015 | `sd_notify()` がブロックする状態での通知の直列化の待ち時間を、実機で測っていない | 261123 の BL-027 | 中 | 完了 (継続案件 261205-systemd-live-verification) |
 | BL-016 | makefw の予算の割り振りの前後で、CI のビルドの所要時間を比べていない | 261123 の BL-032 | 中 | 対応中 (継続案件 261211-ci-windows-job-time) |
 | BL-017 | porter-test の出力のテストが、1 回だけ終了コード 127 で失敗した | 261123 の BL-033 | 中 | 未着手 (再発待ち。推進計画の終了時に閉じる) |
-| BL-018 | `cplat_remove()` が Windows で `MAX_PATH` 以上の長いパスを削除できない | 261125 の BL-001 | 中 | 未着手 |
-| BL-019 | 昇格プロセス側の結果のファイルのパスが 780 バイト以上だと受け取れない | 261125 の BL-002 | 低 | 未着手 |
-| BL-020 | porter-test の一時ファイルのパスの配列が固定長で、一時ディレクトリが長いと保存に失敗する | 261125 の BL-003 | 低 | 未着手 |
-| BL-021 | `cplat_file_get_path_id()` と `cplat_file_get_id()` が、Windows で 64 ビットのファイル識別子を使い、ReFS で一意とは限らない | 261125 の BL-004 | 低 | 未着手 |
-| BL-022 | `cplat_path_is_same_file()` が、絶対化すると `MAX_PATH` を超える相対パスを「存在しない」と判定する | 261125 の BL-005 | 低 | 未着手 |
+| BL-018 | `cplat_remove()` が Windows で `MAX_PATH` 以上の長いパスを削除できない | 261125 の BL-001 | 中 | 検討中 (継続案件 261213-windows-long-path-cplat) |
+| BL-019 | 昇格プロセス側の結果のファイルのパスが 780 バイト以上だと受け取れない | 261125 の BL-002 | 低 | 検討中 (継続案件 261213-windows-long-path-cplat) |
+| BL-020 | porter-test の一時ファイルのパスの配列が固定長で、一時ディレクトリが長いと保存に失敗する | 261125 の BL-003 | 低 | 検討中 (継続案件 261213-windows-long-path-cplat) |
+| BL-021 | `cplat_file_get_path_id()` と `cplat_file_get_id()` が、Windows で 64 ビットのファイル識別子を使い、ReFS で一意とは限らない | 261125 の BL-004 | 低 | 検討中 (継続案件 261213-windows-long-path-cplat) |
+| BL-022 | `cplat_path_is_same_file()` が、絶対化すると `MAX_PATH` を超える相対パスを「存在しない」と判定する | 261125 の BL-005 | 低 | 検討中 (継続案件 261213-windows-long-path-cplat) |
 | BL-023 | porter-test を子プロセスとして使う結合テストで、待ち受けの失敗の理由が出力に出ない | 261125 の BL-007 | 低 | 対応済み (継続案件 261205-porter-test-diagnostics) |
-| BL-024 | cplat の DLL に依存する実行ファイルを、`MAX_PATH` を超えるディレクトリから `\\?\` なしで起動できない | 261125 の BL-010 | 中 | 未着手 |
-| BL-025 | `mt -outputresource` の単独指定が、既存のマニフェストの `activeCodePage` を消す | 261125 の BL-011 | 低 | 未着手 |
+| BL-024 | cplat の DLL に依存する実行ファイルを、`MAX_PATH` を超えるディレクトリから `\\?\` なしで起動できない | 261125 の BL-010 | 中 | 検討中 (継続案件 261213-windows-long-path-cplat) |
+| BL-025 | `mt -outputresource` の単独指定が、既存のマニフェストの `activeCodePage` を消す | 261125 の BL-011 | 低 | 検討中 (継続案件 261213-windows-long-path-cplat) |
 | BL-026 | testfw の `allocateTestPort()` が、Windows で新しいテストの実行ファイルごとに Firewall の確認画面を出させる | 261125 の BL-012 | 低 | 対応済み (継続案件 261211-testfw-signature-memory) |
 | BL-027 | Git 管理下の製品のコードに、`check_c_blank_lines.py` の指摘が 2,789 件ある | 2026-12-03 の CI 外のチェックの一括実行 | 中 | 対策済み (継続案件 261205-blank-line-migration) |
 
@@ -722,7 +722,7 @@
 
 - **摘出契機**: 実装作業中に発見 (261125 の U7、2026-11-26)。
 - **転記元**: `../past/261125-consumable-backlog-items-backlog.md` の BL-001 (2026-12-03 の棚卸しで転記)
-- **継続作業での経緯と対処**: なし 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P04 に割り当てました (状態: 未着手)。
+- **継続作業での経緯と対処**: なし 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P04 に割り当てました (状態: 未着手)。 2026-12-13 00:17: 推進計画の P04 として継続案件 261213-windows-long-path-cplat (全体管理文書 `../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`) で検討を開始しました (状態: 検討中)。
 
 ### 着手前の調査 (2026-12-03)
 
@@ -757,7 +757,7 @@
 
 - **摘出契機**: 実装作業中に発見 (261125 の U7、2026-11-26)。
 - **転記元**: `../past/261125-consumable-backlog-items-backlog.md` の BL-002 (2026-12-03 の棚卸しで転記。行番号は `origin/main` に合わせて補正した)
-- **継続作業での経緯と対処**: なし 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P04 に割り当てました (状態: 未着手)。
+- **継続作業での経緯と対処**: なし 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P04 に割り当てました (状態: 未着手)。 2026-12-13 00:17: 推進計画の P04 として継続案件 261213-windows-long-path-cplat (全体管理文書 `../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`) で検討を開始しました (状態: 検討中)。
 
 ### 着手前の調査 (2026-12-03)
 
@@ -792,7 +792,7 @@
 
 - **摘出契機**: 実装作業中に発見 (261125 の U7、2026-11-26)。
 - **転記元**: `../past/261125-consumable-backlog-items-backlog.md` の BL-003 (2026-12-03 の棚卸しで転記。行番号は `origin/main` に合わせて補正した)
-- **継続作業での経緯と対処**: なし 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P04 に割り当てました (状態: 未着手)。
+- **継続作業での経緯と対処**: なし 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P04 に割り当てました (状態: 未着手)。 2026-12-13 00:17: 推進計画の P04 として継続案件 261213-windows-long-path-cplat (全体管理文書 `../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`) で検討を開始しました (状態: 検討中)。
 
 ### 着手前の調査 (2026-12-03)
 
@@ -826,7 +826,7 @@
 
 - **摘出契機**: 実装作業中に発見 (261125 の U8、2026-11-26)。構造体の変更は公開 API と ABI の変更を伴うため、当時の範囲外とした。
 - **転記元**: `../past/261125-consumable-backlog-items-backlog.md` の BL-004 (2026-12-03 の棚卸しで転記)
-- **継続作業での経緯と対処**: なし 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P04 に割り当てました (状態: 未着手)。
+- **継続作業での経緯と対処**: なし 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P04 に割り当てました (状態: 未着手)。 2026-12-13 00:17: 推進計画の P04 として継続案件 261213-windows-long-path-cplat (全体管理文書 `../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`) で検討を開始しました (状態: 検討中)。
 
 ### 着手前の調査 (2026-12-03)
 
@@ -861,7 +861,7 @@
 
 - **摘出契機**: 実装作業中に発見 (261125 の U8、2026-11-26)。
 - **転記元**: `../past/261125-consumable-backlog-items-backlog.md` の BL-005 (2026-12-03 の棚卸しで転記)
-- **継続作業での経緯と対処**: なし 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P04 に割り当てました (状態: 未着手)。
+- **継続作業での経緯と対処**: なし 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P04 に割り当てました (状態: 未着手)。 2026-12-13 00:17: 推進計画の P04 として継続案件 261213-windows-long-path-cplat (全体管理文書 `../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`) で検討を開始しました (状態: 検討中)。
 
 ### 着手前の調査 (2026-12-03)
 
@@ -937,7 +937,7 @@
 
 - **摘出契機**: 実装作業中に発見 (261125 の U11、2026-11-26)。原因はローダーの依存 DLL の探索と推測され、特定と文書化は当時の範囲外とした。
 - **転記元**: `../past/261125-consumable-backlog-items-backlog.md` の BL-010 (2026-12-03 の棚卸しで転記。判定は「一部有効」で、残るのは配置の制約の文書化と現環境での再確認だけにした)
-- **継続作業での経緯と対処**: なし 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P04 に割り当てました (状態: 未着手)。
+- **継続作業での経緯と対処**: なし 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P04 に割り当てました (状態: 未着手)。 2026-12-13 00:17: 推進計画の P04 として継続案件 261213-windows-long-path-cplat (全体管理文書 `../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`) で検討を開始しました (状態: 検討中)。
 
 ### 着手前の調査 (2026-12-03)
 
@@ -972,7 +972,7 @@
 
 - **摘出契機**: 実装作業中に発見 (261125 の U11、2026-11-26)。
 - **転記元**: `../past/261125-consumable-backlog-items-backlog.md` の BL-011 (2026-12-03 の棚卸しで転記。判定は「一部有効」で、makefw がすでに `/MANIFEST:EMBED /MANIFESTINPUT` を使っているため、残るのは `longPathAware` を追加する場合の具体的な手順の文書化と、`mt` による置換への注意だけにした)
-- **継続作業での経緯と対処**: なし 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P04 に割り当てました (状態: 未着手)。
+- **継続作業での経緯と対処**: なし 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P04 に割り当てました (状態: 未着手)。 2026-12-13 00:17: 推進計画の P04 として継続案件 261213-windows-long-path-cplat (全体管理文書 `../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`) で検討を開始しました (状態: 検討中)。
 
 ### 着手前の調査 (2026-12-03)
 
