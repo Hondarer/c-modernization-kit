@@ -21,6 +21,10 @@
  *
  *  @note           宣言側 (ヘッダー) に記載した補足です。
  *  @warning        宣言側 (ヘッダー) に記載した警告です。
+ *
+ *  @par            スレッド セーフ
+ *  本関数はスレッド セーフです。
+ *
  *  @see            merge
  */
 int merge_in_group(int value);
@@ -37,6 +41,10 @@ int merge_in_group(int value);
  *
  *  @note           宣言側 (ヘッダー) に記載した補足です。
  *  @warning        宣言側 (ヘッダー) に記載した警告です。
+ *
+ *  @par            スレッド セーフ
+ *  本関数はスレッド セーフです。
+ *
  *  @see            merge_in_group
  */
 int merge(int value);

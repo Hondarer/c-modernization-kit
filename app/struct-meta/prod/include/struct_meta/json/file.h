@@ -37,6 +37,11 @@ extern "C"
      *
      *  既存のファイルは上書きします。末尾に改行がない場合は、改行を 1 つ付けて書き出します。\n
      *  変換に失敗した場合は、ファイルを作成しません。
+     *
+     *  @par            スレッド セーフ
+     *  本関数は条件付きスレッド セーフです。\n
+     *  同一 @p instance への書き込み、または同一 @p path のファイルへの同時の書き込みとは、同時に呼び出さないでください。\n
+     *  記述子の索引 (@ref struct_meta_index_register) を参照するため、索引を更新する操作とは同時に呼び出さないでください。
      */
     STRUCT_META_EXPORT int STRUCT_META_API struct_meta_json_file_save(const struct_meta_descriptor *descriptor,
                                                                       const void *instance, const char *path);
@@ -53,6 +58,12 @@ extern "C"
      *                  JSON 復元に失敗した場合は `struct_meta_json_decode()` の結果コードを返します。
      *
      *  復元に失敗した場合は、@p instance_out の一部のフィールドだけが更新されている場合があります。
+     *
+     *  @par            スレッド セーフ
+     *  本関数は条件付きスレッド セーフです。\n
+     *  同一 @p instance_out への同時の操作、または同一 @p path のファイルへの同時の書き込みとは、同時に呼び出さないでください。\n
+     *  JSON の解析はスレッドごとに独立した状態を使うため、ほかの解析と並行に実行できます。この並行実行は、cJSON のパッチ 0003 の適用に依存します。\n
+     *  記述子の索引 (@ref struct_meta_index_register) を参照するため、索引を更新する操作とは同時に呼び出さないでください。
      */
     STRUCT_META_EXPORT int STRUCT_META_API struct_meta_json_file_load(const struct_meta_descriptor *descriptor,
                                                                       const char *path, void *instance_out);

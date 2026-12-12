@@ -25,6 +25,9 @@
  *  | --: | ------------------- | --------------------------- |
  *  |   1 | 名称1               |                             |
  *  |   2 | 名称2               |                             |
+ *
+ *  @par            スレッド セーフ
+ *  本関数はスレッド セーフです。
  */
 void table(void);
 
@@ -46,6 +49,9 @@ void table(void);
  *
  *  表の後の文も同じ見出しの中です。
  *  @endparblock
+ *
+ *  @par            スレッド セーフ
+ *  本関数はスレッド セーフです。
  */
 void table_in_par(void);
 
@@ -65,6 +71,9 @@ void table_in_par(void);
  *  | A | 1 |
  *
  *  表の後の文です。
+ *
+ *  @par            スレッド セーフ
+ *  本関数はスレッド セーフです。
  */
 void table_after_shallow_list(void);
 
@@ -89,5 +98,8 @@ void table_after_shallow_list(void);
  *
  *  表の後の文も同じ見出しの中です。
  *  @endparblock
+ *
+ *  @par            スレッド セーフ
+ *  本関数はスレッド セーフです。
  */
 void table_after_list_in_par(void);

@@ -33,6 +33,9 @@ typedef struct NESTED_GROUP_SAMPLE_LEVEL1_STRUCT
  *  @brief          LEVEL1 に所属するサンプル関数です。
  *  @param[in]      sample LEVEL1 のサンプル構造体を指定します。
  *  @return         成功時は 0、失敗時は 0 以外を返します。
+ *
+ *  @par            スレッド セーフ
+ *  本関数はスレッド セーフです。
  */
 int nested_group_sample_level1_func(const NESTED_GROUP_SAMPLE_LEVEL1_STRUCT *sample);
 
@@ -66,6 +69,9 @@ typedef struct NESTED_GROUP_SAMPLE_LEVEL2_STRUCT
  *  @brief          LEVEL2 に所属するサンプル関数です。
  *  @param[in]      sample LEVEL2 のサンプル構造体を指定します。
  *  @return         成功時は 0、失敗時は 0 以外を返します。
+ *
+ *  @par            スレッド セーフ
+ *  本関数はスレッド セーフです。
  */
 int nested_group_sample_level2_func(const NESTED_GROUP_SAMPLE_LEVEL2_STRUCT *sample);
 
@@ -95,6 +101,9 @@ typedef struct NESTED_GROUP_SAMPLE_LEVEL3_STRUCT
  *  @brief          ネストされたグループに所属するサンプル関数です。
  *  @param[in]      sample サンプル構造体を指定します。
  *  @return         成功時は 0、失敗時は 0 以外を返します。
+ *
+ *  @par            スレッド セーフ
+ *  本関数はスレッド セーフです。
  */
 int nested_group_sample_level3_func(const NESTED_GROUP_SAMPLE_LEVEL3_STRUCT *sample);
 

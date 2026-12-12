@@ -68,18 +68,27 @@ extern "C"
     /**
      *  @brief          libsrc 直下のビルドを検証する関数です。
      *  @return         常に 0 を返します。
+     *
+     *  @par            スレッド セーフ
+     *  本関数はスレッド セーフです。
      */
     SUBFOLDER_SAMPLE_EXPORT extern int SUBFOLDER_SAMPLE_API func(void);
 
     /**
      *  @brief          サブフォルダー a のビルドを検証する関数です。
      *  @return         常に 1 を返します。
+     *
+     *  @par            スレッド セーフ
+     *  本関数はスレッド セーフです。
      */
     SUBFOLDER_SAMPLE_EXPORT extern int SUBFOLDER_SAMPLE_API func_a(void);
 
     /**
      *  @brief          サブフォルダー b のビルドを検証する関数です。
      *  @return         常に 2 を返します。
+     *
+     *  @par            スレッド セーフ
+     *  本関数はスレッド セーフです。
      */
     SUBFOLDER_SAMPLE_EXPORT extern int SUBFOLDER_SAMPLE_API func_b(void);
 

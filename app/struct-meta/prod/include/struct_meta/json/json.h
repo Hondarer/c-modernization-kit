@@ -41,6 +41,11 @@ extern "C"
      *  その値を JSON のキーにします。\n
      *  成功したときは、@p json_out の値を @c cjson_app_cJSON_Delete で解放してください。
      *  引数不正以外で失敗したときは、@p json_out へ NULL を格納します。
+     *
+     *  @par            スレッド セーフ
+     *  本関数は条件付きスレッド セーフです。\n
+     *  同一 @p instance への書き込みとは、同時に呼び出さないでください。\n
+     *  記述子の索引 (@ref struct_meta_index_register) を参照するため、索引を更新する操作とは同時に呼び出さないでください。
      */
     STRUCT_META_EXPORT int STRUCT_META_API struct_meta_json_encode(const struct_meta_descriptor *descriptor,
                                                                    const void *instance, cJSON **json_out);
@@ -58,6 +63,11 @@ extern "C"
      *
      *  JSON に存在しないキーのフィールドは変更しません。@c json.ignore 属性を持つフィールドは読み込みません。\n
      *  失敗した場合は、@p instance_out の一部のフィールドだけが更新されている場合があります。
+     *
+     *  @par            スレッド セーフ
+     *  本関数は条件付きスレッド セーフです。\n
+     *  同一 @p instance_out への同時の操作、または同一 @p json への書き込みとは、同時に呼び出さないでください。\n
+     *  記述子の索引 (@ref struct_meta_index_register) を参照するため、索引を更新する操作とは同時に呼び出さないでください。
      */
     STRUCT_META_EXPORT int STRUCT_META_API struct_meta_json_decode(const struct_meta_descriptor *descriptor,
                                                                    const cJSON *json, void *instance_out);

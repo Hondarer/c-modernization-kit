@@ -15,4 +15,10 @@
 
 #define alias() real() /**< real 関数のエイリアス。 */
 
-void real(void); /**< 実際の関数の宣言。 */
+/**
+ *  @brief          実際の関数の宣言。
+ *
+ *  @par            スレッド セーフ
+ *  本関数はスレッド セーフです。
+ */
+void real(void);

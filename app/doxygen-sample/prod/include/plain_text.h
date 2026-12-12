@@ -15,5 +15,8 @@
         indentation is preserved
     @param is not treated as a command here
     @endcode
+ *
+ *  @par            スレッド セーフ
+ *  本関数はスレッド セーフです。
  */
 void plain_text(void);

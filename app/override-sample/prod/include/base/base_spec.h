@@ -64,8 +64,8 @@ extern "C"
      *  差し替え実装が複数定義されている場合は、先頭の 1 件だけを呼びます。
      *
      *  @par            スレッド セーフ
-     *  本関数はスレッド セーフではありません。
-     *  本関数と同じ共有状態へアクセスする API の呼び出しを、呼び出し側で直列化してください。
+     *  本関数はスレッド セーフではありません。\n
+     *  本関数と base_sym_loader_info()、base_sym_loader_shutdown() の呼び出しを、呼び出し側で直列化してください。
      */
     BASE_EXPORT extern int BASE_API base_calc(int a, int b, int *result);
 
@@ -84,8 +84,9 @@ extern "C"
         @endcode
      *
      *  @par            スレッド セーフ
-     *  本関数はスレッド セーフではありません。
-     *  本関数と同じ共有状態へアクセスする API の呼び出しを、呼び出し側で直列化してください。
+     *  本関数は条件付きスレッド セーフです。\n
+     *  ほかのスレッドも標準出力へ書き込む場合、出力の順序は呼び出しごとに前後します。\n
+     *  書式文字列が参照する引数は、呼び出し側で保護してください。
      */
     BASE_EXPORT extern void BASE_API base_console_output(const char *format, ...);
 
@@ -97,8 +98,8 @@ extern "C"
      *  配列の内容の前に、設定ファイルのパスを `- configpath: <パス>` の形式で出力します。
      *
      *  @par            スレッド セーフ
-     *  本関数はスレッド セーフではありません。
-     *  本関数と同じ共有状態へアクセスする API の呼び出しを、呼び出し側で直列化してください。
+     *  本関数はスレッド セーフではありません。\n
+     *  本関数と base_calc()、base_sym_loader_shutdown() の呼び出しを、呼び出し側で直列化してください。
      */
     BASE_EXPORT extern int BASE_API base_sym_loader_info(void);
 
@@ -112,7 +113,8 @@ extern "C"
      *  @return         成功時は @ref BASE_OK 、解放失敗時は @ref BASE_ERR_UNKNOWN を返します。
      *
      *  @par            スレッド セーフ
-     *  本関数はスレッド セーフではありません。同一エントリを使用する処理と並行して呼び出さないでください。
+     *  本関数はスレッド セーフではありません。\n
+     *  base_calc() と base_sym_loader_info() が参照する差し替え実装の表を解放するため、これらと並行して呼び出さないでください。
      */
     BASE_EXPORT extern int BASE_API base_sym_loader_shutdown(void);
 

@@ -23,5 +23,10 @@
     reverse_string(text);
     printf("%s\n", text);  // 出力: olleH
     @endcode
+ *
+ *  @par            スレッド セーフ
+ *  本関数は条件付きスレッド セーフです。\n
+ *  異なる @p str に対する操作は同時に実行できます。\n
+ *  同一 @p str に対する操作は、呼び出し側で直列化してください。
  */
 void reverse_string(char *str);

@@ -19,5 +19,8 @@
         indentation is preserved
     @param is not treated as a command here
     @endverbatim
+ *
+ *  @par            スレッド セーフ
+ *  本関数はスレッド セーフです。
  */
 void verbatim(void);

@@ -60,8 +60,9 @@ extern "C"
         @endcode
      *
      *  @par            スレッド セーフ
-     *  本関数はスレッド セーフではありません。
-     *  本関数と同じ共有状態へアクセスする API の呼び出しを、呼び出し側で直列化してください。
+     *  本関数は条件付きスレッド セーフです。\n
+     *  本関数自体は共有状態を持ちませんが、標準出力への出力順序は呼び出しごとに前後します。また、同一の @p result への同時書き込みは呼び出し側で避けてください。\n
+     *  base_calc() から呼ばれる場合は、base_calc() のスレッド セーフの条件に従ってください。
      */
     BASE_EXT_EXPORT extern int BASE_EXT_API override_calc(int a, int b, int *result);
 
