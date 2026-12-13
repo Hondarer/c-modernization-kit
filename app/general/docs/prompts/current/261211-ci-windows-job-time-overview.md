@@ -53,7 +53,7 @@
         - ✅ 4.2.6. 資源の採取へのリージョンと CPU の型番の追加 (`ci.yml`)。Linux は `/proc/cpuinfo` と Azure のインスタンス メタデータ サービス、Windows は `Win32_Processor` と同じサービスから得て、得られない場合は「不明」とする。YAML の構文とローカルでの不明の表示は確認済み。未確認: CI で値が出ること (4.3 の最初の CI の実行のログで確かめる)。CI (実行 48910997108) で 4 ジョブとも値を記録できることを確認 (Windows: AMD EPYC 7763、eastus。ol10: Intel Xeon Platinum 8573C、centralus。ol9: AMD EPYC 9V74、westus2。ol8: AMD EPYC 7763、eastus。いずれも論理 CPU 4)
     - 🔁️ 4.3. 変更後の測定と比較 (段階 3)
         - ✅ 4.3.1. 変更後の 5 回の実行の分析と、目標の判定 ([Q-027](261211-ci-windows-job-time-discussion.md#q-027-遅いランナーでの超過と目標の判定) で目標は満たさないと判定)
-        - 🔁️ 4.3.2. Windows の Build の `MAKEFW_CPU_BUDGET` を 12 にする変更 (`.github/workflows/ci.yml`。[Q-026](261211-ci-windows-job-time-discussion.md#q-026-予算を-12-に上げる試行の範囲)) と、試行後の 3 回の CI (1 回目: 実行 49036872833、70240507、成功。Windows のジョブ 288 分。2 回目: 実行 49039254489、d77f2a2b、成功。Windows のジョブ 278 分。3 回目: 記録のコミットの push で開始) ← **CURRENT**
+        - 🔁️ 4.3.2. Windows の Build の `MAKEFW_CPU_BUDGET` を 12 にする変更 (`.github/workflows/ci.yml`。[Q-026](261211-ci-windows-job-time-discussion.md#q-026-予算を-12-に上げる試行の範囲)) と、試行後の 3 回の CI (1 回目: 実行 49036872833、70240507、成功。Windows のジョブ 288 分。2 回目: 実行 49039254489、d77f2a2b、成功。Windows のジョブ 278 分。3 回目: 実行 49096501122、7f8a020a) ← **CURRENT**
         - ⏸️ 4.3.3. 試行後の 3 回の傾向の比較と判定 (300 分を超えても 360 分以内なら受け入れる)
     - ⏸️ 4.4. 正本ドキュメントへの永続的知見の反映 (`framework/makefw/docs/build-configurations.md` など)
     - ⏸️ 4.5. 機械的検証と受入条件への適合確認、対策元の残課題一覧の状態の更新
