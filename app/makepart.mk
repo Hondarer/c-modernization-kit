@@ -26,10 +26,11 @@ else
     LDFLAGS     =
 endif
 
-# Windows EXE に activeCodePage=UTF-8 マニフェストを埋め込む
-# argv、CRT narrow API、Win32 -A API が参照するプロセス ACP を
-# UTF-8 にする (Windows 10 1903 以降)。
-WIN32_MANIFEST = utf8
+# Windows EXE に既定のマニフェストを埋め込む
+# activeCodePage=UTF-8 により、argv、CRT narrow API、Win32 -A API が参照する
+# プロセス ACP を UTF-8 にする (Windows 10 1903 以降)。
+# longPathAware により、レジストリの LongPathsEnabled が 1 の環境で長いパスを扱えるようにする。
+WIN32_MANIFEST = standard
 
 # あわせて、接続先コンソールの入出力コード ページと VT 処理を設定する app は、
 # appdeps.mk の APP_DEPS に cplat を指定し、
