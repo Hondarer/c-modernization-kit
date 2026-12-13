@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-13 00:33:44 JST
+最終更新日時: 2026-12-13 11:40:13 JST
 最終更新エージェント: claude code (親セッション c-mod-main-wsl)
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧は、この文書の「棚卸しした残課題一覧のファイル」の表の F01 から F17 です。いずれも削除されている場合があります。
@@ -56,8 +56,8 @@
         - ✅ 4.7.1. P01 testfw の署名のメモリとテスト用ポート (`261211-testfw-signature-memory`)。作業 4 まで完了。第 3 ゲートは全案件の完了時にまとめて提示
         - 🔁️ 4.7.2. P02 CI の時間とビルドの予算 (`261211-ci-windows-job-time`)。段階 2 の実装を実施中
         - ✅ 4.7.3. P03 cplat の欠陥の疑いと小さな修正 (`261212-cplat-defect-suspects`)。作業 4 まで完了 (cplat b51dbc46 ほか、Linux と Windows で確認)。第 3 ゲートは全案件の完了時にまとめて提示
-        - 🔁️ 4.7.4. P04 Windows の長いパス (`windows-long-path-cplat`)。着手前の調査を終え、検討用 Markdown の版 1 (Q-001 から Q-019) の回答待ち (`app/cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`)
-        - 🔁️ 4.7.5. P05 空白を含む場所での OpenSSL のビルド (`openssl-path-space-build`)。着手前の調査と、両 OS での複製による事前検証を終え、検討用 Markdown の版 1 (Q-001、Q-002) の回答待ち (`framework/makefw/docs/prompts/current/261213-openssl-path-space-build-overview.md`)
+        - 🔁️ 4.7.4. P04 Windows の長いパス (`windows-long-path-cplat`)。最終仕様を承認済み (2026-12-13 09:29)。段階 0 から 2 は完了、段階 3 は Windows での確認中。段階 4 から 11 は未着手 (`app/cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`)
+        - ✅ 4.7.5. P05 空白を含む場所での OpenSSL のビルド (`openssl-path-space-build`)。作業 4 まで完了。第 3 ゲートは全案件の完了時にまとめて提示 (`framework/makefw/docs/prompts/current/261213-openssl-path-space-build-overview.md`)
         - ⏸️ 4.7.6. P06 から P18 (推進計画の順序と並行の想定に従い、着手時に子項目を追加する)
     - ⏸️ 4.8. 作成・更新した Markdown の機械的検証 (`text_style_jp.py --dry-run` と `--in-place`)
     - ⏸️ 4.9. 受入条件への適合確認
