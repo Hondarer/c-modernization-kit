@@ -18,6 +18,7 @@
 #include <cplat/base/error.h>
 #include <cplat/console/console.h>
 #include <cplat/crt/path.h>
+#include <cplat/crt/stdlib.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -83,37 +84,59 @@ int main(int argc, char *argv[])
 
     int result;
     int ret;
-    char configpath[PLATFORM_PATH_MAX];
+    char *configpath = NULL;
 
     /*
      * 一時ディレクトリに libbase_extdef.jsonc を連結し、定義ファイルの作成例として表示するパスを作る。
      * 一時ディレクトリまたは連結結果が長すぎる場合は、失敗で終了する。
      * それ以外の理由で一時ディレクトリを取得できない場合は、パスを空文字にして続きを実行する。
      */
+    configpath = (char *)cplat_malloc(PLATFORM_LONG_PATH_UTF8_MAX);
+    if (configpath == NULL)
+    {
+        /* 診断の出力先がほかにないため、戻り値は明示的に破棄する。 */
+        (void)fprintf(stderr, "failed to allocate config path buffer\n");
+        return EXIT_FAILURE;
+    }
+
     {
         cplat_error error;
-        char tmpdir[PLATFORM_PATH_MAX];
+        char *tmpdir = (char *)cplat_malloc(PLATFORM_LONG_PATH_UTF8_MAX);
 
-        if (cplat_path_get_temp_dir(tmpdir, sizeof(tmpdir), &error) == CPLAT_OK)
+        if (tmpdir == NULL)
         {
-            if (cplat_path_concat(configpath, sizeof(configpath), &error, tmpdir, PLATFORM_PATH_SEP,
+            /* 診断の出力先がほかにないため、戻り値は明示的に破棄する。 */
+            (void)fprintf(stderr, "failed to allocate temp dir buffer\n");
+            cplat_free(configpath);
+            return EXIT_FAILURE;
+        }
+
+        if (cplat_path_get_temp_dir(tmpdir, PLATFORM_LONG_PATH_UTF8_MAX, &error) == CPLAT_OK)
+        {
+            if (cplat_path_concat(configpath, PLATFORM_LONG_PATH_UTF8_MAX, &error, tmpdir, PLATFORM_PATH_SEP,
                                   "libbase_extdef.jsonc") != CPLAT_OK)
             {
                 /* 診断の出力先がほかにないため、戻り値は明示的に破棄する。 */
-                (void)fprintf(stderr, "failed to build config path: exceeds PLATFORM_PATH_MAX\n");
+                (void)fprintf(stderr, "failed to build config path: exceeds buffer size\n");
+                cplat_free(tmpdir);
+                cplat_free(configpath);
                 return EXIT_FAILURE;
             }
         }
         else if (cplat_error_is(&error, CPLAT_CAUSE_NAME_TOO_LONG) != 0)
         {
             /* 診断の出力先がほかにないため、戻り値は明示的に破棄する。 */
-            (void)fprintf(stderr, "failed to build config path: exceeds PLATFORM_PATH_MAX\n");
+            (void)fprintf(stderr, "failed to build config path: exceeds buffer size\n");
+            cplat_free(tmpdir);
+            cplat_free(configpath);
             return EXIT_FAILURE;
         }
         else
         {
             configpath[0] = '\0';
         }
+
+        cplat_free(tmpdir);
     }
 
     /*
@@ -154,8 +177,11 @@ int main(int argc, char *argv[])
     {
         /* 診断の出力先がほかにないため、戻り値は明示的に破棄する。 */
         (void)fprintf(stderr, "error: failed to write stdout\n");
+        cplat_free(configpath);
         return EXIT_FAILURE;
     }
+
+    cplat_free(configpath);
 
     return EXIT_SUCCESS;
 }

@@ -20,6 +20,7 @@
 #include <cplat/base/error.h>
 #include <cplat/base/shared_lib_lifecycle.h>
 #include <cplat/crt/path.h>
+#include <cplat/crt/stdlib.h>
 #include <cplat/runtime/module.h>
 
 static int shutdown_completed = 0;
@@ -32,8 +33,19 @@ void onLoad(void)
     char basename[CPLAT_SYM_LOADER_NAME_MAX] = {0};
     char leafname[CPLAT_SYM_LOADER_NAME_MAX + sizeof("_extdef.jsonc")] = {0};
     cplat_error error;
+    char *tmpdir = NULL;
 
     CPLAT_DLLMAIN_INFO_MSG("base: onLoad called");
+
+    /* 長いパスを扱うため、設定ファイルのパスの領域をヒープに確保する。 */
+    sym_loader_configpath = (char *)cplat_malloc(SYM_LOADER_CONFIG_PATH_MAX);
+    if (sym_loader_configpath == NULL)
+    {
+        CPLAT_DLLMAIN_INFO_MSG("base: config path memory allocation failed; override disabled");
+        return;
+    }
+
+    sym_loader_configpath[0] = '\0';
 
     /*
      * 自モジュールのベース名に _extdef.jsonc を付け、一時ディレクトリ上の定義ファイル パスにする。
@@ -58,11 +70,15 @@ void onLoad(void)
         }
         else
         {
-            char tmpdir[PLATFORM_PATH_MAX];
-
-            if (cplat_path_get_temp_dir(tmpdir, sizeof(tmpdir), &error) == CPLAT_OK)
+            tmpdir = (char *)cplat_malloc(SYM_LOADER_CONFIG_PATH_MAX);
+            if (tmpdir == NULL)
             {
-                if (cplat_path_concat(sym_loader_configpath, sizeof(sym_loader_configpath), &error, tmpdir,
+                sym_loader_configpath[0] = '\0';
+                CPLAT_DLLMAIN_INFO_MSG("base: tmpdir memory allocation failed; override disabled");
+            }
+            else if (cplat_path_get_temp_dir(tmpdir, SYM_LOADER_CONFIG_PATH_MAX, &error) == CPLAT_OK)
+            {
+                if (cplat_path_concat(sym_loader_configpath, SYM_LOADER_CONFIG_PATH_MAX, &error, tmpdir,
                                       PLATFORM_PATH_SEP, leafname) != CPLAT_OK)
                 {
                     sym_loader_configpath[0] = '\0';
@@ -79,6 +95,8 @@ void onLoad(void)
                 sym_loader_configpath[0] = '\0';
                 CPLAT_DLLMAIN_INFO_MSG("base: temp dir unavailable; override disabled");
             }
+
+            cplat_free(tmpdir);
         }
     }
 
@@ -108,6 +126,10 @@ void onUnload(int process_terminating)
     /* Linux の destructor は onUnload(0) のみを渡し、Windows の process_terminating 相当の区別がないため参照しない。 */
     (void)process_terminating;
 #endif /* PLATFORM_WINDOWS */
+
+    /* onLoad で確保した設定ファイルのパスの領域を解放する。 */
+    cplat_free(sym_loader_configpath);
+    sym_loader_configpath = NULL;
 }
 
 /* Doxygen コメントは、宣言に記載 */

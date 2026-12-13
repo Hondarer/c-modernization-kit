@@ -32,6 +32,7 @@
 #include <cplat/clock/utc_time.h>
 #include <cplat/console/console.h>
 #include <cplat/crt/path.h>
+#include <cplat/crt/stdlib.h>
 #include <cplat/crt/unistd.h>
 #include <cplat/prompt/pinned_prompt.h>
 #include <cplat/runtime/process.h>
@@ -178,7 +179,7 @@ static char s_next_input[FILTER_SAMPLE_LINE_BUFFER_SIZE];
 #define FILTER_SAMPLE_SHARE_FILE_NAME "string-catalog-filter-sample.share"
 
 /** 共有メモリを識別するパスです。 */
-static char s_share_path[PLATFORM_PATH_MAX];
+static char *s_share_path = NULL;
 
 /**
  *  書き込み側どうしの排他です。読み取り側 (トレース出力) はロックを取りません。
@@ -668,7 +669,8 @@ int main(int argc, char *argv[])
     ret = open_share();
     if (ret != CPLAT_OK)
     {
-        (void)fprintf(stderr, "エラー: 共有メモリ %s を開けませんでした (結果コード=%d)。\n", s_share_path, ret);
+        (void)fprintf(stderr, "エラー: 共有メモリ %s を開けませんでした (結果コード=%d)。\n",
+                      s_share_path != NULL ? s_share_path : "", ret);
         result = EXIT_FAILURE;
         goto out_dispose_slot;
     }
@@ -2371,18 +2373,39 @@ static void command_language(cplat_pinned_prompt *screen, const char *arg)
 
 static int open_share(void)
 {
-    char temp_dir[PLATFORM_PATH_MAX];
+    char *temp_dir = NULL;
     int ret;
 
-    ret = cplat_path_get_temp_dir(temp_dir, sizeof(temp_dir), NULL);
+    s_share_path = (char *)cplat_malloc(PLATFORM_LONG_PATH_UTF8_MAX);
+    if (s_share_path == NULL)
+    {
+        return CPLAT_ERR_OUT_OF_MEMORY;
+    }
+
+    temp_dir = (char *)cplat_malloc(PLATFORM_LONG_PATH_UTF8_MAX);
+    if (temp_dir == NULL)
+    {
+        cplat_free(s_share_path);
+        s_share_path = NULL;
+        return CPLAT_ERR_OUT_OF_MEMORY;
+    }
+
+    ret = cplat_path_get_temp_dir(temp_dir, PLATFORM_LONG_PATH_UTF8_MAX, NULL);
     if (ret != CPLAT_OK)
     {
+        cplat_free(temp_dir);
+        cplat_free(s_share_path);
+        s_share_path = NULL;
         return ret;
     }
 
-    ret = cplat_path_join(s_share_path, sizeof(s_share_path), NULL, temp_dir, FILTER_SAMPLE_SHARE_FILE_NAME);
+    ret = cplat_path_join(s_share_path, PLATFORM_LONG_PATH_UTF8_MAX, NULL, temp_dir, FILTER_SAMPLE_SHARE_FILE_NAME);
+    cplat_free(temp_dir);
+
     if (ret != CPLAT_OK)
     {
+        cplat_free(s_share_path);
+        s_share_path = NULL;
         return ret;
     }
 
@@ -2399,6 +2422,12 @@ static int open_share(void)
                                        FILTER_SAMPLE_LINE_WIDTH, &s_reader_share);
     }
 
+    if (ret != CPLAT_OK)
+    {
+        cplat_free(s_share_path);
+        s_share_path = NULL;
+    }
+
     return ret;
 }
 
@@ -2409,6 +2438,8 @@ static void close_share(void)
     sample_filter_share_close(&s_reader_share);
     sample_filter_share_close(&s_writer_share);
     sample_filter_share_lock_dispose(&s_share_lock);
+    cplat_free(s_share_path);
+    s_share_path = NULL;
 }
 
 /* Doxygen コメントは、宣言に記載 */

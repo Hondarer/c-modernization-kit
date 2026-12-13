@@ -20,6 +20,7 @@
 #include <cplat/console/console.h>
 #include <cplat/crt/path.h>
 #include <cplat/crt/stdio.h>
+#include <cplat/crt/stdlib.h>
 #include <cplat/crt/string.h>
 #include <cplat/ipc/ipc.h>
 #include <cplat/runtime/process.h>
@@ -48,11 +49,11 @@ typedef struct pos_managed_child
 typedef struct pos_parent_state
 {
     pos_orch_config config;
-    char child_exe_path[PLATFORM_PATH_UTF8_MAX];
+    char *child_exe_path;
     char scope_arg[16];
     char backend_arg[16];
     char instance_arg[128];
-    char base_dir_arg[PLATFORM_PATH_UTF8_MAX];
+    char *base_dir_arg;
     pos_managed_child children[POS_ORCH_CHILD_COUNT];
     cplat_local_lock *lock;
     cplat_condvar *stop_cv;
@@ -279,11 +280,34 @@ int main(int argc, char *argv[])
     /* 子プロセスへ渡す引数は、収まらない場合に切り詰めず、エラーにする。 */
     if ((cplat_strcpy(state.scope_arg, sizeof(state.scope_arg), scope_str) != CPLAT_OK) ||
         (cplat_strcpy(state.backend_arg, sizeof(state.backend_arg), backend_str) != CPLAT_OK) ||
-        (cplat_strcpy(state.instance_arg, sizeof(state.instance_arg), instance_str) != CPLAT_OK) ||
-        ((base_dir != NULL) && (cplat_strcpy(state.base_dir_arg, sizeof(state.base_dir_arg), base_dir) != CPLAT_OK)))
+        (cplat_strcpy(state.instance_arg, sizeof(state.instance_arg), instance_str) != CPLAT_OK))
     {
-        (void)cplat_fprintf(stderr, "引数が長すぎます (--scope、--backend、--instance、--base-dir)。\n");
+        (void)cplat_fprintf(stderr, "引数が長すぎます (--scope、--backend、--instance)。\n");
         return 2;
+    }
+
+    /* base_dir_arg と child_exe_path は長いパスを扱うためヒープに確保する。 */
+    state.child_exe_path = (char *)cplat_malloc(PLATFORM_LONG_PATH_UTF8_MAX);
+    if (state.child_exe_path == NULL)
+    {
+        (void)cplat_fprintf(stderr, "メモリの確保に失敗しました。\n");
+        return 1;
+    }
+
+    state.child_exe_path[0] = '\0';
+
+    if (base_dir != NULL)
+    {
+        size_t base_dir_len = strlen(base_dir);
+        state.base_dir_arg = (char *)cplat_malloc(base_dir_len + 1U);
+        if (state.base_dir_arg == NULL)
+        {
+            cplat_free(state.child_exe_path);
+            (void)cplat_fprintf(stderr, "メモリの確保に失敗しました。\n");
+            return 1;
+        }
+
+        memcpy(state.base_dir_arg, base_dir, base_dir_len + 1U);
     }
 
     for (i = 0U; i < POS_ORCH_CHILD_COUNT; ++i)
@@ -292,16 +316,20 @@ int main(int argc, char *argv[])
         state.children[i].status.state = POS_CHILD_STATE_STOPPED;
     }
 
-    rc = resolve_child_executable_path(state.child_exe_path, sizeof(state.child_exe_path));
+    rc = resolve_child_executable_path(state.child_exe_path, PLATFORM_LONG_PATH_UTF8_MAX);
     if (rc != CPLAT_OK)
     {
         (void)cplat_fprintf(stderr, "orchestrator-child のパス解決に失敗しました (rc=%d)。\n", rc);
+        cplat_free(state.base_dir_arg);
+        cplat_free(state.child_exe_path);
         return 1;
     }
 
     if ((cplat_local_lock_create(&state.lock) != CPLAT_OK) || (cplat_condvar_create(&state.stop_cv) != CPLAT_OK))
     {
         (void)cplat_fprintf(stderr, "同期プリミティブの初期化に失敗しました。\n");
+        cplat_free(state.base_dir_arg);
+        cplat_free(state.child_exe_path);
         return 1;
     }
 
@@ -316,6 +344,8 @@ int main(int argc, char *argv[])
         (void)cplat_fprintf(stderr, "親 IPC サーバーの生成に失敗しました (rc=%d)。\n", rc);
         cplat_condvar_dispose(state.stop_cv);
         cplat_local_lock_dispose(state.lock);
+        cplat_free(state.base_dir_arg);
+        cplat_free(state.child_exe_path);
         return 1;
     }
 
@@ -331,6 +361,8 @@ int main(int argc, char *argv[])
         cplat_ipc_server_dispose(server);
         cplat_condvar_dispose(state.stop_cv);
         cplat_local_lock_dispose(state.lock);
+        cplat_free(state.base_dir_arg);
+        cplat_free(state.child_exe_path);
         return 1;
     }
 
@@ -375,6 +407,8 @@ int main(int argc, char *argv[])
     cplat_ipc_server_dispose(server);
     cplat_condvar_dispose(state.stop_cv);
     cplat_local_lock_dispose(state.lock);
+    cplat_free(state.base_dir_arg);
+    cplat_free(state.child_exe_path);
 
     return 0;
 }
@@ -383,27 +417,49 @@ int main(int argc, char *argv[])
 
 static int resolve_child_executable_path(char *path_out, size_t path_size)
 {
-    char self_path[PLATFORM_PATH_UTF8_MAX];
-    char dir_path[PLATFORM_PATH_UTF8_MAX];
+    char *self_path = NULL;
+    char *dir_path = NULL;
     int rc;
 
-    rc = cplat_process_get_executable_path(self_path, sizeof(self_path));
+    self_path = (char *)cplat_malloc(PLATFORM_LONG_PATH_UTF8_MAX);
+    if (self_path == NULL)
+    {
+        return CPLAT_ERR_OUT_OF_MEMORY;
+    }
+
+    dir_path = (char *)cplat_malloc(PLATFORM_LONG_PATH_UTF8_MAX);
+    if (dir_path == NULL)
+    {
+        cplat_free(self_path);
+        return CPLAT_ERR_OUT_OF_MEMORY;
+    }
+
+    rc = cplat_process_get_executable_path(self_path, PLATFORM_LONG_PATH_UTF8_MAX);
     if (rc != CPLAT_OK)
     {
+        cplat_free(dir_path);
+        cplat_free(self_path);
         return rc;
     }
 
-    rc = cplat_path_dirname(dir_path, sizeof(dir_path), NULL, self_path);
+    rc = cplat_path_dirname(dir_path, PLATFORM_LONG_PATH_UTF8_MAX, NULL, self_path);
     if (rc != CPLAT_OK)
     {
+        cplat_free(dir_path);
+        cplat_free(self_path);
         return rc;
     }
 
 #if defined(PLATFORM_WINDOWS)
-    return cplat_path_join(path_out, path_size, NULL, dir_path, "orchestrator-child.exe");
+    rc = cplat_path_join(path_out, path_size, NULL, dir_path, "orchestrator-child.exe");
 #else
-    return cplat_path_join(path_out, path_size, NULL, dir_path, "orchestrator-child");
+    rc = cplat_path_join(path_out, path_size, NULL, dir_path, "orchestrator-child");
 #endif /* PLATFORM_ */
+
+    cplat_free(dir_path);
+    cplat_free(self_path);
+
+    return rc;
 }
 
 /* Doxygen コメントは、宣言に記載 */
@@ -625,7 +681,7 @@ static int start_child(pos_parent_state *state, uint32_t child_id, pos_child_sta
         argv_buf[argc_idx++] = opt_backend;
         argv_buf[argc_idx++] = state->backend_arg;
 
-        if (state->base_dir_arg[0] != '\0')
+        if ((state->base_dir_arg != NULL) && (state->base_dir_arg[0] != '\0'))
         {
             argv_buf[argc_idx++] = opt_base_dir;
             argv_buf[argc_idx++] = state->base_dir_arg;

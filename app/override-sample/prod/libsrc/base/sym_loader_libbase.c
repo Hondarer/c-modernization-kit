@@ -20,7 +20,7 @@
 
 /* Doxygen コメントは、宣言に記載 */
 
-char sym_loader_configpath[SYM_LOADER_CONFIG_PATH_MAX] = {0};
+char *sym_loader_configpath = NULL;
 
 /*
  * --- 差し替え可能な各関数のアクセス用オブジェクトとアクセス用ポインターの設定 ---
@@ -61,7 +61,7 @@ int base_sym_loader_info(void)
      * 失敗は標準出力のストリームに残り、呼び出し元のコマンドが終了の直前にまとめて検査するため、
      * 戻り値は明示的に破棄する。
      */
-    (void)printf("- configpath: %s\n", sym_loader_configpath);
+    (void)printf("- configpath: %s\n", sym_loader_configpath != NULL ? sym_loader_configpath : "");
     ret = cplat_sym_loader_info(fobj_array_libbase, fobj_length_libbase);
     if (ret != CPLAT_OK)
     {

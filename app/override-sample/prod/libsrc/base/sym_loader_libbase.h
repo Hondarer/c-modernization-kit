@@ -40,11 +40,11 @@ extern "C"
     /** sym_loader に設定するポインター配列の要素数です。 */
     extern const size_t fobj_length_libbase;
 
-/** sym_loader 設定ファイルのパス長 [byte] (終端 '\0' を含む) */
-#define SYM_LOADER_CONFIG_PATH_MAX PLATFORM_PATH_MAX
+/** sym_loader 設定ファイルのパス長 [byte] (終端 '\0' を含む)。長いパスを扱うためヒープに確保する。 */
+#define SYM_LOADER_CONFIG_PATH_MAX PLATFORM_LONG_PATH_UTF8_MAX
 
-    /** sym_loader 設定ファイルのパスです。 */
-    extern char sym_loader_configpath[SYM_LOADER_CONFIG_PATH_MAX];
+    /** sym_loader 設定ファイルのパスです。ヒープに確保した領域へのポインターです。 */
+    extern char *sym_loader_configpath;
 
 #ifdef __cplusplus
 }

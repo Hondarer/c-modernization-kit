@@ -26,8 +26,11 @@ namespace
 /** 定義ファイルのパスへ、空でないことが分かる値を入れます。 */
 void fill_configpath(void)
 {
-    std::memset(sym_loader_configpath, 0, sizeof(sym_loader_configpath));
-    std::memcpy(sym_loader_configpath, "previous", sizeof("previous"));
+    if (sym_loader_configpath != nullptr)
+    {
+        std::memset(sym_loader_configpath, 0, PLATFORM_LONG_PATH_UTF8_MAX);
+        std::memcpy(sym_loader_configpath, "previous", sizeof("previous"));
+    }
 }
 
 /** ロード時の診断の出力を有効にした状態の cplat_getenv() です。 */
