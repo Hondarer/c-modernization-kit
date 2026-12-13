@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-13 11:40:13 JST
+最終更新日時: 2026-12-13 22:41:04 JST
 最終更新エージェント: claude code (親セッション c-mod-main-wsl)
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧は、この文書の「棚卸しした残課題一覧のファイル」の表の F01 から F17 です。いずれも削除されている場合があります。
@@ -54,9 +54,9 @@
     - ✅ 4.6. 順序の先頭の案件 (P01 testfw の署名のメモリとテスト用ポート) の全体管理文書と検討用 Markdown の作成 (`framework/testfw/docs/prompts/current/261211-testfw-signature-memory-overview.md` ほか。調査は kiro-cli (auto))
     - 🔁️ 4.7. 推進計画の各案件の対策の推進と完了 (各案件の進行は、それぞれの全体管理文書で管理する)
         - ✅ 4.7.1. P01 testfw の署名のメモリとテスト用ポート (`261211-testfw-signature-memory`)。作業 4 まで完了。第 3 ゲートは全案件の完了時にまとめて提示
-        - 🔁️ 4.7.2. P02 CI の時間とビルドの予算 (`261211-ci-windows-job-time`)。段階 2 の実装を実施中
+        - 🔁️ 4.7.2. P02 CI の時間とビルドの予算 (`261211-ci-windows-job-time`)。段階 3 の試行 (CI 3 回の測定) を実施中。3 回目の Windows のジョブの完了後に判定 (`app/general/docs/prompts/current/261211-ci-windows-job-time-overview.md`)
         - ✅ 4.7.3. P03 cplat の欠陥の疑いと小さな修正 (`261212-cplat-defect-suspects`)。作業 4 まで完了 (cplat b51dbc46 ほか、Linux と Windows で確認)。第 3 ゲートは全案件の完了時にまとめて提示
-        - 🔁️ 4.7.4. P04 Windows の長いパス (`windows-long-path-cplat`)。最終仕様を承認済み (2026-12-13 09:29)。段階 0 から 2 は完了、段階 3 は Windows での確認中。段階 4 から 11 は未着手 (`app/cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`)
+        - 🔁️ 4.7.4. P04 Windows の長いパス (`windows-long-path-cplat`)。前提合意版 7 を承認済み。段階 0 から 7 と段階 9 は完了、段階 10 (Windows の一般ユーザーでの確認と CI) を実施中。段階 8 は porter の packet-trace の案件の後、段階 11 は test-bed での確認でユーザーへの確認が先に要る (`app/cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`)
         - ✅ 4.7.5. P05 空白を含む場所での OpenSSL のビルド (`openssl-path-space-build`)。作業 4 まで完了。第 3 ゲートは全案件の完了時にまとめて提示 (`framework/makefw/docs/prompts/current/261213-openssl-path-space-build-overview.md`)
         - ⏸️ 4.7.6. P06 から P18 (推進計画の順序と並行の想定に従い、着手時に子項目を追加する)
     - ⏸️ 4.8. 作成・更新した Markdown の機械的検証 (`text_style_jp.py --dry-run` と `--in-place`)
