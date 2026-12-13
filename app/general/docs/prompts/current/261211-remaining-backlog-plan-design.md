@@ -44,20 +44,20 @@
 | F01 | `app/cplat/docs/prompts/current/261130-cplat-account-session-backlog.md` |
 | F02 | `app/cplat/docs/prompts/current/261201-clock-time-types-followup-backlog.md` |
 | F03 | `app/cplat/docs/prompts/current/261203-past-backlog-inventory-backlog.md` |
-| F04 | `app/cplat/docs/prompts/current/261204-managed-system-backlog.md` |
-| F05 | `app/cplat/docs/prompts/current/261205-service-dispatcher-testfw-mock-backlog.md` |
+| F04 | `app/cplat/docs/prompts/past/261204-managed-system-backlog.md` |
+| F05 | `app/cplat/docs/prompts/past/261205-service-dispatcher-testfw-mock-backlog.md` |
 | F06 | `app/cplat/docs/prompts/current/261205-systemd-live-verification-backlog.md` |
 | F07 | `app/general/docs/prompts/current/261203-past-backlog-inventory-backlog.md` |
 | F08 | `app/general/docs/prompts/current/261205-test-hang-and-bin-test-skip-backlog.md` |
 | F09 | `app/general/docs/prompts/current/261205-test-tag-placement-backlog.md` |
 | F10 | `app/porter/docs/prompts/current/261203-past-backlog-inventory-backlog.md` |
 | F11 | `app/porter/docs/prompts/current/261205-porter-test-diagnostics-backlog.md` |
-| F12 | `app/porter/docs/prompts/current/261209-porter-bidir-connect-race-backlog.md` |
+| F12 | `app/porter/docs/prompts/past/261209-porter-bidir-connect-race-backlog.md` |
 | F13 | `app/process-orchestration-sample/docs/prompts/current/261205-process-orchestration-sample-backlog-phase3-backlog.md` |
 | F14 | `framework/doxyfw/docs/prompts/current/261203-past-backlog-inventory-backlog.md` |
 | F15 | `framework/makefw/docs/prompts/current/261203-past-backlog-inventory-backlog.md` |
 | F16 | `framework/makefw/docs/prompts/current/261205-makefw-windows-long-path-remaining-backlog.md` |
-| F17 | `framework/makefw/docs/prompts/current/261205-path-space-doc-alignment-remaining-backlog.md` |
+| F17 | `framework/makefw/docs/prompts/past/261205-path-space-doc-alignment-remaining-backlog.md` |
 
 ## 70 件の割り当て
 

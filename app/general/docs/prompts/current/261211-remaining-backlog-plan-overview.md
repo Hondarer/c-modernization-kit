@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-13 22:41:04 JST
+最終更新日時: 2026-12-13 23:26:26 JST
 最終更新エージェント: claude code (親セッション c-mod-main-wsl)
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧は、この文書の「棚卸しした残課題一覧のファイル」の表の F01 から F17 です。いずれも削除されている場合があります。
@@ -53,11 +53,11 @@
     - ✅ 4.5. past の残課題一覧の状態の表記の揺れの統一 (7 ファイルの 9 行) と、整理状態の「整理済み」への更新 (2 ファイル) (LADR-005)
     - ✅ 4.6. 順序の先頭の案件 (P01 testfw の署名のメモリとテスト用ポート) の全体管理文書と検討用 Markdown の作成 (`framework/testfw/docs/prompts/current/261211-testfw-signature-memory-overview.md` ほか。調査は kiro-cli (auto))
     - 🔁️ 4.7. 推進計画の各案件の対策の推進と完了 (各案件の進行は、それぞれの全体管理文書で管理する)
-        - ✅ 4.7.1. P01 testfw の署名のメモリとテスト用ポート (`261211-testfw-signature-memory`)。作業 4 まで完了。第 3 ゲートは全案件の完了時にまとめて提示
+        - ✅ 4.7.1. P01 testfw の署名のメモリとテスト用ポート (`261211-testfw-signature-memory`)。作業 4 まで完了。2026-12-13 23:26 に成果物の承認を受領し完了
         - 🔁️ 4.7.2. P02 CI の時間とビルドの予算 (`261211-ci-windows-job-time`)。段階 3 の試行 (CI 3 回の測定) を実施中。3 回目の Windows のジョブの完了後に判定 (`app/general/docs/prompts/current/261211-ci-windows-job-time-overview.md`)
-        - ✅ 4.7.3. P03 cplat の欠陥の疑いと小さな修正 (`261212-cplat-defect-suspects`)。作業 4 まで完了 (cplat b51dbc46 ほか、Linux と Windows で確認)。第 3 ゲートは全案件の完了時にまとめて提示
+        - ✅ 4.7.3. P03 cplat の欠陥の疑いと小さな修正 (`261212-cplat-defect-suspects`)。作業 4 まで完了 (cplat b51dbc46 ほか、Linux と Windows で確認)。2026-12-13 23:26 に成果物の承認を受領し完了
         - 🔁️ 4.7.4. P04 Windows の長いパス (`windows-long-path-cplat`)。前提合意版 7 を承認済み。段階 0 から 7 と段階 9 は完了、段階 10 (Windows の一般ユーザーでの確認と CI) を実施中。段階 8 は porter の packet-trace の案件の後、段階 11 は test-bed での確認でユーザーへの確認が先に要る (`app/cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`)
-        - ✅ 4.7.5. P05 空白を含む場所での OpenSSL のビルド (`openssl-path-space-build`)。作業 4 まで完了。第 3 ゲートは全案件の完了時にまとめて提示 (`framework/makefw/docs/prompts/current/261213-openssl-path-space-build-overview.md`)
+        - ✅ 4.7.5. P05 空白を含む場所での OpenSSL のビルド (`openssl-path-space-build`)。作業 4 まで完了。2026-12-13 23:26 に成果物の承認を受領し完了 (`framework/makefw/docs/prompts/past/261213-openssl-path-space-build-overview.md`)
         - ⏸️ 4.7.6. P06 から P18 (推進計画の順序と並行の想定に従い、着手時に子項目を追加する)
     - ⏸️ 4.8. 作成・更新した Markdown の機械的検証 (`text_style_jp.py --dry-run` と `--in-place`)
     - ⏸️ 4.9. 受入条件への適合確認
@@ -95,20 +95,20 @@ current の 17 ファイルです。上流の案件はすべて第 3 ゲート�
 | F01 | [cplat 261130-cplat-account-session](../../../../cplat/docs/prompts/current/261130-cplat-account-session-backlog.md) | 完了 (2026-12-04)。作業 WBS の 4.1 が ⚠️ のまま | 3 | 2 |
 | F02 | [cplat 261201-clock-time-types-followup](../../../../cplat/docs/prompts/current/261201-clock-time-types-followup-backlog.md) | 完了 (2026-12-04) | 3 | 2 |
 | F03 | [cplat 261203-past-backlog-inventory](../../../../cplat/docs/prompts/current/261203-past-backlog-inventory-backlog.md) | 棚卸しの記録 (上流の案件なし) | 1 | 1 |
-| F04 | [cplat 261204-managed-system](../../../../cplat/docs/prompts/current/261204-managed-system-backlog.md) | 完了 | 2 | 2 |
-| F05 | [cplat 261205-service-dispatcher-testfw-mock](../../../../cplat/docs/prompts/current/261205-service-dispatcher-testfw-mock-backlog.md) | 完了 | 1 | 1 |
+| F04 | [cplat 261204-managed-system](../../../../cplat/docs/prompts/past/261204-managed-system-backlog.md) | 完了 | 2 | 2 |
+| F05 | [cplat 261205-service-dispatcher-testfw-mock](../../../../cplat/docs/prompts/past/261205-service-dispatcher-testfw-mock-backlog.md) | 完了 | 1 | 1 |
 | F06 | [cplat 261205-systemd-live-verification](../../../../cplat/docs/prompts/current/261205-systemd-live-verification-backlog.md) | 完了 | 4 | 4 |
 | F07 | [general 261203-past-backlog-inventory](261203-past-backlog-inventory-backlog.md) | 棚卸しの記録 (上流の案件なし) | 27 | 18 |
 | F08 | [general 261205-test-hang-and-bin-test-skip](261205-test-hang-and-bin-test-skip-backlog.md) | 完了 | 1 | 1 |
 | F09 | [general 261205-test-tag-placement](261205-test-tag-placement-backlog.md) | 完了 | 3 | 3 |
 | F10 | [porter 261203-past-backlog-inventory](../../../../porter/docs/prompts/current/261203-past-backlog-inventory-backlog.md) | 棚卸しの記録 (上流の案件なし) | 12 | 11 |
 | F11 | [porter 261205-porter-test-diagnostics](../../../../porter/docs/prompts/current/261205-porter-test-diagnostics-backlog.md) | 完了 | 7 | 6 |
-| F12 | [porter 261209-porter-bidir-connect-race](../../../../porter/docs/prompts/current/261209-porter-bidir-connect-race-backlog.md) | 完了 (2026-12-09) | 1 | 1 |
+| F12 | [porter 261209-porter-bidir-connect-race](../../../../porter/docs/prompts/past/261209-porter-bidir-connect-race-backlog.md) | 完了 (2026-12-09) | 1 | 1 |
 | F13 | [pos 261205-process-orchestration-sample-backlog-phase3](../../../../process-orchestration-sample/docs/prompts/current/261205-process-orchestration-sample-backlog-phase3-backlog.md) | 完了 | 11 | 11 |
 | F14 | [doxyfw 261203-past-backlog-inventory](../../../../../framework/doxyfw/docs/prompts/current/261203-past-backlog-inventory-backlog.md) | 棚卸しの記録 (上流の案件なし) | 4 | 4 |
 | F15 | [makefw 261203-past-backlog-inventory](../../../../../framework/makefw/docs/prompts/current/261203-past-backlog-inventory-backlog.md) | 棚卸しの記録 (上流の案件なし) | 1 | 1 |
 | F16 | [makefw 261205-makefw-windows-long-path-remaining](../../../../../framework/makefw/docs/prompts/current/261205-makefw-windows-long-path-remaining-backlog.md) | 転記の記録 (上流の案件は past) | 1 | 1 |
-| F17 | [makefw 261205-path-space-doc-alignment-remaining](../../../../../framework/makefw/docs/prompts/current/261205-path-space-doc-alignment-remaining-backlog.md) | 転記の記録 (上流の案件は past) | 1 | 1 |
+| F17 | [makefw 261205-path-space-doc-alignment-remaining](../../../../../framework/makefw/docs/prompts/past/261205-path-space-doc-alignment-remaining-backlog.md) | 転記の記録 (上流の案件は past) | 1 | 1 |
 
 依頼で確認の対象に挙げられた `app/general` の 2 案件 (F08 の `261205-test-hang-and-bin-test-skip` と F09 の `261205-test-tag-placement`) は、全体管理文書の状態が「完了 (第 3 ゲートで成果物を承認)」で、作業 WBS はすべて ✅ です。進行中の作業はなく、残っているのは残課題 (F08 に 1 件、F09 に 3 件) だけです。
 
@@ -348,6 +348,8 @@ current の 17 ファイルです。上流の案件はすべて第 3 ゲート�
 | 2026-12-13 08:26 | P04 の範囲の変更 | P04 の Q-017 の回答 (testfw の mock の追加を含める) により、P04 の変更するリポジトリに `framework/testfw` が加わります。最終仕様の規則により、testfw を変更している間は、テストを実行するほかの案件 (P05 を含む) と並行させません |
 | 2026-12-13 08:38 | P05 の作業の完了 | Linux と Windows で、空白を含む配置先での OpenSSL のビルドとテストが成功しました。第 3 ゲートは全案件の完了時にまとめて提示します |
 | 2026-12-13 08:38 | P04 の範囲と後続の案件の扱い | P04 の Q-023 の回答で、変更するリポジトリに `app/override-sample`、`app/process-orchestration-sample`、`app/string-catalog-sample` が加わります。Q-033 の回答で、P04 の一般ユーザーの環境での確認と CI が済んだ時点で P06 を始めてよく、P04 は検証機 (Hyper-V の VM) での確認が済むまで完了にしません |
+| 2026-12-13 23:26 | P01、P03、P05 と Doxygen の棚卸しの承認 | ユーザーの指示 (「P01,03,05,公開ヘッダーの Doxygen の棚卸し は承認。pastに移せる案件はpastに移動して。」) で、4 案件の成果物が承認されました |
+| 2026-12-13 23:27 | 完了した案件の past への移動 | 残課題がすべて対策済みか移管済みの案件 (P05、F04、F05、F12、F17) を past へ移し、参照のパスを改めました。P01、P03、Doxygen の棚卸しは未着手の残課題 (12 件) が残るため current に置いたままです |
 
 ## 反映と検証の記録
 

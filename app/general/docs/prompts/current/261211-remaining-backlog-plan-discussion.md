@@ -207,7 +207,7 @@ F10 の BL-012 (porter-bench の p7 が接続・登録で失敗することが�
 **Context**
 
 - **経緯と背景**: F10 の BL-012 の状態は「対応中 (継続案件 261205-porter-test-diagnostics)」です。その継続案件で原因が特定され (サーバー側のピアが CONNECTED になる前に届いた登録の DATA が破棄される)、同案件の BL-004 として記録されました。BL-004 は継続案件 `261209-porter-bidir-connect-race` で「対策済み」になっています。
-- **根拠資料**: `app/porter/docs/prompts/current/261209-porter-bidir-connect-race-overview.md` は、porter のコミット `71db979` の後に、p7 の起動 350 回 (5 つの並び × 50 回) が Linux と Windows の両方で失敗 0 だったと記録しています (受入条件 AC-04 は合格。変更前は Windows で 15% から 20% が失敗)。
+- **根拠資料**: `app/porter/docs/prompts/past/261209-porter-bidir-connect-race-overview.md` は、porter のコミット `71db979` の後に、p7 の起動 350 回 (5 つの並び × 50 回) が Linux と Windows の両方で失敗 0 だったと記録しています (受入条件 AC-04 は合格。変更前は Windows で 15% から 20% が失敗)。
 - **判断の影響**: F10 の BL-012 の状態と「継続作業での経緯と対処」には、この結果が反映されていません。状態を確定しないと、まとまり J の件数に数えられ続けます。
 
 **Answer**
