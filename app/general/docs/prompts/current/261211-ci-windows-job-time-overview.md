@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-13 07:52:09 JST
+最終更新日時: 2026-12-13 18:31:47 JST
 最終更新エージェント: claude code (Opus 5.5、セッション c-mod-main-wsl)
 稼働 OS: Linux (WSL)
 上流文書: 推進計画 `261211-remaining-backlog-plan-overview.md` (案件 P02)。対策元の残課題一覧 `261205-test-hang-and-bin-test-skip-backlog.md` の BL-001、`261203-past-backlog-inventory-backlog.md` の BL-008 と BL-016。削除されている場合があります。
@@ -53,7 +53,7 @@
         - ✅ 4.2.6. 資源の採取へのリージョンと CPU の型番の追加 (`ci.yml`)。Linux は `/proc/cpuinfo` と Azure のインスタンス メタデータ サービス、Windows は `Win32_Processor` と同じサービスから得て、得られない場合は「不明」とする。YAML の構文とローカルでの不明の表示は確認済み。未確認: CI で値が出ること (4.3 の最初の CI の実行のログで確かめる)。CI (実行 48910997108) で 4 ジョブとも値を記録できることを確認 (Windows: AMD EPYC 7763、eastus。ol10: Intel Xeon Platinum 8573C、centralus。ol9: AMD EPYC 9V74、westus2。ol8: AMD EPYC 7763、eastus。いずれも論理 CPU 4)
     - 🔁️ 4.3. 変更後の測定と比較 (段階 3)
         - ✅ 4.3.1. 変更後の 5 回の実行の分析と、目標の判定 ([Q-027](261211-ci-windows-job-time-discussion.md#q-027-遅いランナーでの超過と目標の判定) で目標は満たさないと判定)
-        - 🔁️ 4.3.2. Windows の Build の `MAKEFW_CPU_BUDGET` を 12 にする変更 (`.github/workflows/ci.yml`。[Q-026](261211-ci-windows-job-time-discussion.md#q-026-予算を-12-に上げる試行の範囲)) と、試行後の 3 回の CI (1 回目: 実行 49036872833、70240507) ← **CURRENT**
+        - 🔁️ 4.3.2. Windows の Build の `MAKEFW_CPU_BUDGET` を 12 にする変更 (`.github/workflows/ci.yml`。[Q-026](261211-ci-windows-job-time-discussion.md#q-026-予算を-12-に上げる試行の範囲)) と、試行後の 3 回の CI (1 回目: 実行 49036872833、70240507、ランナーとの通信断で再実行中。2 回目: 実行 49039254489、d77f2a2b、成功。Windows のジョブ 278 分) ← **CURRENT**
         - ⏸️ 4.3.3. 試行後の 3 回の傾向の比較と判定 (300 分を超えても 360 分以内なら受け入れる)
     - ⏸️ 4.4. 正本ドキュメントへの永続的知見の反映 (`framework/makefw/docs/build-configurations.md` など)
     - ⏸️ 4.5. 機械的検証と受入条件への適合確認、対策元の残課題一覧の状態の更新
@@ -202,3 +202,4 @@
 - 2026-12-13 07:41: 5 回目の実行 48997523675 (cdac5f7e) が成功で完了しました。ジョブの合計は Windows 334 分、ol8 249 分、ol9 183 分、ol10 150 分で、Windows が 300 分を超えました。Windows の指標 (変更していない 4 app の合計) は 23.1 分の遅いランナーで、相対時間はジョブ全体 14.5、porter 3.5 と改善を保っています。直近の 3 回で判定する Q-025 の前提が変わったため取り下げ、Q-027 を追加しました (版 13)。
 - 2026-12-13 07:52: Q-026 と Q-027 の回答 (07:48:09 保存、どちらも A) を記録しました。Q-027 の補足により、試行後の 3 回は 300 分を超えても 360 分以内なら受け入れます (LADR-008)。最終仕様の「Windows は `-j6`、`/MP2`」は `_parallel.mk` の計算と合わず、予算 12 では単独の make で `-j5`、`/MP1` になることを確かめました。`ci.yml` の Windows の Build の予算を 12 に変えました。
 - 2026-12-13 07:53: ルートの 70240507 を push し、試行後の 1 回目の CI (実行 49036872833) が始まりました。
+- 2026-12-13 18:31: 試行後の 2 回目 (実行 49039254489、d77f2a2b、予算 12 を含む) が成功で完了しました。Windows のジョブは、ランナーとの通信断による 2 回の失敗の後、3 回目の試行 (04:48 から 09:26 UTC、278 分) で成功しました。Build は 200 分、Run tests は 50 分で、360 分以内です。C1060 は 0 回、警告の成果物 (`*-warns`) はありません。Linux は ol8 214 分、ol9 266 分、ol10 160 分 (1 回目の試行の値) です。
