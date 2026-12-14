@@ -647,8 +647,11 @@ jobs:
       - name: Build
         env:
           # build-and-test-linux の Build ステップより大きい予算にする。
-          # Windows のビルドの時間帯は CPU 使用率の平均が 80% 未満で、空きメモリにも余裕があるため、
-          # 12 にしてコンパイルの予算を 4 から 6 に増やす (単独の make では -j5、/MP は 1)。
+          # ランナーは 4 論理 CPU、メモリ 16 GB で、予算 8 ではビルドの時間帯の CPU 使用率の平均が 80% 未満、
+          # 空きメモリの最小が 2 GB 以上、C1060 (コンパイラのヒープ不足) が 0 回だった。
+          # このため 12 にしてコンパイルの予算を 4 から 6 に増やす (単独の make では -j5、/MP は 1)。
+          # 予算 12 でもジョブは上限の 360 分に収まり、C1060 は 0 回である。
+          # see: framework/makefw/docs/build-configurations.md (並列ビルド)
           MAKEFW_CPU_BUDGET: "12"
           # ワークスペース内の app はすべて既定の RelWithDebInfo / shared (md) でリンクするため、
           # testfw も md のみをビルドし、未使用の mdd / mt / mtd のビルドを省く。
