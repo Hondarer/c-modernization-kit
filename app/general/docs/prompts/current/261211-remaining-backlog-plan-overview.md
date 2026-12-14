@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-13 23:35:55 JST
+最終更新日時: 2026-12-14 17:10:19 JST
 最終更新エージェント: claude code (親セッション c-mod-main-wsl)
 稼働 OS: Linux (WSL)
 上流文書: 対策元の残課題一覧は、この文書の「棚卸しした残課題一覧のファイル」の表の F01 から F17 です。いずれも削除されている場合があります。
@@ -54,9 +54,9 @@
     - ✅ 4.6. 順序の先頭の案件 (P01 testfw の署名のメモリとテスト用ポート) の全体管理文書と検討用 Markdown の作成 (`framework/testfw/docs/prompts/current/261211-testfw-signature-memory-overview.md` ほか。調査は kiro-cli (auto))
     - 🔁️ 4.7. 推進計画の各案件の対策の推進と完了 (各案件の進行は、それぞれの全体管理文書で管理する)
         - ✅ 4.7.1. P01 testfw の署名のメモリとテスト用ポート (`261211-testfw-signature-memory`)。作業 4 まで完了。2026-12-13 23:26 に成果物の承認を受領し完了
-        - 🔁️ 4.7.2. P02 CI の時間とビルドの予算 (`261211-ci-windows-job-time`)。段階 3 の試行を完了 (Windows のジョブは 3 回とも 360 分以内で、予算 12 を受け入れ)。次は正本への反映 (4.4) (`app/general/docs/prompts/current/261211-ci-windows-job-time-overview.md`)
+        - 🔁️ 4.7.2. P02 CI の時間とビルドの予算 (`261211-ci-windows-job-time`)。作業 4 まで完了 (予算 12 を受け入れ、`ci.yml` に根拠を記載、対策元の 3 件を対応済み、残課題 2 件を整理)。第 3 ゲート待ち (`app/general/docs/prompts/current/261211-ci-windows-job-time-overview.md`)
         - ✅ 4.7.3. P03 cplat の欠陥の疑いと小さな修正 (`261212-cplat-defect-suspects`)。作業 4 まで完了 (cplat b51dbc46 ほか、Linux と Windows で確認)。2026-12-13 23:26 に成果物の承認を受領し完了
-        - 🔁️ 4.7.4. P04 Windows の長いパス (`windows-long-path-cplat`)。前提合意版 7 を承認済み。段階 0 から 7 と段階 9 は完了、段階 10 (Windows の一般ユーザーでの確認と CI) を実施中。段階 8 は porter の packet-trace の案件の後、段階 11 は test-bed での確認でユーザーへの確認が先に要る (`app/cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`)
+        - 🔁️ 4.7.4. P04 Windows の長いパス (`windows-long-path-cplat`)。前提合意版 7 を承認済み。段階 0 から 7 と段階 9 は完了、段階 10 は porter の行を除き完了 (長い TMP の対策を含む。CI 49206141673 が成功)。段階 8 は porter の packet-trace の案件の後、段階 11 は test-bed での確認でユーザーへの確認が先に要る (`app/cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`)
         - ✅ 4.7.5. P05 空白を含む場所での OpenSSL のビルド (`openssl-path-space-build`)。作業 4 まで完了。2026-12-13 23:26 に成果物の承認を受領し完了 (`framework/makefw/docs/prompts/past/261213-openssl-path-space-build-overview.md`)
         - ⏸️ 4.7.6. P06 から P18 (推進計画の順序と並行の想定に従い、着手時に子項目を追加する)
     - ⏸️ 4.8. 作成・更新した Markdown の機械的検証 (`text_style_jp.py --dry-run` と `--in-place`)
@@ -351,6 +351,7 @@ current の 17 ファイルです。上流の案件はすべて第 3 ゲート�
 | 2026-12-13 23:26 | P01、P03、P05 と Doxygen の棚卸しの承認 | ユーザーの指示 (「P01,03,05,公開ヘッダーの Doxygen の棚卸し は承認。pastに移せる案件はpastに移動して。」) で、4 案件の成果物が承認されました |
 | 2026-12-13 23:27 | 完了した案件の past への移動 | 残課題がすべて対策済みか移管済みの案件 (P05、F04、F05、F12、F17) を past へ移し、参照のパスを改めました。P01、P03、Doxygen の棚卸しは未着手の残課題 (12 件) が残るため current に置いたままです |
 | 2026-12-13 23:35 | 承認済みの 3 案件の残課題の扱い | ユーザーの指示 (「推進計画の見直しで案件に割り当てるまで、3 案件を current に残す」) で、P01、P03、Doxygen の棚卸しの未着手の残課題 (12 件) は、推進計画の見直しで案件に割り当てるまで、各案件の残課題一覧に置き、3 案件は current に残します |
+| 2026-12-14 17:10 | P02 の作業 4 の完了と P04 の段階 10 | P02 は作業 4 まで完了し、第 3 ゲート待ちです。P04 は長い TMP の対策が Windows と CI で確認でき、段階 10 は porter の行だけが残ります |
 
 ## 反映と検証の記録
 
