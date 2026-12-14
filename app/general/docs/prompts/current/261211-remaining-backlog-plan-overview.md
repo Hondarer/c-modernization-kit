@@ -54,7 +54,7 @@
     - ✅ 4.6. 順序の先頭の案件 (P01 testfw の署名のメモリとテスト用ポート) の全体管理文書と検討用 Markdown の作成 (`framework/testfw/docs/prompts/current/261211-testfw-signature-memory-overview.md` ほか。調査は kiro-cli (auto))
     - 🔁️ 4.7. 推進計画の各案件の対策の推進と完了 (各案件の進行は、それぞれの全体管理文書で管理する)
         - ✅ 4.7.1. P01 testfw の署名のメモリとテスト用ポート (`261211-testfw-signature-memory`)。作業 4 まで完了。2026-12-13 23:26 に成果物の承認を受領し完了
-        - 🔁️ 4.7.2. P02 CI の時間とビルドの予算 (`261211-ci-windows-job-time`)。段階 3 の試行 (CI 3 回の測定) を実施中。3 回目の Windows のジョブの完了後に判定 (`app/general/docs/prompts/current/261211-ci-windows-job-time-overview.md`)
+        - 🔁️ 4.7.2. P02 CI の時間とビルドの予算 (`261211-ci-windows-job-time`)。段階 3 の試行を完了 (Windows のジョブは 3 回とも 360 分以内で、予算 12 を受け入れ)。次は正本への反映 (4.4) (`app/general/docs/prompts/current/261211-ci-windows-job-time-overview.md`)
         - ✅ 4.7.3. P03 cplat の欠陥の疑いと小さな修正 (`261212-cplat-defect-suspects`)。作業 4 まで完了 (cplat b51dbc46 ほか、Linux と Windows で確認)。2026-12-13 23:26 に成果物の承認を受領し完了
         - 🔁️ 4.7.4. P04 Windows の長いパス (`windows-long-path-cplat`)。前提合意版 7 を承認済み。段階 0 から 7 と段階 9 は完了、段階 10 (Windows の一般ユーザーでの確認と CI) を実施中。段階 8 は porter の packet-trace の案件の後、段階 11 は test-bed での確認でユーザーへの確認が先に要る (`app/cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`)
         - ✅ 4.7.5. P05 空白を含む場所での OpenSSL のビルド (`openssl-path-space-build`)。作業 4 まで完了。2026-12-13 23:26 に成果物の承認を受領し完了 (`framework/makefw/docs/prompts/past/261213-openssl-path-space-build-overview.md`)
