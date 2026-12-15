@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 検討用 Markdown (discussion)
-最終更新日時: 2026-12-15 21:57:31 JST
+最終更新日時: 2026-12-15 22:17:28 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261215-char-array-size-overview.md` (削除あり)
@@ -1669,3 +1669,534 @@ MultiByteToWideChar(CP_UTF8, 0, src, -1, name, (int)CPLAT_ARRAY_COUNT(name));
 **Related**
 
 [Q-019](#q-019-大きさを表す引数の名前)、[Q-023](#q-023-配列の要素数を求めるマクロ)
+
+### Q-026 付録 A の新しい名前の一覧
+
+**Status**
+
+未回答
+
+**Question**
+
+最終仕様の付録 A と付録 B に示した、定数の新しい名前 (改名 144 件、新設 35 件) を、この一覧のとおりに採用してよいですか。
+
+**Context**
+
+- **経緯と背景**: これまでの決定は、名前の末尾の語 (`_SIZE`、`_LEN`、`_MAX_LEN`、`_WCHAR_COUNT` など) と、「容量は入れるものを表す名詞 + `_SIZE`」という形を定めています ([Q-002](#q-002-容量を表す定数の末尾の語)、[Q-006](#q-006-ワイド文字の配列の容量の表し方)、[Q-020](#q-020-ワイド文字の長さの末尾))。個々の定数で、どの名詞を選ぶかは決まっていません。これまでの Q に出てきた新しい名前は、すべて例です。  
+  最終仕様の一覧は、次の方針で名前を選んでいます。
+    - 末尾の語だけが規則に合わない名前は、末尾だけを替える (`CPLAT_HOST_NAME_MAX` を `CPLAT_HOST_NAME_SIZE`、`STRUCT_META_SCALAR_TEXT_BYTES` を `STRUCT_META_SCALAR_TEXT_SIZE`)
+    - `_BUFFER_SIZE` と `_BUF_SIZE` は、入れるものを表す名詞に替える。日時のように種類だけで決まる文字列は `_TEXT_SIZE` とする
+    - 桁数 (`_DIGITS`)、`_CHARS`、`_LENGTH` で表した長さは、`_LEN` と `_MAX_LEN` に替える
+    - `wchar_t` の要素数は `_WCHAR_COUNT`、`_WCHAR_LEN`、`_MAX_WCHAR_LEN` に替える
+- **根拠資料**: [最終仕様](261215-char-array-size-design.md) の付録 A と付録 B
+- **各案の具体例・コード比較**: 名詞を選んだ主な例です。
+
+    Table: 名詞を選んだ主な例
+
+    | 旧名 | 新名 | 範囲 |
+    | --- | --- | --- |
+    | `CPLAT_CTIME_BUFFER_SIZE` | `CPLAT_CTIME_TEXT_SIZE` | 公開 |
+    | `CPLAT_LOCAL_TIME_RFC3339_BUFFER_SIZE` | `CPLAT_LOCAL_TIME_RFC3339_TEXT_SIZE` | 公開 |
+    | `CPLAT_UTC_TIME_RFC3339_BUFFER_SIZE` | `CPLAT_UTC_TIME_RFC3339_TEXT_SIZE` | 公開 |
+    | `CPLAT_IPV4_ADDR_STRLEN` | `CPLAT_IPV4_ADDR_TEXT_SIZE` | 公開 |
+    | `CPLAT_TRACER_MESSAGE_MAX_BYTES` | `CPLAT_TRACER_MESSAGE_SIZE` | 公開 |
+    | `CPLAT_DLLMAIN_SYSLOG_BUF_SIZE` | `CPLAT_DLLMAIN_SYSLOG_MESSAGE_SIZE` | 公開 |
+    | `CPLAT_DLLMAIN_DEBUG_BUF_LEN` | `CPLAT_DLLMAIN_DEBUG_MESSAGE_WCHAR_COUNT` | 公開 |
+    | `POTR_MAX_ADDR_LEN` | `POTR_ADDR_SIZE` | 公開 |
+    | `SYSLOG_BUF_SIZE` | `SYSLOG_MESSAGE_SIZE` | 非公開 |
+    | `ERR_MSG_BUFFER_SIZE` | `ERR_MSG_SIZE` | 非公開 |
+    | `MAX_BODY` | `MESSAGE_BODY_MAX_LEN` | 非公開 |
+    | `CONFIGURED_NAME_LIMIT` | `CONFIGURED_NAME_MAX_LEN` | 非公開 |
+    | `TRACE_LEVEL_BUF_SIZE` | `TRACE_LEVEL_NAME_SIZE` | 非公開 |
+    | `POTR_AUTH_PEM_LINE_CAP` | `POTR_AUTH_PEM_LINE_HEAD_MAX_LEN` と `POTR_AUTH_PEM_LINE_HEAD_SIZE` | 非公開 |
+
+  語順 ([Q-027](#q-027-上限下限既定を表す語の語順))、通信データ ([Q-029](#q-029-通信データの欄の名前))、文字列以外の定数 ([Q-030](#q-030-文字列以外の定数の-_buf_size-と-_buffer_size)、[Q-031](#q-031-文字列以外の定数の-_bytes))、表示幅 ([Q-032](#q-032-表示幅を表す-_width)) に関わる名前は、それぞれの Q の回答に合わせて一覧を直します。この Q は、それ以外の名詞の選び方を確かめます。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) 一覧のとおりに採用する。直したい名前がある場合は、補足に旧名と新名を書く。
+- [ ] B: 公開の定数 (25 件) だけ、1 件ずつ Q で確かめる。非公開とテストの定数は一覧のとおりに採用する。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 取り違えの起きにくさ、学習コストの少なさの順に重視しました。  
+理由: 終端 NUL の扱いと単位は、末尾の語で決まります。名詞の選び方は、取り違えの起きにくさに影響しません。一覧は、旧名の名詞をできるだけ残しているため、旧名を知る人が新名を推測できます。  
+名詞を新しく選んだのは、`_BUFFER_SIZE` と `_BUF_SIZE` を替えた名前と、OS の定数をまねた名前です。上の表で確かめ、違和感のある名前だけを補足で直す形が、確認の手間と結果の質のつり合いがよいと考えます。
+
+**Related**
+
+[Q-002](#q-002-容量を表す定数の末尾の語)、[Q-005](#q-005-os-の定数をまねた公開名の扱い)、[Q-027](#q-027-上限下限既定を表す語の語順)
+
+### Q-027 上限、下限、既定を表す語の語順
+
+**Status**
+
+未回答
+
+**Question**
+
+容量の上限、容量の下限、長さの下限、既定値を表す定数は、`_MAX_SIZE`、`_MIN_SIZE`、`_MIN_LEN`、`_DEFAULT_MAX_SIZE` のように、上限や下限を表す語を、単位を表す語の直前に置くことにしてよいですか。
+
+**Context**
+
+- **経緯と背景**: [Q-004](#q-004-長さの上限を表す定数の語順) で、長さの上限は `_MAX_LEN` (上限の語が先) と決まっています。容量の上限と下限、長さの下限、既定値の語順は決まっていません。[Q-010](#q-010-条件式フィルターの行幅の扱い) の例は `CPLAT_STRING_CATALOG_FILTER_LINE_SIZE_MAX` と書いていましたが、名前は例でした。  
+  該当する定数は 11 件です。
+
+    Table: 上限、下限、既定を表す定数
+
+    | 旧名 | 案 A の新名 | 案 B の新名 |
+    | --- | --- | --- |
+    | `CPLAT_STRING_CATALOG_FILTER_LINE_WIDTH_MIN` | `CPLAT_STRING_CATALOG_FILTER_LINE_MIN_SIZE` | `CPLAT_STRING_CATALOG_FILTER_LINE_SIZE_MIN` |
+    | `CPLAT_STRING_CATALOG_FILTER_LINE_WIDTH_MAX` | `CPLAT_STRING_CATALOG_FILTER_LINE_MAX_SIZE` | `CPLAT_STRING_CATALOG_FILTER_LINE_SIZE_MAX` |
+    | `CPLAT_LINE_BUFFER_MAX_BYTES_DEFAULT` | `CPLAT_LINE_BUFFER_DEFAULT_MAX_SIZE` | `CPLAT_LINE_BUFFER_SIZE_MAX_DEFAULT` |
+    | `CPLAT_PROMPT_INPUT_BYTES_DEFAULT` | `CPLAT_PROMPT_INPUT_DEFAULT_MAX_SIZE` | `CPLAT_PROMPT_INPUT_SIZE_MAX_DEFAULT` |
+    | `CPLAT_PROMPT_EDIT_CAPACITY_MIN_BYTES` | `CPLAT_PROMPT_EDIT_MIN_SIZE` | `CPLAT_PROMPT_EDIT_SIZE_MIN` |
+    | `CPLAT_TRACER_HEX_MAX_DATA_BYTES` | `CPLAT_TRACER_HEX_MAX_DATA_SIZE` | `CPLAT_TRACER_HEX_DATA_SIZE_MAX` |
+    | `MODULE_PATH_UTF8_CAP_MAX` | `MODULE_PATH_UTF8_MAX_SIZE` | `MODULE_PATH_UTF8_SIZE_MAX` |
+    | `INPUT_MAX_BYTES` (porter-test.c) | `INPUT_MAX_SIZE` | `INPUT_SIZE_MAX` |
+    | `LANGUAGE_LENGTH_MIN` | `LANGUAGE_MIN_LEN` | `LANGUAGE_LEN_MIN` |
+    | `ARGPARSER_LONG_NAME_MIN_LENGTH` | `ARGPARSER_LONG_NAME_MIN_LEN` | `ARGPARSER_LONG_NAME_LEN_MIN` |
+    | `CPLAT_ELEVATED_PIPE_NAME_API_MAX_CHARS` | `CPLAT_ELEVATED_PIPE_NAME_API_MAX_WCHAR_COUNT` | `CPLAT_ELEVATED_PIPE_NAME_API_WCHAR_COUNT_MAX` |
+
+  `LANGUAGE_LENGTH_MAX` は、Q-004 の決定で `LANGUAGE_MAX_LEN` になります。案 B では、対になる下限が `LANGUAGE_LEN_MIN` になり、語順がそろいません。
+- **各案の具体例・コード比較**:
+
+    ```c
+    /* 案 A: 上限と下限の語を、単位の語の直前に置く */
+    #define LANGUAGE_MIN_LEN 2U
+    #define LANGUAGE_MAX_LEN 3U
+    if (line_size > CPLAT_STRING_CATALOG_FILTER_LINE_MAX_SIZE)
+
+    /* 案 B: 上限と下限の語を末尾に置く (長さの上限だけ Q-004 の _MAX_LEN) */
+    #define LANGUAGE_LEN_MIN 2U
+    #define LANGUAGE_MAX_LEN 3U
+    if (line_size > CPLAT_STRING_CATALOG_FILTER_LINE_SIZE_MAX)
+    ```
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) 上限と下限の語を、単位の語の直前に置く (`_MAX_SIZE`、`_MIN_SIZE`、`_MIN_LEN`、`_MAX_WCHAR_COUNT`)。既定値は `_DEFAULT_MAX_SIZE` とする。
+- [ ] B: 上限と下限の語を末尾に置く (`_SIZE_MAX`、`_SIZE_MIN`、`_LEN_MIN`)。既定値は末尾に `_DEFAULT` を置く。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 取り違えの起きにくさ、学習コストの少なさの順に重視しました。  
+理由: 案 A は、名前の最後の語が常に単位と終端 NUL の扱い (`_SIZE`、`_LEN`、`_WCHAR_COUNT`) を表します。末尾の 1 語を見れば意味が分かる、という規則が、上限と下限の定数でも保たれます。Q-004 の `_MAX_LEN` と同じ語順のため、覚える規則は 1 つです。  
+案 B は、C 標準の `SIZE_MAX` や `INT_MAX` と同じ語順です。ただし、`_SIZE_MAX` は標準の `SIZE_MAX` (`size_t` の最大値) と紛らわしく、Q-004 の `_MAX_LEN` と語順が逆になります。
+
+**Related**
+
+[Q-004](#q-004-長さの上限を表す定数の語順)、[Q-010](#q-010-条件式フィルターの行幅の扱い)、[Q-026](#q-026-付録-a-の新しい名前の一覧)
+
+### Q-028 ハッシュ テーブルの key_length の名前
+
+**Status**
+
+未回答
+
+**Question**
+
+cplat のハッシュ テーブルの引数 `key_length` を `key_size` に改め、公開関数 `cplat_hashtable_*_with_key_length` の 11 個を `*_with_key_size` に改名してよいですか。
+
+**Context**
+
+- **経緯と背景**: [Q-019](#q-019-大きさを表す引数の名前) で、`_length` は使わず、バイト列の大きさは `_size` で表すと決まっています。ハッシュ テーブルのキーはバイト列 (`const void *`) のため、規則どおりなら `key_length` は `key_size` になります。  
+  一方、ハッシュ テーブルの構成 (`cplat_hashtable_config`) には、すでにメンバー `key_size` があります。意味は「固定長キーのバイト数。バイナリでは既定かつ最大の有効長」です。引数の `key_length` は「この呼び出しで使うキーの有効長」です。有効長を受け取らない関数は、構成の `key_size` を有効長として扱います。  
+  該当は、公開ヘッダーの引数 `key_length` が 11 か所、`key_length_out` が 1 か所、名前に `_with_key_length` を含む公開関数が 11 個 (`cplat_hashtable_add_with_key_length`、`cplat_hashtable_find_value_ref_with_key_length` など) です。非公開のコードとテストを含めると、`key_length` は約 90 か所にあります。関数の名前を変えると、エクスポートするシンボルの名前、mock_cplat、エクスポート テストも変わります。
+- **根拠資料**: [hashtable.h](../../../../cplat/prod/include/cplat/hashtable/hashtable.h)
+- **各案の具体例・コード比較**:
+
+    ```c
+    /* 現状 */
+    config.key_size = 32U; /* 既定かつ最大の有効長 */
+    ret = cplat_hashtable_add_with_key_length(table, key, key_length, value, value_size, NULL);
+
+    /* 案 A: 引数も関数名も _size にそろえる */
+    ret = cplat_hashtable_add_with_key_size(table, key, key_size, value, value_size, NULL);
+
+    /* 案 B: 「有効長」をハッシュ テーブルの用語として残し、規範の例外に挙げる */
+    ret = cplat_hashtable_add_with_key_length(table, key, key_length, value, value_size, NULL);
+
+    /* 案 C: 引数は key_size、構成のメンバーを上限と分かる名前に改める */
+    config.key_max_size = 32U;
+    ret = cplat_hashtable_add_with_key_size(table, key, key_size, value, value_size, NULL);
+    ```
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) 引数を `key_size` と `key_size_out` に、公開関数 11 個を `*_with_key_size` に改める。構成のメンバー `key_size` は変えない。
+- [ ] B: `key_length` と `*_with_key_length` を、ハッシュ テーブルの用語として残し、規範の例外に挙げる。
+- [ ] C: 引数と関数名は案 A のとおりに改め、構成のメンバー `key_size` も `key_max_size` に改める。
+- [ ] D: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 取り違えの起きにくさ、学習コストの少なさの順に重視しました。  
+理由: 構成の `key_size` は、有効長を受け取らない関数では、そのまま有効長として使われます。引数の有効長は、構成の値を呼び出しごとに置き換えるものです。同じ種類の量 (キーのバイト数) を同じ語で表す案 A は、`value_size` とも対になり、「バイト列の大きさは `_size`」という 1 つの規則で読めます。  
+案 B は、`_length` を使う例外を公開 API に残します。文字列でないキーに「長さ」の語が残るため、文字列の長さ (終端 NUL を含まない) との区別を、例外として覚える必要があります。  
+案 C は、構成の値が上限であることを名前で示せます。ただし、文字列のキーと固定長のキーでは、構成の値は上限ではなくキーの大きさそのものであり、`key_max_size` は正確ではありません。
+
+**Related**
+
+[Q-019](#q-019-大きさを表す引数の名前)
+
+### Q-029 通信データの欄の名前
+
+**Status**
+
+未回答
+
+**Question**
+
+porter のパケットのヘッダーの欄 `payload_len` と、通信データの大きさを表す定数 (`POTR_PKT_SIZE_PAYLOAD_LEN`、`DTLS_RECORD_HDR_LEN`) を、`_size` と `_SIZE` に改めてよいですか。
+
+**Context**
+
+- **経緯と背景**: [Q-009](#q-009-文字列以外の定数への語の適用) で、`_LEN` は文字列の長さだけに使い、文字列以外の [byte] の大きさは `_SIZE` で表すと決まっています。[Q-019](#q-019-大きさを表す引数の名前) で、引数と構造体のメンバーも、バイト列の大きさは `_size` と決まっています。  
+  通信の分野では、仕様書がヘッダーの欄を「length」と呼ぶ例が多くあります (UDP の Length、TLS と DTLS のレコードの length)。Q-009 では、分野の用語 (ウィンドウ サイズなど) を例外として規範に挙げることも決まっています。  
+  該当は次のとおりです。
+    - `payload_len`: 公開の構造体 (パケットのヘッダー、`porter_type.h:349`) のメンバー。ペイロードのバイト数。porter の製品コードとテストで、`payload_len` は約 20 か所の引数とメンバーに使われています
+    - `POTR_PKT_SIZE_PAYLOAD_LEN` (2): `payload_len` の欄の大きさ。対になるオフセットの定数 `POTR_PKT_OFF_PAYLOAD_LEN` もあります
+    - `DTLS_RECORD_HDR_LEN` (13): DTLS のレコードのヘッダーの大きさ
+- **根拠資料**: [porter_type.h](../../../../porter/prod/include/porter/porter_type.h)
+- **各案の具体例・コード比較**:
+
+    ```c
+    /* 案 A: バイト列の大きさとして _size にそろえる */
+    uint16_t payload_size; /**< ペイロードの大きさ [byte] (NBO)。 */
+    #define POTR_PKT_SIZE_PAYLOAD_SIZE 2U
+    #define DTLS_RECORD_HDR_SIZE       13U
+
+    /* 案 B: 通信の分野の用語として length を残し、規範の例外に挙げる */
+    uint16_t payload_len; /**< ペイロード長 [byte] (NBO)。 */
+    #define POTR_PKT_SIZE_PAYLOAD_LEN 2U
+    #define DTLS_RECORD_HDR_LEN       13U
+    ```
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) `payload_size`、`POTR_PKT_SIZE_PAYLOAD_SIZE`、`POTR_PKT_OFF_PAYLOAD_SIZE`、`DTLS_RECORD_HDR_SIZE` に改める。
+- [ ] B: 通信データの欄と、その大きさを表す定数は、分野の用語の例外として `len` と `_LEN` を残す。
+- [ ] C: 外部の規格が定める名前 (`DTLS_RECORD_HDR_LEN`) だけ例外として残し、porter が自分で定めた欄 (`payload_len`) は改める。
+- [ ] D: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 取り違えの起きにくさ、世間の慣習と同じ使い勝手の順に重視しました。  
+理由: ペイロードは文字列ではなく、終端 NUL を持ちません。`_len` を残すと、「`_len` は終端 NUL を含まない文字列の長さ」という規則に、文字列でない使い方が混ざります。porter には、文字列の長さとペイロードの大きさの両方を扱う関数があるため、語を分けたほうが取り違えが起きにくくなります。  
+案 B は、通信の仕様書の語と一致し、仕様書と見比べやすい利点があります。porter のパケットの形式は porter が自分で定めたもので、外部の規格の欄の名前ではないため、例外にする必要は小さいと考えます。  
+案 C は、外部の規格の語を尊重しますが、DTLS の規格が定めるのは欄の名前 (length) であり、ヘッダー全体の大きさの名前ではありません。
+
+**Related**
+
+[Q-009](#q-009-文字列以外の定数への語の適用)、[Q-019](#q-019-大きさを表す引数の名前)
+
+### Q-030 文字列以外の定数の _BUF_SIZE と _BUFFER_SIZE
+
+**Status**
+
+未回答
+
+**Question**
+
+バイト列の領域の大きさを表す定数でも、`_BUF_SIZE` と `_BUFFER_SIZE` を使わず、OS のバッファーを指す 3 件だけを例外にしてよいですか。
+
+**Context**
+
+- **経緯と背景**: [Q-002](#q-002-容量を表す定数の末尾の語) で、文字列の容量は「入れるものを表す名詞 + `_SIZE`」とし、`_BUFFER_SIZE` と `_BUF_SIZE` は使わないと決まっています。この決定が、文字列以外 (バイト列) の領域にも及ぶかは決まっていません。  
+  バイト列の領域で、末尾が `_BUF_SIZE` または `_BUFFER_SIZE` の定数は 7 件です。
+
+    Table: バイト列の領域の _BUF_SIZE と _BUFFER_SIZE
+
+    | 定数 | 値 | 内容 | 案 A の扱い |
+    | --- | --- | --- | --- |
+    | `POS_ORCH_STACK_ECHO_BUF_SIZE` | 4096 | 第一者が用意する作業領域 | `POS_ORCH_STACK_ECHO_SIZE` |
+    | `POS_CTL_ECHO_BUF_SIZE` | 65536 | 第一者が用意する作業領域 | `POS_CTL_ECHO_SIZE` |
+    | `FILTER_SAMPLE_DUMMY_BUFFER_SIZE` | 64 | 第一者が用意する作業領域 | `FILTER_SAMPLE_DUMMY_IMAGE_SIZE` |
+    | `SAMPLE_COPY_BUFFER_SIZE` | 64 * 1024 | ファイルの複写の 1 回分の領域 | `SAMPLE_COPY_CHUNK_SIZE` |
+    | `POTR_DEFAULT_UDP_RECEIVE_BUFFER_SIZE` | 4194304 | OS のソケットの受信バッファーの大きさ (`SO_RCVBUF`) | 例外として残す |
+    | `CPLAT_IPC_INTERNAL_PIPE_BUF_SIZE` | 65536 | OS のパイプのバッファーの大きさ | 例外として残す |
+    | `TCPSERVER_PIPE_BUF_SIZE` | 4096 | OS のパイプのバッファーの大きさ | 例外として残す |
+
+  OS のソケットとパイプのバッファーは、OS の文書が「buffer size」と呼ぶ設定値です。第一者の配列の大きさではありません。
+- **各案の具体例・コード比較**:
+
+    ```c
+    /* 案 A: 第一者の領域は入れるものの名詞で表し、OS のバッファーだけ例外 */
+    #define SAMPLE_COPY_CHUNK_SIZE               ((size_t)64 * 1024)
+    #define POTR_DEFAULT_UDP_RECEIVE_BUFFER_SIZE 4194304U /* OS のソケットの受信バッファーの大きさ [byte] */
+
+    /* 案 C: 文字列以外には Q-002 の禁止を及ぼさない */
+    #define SAMPLE_COPY_BUFFER_SIZE              ((size_t)64 * 1024)
+    ```
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) バイト列の領域でも `_BUF_SIZE` と `_BUFFER_SIZE` を使わない。OS のバッファーを指す 3 件は、例外として規範に挙げる。
+- [ ] B: 例外を設けず、7 件すべてを改める。
+- [ ] C: 文字列以外には禁止を及ぼさず、7 件すべてを残す。
+- [ ] D: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 取り違えの起きにくさ、世間の慣習と同じ使い勝手、学習コストの少なさの順に重視しました。  
+理由: 案 A は、第一者の領域の名前から `BUF` と `BUFFER` がなくなります。`_BUFFER_SIZE` の名前を見たときに、文字列の容量かバイト列の大きさかを考える必要がなくなり、覚える規則は「第一者の領域は、入れるものの名詞 + `_SIZE`」の 1 つです。  
+OS のバッファーの 3 件は、OS の用語 (`SO_RCVBUF`、パイプのバッファー サイズ) と同じ語のほうが、OS の文書と対応させやすくなります。  
+案 C は、同じ `_BUFFER_SIZE` が、文字列では禁止、バイト列では可となり、定数ごとに中身の型を確かめる必要が残ります。
+
+**Related**
+
+[Q-002](#q-002-容量を表す定数の末尾の語)、[Q-009](#q-009-文字列以外の定数への語の適用)、[Q-031](#q-031-文字列以外の定数の-_bytes)
+
+### Q-031 文字列以外の定数の _BYTES
+
+**Status**
+
+未回答
+
+**Question**
+
+バイト列の大きさを表す定数の末尾の `_BYTES` も、`_SIZE` に改めますか。
+
+**Context**
+
+- **経緯と背景**: [Q-019](#q-019-大きさを表す引数の名前) で、引数と構造体のメンバーには `_bytes` を使わず、バイト列の大きさは `_size` で表すと決まっています。[Q-009](#q-009-文字列以外の定数への語の適用) で、`_SIZE` は文字列以外でも [byte] の大きさを表すと決まっています。定数の末尾の `_BYTES` を禁止するかは決まっていません。  
+  文字列の容量を `_BYTES` で表していた定数 (`STRUCT_META_SCALAR_TEXT_BYTES` など 13 件) は、すでに `_SIZE` へ改める対象です。この Q は、文字列以外の定数を扱います。  
+  バイト列の大きさ、またはその上限を表し、末尾が `_BYTES` (`k` で始まる定数は `Bytes`) の定数は 26 件です。
+    - cplat の公開: `CPLAT_UTF8_MAX_BYTES` (4)、`CPLAT_UTF8_MAX_CONT_BYTES` (3)、`CPLAT_CRYPTO_RANDOM_MAX_BYTES`、`CPLAT_TRACE_FILE_SINK_DEFAULT_MAX_BYTES`
+    - cplat の非公開: `TEMP_FILE_RANDOM_BYTES`、`CPLAT_ELEVATED_PIPE_TOKEN_RANDOM_BYTES`、`CPLAT_ELEVATED_PIPE_IN_BUFFER_BYTES`、`CPLAT_ELEVATED_PIPE_OUT_BUFFER_BYTES`、`BENCH_KEY_BYTES`、`BENCH_VALUE_BYTES`、`BENCH_TRACER_SINK_MAX_BYTES`
+    - porter: `POTR_SEND_BATCH_MAX_BYTES`、`kPayloadHeaderBytes`、`kDefaultPayloadBytes`、`kP3DefaultBytes`、`kP6DefaultBytes`、`kP7DefaultBytes`
+    - struct-meta: `ARENA_CHUNK_BYTES`、`SAMPLE_CAT_BUFFER_BYTES`
+    - テスト: `kTornImageBytes`、`kSoftLimitBytes`、`kHardLimitBytes`、`kLoweredSoftLimitBytes`、`kConsumedStackBytes`、`kStackChunkBytes`、`kPageBytes`
+
+  名前の途中に `BYTES` がある定数 (`CPLAT_UTF8_BYTES_1`、`SAMPLE_HEXDUMP_BYTES_PER_LINE`、`TRACE_HEAD_BYTES_MAX` など) は、大きさではなく値や割合を表すため、この Q の対象外です。  
+  現行の規範の R4 は、単位を示す名前の接尾辞の例として `_MS` と `_BYTES` を挙げています。
+- **各案の具体例・コード比較**:
+
+    ```c
+    /* 案 A: [byte] の大きさは _SIZE にそろえる */
+    #define CPLAT_UTF8_MAX_SIZE                  4U /* UTF-8 の 1 文字の大きさの上限 [byte] */
+    #define CPLAT_ELEVATED_PIPE_TOKEN_RANDOM_SIZE 16U
+
+    /* 案 B: 文字列以外の定数は _BYTES も使える */
+    #define CPLAT_UTF8_MAX_BYTES                  4U
+    #define CPLAT_ELEVATED_PIPE_TOKEN_RANDOM_BYTES 16U
+    ```
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) 文字列以外の定数でも `_BYTES` を使わず、`_SIZE` に改める (26 件)。R4 の接尾辞の例から `_BYTES` を外す。
+- [ ] B: 文字列以外の定数には `_BYTES` を使える。文字配列の要素数に使われた場合だけ、機械検査で検出する。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 取り違えの起きにくさ、学習コストの少なさの順に重視しました。  
+理由: 調査では、文字列の容量を `_BYTES` で表した定数が 13 件あり、終端 NUL を含むかどうかが名前から分かりませんでした。`_BYTES` を文字列以外に残すと、同じ末尾の定数が文字列の領域に使われる余地が残ります。案 A は、[byte] の大きさを表す語が、定数でも引数でも `size` の 1 つになります。  
+案 B は、名前から単位 ([byte]) が直接読める利点があります。文字列以外では終端 NUL の問題がないため、取り違えの害は案 A より小さく、機械検査でも文字配列への使用は検出できます。ただし、引数は `_size`、定数は `_BYTES` と、語の使い分けを覚える必要があります。
+
+**Related**
+
+[Q-009](#q-009-文字列以外の定数への語の適用)、[Q-019](#q-019-大きさを表す引数の名前)、[Q-030](#q-030-文字列以外の定数の-_buf_size-と-_buffer_size)
+
+### Q-032 表示幅を表す _WIDTH
+
+**Status**
+
+未回答
+
+**Question**
+
+表示の桁数を表す定数と引数には、`_WIDTH` と `_width` を使えることにしてよいですか。
+
+**Context**
+
+- **経緯と背景**: [Q-010](#q-010-条件式フィルターの行幅の扱い) で、条件式フィルターの行幅 (終端 NUL を含む領域のバイト数) は、`WIDTH` から `SIZE` に改めると決まっています。容量に `_WIDTH` を使わないことは決まっていますが、表示の桁数に `_WIDTH` を使えるかは決まっていません。  
+  該当する定数は `ARGPARSER_USAGE_SHORT_NAME_WIDTH` (4) の 1 件です。使い方の表示で、短いオプション名 (`-x, `) が占める表示幅 [文字] を表し、同じ数の空白を書く処理に使われています。調査では、この定数を「長さ」に分類しました。  
+  引数と構造体のメンバーには、表示の桁数を表す名前が 8 件あります (`time_width`、`separator_width`、`left_width`、`right_width`、`char_width`、`effective_width` など)。  
+  C 標準は、`printf` の書式の桁数を「フィールド幅 (field width)」と呼びます。POSIX の `wcwidth` も、表示の桁数を width と呼びます。表示の桁数は、ASCII 以外の文字では [byte] の長さと一致しません。
+- **各案の具体例・コード比較**:
+
+    ```c
+    /* 案 A: 表示の桁数は _WIDTH。容量と長さには使わない */
+    #define ARGPARSER_USAGE_SHORT_NAME_WIDTH (4U) /* 表示幅 [桁] */
+    argparser_usage_write_spaces(writer, ARGPARSER_USAGE_SHORT_NAME_WIDTH);
+
+    /* 案 B: 文字列の長さとして _LEN に改める */
+    #define ARGPARSER_USAGE_SHORT_NAME_LEN (4U) /* 長さ [byte] (終端 NUL を含まない) */
+    argparser_usage_write_spaces(writer, ARGPARSER_USAGE_SHORT_NAME_LEN);
+    ```
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) 表示の桁数は `_WIDTH` と `_width` で表せる。`ARGPARSER_USAGE_SHORT_NAME_WIDTH` は改名せず、分類を「表示の桁数」に改める。規範に、`_WIDTH` は表示の桁数だけに使うと書く。
+- [ ] B: `ARGPARSER_USAGE_SHORT_NAME_WIDTH` を `ARGPARSER_USAGE_SHORT_NAME_LEN` に改める。引数の `_width` は表示の桁数に限り残す。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 取り違えの起きにくさ、C 標準と同じ使い勝手の順に重視しました。  
+理由: `_LEN` の単位は [byte] に固定しています ([Q-007](#q-007-長さの単位とコード-ポイントの数))。表示の桁数は [byte] と別の量で、ASCII 以外の文字が入ると値が食い違います。表示の桁数に `_LEN` を使うと、[byte] の長さと取り違える余地ができます。  
+`width` は、C 標準の `printf` のフィールド幅と同じ語で、C の利用者にそのまま通じます。  
+最終仕様の案は案 B (改名) で書いています。案 A を選ぶ場合は、付録 A からこの 1 件を外します。
+
+**Related**
+
+[Q-007](#q-007-長さの単位とコード-ポイントの数)、[Q-010](#q-010-条件式フィルターの行幅の扱い)
+
+### Q-033 テスト コードの sizeof(a) / sizeof(a[0]) の移行
+
+**Status**
+
+未回答
+
+**Question**
+
+テスト コードの `sizeof(a) / sizeof(a[0])` も、`CPLAT_COUNTOF` への移行の対象にしますか。
+
+**Context**
+
+- **経緯と背景**: [Q-023](#q-023-配列の要素数を求めるマクロ) で、要素が 1 [byte] でない配列の要素数は `CPLAT_COUNTOF` で求め、既存の `sizeof(a) / sizeof(a[0])` も移行すると決まっています。そのときに示した件数 (cplat 19 ファイル、porter 4 ファイル) は、製品コードだけの数でした。  
+  [Q-013](#q-013-規則を適用する範囲) では、テスト コードへの規則の適用を「名前付き定数と、その宣言」としています。要素数を求める式が、この範囲に入るかは決まっていません。  
+  集め直した件数は次のとおりです。`sizeof(リテラル) / sizeof(wchar_t)` の形を含みます。
+
+    Table: 要素数を割り算で求める箇所
+
+    | 範囲 | ファイル | 行 |
+    | --- | --- | --- |
+    | cplat (製品) | 19 | 38 |
+    | porter (製品) | 5 | 17 |
+    | string-catalog-sample、struct-meta、override-sample (製品) | 7 | 20 |
+    | cplat (テスト) | 33 | 174 |
+    | porter (テスト) | 5 | 12 |
+    | override-sample (テスト) | 1 | 2 |
+
+  テストは 39 ファイル、188 行で、製品 (31 ファイル、75 行) より多くあります。テストは C++ のため、`CPLAT_COUNTOF` にポインターを渡すと、GCC でも MSVC でもコンパイル エラーになります。`framework/testfw` には、この形の式はありません。
+- **各案の具体例・コード比較**:
+
+    ```cpp
+    /* 案 A: テストも CPLAT_COUNTOF にそろえる */
+    for (size_t i = 0; i < CPLAT_COUNTOF(kCases); i++)
+
+    /* 案 B: テストは現状のまま */
+    for (size_t i = 0; i < sizeof(kCases) / sizeof(kCases[0]); i++)
+    ```
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) テスト コードも移行の対象にする。機械検査の `countof-idiom` は、テスト コードも検査する。
+- [ ] B: 製品コードだけを移行する。テスト コードは対象外とし、機械検査もテストでは検出しない。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 取り違えの起きにくさ、学習コストの少なさの順に重視しました。  
+理由: 割り算の式は、配列の代わりにポインターを渡しても、コンパイルできてしまいます。テストでこの誤りが起きると、確かめる件数が意図より少なくなり、テストが成功したまま検証が抜けます。`CPLAT_COUNTOF` は、テスト (C++) ではすべての処理系でこの誤りをコンパイル エラーにします。  
+製品とテストで書き方が 1 つになるため、どちらで書くかを場所ごとに考える必要がなくなります。  
+案 B は、テストの対象を「名前付き定数とその宣言」とした Q-013 の範囲を広げない利点があります。
+
+**Related**
+
+[Q-013](#q-013-規則を適用する範囲)、[Q-023](#q-023-配列の要素数を求めるマクロ)、[Q-025](#q-025-配列の要素数を求めるマクロの名前)
+
+### Q-034 testfw の mock が写す OS の引数の名前
+
+**Status**
+
+未回答
+
+**Question**
+
+`framework/testfw` の mock が、OS や標準ライブラリの関数の宣言から写した引数の名前 (`len`、`length`) は、例外として残してよいですか。
+
+**Context**
+
+- **経緯と背景**: [Q-019](#q-019-大きさを表す引数の名前) で、引数の `_length` は使わず、バイト列の大きさは `_size`、文字列の長さは `_len` と決まっています。[Q-013](#q-013-規則を適用する範囲) で、`framework/testfw` の第一者のコードも規則の適用範囲に入りました。  
+  testfw の mock は、OS や標準ライブラリの関数と同じシグネチャを持ち、引数の名前も OS の文書に合わせています。`framework/testfw` で、規則に合わない可能性のある引数は約 50 か所あり、大半がこの写しです。
+    - `mock_sys_mman.cc` (10 か所): `mmap`、`munmap`、`msync` などの `length`
+    - `mock_sys_socket.cc`、`mock_winsock.cc` (各 8 か所): `send`、`recv`、`sendto` などの `len`
+    - `mock_gethostname.cc`、`mock_GetTempPathW.cc`、`mock_GetFullPathNameW.cc`、`mock_GetTokenInformation.cc` など: `len`、`buffer_length`、`token_information_length`
+
+  Linux の man ページは、`mmap(void *addr, size_t length, ...)`、`send(int sockfd, const void *buf, size_t len, int flags)` と書いています。Windows の API の文書は `nBufferLength`、`TokenInformationLength` と書いています。
+- **各案の具体例・コード比較**:
+
+    ```cpp
+    /* 案 A: OS の文書と同じ名前を残す */
+    void *mock_mmap(const char *file, int line, const char *func, void *addr, size_t length, int prot, int flags, int fd, off_t offset);
+
+    /* 案 B: 規則に合わせて改める */
+    void *mock_mmap(const char *file, int line, const char *func, void *addr, size_t size, int prot, int flags, int fd, off_t offset);
+    ```
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) OS や標準ライブラリの関数の宣言を写した引数の名前は、例外として残す。規範の例外の表に「OS、標準ライブラリの宣言の写し」を挙げ、機械検査は testfw の mock のディレクトリで `param-suffix` を検出しない。
+- [ ] B: testfw の mock の引数も、規則に合わせて改める。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 取り違えの起きにくさ、C 標準や世間の慣習と同じ使い勝手の順に重視しました。  
+理由: mock を使う人は、OS の関数の文書を見ながら、引数ごとに期待値を書きます。引数の名前が OS の文書と同じであれば、どの引数かを取り違えません。名前を改めると、OS の文書の `length` と mock の `size` を対応させる手間が生じ、引数の取り違えの余地ができます。  
+規則が防ぎたいのは、第一者が決める名前で終端 NUL の扱いが分からなくなることです。OS が決めた引数の意味は、OS の文書が定めています。  
+案 B は、例外をなくし、機械検査を単純にできます。
+
+**Related**
+
+[Q-013](#q-013-規則を適用する範囲)、[Q-019](#q-019-大きさを表す引数の名前)
