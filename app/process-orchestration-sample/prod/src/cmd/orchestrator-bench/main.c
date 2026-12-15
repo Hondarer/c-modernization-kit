@@ -20,6 +20,7 @@
 #include <cplat/ipc/ipc.h>
 #include <cplat/runtime/process.h>
 #include <cplat/sync/sync.h>
+#include <limits.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -128,10 +129,12 @@ int main(int argc, char *argv[])
                                                  "バックエンド (default|af_unix|named_pipe)", 0U, &backend_str);
     (void)cplat_argparser_register_option_string(NULL, "--mode", "MODE", "計測モード (oneshot|persistent|both)", 0U,
                                                  &mode_str);
-    (void)cplat_argparser_register_option_int(NULL, "--iterations", "N", "総反復回数", 0U, &iterations);
-    (void)cplat_argparser_register_option_int(NULL, "--payload-size", "BYTES", "ペイロード サイズ [byte]", 0U,
-                                              &payload_size);
-    (void)cplat_argparser_register_option_int(NULL, "--connections", "N", "同時並列クライアント数", 0U, &connections);
+    (void)cplat_argparser_register_option_int_range(NULL, "--iterations", "N", "総反復回数", 0U, &iterations, 1,
+                                                    INT_MAX);
+    (void)cplat_argparser_register_option_int_range(NULL, "--payload-size", "BYTES", "ペイロード サイズ [byte]", 0U,
+                                                    &payload_size, 0, (int)CPLAT_IPC_DEFAULT_MAX_PAYLOAD_SIZE);
+    (void)cplat_argparser_register_option_int_range(NULL, "--connections", "N", "同時並列クライアント数", 0U,
+                                                    &connections, 1, INT_MAX);
     (void)cplat_argparser_register_option_string(NULL, "--base-dir", "DIR", "一時エンドポイント用ディレクトリ (任意)",
                                                  0U, &base_dir);
 
@@ -156,8 +159,7 @@ int main(int argc, char *argv[])
         return 2;
     }
 
-    if ((pos_orch_parse_backend(backend_str, &backend) != CPLAT_OK) || (iterations <= 0) || (payload_size < 0) ||
-        ((uint32_t)payload_size > CPLAT_IPC_DEFAULT_MAX_PAYLOAD_SIZE) || (connections <= 0))
+    if (pos_orch_parse_backend(backend_str, &backend) != CPLAT_OK)
     {
         (void)cplat_fprintf(stderr, "オプション値が不正です。\n");
         return 2;

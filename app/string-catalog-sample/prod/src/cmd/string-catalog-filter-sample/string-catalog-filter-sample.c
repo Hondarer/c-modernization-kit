@@ -33,6 +33,7 @@
 #include <cplat/console/console.h>
 #include <cplat/crt/path.h>
 #include <cplat/crt/stdlib.h>
+#include <cplat/crt/string.h>
 #include <cplat/crt/unistd.h>
 #include <cplat/prompt/pinned_prompt.h>
 #include <cplat/runtime/process.h>
@@ -368,8 +369,13 @@ static const char *line_error_label(const cplat_string_catalog_filter_line_error
 static const char *filter_state_label(const cplat_string_catalog_filter_state state);
 static char *skip_spaces(char *s);
 
-/** 先頭の空白を読み飛ばし、最初のトークンとそれ以降を分離します。 */
-static void split_first_token(char *text, char **token_out, char **rest_out);
+/**
+ *  @brief          行番号の文字列を、1 以上の行番号へ変換します。
+ *  @param[in]      token            行番号の文字列。
+ *  @param[out]     line_number_out  行番号の格納先。失敗時は変更しません。
+ *  @return         成功時は 1、数値として解釈できない場合と 1 未満の場合は 0 を返します。
+ */
+static int parse_line_number(const char *token, unsigned long *line_number_out);
 static void emit_worker_started(const uint32_t worker_index);
 static void emit_worker_stopped(const uint32_t worker_index, const uint64_t processed_count);
 static void emit_job_received(const uint32_t worker_index, const uint64_t job_id, const char *job_name,
@@ -907,40 +913,19 @@ static char *skip_spaces(char *s)
 
 /* Doxygen コメントは、宣言に記載 */
 
-static void split_first_token(char *text, char **token_out, char **rest_out)
+static int parse_line_number(const char *token, unsigned long *line_number_out)
 {
-    char *cursor;
+    uint32_t parsed = 0U;
 
-    cursor = skip_spaces(text);
-    if (*cursor == '\0')
+    /* 数値の後に文字が続く入力、負の数、0 は、どれも変換の失敗になる。 */
+    if (cplat_parse_uint32_range(&parsed, token, 10, 1U, UINT32_MAX) != CPLAT_OK)
     {
-        *token_out = NULL;
-        *rest_out = NULL;
-        return;
+        return 0;
     }
 
-    *token_out = cursor;
+    *line_number_out = (unsigned long)parsed;
 
-    while ((*cursor != '\0') && (*cursor != ' ') && (*cursor != '\t'))
-    {
-        cursor++;
-    }
-
-    if (*cursor != '\0')
-    {
-        *cursor = '\0';
-        cursor++;
-    }
-
-    cursor = skip_spaces(cursor);
-    if (*cursor != '\0')
-    {
-        *rest_out = cursor;
-    }
-    else
-    {
-        *rest_out = NULL;
-    }
+    return 1;
 }
 
 /* ===== トレース出力 (生成物の型付きラッパーが、引数の型を jsonc の引数スキーマで検査する) ===== */
@@ -1739,6 +1724,7 @@ static void command_add(cplat_pinned_prompt *screen, const char *expression)
 
 static void command_insert(cplat_pinned_prompt *screen, char *arg)
 {
+    char *cursor;
     char *number_token;
     char *expression;
     unsigned long line_number;
@@ -1752,17 +1738,18 @@ static void command_insert(cplat_pinned_prompt *screen, char *arg)
         return;
     }
 
-    split_first_token(arg, &number_token, &expression);
-
-    if ((number_token == NULL) || (expression == NULL))
+    /* 行番号を取り出し、残りを条件式として使う。残りが空文字列の場合は、条件式なしとして扱う。 */
+    cursor = arg;
+    if ((cplat_line_next_field(&cursor, &number_token) != CPLAT_OK) || (*cursor == '\0'))
     {
         (void)cplat_pinned_prompt_printf(screen, CPLAT_PINNED_PROMPT_CHANNEL_STDERR,
                                          "使用方法: insert <行番号> <条件式>\n");
         return;
     }
 
-    line_number = strtoul(number_token, NULL, 10);
-    if (line_number == 0UL)
+    expression = cursor;
+
+    if (parse_line_number(number_token, &line_number) == 0)
     {
         (void)cplat_pinned_prompt_printf(screen, CPLAT_PINNED_PROMPT_CHANNEL_STDERR,
                                          "行番号は 1 以上を指定してください。\n");
@@ -1797,6 +1784,7 @@ static void command_insert(cplat_pinned_prompt *screen, char *arg)
 
 static void command_edit(cplat_pinned_prompt *screen, char *arg)
 {
+    char *cursor;
     char *number_token;
     char *expression;
     unsigned long line_number;
@@ -1810,17 +1798,18 @@ static void command_edit(cplat_pinned_prompt *screen, char *arg)
         return;
     }
 
-    split_first_token(arg, &number_token, &expression);
-
-    if (number_token == NULL)
+    /* 行番号を取り出し、残りを条件式として使う。残りが空文字列の場合は、条件式なしとして扱う。 */
+    cursor = arg;
+    if (cplat_line_next_field(&cursor, &number_token) != CPLAT_OK)
     {
         (void)cplat_pinned_prompt_printf(screen, CPLAT_PINNED_PROMPT_CHANNEL_STDERR,
                                          "使用方法: edit <行番号> [<条件式>]\n");
         return;
     }
 
-    line_number = strtoul(number_token, NULL, 10);
-    if (line_number == 0UL)
+    expression = (*cursor != '\0') ? cursor : NULL;
+
+    if (parse_line_number(number_token, &line_number) == 0)
     {
         (void)cplat_pinned_prompt_printf(screen, CPLAT_PINNED_PROMPT_CHANNEL_STDERR,
                                          "行番号は 1 以上を指定してください。\n");
@@ -1892,8 +1881,8 @@ static void command_edit(cplat_pinned_prompt *screen, char *arg)
 
 static void command_delete(cplat_pinned_prompt *screen, char *arg)
 {
+    char *cursor;
     char *number_token;
-    char *rest;
     unsigned long line_number;
     int ret;
 
@@ -1903,16 +1892,14 @@ static void command_delete(cplat_pinned_prompt *screen, char *arg)
         return;
     }
 
-    split_first_token(arg, &number_token, &rest);
-
-    if (number_token == NULL)
+    cursor = arg;
+    if (cplat_line_next_field(&cursor, &number_token) != CPLAT_OK)
     {
         (void)cplat_pinned_prompt_printf(screen, CPLAT_PINNED_PROMPT_CHANNEL_STDERR, "使用方法: delete <行番号>\n");
         return;
     }
 
-    line_number = strtoul(number_token, NULL, 10);
-    if (line_number == 0UL)
+    if (parse_line_number(number_token, &line_number) == 0)
     {
         (void)cplat_pinned_prompt_printf(screen, CPLAT_PINNED_PROMPT_CHANNEL_STDERR,
                                          "行番号は 1 以上を指定してください。\n");
@@ -2245,12 +2232,12 @@ static void command_emit(cplat_pinned_prompt *screen)
 
 static void command_start(cplat_pinned_prompt *screen, char *arg)
 {
+    char *cursor;
     char *count_token = NULL;
-    char *rest = NULL;
     char *interval_token = NULL;
-    char *rest2 = NULL;
-    unsigned long worker_count = FILTER_SAMPLE_WORKER_DEFAULT_COUNT;
-    unsigned long interval_ms = FILTER_SAMPLE_WORKER_DEFAULT_INTERVAL_MS;
+    uint32_t worker_count = FILTER_SAMPLE_WORKER_DEFAULT_COUNT;
+    uint32_t interval_ms = FILTER_SAMPLE_WORKER_DEFAULT_INTERVAL_MS;
+    int arguments_valid = 1;
     unsigned int i;
 
     if (s_workers_running)
@@ -2261,25 +2248,27 @@ static void command_start(cplat_pinned_prompt *screen, char *arg)
 
     if (arg != NULL)
     {
-        split_first_token(arg, &count_token, &rest);
+        cursor = arg;
 
-        if (count_token != NULL)
+        /* ワーカー数は 1 から最大数までの範囲で変換する。間隔は、変換の後に int で表せる範囲を検査する。 */
+        if (cplat_line_next_field(&cursor, &count_token) == CPLAT_OK)
         {
-            worker_count = strtoul(count_token, NULL, 10);
-        }
-
-        if (rest != NULL)
-        {
-            split_first_token(rest, &interval_token, &rest2);
-
-            if (interval_token != NULL)
+            if (cplat_parse_uint32_range(&worker_count, count_token, 10, 1U, (uint32_t)FILTER_SAMPLE_WORKER_MAX) !=
+                CPLAT_OK)
             {
-                interval_ms = strtoul(interval_token, NULL, 10);
+                arguments_valid = 0;
+            }
+            else if (cplat_line_next_field(&cursor, &interval_token) == CPLAT_OK)
+            {
+                if (cplat_parse_uint32(&interval_ms, interval_token, 10) != CPLAT_OK)
+                {
+                    arguments_valid = 0;
+                }
             }
         }
     }
 
-    if ((worker_count == 0UL) || (worker_count > (unsigned long)FILTER_SAMPLE_WORKER_MAX))
+    if (arguments_valid == 0)
     {
         (void)cplat_pinned_prompt_printf(screen, CPLAT_PINNED_PROMPT_CHANNEL_STDERR,
                                          "使用方法: start [ワーカー数 (1-%u)] [間隔ミリ秒]\n",
@@ -2288,7 +2277,7 @@ static void command_start(cplat_pinned_prompt *screen, char *arg)
     }
 
     /* 間隔はワーカーの待機の関数へ int で渡すため、int で表せない値を拒否する。 */
-    if ((interval_ms == 0UL) || (interval_ms > (unsigned long)INT_MAX))
+    if ((interval_ms == 0U) || (interval_ms > (uint32_t)INT_MAX))
     {
         (void)cplat_pinned_prompt_printf(screen, CPLAT_PINNED_PROMPT_CHANNEL_STDERR,
                                          "間隔ミリ秒は 1 以上 %d 以下を指定してください。\n", INT_MAX);
@@ -2325,7 +2314,8 @@ static void command_start(cplat_pinned_prompt *screen, char *arg)
     {
         s_workers_running = 1;
         (void)cplat_pinned_prompt_printf(screen, CPLAT_PINNED_PROMPT_CHANNEL_STDOUT,
-                                         "ワーカー %u 個を間隔 %lu ms で起動しました。\n", s_worker_count, interval_ms);
+                                         "ワーカー %u 個を間隔 %lu ms で起動しました。\n", s_worker_count,
+                                         (unsigned long)interval_ms);
     }
 }
 
@@ -2511,15 +2501,27 @@ static void command_status(cplat_pinned_prompt *screen)
  */
 static void process_line(cplat_pinned_prompt *screen, char *line, int *exit_requested_out)
 {
+    char *cursor;
     char *command;
     char *arg;
+    int field_result;
 
-    split_first_token(line, &command, &arg);
-
-    if (command == NULL)
+    cursor = line;
+    field_result = cplat_line_next_field(&cursor, &command);
+    if (field_result != CPLAT_OK)
     {
+        /* コマンド名がない行 (CPLAT_ERR_EOF) は何もしない。LF を含む行は、行の解析の失敗として通知する。 */
+        if (field_result != CPLAT_ERR_EOF)
+        {
+            (void)cplat_pinned_prompt_printf(screen, CPLAT_PINNED_PROMPT_CHANNEL_STDERR,
+                                             "入力行に改行を含めることはできません。\n");
+        }
+
         return;
     }
+
+    /* 残りが空文字列の場合は、これまでの「残りなし」と同じに扱う。 */
+    arg = (*cursor != '\0') ? cursor : NULL;
 
     if (strcmp(command, "help") == 0)
     {

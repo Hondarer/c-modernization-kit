@@ -52,9 +52,11 @@
 #include <cplat/console/console.h>
 #include <cplat/crt/stdio.h>
 #include <cplat/crt/stdlib.h>
+#include <cplat/crt/string.h>
 #include <cplat/prompt/prompt.h>
 
 #include <assert.h>
+#include <inttypes.h>
 #include <limits.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -149,15 +151,6 @@ static void print_init_usage(void);
 static int select_descriptor(cplat_prompt *prompt, const struct_meta_catalog *catalog,
                              const struct_meta_descriptor **descriptor_out);
 
-/**
- *  @brief          行先頭がコマンド名と一致するかを判定し、残りの引数を返します。
- *
- *  @param[in]      line        入力行です。
- *  @param[in]      cmd         コマンド名です。
- *  @param[out]     args_out    コマンド名の後の引数 (先行空白は除く) です。
- *  @return         一致すれば 1、しなければ 0 です。
- */
-static int match_command(const char *line, const char *cmd, const char **args_out);
 static const char *require_path(const char *args);
 
 /**
@@ -340,6 +333,8 @@ int main(int argc, char **argv)
     for (;;)
     {
         const char *args = NULL;
+        char *cursor = NULL;
+        char *command = NULL;
         int ret;
 
         if (target.descriptor == NULL)
@@ -374,13 +369,20 @@ int main(int argc, char **argv)
             break;
         }
 
-        if (line.data[0] == '\0')
+        /*
+         * 先頭の項目をコマンド名として取り出し、残りを引数として使う。
+         * 項目がない行と、LF を含む行は、不明なコマンドと同じくコマンドの一覧を表示する。
+         */
+        cursor = line.data;
+        if (cplat_line_next_field(&cursor, &command) != CPLAT_OK)
         {
             print_commands();
             continue;
         }
 
-        if (match_command(line.data, "exit", &args) != 0)
+        args = cursor;
+
+        if (strcmp(command, "exit") == 0)
         {
             if (args[0] != '\0')
             {
@@ -391,15 +393,15 @@ int main(int argc, char **argv)
                 break;
             }
         }
-        else if (match_command(line.data, "help", &args) != 0)
+        else if (strcmp(command, "help") == 0)
         {
             print_commands();
         }
-        else if (match_command(line.data, "init", &args) != 0)
+        else if (strcmp(command, "init") == 0)
         {
             cmd_init(prompt, &target, args);
         }
-        else if (match_command(line.data, "loadjson", &args) != 0)
+        else if (strcmp(command, "loadjson") == 0)
         {
             const char *path = require_path(args);
             if ((path != NULL) && (ensure_selected(&target) != 0))
@@ -407,7 +409,7 @@ int main(int argc, char **argv)
                 cmd_loadjson(&target, path);
             }
         }
-        else if (match_command(line.data, "savejson", &args) != 0)
+        else if (strcmp(command, "savejson") == 0)
         {
             const char *path = require_path(args);
             if ((path != NULL) && (ensure_selected(&target) != 0))
@@ -415,7 +417,7 @@ int main(int argc, char **argv)
                 cmd_savejson(&target, path);
             }
         }
-        else if (match_command(line.data, "catjson", &args) != 0)
+        else if (strcmp(command, "catjson") == 0)
         {
             /* ファイルを読むだけなので、対象の選択を必要としない。 */
             const char *path = require_path(args);
@@ -424,7 +426,7 @@ int main(int argc, char **argv)
                 cmd_catjson(path);
             }
         }
-        else if (match_command(line.data, "dumpjson", &args) != 0)
+        else if (strcmp(command, "dumpjson") == 0)
         {
             if (args[0] != '\0')
             {
@@ -435,7 +437,7 @@ int main(int argc, char **argv)
                 cmd_dumpjson(&target);
             }
         }
-        else if (match_command(line.data, "loadbin", &args) != 0)
+        else if (strcmp(command, "loadbin") == 0)
         {
             const char *path = require_path(args);
             if ((path != NULL) && (ensure_selected(&target) != 0))
@@ -443,7 +445,7 @@ int main(int argc, char **argv)
                 cmd_loadbin(&target, path);
             }
         }
-        else if (match_command(line.data, "savebin", &args) != 0)
+        else if (strcmp(command, "savebin") == 0)
         {
             const char *path = require_path(args);
             if ((path != NULL) && (ensure_selected(&target) != 0))
@@ -451,7 +453,7 @@ int main(int argc, char **argv)
                 cmd_savebin(&target, path);
             }
         }
-        else if (match_command(line.data, "catbin", &args) != 0)
+        else if (strcmp(command, "catbin") == 0)
         {
             /* ファイルを読むだけなので、対象の選択を必要としない。 */
             const char *path = require_path(args);
@@ -460,7 +462,7 @@ int main(int argc, char **argv)
                 cmd_catbin(path);
             }
         }
-        else if (match_command(line.data, "dumpbin", &args) != 0)
+        else if (strcmp(command, "dumpbin") == 0)
         {
             if (args[0] != '\0')
             {
@@ -471,14 +473,14 @@ int main(int argc, char **argv)
                 cmd_dumpbin(&target);
             }
         }
-        else if (match_command(line.data, "patch", &args) != 0)
+        else if (strcmp(command, "patch") == 0)
         {
             if (ensure_selected(&target) != 0)
             {
                 cmd_patch(&target, args);
             }
         }
-        else if (match_command(line.data, "dump", &args) != 0)
+        else if (strcmp(command, "dump") == 0)
         {
             if (args[0] != '\0')
             {
@@ -615,19 +617,21 @@ static int select_descriptor(cplat_prompt *prompt, const struct_meta_catalog *ca
             return ret;
         }
 
-        int index;
-        const int parse_result = cplat_parse_int(&index, line.data, 10);
+        /* 1 から記述子の個数までの番号として変換する。数値として解釈できない入力は、構造体名として検索する。 */
+        uint64_t index = 0U;
+        const int parse_result = cplat_parse_uint64_range(&index, line.data, 10, 1U, (uint64_t)descriptor_count);
+        if (parse_result == CPLAT_ERR_OUT_OF_RANGE)
+        {
+            (void)fprintf(stderr, "struct-meta-sample: 1 から %zu の範囲で入力してください\n", descriptor_count);
+            continue;
+        }
+
         if (parse_result == CPLAT_OK)
         {
-            if ((index < 1) || ((size_t)index > descriptor_count))
+            if (struct_meta_catalog_get(catalog, (size_t)(index - 1U), descriptor_out) != CPLAT_OK)
             {
-                (void)fprintf(stderr, "struct-meta-sample: 1 から %zu の範囲で入力してください\n", descriptor_count);
-                continue;
-            }
-
-            if (struct_meta_catalog_get(catalog, (size_t)(index - 1), descriptor_out) != CPLAT_OK)
-            {
-                (void)fprintf(stderr, "struct-meta-sample: 選択した構造体の記述子を取得できません: %d\n", index);
+                (void)fprintf(stderr, "struct-meta-sample: 選択した構造体の記述子を取得できません: %" PRIu64 "\n",
+                              index);
                 cplat_line_buffer_dispose(&line);
                 return CPLAT_ERR_NOT_FOUND;
             }
@@ -645,39 +649,6 @@ static int select_descriptor(cplat_prompt *prompt, const struct_meta_catalog *ca
         (void)fprintf(stderr, "struct-meta-sample: 1 から %zu の番号、または構造体名を入力してください\n",
                       descriptor_count);
     }
-}
-
-/* Doxygen コメントは、宣言に記載 */
-
-static int match_command(const char *line, const char *cmd, const char **args_out)
-{
-    size_t cmd_len = strlen(cmd);
-
-    if (strncmp(line, cmd, cmd_len) != 0)
-    {
-        return 0;
-    }
-
-    if (line[cmd_len] == '\0')
-    {
-        *args_out = "";
-        return 1;
-    }
-
-    if ((line[cmd_len] == ' ') || (line[cmd_len] == '\t'))
-    {
-        const char *args = line + cmd_len;
-        while ((*args == ' ') || (*args == '\t'))
-        {
-            args++;
-        }
-
-        *args_out = args;
-        return 1;
-    }
-
-    /* コマンド名の直後が終端でも空白でもなければ、そのコマンドではない。 */
-    return 0;
 }
 
 /*

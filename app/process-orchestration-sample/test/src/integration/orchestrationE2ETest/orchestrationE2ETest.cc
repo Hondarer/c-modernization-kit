@@ -482,4 +482,74 @@ TEST(orchestrationE2ETest, BenchmarkCliSmokeTest)
     std::filesystem::remove_all(temp_dir, ec);
 }
 
+// orchestrator-ctl が、範囲の外の子 ID、負の数、数値の後に文字が続く子 ID を拒否し、終了コード 2 で終了することを確認する。
+TEST(orchestrationE2ETest, CtlRejectsInvalidChildId)
+{
+    // Arrange
+    const std::string ctl_exe = resolve_cbin_path("orchestrator-ctl");
+    ASSERT_TRUE(std::filesystem::exists(ctl_exe)); // [状態確認] - orchestrator-ctl 実行ファイルが存在すること。
+    // [状態] - 符号を付けると折り返して 1 になる値、下限より小さい値、上限より大きい値、数値の後に文字が続く値を用意する。
+    const std::vector<std::string> child_ids = {"-4294967295", "0", "4", "2x"};
+    std::vector<int> status_exit_codes;
+    std::vector<int> echo_exit_codes;
+
+    // Act
+    for (const std::string &child_id : child_ids)
+    {
+        // [手順] - 各値を子 ID に指定して orchestrator-ctl child-status を実行する。
+        status_exit_codes.push_back(run_cli_sync({ctl_exe, "child-status", child_id}));
+        // [手順] - 各値を子 ID に指定して orchestrator-ctl child-echo を実行する。
+        echo_exit_codes.push_back(run_cli_sync({ctl_exe, "child-echo", child_id, "message"}));
+    }
+
+    // Assert
+    for (size_t index = 0U; index < child_ids.size(); index++)
+    {
+        SCOPED_TRACE(child_ids[index]);
+        EXPECT_EQ(2, status_exit_codes[index]); // [確認_異常系 回数=4] - child-status の終了コードが 2 であること。
+        EXPECT_EQ(2, echo_exit_codes[index]);   // [確認_異常系 回数=4] - child-echo の終了コードが 2 であること。
+    }
+}
+
+// orchestrator の 4 コマンドが、範囲の外の値を引数解析の誤りとして扱い、これまでと同じ終了コード 2 で終了することを確認する。
+TEST(orchestrationE2ETest, CommandsRejectOutOfRangeOptionValues)
+{
+    // Arrange
+    const std::string parent_exe = resolve_cbin_path("orchestrator-parent");
+    const std::string child_exe = resolve_cbin_path("orchestrator-child");
+    const std::string ctl_exe = resolve_cbin_path("orchestrator-ctl");
+    const std::string bench_exe = resolve_cbin_path("orchestrator-bench");
+    ASSERT_TRUE(std::filesystem::exists(parent_exe)); // [状態確認] - orchestrator-parent 実行ファイルが存在すること。
+    ASSERT_TRUE(std::filesystem::exists(child_exe));  // [状態確認] - orchestrator-child 実行ファイルが存在すること。
+    ASSERT_TRUE(std::filesystem::exists(ctl_exe));    // [状態確認] - orchestrator-ctl 実行ファイルが存在すること。
+    ASSERT_TRUE(std::filesystem::exists(bench_exe));  // [状態確認] - orchestrator-bench 実行ファイルが存在すること。
+    // [状態] - 各コマンドの整数のオプションに、下限より 1 小さい値と上限より 1 大きい値を指定する引数を用意する。
+    const std::vector<std::vector<std::string>> commands = {
+        {child_exe, "--child-id", "0"},
+        {child_exe, "--child-id", "4"},
+        {parent_exe, "--child-stop-timeout-ms", "0"},
+        {ctl_exe, "--timeout-ms", "-1", "parent-stop"},
+        {ctl_exe, "--persistent-count", "-1", "parent-stop"},
+        {bench_exe, "--iterations", "0"},
+        {bench_exe, "--payload-size", "-1"},
+        {bench_exe, "--payload-size", "1048577"},
+        {bench_exe, "--connections", "0"},
+    };
+    std::vector<int> exit_codes;
+
+    // Act
+    for (const std::vector<std::string> &command : commands)
+    {
+        // [手順] - 範囲の外の値を指定して各コマンドを実行する。
+        exit_codes.push_back(run_cli_sync(command));
+    }
+
+    // Assert
+    for (size_t index = 0U; index < commands.size(); index++)
+    {
+        SCOPED_TRACE(commands[index][1] + " " + commands[index][2]);
+        EXPECT_EQ(2, exit_codes[index]); // [確認_異常系 回数=9] - 終了コードが 2 であること。
+    }
+}
+
 } // namespace

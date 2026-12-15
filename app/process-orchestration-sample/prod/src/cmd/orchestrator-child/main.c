@@ -115,8 +115,9 @@ int main(int argc, char *argv[])
     }
 
     (void)cplat_argparser_register_flag("-h", "--help", "ヘルプを表示します", &need_help);
-    (void)cplat_argparser_register_option_int(NULL, "--child-id", "ID", "子 ID (1-3)", CPLAT_ARGPARSER_REQUIRED,
-                                              &child_id_int);
+    (void)cplat_argparser_register_option_int_range(NULL, "--child-id", "ID", "子 ID (1-3)", CPLAT_ARGPARSER_REQUIRED,
+                                                    &child_id_int, (int)POS_ORCH_CHILD_ID_MIN,
+                                                    (int)POS_ORCH_CHILD_ID_MAX);
     (void)cplat_argparser_register_option_string(NULL, "--scope", "SCOPE", "空間スコープ (user|custom)", 0U,
                                                  &scope_str);
     (void)cplat_argparser_register_option_string(NULL, "--instance", "NAME", "インスタンス名", 0U, &instance_str);
@@ -146,8 +147,7 @@ int main(int argc, char *argv[])
         return 2;
     }
 
-    if ((child_id_int < (int)POS_ORCH_CHILD_ID_MIN) || (child_id_int > (int)POS_ORCH_CHILD_ID_MAX) ||
-        (pos_orch_parse_scope(scope_str, &config.scope) != CPLAT_OK) ||
+    if ((pos_orch_parse_scope(scope_str, &config.scope) != CPLAT_OK) ||
         (pos_orch_parse_backend(backend_str, &config.backend) != CPLAT_OK))
     {
         (void)cplat_fprintf(stderr, "オプション値が不正です。\n");

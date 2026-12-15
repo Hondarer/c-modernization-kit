@@ -422,3 +422,90 @@ TEST(structMetaSampleTest, dumpjson_reports_stream_error_per_command)
 
     // Cleanup
 }
+// 構造体の選択で、範囲の外の番号を範囲のエラーとして表示して入力を待ち直し、範囲の中の番号と構造体名を受け付けることの確認
+TEST(structMetaSampleTest, select_descriptor_reports_out_of_range_numbers_and_prompts_again)
+{
+    // Arrange
+    NiceMock<Mock_cplat> mock_cplat;
+    const char header[] = "typedef struct first { int value; } first;\n"
+                          "typedef struct second { int value; } second;\n";
+    struct_meta_catalog *catalog = nullptr;
+    // [状態] - 記述子が 2 個のカタログを用意する。
+    // [状態確認] - struct_meta_catalog_create_from_header_text() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, struct_meta_catalog_create_from_header_text(header, strlen(header), &catalog, nullptr));
+    const struct_meta_descriptor *by_number = nullptr;
+    const struct_meta_descriptor *by_upper_bound = nullptr;
+    const struct_meta_descriptor *by_name = nullptr;
+    auto input = [](const std::string &text)
+    {
+        return [text](cplat_prompt *, cplat_line_buffer *line, const char *, int, const char *, va_list) -> int
+        {
+            delegate_real_cplat_line_buffer_dispose(line);
+            line->data = delegate_real_cplat_strdup(text.c_str());
+            if (line->data == nullptr)
+            {
+                return CPLAT_ERR_OUT_OF_MEMORY;
+            }
+
+            line->length = text.size();
+            line->capacity = text.size() + 1U;
+            return CPLAT_OK;
+        };
+    };
+
+    // Pre-Assert
+    // [Pre-Assert確認_異常系] - 1 回目の選択で、範囲の外の 4 個の入力の後に入力を待ち直し、合計 5 回読み取ること。
+    // [Pre-Assert手順] - "0"、"3"、"-1"、"99999999999999999999"、"1" の順で返す。
+    // [Pre-Assert確認_正常系] - 2 回目と 3 回目の選択で、1 回ずつ読み取ること。
+    // [Pre-Assert手順] - 上限の番号 "2"、構造体名 "second" の順で返す。
+    EXPECT_CALL(mock_cplat, cplat_prompt_readline_fmt_at(_, _, _, _, _, _))
+        .WillOnce(Invoke(input("0")))
+        .WillOnce(Invoke(input("3")))
+        .WillOnce(Invoke(input("-1")))
+        .WillOnce(Invoke(input("99999999999999999999")))
+        .WillOnce(Invoke(input("1")))
+        .WillOnce(Invoke(input("2")))
+        .WillOnce(Invoke(input("second")));
+
+    // Act
+    testing::internal::CaptureStdout();
+    testing::internal::CaptureStderr();
+    // [手順] - select_descriptor() を呼び出す。(範囲の外の番号 4 個の後に、下限の番号 1 を入力する)
+    int number_ret = test_sample_select_descriptor(catalog, &by_number);
+    std::string number_errors = testing::internal::GetCapturedStderr();
+    testing::internal::CaptureStderr();
+    // [手順] - select_descriptor() を呼び出す。(上限の番号 2 を入力する)
+    int upper_bound_ret = test_sample_select_descriptor(catalog, &by_upper_bound);
+    // [手順] - select_descriptor() を呼び出す。(構造体名 second を入力する)
+    int name_ret = test_sample_select_descriptor(catalog, &by_name);
+    std::string other_errors = testing::internal::GetCapturedStderr();
+    (void)testing::internal::GetCapturedStdout();
+
+    // Assert
+    EXPECT_EQ(CPLAT_OK, number_ret); // [確認_正常系] - 1 回目の select_descriptor() の戻り値が CPLAT_OK であること。
+    ASSERT_NE(nullptr, by_number);   // [確認_正常系] - 1 回目の記述子が nullptr 以外であること。
+    EXPECT_STREQ("first", by_number->name); // [確認_正常系] - 番号 1 で 1 個目の構造体 first を選択すること。
+    size_t range_error_count = 0U;
+    const std::string range_error = "struct-meta-sample: 1 から 2 の範囲で入力してください\n";
+    for (size_t pos = number_errors.find(range_error); pos != std::string::npos;
+         pos = number_errors.find(range_error, pos + range_error.size()))
+    {
+        range_error_count++;
+    }
+    // [確認_異常系] - 範囲の外の番号 4 個のそれぞれに、範囲のエラーを表示すること。(構造体名として検索しないことの確認)
+    EXPECT_EQ(4U, range_error_count);
+    // [確認_異常系] - 範囲のエラーのほかに、標準エラー出力への表示がないこと。
+    EXPECT_EQ(range_error.size() * 4U, number_errors.size());
+    EXPECT_EQ(CPLAT_OK,
+              upper_bound_ret);         // [確認_正常系] - 2 回目の select_descriptor() の戻り値が CPLAT_OK であること。
+    ASSERT_NE(nullptr, by_upper_bound); // [確認_正常系] - 2 回目の記述子が nullptr 以外であること。
+    EXPECT_STREQ("second",
+                 by_upper_bound->name); // [確認_正常系] - 上限の番号 2 で 2 個目の構造体 second を選択すること。
+    EXPECT_EQ(CPLAT_OK, name_ret);      // [確認_正常系] - 3 回目の select_descriptor() の戻り値が CPLAT_OK であること。
+    ASSERT_NE(nullptr, by_name);        // [確認_正常系] - 3 回目の記述子が nullptr 以外であること。
+    EXPECT_STREQ("second", by_name->name); // [確認_正常系] - 構造体名 second で 2 個目の構造体を選択すること。
+    EXPECT_TRUE(other_errors.empty());     // [確認_正常系] - 2 回目と 3 回目では、標準エラー出力への表示がないこと。
+
+    // Cleanup
+    struct_meta_catalog_destroy(catalog);
+}

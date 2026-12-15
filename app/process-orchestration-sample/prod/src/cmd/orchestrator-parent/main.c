@@ -26,6 +26,7 @@
 #include <cplat/runtime/process.h>
 #include <cplat/runtime/shutdown.h>
 #include <cplat/sync/sync.h>
+#include <limits.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -221,8 +222,9 @@ int main(int argc, char *argv[])
                                                  0U, &base_dir);
     (void)cplat_argparser_register_option_string(NULL, "--backend", "BACKEND",
                                                  "バックエンド (default|af_unix|named_pipe)", 0U, &backend_str);
-    (void)cplat_argparser_register_option_int(NULL, "--child-stop-timeout-ms", "MS",
-                                              "子のグレースフル停止待機時間 [ms]", 0U, &child_stop_timeout_ms);
+    (void)cplat_argparser_register_option_int_range(NULL, "--child-stop-timeout-ms", "MS",
+                                                    "子のグレースフル停止待機時間 [ms]", 0U, &child_stop_timeout_ms, 1,
+                                                    INT_MAX);
 
     if (cplat_argparser_get_register_error_count() > 0)
     {
@@ -246,7 +248,7 @@ int main(int argc, char *argv[])
     }
 
     if ((pos_orch_parse_scope(scope_str, &state.config.scope) != CPLAT_OK) ||
-        (pos_orch_parse_backend(backend_str, &state.config.backend) != CPLAT_OK) || (child_stop_timeout_ms <= 0))
+        (pos_orch_parse_backend(backend_str, &state.config.backend) != CPLAT_OK))
     {
         (void)cplat_fprintf(stderr, "オプション値が不正です。\n");
         return 2;

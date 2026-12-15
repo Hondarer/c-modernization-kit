@@ -16,7 +16,9 @@
 #include <cplat/clock/timespan.h>
 #include <cplat/console/console.h>
 #include <cplat/crt/stdio.h>
+#include <cplat/crt/stdlib.h>
 #include <cplat/ipc/ipc.h>
+#include <limits.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -90,9 +92,11 @@ int main(int argc, char *argv[])
                                                  0U, &base_dir);
     (void)cplat_argparser_register_option_string(NULL, "--backend", "BACKEND",
                                                  "バックエンド (default|af_unix|named_pipe)", 0U, &backend_str);
-    (void)cplat_argparser_register_option_int(NULL, "--timeout-ms", "MS", "タイムアウト [ms]", 0U, &timeout_ms);
-    (void)cplat_argparser_register_option_int(
-        NULL, "--persistent-count", "N", "child-echo で持続接続を再利用する回数 (0 は単発接続)", 0U, &persistent_count);
+    (void)cplat_argparser_register_option_int_range(NULL, "--timeout-ms", "MS", "タイムアウト [ms]", 0U, &timeout_ms, 0,
+                                                    INT_MAX);
+    (void)cplat_argparser_register_option_int_range(NULL, "--persistent-count", "N",
+                                                    "child-echo で持続接続を再利用する回数 (0 は単発接続)", 0U,
+                                                    &persistent_count, 0, INT_MAX);
     (void)cplat_argparser_register_positional_string(
         "command", "サブコマンド (parent-stop|child-start|child-stop|child-status|child-echo)",
         CPLAT_ARGPARSER_REQUIRED, &command);
@@ -121,8 +125,7 @@ int main(int argc, char *argv[])
     }
 
     if ((pos_orch_parse_scope(scope_str, &config.scope) != CPLAT_OK) ||
-        (pos_orch_parse_backend(backend_str, &config.backend) != CPLAT_OK) || (timeout_ms < 0) ||
-        (persistent_count < 0))
+        (pos_orch_parse_backend(backend_str, &config.backend) != CPLAT_OK))
     {
         (void)cplat_fprintf(stderr, "オプション値が不正です。\n");
         return 2;
@@ -215,21 +218,16 @@ int main(int argc, char *argv[])
 
 static int parse_child_id_str(const char *value, uint32_t *child_id_out)
 {
-    char *endptr = NULL;
-    unsigned long parsed;
-
-    if ((value == NULL) || (value[0] == '\0'))
+    if (value == NULL)
     {
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
 
-    parsed = strtoul(value, &endptr, 10);
-    if ((endptr == NULL) || (*endptr != '\0') || (parsed < POS_ORCH_CHILD_ID_MIN) || (parsed > POS_ORCH_CHILD_ID_MAX))
+    /* 負の数、数値の後に文字が続く入力、範囲の外の値は、どれも不正な引数として通知する。 */
+    if (cplat_parse_uint32_range(child_id_out, value, 10, POS_ORCH_CHILD_ID_MIN, POS_ORCH_CHILD_ID_MAX) != CPLAT_OK)
     {
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
-
-    *child_id_out = (uint32_t)parsed;
 
     return CPLAT_OK;
 }

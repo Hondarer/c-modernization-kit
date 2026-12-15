@@ -22,10 +22,10 @@
 #include <struct_meta/meta/integer.h>
 
 #include <cplat/base/result.h>
+#include <cplat/crt/stdlib.h>
 #include <cplat/prompt/prompt.h>
 
 #include <assert.h>
-#include <errno.h>
 #include <inttypes.h>
 #include <limits.h>
 #include <stdint.h>
@@ -396,15 +396,14 @@ static int parse_int(const char *text, int *value_out)
         return CPLAT_ERR_EOF;
     }
 
-    char *end = NULL;
-    errno = 0;
-    long value = strtol(text, &end, 10);
-    if ((end == text) || (*end != '\0') || (errno != 0) || (value < INT_MIN) || (value > INT_MAX))
+    /* 範囲を超える値も、数値として解釈できない入力と同じ結果コードで通知する。失敗時は格納先を変更しない。 */
+    int value = 0;
+    if (cplat_parse_int(&value, text, 10) != CPLAT_OK)
     {
         return CPLAT_ERR_INVALID_INTEGER;
     }
 
-    *value_out = (int)value;
+    *value_out = value;
 
     return CPLAT_OK;
 }
@@ -442,16 +441,14 @@ static int parse_signed_integer(const char *text, int64_t *value_out)
         return CPLAT_ERR_EOF;
     }
 
-    char *end = NULL;
-    errno = 0;
-    long long value = strtoll(text, &end, 10);
-
-    if ((end == text) || (*end != '\0') || (errno != 0))
+    /* 範囲を超える値も、数値として解釈できない入力と同じ結果コードで通知する。失敗時は格納先を変更しない。 */
+    int64_t value = 0;
+    if (cplat_parse_int64(&value, text, 10) != CPLAT_OK)
     {
         return CPLAT_ERR_INVALID_INTEGER;
     }
 
-    *value_out = (int64_t)value;
+    *value_out = value;
 
     return CPLAT_OK;
 }
@@ -465,21 +462,14 @@ static int parse_unsigned_integer(const char *text, uint64_t *value_out)
         return CPLAT_ERR_EOF;
     }
 
-    if (text[0] == '-')
+    /* 負の数と範囲を超える値も、数値として解釈できない入力と同じ結果コードで通知する。失敗時は格納先を変更しない。 */
+    uint64_t value = 0U;
+    if (cplat_parse_uint64(&value, text, 10) != CPLAT_OK)
     {
         return CPLAT_ERR_INVALID_INTEGER;
     }
 
-    char *end = NULL;
-    errno = 0;
-    unsigned long long value = strtoull(text, &end, 10);
-
-    if ((end == text) || (*end != '\0') || (errno != 0))
-    {
-        return CPLAT_ERR_INVALID_INTEGER;
-    }
-
-    *value_out = (uint64_t)value;
+    *value_out = value;
 
     return CPLAT_OK;
 }
@@ -495,11 +485,9 @@ static int parse_double(const char *text, double *value_out)
         return CPLAT_ERR_EOF;
     }
 
-    char *end = NULL;
-    errno = 0;
-    double value = strtod(text, &end);
-
-    if ((end == text) || (*end != '\0') || (errno != 0))
+    /* 範囲を超える値も、数値として解釈できない入力と同じ結果コードで通知する。失敗時は格納先を変更しない。 */
+    double value = 0.0;
+    if (cplat_parse_double(&value, text) != CPLAT_OK)
     {
         return CPLAT_ERR_INVALID_INTEGER;
     }

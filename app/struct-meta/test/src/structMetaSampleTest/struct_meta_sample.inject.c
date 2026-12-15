@@ -15,3 +15,9 @@ void test_sample_catbin(const char *path)
 {
     cmd_catbin(path);
 }
+
+/* 構造体の選択を呼び出す。プロンプトの入力は、テストが mock で与える。 */
+int test_sample_select_descriptor(const struct_meta_catalog *catalog, const struct_meta_descriptor **descriptor_out)
+{
+    return select_descriptor(NULL, catalog, descriptor_out);
+}

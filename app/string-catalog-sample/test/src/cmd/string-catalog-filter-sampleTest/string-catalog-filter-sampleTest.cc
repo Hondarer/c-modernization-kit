@@ -232,3 +232,136 @@ TEST(string_catalog_filter_sampleTest, print_filter_lines_reports_line_error_fai
     // Cleanup
     cplat_string_catalog_filter_slot_dispose(&slot);
 }
+
+// insert、edit、delete の行番号に、数値の後に文字が続く値、負の数、0 を指定した場合に、行番号のエラーを出すことの確認
+TEST(string_catalog_filter_sampleTest, line_number_rejects_trailing_characters_negative_and_zero)
+{
+    // Arrange
+    NiceMock<Mock_cplat> mock_cplat;
+    std::vector<captured_print> prints;
+    // [状態] - 行番号に 12abc、-1、0、uint32_t の範囲を超える値を指定したコマンドを用意する。
+    const std::vector<std::string> lines = {"insert 12abc a == b", "insert -1 a == b", "insert 0 a == b",
+                                            "edit 12abc",          "edit -1 a == b",   "delete 12abc",
+                                            "delete -1",           "delete 4294967296"};
+    ON_CALL(mock_cplat, cplat_pinned_prompt_printf(_, _, _))
+        .WillByDefault(Invoke(
+            [&prints](cplat_pinned_prompt *, cplat_pinned_prompt_channel channel, const char *text) -> int
+            {
+                prints.push_back({text, channel});
+                return 0;
+            })); // [状態] - 表示の関数へ渡された文面を記録する。
+
+    // Pre-Assert
+
+    // Act
+    for (const std::string &line : lines)
+    {
+        std::vector<char> buffer(line.begin(), line.end());
+        buffer.push_back('\0');
+        // [手順] - 各コマンドの行を指定して process_line() を呼び出す。
+        (void)test_filter_sample_process_line(nullptr, buffer.data());
+    }
+
+    // Assert
+    ASSERT_EQ(lines.size(), prints.size()); // [確認_異常系] - 表示がコマンドごとに 1 件であること。
+    for (std::size_t index = 0U; index < prints.size(); index++)
+    {
+        SCOPED_TRACE(lines[index]);
+        // [確認_異常系 回数=8] - STDERR のチャネルへ出すこと。
+        EXPECT_EQ(CPLAT_PINNED_PROMPT_CHANNEL_STDERR, prints[index].channel);
+        // [確認_異常系 回数=8] - 文面が "行番号は 1 以上を指定してください。\n" であること。
+        EXPECT_EQ("行番号は 1 以上を指定してください。\n", prints[index].text);
+    }
+}
+
+// start コマンドのワーカー数と間隔に、範囲の外の値と数値として解釈できない値を指定した場合に、使用方法を出してワーカーを起動しないことの確認
+TEST(string_catalog_filter_sampleTest, start_rejects_invalid_worker_count_and_interval)
+{
+    // Arrange
+    NiceMock<Mock_cplat> mock_cplat;
+    std::vector<captured_print> prints;
+    // [状態] - ワーカー数に 0、上限より 1 大きい 9、数値ではない値、負の数、間隔に数値の後に文字が続く値、負の数を指定する。
+    const std::vector<std::string> args = {"0", "9", "abc", "-1", "1 12x", "1 -5"};
+    ON_CALL(mock_cplat, cplat_pinned_prompt_printf(_, _, _))
+        .WillByDefault(Invoke(
+            [&prints](cplat_pinned_prompt *, cplat_pinned_prompt_channel channel, const char *text) -> int
+            {
+                prints.push_back({text, channel});
+                return 0;
+            })); // [状態] - 表示の関数へ渡された文面を記録する。
+
+    // Pre-Assert
+    // [Pre-Assert確認_異常系] - cplat_thread_create() が呼び出されないこと。
+    EXPECT_CALL(mock_cplat, cplat_thread_create(_, _, _)).Times(0);
+
+    // Act
+    for (const std::string &arg : args)
+    {
+        std::vector<char> buffer(arg.begin(), arg.end());
+        buffer.push_back('\0');
+        // [手順] - 各引数を指定して start コマンドの処理を呼び出す。
+        test_filter_sample_command_start(nullptr, buffer.data());
+    }
+
+    // Assert
+    ASSERT_EQ(args.size(), prints.size()); // [確認_異常系] - 表示が引数ごとに 1 件であること。
+    for (std::size_t index = 0U; index < prints.size(); index++)
+    {
+        SCOPED_TRACE(args[index]);
+        // [確認_異常系 回数=6] - STDERR のチャネルへ出すこと。
+        EXPECT_EQ(CPLAT_PINNED_PROMPT_CHANNEL_STDERR, prints[index].channel);
+        // [確認_異常系 回数=6] - 文面が "使用方法: start [ワーカー数 (1-8)] [間隔ミリ秒]\n" であること。
+        EXPECT_EQ("使用方法: start [ワーカー数 (1-8)] [間隔ミリ秒]\n", prints[index].text);
+    }
+}
+
+// コマンド名の区切りに \v、\f、\r も使えること、項目のない行を無視すること、LF を含む行をエラーにすることの確認
+TEST(string_catalog_filter_sampleTest, process_line_splits_command_at_every_field_space)
+{
+    // Arrange
+    NiceMock<Mock_cplat> mock_cplat;
+    std::vector<captured_print> prints;
+    char quit_line[] = "\v\fquit\r";        // [状態] - コマンド名の前に \v と \f、後ろに \r を置いた行を用意する。
+    char delete_line[] = "delete\v-1";      // [状態] - コマンド名と引数の間に \v を置いた行を用意する。
+    char blank_line[] = " \t\v\f\r";        // [状態] - 空白だけの行を用意する。
+    char multiple_lines[] = "quit\ndelete"; // [状態] - LF を含む行を用意する。
+    ON_CALL(mock_cplat, cplat_pinned_prompt_printf(_, _, _))
+        .WillByDefault(Invoke(
+            [&prints](cplat_pinned_prompt *, cplat_pinned_prompt_channel channel, const char *text) -> int
+            {
+                prints.push_back({text, channel});
+                return 0;
+            })); // [状態] - 表示の関数へ渡された文面を記録する。
+
+    // Pre-Assert
+
+    // Act
+    // [手順] - "\v\fquit\r" を指定して process_line() を呼び出す。
+    int quit_exit = test_filter_sample_process_line(nullptr, quit_line);
+    std::size_t quit_prints = prints.size();
+    // [手順] - 空白だけの行を指定して process_line() を呼び出す。
+    int blank_exit = test_filter_sample_process_line(nullptr, blank_line);
+    std::size_t blank_prints = prints.size();
+    // [手順] - "delete\v-1" を指定して process_line() を呼び出す。
+    int delete_exit = test_filter_sample_process_line(nullptr, delete_line);
+    std::size_t delete_prints = prints.size();
+    // [手順] - "quit\ndelete" を指定して process_line() を呼び出す。
+    int multiple_lines_exit = test_filter_sample_process_line(nullptr, multiple_lines);
+
+    // Assert
+    EXPECT_EQ(1, quit_exit);      // [確認_正常系] - "\v\fquit\r" で終了の要求が 1 になること。
+    EXPECT_EQ(0U, quit_prints);   // [確認_正常系] - quit では表示がないこと。
+    EXPECT_EQ(0, blank_exit);     // [確認_正常系] - 空白だけの行で終了の要求が 0 のままであること。
+    EXPECT_EQ(0U, blank_prints);  // [確認_正常系] - 空白だけの行では表示がないこと。
+    EXPECT_EQ(0, delete_exit);    // [確認_異常系] - "delete\v-1" で終了の要求が 0 のままであること。
+    ASSERT_EQ(1U, delete_prints); // [確認_異常系] - "delete\v-1" の表示が 1 件であること。
+    // [確認_異常系] - "delete\v-1" の文面が行番号のエラーであること。(\v でコマンド名と引数を区切ることの確認)
+    EXPECT_EQ("行番号は 1 以上を指定してください。\n", prints[0].text);
+    EXPECT_EQ(
+        0,
+        multiple_lines_exit); // [確認_異常系] - LF を含む行で終了の要求が 0 のままであること。(quit を実行しないことの確認)
+    ASSERT_EQ(2U, prints.size()); // [確認_異常系] - LF を含む行の表示が 1 件であること。
+    EXPECT_EQ(CPLAT_PINNED_PROMPT_CHANNEL_STDERR, prints[1].channel); // [確認_異常系] - STDERR のチャネルへ出すこと。
+    // [確認_異常系] - 文面が "入力行に改行を含めることはできません。\n" であること。
+    EXPECT_EQ("入力行に改行を含めることはできません。\n", prints[1].text);
+}

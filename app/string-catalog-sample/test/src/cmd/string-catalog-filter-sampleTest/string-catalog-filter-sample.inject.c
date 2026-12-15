@@ -32,6 +32,15 @@ void test_filter_sample_request_worker_stop(void)
     cplat_local_lock_unlock(s_worker_lock);
 }
 
+int test_filter_sample_process_line(cplat_pinned_prompt *screen, char *line)
+{
+    int exit_requested = 0;
+
+    process_line(screen, line, &exit_requested);
+
+    return exit_requested;
+}
+
 void test_filter_sample_command_start(cplat_pinned_prompt *screen, char *arg)
 {
     command_start(screen, arg);
