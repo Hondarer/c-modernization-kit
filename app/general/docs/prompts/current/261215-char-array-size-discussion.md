@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 検討用 Markdown (discussion)
-最終更新日時: 2026-12-15 20:45:18 JST
+最終更新日時: 2026-12-15 21:01:42 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261215-char-array-size-overview.md` (削除あり)
@@ -12,3 +12,1055 @@
 # 261215 char 配列の容量と終端 NUL 検討
 
 ## 明確化のための確認項目
+
+### Q-001 理想の規則の全体案
+
+**Status**
+
+未回答
+
+**Question**
+
+文字列の大きさを表す定数の規則を、次の全体案 (「大きさ」は `sizeof` と同じく終端 NUL を含み、「長さ」は `strlen` と同じく終端 NUL を含まない。名前の末尾の語でどちらかを示す) の方向で定めてよいですか。
+
+**Context**
+
+- **用語**: この検討では、次の 3 語を使い分けます。
+
+    Table: 文字列の大きさに関する用語
+
+    | 用語 | 意味 | 終端 NUL | C 標準の対応 | 例 (`"abc"` を入れる 8 要素の配列) |
+    | --- | --- | --- | --- | --- |
+    | 容量 | 文字列を入れる配列の要素数 | 含む | `sizeof` の結果、`snprintf` の第 2 引数 | 8 |
+    | 長さ | 文字列の先頭から終端の手前までのバイト数 | 含まない | `strlen` の結果 | 3 |
+    | 長さの上限 | 受け付ける長さの最大値 | 含まない | `strlen` の結果と比べる値 | 7 |
+
+- **調査で分かった現状**: 第一者の C/C++ のファイル 2,260 個から、大きさを表す定数の定義を 507 件集めました。全件は [調査記録](261215-char-array-size-inventory.md) にあります。
+
+    Table: 用途ごとの件数 (定義の数)
+
+    | 用途 | 終端 NUL | 件数 | 例 |
+    | --- | --- | --- | --- |
+    | 配列の容量 | 含む | 122 | `CPLAT_ACCOUNT_ID_TEXT_SIZE`、`PLATFORM_PATH_MAX`、`POTR_MAX_ADDR_LEN` |
+    | 本文の長さ | 含まない | 44 | `HEX_PREFIX_LEN`、`CPLAT_INTERNAL_TRACE_TIMESTAMP_LENGTH` |
+    | 長さの上限 | 含まない | 23 | `CPLAT_ELEVATED_PIPE_TOKEN_MAX_LEN`、`CONFIGURED_NAME_LIMIT` |
+    | 終端を置かない文字領域 | 置かない | 4 | `DECIMAL_DIGITS_MAX`、`POTR_AUTH_PEM_LABEL_MAX` |
+    | 外部形式の長さ (通信、ファイル、共有メモリ、OS の構造体) | 対象外 | 77 | `POTR_PACKET_HEADER_WIRE_SIZE` |
+    | 文字列以外 (バイト列の大きさ、個数、値の範囲) | 対象外 | 237 | `PROCESS_OUTPUT_CHUNK_SIZE`、`POTR_MAX_PATH` |
+
+    文字列に関わる定数は 193 件で、問題は「配列の容量」に集中しています。終端を含む容量を表す名前の末尾が 12 通りあります。
+
+    Table: 終端を含む容量を表す定数 122 件の、名前の末尾
+
+    | 名前の末尾 | 件数 | 名前から受ける意味 | 例 |
+    | --- | --- | --- | --- |
+    | `_SIZE` (`_BUFFER_SIZE` 8 件と `_BUF_SIZE` 10 件を含む) | 54 | 大きさ | `CPLAT_ACCOUNT_ID_TEXT_SIZE`、`CPLAT_CTIME_BUFFER_SIZE` |
+    | `_MAX`、`_MAX_BYTES` | 25 | 上限。長さの上限と読める | `PLATFORM_PATH_MAX`、`CPLAT_HOST_NAME_MAX`、`CPLAT_TRACER_MESSAGE_MAX_BYTES` |
+    | `_BYTES` | 13 | バイト数。終端の扱いが出ない | `STRUCT_META_GEN_EMIT_PATH_BYTES` |
+    | `_CAP`、`_CAPACITY` | 14 | 容量。個数の上限にも使う語 | `CPLAT_ELEVATED_PIPE_NAME_CAP`、`CRT_WMODES_CAPACITY` |
+    | `_CHARS` | 6 | 文字数 | `ACCOUNT_WINDOWS_NAME_CHARS` |
+    | `_WIDTH`、`_BUF` | 7 | 幅、バッファー | `FILTER_SAMPLE_LINE_WIDTH`、`TRACE_FILE_LINE_BUF` |
+    | `_LEN`、`STRLEN` | 3 | 長さ。終端を含まないと読める | `POTR_MAX_ADDR_LEN`、`CPLAT_DLLMAIN_DEBUG_BUF_LEN`、`CPLAT_IPV4_ADDR_STRLEN` |
+
+    同じ `_MAX` が、終端を含む容量 (`CPLAT_STRING_CATALOG_TEXT_MAX` は 512 で終端込み) と、終端を含まない長さの上限 (`CPLAT_STRING_CATALOG_FILTER_PATTERN_SUBJECT_MAX` は 512 で終端なし) の両方に使われています。  
+    `CPLAT_HOST_NAME_MAX` (256) は終端を含みますが、名前の元になった POSIX の `HOST_NAME_MAX` は終端を含みません。
+
+    終端の分を式で足している文字配列の宣言は、製品コードと framework に 19 件あります (`char token[CPLAT_ELEVATED_PIPE_TOKEN_MAX_LEN + 1U]` など)。容量から 1 を引いて長さの上限を求める式は 5 件あります (`MAX_BODY` は `CPLAT_TRACER_MESSAGE_MAX_BYTES - 1U`)。  
+    書式の幅 (`%63s` など) と配列の容量を 2 か所で管理している箇所は、製品コードにはありません。
+
+- **現行の規範**: [コーディング規範](../../coding-guideline.md) の R6 は、固定の書式の結果を収める公開 API の定数を「[byte]、終端 NUL を含む」と定めます。名前の付け方と、それ以外の文字配列の規則はありません。R5 は「終端の 1 [byte]」を直値で書くことを認めます。出力引数の節は、容量を表す引数を `{name}_size` と定めます。
+
+- **世間の事例**: 手元の `/usr/include` で確かめた値と、Windows の公開文書によります。詳細は調査記録の「世間の事例」の節にあります。
+
+    Table: 終端の扱いの事例
+
+    | 事例 | 終端 NUL | 一貫しているか |
+    | --- | --- | --- |
+    | `sizeof`、`snprintf` の `size`、`strcpy_s` の `destsz`、`L_tmpnam`、`IFNAMSIZ` | 含む | `size` は一貫して終端を含む |
+    | `strlen`、`MB_LEN_MAX` | 含まない | `strlen` は終端を含まない |
+    | `PATH_MAX` (4096)、`LOGIN_NAME_MAX`、`MAX_PATH` (260) | 含む | `_MAX` は混在 |
+    | `NAME_MAX` (255)、`HOST_NAME_MAX` (64)、`MAX_COMPUTERNAME_LENGTH` (15) | 含まない | `_MAX` と `LENGTH` は混在 |
+    | `INET_ADDRSTRLEN` (16)、`_UTSNAME_LENGTH` (65)、`LOCALE_NAME_MAX_LENGTH` (85) | 含む | `STRLEN` と `LENGTH` は混在 |
+
+    世間で一貫しているのは、C 標準の `sizeof` (終端を含む) と `strlen` (終端を含まない) の 2 つだけです。OS の定数の `_MAX`、`_LEN`、`LENGTH` は、名前から終端の扱いを判断できません。
+
+- **全体案**: 名前の末尾の語を数え方に対応させ、配列の宣言を容量の定数 1 個で書きます。
+
+    Table: 全体案の規則
+
+    | 番号 | 規則 | 例 |
+    | --- | --- | --- |
+    | 1 | 末尾が `_SIZE` の定数は、終端 NUL を含む容量 [byte] を表す。`sizeof` と同じ数え方 | `#define SAMPLE_NAME_SIZE 64U` |
+    | 2 | 末尾が `_LEN` の定数は、終端 NUL を含まない長さ [byte] を表す。`strlen` と同じ数え方 | `#define SAMPLE_PREFIX_LEN (sizeof(SAMPLE_PREFIX) - 1U)` |
+    | 3 | 長さの上限は、末尾を `_MAX_LEN` とする。`strlen` の結果と比べる値 | `#define SAMPLE_NAME_MAX_LEN 63U` |
+    | 4 | 文字列を入れる配列の宣言は、要素数を `_SIZE` の定数 1 個で書く。宣言に `+ 1U` を書かない | `char name[SAMPLE_NAME_SIZE];` |
+    | 5 | 容量と長さの上限の両方が要る場合は、仕様で決まる側を値で定義し、もう一方を定義の中で導出する。`+ 1U` と `- 1U` は、この定義の中だけに書く | `#define SAMPLE_NAME_SIZE (SAMPLE_NAME_MAX_LEN + 1U)` |
+    | 6 | 長さの検査は、容量とは `len >= X_SIZE` (収まらない)、上限とは `len > X_MAX_LEN` (超過) の 2 通りだけで書く。使用箇所で `X_SIZE - 1U` を書かない | `if (len > SAMPLE_NAME_MAX_LEN)` |
+    | 7 | 文字列の大きさに、`_MAX` だけの末尾、`_LEN` (容量の意味)、`STRLEN`、`_BYTES`、`_CHARS`、`_CAP`、`_BUF` を使わない | - |
+    | 8 | 定義の Doxygen とコメントには、単位と終端の扱いを決まった形で書く | `容量 [byte] (終端 NUL を含む)`、`長さ [byte] (終端 NUL を含まない)` |
+
+    Table: 現行の規範から維持するもの、改めるもの、加えるもの
+
+    | 区分 | 内容 |
+    | --- | --- |
+    | 維持 | R6 の「公開する出力領域の定数は [byte] で終端 NUL を含む」。推奨の容量と必要な最小の容量を Doxygen に書くこと。構造体のメンバーの大きさを 8 バイト単位へ切り上げること |
+    | 維持 | 容量を表す引数の名前 `{name}_size`、`dest_size`。定数の `_SIZE` と同じ語になる |
+    | 維持 | R3 の `sizeof(リテラル) - 1` で長さを求める書き方。R2 の `static_assert` による制約の検査 |
+    | 維持 | 通信、ファイル、共有メモリ、OS の構造体の形式が定める長さは、この規則の対象外とし、形式の仕様の用語に従う |
+    | 改める | 終端を含む容量を表す名前の末尾 12 通りを、`_SIZE` にそろえる (規則 1、7) |
+    | 改める | 長さの上限を表す `_MAX`、`_LIMIT`、`_MAX_BYTES` を、`_MAX_LEN` にそろえる (規則 3) |
+    | 改める | R5 の例外「終端の 1 [byte]」を、容量と長さの上限を結ぶ定義の中に限る (規則 4、5、6) |
+    | 改める | マクロの命名の節の例 `SAMPLE_PATH_MAX 260` を、規則に合う例にする |
+    | 加える | 文字列の大きさを表す定数の名前の規則 (規則 1 から 3、7)。R6 が扱わない内部の配列にも適用する |
+    | 加える | 配列の宣言と長さの検査の書き方 (規則 4 から 6)、コメントの決まった形 (規則 8) |
+
+- **適用前後のコード例**: 新しい名前は例です。個々の名前は最終仕様で確定します。
+
+    ```c
+    /* 適用前: 名前は長さ、中身は終端を含む容量 (app/porter/prod/include/porter/porter_const.h) */
+    #define POTR_MAX_ADDR_LEN 64U /**< アドレス文字列の最大長 (バイト、終端 NUL を含む)。 */
+    char multicast_group[POTR_MAX_ADDR_LEN];
+    cplat_strcpy(service.src_addr[0], POTR_MAX_ADDR_LEN, "127.0.0.1");
+
+    /* 適用後: 値と構造体の大きさは同じ */
+    #define POTR_ADDR_SIZE 64U /**< アドレス文字列の容量 [byte] (終端 NUL を含む)。 */
+    char multicast_group[POTR_ADDR_SIZE];
+    cplat_strcpy(service.src_addr[0], POTR_ADDR_SIZE, "127.0.0.1");
+    ```
+
+    ```c
+    /* 適用前: 長さの上限を定義し、宣言のたびに終端の分を足す (app/cplat/prod/libsrc/cplat/runtime/elevated_process.c) */
+    #define CPLAT_ELEVATED_PIPE_TOKEN_MAX_LEN (CPLAT_ELEVATED_PIPE_PID_MAX_DIGITS + 1U + (CPLAT_ELEVATED_PIPE_TOKEN_RANDOM_BYTES * 2U))
+    char token[CPLAT_ELEVATED_PIPE_TOKEN_MAX_LEN + 1U]; /* 2 か所 */
+    if (len > CPLAT_ELEVATED_PIPE_TOKEN_MAX_LEN)
+
+    /* 適用後: 終端の分は容量の定義の 1 か所だけに書く */
+    #define CPLAT_ELEVATED_PIPE_TOKEN_MAX_LEN (CPLAT_ELEVATED_PIPE_PID_MAX_DIGITS + 1U + (CPLAT_ELEVATED_PIPE_TOKEN_RANDOM_BYTES * 2U))
+    #define CPLAT_ELEVATED_PIPE_TOKEN_SIZE (CPLAT_ELEVATED_PIPE_TOKEN_MAX_LEN + 1U)
+    char token[CPLAT_ELEVATED_PIPE_TOKEN_SIZE];
+    if (len > CPLAT_ELEVATED_PIPE_TOKEN_MAX_LEN)
+    ```
+
+    ```c
+    /* 適用前: 名前は上限、中身は終端を含む容量。長さの上限は別の名前で 1 を引く (app/cplat の tracer) */
+    #define CPLAT_TRACER_MESSAGE_MAX_BYTES 1024U
+    #define MAX_BODY ((size_t)CPLAT_TRACER_MESSAGE_MAX_BYTES - 1U)
+    char buf[CPLAT_TRACER_MESSAGE_MAX_BYTES];
+
+    /* 適用後 */
+    #define CPLAT_TRACER_MESSAGE_SIZE 1024U
+    #define CPLAT_TRACER_MESSAGE_MAX_LEN (CPLAT_TRACER_MESSAGE_SIZE - 1U)
+    char buf[CPLAT_TRACER_MESSAGE_SIZE];
+    ```
+
+    ```c
+    /* 適用前: 同じ機能の中で _MAX の意味が 2 通り (app/cplat の sym_loader) */
+    #define CPLAT_SYM_LOADER_NAME_MAX 256U /* 終端を含む容量 */
+    #define CONFIGURED_NAME_LIMIT 255u     /* 終端を含まない長さの上限 */
+
+    /* 適用後 */
+    #define CPLAT_SYM_LOADER_NAME_SIZE 256U
+    #define CONFIGURED_NAME_MAX_LEN 255U
+    ```
+
+- **全体案と逆の案 (案 B)**: 定数は終端を含まない長さの上限 (`_MAX_LEN`) を基本とし、配列の宣言で `+ 1U` を書きます。
+
+    ```c
+    /* 案 B: 仕様の数値をそのまま定数にできる。宣言と容量の引数のたびに + 1U が要る */
+    #define SAMPLE_NAME_MAX_LEN 63U
+    char name[SAMPLE_NAME_MAX_LEN + 1U];
+    cplat_strcpy(name, SAMPLE_NAME_MAX_LEN + 1U, source);
+    ```
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) 全体案の方向で進める。`_SIZE` は終端を含む容量、`_LEN` は終端を含まない長さを表し、配列の宣言は `_SIZE` の定数 1 個で書く。個別の点は Q-002 以降で決める。
+- [ ] B: 終端を含まない長さの上限 (`_MAX_LEN`) を基本とし、配列の宣言と容量の引数で `+ 1U` を書く。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 容量と長さの取り違えの起きにくさ、C 標準と同じ数え方、覚える規則の少なさの順に重視しました。  
+理由: 案 A は、終端の分の加算が容量の定義の 1 か所に集まり、配列の宣言、`cplat_strcpy` や `cplat_snprintf` の容量の引数、`sizeof` の結果がすべて同じ値になります。案 B は、宣言と容量の引数のたびに `+ 1U` が要り、1 か所の書き忘れが領域の不足になります。  
+`size` が終端を含み `len` が終端を含まないという対応は、C 標準の `sizeof` と `strlen` の対応そのもので、Linux と Windows に共通です。OS の定数の `_MAX` や `LENGTH` は終端の扱いが混在するため、よりどころにできません。  
+案 B の利点は、外部の仕様が「最大 63 バイト」と定める場合に、仕様の数値をそのまま定数にできることです。案 A でも規則 5 により `_MAX_LEN` を値で定義して `_SIZE` を導出できるため、この利点は失われません。
+
+**Related**
+
+[Q-002](#q-002-容量を表す定数の末尾の語)、[Q-003](#q-003-長さを表す語の綴り)、[Q-004](#q-004-長さの上限を表す定数の語順) は、全体案の語を確定します。[Q-014](#q-014-規範への記載場所) は、規範への書き方を決めます。
+
+### Q-002 容量を表す定数の末尾の語
+
+**Status**
+
+未回答
+
+**Question**
+
+終端を含む容量を表す定数の末尾を、対象を表す名詞と `_SIZE` の組 (`_TEXT_SIZE`、`_NAME_SIZE`、`_PATH_SIZE` など) にそろえ、`_BUFFER_SIZE` と `_BUF_SIZE` も使わないことにしてよいですか。
+
+**Context**
+
+- **経緯と背景**: 末尾が `_SIZE` の容量の定数 54 件のうち、`_BUFFER_SIZE` が 8 件 (`CPLAT_CTIME_BUFFER_SIZE`、`CPLAT_UTC_TIME_RFC3339_BUFFER_SIZE` など)、`_BUF_SIZE` が 10 件 (`SYSLOG_BUF_SIZE`、`POTR_TRACE_MESSAGE_BUF_SIZE` など) あります。残りの 36 件は、`_TEXT_SIZE`、`_NAME_SIZE`、`_MESSAGE_SIZE`、`_PATH_SIZE` のように、入れるものを表す名詞に `_SIZE` を付けています。  
+  `_BUFFER_SIZE` と `_SIZE` は同じ意味です。両方を認めると、定数を作るたびにどちらにするかの選択が生じます。`BUF` は略語です。
+- **各案の具体例・コード比較**:
+
+    ```c
+    /* 案 A: 入れるものを表す名詞 + _SIZE */
+    #define CPLAT_CTIME_TEXT_SIZE 32U
+    #define SYSLOG_MESSAGE_SIZE 2048U
+    #define POTR_TRACE_MESSAGE_SIZE 256U
+    ```
+
+    ```c
+    /* 案 B: _BUFFER_SIZE も認める (略語の _BUF_SIZE だけ改める) */
+    #define CPLAT_CTIME_BUFFER_SIZE 32U
+    #define SYSLOG_BUFFER_SIZE 2048U
+    #define POTR_TRACE_MESSAGE_BUFFER_SIZE 256U
+    ```
+
+    ```c
+    /* 案 C: _CAPACITY にそろえる */
+    #define CPLAT_CTIME_TEXT_CAPACITY 32U
+    ```
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) 入れるものを表す名詞と `_SIZE` の組にそろえる。`_BUFFER_SIZE` と `_BUF_SIZE` は使わない。
+- [ ] B: 末尾が `_SIZE` であればよい。`_BUFFER_SIZE` は認め、略語の `_BUF_SIZE` だけ改める。
+- [ ] C: 末尾を `_CAPACITY` にそろえる。
+- [ ] D: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 覚える規則の少なさと、C 標準と同じ語であることを重視しました。  
+理由: 同じ意味の末尾が 1 通りになり、定数を作るときの選択がなくなります。`_SIZE` は `sizeof` と容量の引数 `{name}_size` と同じ語のため、終端を含むことを連想しやすくなります。  
+案 C の `_CAPACITY` は意味が明確ですが、第一者のコードでは個数の上限 (`ARGPARSER_INITIAL_CAPACITY`、`FILTER_SAMPLE_LINE_CAPACITY` など) に広く使われており、[byte] と個数の区別が名前から消えます。C 標準と容量の引数の語とも離れます。
+
+**Related**
+
+[Q-001](#q-001-理想の規則の全体案)、[Q-006](#q-006-ワイド文字の配列の容量の表し方)
+
+### Q-003 長さを表す語の綴り
+
+**Status**
+
+未回答
+
+**Question**
+
+終端を含まない長さを表す末尾の語を、`_LENGTH` ではなく `_LEN` にしてよいですか。
+
+**Context**
+
+- **経緯と背景**: 本文の長さを表す定数 44 件のうち、末尾が `_LEN` のものが 24 件 (`HEX_PREFIX_LEN`、`TRACE_FILE_TS_LEN` など)、`_LENGTH` のものが 6 件 (`CPLAT_INTERNAL_TRACE_TIMESTAMP_LENGTH`、`ARGPARSER_LONG_PREFIX_LENGTH` など) あります。残りは `_BYTES`、`_CHARS`、`_DIGITS` です。  
+  このリポジトリには、識別子で略語を避ける方針があります。`LEN` は `LENGTH` の略語です。一方で、`len` は C 標準の `strlen`、`strnlen`、`socklen_t` が使う綴りです。
+- **各案の具体例・コード比較**:
+
+    ```c
+    /* 案 A */
+    #define HEX_PREFIX_LEN (sizeof(HEX_PREFIX) - 1U)
+    #define SAMPLE_NAME_MAX_LEN 63U
+    ```
+
+    ```c
+    /* 案 B */
+    #define HEX_PREFIX_LENGTH (sizeof(HEX_PREFIX) - 1U)
+    #define SAMPLE_NAME_MAX_LENGTH 63U
+    ```
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) `_LEN` にそろえる。略語を避ける方針の例外として規範に明記する。
+- [ ] B: `_LENGTH` にそろえる。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: C 標準と同じ語であることを重視しました。  
+理由: 全体案は「`_LEN` は `strlen` と同じ数え方」という対応で終端の扱いを覚えます。綴りを `strlen` と同じにすると、この対応が名前から直接読み取れます。Windows の定数は `MAX_COMPUTERNAME_LENGTH` (終端なし) と `LOCALE_NAME_MAX_LENGTH` (終端込み) のように `LENGTH` の扱いが混在しており、`_LENGTH` は終端なしの連想を持ちません。  
+略語を避ける方針とは衝突します。案 A を選ぶ場合は、`LEN` を例外として規範に書く必要があります。方針の一貫性を優先する場合は案 B です。
+
+**Related**
+
+[Q-001](#q-001-理想の規則の全体案)、[Q-004](#q-004-長さの上限を表す定数の語順)
+
+### Q-004 長さの上限を表す定数の語順
+
+**Status**
+
+未回答
+
+**Question**
+
+長さの上限を表す定数の末尾を、`_LEN_MAX` ではなく `_MAX_LEN` (長さを表す語を最後に置く) にしてよいですか。
+
+**Context**
+
+- **経緯と背景**: 長さの上限を表す定数 23 件の末尾は、`_MAX` が 12 件、`_MAX_LEN` と `_MAX_LENGTH` が 2 件 (`CPLAT_ELEVATED_PIPE_TOKEN_MAX_LEN`、`CPLAT_REGEX_MAX_LENGTH`)、`LENGTH_MAX` が 1 件 (`LANGUAGE_LENGTH_MAX`) で、残りは `_LIMIT`、`_MAX_BYTES`、`_DIGITS_MAX` などです。  
+  個数や値の上限は、第一者のコードでは末尾の `_MAX` が多数です (`CPLAT_SOCKET_WAIT_MAX`、`FILTER_SAMPLE_WORKER_MAX` など)。C 標準にも `MB_LEN_MAX`、`INT_MAX` のように `_MAX` を最後に置く例があります。
+- **各案の具体例・コード比較**:
+
+    ```c
+    /* 案 A: 最後の語が数え方を表す (_SIZE は sizeof、_LEN は strlen) */
+    #define SAMPLE_NAME_MAX_LEN 63U
+    #define SAMPLE_NAME_SIZE (SAMPLE_NAME_MAX_LEN + 1U)
+    ```
+
+    ```c
+    /* 案 B: 上限を表す _MAX を最後に置く (個数の上限と同じ語順) */
+    #define SAMPLE_NAME_LEN_MAX 63U
+    #define SAMPLE_NAME_SIZE (SAMPLE_NAME_LEN_MAX + 1U)
+    ```
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) `_MAX_LEN` にする。
+- [ ] B: `_LEN_MAX` にする。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 容量と長さの取り違えの起きにくさを重視しました。  
+理由: 案 A では、文字列の大きさを表す定数の最後の語が必ず `_SIZE` か `_LEN` になり、最後の語だけで終端の扱いが決まります。案 B の `SAMPLE_NAME_LEN_MAX` は末尾が `_MAX` で、現状で終端の扱いが混在している `_MAX` の定数 (`CPLAT_HOST_NAME_MAX` など) と見分けにくくなります。  
+案 B の利点は、個数の上限 (`_MAX`) や C 標準の `MB_LEN_MAX` と語順がそろうことです。
+
+**Related**
+
+[Q-003](#q-003-長さを表す語の綴り) の回答が `_LENGTH` の場合は、`_MAX_LENGTH` と `_LENGTH_MAX` の選択として読み替えます。
+
+### Q-005 OS の定数をまねた公開名の扱い
+
+**Status**
+
+未回答
+
+**Question**
+
+OS の定数の名前をまねた cplat の公開定数 (`PLATFORM_PATH_MAX` など 7 個) も、例外にせず新しい規則の名前に改めてよいですか。
+
+**Context**
+
+- **経緯と背景**: 次の公開定数は、OS の定数に似せた名前を持ち、すべて終端を含む容量です。
+
+    Table: OS の定数をまねた cplat の公開定数
+
+    | 定数 | 値 | まねた OS の定数 | OS の定数の終端の扱い | 使用箇所 |
+    | --- | --- | --- | --- | --- |
+    | `PLATFORM_PATH_MAX` | `PATH_MAX` または `MAX_PATH` | `PATH_MAX`、`MAX_PATH` | 含む (同じ) | 配列の宣言 152 件 |
+    | `PLATFORM_PATH_UTF8_MAX`、`PLATFORM_LONG_PATH_MAX`、`PLATFORM_LONG_PATH_UTF8_MAX` | Linux は `PATH_MAX`、Windows は `MAX_PATH * 3U`、32768 など | 同上 | 含む (同じ) | 配列の宣言 18 件と動的確保 |
+    | `CPLAT_HOST_NAME_MAX` | 256 | POSIX の `HOST_NAME_MAX` | 含まない (逆) | 配列の宣言 11 件 |
+    | `CPLAT_UI_LANGUAGE_TAG_MAX` | 85 | Windows の `LOCALE_NAME_MAX_LENGTH` | 含む (同じ) | 配列の宣言 33 件 |
+    | `CPLAT_IPV4_ADDR_STRLEN` | 16 | POSIX の `INET_ADDRSTRLEN` | 含む (同じ) | 配列の宣言 7 件 |
+
+    cplat の規範の「パスを受け取る領域の規則」は、`PLATFORM_PATH_MAX` 系の 4 個を使い分けると定めています。
+- **各案の具体例・コード比較**:
+
+    ```c
+    /* 案 A: すべて改める (新しい名前は例) */
+    char path[PLATFORM_PATH_SIZE];
+    char name[CPLAT_HOST_NAME_SIZE];
+    char text[CPLAT_IPV4_ADDR_TEXT_SIZE];
+    ```
+
+    ```c
+    /* 案 B: OS に同じ意味の定数がある名前は残し、OS と終端の扱いが逆の名前だけ改める */
+    char path[PLATFORM_PATH_MAX];      /* PATH_MAX と同じく終端を含む */
+    char text[CPLAT_IPV4_ADDR_STRLEN]; /* INET_ADDRSTRLEN と同じく終端を含む */
+    char name[CPLAT_HOST_NAME_SIZE];   /* HOST_NAME_MAX は終端を含まないため改める */
+    ```
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) 7 個すべてを新しい規則の名前に改める。
+- [ ] B: OS に同じ意味の定数がある 6 個は例外として残し、OS と終端の扱いが逆の `CPLAT_HOST_NAME_MAX` だけ改める。
+- [ ] C: 7 個すべてを例外として残す。
+- [ ] D: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 容量と長さの取り違えの起きにくさを、OS の定数と似た名前であることより重視しました。  
+理由: OS の `_MAX` は終端の扱いが混在しています (`PATH_MAX` は含み、`NAME_MAX` と `HOST_NAME_MAX` は含まない)。OS の名前に似せても、読む人に終端の扱いは伝わりません。`CPLAT_HOST_NAME_MAX` は、似せた結果として POSIX と逆の意味になった実例です。  
+案 B は、例外かどうかを判断するために、OS の定数ごとの終端の扱いを覚える必要があります。案 A は、第一者の定数なら末尾の語だけで判断できます。  
+案 B の利点は、`PATH_MAX` に慣れた人が `PLATFORM_PATH_MAX` の意味を推測できることです。
+
+**Related**
+
+[Q-001](#q-001-理想の規則の全体案)、[Q-006](#q-006-ワイド文字の配列の容量の表し方) (`PLATFORM_PATH_MAX` と `PLATFORM_LONG_PATH_MAX` は Windows で `wchar_t` の要素数としても使われます)
+
+### Q-006 ワイド文字の配列の容量の表し方
+
+**Status**
+
+未回答
+
+**Question**
+
+`wchar_t` の配列の容量 (終端を含む要素数) は、`_SIZE` と区別して別の末尾 `_WCHAR_COUNT` で表すことにしてよいですか。
+
+**Context**
+
+- **経緯と背景**: `wchar_t` の配列では、要素数とバイト数が異なります (Windows では 1 要素が 2 バイト)。配列の宣言と Windows の API (`MultiByteToWideChar` の `cchWideChar` など) は要素数を使い、`sizeof` と `memcpy` はバイト数を使います。  
+  第一者のコードで `wchar_t` の配列の容量を表す定数は、`PLATFORM_PATH_MAX` と `PLATFORM_LONG_PATH_MAX` を除いて 16 件あり、すべて Windows 用のコードです。末尾は `_CHARS` (6 件、`ACCOUNT_WINDOWS_NAME_CHARS` など)、`_WCHAR_CAP` (2 件)、`_CAP`、`_CAPACITY`、`_BUF_LEN`、`_MAX` に分かれます。`CPLAT_DLLMAIN_SURROGATE_WCHAR_COUNT` のように、`wchar_t` の個数を `_WCHAR_COUNT` で表す定数がすでにあります。
+- **各案の具体例・コード比較**:
+
+    ```c
+    /* 案 A: _SIZE は [byte] だけを表す。wchar_t の要素数は別の末尾にする */
+    #define ACCOUNT_WINDOWS_NAME_WCHAR_COUNT 257U /* 要素数 [wchar_t] (終端 NUL を含む) */
+    WCHAR name[ACCOUNT_WINDOWS_NAME_WCHAR_COUNT];
+    ```
+
+    ```c
+    /* 案 B: _SIZE は「配列の要素数」を表す。char では [byte]、wchar_t では要素数になる */
+    #define ACCOUNT_WINDOWS_NAME_SIZE 257U /* 要素数 [wchar_t] (終端 NUL を含む) */
+    WCHAR name[ACCOUNT_WINDOWS_NAME_SIZE];
+    memcpy(dest, name, ACCOUNT_WINDOWS_NAME_SIZE); /* 誤り: バイト数は 514 */
+    ```
+
+    ```c
+    /* 案 C: 既存の _CHARS にそろえる */
+    #define ACCOUNT_WINDOWS_NAME_CHARS 257U
+    ```
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) `_SIZE` は [byte] だけを表す。`wchar_t` の配列の容量は `_WCHAR_COUNT` (要素数、終端 NUL を含む) で表す。
+- [ ] B: `_SIZE` を「配列の要素数」と定め、`wchar_t` の配列にも `_SIZE` を使う。
+- [ ] C: `wchar_t` の配列の容量は `_CHARS` で表す。
+- [ ] D: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 単位の取り違えの起きにくさを重視しました。  
+理由: 案 B では、`_SIZE` が `sizeof` の結果と一致しない定数が生じ、「`_SIZE` は `sizeof` と同じ数え方」という全体案の対応が `wchar_t` で崩れます。バイト数を取る関数へ渡すと、領域の半分しか扱わない誤りになります。  
+案 A は、名前に `WCHAR` が入るため、単位が要素数であることが使用箇所で分かります。Linux 用と共通のコードには `wchar_t` の文字列がないため、この末尾を使うのは Windows 用のコードだけです。  
+案 C の `_CHARS` は、UTF-8 の文字数や、終端を含まない文字数とも読めます。  
+`_WCHAR_COUNT` は、名前だけでは終端を含むことが伝わりません。終端を含まない `wchar_t` の長さには、`_WCHAR_LEN` のような別の末尾が要るかを、最終仕様で確かめる必要があります (現状の該当は `CPLAT_DLLMAIN_TRUNCATE_SUFFIX_LEN` と `ACCOUNT_LSA_MAX_STRING_CHARS` の 2 件です)。
+
+**Related**
+
+[Q-002](#q-002-容量を表す定数の末尾の語)、[Q-005](#q-005-os-の定数をまねた公開名の扱い)、[Q-007](#q-007-長さの単位とコード-ポイントの数)
+
+### Q-007 長さの単位とコード ポイントの数
+
+**Status**
+
+未回答
+
+**Question**
+
+`_LEN` と `_MAX_LEN` の単位を [byte] に固定し、文字 (コード ポイント) の数を表す定数は別の末尾 `_CHAR_COUNT` で表すことにしてよいですか。
+
+**Context**
+
+- **経緯と背景**: UTF-8 では 1 文字が 1 から 4 バイトになります。`strlen` はバイト数を返します。  
+  第一者のコードには、文字の数を単位とする上限があります。`CPLAT_TEMP_PREFIX_MAX` (3) は一時ファイルの接頭辞に採用する文字数の上限で、配列は `char pfx_buf[(CPLAT_TEMP_PREFIX_MAX * CPLAT_UTF8_MAX_BYTES) + 1u]` と宣言されています。同じ値を持つ内部共有の `CPLAT_INTERNAL_TEMP_FILE_PREFIX_MAX` もあります。  
+  該当する定数は少数です。規則がないと、`_MAX_LEN` にバイト数と文字数の両方が現れます。
+- **各案の具体例・コード比較**:
+
+    ```c
+    /* 案 A: 文字の数は _CHAR_COUNT、バイト数は _LEN と _SIZE */
+    #define CPLAT_TEMP_PREFIX_MAX_CHAR_COUNT 3U
+    #define CPLAT_TEMP_PREFIX_SIZE ((CPLAT_TEMP_PREFIX_MAX_CHAR_COUNT * CPLAT_UTF8_MAX_BYTES) + 1U)
+    char pfx_buf[CPLAT_TEMP_PREFIX_SIZE];
+    ```
+
+    ```c
+    /* 案 B: _MAX_LEN を使い、単位はコメントで示す */
+    #define CPLAT_TEMP_PREFIX_MAX_LEN 3U /* [文字] */
+    ```
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) `_LEN` と `_MAX_LEN` は [byte] に固定する。文字の数は `_CHAR_COUNT` (上限は `_MAX_CHAR_COUNT`) で表す。
+- [ ] B: `_LEN` と `_MAX_LEN` に文字の数も含め、単位はコメントで示す。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 単位の取り違えの起きにくさと、C 標準と同じ数え方を重視しました。  
+理由: `_LEN` を `strlen` と同じ [byte] に固定すると、`_SIZE` との関係が常に「`_MAX_LEN + 1U`」になります。案 B では、文字数の `_MAX_LEN` に 1 を足して配列を宣言する誤りを、名前から見つけられません。
+
+**Related**
+
+[Q-006](#q-006-ワイド文字の配列の容量の表し方)
+
+### Q-008 終端を置かない文字領域の扱い
+
+**Status**
+
+未回答
+
+**Question**
+
+長さを別の変数で持ち、終端 NUL を置かない `char` の配列 (4 件) を、終端の分を含む `_SIZE` の配列に改め、「`char` の配列の要素数は必ず終端を含む」を例外なしの規則にしてよいですか。
+
+**Context**
+
+- **経緯と背景**: 次の 4 件は、`char` の配列ですが文字列として終端しません。宣言の形は文字列の配列と同じで、定数の名前は長さや桁数の上限です。
+
+    Table: 終端を置かない文字領域
+
+    | 定数 | 宣言 | 使われ方 |
+    | --- | --- | --- |
+    | `DECIMAL_DIGITS_MAX` (20) | `char digits[DECIMAL_DIGITS_MAX]` | 整数の桁を逆順に置き、桁数を使って転記する |
+    | `SESSION_WINDOWS_ID_MAX_DIGITS` (10) | `char digits[SESSION_WINDOWS_ID_MAX_DIGITS]` | 同上 |
+    | `POTR_AUTH_PEM_LABEL_MAX` (64) | `char current_label[POTR_AUTH_PEM_LABEL_MAX]` | `current_label_len` で長さを持ち、`label_len > POTR_AUTH_PEM_LABEL_MAX` で拒否する |
+    | `POTR_AUTH_PEM_LINE_CAP` (128) | `char line_buf[POTR_AUTH_PEM_LINE_CAP]` | 行頭の一部を保持し、長さは別の変数で持つ |
+
+- **各案の具体例・コード比較**:
+
+    ```c
+    /* 案 A: 終端の分を含む容量にする。規則 4 (宣言は _SIZE の定数 1 個) に例外がなくなる */
+    #define POTR_AUTH_PEM_LABEL_MAX_LEN 64U
+    #define POTR_AUTH_PEM_LABEL_SIZE (POTR_AUTH_PEM_LABEL_MAX_LEN + 1U)
+    char current_label[POTR_AUTH_PEM_LABEL_SIZE];
+    ```
+
+    ```c
+    /* 案 B: 例外として認める。末尾は _MAX_LEN とし、宣言の行に終端を置かないことを書く */
+    #define POTR_AUTH_PEM_LABEL_MAX_LEN 64U
+    char current_label[POTR_AUTH_PEM_LABEL_MAX_LEN]; /* 終端 NUL を置かない。長さは current_label_len */
+    ```
+
+    ```c
+    /* 案 C: 文字列でない領域は要素の型を uint8_t にし、char の配列と区別する */
+    uint8_t current_label[POTR_AUTH_PEM_LABEL_MAX_LEN];
+    ```
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) 終端の分を含む `_SIZE` の配列に改める。`char` の配列の要素数は例外なく終端を含む。
+- [ ] B: 終端を置かない `char` の配列を例外として認め、宣言の行に理由を書く。
+- [ ] C: 終端を置かない領域は要素の型を `uint8_t` にする。
+- [ ] D: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 容量と長さの取り違えの起きにくさを重視しました。  
+理由: 案 A では、`char x[N]` の `N` が必ず `_SIZE` になり、宣言を見て終端の有無を調べる必要がなくなります。機械検査 ([Q-016](#q-016-機械検査の追加)) も例外の一覧なしで書けます。  
+案 B の `char current_label[..._MAX_LEN]` は、終端の分を忘れた宣言と同じ形です。レビューと機械検査のたびに、例外かどうかを確かめることになります。  
+案 C は文字列の配列と型で区別できますが、文字を入れる領域を `uint8_t` にすると、文字リテラルとの比較や `memcpy` の相手の型でキャストが増えます。  
+案 A では 1 件につき 1 バイト増えます。`POTR_AUTH_PEM_LABEL_MAX` と `POTR_AUTH_PEM_LINE_CAP` はファイルの中の構造体のメンバーで、公開の構造体と通信データの形式には影響しません。
+
+**Related**
+
+[Q-001](#q-001-理想の規則の全体案)、[Q-016](#q-016-機械検査の追加)
+
+### Q-009 文字列以外の定数への語の適用
+
+**Status**
+
+未回答
+
+**Question**
+
+`_SIZE` と `_LEN` の意味を文字列以外の定数でも固定し (`_SIZE` は [byte] の大きさ、`_LEN` は文字列の長さだけ)、個数を `_SIZE` で表す定数なども改めてよいですか。
+
+**Context**
+
+- **経緯と背景**: 文字列以外の定数は 314 件あります。大半は、バイト列の大きさを `_SIZE` や `_BYTES` で、個数を `_COUNT`、`_MAX`、`_CAPACITY` で表しており、全体案の語と衝突しません。  
+  衝突するのは次の定数です。
+    - 個数を `_SIZE` で表す定数: `OPERATOR_TABLE_SIZE` (表の要素数)、`POTR_FLOW_PEER_READY_CACHE_SIZE` (記録の件数)、`POTR_DEFAULT_WINDOW_SIZE`、`POTR_MAX_WINDOW_SIZE`、`POTR_MIN_WINDOW_SIZE` (パケットの数)
+    - バイト列の長さを `_LEN` で表す定数: `DTLS_RECORD_HDR_LEN` (13)
+    - 長さを `_SIZE` で表す定数: `BURST_MAGIC_SIZE` (`sizeof(BURST_MAGIC) - 1U`。終端を除く識別子の長さ)
+    - パスの長さと読める個数の定数: `POTR_MAX_PATH` (経路の数の上限 8。Windows の `MAX_PATH` はパスの容量)
+
+  ウィンドウ サイズは通信の分野の用語で、設定ファイルの項目名 `window_size` にも対応します。
+- **各案の具体例・コード比較**:
+
+    ```c
+    /* 案 A: 文字列以外でも語の意味を固定する (新しい名前は例) */
+    #define OPERATOR_TABLE_COUNT ((size_t)STRING_CATALOG_FILTER_OPERATOR_MATCHES_I + 1U)
+    #define DTLS_RECORD_HEADER_SIZE 13U
+    #define POTR_PATH_MAX_COUNT 8U
+    ```
+
+    ```c
+    /* 案 B: 規則の対象は文字列の大きさだけ。文字列以外の名前は変えない */
+    #define OPERATOR_TABLE_SIZE ((size_t)STRING_CATALOG_FILTER_OPERATOR_MATCHES_I + 1U)
+    #define DTLS_RECORD_HDR_LEN 13U
+    #define POTR_MAX_PATH 8U
+    ```
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) 文字列以外でも `_SIZE` は [byte] の大きさ、`_LEN` は文字列の長さだけに使う。分野の用語 (ウィンドウ サイズなど) は例外として規範に挙げる。
+- [ ] B: 規則の対象は文字列の大きさを表す定数だけにし、文字列以外の定数の名前は変えない。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 覚える規則の少なさと、取り違えの起きにくさを重視しました。  
+理由: 案 B では、`_SIZE` を見たときに、まず文字列の定数かどうかを判断する必要があります。案 A では、`_SIZE` は常に `sizeof` と同じ [byte]、`_LEN` は常に `strlen` と同じ数え方になり、定数の種類を問わず同じ読み方ができます。  
+`POTR_MAX_PATH` は、Windows の `MAX_PATH` と同じ語の並びで意味が異なり、Linux と Windows に共通の読み方を妨げます。  
+ウィンドウ サイズのような分野の用語まで改めると、設定ファイルの項目名や通信の文献の語と離れます。例外として規範に挙げる案を推奨に含めました。
+
+**Related**
+
+[Q-001](#q-001-理想の規則の全体案)、[Q-010](#q-010-条件式フィルターの行幅の扱い)
+
+### Q-010 条件式フィルターの行幅の扱い
+
+**Status**
+
+未回答
+
+**Question**
+
+cplat の条件式フィルターの「行幅」(終端 NUL を含む 1 行の領域のバイト数) を表す定数と引数を、`WIDTH` から `SIZE` に改めてよいですか。
+
+**Context**
+
+- **経緯と背景**: 条件式フィルターは、条件式の 1 行を固定の大きさの領域に入れます。この大きさを「行幅」と呼び、公開定数 `CPLAT_STRING_CATALOG_FILTER_LINE_WIDTH_MIN` (8、終端 NUL を含む) と `CPLAT_STRING_CATALOG_FILTER_LINE_WIDTH_MAX` (1024)、引数 `line_width`、プロセス間で共有するフィルター オブジェクトのヘッダーの欄 `line_width` で表します。  
+  利用側は `char rows[kLineCapacity][kLineWidth]` や `char line[FILTER_SAMPLE_LINE_WIDTH]` のように、行幅をそのまま `char` の配列の要素数に使います。意味は全体案の `_SIZE` (終端を含む容量) と同じです。  
+  `WIDTH` は、第一者のコードで表示の桁数 (`ARGPARSER_USAGE_SHORT_NAME_WIDTH` は [文字]) や、パケットの数 (`POTR_FLOW_TURN_WIDTH`) にも使われています。
+- **根拠資料**: [filter.h](../../../../cplat/prod/include/cplat/string_catalog/filter.h)
+- **各案の具体例・コード比較**:
+
+    ```c
+    /* 案 A: 終端を含む容量として _SIZE で表す (新しい名前は例) */
+    #define CPLAT_STRING_CATALOG_FILTER_LINE_SIZE_MAX 1024U
+    char line[FILTER_SAMPLE_LINE_SIZE];
+    int cplat_string_catalog_filter_compile(..., size_t line_size, size_t line_capacity, ...);
+    ```
+
+    ```c
+    /* 案 B: 「行幅」を条件式フィルターの用語として残し、Doxygen に終端を含むことを書く */
+    #define CPLAT_STRING_CATALOG_FILTER_LINE_WIDTH_MAX 1024U
+    char line[FILTER_SAMPLE_LINE_WIDTH];
+    ```
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) 定数、引数、ヘッダーの欄の名前を `SIZE` に改める。
+- [ ] B: 「行幅」を条件式フィルターの用語として残し、規範に例外として挙げる。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 同じ数え方に同じ語を使うことを重視しました。  
+理由: 行幅は `char` の配列の要素数にそのまま使われ、終端を含みます。全体案の規則 4 (宣言は `_SIZE` の定数 1 個) を例外なしで適用するには、行幅も `_SIZE` である必要があります。`WIDTH` は表示の桁数とも読め、終端を含むことを連想しません。  
+案 A は名前だけを変え、値、領域の大きさ、共有するフィルター オブジェクトのバイトの並びは変えません。  
+この Q は、条件式フィルターの設計文書を読まずに、公開ヘッダーと利用側のコードだけから判断しています。「行幅」に設計上の別の意味がある場合は、補足で指摘してください。
+
+**Related**
+
+[Q-009](#q-009-文字列以外の定数への語の適用)
+
+### Q-011 移行での定数の値の扱い
+
+**Status**
+
+未回答
+
+**Question**
+
+既存の定数の移行では、名前だけを用途に合わせて改め、定数の値、配列の大きさ、構造体の配置は変えないことを原則にしてよいですか。
+
+**Context**
+
+- **経緯と背景**: 名前と用途が食い違う定数は、「名前を用途に合わせる」か「値を名前に合わせる」かで直せます。  
+  `POTR_MAX_ADDR_LEN` (64) は、公開構造体 `potr_service_def` のメンバー 4 個 (`multicast_group`、`broadcast_addr`、`src_addr[8]`、`dst_addr[8]`) の大きさです。名前を `POTR_ADDR_SIZE` に改めれば値は 64 のままです。値を名前に合わせて「長さの上限 64、容量 65」にすると、構造体の大きさとメンバーの位置が変わります。  
+  公開の構造体のメンバーの大きさに使われる文字列の定数は、ほかに `CPLAT_SESSION_ID_TEXT_SIZE`、`CPLAT_STRING_CATALOG_TEXT_MAX`、`STRUCT_META_DIAGNOSTIC_MESSAGE_SIZE` があります。通信データの形式に入る文字列の定数は、[Q-010](#q-010-条件式フィルターの行幅の扱い) の行幅だけです。  
+  値が変わるのは、[Q-008](#q-008-終端を置かない文字領域の扱い) で案 A を選んだ場合の 4 件 (各 1 バイト増) だけです。
+- **各案の具体例・コード比較**:
+
+    ```c
+    /* 案 A: 名前を用途に合わせる。sizeof(potr_service_def) は変わらない */
+    #define POTR_ADDR_SIZE 64U
+    char multicast_group[POTR_ADDR_SIZE];
+    ```
+
+    ```c
+    /* 案 B: 値を見直す。例は長さの上限を 64 にした場合で、構造体の大きさが変わる */
+    #define POTR_ADDR_MAX_LEN 64U
+    #define POTR_ADDR_SIZE (POTR_ADDR_MAX_LEN + 1U)
+    char multicast_group[POTR_ADDR_SIZE];
+    ```
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) 名前だけを改め、値、配列の大きさ、構造体の配置は変えない。値の見直しが要る定数は、この案件と分けて扱う。
+- [ ] B: 名前の移行と同時に、値も定数ごとに見直す。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 移行の正しさを確かめやすいことを重視しました。  
+理由: 値は用途と仕様から決まり、名前の規則からは決まりません。名前だけを変える移行は、「変更の前後で、対象の配列の `sizeof` と構造体のメンバーの `offsetof` が同じ」という 1 つの条件で正しさを確かめられます。値の変更を混ぜると、長さの検査の境界、切り詰めの位置、構造体の配置の確認が定数ごとに必要になり、名前の移行の誤りと区別しにくくなります。  
+調査では、値が用途に対して誤っている定数は見つかっていません。
+
+**Related**
+
+[Q-008](#q-008-終端を置かない文字領域の扱い)、[Q-017](#q-017-移行の受入条件)
+
+### Q-012 旧名の扱いと移行の進め方
+
+**Status**
+
+未回答
+
+**Question**
+
+改名する定数の旧名は、互換用のマクロとして残さず、第一者のすべての使用箇所を同じ案件で新しい名前へ改めることにしてよいですか。
+
+**Context**
+
+- **経緯と背景**: 起点の残課題一覧は、旧名を互換用の別名として残す案を挙げていました。第一者のコードは製造中で、公開名の変更は許容されています。  
+  公開ヘッダーの定数を改名すると、使用箇所はほかの app にも及びます。例えば `PLATFORM_PATH_MAX` は `app/cplat`、`app/porter`、`app/override-sample`、`app/string-catalog-sample`、`app/struct-meta` の配列の宣言 152 件で使われ、`CPLAT_STRING_CATALOG_TEXT_MAX` は生成器のひな形 (`app/cplat/bin_internal/string_catalog_gen.py`) にも現れます。`app/cplat` と `app/porter` はサブモジュールです。
+- **各案の具体例・コード比較**:
+
+    ```c
+    /* 案 A: 旧名を残さない */
+    #define POTR_ADDR_SIZE 64U
+    ```
+
+    ```c
+    /* 案 B: 旧名を別名として残す */
+    #define POTR_ADDR_SIZE 64U
+    #define POTR_MAX_ADDR_LEN POTR_ADDR_SIZE /* 旧名。終端 NUL を含む */
+    ```
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) 旧名を残さない。規範の改定と、第一者のすべての使用箇所 (各 app、テスト、生成器のひな形、文書の例) の改名を同じ案件で行う。
+- [ ] B: 旧名を互換用の別名として残し、使用箇所は段階的に改める。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 容量と長さの取り違えの起きにくさを重視しました。  
+理由: 旧名が残ると、終端の扱いが名前から分からない定数 (`POTR_MAX_ADDR_LEN` など) を新しいコードが使い続けられます。規則の目的は「末尾の語だけで終端の扱いが決まる」ことで、旧名が 1 個でも残る間は成り立ちません。機械検査も、旧名を許す一覧が要ります。  
+案 B が意味を持つのは、第一者の外に利用者がいて、同時に改められない場合です。現状は、使用箇所がすべてこのリポジトリとサブモジュールの中にあります。
+
+**Related**
+
+[Q-013](#q-013-規則を適用する範囲)、[Q-017](#q-017-移行の受入条件)
+
+### Q-013 規則を適用する範囲
+
+**Status**
+
+未回答
+
+**Question**
+
+新しい規則 (名前の末尾、配列の宣言、長さの検査) を、各 app の製品コードに加えて、どの範囲へ適用しますか。
+
+**Context**
+
+- **経緯と背景**: 現行の R1 から R6 の適用範囲は、各 app の製品コード (`prod` 配下) だけです。テスト、framework、生成されたコード、生成器のひな形は対象外です。命名規則の章は、`app/` 配下の C/C++ のすべての識別子を対象にしています。  
+  調査で見つかった、製品コード以外の文字列の定数と宣言は次のとおりです。
+    - テスト: 容量の定数が 6 件 (`kLineWidth` が 4 件、`kEnvironmentValueMax`、`kInitialCapacity`)。公開定数を使う配列の宣言が多数 (`char dest[CPLAT_STRING_CATALOG_TEXT_MAX]` など)
+    - framework: 名前付きの文字列の定数はなし。要素数が直値の文字配列が `framework/testfw` に 6 件 (`char buf[4096]` など)、`wchar_t dir[MAX_PATH + 1]` が 1 件
+    - 生成器のひな形: `app/cplat/bin_internal/string_catalog_gen.py` が出力する `char text[CPLAT_STRING_CATALOG_TEXT_MAX];` の 1 件
+
+  公開定数を改名すると、テストと生成器のひな形の使用箇所は、適用範囲に関わらず改める必要があります。この Q が決めるのは、テストや framework が自分で定義する定数と宣言にも規則を適用するかどうかです。  
+  R5 (直値を書かない) の適用範囲は、この Q では変えません。テストの入力と期待値の直値は、現行どおり認めます。
+
+**Answer**
+
+選択方式: 複数選択
+
+- [ ] A: (推奨) テスト コード (`app/*/test`) が定義する名前付きの定数と、その定数を使う宣言
+- [ ] B: (推奨) framework の第一者のコード (`framework/testfw`、`framework/docsfw`)
+- [ ] C: (推奨) 生成器のひな形と、生成器が出力するコード
+- [ ] D: 製品コードだけに適用する (A から C を選ばない)
+- [ ] E: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A、B、C  
+優先した基準: 覚える規則の少なさと、取り違えの起きにくさを重視しました。  
+理由: `_SIZE` と `_LEN` の意味が場所によって変わると、テストや framework のコードを読むたびに、規則の対象かどうかを判断することになります。テストは製品コードの公開定数と自分の定数を同じ式の中で使うため (`char rows[kWideCapacity][kLineWidth]` など)、同じ読み方ができる必要があります。  
+生成器が出力するコードは製品コードとしてコンパイルされ、利用者が読みます。ひな形を対象外にすると、出力されたコードだけが規則から外れます。
+
+**Related**
+
+[Q-012](#q-012-旧名の扱いと移行の進め方)、[Q-014](#q-014-規範への記載場所)、[Q-016](#q-016-機械検査の追加)
+
+### Q-014 規範への記載場所
+
+**Status**
+
+未回答
+
+**Question**
+
+新しい規則は、コーディング規範の「名前付きの整数定数」の節に R7 として追加し、R5 と R6 からは参照する形にしてよいですか。
+
+**Context**
+
+- **経緯と背景**: 関係する現行の記載は、[コーディング規範](../../coding-guideline.md) の 3 か所にあります。
+    - 「名前付きの整数定数」の R5 (直値の例外に「終端の 1 [byte]」がある) と R6 (公開する出力領域の定数)。適用範囲は製品コードだけ
+    - 「命名規則」の章の「出力引数」の節 (容量の引数は `{name}_size`)
+    - 「マクロ」の「命名」の節の例 (`SAMPLE_PATH_MAX 260`)
+
+  新しい規則は、名前の規則 (末尾の語) と書き方の規則 (配列の宣言、長さの検査、コメント) の両方を含みます。[Q-013](#q-013-規則を適用する範囲) の回答によっては、R1 から R6 と適用範囲が異なります。
+- **各案の具体例・コード比較**:
+
+    ```text
+    案 A: 「名前付きの整数定数」に R7 を追加する
+      R5  例外 1 の「終端の 1 [byte]」を、「R7 が定める定義の中」に限る
+      R6  定数の名前は R7 に従う、と 1 文を加える
+      R7  文字列の大きさを表す定数 (用語、末尾の語、配列の宣言、長さの検査、コメントの形、適用範囲、検証)
+    ```
+
+    ```text
+    案 B: R6 を書き直して吸収する
+      R6  「出力領域の大きさを公開する」を「文字列の大きさを表す」に広げ、公開 API の規則をその一部にする
+    ```
+
+    ```text
+    案 C: 名前の規則は「命名規則」の章、書き方の規則は R5 と R6 に分けて書く
+    ```
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) R7 として追加し、R5 と R6 から参照する。
+- [ ] B: R6 を書き直して吸収する。
+- [ ] C: 名前の規則を「命名規則」の章に、書き方の規則を R5 と R6 に分けて書く。
+- [ ] D: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 規則を 1 か所で読めることを重視しました。  
+理由: 名前と書き方は、同じ対応 (`_SIZE` は `sizeof`、`_LEN` は `strlen`) から導かれます。1 つの節にまとめると、用語の定義、規則、例、検証を続けて読めます。  
+案 B は、R6 の本来の主題 (公開 API が出力領域の大きさを公開する義務) と、すべての文字配列に及ぶ命名の規則が 1 つの節に混ざります。案 C は、同じ対応の説明が 2 か所に分かれます。  
+R7 は R1 から R6 と適用範囲が異なる場合があるため、節の中に R7 の適用範囲を書く必要があります。
+
+**Related**
+
+[Q-001](#q-001-理想の規則の全体案)、[Q-013](#q-013-規則を適用する範囲)
+
+### Q-015 OS の定数に 1 を足す宣言
+
+**Status**
+
+未回答
+
+**Question**
+
+OS の定数に 1 を足す文字配列の宣言 (`MAX_COMPUTERNAME_LENGTH + 1U`、`MAX_PATH + 1`) も、名前付きの容量の定数を定義して、宣言から `+ 1` をなくすことにしてよいですか。
+
+**Context**
+
+- **経緯と背景**: OS の定数には、終端を含まないもの (`MAX_COMPUTERNAME_LENGTH`、`NAME_MAX`、`HOST_NAME_MAX`) があります。終端を含む定数でも、OS の API の仕様が「定数 + 1 の領域を渡す」と定める場合があります (`MAX_PATH + 1`)。製品コードと framework の該当は 5 件です。
+
+    ```c
+    /* 現状 */
+    WCHAR computer[MAX_COMPUTERNAME_LENGTH + 1U]; /* app/cplat/prod/libsrc/cplat/account/account_lsa_windows.c:262 */
+    wchar_t wvolume[MAX_PATH + 1];                /* app/cplat/prod/libsrc/cplat/win32/file_api.c:271。272 行も同じ */
+    char fs_name[MAX_PATH + 1];                   /* app/cplat/prod/src/cmd/bench-io/bench_report.c:358 */
+    wchar_t dir[MAX_PATH + 1];                    /* framework/testfw/libsrc/test_com/testPort_windows.cc:211 */
+    ```
+
+    同じ用途で、名前付きの定数を定義している箇所もあります (`#define PROCESS_SYSTEM_DIRECTORY_WCHAR_CAP (MAX_PATH + 1U)`)。
+- **各案の具体例・コード比較**:
+
+    ```c
+    /* 案 A: 容量の定数を定義し、+ 1U は定義の 1 か所に書く (末尾の語は Q-006 の回答に従う) */
+    #define ACCOUNT_COMPUTER_NAME_WCHAR_COUNT (MAX_COMPUTERNAME_LENGTH + 1U)
+    WCHAR computer[ACCOUNT_COMPUTER_NAME_WCHAR_COUNT];
+    ```
+
+    ```c
+    /* 案 B: OS の定数に 1 を足す宣言は、例外として認める */
+    WCHAR computer[MAX_COMPUTERNAME_LENGTH + 1U];
+    ```
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) 名前付きの容量の定数を定義し、宣言から `+ 1` をなくす。
+- [ ] B: OS の定数に 1 を足す宣言は、例外として認める。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 容量と長さの取り違えの起きにくさを重視しました。  
+理由: 案 A では、文字配列の宣言に `+ 1` が現れたら誤りの候補、という 1 つの見方で読めます。案 B では、足している相手が終端を含まない OS の定数かどうかを、宣言ごとに調べる必要があります。OS の `_MAX` は終端の扱いが混在するため、この判断は名前からできません。  
+定義にすると、終端を含まない OS の定数であることと、OS の API の仕様への参照 (`see:`) を、定義のコメントの 1 か所に書けます。
+
+**Related**
+
+[Q-001](#q-001-理想の規則の全体案)、[Q-006](#q-006-ワイド文字の配列の容量の表し方)、[Q-016](#q-016-機械検査の追加)
+
+### Q-016 機械検査の追加
+
+**Status**
+
+未回答
+
+**Question**
+
+新しい規則を保つための機械検査 (スクリプト) を追加し、規範の「検証」に手順を書くことにしてよいですか。
+
+**Context**
+
+- **経緯と背景**: コーディング規範のほかの節 (実装コメント、処理を区切る空行、関数の記載順、出力引数) には「検証」の項があり、違反を検出するコマンドやスクリプトを示しています。  
+  今回の調査は、定数の定義と配列の宣言を正規表現で集めるスクリプトで行いました。同じ方法で、次の違反を機械的に検出できます。
+    - `char` の配列の宣言で、要素数が `_SIZE` の定数、`sizeof` の式、直値のいずれでもないもの (`char x[FOO_MAX_LEN]`、`char x[FOO_MAX]` など)
+    - 文字配列の宣言の要素数に `+ 1` があるもの
+    - 文字配列の要素数に使われている定数で、末尾が `_SIZE` でないもの
+    - 使用箇所の `X_SIZE - 1U`
+
+  定数が文字列の大きさかどうかは、名前だけでは判定できません。検査は「文字配列の宣言に使われる定数」を起点にします。長さの検査の比較演算子 (`>=` と `>`) の誤りは、この方法では検出できません。
+- **各案の具体例・コード比較**:
+
+    ```text
+    案 A の検査の出力の例
+    app/sample/prod/libsrc/sample/name.c:42: char name[SAMPLE_NAME_MAX_LEN + 1U]; 文字配列の宣言に + 1 があります
+    app/sample/prod/libsrc/sample/name.c:57: char path[SAMPLE_PATH_MAX]; 要素数の定数の末尾が _SIZE ではありません
+    ```
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) 機械検査を追加し、規範の「検証」に手順を書く。検査の対象は [Q-013](#q-013-規則を適用する範囲) の適用範囲に合わせる。
+- [ ] B: 機械検査は追加せず、レビューで確かめる。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 規則が保たれ続けることを重視しました。  
+理由: 今回の現状 (終端を含む容量の末尾が 12 通り) は、規則と検査がない状態で定数が増えた結果です。移行の後も、検査がなければ同じ経過をたどります。移行そのものの完了の確認にも、同じ検査を使えます。  
+検査を CI で実行するか、手元で実行する手順にとどめるかは、この Q では決めていません。案 A を選ぶ場合は、補足に希望を書いてください。記載がなければ、追加の Q で確認します。
+
+**Related**
+
+[Q-008](#q-008-終端を置かない文字領域の扱い)、[Q-013](#q-013-規則を適用する範囲)、[Q-015](#q-015-os-の定数に-1-を足す宣言)、[Q-017](#q-017-移行の受入条件)
+
+### Q-017 移行の受入条件
+
+**Status**
+
+未回答
+
+**Question**
+
+移行の完了を、次のどの条件で確かめますか。
+
+**Context**
+
+- **経緯と背景**: 起点の残課題一覧は、受入条件の案として、名前と用途の一致、境界値の試験、公開ヘッダーを使うコードのコンパイル、構造体の配置、通信データの長さの確認を挙げていました。この案は未合意です。  
+  [Q-011](#q-011-移行での定数の値の扱い) で「名前だけを改め、値は変えない」を選んだ場合、移行による動作の変化はない想定です。確認は、値と配置が変わっていないことと、改名の漏れがないことが中心になります。  
+  cplat の全体テストは Windows で約 3 時間かかります。Linux と Windows の両方で動く構成を保つことは、リポジトリの共通の条件です。
+
+**Answer**
+
+選択方式: 複数選択
+
+- [ ] A: (推奨) 調査記録の文字列に関わる定数 (193 件) のすべてについて、移行後の名前と用途の分類が一致し、例外には規範に理由がある。
+- [ ] B: (推奨) [Q-016](#q-016-機械検査の追加) の機械検査の検出が 0 件である (機械検査を追加する場合)。
+- [ ] C: (推奨) 公開の構造体と、改名した定数を要素数に使う配列について、変更の前後で `sizeof` と `offsetof` が同じことを、Linux と Windows で確かめる。
+- [ ] D: (推奨) 変更した app のビルドと既存のテストが、Linux と Windows で成功する。警告が増えていない。
+- [ ] E: 改名した定数ごとに、長さが 0、上限ちょうど、上限超過の境界値の試験を新しく追加する。
+- [ ] F: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A、B、C、D  
+優先した基準: 移行で起こり得る誤りを、漏れなく検出できることを重視しました。  
+理由: 名前だけを変える移行で起こり得る誤りは、改名の漏れ、容量と長さの上限の定数の取り違え、定義の `+ 1U` の誤りです。改名の漏れはコンパイルと機械検査 (B、D) で、値の誤りは `sizeof` と `offsetof` の比較 (C) で検出できます。A は、分類の結果が規範と合うことの最終の確認です。  
+E の境界値の試験は、値と検査の式が変わらない定数では、既存のテストと同じ結果を確かめるだけになります。[Q-008](#q-008-終端を置かない文字領域の扱い) や [Q-015](#q-015-os-の定数に-1-を足す宣言) で宣言や検査の式を書き換える箇所に、既存のテストが境界を確かめていない場合は、その箇所に限って追加する案を推奨します。  
+Windows での全体テストの実行の範囲は、D を選ぶ場合に最終仕様で具体化します。
+
+**Related**
+
+[Q-011](#q-011-移行での定数の値の扱い)、[Q-012](#q-012-旧名の扱いと移行の進め方)、[Q-016](#q-016-機械検査の追加)
