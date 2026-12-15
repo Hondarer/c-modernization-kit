@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 検討用 Markdown (discussion)
-最終更新日時: 2026-12-15 21:55:16 JST
+最終更新日時: 2026-12-15 21:57:31 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261215-char-array-size-overview.md` (削除あり)
@@ -1453,7 +1453,7 @@ Q-016 の回答で、機械検査を追加し規範の「検証」に手順を�
 
 **Status**
 
-未解決
+解決済み
 
 **Question**
 
@@ -1471,10 +1471,10 @@ Q-017 の回答で、Linux と Windows の両方で、`sizeof` と `offsetof` �
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) D は CI の Windows のジョブで確かめる。C は、Windows 側のセッションで確認用のプログラムを変更の前と後に動かして比べる。
-- [ ] B: A に加えて、Windows 側のセッションで、変更した app の全体テストも実行する。
-- [x] C: その他
-- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+- ➖ A: (推奨) D は CI の Windows のジョブで確かめる。C は、Windows 側のセッションで確認用のプログラムを変更の前と後に動かして比べる。
+- ➖ B: A に加えて、Windows 側のセッションで、変更した app の全体テストも実行する。
+- ✅ C: その他
+- ➖ X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足: WSL と Windows の 2 つのセッションで、変更した app の全体テストを実行する。(CI では動作しないため)
 
@@ -1491,6 +1491,10 @@ Q-017 の回答で、Linux と Windows の両方で、`sizeof` と `offsetof` �
 優先した基準: 確認の確かさを重視し、そのうえで重複した実行を避けました。  
 理由: CI の Windows のジョブは、Windows 側のセッションの全体テストと同じ `make quicktest` を、すべての app について実行します。案 B の全体テストは、CI と同じ確認を約 3 時間かけて繰り返すことになります。C の比較は CI では行えないため、Windows 側のセッションに依頼します。  
 重要な制約: 確認用のプログラムは案件の作業用とし、製品とテストのコードには加えません。
+
+**History**
+
+- 2026-12-15 21:57:31 JST: [Q-024](#q-024-構造体の配置の比較の方法) の回答 (A) で受入条件 C の確かめ方が決まったため、解決済みにしました。
 
 **Related**
 
@@ -1557,7 +1561,7 @@ MultiByteToWideChar(CP_UTF8, 0, src, -1, name, (int)(sizeof(name) / sizeof(name[
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -1584,12 +1588,19 @@ static_assert(sizeof(potr_service_def) == 1234U, "layout changed");
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) WSL と Windows の両セッションで、案件の作業用のプログラムを変更の前と後に動かし、出力の差分がないことを確かめる。
-- [ ] B: 変更前の値を `static_assert` としてテストのコードに加え、両セッションのビルドで確かめる。以後も残す。
-- [ ] C: その他
-- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+- ✅ A: (推奨) WSL と Windows の両セッションで、案件の作業用のプログラムを変更の前と後に動かし、出力の差分がないことを確かめる。
+- ➖ B: 変更前の値を `static_assert` としてテストのコードに加え、両セッションのビルドで確かめる。以後も残す。
+- ➖ C: その他
+- ➖ X: 意図不明 (詳細な質問内容に再生成すること)
 
-その他の回答 / 補足:
+その他の回答 / 補足: この確認は使い捨てと理解。(不要な資産は Repo に残さないこと)
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-15 21:56:59 JST
+
+**Assessment**
+
+案 A を採用します。補足は「この確認は使い捨てと理解。(不要な資産は Repo に残さないこと)」です。確認用のプログラムは scratchpad などリポジトリの外に置き、コミットしません。結果だけを全体管理文書の「反映と検証の記録」に残します。推奨案の「製品とテストのコードには加えない」と整合しています。決定は LADR-008 に記録します。
 
 **Recommendation**
 
@@ -1605,7 +1616,7 @@ static_assert(sizeof(potr_service_def) == 1234U, "layout changed");
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -1634,13 +1645,20 @@ MultiByteToWideChar(CP_UTF8, 0, src, -1, name, (int)CPLAT_ARRAY_COUNT(name));
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) `CPLAT_COUNTOF(array)` とする。
-- [ ] B: `CPLAT_ARRAY_CAPACITY(array)` とする。
-- [ ] C: `CPLAT_ARRAY_COUNT(array)` とする。
-- [ ] D: その他
-- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+- ✅ A: (推奨) `CPLAT_COUNTOF(array)` とする。
+- ➖ B: `CPLAT_ARRAY_CAPACITY(array)` とする。
+- ➖ C: `CPLAT_ARRAY_COUNT(array)` とする。
+- ➖ D: その他
+- ➖ X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-15 21:56:59 JST
+
+**Assessment**
+
+案 A を採用します。補足はありません。マクロの名前は `CPLAT_COUNTOF(array)` とします。決定は LADR-009 に記録します。
 
 **Recommendation**
 

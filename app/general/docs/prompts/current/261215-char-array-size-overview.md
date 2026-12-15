@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-15 21:55:16 JST
+最終更新日時: 2026-12-15 21:57:31 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261214-char-array-size-backlog.md` (BL-001)
@@ -15,15 +15,15 @@
 
 検討 ID: 261215-char-array-size
 
-検討用 Markdown の版: 4
+検討用 Markdown の版: 5
 
-状態: 検討中
+状態: 最終仕様の作成中
 
 ## 作業 WBS と進捗管理
 
 凡例: ⏸️ 未着手、🔁️ 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる末端項目の末尾に `← **CURRENT**` を付けます。
 
-- 🔁️ 1. 検討用 Markdown のための情報収集と質問の実施
+- ✅ 1. 検討用 Markdown のための情報収集と質問の実施
     - ✅ 1.1. 前提条件と要求事項の調査 (第一者管理の C/C++ の大きさを表す定数の全件調査と分類。Fable に委譲。結果は `261215-char-array-size-inventory.md`)
     - ✅ 1.2. 理想の規則の全体案と確認項目 (Q-001 から Q-017、追加の Q-018 と Q-019) の作成
     - ✅ 1.3. ユーザー回答の受付と記録 (Q-001 から Q-019)
@@ -31,13 +31,13 @@
     - ✅ 1.5. 追加の確認項目 (Q-020 から Q-023) の作成 (版 3)
     - ✅ 1.6. ユーザー回答の受付と記録 (Q-020 から Q-023)
     - ✅ 1.7. 回答検証、簡易 ADR 反映、WBS 見直し (Q-022 は未解決。追加の Q-024、Q-025 を作成。版 4)
-    - 🔁️ 1.8. ユーザー回答の受付と記録 (Q-024、Q-025) ← **CURRENT**
-    - ⏸️ 1.9. 回答検証、簡易 ADR 反映、WBS 見直し
-- ⏸️ 2. 前提合意と残懸念の解消 (第 1 ゲート: 自動通過)
-    - ⏸️ 2.1. 全論点の未解決事項・質問の解消確認
-    - ⏸️ 2.2. 方針確定・簡易 ADR 一致確認・合意版記録
-- ⏸️ 3. 最終仕様 (`design.md`) の作成と承認の受付 (第 2 ゲート)
-    - ⏸️ 3.1. 最終仕様 (`261215-char-array-size-design.md`) の作成
+    - ✅ 1.8. ユーザー回答の受付と記録 (Q-024、Q-025)
+    - ✅ 1.9. 回答検証、簡易 ADR 反映、WBS 見直し (Q-022 を解決済みにした。版 5)
+- ✅ 2. 前提合意と残懸念の解消 (第 1 ゲート: 自動通過)
+    - ✅ 2.1. 全論点の未解決事項・質問の解消確認
+    - ✅ 2.2. 方針確定・簡易 ADR 一致確認・合意版記録
+- 🔁️ 3. 最終仕様 (`design.md`) の作成と承認の受付 (第 2 ゲート)
+    - 🔁️ 3.1. 最終仕様 (`261215-char-array-size-design.md`) の作成 (Fable に委譲) ← **CURRENT**
     - ⏸️ 3.2. 受入条件と整合性の確認
     - ⏸️ 3.3. 最終仕様の承認の受付 (第 2 ゲート)
 - ⏸️ 4. 承認された最終仕様に従った作業の実施 (項目は最終仕様の作成時に具体化する。cplat scanf 案件の各 app の移行と同じファイルに触れるため、その完了後に着手する)
@@ -66,9 +66,9 @@
 | 目的・利用者 | 確認済み | 起点の残課題一覧 BL-001、[Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) |
 | 範囲・境界 | 確認済み | [Q-012](261215-char-array-size-discussion.md#q-012-旧名の扱いと移行の進め方)、[Q-013](261215-char-array-size-discussion.md#q-013-規則を適用する範囲) |
 | 入力・根拠 | 確認済み | 調査記録 `261215-char-array-size-inventory.md` |
-| 整合性・依存関係 | 未解決 | [Q-025](261215-char-array-size-discussion.md#q-025-配列の要素数を求めるマクロの名前) の回答待ち |
+| 整合性・依存関係 | 確認済み | [Q-020](261215-char-array-size-discussion.md#q-020-ワイド文字の長さの末尾)、[Q-023](261215-char-array-size-discussion.md#q-023-配列の要素数を求めるマクロ)、[Q-025](261215-char-array-size-discussion.md#q-025-配列の要素数を求めるマクロの名前) |
 | 実現性・例外 | 確認済み | [Q-008](261215-char-array-size-discussion.md#q-008-終端を置かない文字領域の扱い)、[Q-009](261215-char-array-size-discussion.md#q-009-文字列以外の定数への語の適用)、[Q-011](261215-char-array-size-discussion.md#q-011-移行での定数の値の扱い) |
-| 受入条件・検証 | 未解決 | [Q-022](261215-char-array-size-discussion.md#q-022-windows-での確認の範囲) の補足で全体テストの実行が決定。[Q-024](261215-char-array-size-discussion.md#q-024-構造体の配置の比較の方法) の回答待ち |
+| 受入条件・検証 | 確認済み | [Q-017](261215-char-array-size-discussion.md#q-017-移行の受入条件)、[Q-021](261215-char-array-size-discussion.md#q-021-機械検査の実行場所)、[Q-022](261215-char-array-size-discussion.md#q-022-windows-での確認の範囲)、[Q-024](261215-char-array-size-discussion.md#q-024-構造体の配置の比較の方法) |
 
 ## 質問一覧
 
@@ -95,22 +95,22 @@
 | [Q-019](261215-char-array-size-discussion.md#q-019-大きさを表す引数の名前) | 大きさを表す引数の名前 | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | [LADR-010](261215-char-array-size-lightadr.md#ladr-010-大きさを表す引数の名前) |
 | [Q-020](261215-char-array-size-discussion.md#q-020-ワイド文字の長さの末尾) | ワイド文字の長さの末尾 | 解決済み | [Q-006](261215-char-array-size-discussion.md#q-006-ワイド文字の配列の容量の表し方) | [LADR-003](261215-char-array-size-lightadr.md#ladr-003-ワイド文字と文字数) |
 | [Q-021](261215-char-array-size-discussion.md#q-021-機械検査の実行場所) | 機械検査の実行場所 | 解決済み | [Q-016](261215-char-array-size-discussion.md#q-016-機械検査の追加) | [LADR-007](261215-char-array-size-lightadr.md#ladr-007-規範への記載と機械検査) |
-| [Q-022](261215-char-array-size-discussion.md#q-022-windows-での確認の範囲) | Windows での確認の範囲 | 未解決 | [Q-017](261215-char-array-size-discussion.md#q-017-移行の受入条件) | [LADR-008](261215-char-array-size-lightadr.md#ladr-008-移行の受入条件) (一部) |
+| [Q-022](261215-char-array-size-discussion.md#q-022-windows-での確認の範囲) | Windows での確認の範囲 | 解決済み | [Q-017](261215-char-array-size-discussion.md#q-017-移行の受入条件) | [LADR-008](261215-char-array-size-lightadr.md#ladr-008-移行の受入条件) |
 | [Q-023](261215-char-array-size-discussion.md#q-023-配列の要素数を求めるマクロ) | 配列の要素数を求めるマクロ | 解決済み | [Q-018](261215-char-array-size-discussion.md#q-018-容量を引数に渡すときの書き方) | [LADR-009](261215-char-array-size-lightadr.md#ladr-009-容量を引数に渡すときの書き方) |
-| [Q-024](261215-char-array-size-discussion.md#q-024-構造体の配置の比較の方法) | 構造体の配置の比較の方法 | 未回答 | [Q-022](261215-char-array-size-discussion.md#q-022-windows-での確認の範囲) | 未反映 |
-| [Q-025](261215-char-array-size-discussion.md#q-025-配列の要素数を求めるマクロの名前) | 配列の要素数を求めるマクロの名前 | 未回答 | [Q-023](261215-char-array-size-discussion.md#q-023-配列の要素数を求めるマクロ) | 未反映 |
+| [Q-024](261215-char-array-size-discussion.md#q-024-構造体の配置の比較の方法) | 構造体の配置の比較の方法 | 解決済み | [Q-022](261215-char-array-size-discussion.md#q-022-windows-での確認の範囲) | [LADR-008](261215-char-array-size-lightadr.md#ladr-008-移行の受入条件) |
+| [Q-025](261215-char-array-size-discussion.md#q-025-配列の要素数を求めるマクロの名前) | 配列の要素数を求めるマクロの名前 | 解決済み | [Q-023](261215-char-array-size-discussion.md#q-023-配列の要素数を求めるマクロ) | [LADR-009](261215-char-array-size-lightadr.md#ladr-009-容量を引数に渡すときの書き方) |
 
 ## 対象成果物と合意版
 
 最終仕様の設計書: `261215-char-array-size-design.md`
 
-検討用 Markdown の合意版 (第 1 ゲート): 未確定
+検討用 Markdown の合意版 (第 1 ゲート): 版 5 (2026-12-15)
 
 最終仕様の合意版 (第 2 ゲート): 未承認
 
 更新予定の成果物: 未確定
 
-受入条件: 未確定 (Q-017 の回答と Q-022 の回答で確定)
+受入条件: 簡易 ADR の LADR-008 のとおり (名前と用途の分類の一致、機械検査の検出 0 件、両 OS での `sizeof` と `offsetof` の前後比較、WSL と Windows での変更した app の全体テストの成功と警告の不増加)
 
 ## 経緯
 
@@ -121,6 +121,7 @@
 | 2026-12-15 21:11 | 質問の追加 | ユーザーの指示 (「追記して。また、話を聞いたところ、関数の引数名も必要なら規範化すべきと思ったがどうか」) により、Q-018 (容量を引数に渡すときの書き方) と Q-019 (大きさを表す引数の名前) を追記しました |
 | 2026-12-15 21:50 | 回答の反映と追加の質問 | Q-001 から Q-019 の回答 (すべて推奨案、補足なし) を検証し、簡易 ADR に LADR-001 から LADR-010 を記録しました。回答だけでは決まらない 4 点を Q-020 から Q-023 として追記しました (版 3) |
 | 2026-12-15 21:55 | 回答の反映と追加の質問 | Q-020 (A)、Q-021 (C)、Q-023 (A) を解決済みにし、簡易 ADR の LADR-003、007、008、009 を更新しました。Q-022 は補足から全体テストの実行を決定に反映し、構造体の配置の比較の方法を Q-024 で確認します。マクロの名前を Q-025 で確認します (版 4) |
+| 2026-12-15 21:57 | 第 1 ゲートの通過 | Q-024 (A) と Q-025 (A) の回答を反映し、Q-022 を解決済みにしました。全 25 問が解決済みで、6 観点に根拠があり、簡易 ADR の 10 件が回答と一致することを確かめて第 1 ゲートを通過しました (版 5)。最終仕様の作成を Fable に委譲しました |
 
 ## 反映と検証の記録
 
