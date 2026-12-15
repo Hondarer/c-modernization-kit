@@ -552,4 +552,31 @@ TEST(orchestrationE2ETest, CommandsRejectOutOfRangeOptionValues)
     }
 }
 
+// orchestrator-child が、--child-id の範囲の外の値に対して、オプションの名前と範囲を含む文を表示することを確認する。
+TEST(orchestrationE2ETest, ChildReportsChildIdRangeInErrorMessage)
+{
+    // Arrange
+    const std::string child_exe = resolve_cbin_path("orchestrator-child");
+    ASSERT_TRUE(std::filesystem::exists(child_exe)); // [状態確認] - orchestrator-child 実行ファイルが存在すること。
+
+    // Act
+    // 子プロセスは標準エラー出力を継承するため、テストのプロセスの標準エラー出力を取り込んで、子プロセスの表示を得る。
+    testing::internal::CaptureStderr();
+    // [手順] - --child-id に下限より 1 小さい 0 を指定して orchestrator-child を実行する。
+    const int below_exit_code = run_cli_sync({child_exe, "--child-id", "0"});
+    const std::string below_errors = testing::internal::GetCapturedStderr();
+    testing::internal::CaptureStderr();
+    // [手順] - --child-id に上限より 1 大きい 4 を指定して orchestrator-child を実行する。
+    const int above_exit_code = run_cli_sync({child_exe, "--child-id", "4"});
+    const std::string above_errors = testing::internal::GetCapturedStderr();
+
+    // Assert
+    EXPECT_EQ(2, below_exit_code); // [確認_異常系] - --child-id 0 の終了コードが 2 であること。
+    // [確認_異常系] - --child-id 0 の標準エラー出力が "value of '--child-id' must be between 1 and 3" を含むこと。
+    EXPECT_THAT(below_errors, testing::HasSubstr("value of '--child-id' must be between 1 and 3"));
+    EXPECT_EQ(2, above_exit_code); // [確認_異常系] - --child-id 4 の終了コードが 2 であること。
+    // [確認_異常系] - --child-id 4 の標準エラー出力が "value of '--child-id' must be between 1 and 3" を含むこと。
+    EXPECT_THAT(above_errors, testing::HasSubstr("value of '--child-id' must be between 1 and 3"));
+}
+
 } // namespace
