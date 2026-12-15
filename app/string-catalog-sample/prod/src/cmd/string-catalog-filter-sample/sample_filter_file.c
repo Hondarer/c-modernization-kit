@@ -20,23 +20,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-/** UTF-8 の BOM です。 */
-static const unsigned char s_utf8_bom[] = {0xEFU, 0xBBU, 0xBFU};
-
-/** 行末の改行 (LF または CRLF) の最大の長さ [byte] です。 */
-#define READ_ROW_NEWLINE_MAX_BYTES 2U
-
-/** 行幅いっぱいの行に加えて読み取る大きさ [byte] です。BOM、改行、終端 NUL の合計です。 */
-#define READ_ROW_EXTRA_BYTES (sizeof(s_utf8_bom) + READ_ROW_NEWLINE_MAX_BYTES + 1U)
-
-/** 行幅を超えた行の残りを読み捨てる配列の大きさ [byte] (終端 NUL を含む) です。 */
-#define READ_ROW_DISCARD_SIZE 64U
-
 /** 復元した 1 行を格納する大きさ [byte] (終端 NUL を含む) です。括弧を補うため、行幅の上限より大きく取ります。 */
 #define DECOMPILE_BUFFER_SIZE ((size_t)CPLAT_STRING_CATALOG_FILTER_LINE_WIDTH_MAX * 2U)
-
-/** 行末の改行 (LF または CRLF) を取り除きます。 */
-static void trim_newline(char *line);
 
 /**
  *  @brief          ファイルの行を、行幅ごとの条件式リストの配列へ読み込みます。
@@ -207,31 +192,17 @@ int sample_filter_file_save(const char *path, const void *image, const size_t im
 
 /* Doxygen コメントは、宣言に記載 */
 
-static void trim_newline(char *line)
-{
-    size_t length = strlen(line);
-
-    while ((length > 0U) && ((line[length - 1U] == '\n') || (line[length - 1U] == '\r')))
-    {
-        length--;
-        line[length] = '\0';
-    }
-}
-
-/* Doxygen コメントは、宣言に記載 */
-
 static int read_rows(FILE *stream, const size_t line_width, char *rows, bool *too_long, size_t *line_count_out)
 {
-    /* 行幅いっぱいの行に、BOM (3 [byte])、改行 (最大 2 [byte])、NUL を加えても収まる大きさ */
-    char buffer[CPLAT_STRING_CATALOG_FILTER_LINE_WIDTH_MAX + READ_ROW_EXTRA_BYTES];
+    cplat_line_buffer line;
     size_t line_count = 0U;
+    int result = CPLAT_OK;
+
+    cplat_line_buffer_init(&line);
 
     for (;;)
     {
-        char *row;
-        int ret = cplat_fgets(buffer, line_width + READ_ROW_EXTRA_BYTES, stream, NULL);
-        bool is_overflowed = false;
-
+        int ret = cplat_line_buffer_read(&line, stream, 0U, NULL);
         if (ret == CPLAT_ERR_EOF)
         {
             break;
@@ -239,45 +210,30 @@ static int read_rows(FILE *stream, const size_t line_width, char *rows, bool *to
 
         if (line_count >= SAMPLE_FILTER_FILE_LINE_MAX)
         {
-            return CPLAT_ERR_LIMIT_EXCEEDED;
+            result = CPLAT_ERR_LIMIT_EXCEEDED;
+            break;
         }
 
-        /* 収まらない行は、行の残りを読み捨てて、行幅を超えた行として扱う。 */
-        while (ret == CPLAT_ERR_BUFFER_TOO_SMALL)
+        if ((ret != CPLAT_OK) && (ret != CPLAT_ERR_LIMIT_EXCEEDED))
         {
-            char rest[READ_ROW_DISCARD_SIZE];
-
-            is_overflowed = true;
-            ret = cplat_fgets(rest, sizeof(rest), stream, NULL);
+            result = CPLAT_ERR_UNKNOWN;
+            break;
         }
 
-        if ((ret != CPLAT_OK) && (ret != CPLAT_ERR_EOF))
-        {
-            return CPLAT_ERR_UNKNOWN;
-        }
-
-        trim_newline(buffer);
-
-        if ((line_count == 0U) && (memcmp(buffer, s_utf8_bom, sizeof(s_utf8_bom)) == 0))
-        {
-            memmove(buffer, buffer + sizeof(s_utf8_bom), strlen(buffer) - sizeof(s_utf8_bom) + 1U);
-        }
-
-        row = rows + (line_count * line_width);
-
-        if (is_overflowed || (strlen(buffer) > line_width))
+        if ((ret == CPLAT_ERR_LIMIT_EXCEEDED) || (line.length > line_width))
         {
             too_long[line_count] = true;
         }
         else
         {
-            memcpy(row, buffer, strlen(buffer));
+            memcpy(rows + (line_count * line_width), line.data, line.length);
         }
 
         line_count++;
     }
 
+    cplat_line_buffer_dispose(&line);
     *line_count_out = line_count;
 
-    return CPLAT_OK;
+    return result;
 }

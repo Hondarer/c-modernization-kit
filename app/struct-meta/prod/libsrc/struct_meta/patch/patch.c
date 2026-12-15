@@ -7,7 +7,7 @@
  *  @version        1.0.0
  *
  *  `cplat_prompt` (`cplat/prompt/prompt.h`) を使用します。TTY でない場合
- *  (パイプ・リダイレクト等) は `cplat_prompt` 自身が `fgets` にフォールバック
+ *  (パイプ・リダイレクト等) は `cplat_prompt` 自身が `cplat_line_buffer_read` にフォールバック
  *  するため、本ファイルは対話端末かどうかを意識しません。
  *
  *  @copyright      Copyright (C) Tetsuo Honda. 2026. All rights reserved.
@@ -32,18 +32,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-/** 1 回の入力行を受けるバッファーのバイト数です。 */
-#define STRUCT_META_PATCH_LINE_BYTES 256
-
-/**
- *  16 進の入力行を受ける配列の大きさを、現在値の 16 進表記の大きさ [byte] に対して何倍にするかの倍率です。
- *  現在値の表記より長い入力 (区切りの空白の追加など) を受けるための余裕です。
- *  制約: 1 以上とすること。値を変えると、受け付ける入力行の長さの上限が変わります。
- */
-#define PATCH_HEX_LINE_FACTOR 2U
-
-static_assert(PATCH_HEX_LINE_FACTOR >= 1U, "hex line factor must be at least 1");
 
 /**
  *  @brief          現在位置へ区切り文字と末尾文字列を追加したパスを確保します。
@@ -526,9 +514,10 @@ static int parse_double(const char *text, double *value_out)
 static int patch_scalar(cplat_prompt *prompt, const struct_meta_field *field, unsigned char *field_ptr,
                         const char *path)
 {
-    char line[STRUCT_META_PATCH_LINE_BYTES];
+    cplat_line_buffer line;
     char current[STRUCT_META_SCALAR_TEXT_BYTES];
 
+    cplat_line_buffer_init(&line);
     format_scalar_value(field->kind, field_ptr, field->element_size, field->char_buffer_size, current, sizeof(current));
 
     /*
@@ -538,14 +527,16 @@ static int patch_scalar(cplat_prompt *prompt, const struct_meta_field *field, un
     for (;;)
     {
         int ret =
-            cplat_prompt_readline_fmt(prompt, line, sizeof(line), "%s (現在値 %s、空行で変更なし)> ", path, current);
+            cplat_prompt_readline_fmt(prompt, &line, "%s (現在値 %s、空行で変更なし)> ", path, current);
         if (ret != CPLAT_OK)
         {
+            cplat_line_buffer_dispose(&line);
             return ret;
         }
 
-        if (line[0] == '\0')
+        if (line.data[0] == '\0')
         {
+            cplat_line_buffer_dispose(&line);
             return CPLAT_ERR_EOF;
         }
 
@@ -554,83 +545,89 @@ static int patch_scalar(cplat_prompt *prompt, const struct_meta_field *field, un
         case STRUCT_META_FIELD_SIGNED_INTEGER:
         {
             int64_t value;
-            int parse_ret = parse_signed_integer(line, &value);
+            int parse_ret = parse_signed_integer(line.data, &value);
             if (parse_ret != CPLAT_OK)
             {
-                (void)printf("整数として解釈できません: %s\n", line);
+                (void)printf("整数として解釈できません: %s\n", line.data);
                 break;
             }
 
             parse_ret = struct_meta_internal_integer_store_signed(field_ptr, field->element_size, value);
             if (parse_ret == CPLAT_OK)
             {
+                cplat_line_buffer_dispose(&line);
                 return CPLAT_OK;
             }
 
-            (void)printf("%zu バイトの符号付き整数で表せません: %s\n", field->element_size, line);
+            (void)printf("%zu バイトの符号付き整数で表せません: %s\n", field->element_size, line.data);
             break;
         }
         case STRUCT_META_FIELD_UNSIGNED_INTEGER:
         {
             uint64_t value;
-            int parse_ret = parse_unsigned_integer(line, &value);
+            int parse_ret = parse_unsigned_integer(line.data, &value);
             if (parse_ret != CPLAT_OK)
             {
-                (void)printf("符号なし整数として解釈できません: %s\n", line);
+                (void)printf("符号なし整数として解釈できません: %s\n", line.data);
                 break;
             }
 
             parse_ret = struct_meta_internal_integer_store_unsigned(field_ptr, field->element_size, value);
             if (parse_ret == CPLAT_OK)
             {
+                cplat_line_buffer_dispose(&line);
                 return CPLAT_OK;
             }
 
-            (void)printf("%zu バイトの符号なし整数で表せません: %s\n", field->element_size, line);
+            (void)printf("%zu バイトの符号なし整数で表せません: %s\n", field->element_size, line.data);
             break;
         }
         case STRUCT_META_FIELD_FLOAT:
         {
             double parsed;
-            int parse_ret = parse_double(line, &parsed);
+            int parse_ret = parse_double(line.data, &parsed);
             if (parse_ret == CPLAT_OK)
             {
                 float value = (float)parsed;
                 memcpy(field_ptr, &value, sizeof(value));
+                cplat_line_buffer_dispose(&line);
                 return CPLAT_OK;
             }
 
-            (void)printf("数値として解釈できません: %s\n", line);
+            (void)printf("数値として解釈できません: %s\n", line.data);
             break;
         }
         case STRUCT_META_FIELD_DOUBLE:
         {
             double value;
-            int parse_ret = parse_double(line, &value);
+            int parse_ret = parse_double(line.data, &value);
             if (parse_ret == CPLAT_OK)
             {
                 memcpy(field_ptr, &value, sizeof(value));
+                cplat_line_buffer_dispose(&line);
                 return CPLAT_OK;
             }
 
-            (void)printf("数値として解釈できません: %s\n", line);
+            (void)printf("数値として解釈できません: %s\n", line.data);
             break;
         }
         case STRUCT_META_FIELD_CHAR_ARRAY:
         {
-            size_t text_len = strlen(line);
+            size_t text_len = strlen(line.data);
             if ((field->char_buffer_size == 0U) || (text_len >= field->char_buffer_size))
             {
                 (void)printf("文字列がバッファー サイズ (%zu バイト) を超えています。\n", field->char_buffer_size);
                 break;
             }
 
-            memcpy(field_ptr, line, text_len + 1U);
+            memcpy(field_ptr, line.data, text_len + 1U);
+            cplat_line_buffer_dispose(&line);
             return CPLAT_OK;
         }
         case STRUCT_META_FIELD_STRUCT:
         default:
             /* ここには到達しない (呼び出し元がスカラーだけを渡す)。 */
+            cplat_line_buffer_dispose(&line);
             return CPLAT_ERR_INVALID_ARGUMENT;
         }
     }
@@ -651,42 +648,36 @@ static int patch_hex_array(cplat_prompt *prompt, const struct_meta_field *field,
         return ret;
     }
 
-    if (text_size > (SIZE_MAX / PATCH_HEX_LINE_FACTOR))
-    {
-        return CPLAT_ERR_OUT_OF_RANGE;
-    }
-
-    const size_t line_size = text_size * PATCH_HEX_LINE_FACTOR;
     char *current = (char *)malloc(text_size);
-    char *line = (char *)malloc(line_size);
-    if ((current == NULL) || (line == NULL))
+    cplat_line_buffer line;
+
+    if (current == NULL)
     {
-        free(current);
-        free(line);
         return CPLAT_ERR_OUT_OF_MEMORY;
     }
 
+    cplat_line_buffer_init(&line);
     ret = struct_meta_internal_bytes_to_hex(field_ptr, field->element_count, current, text_size);
     while (ret == CPLAT_OK)
     {
-        ret = cplat_prompt_readline_fmt(prompt, line, line_size, "%s (現在値 %s、空行で変更なし)> ", path, current);
-        if ((ret != CPLAT_OK) || (line[0] == '\0'))
+        ret = cplat_prompt_readline_fmt(prompt, &line, "%s (現在値 %s、空行で変更なし)> ", path, current);
+        if ((ret != CPLAT_OK) || (line.data[0] == '\0'))
         {
             break;
         }
 
-        int parse_ret = struct_meta_internal_bytes_from_hex(field_ptr, field->element_count, line);
+        int parse_ret = struct_meta_internal_bytes_from_hex(field_ptr, field->element_count, line.data);
         if (parse_ret == CPLAT_OK)
         {
             break;
         }
 
         /* 入力の誤りの案内は、利用者が画面で確認する対話の表示のため、戻り値は明示的に破棄する。 */
-        (void)printf("%zu 個のバイトを2桁の16進数で空白区切りにしてください: %s\n", field->element_count, line);
+        (void)printf("%zu 個のバイトを2桁の16進数で空白区切りにしてください: %s\n", field->element_count, line.data);
     }
 
     free(current);
-    free(line);
+    cplat_line_buffer_dispose(&line);
 
     return ret;
 }
@@ -716,7 +707,9 @@ static int patch_element(cplat_prompt *prompt, const struct_meta_field *field, u
 static int patch_array_field(cplat_prompt *prompt, const struct_meta_field *field, unsigned char *field_ptr,
                              const char *path)
 {
-    char line[STRUCT_META_PATCH_LINE_BYTES];
+    cplat_line_buffer line;
+
+    cplat_line_buffer_init(&line);
 
     /*
      * 要素のメニューと入力の誤りの案内は、利用者が画面で確認する対話の表示のため、
@@ -732,6 +725,7 @@ static int patch_array_field(cplat_prompt *prompt, const struct_meta_field *fiel
             int path_ret = append_index_path(path, i, &element_path);
             if (path_ret != CPLAT_OK)
             {
+                cplat_line_buffer_dispose(&line);
                 return path_ret;
             }
 
@@ -739,20 +733,22 @@ static int patch_array_field(cplat_prompt *prompt, const struct_meta_field *fiel
             free(element_path);
         }
 
-        int ret = cplat_prompt_readline_fmt(prompt, line, sizeof(line), "要素番号を選択 (空行で戻る)> ");
+        int ret = cplat_prompt_readline_fmt(prompt, &line, "要素番号を選択 (空行で戻る)> ");
         if (ret != CPLAT_OK)
         {
+            cplat_line_buffer_dispose(&line);
             return ret;
         }
 
-        if (line[0] == '\0')
+        if (line.data[0] == '\0')
         {
+            cplat_line_buffer_dispose(&line);
             return CPLAT_OK;
         }
 
         int index;
 
-        if ((parse_int(line, &index) != CPLAT_OK) || (index < 0) || ((size_t)index >= field->element_count))
+        if ((parse_int(line.data, &index) != CPLAT_OK) || (index < 0) || ((size_t)index >= field->element_count))
         {
             (void)printf("0 から %zu の範囲で入力してください。\n", field->element_count - 1U);
             continue;
@@ -769,6 +765,7 @@ static int patch_array_field(cplat_prompt *prompt, const struct_meta_field *fiel
 
         if (ret != CPLAT_OK)
         {
+            cplat_line_buffer_dispose(&line);
             return ret;
         }
     }
@@ -778,8 +775,10 @@ static int patch_array_field(cplat_prompt *prompt, const struct_meta_field *fiel
 
 static int patch_struct(cplat_prompt *prompt, const struct_meta_descriptor *desc, unsigned char *base, const char *path)
 {
-    char line[STRUCT_META_PATCH_LINE_BYTES];
+    cplat_line_buffer line;
     const char *display_path;
+
+    cplat_line_buffer_init(&line);
 
     if (path[0] == '\0')
     {
@@ -812,6 +811,7 @@ static int patch_struct(cplat_prompt *prompt, const struct_meta_descriptor *desc
             int path_ret = append_field_path(path, field->name, &field_path);
             if (path_ret != CPLAT_OK)
             {
+                cplat_line_buffer_dispose(&line);
                 return path_ret;
             }
 
@@ -820,6 +820,7 @@ static int patch_struct(cplat_prompt *prompt, const struct_meta_descriptor *desc
             if (access_ret != CPLAT_OK)
             {
                 free(field_path);
+                cplat_line_buffer_dispose(&line);
                 return access_ret;
             }
 
@@ -852,6 +853,7 @@ static int patch_struct(cplat_prompt *prompt, const struct_meta_descriptor *desc
                 if (format_ret != CPLAT_OK)
                 {
                     free(field_path);
+                    cplat_line_buffer_dispose(&line);
                     return format_ret;
                 }
 
@@ -884,6 +886,7 @@ static int patch_struct(cplat_prompt *prompt, const struct_meta_descriptor *desc
                     {
                         free(text);
                         free(field_path);
+                        cplat_line_buffer_dispose(&line);
                         return format_ret;
                     }
 
@@ -907,21 +910,23 @@ static int patch_struct(cplat_prompt *prompt, const struct_meta_descriptor *desc
             free(field_path);
         }
 
-        int ret = cplat_prompt_readline_fmt(prompt, line, sizeof(line),
+        int ret = cplat_prompt_readline_fmt(prompt, &line,
                                             "フィールド番号またはメンバー名を選択 (空行で戻る)> ");
         if (ret != CPLAT_OK)
         {
+            cplat_line_buffer_dispose(&line);
             return ret;
         }
 
-        if (line[0] == '\0')
+        if (line.data[0] == '\0')
         {
+            cplat_line_buffer_dispose(&line);
             return CPLAT_OK;
         }
 
         int index;
         const struct_meta_field *field = NULL;
-        const int parse_result = parse_int(line, &index);
+        const int parse_result = parse_int(line.data, &index);
         if (parse_result == CPLAT_OK)
         {
             if ((index < 1) || ((size_t)index > desc->field_count))
@@ -934,7 +939,7 @@ static int patch_struct(cplat_prompt *prompt, const struct_meta_descriptor *desc
         }
         else
         {
-            const int find_result = find_field_by_name(desc, line, &field);
+            const int find_result = find_field_by_name(desc, line.data, &field);
             if (find_result != CPLAT_OK)
             {
                 (void)printf("1 から %zu の番号、またはメンバー名を入力してください。\n", desc->field_count);
@@ -946,6 +951,7 @@ static int patch_struct(cplat_prompt *prompt, const struct_meta_descriptor *desc
         ret = append_field_path(path, field->name, &field_path);
         if (ret != CPLAT_OK)
         {
+            cplat_line_buffer_dispose(&line);
             return ret;
         }
 
@@ -954,6 +960,7 @@ static int patch_struct(cplat_prompt *prompt, const struct_meta_descriptor *desc
         if (ret != CPLAT_OK)
         {
             free(field_path);
+            cplat_line_buffer_dispose(&line);
             return ret;
         }
 
@@ -989,6 +996,7 @@ static int patch_struct(cplat_prompt *prompt, const struct_meta_descriptor *desc
 
         if (ret != CPLAT_OK)
         {
+            cplat_line_buffer_dispose(&line);
             return ret;
         }
     }

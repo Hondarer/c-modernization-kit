@@ -64,7 +64,7 @@
 
 #include "gen/sample_types_meta.h"
 
-/** サブコマンド 1 行を受けるバッファーのバイト数です。 */
+/** カタログ名またはヘッダー パスの領域の大きさ [byte] です。 */
 #define SAMPLE_CMD_LINE_BYTES 256U
 
 /** cat 系コマンドが一度に読み取るバイト数です。 */
@@ -264,7 +264,7 @@ int main(int argc, char **argv)
     sample_target target = {NULL, NULL, NULL, NULL, {0}};
     int exit_code = 0;
     cplat_prompt *prompt = NULL;
-    char line[SAMPLE_CMD_LINE_BYTES];
+    cplat_line_buffer line;
     int need_help = 0;
     int parse_result;
 
@@ -330,6 +330,8 @@ int main(int argc, char **argv)
     /* 対象は未選択の状態で始める。init で定めるまで、値を扱うコマンドは受け付けない。 */
     print_commands();
 
+    cplat_line_buffer_init(&line);
+
     /*
      * 対話コマンドを 1 行ずつ処理する。
      * EOF では終了コード 0、入力の失敗またはキャンセルでは終了コード 1 でループを抜ける。
@@ -342,11 +344,11 @@ int main(int argc, char **argv)
 
         if (target.descriptor == NULL)
         {
-            ret = cplat_prompt_readline(prompt, line, sizeof(line), "struct-meta-sample> ");
+            ret = cplat_prompt_readline(prompt, &line, "struct-meta-sample> ");
         }
         else
         {
-            ret = cplat_prompt_readline_fmt(prompt, line, sizeof(line), "struct-meta-sample(%s/%s)> ",
+            ret = cplat_prompt_readline_fmt(prompt, &line, "struct-meta-sample(%s/%s)> ",
                                             target.catalog_name, target.descriptor->name);
         }
 
@@ -372,13 +374,13 @@ int main(int argc, char **argv)
             break;
         }
 
-        if (line[0] == '\0')
+        if (line.data[0] == '\0')
         {
             print_commands();
             continue;
         }
 
-        if (match_command(line, "exit", &args) != 0)
+        if (match_command(line.data, "exit", &args) != 0)
         {
             if (args[0] != '\0')
             {
@@ -389,15 +391,15 @@ int main(int argc, char **argv)
                 break;
             }
         }
-        else if (match_command(line, "help", &args) != 0)
+        else if (match_command(line.data, "help", &args) != 0)
         {
             print_commands();
         }
-        else if (match_command(line, "init", &args) != 0)
+        else if (match_command(line.data, "init", &args) != 0)
         {
             cmd_init(prompt, &target, args);
         }
-        else if (match_command(line, "loadjson", &args) != 0)
+        else if (match_command(line.data, "loadjson", &args) != 0)
         {
             const char *path = require_path(args);
             if ((path != NULL) && (ensure_selected(&target) != 0))
@@ -405,7 +407,7 @@ int main(int argc, char **argv)
                 cmd_loadjson(&target, path);
             }
         }
-        else if (match_command(line, "savejson", &args) != 0)
+        else if (match_command(line.data, "savejson", &args) != 0)
         {
             const char *path = require_path(args);
             if ((path != NULL) && (ensure_selected(&target) != 0))
@@ -413,7 +415,7 @@ int main(int argc, char **argv)
                 cmd_savejson(&target, path);
             }
         }
-        else if (match_command(line, "catjson", &args) != 0)
+        else if (match_command(line.data, "catjson", &args) != 0)
         {
             /* ファイルを読むだけなので、対象の選択を必要としない。 */
             const char *path = require_path(args);
@@ -422,7 +424,7 @@ int main(int argc, char **argv)
                 cmd_catjson(path);
             }
         }
-        else if (match_command(line, "dumpjson", &args) != 0)
+        else if (match_command(line.data, "dumpjson", &args) != 0)
         {
             if (args[0] != '\0')
             {
@@ -433,7 +435,7 @@ int main(int argc, char **argv)
                 cmd_dumpjson(&target);
             }
         }
-        else if (match_command(line, "loadbin", &args) != 0)
+        else if (match_command(line.data, "loadbin", &args) != 0)
         {
             const char *path = require_path(args);
             if ((path != NULL) && (ensure_selected(&target) != 0))
@@ -441,7 +443,7 @@ int main(int argc, char **argv)
                 cmd_loadbin(&target, path);
             }
         }
-        else if (match_command(line, "savebin", &args) != 0)
+        else if (match_command(line.data, "savebin", &args) != 0)
         {
             const char *path = require_path(args);
             if ((path != NULL) && (ensure_selected(&target) != 0))
@@ -449,7 +451,7 @@ int main(int argc, char **argv)
                 cmd_savebin(&target, path);
             }
         }
-        else if (match_command(line, "catbin", &args) != 0)
+        else if (match_command(line.data, "catbin", &args) != 0)
         {
             /* ファイルを読むだけなので、対象の選択を必要としない。 */
             const char *path = require_path(args);
@@ -458,7 +460,7 @@ int main(int argc, char **argv)
                 cmd_catbin(path);
             }
         }
-        else if (match_command(line, "dumpbin", &args) != 0)
+        else if (match_command(line.data, "dumpbin", &args) != 0)
         {
             if (args[0] != '\0')
             {
@@ -469,14 +471,14 @@ int main(int argc, char **argv)
                 cmd_dumpbin(&target);
             }
         }
-        else if (match_command(line, "patch", &args) != 0)
+        else if (match_command(line.data, "patch", &args) != 0)
         {
             if (ensure_selected(&target) != 0)
             {
                 cmd_patch(&target, args);
             }
         }
-        else if (match_command(line, "dump", &args) != 0)
+        else if (match_command(line.data, "dump", &args) != 0)
         {
             if (args[0] != '\0')
             {
@@ -493,6 +495,7 @@ int main(int argc, char **argv)
         }
     }
 
+    cplat_line_buffer_dispose(&line);
     cplat_prompt_dispose(prompt);
     free(target.instance);
 
@@ -560,7 +563,7 @@ static int select_descriptor(cplat_prompt *prompt, const struct_meta_catalog *ca
     /* 診断の出力先がほかにないため、この関数の stderr への fprintf の戻り値は明示的に破棄する。 */
 
     size_t descriptor_count = 0U;
-    char line[SAMPLE_CMD_LINE_BYTES];
+    cplat_line_buffer line;
 
     if (struct_meta_catalog_get_count(catalog, &descriptor_count) != CPLAT_OK)
     {
@@ -580,6 +583,8 @@ static int select_descriptor(cplat_prompt *prompt, const struct_meta_catalog *ca
         return CPLAT_ERR_OUT_OF_RANGE;
     }
 
+    cplat_line_buffer_init(&line);
+
     /*
      * 番号または構造体名で選ばれるまで繰り返す。
      * 入力に失敗したときは、その結果コードを返して終わる。
@@ -596,20 +601,22 @@ static int select_descriptor(cplat_prompt *prompt, const struct_meta_catalog *ca
             if (struct_meta_catalog_get(catalog, i, &descriptor) != CPLAT_OK)
             {
                 (void)fprintf(stderr, "struct-meta-sample: 構造体の記述子を取得できません: %zu\n", i + 1U);
+                cplat_line_buffer_dispose(&line);
                 return CPLAT_ERR_NOT_FOUND;
             }
 
             (void)printf("  %zu) %s\n", i + 1U, descriptor->name);
         }
 
-        int ret = cplat_prompt_readline_fmt(prompt, line, sizeof(line), "構造体番号または構造体名を選択> ");
+        int ret = cplat_prompt_readline_fmt(prompt, &line, "構造体番号または構造体名を選択> ");
         if (ret != CPLAT_OK)
         {
+            cplat_line_buffer_dispose(&line);
             return ret;
         }
 
         int index;
-        const int parse_result = cplat_parse_int(&index, line, 10);
+        const int parse_result = cplat_parse_int(&index, line.data, 10);
         if (parse_result == CPLAT_OK)
         {
             if ((index < 1) || ((size_t)index > descriptor_count))
@@ -621,14 +628,17 @@ static int select_descriptor(cplat_prompt *prompt, const struct_meta_catalog *ca
             if (struct_meta_catalog_get(catalog, (size_t)(index - 1), descriptor_out) != CPLAT_OK)
             {
                 (void)fprintf(stderr, "struct-meta-sample: 選択した構造体の記述子を取得できません: %d\n", index);
+                cplat_line_buffer_dispose(&line);
                 return CPLAT_ERR_NOT_FOUND;
             }
 
+            cplat_line_buffer_dispose(&line);
             return CPLAT_OK;
         }
 
-        if (struct_meta_catalog_find(catalog, line, descriptor_out) == CPLAT_OK)
+        if (struct_meta_catalog_find(catalog, line.data, descriptor_out) == CPLAT_OK)
         {
+            cplat_line_buffer_dispose(&line);
             return CPLAT_OK;
         }
 

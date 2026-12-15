@@ -5,6 +5,7 @@
 #include <struct_meta/patch/patch.h>
 
 #include <cplat/base/result.h>
+#include <cplat/crt/string.h>
 
 #include <cstddef>
 #include <cstdint>
@@ -57,10 +58,14 @@ const struct_meta_field kSampleFields[] = {
 const struct_meta_descriptor kSampleDescriptor = {"Sample", sizeof(Sample), kSampleFields, 4, nullptr, nullptr, 0};
 
 // [サブ手順 名前=patchTest.copy_line]
-void copy_line(char *dest, size_t dest_size, const std::string &line)
+void copy_line(cplat_line_buffer *dest, const std::string &line)
 {
-    ASSERT_LT(line.size(), dest_size); // [状態確認] - line.size() の戻り値が dest_size より小さいこと。
-    memcpy(dest, line.c_str(), line.size() + 1U);
+    cplat_line_buffer_dispose(dest);
+    dest->data = cplat_strdup(line.c_str());
+    ASSERT_NE(nullptr, dest->data); // [状態確認] - 入力文字列を複製できること。
+    dest->length = line.size();
+    dest->capacity = line.size() + 1U;
+    dest->lines_read = 1U;
 }
 // [サブ手順終了]
 } // namespace
@@ -87,9 +92,9 @@ class patchTest : public Test
         // [Pre-Assert確認_正常系] - 編集終了時に cplat_prompt_dispose() が prompt を指定して 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_prompt_dispose() から戻る。
         EXPECT_CALL(mock_cplat, cplat_prompt_dispose(prompt)).WillOnce(Return());
-        EXPECT_CALL(mock_cplat, cplat_prompt_readline_fmt_at(prompt, _, _, _, _, _, _))
+        EXPECT_CALL(mock_cplat, cplat_prompt_readline_fmt_at(prompt, _, _, _, _, _))
             .WillRepeatedly(
-                [this, index, inputs](cplat_prompt *, char *dest, size_t dest_size, const char *, int, const char *fmt,
+                [this, index, inputs](cplat_prompt *, cplat_line_buffer *dest, const char *, int, const char *fmt,
                                       va_list args) -> int
                 {
                     char formatted[512];
@@ -106,7 +111,7 @@ class patchTest : public Test
                         return CPLAT_ERR_EOF;
                     }
                     // [サブ手順参照 名前=patchTest.copy_line]
-                    copy_line(dest, dest_size, (*inputs)[*index]);
+                    copy_line(dest, (*inputs)[*index]);
                     (*index)++;
                     return CPLAT_OK;
                 }); // [Pre-Assert確認_正常系] - cplat_prompt_readline_fmt_at() が prompt を指定して任意の回数呼び出されること。
@@ -481,7 +486,7 @@ TEST_F(patchTest, PromptInputFailureIsReturnedAfterDisposal)
     EXPECT_CALL(mock_cplat, cplat_prompt_create(nullptr)).WillOnce(Return(prompt));
     // [Pre-Assert確認_異常系] - cplat_prompt_readline_fmt_at() が prompt を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_prompt_readline_fmt_at() から CPLAT_ERR_CANCELED を返す。
-    EXPECT_CALL(mock_cplat, cplat_prompt_readline_fmt_at(prompt, _, _, _, _, _, _))
+    EXPECT_CALL(mock_cplat, cplat_prompt_readline_fmt_at(prompt, _, _, _, _, _))
         .WillOnce(Return(CPLAT_ERR_CANCELED));
     // [Pre-Assert確認_異常系] - cplat_prompt_dispose() が prompt を指定して 1 回呼び出されること。(失敗時にもプロンプトを破棄することの確認)
     // [Pre-Assert手順] - cplat_prompt_dispose() から戻る。

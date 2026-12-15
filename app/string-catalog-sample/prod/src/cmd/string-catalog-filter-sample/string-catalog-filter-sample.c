@@ -63,9 +63,6 @@ static_assert(FILTER_SAMPLE_LINE_WIDTH >= CPLAT_STRING_CATALOG_FILTER_LINE_WIDTH
 /** 適用の失敗診断を受け取る最大件数です。 */
 #define FILTER_SAMPLE_DIAGNOSTIC_CAPACITY 8U
 
-/** 入力行の最大バイト数です。 */
-#define FILTER_SAMPLE_LINE_BUFFER_SIZE 512U
-
 /** ワーカーの上限数です。 */
 #define FILTER_SAMPLE_WORKER_MAX 8U
 
@@ -169,11 +166,11 @@ static size_t s_pending_dropped_count = 0U;
 static int s_is_after_trailing_blank = 0;
 
 /**
- *  次の入力欄へあらかじめ入れる文字列です。空文字列の場合は入れません。
+ *  次の入力欄へあらかじめ入れる文字列です。NULL の場合は入れません。
  *
  *  条件式を省略した edit が、現在の条件式を入力欄へ用意します。利用者は入力欄で編集して確定します。
  */
-static char s_next_input[FILTER_SAMPLE_LINE_BUFFER_SIZE];
+static char *s_next_input = NULL;
 
 /** 共有メモリを識別する既定の名前です。一時ディレクトリのパスとして組み立てます。 */
 #define FILTER_SAMPLE_SHARE_FILE_NAME "string-catalog-filter-sample.share"
@@ -608,7 +605,7 @@ int main(int argc, char *argv[])
     cplat_pinned_prompt *screen = NULL;
     cplat_tracer *tracer = NULL;
     cplat_tracer_hook_entry *hook_entry = NULL;
-    char line[FILTER_SAMPLE_LINE_BUFFER_SIZE];
+    cplat_line_buffer line;
     cplat_string_catalog_filter_source_lock source_lock;
     const void *source;
     size_t source_size = 0U;
@@ -752,6 +749,7 @@ int main(int argc, char *argv[])
     print_help(screen);
 
     is_pinned = (cplat_isatty(CPLAT_STREAM_STDIN) != 0) && (cplat_isatty(CPLAT_STREAM_STDOUT) != 0);
+    cplat_line_buffer_init(&line);
     exit_requested = 0;
     while (!exit_requested)
     {
@@ -760,7 +758,7 @@ int main(int argc, char *argv[])
          * 直前の区間の終わりの空行のあとに表示がなければ、始まりの空行は省き、コマンドの間の空行を 1 行に保つ。
          * 固定プロンプトでは入力した行がプロンプトから消えるため、区間は入力を受け取ってから始め、
          * プロンプトを前置して書き戻す。入力を待つ間は他スレッドの表示を止めない。
-         * TTY でない場合は cplat_fgets へ切り替わり、プロンプトと入力が同じ行に並ぶため、
+         * TTY でない場合は cplat_line_buffer_read へ切り替わり、プロンプトと入力が同じ行に並ぶため、
          * 区間はプロンプトの前の空行から始め、プロンプトの後ろへ入力した行だけを続けて書く。
          * 判定は pinned_prompt が固定プロンプトを使用する条件 (標準入力と標準出力の双方が TTY) と同じである。
          */
@@ -773,16 +771,17 @@ int main(int argc, char *argv[])
          * 直前のコマンドが入力欄の初期値を用意した場合は、それを入れて入力を受け付ける。
          * 初期値は 1 回だけ使う。端末でない場合、cplat は初期値を使わずに行を読み取る。
          */
-        if (s_next_input[0] != '\0')
+        if (s_next_input != NULL)
         {
-            ret = cplat_pinned_prompt_readline_with_initial_at(screen, line, sizeof(line), FILTER_SAMPLE_PROMPT,
+            ret = cplat_pinned_prompt_readline_with_initial_at(screen, &line, FILTER_SAMPLE_PROMPT,
                                                                s_next_input, __FILE__,
                                                                FILTER_SAMPLE_COMMAND_HISTORY_LINE);
-            s_next_input[0] = '\0';
+            free(s_next_input);
+            s_next_input = NULL;
         }
         else
         {
-            ret = cplat_pinned_prompt_readline_at(screen, line, sizeof(line), FILTER_SAMPLE_PROMPT, __FILE__,
+            ret = cplat_pinned_prompt_readline_at(screen, &line, FILTER_SAMPLE_PROMPT, __FILE__,
                                                   FILTER_SAMPLE_COMMAND_HISTORY_LINE);
         }
 
@@ -798,13 +797,13 @@ int main(int argc, char *argv[])
 
         if (!is_pinned)
         {
-            (void)cplat_pinned_prompt_printf(screen, CPLAT_PINNED_PROMPT_CHANNEL_STDOUT, "%s\n", line);
+            (void)cplat_pinned_prompt_printf(screen, CPLAT_PINNED_PROMPT_CHANNEL_STDOUT, "%s\n", line.data);
         }
-        else if (skip_spaces(line)[0] != '\0')
+        else if (skip_spaces(line.data)[0] != '\0')
         {
             begin_command_section(screen);
             (void)cplat_pinned_prompt_printf(screen, CPLAT_PINNED_PROMPT_CHANNEL_STDOUT, "%s%s\n", FILTER_SAMPLE_PROMPT,
-                                             line);
+                                             line.data);
         }
         else
         {
@@ -812,9 +811,11 @@ int main(int argc, char *argv[])
             continue;
         }
 
-        process_line(screen, line, &exit_requested);
+        process_line(screen, line.data, &exit_requested);
         end_command_section(screen);
     }
+
+    cplat_line_buffer_dispose(&line);
 
     /* フックが画面を参照するため、画面の破棄より前にトレーサーを止める。 */
     stop_all_workers();
@@ -1841,11 +1842,22 @@ static void command_edit(cplat_pinned_prompt *screen, char *arg)
             return;
         }
 
-        /*
-         * s_next_input (512 [byte]) は、"edit " と行番号の最大 20 桁、空白、行幅 256 [byte] 未満の条件式と
-         * 終端を収め、切り詰めは起きないため、戻り値は明示的に破棄する。
-         */
-        (void)snprintf(s_next_input, sizeof(s_next_input), "edit %lu %s", line_number, text);
+        int length = snprintf(NULL, 0, "edit %lu %s", line_number, text);
+        if (length >= 0)
+        {
+            s_next_input = (char *)malloc((size_t)length + 1U);
+        }
+
+        if ((s_next_input == NULL) ||
+            (snprintf(s_next_input, (size_t)length + 1U, "edit %lu %s", line_number, text) != length))
+        {
+            free(s_next_input);
+            s_next_input = NULL;
+            (void)cplat_pinned_prompt_printf(screen, CPLAT_PINNED_PROMPT_CHANNEL_STDERR,
+                                             "エラー: 入力欄の初期値を用意できませんでした。\n");
+            return;
+        }
+
         (void)cplat_pinned_prompt_printf(screen, CPLAT_PINNED_PROMPT_CHANNEL_STDOUT,
                                          "行 %lu の条件式を入力欄へ呼び出しました。編集して確定してください。\n",
                                          line_number);

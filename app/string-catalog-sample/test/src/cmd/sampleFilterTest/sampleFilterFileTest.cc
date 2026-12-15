@@ -112,6 +112,25 @@ TEST_F(sampleFilterFileTest, load_reports_invalid_lines_by_file_line_number)
 }
 // [サブ手順参照 名前=sampleFilterFileTest.TearDown]
 
+// 読み込み上限を超えた行を 1 件のエラーとして扱い、改行のない最終行を読み込むことの確認
+// [サブ手順参照 名前=sampleFilterFileTest.SetUp]
+TEST_F(sampleFilterFileTest, resumes_after_line_exceeding_read_limit)
+{
+    // Arrange
+    // [サブ手順参照 名前=sampleFilterFileTest.write_file]
+    write_file(std::string(CPLAT_LINE_BUFFER_MAX_BYTES_DEFAULT, 'x') + "\r\ncategory <= 2");
+
+    // Act
+    int actual_ret = load(path_); // [手順] - 読み込み上限を超えた行と有効な行を読み込む。
+
+    // Assert
+    EXPECT_EQ(CPLAT_OK, actual_ret); // [確認_正常系] - ファイルを読み込めること。
+    EXPECT_EQ(1U, result_.invalid_count); // [確認_異常系] - 無効な行が 1 行であること。
+    EXPECT_EQ(0U, diagnostics_[0].line_index); // [確認_異常系] - 先頭行が無効であること。
+    EXPECT_EQ(1U, result_.condition_count); // [確認_正常系] - 最終行を格納したこと。
+}
+// [サブ手順参照 名前=sampleFilterFileTest.TearDown]
+
 // 行幅を超える行は切り詰めずに無効にし、ほかの行は読み込むことの確認
 // [サブ手順参照 名前=sampleFilterFileTest.SetUp]
 TEST_F(sampleFilterFileTest, line_longer_than_width_is_invalid)
