@@ -15,7 +15,7 @@
 
 検討 ID: 261215-char-array-size
 
-検討用 Markdown の版: 1
+検討用 Markdown の版: 2
 
 状態: 検討中
 
