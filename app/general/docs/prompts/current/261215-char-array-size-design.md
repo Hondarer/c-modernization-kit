@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 最終仕様 (design)
-最終更新日時: 2026-12-15 22:18:43 JST
+最終更新日時: 2026-12-16 08:22:02 JST
 最終更新エージェント: claude code (Fable 委譲) / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261215-char-array-size-overview.md`、`261215-char-array-size-discussion.md`、`261215-char-array-size-lightadr.md`
@@ -33,7 +33,7 @@ Table: 規則の適用範囲
 | 範囲 | 対象 |
 | --- | --- |
 | 製品コード | 各 app の `prod` 配下の `.c`、`.h`、`.cc` |
-| テスト コード | 各 app の `test` 配下の、名前付き定数と、その定数を要素数に使う配列の宣言 |
+| テスト コード | 各 app の `test` 配下の、名前付き定数と、その定数を要素数に使う配列の宣言。配列の要素数を求める式 (`CPLAT_COUNTOF`) |
 | framework | `framework/testfw` と `framework/docsfw` の第一者のコード |
 | 生成器 | 生成器が出力するコードのひな形と、その出力 |
 
@@ -91,7 +91,10 @@ Table: 定数の名前の末尾の語
 `_SIZE` と `_LEN` は、文字列以外の定数でも同じ意味で使います。
 
 - `_SIZE` は、[byte] で表す大きさ (バイト列、構造体、通信データの欄) に使います。個数には使わず、`_COUNT` で表します。
-- `_LEN` は、文字列の長さだけに使います。バイト列や通信データの欄の大きさは `_SIZE` で表します。
+- `_LEN` は、文字列の長さだけに使います。バイト列や通信データの欄の大きさは `_SIZE` で表します。通信データの欄の名前も同じです (`payload_size`、`POTR_PKT_SIZE_PAYLOAD_SIZE`、`DTLS_RECORD_HDR_SIZE`)。
+- [byte] の大きさを表す定数の末尾に `_BYTES` を使いません。`_SIZE` で表します。名前の途中の `BYTES` (`SAMPLE_HEXDUMP_BYTES_PER_LINE` のような割合) は、この規則の対象外です。
+- バイト列の領域でも、`_BUFFER_SIZE` と `_BUF_SIZE` を使いません。入れるものを表す名詞に `_SIZE` を付けます。
+- `_WIDTH` と `_width` は、表示の桁数だけに使います。容量と長さには使いません。表示の桁数は、ASCII 以外の文字では [byte] の長さと一致しないため、`_LEN` で表しません。
 
 次の名前は、規則の例外として認めます。
 
@@ -100,9 +103,10 @@ Table: 末尾の語の例外
 | 例外 | 理由 | 例 |
 | --- | --- | --- |
 | 分野の用語としての「ウィンドウ サイズ」 | 通信の分野で、パケットの個数を表す語として定着している | `POTR_DEFAULT_WINDOW_SIZE`、`POTR_MAX_WINDOW_SIZE`、`POTR_MIN_WINDOW_SIZE` |
-| OS が定めるバッファーの大きさ | ソケットやパイプのバッファーの大きさは、OS の用語が「バッファー サイズ」である | `POTR_DEFAULT_UDP_RECEIVE_BUFFER_SIZE`、`CPLAT_IPC_INTERNAL_PIPE_BUF_SIZE`、`TCPSERVER_PIPE_BUF_SIZE` |
+| OS が定めるバッファーの大きさ | ソケットやパイプのバッファーの大きさは、OS の用語が「バッファー サイズ」である | `POTR_DEFAULT_UDP_RECEIVE_BUFFER_SIZE`、`CPLAT_IPC_INTERNAL_PIPE_BUF_SIZE`、`TCPSERVER_PIPE_BUF_SIZE`、`CPLAT_ELEVATED_PIPE_IN_BUFFER_SIZE`、`CPLAT_ELEVATED_PIPE_OUT_BUFFER_SIZE` |
 | OS のヘッダーにない定数を `#ifndef` で補う定義 | OS の定数の名前そのものである | `NAME_MAX` |
 | OS、標準ライブラリ、第三者のライブラリが定める名前 | 第一者が名前を決められない | `PATH_MAX`、`MAX_PATH`、`INET_ADDRSTRLEN` |
+| OS、標準ライブラリの宣言の写し | `framework/testfw` の mock は、OS や標準ライブラリの関数と同じシグネチャを持つ。引数の名前を OS の文書と同じにすると、期待値を書くときに引数を取り違えない | `mock_mmap` の `length`、`mock_send` の `len` |
 
 例外を追加する場合は、コーディング規範の R7 の例外の表に、名前と理由を追記します。
 
@@ -239,7 +243,7 @@ Table: 引数と構造体のメンバーの名前の末尾の語
 
 - `_length` と `_bytes` は使いません。バイト列の大きさは `_size` で表します。
 - `_capacity` は [byte] の大きさに使いません。[byte] の容量は `_size` で表します。
-- `_width` は容量に使いません。表示の桁数だけに使えます。
+- `_width` は、表示の桁数だけに使います。容量には使いません。
 - 名前を 1 語で書く場合 (`size`、`len`、`capacity`、`count`) も、同じ意味で使います。
 - 出力引数の末尾の `_out` は、これらの語の後ろに付けます (`{name}_size_out`、`{name}_len_out`、`{name}_count_out`)。
 - `wchar_t` の領域の要素数は `{name}_capacity`、`wchar_t` の文字列の長さは `{name}_wchar_len` で表します。
@@ -282,6 +286,8 @@ Table: 定数の名前の末尾の語
 - 長さの綴りは `_LEN` とします。`_LEN` は、識別子の略語を避ける方針の例外です。`_LENGTH` と `_STRLEN` は使いません。
 - 上限と下限を表す語は、単位を表す語の直前に置きます (`_MAX_LEN`、`_MIN_LEN`、`_MAX_SIZE`、`_MIN_SIZE`)。
 - `_SIZE` は、文字列以外でも [byte] の大きさだけに使います。個数は `_COUNT` で表します。`_LEN` は、文字列の長さだけに使います。
+- [byte] の大きさを表す定数の末尾に `_BYTES` を使いません。バイト列の領域でも `_BUFFER_SIZE` と `_BUF_SIZE` を使いません。
+- `_WIDTH` と `_width` は、表示の桁数だけに使います。
 - 文字列を入れる `char` の配列の要素数は `_SIZE` の定数 1 個、`wchar_t` の配列の要素数は `_WCHAR_COUNT` の定数 1 個で書きます。要素数に式を書きません。
 - 文字列を入れる `char` の配列は、例外なく終端 NUL の分を含めて宣言します。
 - 終端 NUL の 1 [byte] を足す、または引く式は、容量と長さの上限を結ぶ定数の定義の中だけに書きます。OS の定数に 1 を足す場合も、名前付きの容量の定数を定義します。
@@ -294,7 +300,7 @@ Table: 定数の名前の末尾の語
 
 ###### 適用範囲
 
-R7 は、各 app の製品コードに加えて、テスト コードの名前付き定数とその定数を要素数に使う配列の宣言、`framework/testfw` と `framework/docsfw` の第一者のコード、生成器が出力するコードのひな形とその出力に適用します。
+R7 は、各 app の製品コードに加えて、テスト コードの名前付き定数とその定数を要素数に使う配列の宣言、テスト コードの配列の要素数を求める式、`framework/testfw` と `framework/docsfw` の第一者のコード、生成器が出力するコードのひな形とその出力に適用します。
 
 ###### 検証
 
@@ -305,7 +311,7 @@ python3 app/general/bin/check_c_string_size.py
 ```
 ````
 
-R7 に載せるコード例、コメントの定型の表、例外の表は、この仕様の「[規則](#規則)」の内容をそのまま使います。検証の節には、「[機械検査の仕様](#機械検査の仕様)」の検出種別の表と、例外の注記の書き方を載せます。
+R7 に載せるコード例、コメントの定型の表、例外の表は、この仕様の「[規則](#規則)」の内容をそのまま使います。例外の表には、分野の用語 (ウィンドウ サイズ)、OS が定めるバッファーの大きさ、`#ifndef` で補う OS の定数、OS や第三者が定める名前、OS と標準ライブラリの宣言の写しの 5 つを載せます。検証の節には、「[機械検査の仕様](#機械検査の仕様)」の検出種別の表と、例外の注記の書き方を載せます。
 
 #### 既存の節の変更
 
@@ -434,7 +440,7 @@ Table: CPLAT_COUNTOF の実装とポインターを渡した場合の動作
 ### 移行の対象
 
 `sizeof(a) / sizeof(a[0])` と、文字列リテラルの `wchar_t` の要素数を求める `sizeof(リテラル) / sizeof(wchar_t)` を、すべて `CPLAT_COUNTOF` に置き換えます。  
-対象は 70 ファイル、263 行です。一覧は「[付録 D: 要素数を割り算で求める箇所](#付録-d-要素数を割り算で求める箇所)」に示します。
+対象は、製品コードとテスト コードを合わせて 70 ファイル、263 行です (製品 31 ファイル 75 行、テスト 39 ファイル 188 行)。一覧は「[付録 D: 要素数を割り算で求める箇所](#付録-d-要素数を割り算で求める箇所)」に示します。
 
 - 要素が 1 [byte] の配列 (`char`、`unsigned char`、`uint8_t`) に対する割り算は、`sizeof(配列)` に置き換えます。
 - `(sizeof(リテラル) / sizeof(wchar_t)) - 1U` は、`_WCHAR_LEN` の定数の定義の中に置き、定義を `(CPLAT_COUNTOF(リテラル) - 1U)` とします。
@@ -483,7 +489,7 @@ Table: check_c_string_size.py の検出種別
 | `wchar-count-name` | `wchar_t` または `WCHAR` の配列の要素数が、末尾が `_WCHAR_COUNT` (`k` で始まる定数は `WcharCount`) でない識別子 1 個である | `wchar_t name[SAMPLE_NAME_SIZE];` |
 | `array-size-expression` | `char`、`wchar_t`、`WCHAR` の配列の要素数が、識別子 1 個、整数の直値、`sizeof` の式のいずれでもない | `char name[SAMPLE_NAME_MAX_LEN + 1U];` |
 | `size-minus-one` | 定数の定義の外で、末尾が `_SIZE` または `_WCHAR_COUNT` の識別子から 1 を引いている。または、末尾が `_LEN` の識別子に 1 を足している | `if (len > SAMPLE_NAME_SIZE - 1U)` |
-| `constant-suffix` | 定数の定義 (`#define`、`constexpr`、`const`、`enum` の列挙子) の名前の末尾が、`_BUFFER_SIZE`、`_BUF_SIZE`、`_LENGTH`、`_STRLEN`、`_BUF_LEN`、`_WCHAR_CAP`、`_UTF8_CAP` のいずれかである | `#define SAMPLE_BUF_SIZE 64U` |
+| `constant-suffix` | 定数の定義 (`#define`、`constexpr`、`const`、`enum` の列挙子) の名前の末尾が、`_BUFFER_SIZE`、`_BUF_SIZE`、`_BYTES`、`_LENGTH`、`_STRLEN`、`_BUF_LEN`、`_WCHAR_CAP`、`_UTF8_CAP` のいずれかである (`k` で始まる定数は `BufferSize`、`BufSize`、`Bytes`、`Length`) | `#define SAMPLE_BUF_SIZE 64U` |
 | `param-suffix` | 関数の引数または構造体のメンバーの名前が `length`、または末尾が `_length`、`_bytes` (それぞれ `_out` 付きを含む) である | `size_t key_length` |
 | `countof-idiom` | `sizeof(X) / sizeof(X[0])`、`sizeof(X) / sizeof(*X)`、`sizeof(X) / sizeof(wchar_t)` の形の式がある | `sizeof(names) / sizeof(names[0])` |
 | `capacity-constant` | `cplat_strcpy`、`cplat_strcat`、`cplat_snprintf`、`cplat_vsnprintf` の第 2 引数が、大文字で始まる定数 1 個 (キャスト付きを含む) である | `cplat_strcpy(name, SAMPLE_NAME_SIZE, source)` |
@@ -491,8 +497,10 @@ Table: check_c_string_size.py の検出種別
 - `array-size-name` と `wchar-count-name` は、要素数が 2 次元以上の配列では、最後の次元だけを検査します (`char rows[kLineCapacity][kLineSize]` の `kLineSize`)。
 - `unsigned char`、`signed char`、`uint8_t` の配列は、バイト列として扱い、検査しません。
 - 関数の引数の `char *argv[]` のように、要素数のない宣言は検査しません。
+- `param-suffix` は、`framework/testfw` の mock のディレクトリ (`framework/testfw/libsrc/mock_*` と、`framework/testfw/include` の `mock_*.h`) では検出しません。OS や標準ライブラリの宣言を写した引数の名前を、例外として残すためです。
+- `countof-idiom` は、製品コードに加えて、テスト コードも検査します。そのほかの種別も、引数を省略した場合の対象の全体を検査します。
 - 「[末尾の語の例外](#文字列以外への適用と例外)」の表にある名前は、スクリプトの中の許可の一覧に持ち、検出しません。一覧に名前を加える場合は、規範の例外の表にも加えます。
-- 定数が文字列の大きさかどうかは、名前だけでは判定できません。そのため、`_MAX`、`_BYTES`、`_CAP` などの末尾は、文字配列の宣言に使われた場合だけ (`array-size-name`) 検出します。
+- 定数が文字列の大きさかどうかは、名前だけでは判定できません。そのため、`_MAX`、`_CAP`、`_CHARS` などの末尾は、文字配列の宣言に使われた場合だけ (`array-size-name`) 検出します。
 - 長さの検査の比較演算子の誤り (`>=` と `>` の取り違え) は、この検査では検出できません。レビューで確かめます。
 
 ### 例外の書き方
@@ -518,6 +526,9 @@ char state_flags[POTR_MAX_PATH];
 - 2 次元の配列、`k` で始まる定数、`unsigned char` の配列、要素数のない宣言の扱い
 - 例外の注記で抑止できること。種別が違う注記では抑止しないこと。理由のない注記を検出すること
 - 許可の一覧にある名前を検出しないこと
+- testfw の mock のディレクトリで `param-suffix` を検出せず、ほかの種別は検出すること
+- テスト コードの `countof-idiom` を検出すること
+- 名前の途中に `BYTES` がある定数 (`_BYTES_PER_LINE`) を `constant-suffix` で検出しないこと
 - 終了コード (0、1、2) と、出力の形
 - 引数を省略した場合に、第三者の app とシンボリック リンクを対象にしないこと
 
@@ -536,17 +547,18 @@ Table: 移行の件数
 
 | 項目 | 件数 | 一覧 |
 | --- | --- | --- |
-| 改名する定数 | 144 件 (公開 25、非公開 112、テスト 7)。cplat 109、porter 20、string-catalog-sample 8、struct-meta 4、process-orchestration-sample 2、override-sample 1 | [付録 A](#付録-a-改名する定数) |
+| 改名する定数 | 171 件 (公開 29、非公開 128、テスト 14)。cplat 125、porter 28、string-catalog-sample 9、struct-meta 6、process-orchestration-sample 2、override-sample 1 | [付録 A](#付録-a-改名する定数) |
 | 新設する定数 (式の宣言の置き換え、終端を置かない領域、`wchar_t` の使い分け) | 35 件 | [付録 B](#付録-b-新設する定数と書き換える宣言) |
 | 終端を置かない領域 | 4 件 | [終端を置かない領域](#終端を置かない領域) |
 | 要素数が式の文字配列の宣言 (製品と framework) | 26 件 (うち OS の定数に 1 を足す宣言は 5 件) | [付録 B](#付録-b-新設する定数と書き換える宣言) |
 | 改名する公開の引数と構造体のメンバー | 27 種類、64 か所。関数名の変更は 11 個 | [付録 C](#付録-c-改名する引数と構造体のメンバー) |
 | 改名する非公開の引数と構造体のメンバー | 分類の対象は約 1,120 か所。うち `length`、`_length`、`_bytes` の 399 か所はすべて改名 | [付録 C](#付録-c-改名する引数と構造体のメンバー) |
-| 要素数を割り算で求める箇所 | 70 ファイル、263 行 | [付録 D](#付録-d-要素数を割り算で求める箇所) |
+| 要素数を割り算で求める箇所 | 70 ファイル、263 行 (製品 31 ファイル 75 行、テスト 39 ファイル 188 行) | [付録 D](#付録-d-要素数を割り算で求める箇所) |
 | 容量の引数に定数を渡す呼び出し | 14 件 (うち配列を直接参照できるのは 9 件) | [容量の引数に定数を渡す呼び出し](#容量の引数に定数を渡す呼び出し) |
 | 規則どおりで改名しない文字列の定数 | 60 件。ほかに例外が 1 件 (`NAME_MAX`) | (機械検査で確かめる) |
 
-文字列に関わる定数 (容量、長さ、長さの上限、終端を置かない領域) は、この文書の作成時点で 196 件です。
+文字列に関わる定数 (容量、長さ、長さの上限、終端を置かない領域) は、この文書の作成時点で 195 件です。改名するのは 134 件、規則どおりで改名しないのは 60 件、例外は 1 件です。  
+改名する 171 件の残りの 37 件は、文字列以外の定数です (末尾が `_BYTES` の 26 件、`_BUF_SIZE` と `_BUFFER_SIZE` の 4 件、通信データの 4 件、個数を `_SIZE` で表していた 2 件、`_LENGTH` の 1 件)。
 
 ### 終端を置かない領域
 
@@ -689,7 +701,7 @@ Table: 永続的な知見の反映先
 ## 付録 A: 改名する定数
 
 定数の値は変えません。「値」の列は、条件付きで複数の定義がある場合に、それぞれの値を空白で区切って示します。  
-「分類」の列の [wchar_t] は、単位が `wchar_t` の要素数であることを示します。
+「分類」の列の [wchar_t] は、単位が `wchar_t` の要素数であることを示します。「(例外)」は、新しい名前が「[末尾の語の例外](#文字列以外への適用と例外)」に当たることを示します。
 
 ### cplat の定数
 
@@ -698,6 +710,8 @@ Table: 改名する定数 (cplat)
 | 旧名 | 新名 | 値 | 定義場所 | 範囲 | 分類 |
 | --- | --- | --- | --- | --- | --- |
 | `SAMPLE_COPY_BUFFER_SIZE` | `SAMPLE_COPY_CHUNK_SIZE` | `((size_t)64 * 1024)` | `app/cplat/docs/proposals/file_copy_sample.c:55` | 非公開 | バイト列 |
+| `CPLAT_UTF8_MAX_BYTES` | `CPLAT_UTF8_MAX_SIZE` | `4U` | `app/cplat/prod/include/cplat/base/char_code.h:82` | 公開 | バイト列の大きさの上限 |
+| `CPLAT_UTF8_MAX_CONT_BYTES` | `CPLAT_UTF8_MAX_CONT_SIZE` | `3U` | `app/cplat/prod/include/cplat/base/char_code.h:85` | 公開 | バイト列の大きさの上限 |
 | `CPLAT_DLLMAIN_SYSLOG_BUF_SIZE` | `CPLAT_DLLMAIN_SYSLOG_MESSAGE_SIZE` | `512U` | `app/cplat/prod/include/cplat/base/shared_lib_lifecycle.h:88` | 公開 | 容量 |
 | `CPLAT_DLLMAIN_DEBUG_BUF_LEN` | `CPLAT_DLLMAIN_DEBUG_MESSAGE_WCHAR_COUNT` | `1024U` | `app/cplat/prod/include/cplat/base/shared_lib_lifecycle.h:158` | 公開 | 容量 [wchar_t] |
 | `CPLAT_DLLMAIN_TRUNCATE_SUFFIX_LEN` | `CPLAT_DLLMAIN_TRUNCATE_SUFFIX_WCHAR_LEN` | `((sizeof(CPLAT_DLLMAIN_TRUNCATE_SUFFIX) / siz...` | `app/cplat/prod/include/cplat/base/shared_lib_lifecycle.h:164` | 公開 | 長さ [wchar_t] |
@@ -710,6 +724,7 @@ Table: 改名する定数 (cplat)
 | `PLATFORM_LONG_PATH_UTF8_MAX` | `PLATFORM_LONG_PATH_UTF8_SIZE` | `4096U (PATH_MAX * 1U) (PLATFORM_LONG_PATH_MAX...` | `app/cplat/prod/include/cplat/crt/path.h:102` | 公開 | 容量 |
 | `CPLAT_LINE_BUFFER_MAX_BYTES_DEFAULT` | `CPLAT_LINE_BUFFER_DEFAULT_MAX_SIZE` | `4096U` | `app/cplat/prod/include/cplat/crt/stdio.h:94` | 公開 | 容量の上限の既定値 |
 | `CPLAT_CTIME_BUFFER_SIZE` | `CPLAT_CTIME_TEXT_SIZE` | `32U` | `app/cplat/prod/include/cplat/crt/time.h:39` | 公開 | 容量 |
+| `CPLAT_CRYPTO_RANDOM_MAX_BYTES` | `CPLAT_CRYPTO_RANDOM_MAX_SIZE` | `((size_t)INT_MAX)` | `app/cplat/prod/include/cplat/crypto/random.h:41` | 公開 | バイト列の大きさの上限 |
 | `CPLAT_UI_LANGUAGE_TAG_MAX` | `CPLAT_UI_LANGUAGE_TAG_SIZE` | `85U` | `app/cplat/prod/include/cplat/locale/ui_language.h:42` | 公開 | 容量 |
 | `CPLAT_IPV4_ADDR_STRLEN` | `CPLAT_IPV4_ADDR_TEXT_SIZE` | `16U` | `app/cplat/prod/include/cplat/net/endpoint.h:44` | 公開 | 容量 |
 | `CPLAT_PROMPT_INPUT_BYTES_DEFAULT` | `CPLAT_PROMPT_INPUT_DEFAULT_MAX_SIZE` | `4096U` | `app/cplat/prod/include/cplat/prompt/prompt.h:94` | 公開 | 容量の上限の既定値 |
@@ -720,6 +735,7 @@ Table: 改名する定数 (cplat)
 | `CPLAT_STRING_CATALOG_FILTER_LINE_WIDTH_MIN` | `CPLAT_STRING_CATALOG_FILTER_LINE_MIN_SIZE` | `8U` | `app/cplat/prod/include/cplat/string_catalog/filter.h:68` | 公開 | 容量の下限 |
 | `CPLAT_STRING_CATALOG_FILTER_LINE_WIDTH_MAX` | `CPLAT_STRING_CATALOG_FILTER_LINE_MAX_SIZE` | `1024U` | `app/cplat/prod/include/cplat/string_catalog/filter.h:71` | 公開 | 容量の上限 |
 | `CPLAT_STRING_CATALOG_FILTER_PATTERN_SUBJECT_MAX` | `CPLAT_STRING_CATALOG_FILTER_PATTERN_SUBJECT_MAX_LEN` | `512U` | `app/cplat/prod/include/cplat/string_catalog/filter.h:99` | 公開 | 長さの上限 |
+| `CPLAT_TRACE_FILE_SINK_DEFAULT_MAX_BYTES` | `CPLAT_TRACE_FILE_SINK_DEFAULT_MAX_SIZE` | `((size_t)(1 * 1024 * 1024))` | `app/cplat/prod/include/cplat/trace/trace_file.h:48` | 公開 | ファイルの大きさの上限の既定値 |
 | `CPLAT_TRACER_MESSAGE_MAX_BYTES` | `CPLAT_TRACER_MESSAGE_SIZE` | `1024U` | `app/cplat/prod/include/cplat/trace/tracer.h:135` | 公開 | 容量 |
 | `CPLAT_TRACER_HEX_MAX_DATA_BYTES` | `CPLAT_TRACER_HEX_MAX_DATA_SIZE` | `(CPLAT_TRACER_MESSAGE_MAX_BYTES / 3U)` | `app/cplat/prod/include/cplat/trace/tracer.h:146` | 公開 | バイト列の大きさの上限 |
 | `CPLAT_INTERNAL_TEMP_FILE_PREFIX_MAX` | `CPLAT_INTERNAL_TEMP_FILE_PREFIX_MAX_CHAR_COUNT` | `3U` | `app/cplat/prod/include_internal/cplat/crt/temp_file_internal.h:35` | 非公開 | 文字数の上限 |
@@ -735,7 +751,6 @@ Table: 改名する定数 (cplat)
 | `ACCOUNT_LSA_NAME_CHARS` | `ACCOUNT_LSA_NAME_WCHAR_COUNT` | `257U` | `app/cplat/prod/libsrc/cplat/account/account_lsa_windows.c:50` | 非公開 | 容量 [wchar_t] |
 | `ACCOUNT_LSA_MAX_STRING_CHARS` | `ACCOUNT_LSA_STRING_MAX_WCHAR_LEN` | `32767U` | `app/cplat/prod/libsrc/cplat/account/account_lsa_windows.c:53` | 非公開 | 長さの上限 [wchar_t] |
 | `ACCOUNT_WINDOWS_NAME_CHARS` | `ACCOUNT_WINDOWS_NAME_WCHAR_COUNT` | `257U` | `app/cplat/prod/libsrc/cplat/account/account_windows.c:33` | 非公開 | 容量 [wchar_t] |
-| `ARGPARSER_USAGE_SHORT_NAME_WIDTH` | `ARGPARSER_USAGE_SHORT_NAME_LEN` | `(4U)` | `app/cplat/prod/libsrc/cplat/argparser/argparser.c:47` | 非公開 | 長さ |
 | `ARGPARSER_SHORT_NAME_LENGTH` | `ARGPARSER_SHORT_NAME_LEN` | `(2U)` | `app/cplat/prod/libsrc/cplat/argparser/argparser.c:50` | 非公開 | 長さ |
 | `ARGPARSER_LONG_PREFIX_LENGTH` | `ARGPARSER_LONG_PREFIX_LEN` | `(sizeof(s_long_option_prefix) - 1U)` | `app/cplat/prod/libsrc/cplat/argparser/argparser.c:56` | 非公開 | 長さ |
 | `ARGPARSER_LONG_NAME_MIN_LENGTH` | `ARGPARSER_LONG_NAME_MIN_LEN` | `(sizeof(s_long_option_prefix))` | `app/cplat/prod/libsrc/cplat/argparser/argparser.c:59` | 非公開 | 長さの下限 |
@@ -749,6 +764,7 @@ Table: 改名する定数 (cplat)
 | `CPLAT_TEMP_PREFIX_MAX` | `CPLAT_TEMP_PREFIX_MAX_CHAR_COUNT` | `3u` | `app/cplat/prod/libsrc/cplat/crt/stdio_temp.c:43` | 非公開 | 文字数の上限 |
 | `TEMP_DIR_OS_RESULT_MAX` | `TEMP_DIR_OS_RESULT_MAX_WCHAR_LEN` | `((size_t)MAX_PATH + 1U)` | `app/cplat/prod/libsrc/cplat/crt/temp_dir_windows.c:34` | 非公開 | 容量 [wchar_t] |
 | `TEMP_DIR_STACK_CAPACITY` | `TEMP_DIR_STACK_WCHAR_COUNT` | `((size_t)MAX_PATH + 3U)` | `app/cplat/prod/libsrc/cplat/crt/temp_dir_windows.c:43` | 非公開 | 容量 [wchar_t] |
+| `TEMP_FILE_RANDOM_BYTES` | `TEMP_FILE_RANDOM_SIZE` | `8U` | `app/cplat/prod/libsrc/cplat/crt/temp_file_windows.c:36` | 非公開 | バイト列 |
 | `TEMP_FILE_RANDOM_CHARS` | `TEMP_FILE_RANDOM_WCHAR_LEN` | `(TEMP_FILE_RANDOM_BYTES * 2U)` | `app/cplat/prod/libsrc/cplat/crt/temp_file_windows.c:39` | 非公開 | 長さ [wchar_t] |
 | `TEMP_FILE_EXTENDED_PREFIX_MAX` | `TEMP_FILE_EXTENDED_PREFIX_MAX_WCHAR_LEN` | `8U` | `app/cplat/prod/libsrc/cplat/crt/temp_file_windows.c:42` | 非公開 | 長さの上限 [wchar_t] |
 | `LANGUAGE_LENGTH_MIN` | `LANGUAGE_MIN_LEN` | `2U` | `app/cplat/prod/libsrc/cplat/locale/ui_language_tag.c:24` | 非公開 | 長さの下限 |
@@ -765,7 +781,10 @@ Table: 改名する定数 (cplat)
 | `CPLAT_PROCESS_ARGUMENT_NUL_BYTES` | (廃止。定義の中の `+ 1U` に置き換える) | `1U` | `app/cplat/prod/libsrc/cplat/runtime/elevated_process.c:56` | 非公開 | 長さ |
 | `CPLAT_PROCESS_HANDOVER_MARGIN_BYTES` | `CPLAT_PROCESS_HANDOVER_MARGIN_SIZE` | `15U` | `app/cplat/prod/libsrc/cplat/runtime/elevated_process.c:59` | 非公開 | 大きさ |
 | `CPLAT_PROCESS_HANDOVER_EXTRA_BYTES` | `CPLAT_PROCESS_HANDOVER_EXTRA_SIZE` | `(CPLAT_PROCESS_ARGUMENT_SPACE_BYTES + CPLAT_P...` | `app/cplat/prod/libsrc/cplat/runtime/elevated_process.c:62` | 非公開 | 大きさ (終端 NUL を含む) |
+| `CPLAT_ELEVATED_PIPE_TOKEN_RANDOM_BYTES` | `CPLAT_ELEVATED_PIPE_TOKEN_RANDOM_SIZE` | `16U` | `app/cplat/prod/libsrc/cplat/runtime/elevated_process.c:109` | 非公開 | バイト列 |
 | `CPLAT_ELEVATED_PIPE_PID_MAX_DIGITS` | `CPLAT_ELEVATED_PIPE_PID_MAX_LEN` | `10U` | `app/cplat/prod/libsrc/cplat/runtime/elevated_process.c:112` | 非公開 | 長さの上限 |
+| `CPLAT_ELEVATED_PIPE_IN_BUFFER_BYTES` | `CPLAT_ELEVATED_PIPE_IN_BUFFER_SIZE` | `65536U` | `app/cplat/prod/libsrc/cplat/runtime/elevated_process.c:119` | 非公開 | OS のパイプのバッファーの大きさ (例外) |
+| `CPLAT_ELEVATED_PIPE_OUT_BUFFER_BYTES` | `CPLAT_ELEVATED_PIPE_OUT_BUFFER_SIZE` | `0U` | `app/cplat/prod/libsrc/cplat/runtime/elevated_process.c:122` | 非公開 | OS のパイプのバッファーの大きさ (例外) |
 | `CPLAT_ELEVATED_PIPE_NAME_API_MAX_CHARS` | `CPLAT_ELEVATED_PIPE_NAME_API_MAX_WCHAR_COUNT` | `256U` | `app/cplat/prod/libsrc/cplat/runtime/elevated_process.c:133` | 非公開 | 容量の上限 [wchar_t] |
 | `CPLAT_ELEVATED_PIPE_NAME_CAP` | `CPLAT_ELEVATED_PIPE_NAME_WCHAR_COUNT` | `((sizeof(CPLAT_ELEVATED_PIPE_NAME_PREFIX) / s...` | `app/cplat/prod/libsrc/cplat/runtime/elevated_process.c:136` | 非公開 | 容量 [wchar_t] |
 | `MODULE_WIN32_EXTENDED_PATH_CAP` | `MODULE_WIN32_EXTENDED_PATH_WCHAR_COUNT` | `32768U` | `app/cplat/prod/libsrc/cplat/runtime/module.c:54` | 非公開 | 容量 [wchar_t] |
@@ -799,11 +818,20 @@ Table: 改名する定数 (cplat)
 | `TRACER_LOG_FILE_NAME_BUF_SIZE` | `TRACER_LOG_FILE_NAME_SIZE` | `288U` | `app/cplat/prod/libsrc/cplat/trace/tracer.c:105` | 非公開 | 容量 |
 | `MAX_BODY` | `MESSAGE_BODY_MAX_LEN` | `((size_t)CPLAT_TRACER_MESSAGE_MAX_BYTES - 1U)` | `app/cplat/prod/libsrc/cplat/trace/tracer.c:179` | 非公開 | 長さの上限 |
 | `STDERR_TS_BUF_SIZE` | `STDERR_TIMESTAMP_SIZE` | `CPLAT_INTERNAL_TRACE_TIMESTAMP_BUFFER_SIZE` | `app/cplat/prod/libsrc/cplat/trace/tracer.c:182` | 非公開 | 容量 |
+| `BENCH_KEY_BYTES` | `BENCH_KEY_SIZE` | `16U` | `app/cplat/prod/src/cmd/bench-hashtable/bench-hashtable.c:35` | 非公開 | バイト列 |
+| `BENCH_VALUE_BYTES` | `BENCH_VALUE_SIZE` | `24U` | `app/cplat/prod/src/cmd/bench-hashtable/bench-hashtable.c:38` | 非公開 | バイト列 |
 | `BENCH_HELP_DESC_BYTES` | `BENCH_HELP_DESC_SIZE` | `128U` | `app/cplat/prod/src/cmd/bench-hashtable/bench-hashtable.c:84` | 非公開 | 容量 |
+| `BENCH_TRACER_SINK_MAX_BYTES` | `BENCH_TRACER_SINK_MAX_SIZE` | `4096U` | `app/cplat/prod/src/cmd/bench-tracer/bench-tracer.c:36` | 非公開 | ファイルの大きさの上限 |
 | `ETW_VIEWER_SESSION_NAME_MAX` | `ETW_VIEWER_SESSION_NAME_SIZE` | `128U` | `app/cplat/prod/src/cmd/etw-viewer/etw-viewer.h:9` | 非公開 | 容量 |
 | `kInitialCapacity` | `kInitialWcharCount` | `MAX_PATH + 2U` | `app/cplat/test/src/libcplatTest/crt/tempDirTest/tempDirTest.cc:26` | テスト | 容量 [wchar_t] |
 | `kTempNameLength` | `kTempNameWcharLen` | `3U + 16U + 4U` | `app/cplat/test/src/libcplatTest/crt/tempFileTest/tempFileTest.cc:30` | テスト | 長さ [wchar_t] |
 | `kEnvironmentValueMax` | `kEnvironmentValueSize` | `256U` | `app/cplat/test/src/libcplatTest/locale/uiLanguageTest/uiLanguageTest.cc:32` | テスト | 容量 |
+| `kSoftLimitBytes` | `kSoftLimitSize` | `8U * 1024U * 1024U` | `app/cplat/test/src/libcplatTest/runtime/stackLimitTest/stackLimitTest.cc:26` | テスト | バイト列 |
+| `kHardLimitBytes` | `kHardLimitSize` | `64U * 1024U * 1024U` | `app/cplat/test/src/libcplatTest/runtime/stackLimitTest/stackLimitTest.cc:27` | テスト | バイト列 |
+| `kLoweredSoftLimitBytes` | `kLoweredSoftLimitSize` | `2U * 1024U * 1024U` | `app/cplat/test/src/libcplatTest/runtime/stackLimitTest/stackLimitTest.cc:31` | テスト | バイト列 |
+| `kConsumedStackBytes` | `kConsumedStackSize` | `8U * 1024U * 1024U` | `app/cplat/test/src/libcplatTest/runtime/stackLimitTest/stackLimitTest.cc:32` | テスト | バイト列 |
+| `kStackChunkBytes` | `kStackChunkSize` | `64U * 1024U` | `app/cplat/test/src/libcplatTest/runtime/stackLimitTest/stackLimitTest.cc:33` | テスト | バイト列 |
+| `kPageBytes` | `kPageSize` | `4096U` | `app/cplat/test/src/libcplatTest/runtime/stackLimitTest/stackLimitTest.cc:34` | テスト | バイト列 |
 | `kLineWidth` | `kLineSize` | `160U` | `app/cplat/test/src/libcplatTest/string_catalog/filterTestSupport.h:42` | テスト | 容量 |
 | `kLineWidth` | `kLineSize` | `64U` | `app/cplat/test/src/libcplatTest/string_catalog/stringCatalogFilterSlotTest/stringCatalogFilterSlotTest.cc:30` | テスト | 容量 |
 
@@ -816,6 +844,7 @@ Table: 改名する定数 (porter)
 | `POTR_MAX_ADDR_LEN` | `POTR_ADDR_SIZE` | `64U` | `app/porter/prod/include/porter/porter_const.h:172` | 公開 | 容量 |
 | `POTR_FLOW_PEER_READY_CACHE_SIZE` | `POTR_FLOW_PEER_READY_CACHE_COUNT` | `1024U` | `app/porter/prod/include_internal/porter/potr_flow_control.h:263` | 非公開 | 個数 |
 | `POTR_PKT_SIZE_PAYLOAD_LEN` | `POTR_PKT_SIZE_PAYLOAD_SIZE` | `2U` | `app/porter/prod/include_internal/porter/protocol/packet.h:62` | 非公開 | 外部形式 |
+| `POTR_SEND_BATCH_MAX_BYTES` | `POTR_SEND_BATCH_MAX_SIZE` | `65536U` | `app/porter/prod/include_internal/porter/thread/potr_send_thread.h:52` | 非公開 | バイト列の大きさの上限 |
 | `POTR_TRACE_CONTEXT_BUF_SIZE` | `POTR_TRACE_CONTEXT_SIZE` | `256U` | `app/porter/prod/libsrc/porter/infra/potr_trace.c:42` | 非公開 | 容量 |
 | `POTR_TRACE_MESSAGE_BUF_SIZE` | `POTR_TRACE_MESSAGE_SIZE` | `256U` | `app/porter/prod/libsrc/porter/infra/potr_trace.c:45` | 非公開 | 容量 |
 | `CONFIG_REPORT_TRACE_TEXT_CAP` | `CONFIG_REPORT_TRACE_TEXT_SIZE` | `512U` | `app/porter/prod/libsrc/porter/protocol/config_report.c:19` | 非公開 | 容量 |
@@ -826,6 +855,11 @@ Table: 改名する定数 (porter)
 | `kFormatValueBufBytes` | `kFormatValueSize` | `64U` | `app/porter/prod/src/cmd/porter-bench/porter-bench.cc:127` | 非公開 | 容量 |
 | `kParamsBufBytes` | `kParamsSize` | `256U` | `app/porter/prod/src/cmd/porter-bench/porter-bench.cc:129` | 非公開 | 容量 |
 | `kCheckpointSuffixBytes` | `kCheckpointSuffixSize` | `32U` | `app/porter/prod/src/cmd/porter-bench/porter-bench.cc:131` | 非公開 | 容量 |
+| `kPayloadHeaderBytes` | `kPayloadHeaderSize` | `16U` | `app/porter/prod/src/cmd/porter-bench/porter-bench.cc:138` | 非公開 | 外部形式 |
+| `kDefaultPayloadBytes` | `kDefaultPayloadSize` | `64U` | `app/porter/prod/src/cmd/porter-bench/porter-bench.cc:172` | 非公開 | バイト列 |
+| `kP3DefaultBytes` | `kP3DefaultSize` | `5000U` | `app/porter/prod/src/cmd/porter-bench/porter-bench.cc:174` | 非公開 | バイト列 |
+| `kP6DefaultBytes` | `kP6DefaultSize` | `1000U` | `app/porter/prod/src/cmd/porter-bench/porter-bench.cc:1227` | 非公開 | バイト列 |
+| `kP7DefaultBytes` | `kP7DefaultSize` | `1000U` | `app/porter/prod/src/cmd/porter-bench/porter-bench.cc:1248` | 非公開 | バイト列 |
 | `INPUT_MAX_BYTES` | `INPUT_MAX_SIZE` | `(POTR_MAX_MESSAGE_SIZE + 1024U)` | `app/porter/prod/src/cmd/porter-test/porter-test.c:92` | 非公開 | 容量の上限 |
 | `PATH_STATE_ENTRY_MAX_BYTES` | `PATH_STATE_ENTRY_MAX_LEN` | `12U` | `app/porter/prod/src/cmd/porter-test/porter-test.c:131` | 非公開 | 長さの上限 |
 | `TRACE_LEVEL_BUF_SIZE` | `TRACE_LEVEL_NAME_SIZE` | `16U` | `app/porter/prod/src/cmd/porter-test/porter-test.c:133` | 非公開 | 容量 |
@@ -833,6 +867,8 @@ Table: 改名する定数 (porter)
 | `TCPSERVER_CMDLINE_WCHAR_MAX` | `TCPSERVER_CMDLINE_WCHAR_COUNT` | `32767U` | `app/porter/prod/src/cmd/tech-sample/tcpServer/tcpServer_windows.c:68` | 非公開 | 容量 [wchar_t] |
 | `TCPSERVER_WORKER_ARGS_UTF8_CAP` | `TCPSERVER_WORKER_ARGS_UTF8_SIZE` | `((sizeof(" --worker ") - 1U) + (TCPSERVER_PIP...` | `app/porter/prod/src/cmd/tech-sample/tcpServer/tcpServer_windows.c:71` | 非公開 | 容量 |
 | `TCPSERVER_CHILD_ARGS_UTF8_CAP` | `TCPSERVER_CHILD_ARGS_UTF8_SIZE` | `sizeof(" --child 18446744073709551615")` | `app/porter/prod/src/cmd/tech-sample/tcpServer/tcpServer_windows.c:76` | 非公開 | 容量 |
+| `POTR_PACKET_PAYLOAD_LEN_OFFSET` | `POTR_PACKET_PAYLOAD_SIZE_OFFSET` | `30U` | `app/porter/prod/include_internal/porter/protocol/packet.h:37` | 非公開 | 外部形式 (欄のオフセット) |
+| `POTR_PKT_OFF_PAYLOAD_LEN` | `POTR_PKT_OFF_PAYLOAD_SIZE` | `POTR_PACKET_PAYLOAD_LEN_OFFSET` | `app/porter/prod/include_internal/porter/protocol/packet.h:61` | 非公開 | 外部形式 (欄のオフセット) |
 
 ### struct-meta の定数
 
@@ -841,9 +877,11 @@ Table: 改名する定数 (struct-meta)
 | 旧名 | 新名 | 値 | 定義場所 | 範囲 | 分類 |
 | --- | --- | --- | --- | --- | --- |
 | `STRUCT_META_SCALAR_TEXT_BYTES` | `STRUCT_META_SCALAR_TEXT_SIZE` | `64U` | `app/struct-meta/prod/include_internal/struct_meta/meta/integer.h:18` | 非公開 | 容量 |
+| `ARENA_CHUNK_BYTES` | `ARENA_CHUNK_SIZE` | `4096U` | `app/struct-meta/prod/libsrc/struct_meta/catalog/arena.c:18` | 非公開 | バイト列 |
 | `STRUCT_META_INDEX_FIELD_NAME_BYTES` | `STRUCT_META_INDEX_FIELD_NAME_SIZE` | `64U` | `app/struct-meta/prod/libsrc/struct_meta/meta/index.c:41` | 非公開 | 容量 |
 | `STRUCT_META_GEN_EMIT_PATH_BYTES` | `STRUCT_META_GEN_EMIT_PATH_SIZE` | `512U` | `app/struct-meta/prod/src/cmd/struct-meta-gen/struct_meta_gen_emit.c:43` | 非公開 | 容量 |
 | `SAMPLE_CMD_LINE_BYTES` | `SAMPLE_CMD_LINE_SIZE` | `256U` | `app/struct-meta/prod/src/cmd/struct-meta-sample/struct_meta_sample.c:68` | 非公開 | 容量 |
+| `SAMPLE_CAT_BUFFER_BYTES` | `SAMPLE_CAT_CHUNK_SIZE` | `4096U` | `app/struct-meta/prod/src/cmd/struct-meta-sample/struct_meta_sample.c:71` | 非公開 | バイト列 |
 
 ### string-catalog-sample の定数
 
@@ -857,6 +895,7 @@ Table: 改名する定数 (string-catalog-sample)
 | `FILTER_SAMPLE_DUMMY_BUFFER_SIZE` | `FILTER_SAMPLE_DUMMY_IMAGE_SIZE` | `64U` | `app/string-catalog-sample/prod/src/cmd/string-catalog-filter-sample/string-catalog-filter-sample.c:108` | 非公開 | バイト列 |
 | `FILTER_SAMPLE_MARKER_EXTRA_BYTES` | `FILTER_SAMPLE_MARKER_EXTRA_SIZE` | `2U` | `app/string-catalog-sample/prod/src/cmd/string-catalog-filter-sample/string-catalog-filter-sample.c:116` | 非公開 | 大きさ (終端 NUL を含む) |
 | `TEXT_MAX` | `TEXT_SIZE` | `256U` | `app/string-catalog-sample/prod/src/cmd/string-catalog-library-sample/string-catalog-library-sample.c:30` | 非公開 | 容量 |
+| `kTornImageBytes` | `kTornImageSize` | `64U` | `app/string-catalog-sample/test/src/cmd/sampleFilterTest/sampleFilterShareTest.cc:654` | テスト | バイト列 |
 | `kLineWidth` | `kLineSize` | `160U` | `app/string-catalog-sample/test/src/cmd/sampleFilterTest/sampleFilterTestSupport.h:46` | テスト | 容量 |
 | `kLineWidth` | `kLineSize` | `160U` | `app/string-catalog-sample/test/src/cmd/string-catalog-filter-sampleTest/string-catalog-filter-sampleTest.cc:59` | テスト | 容量 |
 
@@ -905,6 +944,8 @@ Table: 例外として改名しない定数
 | `POTR_MIN_WINDOW_SIZE` | `2U` | `app/porter/prod/libsrc/porter/api/potr_service_open.c:57` | ウィンドウ サイズ |
 | `TCPSERVER_PIPE_BUF_SIZE` | `4096U` | `app/porter/prod/src/cmd/tech-sample/tcpServer/tcpServer_windows.c:82` | OS のパイプのバッファーの大きさ |
 
+`ARGPARSER_USAGE_SHORT_NAME_WIDTH` (`app/cplat/prod/libsrc/cplat/argparser/argparser.c:47`) は、表示の桁数を表す定数です。`_WIDTH` のまま改名しません。コメントの単位は [桁] と書きます。
+
 ## 付録 B: 新設する定数と書き換える宣言
 
 要素数が式の文字配列の宣言 (製品コードと framework の 26 件) は、式を値とする定数を新設し、宣言を定数 1 個に書き換えます。値は変えません。  
@@ -920,9 +961,9 @@ Table: 要素数が式の宣言と新設する定数
 | `app/cplat/prod/libsrc/cplat/account/account_lsa_windows.c:262` | `WCHAR computer[MAX_COMPUTERNAME_LENGTH + 1U]` | `ACCOUNT_LSA_COMPUTER_NAME_WCHAR_COUNT (MAX_COMPUTERNAME_LENGTH + 1U)` |
 | `app/cplat/prod/libsrc/cplat/account/account_windows.c:175` | `WCHAR full_name[(ACCOUNT_WINDOWS_NAME_CHARS * 2U) + 1U]` | `ACCOUNT_WINDOWS_FULL_NAME_WCHAR_COUNT ((ACCOUNT_WINDOWS_NAME_WCHAR_COUNT * 2U) + 1U)` |
 | `app/cplat/prod/libsrc/cplat/clock/clock_local_rules_linux.c:1044` | `char path[CLOCK_TZ_MAX_NAME_SIZE * 2U]` | `CLOCK_TZ_PATH_SIZE (CLOCK_TZ_MAX_NAME_SIZE * 2U)` |
-| `app/cplat/prod/libsrc/cplat/crt/stdio_temp.c:83` | `char pfx_buf[(CPLAT_TEMP_PREFIX_MAX * CPLAT_UTF8_MAX_BYTES) + 1u]` | `CPLAT_TEMP_PREFIX_SIZE ((CPLAT_TEMP_PREFIX_MAX_CHAR_COUNT * CPLAT_UTF8_MAX_BYTES) + 1U)` |
+| `app/cplat/prod/libsrc/cplat/crt/stdio_temp.c:83` | `char pfx_buf[(CPLAT_TEMP_PREFIX_MAX * CPLAT_UTF8_MAX_BYTES) + 1u]` | `CPLAT_TEMP_PREFIX_SIZE ((CPLAT_TEMP_PREFIX_MAX_CHAR_COUNT * CPLAT_UTF8_MAX_SIZE) + 1U)` |
 | `app/cplat/prod/libsrc/cplat/runtime/elevated_process.c:1128`、`1379` | `char token[CPLAT_ELEVATED_PIPE_TOKEN_MAX_LEN + 1U]` | `CPLAT_ELEVATED_PIPE_TOKEN_SIZE (CPLAT_ELEVATED_PIPE_TOKEN_MAX_LEN + 1U)` |
-| `app/cplat/prod/libsrc/cplat/runtime/elevated_process.c:1650` | `char random_hex[(CPLAT_ELEVATED_PIPE_TOKEN_RANDOM_BYTES * 2U) + 1U]` | `CPLAT_ELEVATED_PIPE_TOKEN_RANDOM_HEX_SIZE ((CPLAT_ELEVATED_PIPE_TOKEN_RANDOM_BYTES * 2U) + 1U)` |
+| `app/cplat/prod/libsrc/cplat/runtime/elevated_process.c:1650` | `char random_hex[(CPLAT_ELEVATED_PIPE_TOKEN_RANDOM_BYTES * 2U) + 1U]` | `CPLAT_ELEVATED_PIPE_TOKEN_RANDOM_HEX_SIZE ((CPLAT_ELEVATED_PIPE_TOKEN_RANDOM_SIZE * 2U) + 1U)` |
 | `app/cplat/prod/libsrc/cplat/runtime/sym_loader_resolve.c:479` | `char lib_with_ext[CONFIGURED_NAME_LIMIT + (sizeof(k_module_ext) - 1u) + 1u]` | `LIB_WITH_EXT_SIZE (CONFIGURED_NAME_MAX_LEN + (sizeof(k_module_ext) - 1U) + 1U)` |
 | `app/cplat/prod/libsrc/cplat/service/service_linux.c:378` | `char unit_content[CPLAT_SERVICE_EXEC_PATH_MAX + UNIT_CONTENT_EXTRA_BYTES]` | `UNIT_CONTENT_SIZE (CPLAT_SERVICE_EXEC_PATH_SIZE + UNIT_CONTENT_EXTRA_SIZE)` |
 | `app/cplat/prod/libsrc/cplat/service/service_linux.c:384` | `char exec_start_line[CPLAT_SERVICE_EXEC_PATH_MAX + 512U]` | `EXEC_START_EXTRA_SIZE 512U` と `EXEC_START_LINE_SIZE (CPLAT_SERVICE_EXEC_PATH_SIZE + EXEC_START_EXTRA_SIZE)` |
@@ -980,7 +1021,7 @@ Table: 改名する公開の引数と構造体のメンバー
 | `cplat/trace/trace_file.h` | `max_bytes` | `max_size` | 134 | ファイルの大きさの上限 [byte] |
 | `cplat/trace/tracer.h` | `max_bytes` | `max_size` | 978 | ファイルの大きさの上限 [byte] |
 | `porter/porter_type.h` (`potr_recv_fn`)、`porter/porter_spec.h` | `len` | `size` | `porter_type.h` 465、`porter_spec.h` 88、244、368 | バイト列の大きさ |
-| `porter/porter_type.h` (パケットのヘッダー) | `payload_len` | `payload_size` | 349 | 通信データの欄 (バイト列の大きさ) |
+| `porter/porter_type.h` (パケットのヘッダー) | `payload_len` | `payload_size` | 349 | 通信データの欄 (バイト列の大きさ)。欄の大きさとオフセットの定数も、付録 A のとおりに改める |
 | `struct_meta/catalog/catalog.h` | `length` | `text_len` | 93 | 文字列の長さ |
 
 27 種類、64 か所です (`porter` の `len` は 1 種類と数えています)。
@@ -1035,7 +1076,7 @@ Table: 規則に合わない可能性のある非公開の名前の件数 (公�
 - `_width` の 50 か所のうち、条件式フィルターの `line_width` (42 か所) は `line_size` に改めます。表示の桁数を表す名前 (`time_width`、`separator_width` など) は残します。
 - 多い名前は、`len` (359)、`key_length` (92)、`length` (99)、`max_bytes` (47)、`line_width` (42)、`text_len` (29)、`src_len` (29)、`dst_len` (28)、`fobj_length` (29)、`aad_len` (19)、`payload_len` (23)、`buffer_length` (16)、`recv_len` (15) です。
 - 関数の中のローカル変数は、この仕様の改名の対象ではありません。引数や構造体のメンバーと同じ値を持つ変数は、同じ変更で名前をそろえることを勧めます。
-- testfw の mock は、OS や標準ライブラリの関数の引数の名前 (`len`、`length`) をそのまま写している箇所があります。OS の宣言の写しは、「OS、標準ライブラリが定める名前」の例外として残します。
+- `framework/testfw` の 52 か所のうち、mock が OS や標準ライブラリの関数の宣言から写した引数の名前 (`mock_sys_mman.cc` の `length`、`mock_sys_socket.cc` と `mock_winsock.cc` の `len`、`mock_GetTempPathW.cc` の `buffer_length` など) は、「OS、標準ライブラリの宣言の写し」の例外として残します。mock 以外の testfw のコード (`test_com` など) は、規則どおりに改めます。
 
 件数は、次の方法で数えています。第一者の C/C++ のファイルから、コメントの行を除き、型に続く引数またはメンバーの宣言を正規表現で拾います。ローカル変数の宣言の一部を含むため、件数は上限の目安です。
 
@@ -1048,11 +1089,11 @@ Table: 規則に合わない可能性のある非公開の名前の件数 (公�
   | grep -vE ':[[:space:]]*(\*|//|/\*)'
 ```
 
-移行の後は、機械検査の `param-suffix` で、`length`、`_length`、`_bytes` が残っていないことを確かめます。`_len` の分類の正しさは、機械では確かめられないため、レビューで確かめます。
+移行の後は、機械検査の `param-suffix` で、`length`、`_length`、`_bytes` が残っていないことを確かめます (testfw の mock のディレクトリを除きます)。`_len` の分類の正しさは、機械では確かめられないため、レビューで確かめます。
 
 ## 付録 D: 要素数を割り算で求める箇所
 
-`sizeof(a) / sizeof(a[0])` と `sizeof(リテラル) / sizeof(wchar_t)` の形の式がある行です。70 ファイル、263 行です。
+`sizeof(a) / sizeof(a[0])` と `sizeof(リテラル) / sizeof(wchar_t)` の形の式がある行です。製品コードとテスト コードを合わせて、70 ファイル、263 行です。
 
 Table: 要素数を割り算で求める箇所の件数
 

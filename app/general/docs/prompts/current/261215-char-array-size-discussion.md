@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 検討用 Markdown (discussion)
-最終更新日時: 2026-12-16 08:19:17 JST
+最終更新日時: 2026-12-16 08:23:19 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261215-char-array-size-overview.md` (削除あり)
@@ -2263,3 +2263,79 @@ A (推奨) を選択されました。補足はありません。OS や標準ラ
 **Related**
 
 [Q-013](#q-013-規則を適用する範囲)、[Q-019](#q-019-大きさを表す引数の名前)
+
+### Q-035 elevated_process.c のパイプのバッファーの定数
+
+**Status**
+
+未回答
+
+**Question**
+
+`CPLAT_ELEVATED_PIPE_IN_BUFFER_BYTES` と `CPLAT_ELEVATED_PIPE_OUT_BUFFER_BYTES` を、どの名前にしますか。
+
+**Context**
+
+- **経緯と背景**: [Q-031](#q-031-文字列以外の定数の-_bytes) で、文字列以外の定数でも `_BYTES` を `_SIZE` に改めると決まりました。この 2 件は、末尾を替えると `_BUFFER_SIZE` になります。[Q-030](#q-030-文字列以外の定数の-_buf_size-と-_buffer_size) で `_BUFFER_SIZE` を許す例外は、OS のバッファーを指す 3 件だけと決まっています。この 2 件は Q-030 の調査の時点では末尾が `_BYTES` だったため、3 件に入っていません。
+- **事実**: どちらも `app/cplat/prod/libsrc/cplat/runtime/elevated_process.c` (119 行と 122 行) の非公開の定数で、`CreateNamedPipeW()` の `nOutBufferSize` と `nInBufferSize` に渡します。OS のパイプのバッファーの大きさで、第一者の配列の大きさではありません。Q-030 の例外の `CPLAT_IPC_INTERNAL_PIPE_BUF_SIZE` と同じ種類です。
+- **A の例**: `CPLAT_ELEVATED_PIPE_IN_BUFFER_SIZE`、`CPLAT_ELEVATED_PIPE_OUT_BUFFER_SIZE` とし、規範の例外を 5 件にします。
+- **B の例**: OS の文書の語を避けて `CPLAT_ELEVATED_PIPE_IN_QUEUE_SIZE`、`CPLAT_ELEVATED_PIPE_OUT_QUEUE_SIZE` とし、例外は 3 件のままにします。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) `_BUFFER_SIZE` に改め、OS のバッファーの例外に加える (例外は 5 件)。
+- [ ] B: 別の名詞 (`_QUEUE_SIZE`) に改め、例外は 3 件のままにする。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: Q-030 の例外の理由との一貫性  
+理由: Q-030 で例外にした理由 (OS の文書が「buffer size」と呼ぶ設定値) が、この 2 件にもそのまま当てはまります。同じ種類の `CPLAT_IPC_INTERNAL_PIPE_BUF_SIZE` と呼び方がそろい、`CreateNamedPipeW()` の引数名との対応も読み取れます。B は例外の件数を保てますが、同じ種類の値に別の名詞を使うことになります。
+
+**Related**
+
+[Q-030](#q-030-文字列以外の定数の-_buf_size-と-_buffer_size)、[Q-031](#q-031-文字列以外の定数の-_bytes)
+
+### Q-036 struct-meta-sample の読み取りの領域の定数
+
+**Status**
+
+未回答
+
+**Question**
+
+struct-meta-sample の `SAMPLE_CAT_BUFFER_BYTES` を、どの名前にしますか。
+
+**Context**
+
+- **経緯と背景**: [Q-031](#q-031-文字列以外の定数の-_bytes) で `_BYTES` を `_SIZE` に改めると決まりました。この定数は、末尾を替えるだけでは `_BUFFER_SIZE` になり、[Q-030](#q-030-文字列以外の定数の-_buf_size-と-_buffer_size) の決定 (第一者の領域では使わない) に反します。
+- **事実**: `app/struct-meta/prod/src/cmd/struct-meta-sample/struct_meta_sample.c` の 73 行の定数 (4096) です。ファイルを 1 回に読む領域 `unsigned char buffer[SAMPLE_CAT_BUFFER_BYTES]` (877 行と 1041 行) の大きさで、16 進数の表示の 1 行のバイト数の倍数であることを `static_assert` で確かめています。同じ app の `SAMPLE_COPY_BUFFER_SIZE` (ファイルの複写の 1 回分) は、Q-030 で `SAMPLE_COPY_CHUNK_SIZE` に決まっています。
+- **A の例**: `SAMPLE_CAT_CHUNK_SIZE` (1 回に読む量を表す。複写の定数と同じ名詞)。
+- **B の例**: `SAMPLE_CAT_READ_SIZE` (読み取りの大きさを表す)。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) `SAMPLE_CAT_CHUNK_SIZE` に改める。
+- [ ] B: `SAMPLE_CAT_READ_SIZE` に改める。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 同じ app の中の名前の一貫性  
+理由: 同じ app で、ファイルを区切って扱う 1 回分の領域に `_CHUNK_SIZE` を使うと決まっています (`SAMPLE_COPY_CHUNK_SIZE`)。読み取りと複写で同じ名詞にそろいます。
+
+**Related**
+
+[Q-030](#q-030-文字列以外の定数の-_buf_size-と-_buffer_size)、[Q-031](#q-031-文字列以外の定数の-_bytes)
