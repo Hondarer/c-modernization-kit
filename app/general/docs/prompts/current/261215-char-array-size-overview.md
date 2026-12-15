@@ -1,11 +1,11 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-15 21:11:30 JST
+最終更新日時: 2026-12-15 21:50:00 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261214-char-array-size-backlog.md` (BL-001)
-下流文書: `261215-char-array-size-discussion.md`、`261215-char-array-size-lightadr.md`、`261215-char-array-size-design.md`、`261215-char-array-size-backlog.md` (未作成・削除あり)
+下流文書: `261215-char-array-size-discussion.md`、`261215-char-array-size-inventory.md` (調査記録)、`261215-char-array-size-lightadr.md`、`261215-char-array-size-design.md`、`261215-char-array-size-backlog.md` (未作成・削除あり)
 再開手順: 作業前に agree-before-implement スキル (`SKILL.md`) を読み込んでください (正規のスキル配置先に見つからない場合は、ワークスペースや環境内のパスから探索してください)。この文書と最新の検討用 Markdown、対象成果物の実態を照合し、作業 WBS の `← **CURRENT**` (並行待機時は `🔁️`) から再開します。
 -->
 
@@ -15,7 +15,7 @@
 
 検討 ID: 261215-char-array-size
 
-検討用 Markdown の版: 2
+検討用 Markdown の版: 3
 
 状態: 検討中
 
@@ -26,8 +26,11 @@
 - 🔁️ 1. 検討用 Markdown のための情報収集と質問の実施
     - ✅ 1.1. 前提条件と要求事項の調査 (第一者管理の C/C++ の大きさを表す定数の全件調査と分類。Fable に委譲。結果は `261215-char-array-size-inventory.md`)
     - ✅ 1.2. 理想の規則の全体案と確認項目 (Q-001 から Q-017、追加の Q-018 と Q-019) の作成
-    - 🔁️ 1.3. ユーザー回答の受付と記録 (Q-001 から Q-019) ← **CURRENT**
-    - ⏸️ 1.4. 回答検証、簡易 ADR (`lightadr.md`) 反映、WBS 見直し
+    - ✅ 1.3. ユーザー回答の受付と記録 (Q-001 から Q-019)
+    - ✅ 1.4. 回答検証、簡易 ADR (`lightadr.md`) 反映、WBS 見直し (LADR-001 から LADR-010。未決の 4 点を追加の Q にした)
+    - ✅ 1.5. 追加の確認項目 (Q-020 から Q-023) の作成 (版 3)
+    - 🔁️ 1.6. ユーザー回答の受付と記録 (Q-020 から Q-023) ← **CURRENT**
+    - ⏸️ 1.7. 回答検証、簡易 ADR 反映、WBS 見直し
 - ⏸️ 2. 前提合意と残懸念の解消 (第 1 ゲート: 自動通過)
     - ⏸️ 2.1. 全論点の未解決事項・質問の解消確認
     - ⏸️ 2.2. 方針確定・簡易 ADR 一致確認・合意版記録
@@ -58,36 +61,40 @@
 
 | 観点 | 状態 | 根拠・関連 Q |
 | --- | --- | --- |
-| 目的・利用者 | 未解決 | 未確認 |
-| 範囲・境界 | 未解決 | 起点の残課題一覧で第一者管理のコード全体と指定済み。細部は未確認 |
-| 入力・根拠 | 未解決 | 全件調査を完了 (`261215-char-array-size-inventory.md`)。回答待ち |
-| 整合性・依存関係 | 未解決 | 未確認 |
-| 実現性・例外 | 未解決 | 未確認 |
-| 受入条件・検証 | 未解決 | 起点の残課題一覧に受け入れ条件案あり (未合意) |
+| 目的・利用者 | 確認済み | 起点の残課題一覧 BL-001、[Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) |
+| 範囲・境界 | 確認済み | [Q-012](261215-char-array-size-discussion.md#q-012-旧名の扱いと移行の進め方)、[Q-013](261215-char-array-size-discussion.md#q-013-規則を適用する範囲) |
+| 入力・根拠 | 確認済み | 調査記録 `261215-char-array-size-inventory.md` |
+| 整合性・依存関係 | 未解決 | [Q-020](261215-char-array-size-discussion.md#q-020-ワイド文字の長さの末尾)、[Q-023](261215-char-array-size-discussion.md#q-023-配列の要素数を求めるマクロ) の回答待ち |
+| 実現性・例外 | 確認済み | [Q-008](261215-char-array-size-discussion.md#q-008-終端を置かない文字領域の扱い)、[Q-009](261215-char-array-size-discussion.md#q-009-文字列以外の定数への語の適用)、[Q-011](261215-char-array-size-discussion.md#q-011-移行での定数の値の扱い) |
+| 受入条件・検証 | 未解決 | [Q-017](261215-char-array-size-discussion.md#q-017-移行の受入条件) は解決済み。[Q-021](261215-char-array-size-discussion.md#q-021-機械検査の実行場所)、[Q-022](261215-char-array-size-discussion.md#q-022-windows-での確認の範囲) の回答待ち |
 
 ## 質問一覧
 
 | Q-ID | 論点 | 状態 | 依存・関連 | 反映先の決定 |
 | --- | --- | --- | --- | --- |
-| [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | 理想の規則の全体案 | 未回答 | なし | 未反映 |
-| [Q-002](261215-char-array-size-discussion.md#q-002-容量を表す定数の末尾の語) | 容量を表す定数の末尾の語 | 未回答 | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | 未反映 |
-| [Q-003](261215-char-array-size-discussion.md#q-003-長さを表す語の綴り) | 長さを表す語の綴り | 未回答 | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | 未反映 |
-| [Q-004](261215-char-array-size-discussion.md#q-004-長さの上限を表す定数の語順) | 長さの上限を表す定数の語順 | 未回答 | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | 未反映 |
-| [Q-005](261215-char-array-size-discussion.md#q-005-os-の定数をまねた公開名の扱い) | OS の定数をまねた公開名の扱い | 未回答 | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | 未反映 |
-| [Q-006](261215-char-array-size-discussion.md#q-006-ワイド文字の配列の容量の表し方) | ワイド文字の配列の容量の表し方 | 未回答 | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | 未反映 |
-| [Q-007](261215-char-array-size-discussion.md#q-007-長さの単位とコード-ポイントの数) | 長さの単位とコード ポイントの数 | 未回答 | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | 未反映 |
-| [Q-008](261215-char-array-size-discussion.md#q-008-終端を置かない文字領域の扱い) | 終端を置かない文字領域の扱い | 未回答 | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | 未反映 |
-| [Q-009](261215-char-array-size-discussion.md#q-009-文字列以外の定数への語の適用) | 文字列以外の定数への語の適用 | 未回答 | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | 未反映 |
-| [Q-010](261215-char-array-size-discussion.md#q-010-条件式フィルターの行幅の扱い) | 条件式フィルターの行幅の扱い | 未回答 | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | 未反映 |
-| [Q-011](261215-char-array-size-discussion.md#q-011-移行での定数の値の扱い) | 移行での定数の値の扱い | 未回答 | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | 未反映 |
-| [Q-012](261215-char-array-size-discussion.md#q-012-旧名の扱いと移行の進め方) | 旧名の扱いと移行の進め方 | 未回答 | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | 未反映 |
-| [Q-013](261215-char-array-size-discussion.md#q-013-規則を適用する範囲) | 規則を適用する範囲 | 未回答 | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | 未反映 |
-| [Q-014](261215-char-array-size-discussion.md#q-014-規範への記載場所) | 規範への記載場所 | 未回答 | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | 未反映 |
-| [Q-015](261215-char-array-size-discussion.md#q-015-os-の定数に-1-を足す宣言) | OS の定数に 1 を足す宣言 | 未回答 | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | 未反映 |
-| [Q-016](261215-char-array-size-discussion.md#q-016-機械検査の追加) | 機械検査の追加 | 未回答 | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | 未反映 |
-| [Q-017](261215-char-array-size-discussion.md#q-017-移行の受入条件) | 移行の受入条件 | 未回答 | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | 未反映 |
-| [Q-018](261215-char-array-size-discussion.md#q-018-容量を引数に渡すときの書き方) | 容量を引数に渡すときの書き方 | 未回答 | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | 未反映 |
-| [Q-019](261215-char-array-size-discussion.md#q-019-大きさを表す引数の名前) | 大きさを表す引数の名前 | 未回答 | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案)、[Q-009](261215-char-array-size-discussion.md#q-009-文字列以外の定数への語の適用) | 未反映 |
+| [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | 理想の規則の全体案 | 解決済み | なし | [LADR-001](261215-char-array-size-lightadr.md#ladr-001-文字列の大きさを表す語の全体方針) |
+| [Q-002](261215-char-array-size-discussion.md#q-002-容量を表す定数の末尾の語) | 容量を表す定数の末尾の語 | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | [LADR-002](261215-char-array-size-lightadr.md#ladr-002-名前の末尾の語) |
+| [Q-003](261215-char-array-size-discussion.md#q-003-長さを表す語の綴り) | 長さを表す語の綴り | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | [LADR-002](261215-char-array-size-lightadr.md#ladr-002-名前の末尾の語) |
+| [Q-004](261215-char-array-size-discussion.md#q-004-長さの上限を表す定数の語順) | 長さの上限を表す定数の語順 | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | [LADR-002](261215-char-array-size-lightadr.md#ladr-002-名前の末尾の語) |
+| [Q-005](261215-char-array-size-discussion.md#q-005-os-の定数をまねた公開名の扱い) | OS の定数をまねた公開名の扱い | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | [LADR-002](261215-char-array-size-lightadr.md#ladr-002-名前の末尾の語) |
+| [Q-006](261215-char-array-size-discussion.md#q-006-ワイド文字の配列の容量の表し方) | ワイド文字の配列の容量の表し方 | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | [LADR-003](261215-char-array-size-lightadr.md#ladr-003-ワイド文字と文字数) |
+| [Q-007](261215-char-array-size-discussion.md#q-007-長さの単位とコード-ポイントの数) | 長さの単位とコード ポイントの数 | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | [LADR-003](261215-char-array-size-lightadr.md#ladr-003-ワイド文字と文字数) |
+| [Q-008](261215-char-array-size-discussion.md#q-008-終端を置かない文字領域の扱い) | 終端を置かない文字領域の扱い | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | [LADR-004](261215-char-array-size-lightadr.md#ladr-004-終端を置かない文字領域) |
+| [Q-009](261215-char-array-size-discussion.md#q-009-文字列以外の定数への語の適用) | 文字列以外の定数への語の適用 | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | [LADR-002](261215-char-array-size-lightadr.md#ladr-002-名前の末尾の語) |
+| [Q-010](261215-char-array-size-discussion.md#q-010-条件式フィルターの行幅の扱い) | 条件式フィルターの行幅の扱い | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | [LADR-002](261215-char-array-size-lightadr.md#ladr-002-名前の末尾の語) |
+| [Q-011](261215-char-array-size-discussion.md#q-011-移行での定数の値の扱い) | 移行での定数の値の扱い | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | [LADR-005](261215-char-array-size-lightadr.md#ladr-005-移行の進め方) |
+| [Q-012](261215-char-array-size-discussion.md#q-012-旧名の扱いと移行の進め方) | 旧名の扱いと移行の進め方 | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | [LADR-005](261215-char-array-size-lightadr.md#ladr-005-移行の進め方) |
+| [Q-013](261215-char-array-size-discussion.md#q-013-規則を適用する範囲) | 規則を適用する範囲 | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | [LADR-006](261215-char-array-size-lightadr.md#ladr-006-規則の適用範囲) |
+| [Q-014](261215-char-array-size-discussion.md#q-014-規範への記載場所) | 規範への記載場所 | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | [LADR-007](261215-char-array-size-lightadr.md#ladr-007-規範への記載と機械検査) |
+| [Q-015](261215-char-array-size-discussion.md#q-015-os-の定数に-1-を足す宣言) | OS の定数に 1 を足す宣言 | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | [LADR-007](261215-char-array-size-lightadr.md#ladr-007-規範への記載と機械検査) |
+| [Q-016](261215-char-array-size-discussion.md#q-016-機械検査の追加) | 機械検査の追加 | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | [LADR-007](261215-char-array-size-lightadr.md#ladr-007-規範への記載と機械検査) |
+| [Q-017](261215-char-array-size-discussion.md#q-017-移行の受入条件) | 移行の受入条件 | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | [LADR-008](261215-char-array-size-lightadr.md#ladr-008-移行の受入条件) |
+| [Q-018](261215-char-array-size-discussion.md#q-018-容量を引数に渡すときの書き方) | 容量を引数に渡すときの書き方 | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | [LADR-009](261215-char-array-size-lightadr.md#ladr-009-容量を引数に渡すときの書き方) |
+| [Q-019](261215-char-array-size-discussion.md#q-019-大きさを表す引数の名前) | 大きさを表す引数の名前 | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | [LADR-010](261215-char-array-size-lightadr.md#ladr-010-大きさを表す引数の名前) |
+| [Q-020](261215-char-array-size-discussion.md#q-020-ワイド文字の長さの末尾) | ワイド文字の長さの末尾 | 未回答 | [Q-006](261215-char-array-size-discussion.md#q-006-ワイド文字の配列の容量の表し方) | 未反映 |
+| [Q-021](261215-char-array-size-discussion.md#q-021-機械検査の実行場所) | 機械検査の実行場所 | 未回答 | [Q-016](261215-char-array-size-discussion.md#q-016-機械検査の追加) | 未反映 |
+| [Q-022](261215-char-array-size-discussion.md#q-022-windows-での確認の範囲) | Windows での確認の範囲 | 未回答 | [Q-017](261215-char-array-size-discussion.md#q-017-移行の受入条件) | 未反映 |
+| [Q-023](261215-char-array-size-discussion.md#q-023-配列の要素数を求めるマクロ) | 配列の要素数を求めるマクロ | 未回答 | [Q-018](261215-char-array-size-discussion.md#q-018-容量を引数に渡すときの書き方) | 未反映 |
 
 ## 対象成果物と合意版
 
@@ -99,7 +106,7 @@
 
 更新予定の成果物: 未確定
 
-受入条件: 未確定
+受入条件: 未確定 (Q-017 の回答と Q-022 の回答で確定)
 
 ## 経緯
 
@@ -108,6 +115,7 @@
 | 2026-12-15 20:45 | 案件の開始 | ユーザーの指示 (「進めて。」) により、起点の残課題一覧の BL-001 から開始しました。全体管理文書と検討用 Markdown を作成し、全件調査と理想の規則の全体案の作成を Fable に委譲しました |
 | 2026-12-15 21:03 | 質問の提示 | 全件調査 (定義 507 件) を調査記録にまとめ、検討用 Markdown に理想の規則の全体案 (Q-001) と個別の判断 (Q-002 から Q-017) を追記しました |
 | 2026-12-15 21:11 | 質問の追加 | ユーザーの指示 (「追記して。また、話を聞いたところ、関数の引数名も必要なら規範化すべきと思ったがどうか」) により、Q-018 (容量を引数に渡すときの書き方) と Q-019 (大きさを表す引数の名前) を追記しました |
+| 2026-12-15 21:50 | 回答の反映と追加の質問 | Q-001 から Q-019 の回答 (すべて推奨案、補足なし) を検証し、簡易 ADR に LADR-001 から LADR-010 を記録しました。回答だけでは決まらない 4 点を Q-020 から Q-023 として追記しました (版 3) |
 
 ## 反映と検証の記録
 
