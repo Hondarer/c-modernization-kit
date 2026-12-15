@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 検討用 Markdown (discussion)
-最終更新日時: 2026-12-15 21:01:42 JST
+最終更新日時: 2026-12-15 21:11:30 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261215-char-array-size-overview.md` (削除あり)
@@ -1064,3 +1064,149 @@ Windows での全体テストの実行の範囲は、D を選ぶ場合に最終�
 **Related**
 
 [Q-011](#q-011-移行での定数の値の扱い)、[Q-012](#q-012-旧名の扱いと移行の進め方)、[Q-016](#q-016-機械検査の追加)
+
+### Q-018 容量を引数に渡すときの書き方
+
+**Status**
+
+未回答
+
+**Question**
+
+文字列を書き込む関数 (`cplat_strcpy`、`cplat_snprintf` など) に配列の容量を渡すとき、配列を直接参照できる場所では `sizeof(配列)` で渡すことを規則にしますか。
+
+**Context**
+
+[Q-001](#q-001-理想の規則の全体案) の全体案は、定数の名前と配列の宣言の書き方を定めますが、関数に容量を渡すときの書き方を定めていません。容量の引数に定数を書くと、配列の宣言と呼び出しの 2 か所に同じ定数が現れます。配列の大きさを変えたときに呼び出しの側を直し忘れると、境界外への書き込みになります。
+
+Table: 第一者のコードで容量の引数に渡している値 (2026-12-15 調査。`cplat_strcpy`、`cplat_strcat`、`cplat_snprintf`、`cplat_vsnprintf` の呼び出し)
+
+| 範囲 | `sizeof(配列)` | 大文字の定数 |
+| --- | --- | --- |
+| cplat | 68 | 1 |
+| porter | 28 | 9 |
+| ルートの app | 4 | 0 |
+
+定数を渡している例です (porter の公開ヘッダーの使用例)。
+
+```c
+/* 現状: 宣言 (char src_addr[..][POTR_MAX_ADDR_LEN]) と呼び出しの 2 か所で同じ定数を使う */
+cplat_strcpy(service.src_addr[0], POTR_MAX_ADDR_LEN, "127.0.0.1");
+
+/* 案 A: 配列そのものから容量を求める */
+cplat_strcpy(service.src_addr[0], sizeof(service.src_addr[0]), "127.0.0.1");
+```
+
+CERT C のコーディング標準 (STR31-C など) も、容量の引数を配列の宣言と同じものから求めることを勧めています。
+
+配列の先頭を指すポインターしか持たない場所 (引数で受け取った書き込み先など) では、`sizeof` は使えません。その場合は、受け取った容量の引数 ([Q-019](#q-019-大きさを表す引数の名前)) か、名前付きの `_SIZE` の定数を渡します。
+
+`sizeof` をポインターに適用する誤り (ポインターの大きさの 8 が返る) は、GCC の `-Wsizeof-pointer-memaccess` などで一部を検出できますが、すべては検出できません。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) 配列を直接参照できる場所では `sizeof(配列)` で渡す。ポインターしか持たない場所では、容量の引数か `_SIZE` の定数を渡す。
+- [ ] B: 容量の引数には、常に `_SIZE` の定数を渡す。
+- [ ] C: 書き方は定めない。
+- [ ] D: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 容量の取り違えの起きにくさ、C 標準と同じ書き方、覚える規則の少なさの順に重視しました。  
+理由: 案 A では、容量の値が配列の宣言から自動的に決まり、二重管理がなくなります。第一者のコードの大半 (100 件中 90 件) はすでにこの書き方です。案 B では、宣言と呼び出しの定数が一致していることを、人が確かめ続ける必要があります。  
+重要な制約: `sizeof` をポインターに使う誤りを防ぐため、配列の要素数を求めるマクロ (MSVC の `_countof` に相当) を cplat に設けるかは、案 A を選んだ場合に最終仕様で具体化します。
+
+**Related**
+
+[Q-001](#q-001-理想の規則の全体案)、[Q-016](#q-016-機械検査の追加)、[Q-019](#q-019-大きさを表す引数の名前)
+
+### Q-019 大きさを表す引数の名前
+
+**Status**
+
+未回答
+
+**Question**
+
+関数の引数と構造体のメンバーのうち大きさを表すものの名前を、次の案 A の規則で規範化しますか。
+
+**Context**
+
+[Q-001](#q-001-理想の規則の全体案) は定数の名前を扱います。同じ取り違えは、関数の引数と構造体のメンバーでも起こります。現行の規範 ([コーディング規範](../../coding-guideline.md)) が定めているのは、「容量を表す [in] 引数は `{name}_size`」と、変換・整形 API の `dest` と `dest_size` だけです。
+
+Table: cplat の公開ヘッダーで大きさを表す引数の名前 (2026-12-15 調査。件数は宣言の数)
+
+| 名前の末尾 | 件数 | 例 | 意味 |
+| --- | --- | --- | --- |
+| `_size`、`size` | 108 | `dest_size`、`image_size`、`request_size` | 書き込み先の容量 [byte]、またはデータの大きさ [byte] |
+| `_capacity`、`capacity` | 29 | `fields_capacity`、`matches_capacity`、`response_capacity`、`line_capacity` | 要素の個数の容量。ただし `response_capacity` は [byte] |
+| `_count`、`count` | 31 | `line_count`、`field_count_out` | 有効な要素の個数 |
+| `_len`、`len` | 26 | `text_len`、`src_len`、`aad_len` | 文字列の長さ、またはバイト列の大きさ |
+| `_length`、`length` | 16 | `key_length`、`fobj_length` | 同上 (綴りだけが違う) |
+| `_bytes` | 5 | `max_bytes`、`input_max_bytes` | 上限 [byte] (終端 NUL を含む) |
+
+食い違いは次のとおりです。
+
+- 長さの綴りが `_len` と `_length` の 2 通りあります。
+- バイト列の大きさに `_len` (`src_len`、`aad_len`) と `_size` (`request_size`、`image_size`) の両方を使っています。
+- 書き込み先の容量 [byte] に `_size` (`dest_size`) と `_capacity` (`response_capacity`) の両方を使っています。
+- 終端込みの上限に `_bytes` (`max_bytes`) を使っています。
+
+案 A の規則です。定数の規則 ([Q-001](#q-001-理想の規則の全体案)) と同じ語を、同じ意味で使います。
+
+Table: 案 A の引数の名前の規則
+
+| 名前 | 意味 | 単位 | 終端 NUL | 例 |
+| --- | --- | --- | --- | --- |
+| `{name}_size` | 書き込み先の容量、またはバイト列の大きさ | byte | 文字列の容量なら含む | `dest_size`、`image_size`、`request_size` |
+| `{name}_len` | 文字列の長さ | byte | 含まない | `text_len`、`key_len` (キーが文字列の場合) |
+| `{name}_max_len`、`max_{name}_len` | 文字列の長さの上限 | byte | 含まない | `input_max_len` |
+| `{name}_capacity` | byte 以外の要素の配列が持てる要素の個数 | 個 | - | `fields_capacity`、`matches_capacity` |
+| `{name}_count` | 有効な要素の個数 | 個 | - | `line_count`、`field_count_out` |
+
+```c
+/* 現状 */
+int cplat_compress(uint8_t *dst, size_t *dst_len, const uint8_t *src, size_t src_len);
+typedef int (*cplat_ipc_handler_fn)(..., void *response_buffer, size_t response_capacity,
+                                    size_t *response_size_out, ...);
+int cplat_line_buffer_read(cplat_line_buffer *buffer, FILE *stream, size_t max_bytes, ...);
+
+/* 案 A */
+int cplat_compress(uint8_t *dst, size_t *dst_size, const uint8_t *src, size_t src_size);
+typedef int (*cplat_ipc_handler_fn)(..., void *response_buffer, size_t response_size,
+                                    size_t *response_size_out, ...);
+int cplat_line_buffer_read(cplat_line_buffer *buffer, FILE *stream, size_t max_size, ...);
+```
+
+案 A でバイト列に `_len` を使わないのは、[Q-009](#q-009-文字列以外の定数への語の適用) の推奨 (`_LEN` は文字列専用) と合わせるためです。一方、POSIX の `recv(fd, buf, len, flags)` や `memcpy(dest, src, n)` のように、バイト列の大きさを `len` と呼ぶ例も世間には多くあります。案 B はこの慣習を残す案です。
+
+cplat の空白区切り行解析の案件で追加した `cplat_line_split_fields` の `fields_capacity` は、案 A に合っています。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) 上の表の規則で規範化する。`_length` と `_bytes` は使わず、バイト列の大きさは `_size` にそろえる。
+- [ ] B: 上の表の規則で規範化するが、バイト列の大きさには `_len` も認める (`_len` は文字列の長さとバイト列の大きさの両方を表す)。
+- [ ] C: 引数の名前は規範化しない (現行の `{name}_size` の規則だけを残す)。
+- [ ] D: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 容量と長さの取り違えの起きにくさ、覚える規則の少なさ、C 標準と同じ数え方の順に重視しました。  
+理由: 案 A では、`_size` は `sizeof` と同じく byte 数 (文字列なら終端込み)、`_len` は `strlen` と同じく文字列の長さ、という 1 組の対応だけを覚えれば、定数、引数、メンバーのどれも読めます。案 B では、`_len` を見たときに、終端を含まない文字列の長さか、終端の概念がないバイト列の大きさかを、型や説明から判断する必要があります。  
+重要な制約: 公開関数の引数の名前を変えても ABI は変わりませんが、Doxygen の `@param` と利用側の説明はあわせて直す必要があります。どの引数がどの区分に当たるか (例: `key_length` のキーが文字列かバイト列か) は、案 A または B を選んだ場合に全件を分類し、最終仕様に一覧で載せます。
+
+**Related**
+
+[Q-001](#q-001-理想の規則の全体案)、[Q-003](#q-003-長さを表す語の綴り)、[Q-009](#q-009-文字列以外の定数への語の適用)、[Q-013](#q-013-規則を適用する範囲)、[Q-018](#q-018-容量を引数に渡すときの書き方)
