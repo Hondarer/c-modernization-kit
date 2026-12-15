@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 簡易 ADR (lightadr)
-最終更新日時: 2026-12-16 08:19:17 JST
+最終更新日時: 2026-12-16 08:32:27 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261215-char-array-size-overview.md`、`261215-char-array-size-discussion.md` (削除あり)
@@ -69,6 +69,8 @@
 
 上限と下限の語は単位の語の直前に置き (`_MAX_SIZE`、`_MIN_LEN`、`_MAX_WCHAR_COUNT`)、既定値は `_DEFAULT_MAX_SIZE` とします。バイト列の領域でも `_BUF_SIZE` と `_BUFFER_SIZE` を使わず、OS のバッファーを指す 3 件だけを例外として規範に挙げます。文字列以外の定数でも `_BYTES` を使わず、`_SIZE` に改めます。`_WIDTH` と `_width` は表示の桁数だけに使います。通信データの欄は `payload_size`、`POTR_PKT_SIZE_PAYLOAD_SIZE`、`POTR_PKT_OFF_PAYLOAD_SIZE`、`DTLS_RECORD_HDR_SIZE` とします。改名の一覧は最終仕様の付録 A のとおりとします。
 
+OS のバッファーの例外には、`elevated_process.c` のパイプのバッファーの 2 件 (`CPLAT_ELEVATED_PIPE_IN_BUFFER_SIZE`、`CPLAT_ELEVATED_PIPE_OUT_BUFFER_SIZE`) も含め、5 件とします。struct-meta-sample の読み取りの領域は `SAMPLE_CAT_CHUNK_SIZE` とします。
+
 ### 経緯
 
 | 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
@@ -85,6 +87,8 @@
 | 2026-12-16 08:19 | [Q-030](261215-char-array-size-discussion.md#q-030-文字列以外の定数の-_buf_size-と-_buffer_size) | A (推奨) | なし | 決定に反映 |
 | 2026-12-16 08:19 | [Q-031](261215-char-array-size-discussion.md#q-031-文字列以外の定数の-_bytes) | A (推奨) | なし | 決定に反映 |
 | 2026-12-16 08:19 | [Q-032](261215-char-array-size-discussion.md#q-032-表示幅を表す-_width) | A (推奨) | なし | 決定に反映 |
+| 2026-12-16 08:32 | [Q-035](261215-char-array-size-discussion.md#q-035-elevated_processc-のパイプのバッファーの定数) | A (推奨) | なし | 決定に反映 |
+| 2026-12-16 08:32 | [Q-036](261215-char-array-size-discussion.md#q-036-struct-meta-sample-の読み取りの領域の定数) | A (推奨) | なし | 決定に反映 |
 
 ## LADR-003 ワイド文字と文字数
 

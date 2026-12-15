@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 検討用 Markdown (discussion)
-最終更新日時: 2026-12-16 08:23:19 JST
+最終更新日時: 2026-12-16 08:32:27 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261215-char-array-size-overview.md` (削除あり)
@@ -2268,7 +2268,7 @@ A (推奨) を選択されました。補足はありません。OS や標準ラ
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -2285,12 +2285,19 @@ A (推奨) を選択されました。補足はありません。OS や標準ラ
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) `_BUFFER_SIZE` に改め、OS のバッファーの例外に加える (例外は 5 件)。
-- [ ] B: 別の名詞 (`_QUEUE_SIZE`) に改め、例外は 3 件のままにする。
-- [ ] C: その他
-- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+- ✅ A: (推奨) `_BUFFER_SIZE` に改め、OS のバッファーの例外に加える (例外は 5 件)。
+- ➖ B: 別の名詞 (`_QUEUE_SIZE`) に改め、例外は 3 件のままにする。
+- ➖ C: その他
+- ➖ X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-16 08:31:58 JST (ファイルの最終保存日時)
+
+**Assessment**
+
+A (推奨) を選択されました。補足はありません。`CPLAT_ELEVATED_PIPE_IN_BUFFER_SIZE` と `CPLAT_ELEVATED_PIPE_OUT_BUFFER_SIZE` に改め、OS のバッファーの例外に加えます (例外は 5 件)。最終仕様の記載と一致します。決定は LADR-002 に記録します。
 
 **Recommendation**
 
@@ -2306,7 +2313,7 @@ A (推奨) を選択されました。補足はありません。OS や標準ラ
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -2323,12 +2330,19 @@ struct-meta-sample の `SAMPLE_CAT_BUFFER_BYTES` を、どの名前にします�
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) `SAMPLE_CAT_CHUNK_SIZE` に改める。
-- [ ] B: `SAMPLE_CAT_READ_SIZE` に改める。
-- [ ] C: その他
-- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+- ✅ A: (推奨) `SAMPLE_CAT_CHUNK_SIZE` に改める。
+- ➖ B: `SAMPLE_CAT_READ_SIZE` に改める。
+- ➖ C: その他
+- ➖ X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-16 08:31:58 JST (ファイルの最終保存日時)
+
+**Assessment**
+
+A (推奨) を選択されました。補足はありません。`SAMPLE_CAT_CHUNK_SIZE` に改めます。最終仕様の記載と一致します。決定は LADR-002 に記録します。
 
 **Recommendation**
 
