@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-15 22:18:43 JST
+最終更新日時: 2026-12-16 08:19:44 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261214-char-array-size-backlog.md` (BL-001)
@@ -15,15 +15,15 @@
 
 検討 ID: 261215-char-array-size
 
-検討用 Markdown の版: 6
+検討用 Markdown の版: 7
 
-状態: 検討中 (最終仕様の作成中に判明した論点の確認)
+状態: 最終仕様の作成中 (Q-026 から Q-034 の回答を最終仕様に反映中)
 
 ## 作業 WBS と進捗管理
 
 凡例: ⏸️ 未着手、🔁️ 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる末端項目の末尾に `← **CURRENT**` を付けます。
 
-- 🔁️ 1. 検討用 Markdown のための情報収集と質問の実施
+- ✅ 1. 検討用 Markdown のための情報収集と質問の実施
     - ✅ 1.1. 前提条件と要求事項の調査 (第一者管理の C/C++ の大きさを表す定数の全件調査と分類。Fable に委譲。結果は `261215-char-array-size-inventory.md`)
     - ✅ 1.2. 理想の規則の全体案と確認項目 (Q-001 から Q-017、追加の Q-018 と Q-019) の作成
     - ✅ 1.3. ユーザー回答の受付と記録 (Q-001 から Q-019)
@@ -34,14 +34,14 @@
     - ✅ 1.8. ユーザー回答の受付と記録 (Q-024、Q-025)
     - ✅ 1.9. 回答検証、簡易 ADR 反映、WBS 見直し (Q-022 を解決済みにした。版 5)
     - ✅ 1.10. 最終仕様の作成中に判明した論点の確認項目 (Q-026 から Q-034) の作成 (版 6)
-    - 🔁️ 1.11. ユーザー回答の受付と記録 (Q-026 から Q-034) ← **CURRENT**
-    - ⏸️ 1.12. 回答検証、簡易 ADR 反映、WBS 見直し
-- 🔁️ 2. 前提合意と残懸念の解消 (第 1 ゲート: 自動通過。Q-026 から Q-034 の解決後に再確認)
+    - ✅ 1.11. ユーザー回答の受付と記録 (Q-026 から Q-034) (すべて A。2026-12-16 08:18:35 JST 保存)
+    - ✅ 1.12. 回答検証、簡易 ADR 反映、WBS 見直し (LADR-002、006、007、010 に反映)
+- ✅ 2. 前提合意と残懸念の解消 (第 1 ゲート: 自動通過。Q-026 から Q-034 の解決後に再確認)
     - ✅ 2.1. 全論点の未解決事項・質問の解消確認
     - ✅ 2.2. 方針確定・簡易 ADR 一致確認・合意版記録
-    - ⏸️ 2.3. Q-026 から Q-034 の解決後の再確認と合意版の更新
+    - ✅ 2.3. Q-026 から Q-034 の解決後の再確認と合意版の更新 (版 7 を合意版に更新)
 - 🔁️ 3. 最終仕様 (`design.md`) の作成と承認の受付 (第 2 ゲート)
-    - 🔁️ 3.1. 最終仕様 (`261215-char-array-size-design.md`) の作成 (Fable が下書きを作成済み。Q-026 から Q-034 の回答を反映して仕上げる)
+    - 🔁️ 3.1. 最終仕様 (`261215-char-array-size-design.md`) の作成 (Fable が下書きを作成済み。Q-026 から Q-034 の回答の反映を Fable に依頼) ← **CURRENT**
     - ⏸️ 3.2. 受入条件と整合性の確認
     - ⏸️ 3.3. 最終仕様の承認の受付 (第 2 ゲート)
 - ⏸️ 4. 承認された最終仕様に従った作業の実施 (項目は最終仕様の作成時に具体化する。cplat scanf 案件の各 app の移行と同じファイルに触れるため、その完了後に着手する)
@@ -70,7 +70,7 @@
 | 目的・利用者 | 確認済み | 起点の残課題一覧 BL-001、[Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) |
 | 範囲・境界 | 確認済み | [Q-012](261215-char-array-size-discussion.md#q-012-旧名の扱いと移行の進め方)、[Q-013](261215-char-array-size-discussion.md#q-013-規則を適用する範囲) |
 | 入力・根拠 | 確認済み | 調査記録 `261215-char-array-size-inventory.md` |
-| 整合性・依存関係 | 未解決 | [Q-026](261215-char-array-size-discussion.md#q-026-付録-a-の新しい名前の一覧) から [Q-034](261215-char-array-size-discussion.md#q-034-testfw-の-mock-が写す-os-の引数の名前) の回答待ち |
+| 整合性・依存関係 | 確認済み | [Q-026](261215-char-array-size-discussion.md#q-026-付録-a-の新しい名前の一覧) から [Q-034](261215-char-array-size-discussion.md#q-034-testfw-の-mock-が写す-os-の引数の名前) (すべて A)、LADR-002、006、007、010 |
 | 実現性・例外 | 確認済み | [Q-008](261215-char-array-size-discussion.md#q-008-終端を置かない文字領域の扱い)、[Q-009](261215-char-array-size-discussion.md#q-009-文字列以外の定数への語の適用)、[Q-011](261215-char-array-size-discussion.md#q-011-移行での定数の値の扱い) |
 | 受入条件・検証 | 確認済み | [Q-017](261215-char-array-size-discussion.md#q-017-移行の受入条件)、[Q-021](261215-char-array-size-discussion.md#q-021-機械検査の実行場所)、[Q-022](261215-char-array-size-discussion.md#q-022-windows-での確認の範囲)、[Q-024](261215-char-array-size-discussion.md#q-024-構造体の配置の比較の方法) |
 
@@ -103,21 +103,21 @@
 | [Q-023](261215-char-array-size-discussion.md#q-023-配列の要素数を求めるマクロ) | 配列の要素数を求めるマクロ | 解決済み | [Q-018](261215-char-array-size-discussion.md#q-018-容量を引数に渡すときの書き方) | [LADR-009](261215-char-array-size-lightadr.md#ladr-009-容量を引数に渡すときの書き方) |
 | [Q-024](261215-char-array-size-discussion.md#q-024-構造体の配置の比較の方法) | 構造体の配置の比較の方法 | 解決済み | [Q-022](261215-char-array-size-discussion.md#q-022-windows-での確認の範囲) | [LADR-008](261215-char-array-size-lightadr.md#ladr-008-移行の受入条件) |
 | [Q-025](261215-char-array-size-discussion.md#q-025-配列の要素数を求めるマクロの名前) | 配列の要素数を求めるマクロの名前 | 解決済み | [Q-023](261215-char-array-size-discussion.md#q-023-配列の要素数を求めるマクロ) | [LADR-009](261215-char-array-size-lightadr.md#ladr-009-容量を引数に渡すときの書き方) |
-| [Q-026](261215-char-array-size-discussion.md#q-026-付録-a-の新しい名前の一覧) | 付録 A の新しい名前の一覧 | 未回答 | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | 未反映 |
-| [Q-027](261215-char-array-size-discussion.md#q-027-上限下限既定を表す語の語順) | 上限、下限、既定を表す語の語順 | 未回答 | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | 未反映 |
-| [Q-028](261215-char-array-size-discussion.md#q-028-ハッシュ-テーブルの-key_length-の名前) | ハッシュ テーブルの key_length の名前 | 未回答 | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | 未反映 |
-| [Q-029](261215-char-array-size-discussion.md#q-029-通信データの欄の名前) | 通信データの欄の名前 | 未回答 | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | 未反映 |
-| [Q-030](261215-char-array-size-discussion.md#q-030-文字列以外の定数の-_buf_size-と-_buffer_size) | 文字列以外の定数の _BUF_SIZE と _BUFFER_SIZE | 未回答 | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | 未反映 |
-| [Q-031](261215-char-array-size-discussion.md#q-031-文字列以外の定数の-_bytes) | 文字列以外の定数の _BYTES | 未回答 | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | 未反映 |
-| [Q-032](261215-char-array-size-discussion.md#q-032-表示幅を表す-_width) | 表示幅を表す _WIDTH | 未回答 | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | 未反映 |
-| [Q-033](261215-char-array-size-discussion.md#q-033-テスト-コードの-sizeofa--sizeofa0-の移行) | テスト コードの sizeof(a) / sizeof(a[0]) の移行 | 未回答 | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | 未反映 |
-| [Q-034](261215-char-array-size-discussion.md#q-034-testfw-の-mock-が写す-os-の引数の名前) | testfw の mock が写す OS の引数の名前 | 未回答 | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | 未反映 |
+| [Q-026](261215-char-array-size-discussion.md#q-026-付録-a-の新しい名前の一覧) | 付録 A の新しい名前の一覧 | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | LADR-002 |
+| [Q-027](261215-char-array-size-discussion.md#q-027-上限下限既定を表す語の語順) | 上限、下限、既定を表す語の語順 | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | LADR-002 |
+| [Q-028](261215-char-array-size-discussion.md#q-028-ハッシュ-テーブルの-key_length-の名前) | ハッシュ テーブルの key_length の名前 | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | LADR-010 |
+| [Q-029](261215-char-array-size-discussion.md#q-029-通信データの欄の名前) | 通信データの欄の名前 | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | LADR-002 |
+| [Q-030](261215-char-array-size-discussion.md#q-030-文字列以外の定数の-_buf_size-と-_buffer_size) | 文字列以外の定数の _BUF_SIZE と _BUFFER_SIZE | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | LADR-002 |
+| [Q-031](261215-char-array-size-discussion.md#q-031-文字列以外の定数の-_bytes) | 文字列以外の定数の _BYTES | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | LADR-002 |
+| [Q-032](261215-char-array-size-discussion.md#q-032-表示幅を表す-_width) | 表示幅を表す _WIDTH | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | LADR-002 |
+| [Q-033](261215-char-array-size-discussion.md#q-033-テスト-コードの-sizeofa--sizeofa0-の移行) | テスト コードの sizeof(a) / sizeof(a[0]) の移行 | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | LADR-006 |
+| [Q-034](261215-char-array-size-discussion.md#q-034-testfw-の-mock-が写す-os-の引数の名前) | testfw の mock が写す OS の引数の名前 | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | LADR-006、LADR-007 |
 
 ## 対象成果物と合意版
 
 最終仕様の設計書: `261215-char-array-size-design.md`
 
-検討用 Markdown の合意版 (第 1 ゲート): 版 5 (2026-12-15)
+検討用 Markdown の合意版 (第 1 ゲート): 版 7 (2026-12-16)
 
 最終仕様の合意版 (第 2 ゲート): 未承認
 
@@ -136,6 +136,7 @@
 | 2026-12-15 21:55 | 回答の反映と追加の質問 | Q-020 (A)、Q-021 (C)、Q-023 (A) を解決済みにし、簡易 ADR の LADR-003、007、008、009 を更新しました。Q-022 は補足から全体テストの実行を決定に反映し、構造体の配置の比較の方法を Q-024 で確認します。マクロの名前を Q-025 で確認します (版 4) |
 | 2026-12-15 21:57 | 第 1 ゲートの通過 | Q-024 (A) と Q-025 (A) の回答を反映し、Q-022 を解決済みにしました。全 25 問が解決済みで、6 観点に根拠があり、簡易 ADR の 10 件が回答と一致することを確かめて第 1 ゲートを通過しました (版 5)。最終仕様の作成を Fable に委譲しました |
 | 2026-12-15 22:18 | 最終仕様の下書きと追加の質問 | Fable が最終仕様の下書きを作成しました。下書きで判明した要確認の 13 件のうち、決定から導ける 4 件 (char と wchar_t の両方で使う定数の分割、個数の上限の対象外、`_Countof` の判定条件、終端の 1 を表す定数の廃止) は下書きの案のままとし、残る 9 件を Q-026 から Q-034 として追記しました (版 6) |
+| 2026-12-16 08:19 | 版 6 の回答の検証と第 1 ゲートの再通過 | Q-026 から Q-034 はすべて A (推奨) で、補足はありませんでした (2026-12-16 08:18:35 JST 保存)。解決済みとし、LADR-002、006、007、010 に反映しました。全観点に根拠があり、未解決の質問がないため第 1 ゲートを再通過とし、版 7 を合意版にしました。最終仕様への反映 (付録 A から `ARGPARSER_USAGE_SHORT_NAME_WIDTH` を外す、`_BYTES` の 26 件と `POTR_PKT_OFF_PAYLOAD_LEN` を加える、検査の除外を加えるなど) を、下書きを作った Fable に依頼しました |
 
 ## 反映と検証の記録
 

@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 検討用 Markdown (discussion)
-最終更新日時: 2026-12-15 22:17:28 JST
+最終更新日時: 2026-12-16 08:19:17 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261215-char-array-size-overview.md` (削除あり)
@@ -1674,7 +1674,7 @@ MultiByteToWideChar(CP_UTF8, 0, src, -1, name, (int)CPLAT_ARRAY_COUNT(name));
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -1716,12 +1716,19 @@ MultiByteToWideChar(CP_UTF8, 0, src, -1, name, (int)CPLAT_ARRAY_COUNT(name));
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) 一覧のとおりに採用する。直したい名前がある場合は、補足に旧名と新名を書く。
-- [ ] B: 公開の定数 (25 件) だけ、1 件ずつ Q で確かめる。非公開とテストの定数は一覧のとおりに採用する。
-- [ ] C: その他
-- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+- ✅ A: (推奨) 一覧のとおりに採用する。直したい名前がある場合は、補足に旧名と新名を書く。
+- ➖ B: 公開の定数 (25 件) だけ、1 件ずつ Q で確かめる。非公開とテストの定数は一覧のとおりに採用する。
+- ➖ C: その他
+- ➖ X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-16 08:18:35 JST (ファイルの最終保存日時)
+
+**Assessment**
+
+A (推奨) を選択されました。補足はありません。付録 A の一覧のとおりに改名します。Q-032 の A により、`ARGPARSER_USAGE_SHORT_NAME_WIDTH` は付録 A から外します。決定は LADR-002 に記録します。
 
 **Recommendation**
 
@@ -1738,7 +1745,7 @@ MultiByteToWideChar(CP_UTF8, 0, src, -1, name, (int)CPLAT_ARRAY_COUNT(name));
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -1784,12 +1791,19 @@ MultiByteToWideChar(CP_UTF8, 0, src, -1, name, (int)CPLAT_ARRAY_COUNT(name));
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) 上限と下限の語を、単位の語の直前に置く (`_MAX_SIZE`、`_MIN_SIZE`、`_MIN_LEN`、`_MAX_WCHAR_COUNT`)。既定値は `_DEFAULT_MAX_SIZE` とする。
-- [ ] B: 上限と下限の語を末尾に置く (`_SIZE_MAX`、`_SIZE_MIN`、`_LEN_MIN`)。既定値は末尾に `_DEFAULT` を置く。
-- [ ] C: その他
-- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+- ✅ A: (推奨) 上限と下限の語を、単位の語の直前に置く (`_MAX_SIZE`、`_MIN_SIZE`、`_MIN_LEN`、`_MAX_WCHAR_COUNT`)。既定値は `_DEFAULT_MAX_SIZE` とする。
+- ➖ B: 上限と下限の語を末尾に置く (`_SIZE_MAX`、`_SIZE_MIN`、`_LEN_MIN`)。既定値は末尾に `_DEFAULT` を置く。
+- ➖ C: その他
+- ➖ X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-16 08:18:35 JST (ファイルの最終保存日時)
+
+**Assessment**
+
+A (推奨) を選択されました。補足はありません。上限と下限の語は単位の語の直前に置き (`_MAX_SIZE`、`_MIN_LEN`、`_MAX_WCHAR_COUNT`)、既定値は `_DEFAULT_MAX_SIZE` とします。決定は LADR-002 に記録します。
 
 **Recommendation**
 
@@ -1806,7 +1820,7 @@ MultiByteToWideChar(CP_UTF8, 0, src, -1, name, (int)CPLAT_ARRAY_COUNT(name));
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -1840,13 +1854,20 @@ cplat のハッシュ テーブルの引数 `key_length` を `key_size` に改�
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) 引数を `key_size` と `key_size_out` に、公開関数 11 個を `*_with_key_size` に改める。構成のメンバー `key_size` は変えない。
-- [ ] B: `key_length` と `*_with_key_length` を、ハッシュ テーブルの用語として残し、規範の例外に挙げる。
-- [ ] C: 引数と関数名は案 A のとおりに改め、構成のメンバー `key_size` も `key_max_size` に改める。
-- [ ] D: その他
-- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+- ✅ A: (推奨) 引数を `key_size` と `key_size_out` に、公開関数 11 個を `*_with_key_size` に改める。構成のメンバー `key_size` は変えない。
+- ➖ B: `key_length` と `*_with_key_length` を、ハッシュ テーブルの用語として残し、規範の例外に挙げる。
+- ➖ C: 引数と関数名は案 A のとおりに改め、構成のメンバー `key_size` も `key_max_size` に改める。
+- ➖ D: その他
+- ➖ X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-16 08:18:35 JST (ファイルの最終保存日時)
+
+**Assessment**
+
+A (推奨) を選択されました。補足はありません。引数を `key_size` と `key_size_out` に、公開関数 11 個を `*_with_key_size` に改めます。構成のメンバー `key_size` は変えません。決定は LADR-010 に記録します。
 
 **Recommendation**
 
@@ -1864,7 +1885,7 @@ cplat のハッシュ テーブルの引数 `key_length` を `key_size` に改�
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -1897,13 +1918,20 @@ porter のパケットのヘッダーの欄 `payload_len` と、通信データ�
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) `payload_size`、`POTR_PKT_SIZE_PAYLOAD_SIZE`、`POTR_PKT_OFF_PAYLOAD_SIZE`、`DTLS_RECORD_HDR_SIZE` に改める。
-- [ ] B: 通信データの欄と、その大きさを表す定数は、分野の用語の例外として `len` と `_LEN` を残す。
-- [ ] C: 外部の規格が定める名前 (`DTLS_RECORD_HDR_LEN`) だけ例外として残し、porter が自分で定めた欄 (`payload_len`) は改める。
-- [ ] D: その他
-- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+- ✅ A: (推奨) `payload_size`、`POTR_PKT_SIZE_PAYLOAD_SIZE`、`POTR_PKT_OFF_PAYLOAD_SIZE`、`DTLS_RECORD_HDR_SIZE` に改める。
+- ➖ B: 通信データの欄と、その大きさを表す定数は、分野の用語の例外として `len` と `_LEN` を残す。
+- ➖ C: 外部の規格が定める名前 (`DTLS_RECORD_HDR_LEN`) だけ例外として残し、porter が自分で定めた欄 (`payload_len`) は改める。
+- ➖ D: その他
+- ➖ X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-16 08:18:35 JST (ファイルの最終保存日時)
+
+**Assessment**
+
+A (推奨) を選択されました。補足はありません。`payload_size`、`POTR_PKT_SIZE_PAYLOAD_SIZE`、`POTR_PKT_OFF_PAYLOAD_SIZE`、`DTLS_RECORD_HDR_SIZE` に改めます。最終仕様の付録に `POTR_PKT_OFF_PAYLOAD_LEN` の行を加えます。決定は LADR-002 に記録します。
 
 **Recommendation**
 
@@ -1921,7 +1949,7 @@ porter のパケットのヘッダーの欄 `payload_len` と、通信データ�
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -1960,13 +1988,20 @@ porter のパケットのヘッダーの欄 `payload_len` と、通信データ�
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) バイト列の領域でも `_BUF_SIZE` と `_BUFFER_SIZE` を使わない。OS のバッファーを指す 3 件は、例外として規範に挙げる。
-- [ ] B: 例外を設けず、7 件すべてを改める。
-- [ ] C: 文字列以外には禁止を及ぼさず、7 件すべてを残す。
-- [ ] D: その他
-- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+- ✅ A: (推奨) バイト列の領域でも `_BUF_SIZE` と `_BUFFER_SIZE` を使わない。OS のバッファーを指す 3 件は、例外として規範に挙げる。
+- ➖ B: 例外を設けず、7 件すべてを改める。
+- ➖ C: 文字列以外には禁止を及ぼさず、7 件すべてを残す。
+- ➖ D: その他
+- ➖ X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-16 08:18:35 JST (ファイルの最終保存日時)
+
+**Assessment**
+
+A (推奨) を選択されました。補足はありません。バイト列の領域でも `_BUF_SIZE` と `_BUFFER_SIZE` を使いません。OS のバッファーを指す 3 件は、例外として規範に挙げます。決定は LADR-002 に記録します。
 
 **Recommendation**
 
@@ -1984,7 +2019,7 @@ OS のバッファーの 3 件は、OS の用語 (`SO_RCVBUF`、パイプのバ�
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -2019,12 +2054,19 @@ OS のバッファーの 3 件は、OS の用語 (`SO_RCVBUF`、パイプのバ�
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) 文字列以外の定数でも `_BYTES` を使わず、`_SIZE` に改める (26 件)。R4 の接尾辞の例から `_BYTES` を外す。
-- [ ] B: 文字列以外の定数には `_BYTES` を使える。文字配列の要素数に使われた場合だけ、機械検査で検出する。
-- [ ] C: その他
-- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+- ✅ A: (推奨) 文字列以外の定数でも `_BYTES` を使わず、`_SIZE` に改める (26 件)。R4 の接尾辞の例から `_BYTES` を外す。
+- ➖ B: 文字列以外の定数には `_BYTES` を使える。文字配列の要素数に使われた場合だけ、機械検査で検出する。
+- ➖ C: その他
+- ➖ X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-16 08:18:35 JST (ファイルの最終保存日時)
+
+**Assessment**
+
+A (推奨) を選択されました。補足はありません。文字列以外の定数でも `_BYTES` を使わず、26 件を `_SIZE` に改めます。R4 の接尾辞の例から `_BYTES` を外します。最終仕様の付録 A に 26 件を加えます。決定は LADR-002 に記録します。
 
 **Recommendation**
 
@@ -2041,7 +2083,7 @@ OS のバッファーの 3 件は、OS の用語 (`SO_RCVBUF`、パイプのバ�
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -2069,12 +2111,19 @@ OS のバッファーの 3 件は、OS の用語 (`SO_RCVBUF`、パイプのバ�
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) 表示の桁数は `_WIDTH` と `_width` で表せる。`ARGPARSER_USAGE_SHORT_NAME_WIDTH` は改名せず、分類を「表示の桁数」に改める。規範に、`_WIDTH` は表示の桁数だけに使うと書く。
-- [ ] B: `ARGPARSER_USAGE_SHORT_NAME_WIDTH` を `ARGPARSER_USAGE_SHORT_NAME_LEN` に改める。引数の `_width` は表示の桁数に限り残す。
-- [ ] C: その他
-- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+- ✅ A: (推奨) 表示の桁数は `_WIDTH` と `_width` で表せる。`ARGPARSER_USAGE_SHORT_NAME_WIDTH` は改名せず、分類を「表示の桁数」に改める。規範に、`_WIDTH` は表示の桁数だけに使うと書く。
+- ➖ B: `ARGPARSER_USAGE_SHORT_NAME_WIDTH` を `ARGPARSER_USAGE_SHORT_NAME_LEN` に改める。引数の `_width` は表示の桁数に限り残す。
+- ➖ C: その他
+- ➖ X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-16 08:18:35 JST (ファイルの最終保存日時)
+
+**Assessment**
+
+A (推奨) を選択されました。補足はありません。`_WIDTH` と `_width` は表示の桁数だけに使います。`ARGPARSER_USAGE_SHORT_NAME_WIDTH` は改名しません。決定は LADR-002 に記録します。
 
 **Recommendation**
 
@@ -2092,7 +2141,7 @@ OS のバッファーの 3 件は、OS の用語 (`SO_RCVBUF`、パイプのバ�
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -2130,12 +2179,19 @@ OS のバッファーの 3 件は、OS の用語 (`SO_RCVBUF`、パイプのバ�
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) テスト コードも移行の対象にする。機械検査の `countof-idiom` は、テスト コードも検査する。
-- [ ] B: 製品コードだけを移行する。テスト コードは対象外とし、機械検査もテストでは検出しない。
-- [ ] C: その他
-- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+- ✅ A: (推奨) テスト コードも移行の対象にする。機械検査の `countof-idiom` は、テスト コードも検査する。
+- ➖ B: 製品コードだけを移行する。テスト コードは対象外とし、機械検査もテストでは検出しない。
+- ➖ C: その他
+- ➖ X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-16 08:18:35 JST (ファイルの最終保存日時)
+
+**Assessment**
+
+A (推奨) を選択されました。補足はありません。テスト コードも移行の対象とし、機械検査の `countof-idiom` はテスト コードも検査します。決定は LADR-006 に記録します。
 
 **Recommendation**
 
@@ -2153,7 +2209,7 @@ OS のバッファーの 3 件は、OS の用語 (`SO_RCVBUF`、パイプのバ�
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -2182,12 +2238,19 @@ OS のバッファーの 3 件は、OS の用語 (`SO_RCVBUF`、パイプのバ�
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) OS や標準ライブラリの関数の宣言を写した引数の名前は、例外として残す。規範の例外の表に「OS、標準ライブラリの宣言の写し」を挙げ、機械検査は testfw の mock のディレクトリで `param-suffix` を検出しない。
-- [ ] B: testfw の mock の引数も、規則に合わせて改める。
-- [ ] C: その他
-- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+- ✅ A: (推奨) OS や標準ライブラリの関数の宣言を写した引数の名前は、例外として残す。規範の例外の表に「OS、標準ライブラリの宣言の写し」を挙げ、機械検査は testfw の mock のディレクトリで `param-suffix` を検出しない。
+- ➖ B: testfw の mock の引数も、規則に合わせて改める。
+- ➖ C: その他
+- ➖ X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-16 08:18:35 JST (ファイルの最終保存日時)
+
+**Assessment**
+
+A (推奨) を選択されました。補足はありません。OS や標準ライブラリの宣言を写した引数の名前は例外として残し、規範の例外の表に挙げます。機械検査は testfw の mock のディレクトリで `param-suffix` を検出しません。決定は LADR-006、LADR-007 に記録します。
 
 **Recommendation**
 
