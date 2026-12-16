@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 検討用 Markdown (discussion)
-最終更新日時: 2026-12-16 08:32:27 JST
+最終更新日時: 2026-12-16 10:15:48 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261215-char-array-size-overview.md` (削除あり)
@@ -2353,3 +2353,127 @@ A (推奨) を選択されました。補足はありません。`SAMPLE_CAT_CHU
 **Related**
 
 [Q-030](#q-030-文字列以外の定数の-_buf_size-と-_buffer_size)、[Q-031](#q-031-文字列以外の定数の-_bytes)
+
+### Q-037 porter の設定項目の番号の UDP 受信バッファーの名前
+
+**Status**
+
+未回答
+
+**Question**
+
+porter の設定項目の番号 `POTR_CONFIG_GFIELD_UDP_RECEIVE_BUFFER_SIZE` と `POTR_CONFIG_SFIELD_UDP_RECEIVE_BUFFER_SIZE` を、どう扱いますか。
+
+**Context**
+
+- **経緯と背景**: 作業 WBS の 4.2 で作った機械検査 (`check_c_string_size.py`) を変更前のツリーで実行したところ、最終仕様の付録 A にない 2 個が `constant-suffix` (`_BUFFER_SIZE` の末尾) で検出されました。どちらも `app/porter/prod/include_internal/porter/protocol/config_schema.h` の `enum` の列挙子で、設定ファイルの項目 `udp_receive_buffer_size` (グローバル設定とサービス設定) を指す番号です。
+- 項目の値は、OS のソケットの受信バッファーの大きさ (`SO_RCVBUF`) です。既定値の定数 `POTR_DEFAULT_UDP_RECEIVE_BUFFER_SIZE` は、規範の例外の表の「OS が定めるバッファーの大きさ」にすでに載っています。
+- 同じ `enum` のほかの列挙子は、設定ファイルの項目名をそのまま大文字にしています (`POTR_CONFIG_GFIELD_WINDOW_SIZE`、`POTR_CONFIG_GFIELD_MAX_MESSAGE_SIZE` など)。
+- **A**: 規範の例外の表の「OS が定めるバッファーの大きさ」の行に 2 個を加え、スクリプトの許可の一覧にも加えます。名前は変えません。
+- **B**: 2 個を `POTR_CONFIG_GFIELD_UDP_RECEIVE_SIZE` と `POTR_CONFIG_SFIELD_UDP_RECEIVE_SIZE` に改めます。設定ファイルの項目名 `udp_receive_buffer_size` とは一致しなくなります。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) 例外の表と許可の一覧に加え、名前を変えない。
+- [ ] B: `_UDP_RECEIVE_SIZE` に改める。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 既存の例外との一貫性、設定ファイルの項目名との対応  
+理由: 指している値は、例外にした `POTR_DEFAULT_UDP_RECEIVE_BUFFER_SIZE` と同じ OS のバッファーの大きさです。B は、設定ファイルの項目名と列挙子の名前の対応を崩し、既定値の定数とも名前がそろわなくなります。
+
+**Related**
+
+[Q-035](#q-035-elevated_processc-のパイプのバッファーの定数)
+
+### Q-038 struct-meta のテストの書式の名前の定数
+
+**Status**
+
+未回答
+
+**Question**
+
+struct-meta のテストで、末尾が `Bytes` の定数 `kBytes`、`kHexBytes`、`kScalarBytes` を、どう扱いますか。
+
+**Context**
+
+- **経緯と背景**: 4.2 の機械検査で、付録 A にない 3 個が `constant-suffix` (`k` で始まる定数の末尾 `Bytes`) で検出されました。場所は `app/struct-meta/test/src/bytesTest/bytesTest.cc` の 15、17、21 行です。
+- 3 個は大きさの定数ではありません。表示の書式「bytes」(バイト列として表示する) を指定した、フィールドの記述子 (`struct_meta_field` の値) です。
+
+  ```cpp
+  const struct_meta_field kBytes = {"bytes", STRUCT_META_FIELD_UNSIGNED_INTEGER, 0, 0, 1, 3, ...};
+  const struct_meta_field kHexBytes = {"hex", ...};
+  const struct_meta_field kScalarBytes = {"bad", ..., kBytesAttributes, 1};
+  ```
+
+- **A**: 名前を `kBytesField`、`kHexBytesField`、`kScalarBytesField` に改めます。記述子であることが名前で分かり、検査も通ります。スクリプトは変えません。
+- **B**: スクリプトの `constant-suffix` を、`const` と `constexpr` では整数型の定数だけに限ります。名前は変えません。構造体の値は検査しなくなります。
+- **C**: 名前を変えず、3 個に例外の注記 (`文字列の大きさの例外: constant-suffix - ...`) を書きます。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) `kBytesField` などに改める。
+- [ ] B: スクリプトの検出を整数型の定数に限る。
+- [ ] C: 例外の注記を書く。
+- [ ] D: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: 名前の明確さ、検査の単純さ  
+理由: `kBytes` は大きさの定数と読み間違えやすく、記述子であることを名前で示すほうが読み手に親切です。B は型の判定をスクリプトに加えるため複雑になり、`using` や `typedef` の型を見落とすおそれがあります。C は、名前の紛らわしさが残ります。
+
+**Related**
+
+[Q-031](#q-031-文字列以外の定数の-_bytes)
+
+### Q-039 testfw の端末の読み取りの領域の定数
+
+**Status**
+
+未回答
+
+**Question**
+
+`framework/testfw/libsrc/test_com/consoleUtf8.cc` の `kReadBufferSize` (4096) を、どの名前に改めますか。
+
+**Context**
+
+- **経緯と背景**: 4.2 の機械検査で、付録 A にない定数として `constant-suffix` (`k` で始まる定数の末尾 `BufferSize`) で検出されました。1 回の読み取りで端末から受け取る領域の大きさ [byte] です。
+- 規範の R7 は「入れるものを表す名詞 + `_SIZE`」とし、`_BUFFER_SIZE` を使いません。Q-036 では、1 回に読む量に `_CHUNK_SIZE` を使うと決まっています (`SAMPLE_CAT_CHUNK_SIZE`)。
+- **A**: `kReadChunkSize` に改めます (Q-036 と同じ名詞)。
+- **B**: `kReadSize` に改めます。
+
+**Answer**
+
+選択方式: 単一選択
+
+- [ ] A: (推奨) `kReadChunkSize` に改める。
+- [ ] B: `kReadSize` に改める。
+- [ ] C: その他
+- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+
+その他の回答 / 補足:
+
+**Recommendation**
+
+推奨: A  
+優先した基準: リポジトリの中の名前の一貫性  
+理由: 1 回に読む量を表す領域に `_CHUNK_SIZE` を使うと Q-036 で決まっており、testfw でも同じ名詞にそろいます。
+
+**Related**
+
+[Q-036](#q-036-struct-meta-sample-の読み取りの領域の定数)

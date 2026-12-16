@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-16 10:05:56 JST
+最終更新日時: 2026-12-16 10:15:48 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261214-char-array-size-backlog.md` (BL-001)
@@ -15,7 +15,7 @@
 
 検討 ID: 261215-char-array-size
 
-検討用 Markdown の版: 9
+検討用 Markdown の版: 10
 
 状態: 実施中
 
@@ -23,7 +23,7 @@
 
 凡例: ⏸️ 未着手、🔁️ 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる末端項目の末尾に `← **CURRENT**` を付けます。
 
-- ✅ 1. 検討用 Markdown のための情報収集と質問の実施
+- 🔁️ 1. 検討用 Markdown のための情報収集と質問の実施
     - ✅ 1.1. 前提条件と要求事項の調査 (第一者管理の C/C++ の大きさを表す定数の全件調査と分類。Fable に委譲。結果は `261215-char-array-size-inventory.md`)
     - ✅ 1.2. 理想の規則の全体案と確認項目 (Q-001 から Q-017、追加の Q-018 と Q-019) の作成
     - ✅ 1.3. ユーザー回答の受付と記録 (Q-001 から Q-019)
@@ -37,6 +37,7 @@
     - ✅ 1.11. ユーザー回答の受付と記録 (Q-026 から Q-034) (すべて A。2026-12-16 08:18:35 JST 保存)
     - ✅ 1.12. 回答検証、簡易 ADR 反映、WBS 見直し (LADR-002、006、007、010 に反映)
     - ✅ 1.13. 最終仕様の仕上げで判明した名前 2 点の、版 8 の質問 ([Q-035](261215-char-array-size-discussion.md#q-035-elevated_processc-のパイプのバッファーの定数)、[Q-036](261215-char-array-size-discussion.md#q-036-struct-meta-sample-の読み取りの領域の定数)) の作成と回答の受付 (どちらも A。2026-12-16 08:31:58 JST 保存)
+    - 🔁️ 1.14. 4.2 の機械検査で見つかった、付録 A にない定数の名前 3 点の、版 10 の質問 ([Q-037](261215-char-array-size-discussion.md#q-037-porter-の設定項目の番号の-udp-受信バッファーの名前)、[Q-038](261215-char-array-size-discussion.md#q-038-struct-meta-のテストの書式の名前の定数)、[Q-039](261215-char-array-size-discussion.md#q-039-testfw-の端末の読み取りの領域の定数)) の作成と回答の受付
 - ✅ 2. 前提合意と残懸念の解消 (第 1 ゲート: 自動通過。Q-026 から Q-034 の解決後に再確認)
     - ✅ 2.1. 全論点の未解決事項・質問の解消確認
     - ✅ 2.2. 方針確定・簡易 ADR 一致確認・合意版記録
@@ -48,8 +49,8 @@
     - ✅ 3.3. 最終仕様の承認の受付 (第 2 ゲート) (2026-12-16 承認)
 - 🔁️ 4. 承認された最終仕様に従った作業の実施 (内容は最終仕様の「作業 WBS の案」のとおり。ユーザーの指示により、実施中のほかの作業 (porter の通信記録の 4.4 と 4.5 など) の完了後に着手する。付録の行番号は着手時に集め直す)
     - ✅ 4.1. 規範の改定 (kiro-cli に委譲。安全性のオプション `--trust-all-tools` を解除して起動)
-    - 🔁️ 4.2. 機械検査の追加 ← **CURRENT**
-    - ⏸️ 4.3. `CPLAT_COUNTOF` の追加
+    - ✅ 4.2. 機械検査の追加 (kiro-cli に委譲。`--trust-all-tools` で起動)
+    - 🔁️ 4.3. `CPLAT_COUNTOF` の追加 ← **CURRENT**
     - ⏸️ 4.4. 変更前の配置の記録
     - ⏸️ 4.5. cplat の非公開の定数と宣言の移行
     - ⏸️ 4.6. cplat の公開の定数の移行
@@ -133,6 +134,9 @@
 | [Q-034](261215-char-array-size-discussion.md#q-034-testfw-の-mock-が写す-os-の引数の名前) | testfw の mock が写す OS の引数の名前 | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | LADR-006、LADR-007 |
 | [Q-035](261215-char-array-size-discussion.md#q-035-elevated_processc-のパイプのバッファーの定数) | elevated_process.c のパイプのバッファーの定数 | 解決済み | Q-030、Q-031 | LADR-002 |
 | [Q-036](261215-char-array-size-discussion.md#q-036-struct-meta-sample-の読み取りの領域の定数) | struct-meta-sample の読み取りの領域の定数 | 解決済み | Q-030、Q-031 | LADR-002 |
+| [Q-037](261215-char-array-size-discussion.md#q-037-porter-の設定項目の番号の-udp-受信バッファーの名前) | porter の設定項目の番号の UDP 受信バッファーの名前 | 未回答 | Q-035 | - |
+| [Q-038](261215-char-array-size-discussion.md#q-038-struct-meta-のテストの書式の名前の定数) | struct-meta のテストの書式の名前の定数 | 未回答 | Q-031 | - |
+| [Q-039](261215-char-array-size-discussion.md#q-039-testfw-の端末の読み取りの領域の定数) | testfw の端末の読み取りの領域の定数 | 未回答 | Q-036 | - |
 
 ## 対象成果物と合意版
 
@@ -162,6 +166,7 @@
 | 2026-12-16 08:32 | 版 8 の回答の検証と第 2 ゲートの依頼 | Q-035 と Q-036 はどちらも A (推奨) で、補足はありませんでした (2026-12-16 08:31:58 JST 保存)。最終仕様の記載と一致するため、最終仕様は変えません。LADR-002 に反映し、第 1 ゲートを再通過として版 9 を合意版にしました。最終仕様の承認 (第 2 ゲート) を依頼します |
 | 2026-12-16 08:35 | 第 2 ゲートの通過 | ユーザーが「char 配列の容量の最終仕様を承認します。現在実施中の作業後に進めてください。」と回答しました。第 2 ゲートを通過とし、作業 WBS のフェーズ 4 を最終仕様の案のとおりに具体化しました。着手は、実施中のほかの作業の完了後です |
 | 2026-12-16 10:03 | 実施の着手 | porter の通信記録の 4.4 と 4.5 の実装を終え、残りは CI の待ちだけになったため、4.1 (規範の改定) に着手しました。コーディング規範の R7 の追加と関連する節の変更を kiro-cli に委譲しました |
+| 2026-12-16 10:15 | 4.2 の完了と版 10 の質問 | kiro-cli から機械検査のスクリプトとテストを受け取り、確認しました。変更前のツリーの検出件数と最終仕様の件数の差は、すべて理由が分かりました (別案件で増えた行と、仕様の収集コマンドの漏れ)。付録 A にない定数のうち、名前が一意に決まらない 3 点を版 10 の質問 (Q-037 から Q-039) にしました。回答を待つ間に 4.3 に進みます |
 
 ## 反映と検証の記録
 
@@ -170,3 +175,24 @@
 ### 規範の改定 (WBS 4.1、2026-12-16 10:05)
 
 `app/general/docs/coding-guideline.md` に R7 (文字列の大きさを名前で表す) を加え、最終仕様の「既存の節の変更」の 9 行 (R3、R4、R5、R6、適用範囲、「マクロ」の「命名」の 2 行、「出力引数」、その「検証」) を反映しました。R7 には、定数の名前の末尾の語、文字列以外への適用と例外 (5 つ)、配列の宣言、終端の式の置き場所、長さの検査、コメントの定型、OS の定数に 1 を足す宣言、容量を引数に渡す書き方、要素数を求めるマクロ、適用範囲、検証 (検出種別と例外の注記) を載せました。`text_style_jp.py` の指摘はありません。差分はこのセッションで確認しました。
+
+### 機械検査の追加 (WBS 4.2、2026-12-16 10:15)
+
+`app/general/bin/check_c_string_size.py` と `app/general/bin_test/test_check_c_string_size.py` (51 件) を作りました。テストは全件成功し、`app/general/bin_test` の全体 (251 件) も成功しました。全体の検査は約 11 秒です。外部由来の配布物 (`framework/testfw/gtest`、`framework/docsfw/bin_internal/modules/LibDeflate`) は、第一者のコードではないため対象から外しています。
+
+変更前のツリーの検出件数と、最終仕様との対応:
+
+| 種別 | 検出 | 最終仕様との対応 |
+| --- | --- | --- |
+| `array-size-expression` | 41 | 付録 B の宣言 26 件とテストの 15 件で一致。うち `trace_file.c:302` は付録 B にない新しい宣言 (porter 94171d5) |
+| `countof-idiom` | 267 | 付録 D の 263 行に、仕様の収集コマンドが落とした 3 行 (`*size = ...` などで始まる行) と、新しい 1 行 (`trace_recorder.c:461`) を加えた数 |
+| `capacity-constant` | 16 | 仕様の 14 件のうち、`porter_spec.h` の Doxygen の例の 4 件はコメントのため検出しない。新しい 6 件 (`trace_monitor.c` の `REASON_SIZE`) がある。Doxygen の例の 4 件は 4.11 で手で直す |
+| `constant-suffix` | 99 | 付録 A の旧名で対象の末尾を持つ 74 個のうち 73 個 (残る `SAMPLE_COPY_BUFFER_SIZE` は検査の対象外の提案文書の中)。付録 A にない 8 個がある |
+| `size-minus-one`、`array-size-name`、`wchar-count-name`、`param-suffix` | 22、341、27、459 | 最終仕様に件数がない。移行の後に 0 件になることで確かめる |
+
+付録 A に加える定数 (規則から名前が一意に決まるもの):
+
+- `GUID_TEXT_LENGTH` (`app/cplat/prod/libsrc/cplat/trace/backends/etw/trace_etw_session.c`) を `GUID_TEXT_LEN` に改めます。
+- `kPacketEstimateBytes` (`app/porter/test/src/libporter/potrFlowControlTest/potrFlowControlN1WidthTest.cc`) を `kPacketEstimateSize` に改めます。
+
+名前が一意に決まらない 5 個は Q-037 から Q-039 で確認します。
