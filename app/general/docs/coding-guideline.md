@@ -769,8 +769,24 @@ int sample_context_open(const char *path, sample_context **out_context);
 真偽の出力は、`_out` の直前を真偽を表す語にします。  
 例と公開 API での型は [真偽値の型](#真偽値の型) の命名、および [真偽値や状態を返す API の設計](#真偽値や状態を返す-api-の設計) を参照してください。
 
-容量を表す [in] 引数は `{name}_size` とします。  
-`out_{name}_sz` や `{name}_out` にはしません。
+大きさを表す引数と構造体のメンバーは、次の末尾の語で表します。
+
+Table: 引数と構造体のメンバーの名前の末尾の語
+
+| 名前 | 意味 | 単位 |
+|---|---|---|
+| `{name}_size` | 書き込み先の容量、またはバイト列の大きさ。文字列の容量では終端 NUL を含む | [byte] |
+| `{name}_len` | 文字列の長さ。終端 NUL を含まない | [byte] |
+| `{name}_max_len` (または `max_{name}_len`) | 文字列の長さの上限。終端 NUL を含まない | [byte] |
+| `{name}_capacity` | 要素が 1 [byte] でない配列が持てる要素の個数 | [要素数] |
+| `{name}_count` | 有効な要素の個数 | [要素数] |
+
+- `_length` と `_bytes` は使いません。バイト列の大きさは `_size` で表します。
+- `_capacity` は [byte] の大きさに使いません。[byte] の容量は `_size` で表します。
+- `_width` は、表示の桁数だけに使います。容量には使いません。
+- 名前を 1 語で書く場合 (`size`、`len`、`capacity`、`count`) も、同じ意味で使います。
+- 出力引数の末尾の `_out` は、これらの語の後ろに付けます (`{name}_size_out`、`{name}_len_out`、`{name}_count_out`)。
+- `wchar_t` の領域の要素数は `{name}_capacity`、`wchar_t` の文字列の長さは `{name}_wchar_len` で表します。
 
 ```c
 int sample_path_dirname(char *dir_out, size_t dir_size, sample_error *detail_out, const char *path);
@@ -813,7 +829,8 @@ rg -n --glob '*.{c,h,cc}' --glob '!**/obj/**' --glob '!app/lua/prod/**' --glob '
   '\bout_[A-Za-z][A-Za-z0-9_]*|\b(buf_out|dest_out)\b' app
 ```
 
-ヒットは使用場所を見て、除外対象と出力引数を区別します。
+ヒットは使用場所を見て、除外対象と出力引数を区別します。  
+引数と構造体のメンバーの大きさを表す名前の誤り (`length`、`_length`、`_bytes`) は、R7 の「検証」の `param-suffix` で検出できます。
 
 ### テストのモック オブジェクト変数
 
@@ -1350,7 +1367,7 @@ typedef void (*sample_hook_callback_t)(sample_context *context, void *user_data)
 
 ```c
 /* 望ましい */
-#define SAMPLE_PATH_MAX 260
+#define SAMPLE_PATH_SIZE 260U /* パスの容量 [byte] (終端 NUL を含む) */
 
 /* 望ましくない (ライブラリ接頭辞がなく、他ライブラリと衝突しうる) */
 #define PATH_MAX_LEN 260
@@ -1363,6 +1380,7 @@ typedef void (*sample_hook_callback_t)(sample_context *context, void *user_data)
 OS、アーキテクチャー、コンパイラ、インライン化、スレッド ローカル記憶域など、ライブラリの機能ではなく処理環境そのものを表す汎用ヘルパー マクロは例外とし、用途が分かる接頭辞を使用できます。  
 例として `PLATFORM_WINDOWS`、`ARCH_NAME`、`COMPILER_GCC`、`FORCE_INLINE`、`NO_INLINE`、`THREAD_LOCAL` が該当します。  
 ライブラリ固有の機能や内部実装を表すマクロには、この例外を適用しません。  
+文字列の長さを表す `_LEN` と `len` は、識別子の略語を避ける方針の例外とします (R7)。  
 インクルード ガードは [インクルード ガードのガイドライン](include-guard-guideline.md) に従います。
 
 例外として、関数と同名で呼び出し元情報を注入するマクロは、関数の見た目を保つため小文字で定義します。  
@@ -1439,7 +1457,7 @@ API 表は include guard を持たず、展開に必要なマクロが未定義�
 
 - ほかの定数から決まる値は、その定数を使う式で定義します。
 - 同じ意味の値を、別の定数、文字列リテラル、別のファイルへ重ねて書きません。文面に値が要る場合は、定数から書式化して組み立てます。
-- 文字列リテラルの長さから決まる値は、直値で書かず、`sizeof(リテラル) - 1`、またはリテラルと長さを組にした名前付き定数で求めます。
+- 文字列リテラルの長さから決まる値は、直値で書かず、`sizeof(リテラル) - 1`、またはリテラルと長さを組にした名前付き定数で求めます。`sizeof(リテラル) - 1` を値とする定数の名前は、R7 の `_LEN` に従います。
 - 文字符号の規格が定める値 (UTF-8 のマスク、サロゲートの範囲、置換文字など) は、名前付き定数として 1 か所に定義し、各ファイルから使います。定義する場所は、app の規範で定めます。
 - C 以外のファイル (メッセージ定義、unit の文字列、文書) と同じ値を持ち、組み立てられない場合は、双方に相手の場所をコメントで書きます。
 - プリプロセッサで片方から変換できない重複 (GUID の数値の組と文字列など) は、双方の定義場所をコメントで相互参照し、一致を確かめるテストを設けます。
@@ -1447,7 +1465,7 @@ API 表は include guard を持たず、展開に必要なマクロが未定義�
 
 ##### R4 役割と単位を書く
 
-- 定義の直前のコメント (または Doxygen) に、値の役割を書きます。単位を持つ値は、名前の接尾辞 (`_MS`、`_BYTES` など) またはコメントの `[ms]` などで単位を示します。
+- 定義の直前のコメント (または Doxygen) に、値の役割を書きます。単位を持つ値は、名前の接尾辞 (`_MS` など) またはコメントの `[ms]` などで単位を示します。[byte] の大きさは、R7 の `_SIZE` で表します。
 - 値を選んだ理由を確認できる場合は理由を、確認できない場合は、値が満たすべき制約と、値を変えたときの影響を書きます (新しく定義する定数に適用します)。
 
 ##### R5 意味を持つ直値を書かない
@@ -1456,7 +1474,7 @@ API 表は include guard を持たず、展開に必要なマクロが未定義�
 
 直値で書ける例外は、次のとおりです。
 
-1. 0 と 1 のうち、初期値、増分、添字の調整、終端の 1 [byte]、真偽を表すもの。状態や種別を表す値は、0 と 1 でも例外にせず、`enum` にします。
+1. 0 と 1 のうち、初期値、増分、添字の調整、R7 が定める容量と長さの上限を結ぶ定数の定義の中の終端の 1 [byte]、真偽を表すもの。状態や種別を表す値は、0 と 1 でも例外にせず、`enum` にします。
 2. 半分 (中点、平均) を求める 2。
 3. 基数の 10 と 16 (数値の変換)。
 4. API や書式が定める値で、その場で意味が明らかなもの (`memset` の埋める値、書式文字列の幅と精度、`struct tm` の 1900 など)。
@@ -1479,15 +1497,235 @@ API 表は include guard を持たず、展開に必要なマクロが未定義�
 
 呼び出し側が出力領域を用意し、固定の書式で結果全体を収める容量が決まる公開 API では、配列の宣言に使う大きさの定数を公開ヘッダーに定義します。
 
-- 定数の単位は [byte] とし、終端 NUL を含めます。既存の公開定数や型で容量が分かる場合は、新設せずに再利用します。
+- 定数の単位は [byte] とし、終端 NUL を含めます。定数の名前は R7 の `_SIZE` に従います。既存の公開定数や型で容量が分かる場合は、新設せずに再利用します。
 - 関数の Doxygen では、出力引数または容量引数で定数名を示し、終端を含むこと、確保の推奨値、実際に必要な最小の容量を書きます。既存のマクロを利用するラッパーでも、ラッパーの Doxygen に利用者が参照できる定数名を書きます。
 - 構造体のメンバーになり得る char 配列の大きさは、8 バイト単位への切り上げを優先し、用途に応じて 4 または 2 バイト単位も選べます。後ろに続くメンバーの前に詰め物を作らず、構造体の配置を読みやすく保つためです。char 配列のアラインメントは 1 のため、配列自体の先頭アドレスの境界は変わりません。
-- 通信形式の長さ、既存の構造体メンバーの長さ、入力に応じて決まる必要容量は、この定数と区別して扱います。
+- 通信形式の欄の大きさ、既存の構造体メンバーの長さ、入力に応じて決まる必要容量は、この定数と区別して扱います。
 - API のレビューでは、公開ヘッダーだけで正しい配列を宣言できること、単位と終端の扱い、確保する容量と引数の最小値の違いを確認します。
+
+##### R7 文字列の大きさを名前で表す
+
+文字列を入れる領域の大きさを表す定数、引数、構造体のメンバーは、名前の末尾の語で、単位と終端 NUL の扱いを表します。
+
+Table: 定数の名前の末尾の語
+
+| 末尾の語 | 意味 | 単位 | 終端 NUL |
+|---|---|---|---|
+| `_SIZE` | `char` の配列の容量 | [byte] | 含む |
+| `_LEN` | 文字列の長さ | [byte] | 含まない |
+| `_MAX_LEN` | 文字列の長さの上限 | [byte] | 含まない |
+| `_WCHAR_COUNT` | `wchar_t` の配列の容量 | [`wchar_t` の要素数] | 含む |
+| `_WCHAR_LEN` | `wchar_t` の文字列の長さ | [`wchar_t` の要素数] | 含まない |
+| `_MAX_WCHAR_LEN` | `wchar_t` の文字列の長さの上限 | [`wchar_t` の要素数] | 含まない |
+| `_CHAR_COUNT` | 文字数 | [文字] | 含まない |
+| `_MAX_CHAR_COUNT` | 文字数の上限 | [文字] | 含まない |
+
+例は、容量が `SAMPLE_NAME_SIZE`、長さが `SAMPLE_PREFIX_LEN`、長さの上限が `SAMPLE_NAME_MAX_LEN`、`wchar_t` の容量が `SAMPLE_NAME_WCHAR_COUNT`、`wchar_t` の長さが `SAMPLE_SUFFIX_WCHAR_LEN`、`wchar_t` の長さの上限が `SAMPLE_NAME_MAX_WCHAR_LEN`、文字数が `SAMPLE_PREFIX_CHAR_COUNT`、文字数の上限が `SAMPLE_PREFIX_MAX_CHAR_COUNT` です。
+
+- 容量の名前は「入れるものを表す名詞 + `_SIZE`」とします。`_BUFFER_SIZE` と `_BUF_SIZE` は使いません。入れるものが日時の文字列のように種類だけで決まる場合は、`_TEXT_SIZE` のように内容を表す語を置きます。
+- `_SIZE` は [byte] だけを表します。`wchar_t` の配列の容量には使いません。
+- `_LEN` と `_MAX_LEN` の単位は [byte] に固定します。`wchar_t` の要素数は `_WCHAR_LEN`、文字数は `_CHAR_COUNT` で表します。
+- 長さの綴りは `_LEN` とし、`_LENGTH` と `_STRLEN` は使いません。`_LEN` は、識別子の略語を避ける方針の例外です。
+- 容量を `_MAX`、`_BYTES`、`_CHARS`、`_CAP`、`_CAPACITY`、`_WIDTH`、`_BUF` で表しません。
+- 長さと長さの上限を `_DIGITS`、`_CHARS`、`_BYTES`、`_LIMIT` で表しません。10 進表記の桁数のように ASCII の文字だけで決まる長さも、`_LEN` と `_MAX_LEN` で表します。
+- 上限と下限を表す語は、単位を表す語の直前に置きます。長さの下限は `_MIN_LEN`、容量の上限は `_MAX_SIZE`、容量の下限は `_MIN_SIZE`、要素数の上限は `_MAX_WCHAR_COUNT` とします。既定値は `_DEFAULT_MAX_SIZE` のように、上限の語の前に `DEFAULT` を置きます。
+- テスト コードの `k` で始まる定数は、同じ語を語頭大文字でつなぎます (`kLineSize`、`kTempNameWcharLen`、`kInitialWcharCount`)。
+
+> [!NOTE]
+> OS の定数の名前は、終端 NUL の扱いがそろっていません。`PATH_MAX` は終端を含み、`NAME_MAX` と `HOST_NAME_MAX` は含みません。  
+> 第一者の定数は、OS の定数に似せた名前 (`_MAX`、`STRLEN`) を付けず、この表の語で表します。
+
+###### 文字列以外への適用と例外
+
+`_SIZE` と `_LEN` は、文字列以外の定数でも同じ意味で使います。
+
+- `_SIZE` は、[byte] で表す大きさ (バイト列、構造体、通信データの欄) に使います。個数には使わず、`_COUNT` で表します。
+- `_LEN` は、文字列の長さだけに使います。バイト列や通信データの欄の大きさは `_SIZE` で表します。通信データの欄の名前も同じです (`payload_size`、`POTR_PKT_SIZE_PAYLOAD_SIZE`、`DTLS_RECORD_HDR_SIZE`)。
+- [byte] の大きさを表す定数の末尾に `_BYTES` を使いません。`_SIZE` で表します。名前の途中の `BYTES` (`SAMPLE_HEXDUMP_BYTES_PER_LINE` のような割合) は、この規則の対象外です。
+- バイト列の領域でも、`_BUFFER_SIZE` と `_BUF_SIZE` を使いません。入れるものを表す名詞に `_SIZE` を付けます。
+- `_WIDTH` と `_width` は、表示の桁数だけに使います。容量と長さには使いません。表示の桁数は、ASCII 以外の文字では [byte] の長さと一致しないため、`_LEN` で表しません。
+
+次の名前は、規則の例外として認めます。
+
+Table: 末尾の語の例外
+
+| 例外 | 理由 | 例 |
+|---|---|---|
+| 分野の用語としての「ウィンドウ サイズ」 | 通信の分野で、パケットの個数を表す語として定着している | `POTR_DEFAULT_WINDOW_SIZE`、`POTR_MAX_WINDOW_SIZE`、`POTR_MIN_WINDOW_SIZE` |
+| OS が定めるバッファーの大きさ | ソケットやパイプのバッファーの大きさは、OS の用語が「バッファー サイズ」である | `POTR_DEFAULT_UDP_RECEIVE_BUFFER_SIZE`、`CPLAT_IPC_INTERNAL_PIPE_BUF_SIZE`、`TCPSERVER_PIPE_BUF_SIZE`、`CPLAT_ELEVATED_PIPE_IN_BUFFER_SIZE`、`CPLAT_ELEVATED_PIPE_OUT_BUFFER_SIZE` |
+| OS のヘッダーにない定数を `#ifndef` で補う定義 | OS の定数の名前そのものである | `NAME_MAX` |
+| OS、標準ライブラリ、第三者のライブラリが定める名前 | 第一者が名前を決められない | `PATH_MAX`、`MAX_PATH`、`INET_ADDRSTRLEN` |
+| OS、標準ライブラリの宣言の写し | `framework/testfw` の mock は、OS や標準ライブラリの関数と同じシグネチャを持つ。引数の名前を OS の文書と同じにすると、期待値を書くときに引数を取り違えない | `mock_mmap` の `length`、`mock_send` の `len` |
+
+例外を追加する場合は、この表に名前と理由を追記します。
+
+###### 配列の宣言
+
+- 文字列を入れる `char` の配列の要素数は、`_SIZE` の定数 1 個で書きます。
+- 文字列を入れる `wchar_t` (`WCHAR`) の配列の要素数は、`_WCHAR_COUNT` の定数 1 個で書きます。
+- 要素数に式 (`X + 1U`、`X * 2U`、`X + Y`) を書きません。式が要る場合は、その式を値とする `_SIZE` または `_WCHAR_COUNT` の定数を定義します。
+- 文字列を入れる `char` の配列は、例外なく終端 NUL の分を含めて宣言します。長さを別の変数で持ち、終端を置かずに使う領域を作りません。
+- 文字列リテラルで初期化する配列 (`char text[] = "abc";`) と、`sizeof` で別の配列や型の大きさに合わせる宣言は、そのまま書けます。
+- 直値の要素数は、R5 に従います。この規則は R5 の適用範囲を変えません。
+
+```c
+/* 望ましい */
+#define SAMPLE_NAME_SIZE 64U /* 名前の容量 [byte] (終端 NUL を含む) */
+
+char name[SAMPLE_NAME_SIZE];
+
+/* 望ましくない: 宣言に + 1U がある。末尾の語から終端の扱いが分からない */
+char name[SAMPLE_NAME_MAX + 1U];
+```
+
+###### 終端の 1 を足す式と引く式の置き場所
+
+終端 NUL の 1 [byte] を足す、または引く式は、容量と長さの上限を結ぶ定数の定義の中だけに書きます。  
+配列の宣言、長さの検査、引数には書きません。
+
+```c
+/* 容量を基準にする場合 */
+#define SAMPLE_NAME_SIZE    64U                       /* 名前の容量 [byte] (終端 NUL を含む) */
+#define SAMPLE_NAME_MAX_LEN (SAMPLE_NAME_SIZE - 1U)   /* 名前の長さの上限 [byte] (終端 NUL を含まない) */
+
+/* 長さの上限を基準にする場合 (外部の仕様が長さを定めるとき) */
+#define SAMPLE_LABEL_MAX_LEN 63U                         /* ラベルの長さの上限 [byte] (終端 NUL を含まない) */
+#define SAMPLE_LABEL_SIZE    (SAMPLE_LABEL_MAX_LEN + 1U) /* ラベルの容量 [byte] (終端 NUL を含む) */
+```
+
+`wchar_t` の定数も同じ形で結びます (`X_WCHAR_COUNT` と `X_MAX_WCHAR_LEN`)。  
+複数の部分の長さを足して容量を求める定義では、最後に終端の `+ 1U` を 1 回だけ足します。終端 NUL の 1 [byte] を表すだけの名前付き定数は作りません。
+
+###### 長さの検査
+
+長さが領域に収まるかの検査は、次の 2 通りのどちらかで書きます。
+
+```c
+/* 容量と比べる: 長さが容量以上なら収まらない */
+if (len >= SAMPLE_NAME_SIZE)
+{
+    return CPLAT_ERR_BUFFER_TOO_SMALL;
+}
+
+/* 長さの上限と比べる: 長さが上限を超えたら収まらない */
+if (len > SAMPLE_NAME_MAX_LEN)
+{
+    return CPLAT_ERR_INVALID_ARGUMENT;
+}
+```
+
+- `len > X_SIZE - 1U` や `len + 1U > X_SIZE` のように、使用箇所で終端の分を調整しません。
+- 配列を直接参照できる場所では、定数の代わりに `sizeof(配列)` と比べられます (`len >= sizeof(name)`)。
+- `wchar_t` の文字列は、`wcslen` の戻り値を `_WCHAR_COUNT` (`>=`) または `_MAX_WCHAR_LEN` (`>`) と比べます。
+
+###### コメントの定型
+
+定数の定義のコメント (公開ヘッダーでは Doxygen) には、役割に続けて、次の定型で単位と終端 NUL の扱いを書きます。
+
+Table: 定数のコメントの定型
+
+| 末尾の語 | 定型 |
+|---|---|
+| `_SIZE` | `容量 [byte] (終端 NUL を含む)` |
+| `_LEN` | `長さ [byte] (終端 NUL を含まない)` |
+| `_MAX_LEN` | `長さの上限 [byte] (終端 NUL を含まない)` |
+| `_WCHAR_COUNT` | `要素数 [wchar_t] (終端 NUL を含む)` |
+| `_WCHAR_LEN` | `長さ [wchar_t] (終端 NUL を含まない)` |
+| `_MAX_WCHAR_LEN` | `長さの上限 [wchar_t] (終端 NUL を含まない)` |
+| `_CHAR_COUNT` | `文字数 [文字] (終端 NUL を含まない)` |
+| `_MAX_CHAR_COUNT` | `文字数の上限 [文字] (終端 NUL を含まない)` |
+
+文字列以外の `_SIZE` (バイト列の大きさ) のコメントは、`大きさ [byte]` と書きます。
+
+```c
+/** @brief ホスト名の容量 [byte] (終端 NUL を含む) です。 */
+#define CPLAT_HOST_NAME_SIZE 256U
+```
+
+###### OS の定数に 1 を足す宣言
+
+OS の定数に終端の分を足して領域を宣言する場合も、宣言に `+ 1U` を書きません。  
+名前付きの容量の定数を定義し、定義の中で OS の定数に 1 を足します。OS の仕様が「定数 + 1 の領域を渡す」と定める場合は、`see:` で根拠を示します。
+
+```c
+/** コンピューター名の要素数 [wchar_t] (終端 NUL を含む)。 */
+#define ACCOUNT_LSA_COMPUTER_NAME_WCHAR_COUNT (MAX_COMPUTERNAME_LENGTH + 1U)
+
+WCHAR computer[ACCOUNT_LSA_COMPUTER_NAME_WCHAR_COUNT] = {0};
+```
+
+###### 容量を引数に渡す書き方
+
+書き込み先の容量を引数に渡す場合は、次のとおりに書きます。
+
+- 配列を直接参照できる場所 (同じ関数の中の配列、構造体のメンバーの配列) では、`sizeof(配列)` を渡します。定数の名前を重ねて書きません。
+- ポインターしかない場所 (引数で受け取った領域、動的に確保した領域) では、容量の引数、容量を持つ変数、または `_SIZE` の定数を渡します。
+- 要素が 1 [byte] でない配列 (`wchar_t` の配列、構造体の配列、ポインターの配列) の要素数は、`CPLAT_COUNTOF(配列)` で求めます。`sizeof(a) / sizeof(a[0])` を直接書きません。
+- 2 次元の配列の行 (`char rows[N][M]` の `rows[i]`) は配列のため、`sizeof(rows[i])` を渡せます。
+
+```c
+char name[SAMPLE_NAME_SIZE];
+wchar_t wide_name[SAMPLE_NAME_WCHAR_COUNT];
+
+/* 望ましい */
+(void)cplat_strcpy(name, sizeof(name), source);
+(void)cplat_strcpy(service.dst_addr[0], sizeof(service.dst_addr[0]), "127.0.0.1");
+count = GetUserDefaultLocaleName(wide_name, (int)CPLAT_COUNTOF(wide_name));
+
+/* 望ましくない: 配列が見えているのに、定数の名前を重ねて書く */
+(void)cplat_strcpy(name, SAMPLE_NAME_SIZE, source);
+```
+
+###### 引数と構造体のメンバーの名前
+
+引数と構造体のメンバーの名前は、「出力引数」の節の末尾の語の表に従います。
+
+###### 配列の要素数を求めるマクロ
+
+配列の要素数は、cplat の `CPLAT_COUNTOF(array)` で求めます。`cplat/base/compiler.h` に定義します。  
+cplat に依存しない framework のコード (`framework/testfw`、`framework/docsfw`) は、この規則の対象外です。
+
+###### 適用範囲
+
+R7 は、各 app の製品コードに加えて、テスト コードの名前付き定数とその定数を要素数に使う配列の宣言、テスト コードの配列の要素数を求める式、`framework/testfw` と `framework/docsfw` の第一者のコード、生成器が出力するコードのひな形とその出力に適用します。  
+テスト コードの入力と期待値の直値は、対象外です。
+
+###### 検証
+
+`app/general/bin/check_c_string_size.py` で、違反を検出します。
+
+```bash
+python3 app/general/bin/check_c_string_size.py
+```
+
+Table: check_c_string_size.py の検出種別
+
+| 種別 | 検出内容 | 例 |
+|---|---|---|
+| `array-size-name` | `char` の配列の要素数が、末尾が `_SIZE` (`k` で始まる定数は `Size`) でない識別子 1 個である | `char path[SAMPLE_PATH_MAX];` |
+| `wchar-count-name` | `wchar_t` または `WCHAR` の配列の要素数が、末尾が `_WCHAR_COUNT` (`k` で始まる定数は `WcharCount`) でない識別子 1 個である | `wchar_t name[SAMPLE_NAME_SIZE];` |
+| `array-size-expression` | `char`、`wchar_t`、`WCHAR` の配列の要素数が、識別子 1 個、整数の直値、`sizeof` の式のいずれでもない | `char name[SAMPLE_NAME_MAX_LEN + 1U];` |
+| `size-minus-one` | 定数の定義の外で、末尾が `_SIZE` または `_WCHAR_COUNT` の識別子から 1 を引いている。または、末尾が `_LEN` の識別子に 1 を足している | `if (len > SAMPLE_NAME_SIZE - 1U)` |
+| `constant-suffix` | 定数の定義 (`#define`、`constexpr`、`const`、`enum` の列挙子) の名前の末尾が、`_BUFFER_SIZE`、`_BUF_SIZE`、`_BYTES`、`_LENGTH`、`_STRLEN`、`_BUF_LEN`、`_WCHAR_CAP`、`_UTF8_CAP` のいずれかである (`k` で始まる定数は `BufferSize`、`BufSize`、`Bytes`、`Length`) | `#define SAMPLE_BUF_SIZE 64U` |
+| `param-suffix` | 関数の引数または構造体のメンバーの名前が `length`、または末尾が `_length`、`_bytes` (それぞれ `_out` 付きを含む) である | `size_t key_length` |
+| `countof-idiom` | `sizeof(X) / sizeof(X[0])`、`sizeof(X) / sizeof(*X)`、`sizeof(X) / sizeof(wchar_t)` の形の式がある | `sizeof(names) / sizeof(names[0])` |
+| `capacity-constant` | `cplat_strcpy`、`cplat_strcat`、`cplat_snprintf`、`cplat_vsnprintf` の第 2 引数が、大文字で始まる定数 1 個 (キャスト付きを含む) である | `cplat_strcpy(name, SAMPLE_NAME_SIZE, source)` |
+
+規則に合わない書き方を、理由があって残す場合は、該当する行、またはその直前の行に、次の形のコメントを書きます。
+
+```c
+/* 文字列の大きさの例外: array-size-name - 経路の数であり、文字列の容量ではない。 */
+char state_flags[POTR_MAX_PATH];
+```
+
+- 接頭辞は `文字列の大きさの例外:` とし、続けて検出種別と、`-` の後ろに理由を書きます。
+- 注記は、その行と次の行の、指定した種別の検出だけを抑止します。
+- 理由のない注記 (`-` の後ろが空) は、`exception-without-reason` として検出します。
+- ポインターしかない場所で `_SIZE` の定数を容量として渡す呼び出しは、`capacity-constant` の例外として、理由に「ポインターのため」などと書きます。
 
 ##### 適用範囲
 
-対象は、各 app の製品コード (`prod` 配下の `.c`、`.h`、および `.cc`) です。  
+R1 から R6 の対象は、各 app の製品コード (`prod` 配下の `.c`、`.h`、および `.cc`) です。R7 の適用範囲は、R7 の中に書きます。  
 テスト コードは対象外です。テスト コードでは、期待値と入力を直値で書くことが適しているためです。  
 framework、外部由来のコード、生成されたコード、生成器が出力するコードのひな形の文字列も、対象外です。
 
