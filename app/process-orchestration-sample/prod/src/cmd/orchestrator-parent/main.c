@@ -289,7 +289,7 @@ int main(int argc, char *argv[])
     }
 
     /* base_dir_arg と child_exe_path は長いパスを扱うためヒープに確保する。 */
-    state.child_exe_path = (char *)cplat_malloc(PLATFORM_LONG_PATH_UTF8_MAX);
+    state.child_exe_path = (char *)cplat_malloc(PLATFORM_LONG_PATH_UTF8_SIZE);
     if (state.child_exe_path == NULL)
     {
         (void)cplat_fprintf(stderr, "メモリの確保に失敗しました。\n");
@@ -318,7 +318,7 @@ int main(int argc, char *argv[])
         state.children[i].status.state = POS_CHILD_STATE_STOPPED;
     }
 
-    rc = resolve_child_executable_path(state.child_exe_path, PLATFORM_LONG_PATH_UTF8_MAX);
+    rc = resolve_child_executable_path(state.child_exe_path, PLATFORM_LONG_PATH_UTF8_SIZE);
     if (rc != CPLAT_OK)
     {
         (void)cplat_fprintf(stderr, "orchestrator-child のパス解決に失敗しました (rc=%d)。\n", rc);
@@ -423,20 +423,20 @@ static int resolve_child_executable_path(char *path_out, size_t path_size)
     char *dir_path = NULL;
     int rc;
 
-    self_path = (char *)cplat_malloc(PLATFORM_LONG_PATH_UTF8_MAX);
+    self_path = (char *)cplat_malloc(PLATFORM_LONG_PATH_UTF8_SIZE);
     if (self_path == NULL)
     {
         return CPLAT_ERR_OUT_OF_MEMORY;
     }
 
-    dir_path = (char *)cplat_malloc(PLATFORM_LONG_PATH_UTF8_MAX);
+    dir_path = (char *)cplat_malloc(PLATFORM_LONG_PATH_UTF8_SIZE);
     if (dir_path == NULL)
     {
         cplat_free(self_path);
         return CPLAT_ERR_OUT_OF_MEMORY;
     }
 
-    rc = cplat_process_get_executable_path(self_path, PLATFORM_LONG_PATH_UTF8_MAX);
+    rc = cplat_process_get_executable_path(self_path, PLATFORM_LONG_PATH_UTF8_SIZE);
     if (rc != CPLAT_OK)
     {
         cplat_free(dir_path);
@@ -444,7 +444,7 @@ static int resolve_child_executable_path(char *path_out, size_t path_size)
         return rc;
     }
 
-    rc = cplat_path_dirname(dir_path, PLATFORM_LONG_PATH_UTF8_MAX, NULL, self_path);
+    rc = cplat_path_dirname(dir_path, PLATFORM_LONG_PATH_UTF8_SIZE, NULL, self_path);
     if (rc != CPLAT_OK)
     {
         cplat_free(dir_path);

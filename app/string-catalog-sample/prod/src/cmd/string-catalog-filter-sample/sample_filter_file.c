@@ -21,7 +21,7 @@
 #include <string.h>
 
 /** 復元した 1 行を格納する大きさ [byte] (終端 NUL を含む) です。括弧を補うため、行幅の上限より大きく取ります。 */
-#define DECOMPILE_BUFFER_SIZE ((size_t)CPLAT_STRING_CATALOG_FILTER_LINE_WIDTH_MAX * 2U)
+#define DECOMPILE_BUFFER_SIZE ((size_t)CPLAT_STRING_CATALOG_FILTER_LINE_MAX_SIZE * 2U)
 
 /**
  *  @brief          ファイルの行を、行幅ごとの条件式リストの配列へ読み込みます。
@@ -53,8 +53,8 @@ int sample_filter_file_load(const char *path, const size_t line_capacity, const 
     size_t compiled_index = 0U;
     int ret;
 
-    if ((path == NULL) || (image == NULL) || (line_width < CPLAT_STRING_CATALOG_FILTER_LINE_WIDTH_MIN) ||
-        (line_width > CPLAT_STRING_CATALOG_FILTER_LINE_WIDTH_MAX))
+    if ((path == NULL) || (image == NULL) || (line_width < CPLAT_STRING_CATALOG_FILTER_LINE_MIN_SIZE) ||
+        (line_width > CPLAT_STRING_CATALOG_FILTER_LINE_MAX_SIZE))
     {
         return CPLAT_ERR_INVALID_ARGUMENT;
     }

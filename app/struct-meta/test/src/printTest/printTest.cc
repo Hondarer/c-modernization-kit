@@ -38,7 +38,7 @@ TEST(printTest, prints_byte_arrays_in_selected_format)
 {
     // Arrange
     ByteArrays sample = {{-1, 0, 1}, {0, 165, 255}};
-    char path[PLATFORM_PATH_MAX] = {};
+    char path[PLATFORM_PATH_SIZE] = {};
     FILE *stream = cplat_fopen_temp("smp", "w+b", path, sizeof(path), nullptr); // [状態] - 一時出力先を作成する。
     ASSERT_NE(nullptr, stream); // [状態確認] - cplat_fopen_temp() の戻り値が nullptr 以外であること。
 
@@ -77,7 +77,7 @@ TEST(printTest, prints_complete_long_string)
     const struct_meta_field fields[] = {{"text", STRUCT_META_FIELD_CHAR_ARRAY, 0, offsetof(LongString, text),
                                          sizeof(char), 1, 256, nullptr, nullptr, nullptr, 0}};
     const struct_meta_descriptor descriptor = {"LongString", sizeof(LongString), fields, 1, nullptr, nullptr, 0};
-    char path[PLATFORM_PATH_MAX] = {};
+    char path[PLATFORM_PATH_SIZE] = {};
     FILE *stream = cplat_fopen_temp("smp", "w+b", path, sizeof(path),
                                     nullptr); // [状態] - 255 文字の文字列と一時出力先を用意する。
     ASSERT_NE(nullptr, stream);               // [状態確認] - cplat_fopen_temp() の戻り値が nullptr 以外であること。
@@ -113,7 +113,7 @@ TEST(printTest, rejects_unterminated_string)
     const struct_meta_field fields[] = {{"value", STRUCT_META_FIELD_CHAR_ARRAY, 0, offsetof(Text, value), sizeof(char),
                                          1, sizeof(sample.value), nullptr, nullptr, nullptr, 0}};
     const struct_meta_descriptor descriptor = {"Text", sizeof(Text), fields, 1, nullptr, nullptr, 0};
-    char path[PLATFORM_PATH_MAX] = {};
+    char path[PLATFORM_PATH_SIZE] = {};
     FILE *stream = cplat_fopen_temp("smp", "w+b", path, sizeof(path), nullptr); // [状態] - 終端のない文字列を用意する。
     ASSERT_NE(nullptr, stream); // [状態確認] - cplat_fopen_temp() の戻り値が nullptr 以外であること。
 
@@ -135,7 +135,7 @@ TEST(printTest, reports_stream_write_failure)
 {
     // Arrange
     ByteArrays sample = {};
-    char path[PLATFORM_PATH_MAX] = {};
+    char path[PLATFORM_PATH_SIZE] = {};
     FILE *temporary = cplat_fopen_temp("smp", "wb", path, sizeof(path), nullptr);
     ASSERT_NE(nullptr, temporary); // [状態確認] - 一時ファイルを作成できること。
     (void)fclose(temporary);
@@ -163,7 +163,7 @@ TEST(printTest, rejects_mismatched_floating_widths)
     const size_t widths[] = {sizeof(float), sizeof(double)};
     unsigned char storage[128];
     memset(storage, 0x5a, sizeof(storage));
-    char path[PLATFORM_PATH_MAX] = {};
+    char path[PLATFORM_PATH_SIZE] = {};
     FILE *stream = cplat_fopen_temp("smf", "w+b", path, sizeof(path), nullptr);
     ASSERT_NE(nullptr, stream); // [状態確認] - 空の一時出力先を用意できること。
 
@@ -226,7 +226,7 @@ TEST(printTest, accepts_matching_floating_widths)
          nullptr, 0},
     };
     const struct_meta_descriptor descriptor = {"FloatingValues", sizeof(sample), fields, 2, nullptr, nullptr, 0};
-    char path[PLATFORM_PATH_MAX] = {};
+    char path[PLATFORM_PATH_SIZE] = {};
     FILE *stream = cplat_fopen_temp("smf", "w+b", path, sizeof(path), nullptr);
     ASSERT_NE(nullptr, stream); // [状態確認] - 一時出力先を作成できること。
 
@@ -297,7 +297,7 @@ TEST(printTest, prints_complete_long_field_names_and_multi_index_arrays)
     expected += "    " + long_child_name + "[0] = 1\n";
     expected += "    " + long_child_name + "[1] = 2\n";
 
-    char path[PLATFORM_PATH_MAX] = {};
+    char path[PLATFORM_PATH_SIZE] = {};
     FILE *stream = cplat_fopen_temp("sml", "w+b", path, sizeof(path),
                                     nullptr); // [状態] - 160 文字のフィールド名を持つ構造体と一時出力先を用意する。
     ASSERT_NE(nullptr, stream);               // [状態確認] - cplat_fopen_temp() の戻り値が nullptr 以外であること。
@@ -402,7 +402,7 @@ TEST(printTest, prints_signed_and_unsigned_integer_bounds)
                                  "  u64_min = 0\n"
                                  "  u64_max = 18446744073709551615\n";
 
-    char path[PLATFORM_PATH_MAX] = {};
+    char path[PLATFORM_PATH_SIZE] = {};
     FILE *stream = cplat_fopen_temp("smi", "w+b", path, sizeof(path),
                                     nullptr); // [状態] - 1/2/4/8 バイト符号付き・符号なし整数上下限の出力先を用意する。
     ASSERT_NE(nullptr, stream);               // [状態確認] - cplat_fopen_temp() の戻り値が nullptr 以外であること。
@@ -446,7 +446,7 @@ TEST(printTest, prints_floating_point_arrays)
                                  "  d_values[0] = -2.5\n"
                                  "  d_values[1] = 3.75\n";
 
-    char path[PLATFORM_PATH_MAX] = {};
+    char path[PLATFORM_PATH_SIZE] = {};
     FILE *stream = cplat_fopen_temp("smfa", "w+b", path, sizeof(path),
                                     nullptr); // [状態] - 負値と 0 を含む float/double 配列の出力先を用意する。
     ASSERT_NE(nullptr, stream);               // [状態確認] - cplat_fopen_temp() の戻り値が nullptr 以外であること。
@@ -485,7 +485,7 @@ TEST(printTest, reports_mid_write_failure_during_output)
          nullptr, nullptr, 0},
     };
     const struct_meta_descriptor descriptor = {"TwoFields", sizeof(TwoFields), fields, 2, nullptr, nullptr, 0};
-    char path[PLATFORM_PATH_MAX] = {};
+    char path[PLATFORM_PATH_SIZE] = {};
     FILE *stream = cplat_fopen_temp("smw", "w+b", path, sizeof(path), nullptr); // [状態] - 一時出力先を用意する。
     ASSERT_NE(nullptr, stream); // [状態確認] - cplat_fopen_temp() の戻り値が nullptr 以外であること。
 
@@ -529,7 +529,7 @@ TEST(printTest, reports_stream_error_indicator_after_write)
                                      nullptr,
                                      0};
     const struct_meta_descriptor descriptor = {"SingleField", sizeof(SingleField), &field, 1, nullptr, nullptr, 0};
-    char path[PLATFORM_PATH_MAX] = {};
+    char path[PLATFORM_PATH_SIZE] = {};
     FILE *stream = cplat_fopen_temp("sme", "w+b", path, sizeof(path), nullptr); // [状態] - 一時出力先を用意する。
     ASSERT_NE(nullptr, stream); // [状態確認] - cplat_fopen_temp() の戻り値が nullptr 以外であること。
 
@@ -574,7 +574,7 @@ TEST(printTest, reports_cplat_snprintf_formatting_failure)
         {"double_value", STRUCT_META_FIELD_DOUBLE, 0, offsetof(ScalarValues, double_value), sizeof(double), 1, 0,
          nullptr, nullptr, nullptr, 0},
     };
-    char path[PLATFORM_PATH_MAX] = {};
+    char path[PLATFORM_PATH_SIZE] = {};
     FILE *stream = cplat_fopen_temp("smn", "w+b", path, sizeof(path),
                                     nullptr); // [状態] - 4 種の数値フィールドと書式化失敗条件を用意する。
     ASSERT_NE(nullptr, stream);               // [状態確認] - cplat_fopen_temp() の戻り値が nullptr 以外であること。

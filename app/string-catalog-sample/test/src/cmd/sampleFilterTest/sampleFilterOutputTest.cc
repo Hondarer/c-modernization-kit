@@ -18,7 +18,7 @@ namespace
 struct hook_capture
 {
     cplat_trace_level level;
-    char message[CPLAT_STRING_CATALOG_TEXT_MAX];
+    char message[CPLAT_STRING_CATALOG_TEXT_SIZE];
     int call_count;
 };
 

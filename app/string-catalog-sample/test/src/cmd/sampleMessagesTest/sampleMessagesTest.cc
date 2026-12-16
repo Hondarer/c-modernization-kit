@@ -132,7 +132,7 @@ TEST_F(sampleMessagesTest, file_open_failed_entry)
     const cplat_string_catalog_entry *actual_entry;
     const char *actual_id;
     int actual_category;
-    char dest[CPLAT_STRING_CATALOG_TEXT_MAX];
+    char dest[CPLAT_STRING_CATALOG_TEXT_SIZE];
     int actual_ret;
 
     memset(dest, 0, sizeof(dest));
@@ -206,8 +206,8 @@ TEST_F(sampleMessagesTest, entry_remarks)
 TEST_F(sampleMessagesTest, typed_wrappers_match_generic_call)
 {
     // Arrange
-    char actual_dest[CPLAT_STRING_CATALOG_TEXT_MAX];
-    char expected_dest[CPLAT_STRING_CATALOG_TEXT_MAX];
+    char actual_dest[CPLAT_STRING_CATALOG_TEXT_SIZE];
+    char expected_dest[CPLAT_STRING_CATALOG_TEXT_SIZE];
     int actual_ret_no_argument;
     int actual_ret_two_arguments;
     int expected_ret_two_arguments;
@@ -248,8 +248,8 @@ TEST_F(sampleMessagesTest, typed_wrappers_match_generic_call)
 TEST_F(sampleMessagesTest, typed_wrapper_argument_order_is_language_independent)
 {
     // Arrange
-    char neutral_dest[CPLAT_STRING_CATALOG_TEXT_MAX];
-    char japanese_dest[CPLAT_STRING_CATALOG_TEXT_MAX];
+    char neutral_dest[CPLAT_STRING_CATALOG_TEXT_SIZE];
+    char japanese_dest[CPLAT_STRING_CATALOG_TEXT_SIZE];
     int actual_ret_neutral;
     int actual_ret_japanese;
 

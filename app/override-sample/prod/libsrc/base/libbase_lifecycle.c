@@ -30,8 +30,8 @@ static int shutdown_completed = 0;
  */
 void onLoad(void)
 {
-    char basename[CPLAT_SYM_LOADER_NAME_MAX] = {0};
-    char leafname[CPLAT_SYM_LOADER_NAME_MAX + sizeof("_extdef.jsonc")] = {0};
+    char basename[CPLAT_SYM_LOADER_NAME_SIZE] = {0};
+    char leafname[CPLAT_SYM_LOADER_NAME_SIZE + sizeof("_extdef.jsonc")] = {0};
     cplat_error error;
     char *tmpdir = NULL;
 

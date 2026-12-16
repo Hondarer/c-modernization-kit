@@ -28,7 +28,7 @@ void fill_configpath(void)
 {
     if (sym_loader_configpath != nullptr)
     {
-        std::memset(sym_loader_configpath, 0, PLATFORM_LONG_PATH_UTF8_MAX);
+        std::memset(sym_loader_configpath, 0, PLATFORM_LONG_PATH_UTF8_SIZE);
         std::memcpy(sym_loader_configpath, "previous", sizeof("previous"));
     }
 }

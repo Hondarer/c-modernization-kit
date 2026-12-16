@@ -13,7 +13,7 @@ using namespace testing;
 TEST(sampleFilterShareClockTest, clock_failure_releases_local_lock)
 {
     // Arrange
-    char temp_dir[PLATFORM_PATH_MAX];
+    char temp_dir[PLATFORM_PATH_SIZE];
     // [状態確認] - cplat_path_get_temp_dir() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, cplat_path_get_temp_dir(temp_dir, sizeof(temp_dir), nullptr));
     const std::string path =

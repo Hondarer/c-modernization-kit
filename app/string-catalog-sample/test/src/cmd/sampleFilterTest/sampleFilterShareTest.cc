@@ -32,7 +32,7 @@ class sampleFilterShareTest : public Test
     // [サブ手順 名前=sampleFilterShareTest.SetUp]
     void SetUp() override
     {
-        char temp_dir[PLATFORM_PATH_MAX];
+        char temp_dir[PLATFORM_PATH_SIZE];
         const TestInfo *info = UnitTest::GetInstance()->current_test_info();
 
         // [状態確認] - cplat_path_get_temp_dir() の戻り値が CPLAT_OK であること。
@@ -125,7 +125,7 @@ class sampleFilterShareTest : public Test
     /** 判定付きで JOB_FAILED を組み立てます。トレース出力と同じく、組み立ての前に公開内容を取り込みます。 */
     int format_job_failed(int *matched_out)
     {
-        char dest[CPLAT_STRING_CATALOG_TEXT_MAX];
+        char dest[CPLAT_STRING_CATALOG_TEXT_SIZE];
 
         return cplat_string_catalog_filter_slot_format(slot_, dest, sizeof(dest), matched_out,
                                                        SAMPLE_WORKER_TRACE_KEY_JOB_FAILED, (uint64_t)1, (int)5,
@@ -378,7 +378,7 @@ struct format_args
 void format_worker(void *raw_arg)
 {
     format_args *args = static_cast<format_args *>(raw_arg);
-    char dest[CPLAT_STRING_CATALOG_TEXT_MAX];
+    char dest[CPLAT_STRING_CATALOG_TEXT_SIZE];
     int matched;
 
     args->is_ok = 1;

@@ -40,7 +40,7 @@ cplat_timespan timeout_from_ms(int milliseconds)
 
 std::string resolve_cbin_path(const char *exe_name)
 {
-    char self_path[PLATFORM_PATH_UTF8_MAX] = {};
+    char self_path[PLATFORM_PATH_UTF8_SIZE] = {};
 
     if (cplat_process_get_executable_path(self_path, sizeof(self_path)) != CPLAT_OK)
     {

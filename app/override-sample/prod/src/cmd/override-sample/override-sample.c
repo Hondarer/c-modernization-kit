@@ -91,7 +91,7 @@ int main(int argc, char *argv[])
      * 一時ディレクトリまたは連結結果が長すぎる場合は、失敗で終了する。
      * それ以外の理由で一時ディレクトリを取得できない場合は、パスを空文字にして続きを実行する。
      */
-    configpath = (char *)cplat_malloc(PLATFORM_LONG_PATH_UTF8_MAX);
+    configpath = (char *)cplat_malloc(PLATFORM_LONG_PATH_UTF8_SIZE);
     if (configpath == NULL)
     {
         /* 診断の出力先がほかにないため、戻り値は明示的に破棄する。 */
@@ -101,7 +101,7 @@ int main(int argc, char *argv[])
 
     {
         cplat_error error;
-        char *tmpdir = (char *)cplat_malloc(PLATFORM_LONG_PATH_UTF8_MAX);
+        char *tmpdir = (char *)cplat_malloc(PLATFORM_LONG_PATH_UTF8_SIZE);
 
         if (tmpdir == NULL)
         {
@@ -111,9 +111,9 @@ int main(int argc, char *argv[])
             return EXIT_FAILURE;
         }
 
-        if (cplat_path_get_temp_dir(tmpdir, PLATFORM_LONG_PATH_UTF8_MAX, &error) == CPLAT_OK)
+        if (cplat_path_get_temp_dir(tmpdir, PLATFORM_LONG_PATH_UTF8_SIZE, &error) == CPLAT_OK)
         {
-            if (cplat_path_concat(configpath, PLATFORM_LONG_PATH_UTF8_MAX, &error, tmpdir, PLATFORM_PATH_SEP,
+            if (cplat_path_concat(configpath, PLATFORM_LONG_PATH_UTF8_SIZE, &error, tmpdir, PLATFORM_PATH_SEP,
                                   "libbase_extdef.jsonc") != CPLAT_OK)
             {
                 /* 診断の出力先がほかにないため、戻り値は明示的に破棄する。 */

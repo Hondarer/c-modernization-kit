@@ -43,8 +43,8 @@ class overrideSampleIntegrationTest : public Test
                    "\\app\\cplat\\prod\\lib" + ";" + workspace_root + "\\app\\cjson\\prod\\lib" + ";" + workspace_root +
                    "\\app\\zlib\\prod\\lib" + ";" + workspace_root + "\\app\\openssl\\prod\\lib";
         {
-            wchar_t tmpw[PLATFORM_PATH_MAX] = L"";
-            char tmpu8[PLATFORM_PATH_MAX * 4] = {0};
+            wchar_t tmpw[PLATFORM_PATH_WCHAR_COUNT] = L"";
+            char tmpu8[PLATFORM_PATH_SIZE * 4] = {0};
             DWORD n = GetTempPathW((DWORD)(sizeof(tmpw) / sizeof(tmpw[0])), tmpw);
             if (n > 0 && n < (DWORD)(sizeof(tmpw) / sizeof(tmpw[0])))
             {
@@ -287,7 +287,7 @@ TEST_F(overrideSampleIntegrationTest, too_long_tmpdir_causes_exit_code_1)
     ProcessOptions opts = makeOpts();
     opts.preload_lib = mock_lib_path; // [状態] - debug_log を取得するため syslog_mock.so を挿入する。
     opts.env_set["ENABLE_DLLMAIN_CPLAT_INFO_MSG"] = "1";     // [状態] - DLLMain 診断ログ出力を有効化する。
-    opts.env_set["TMPDIR"] = string(PLATFORM_PATH_MAX, 'a'); // [状態] - 一時ディレクトリを上限超過の長さにする。
+    opts.env_set["TMPDIR"] = string(PLATFORM_PATH_SIZE, 'a'); // [状態] - 一時ディレクトリを上限超過の長さにする。
 
     // Pre-Assert
 

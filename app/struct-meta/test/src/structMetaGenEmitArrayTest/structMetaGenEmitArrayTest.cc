@@ -26,7 +26,7 @@ TEST(structMetaGenEmitArrayTest, emits_words_with_line_wrapping_and_zero_padded_
                             "UINT64_C(0x1111222233334444), UINT64_C(0xaaaabbbbccccdddd),\n"
                             "    UINT64_C(0x00000000000000aa)\n"
                             "};\n\n";
-    char path[PLATFORM_PATH_MAX] = {};
+    char path[PLATFORM_PATH_SIZE] = {};
     FILE *stream = cplat_fopen_temp("sma", "w+b", path, sizeof(path),
                                     nullptr); // [状態] - 生成結果を読み戻す一時ストリームを作成する。
     ASSERT_NE(nullptr, stream);               // [状態確認] - cplat_fopen_temp() の戻り値が nullptr 以外であること。

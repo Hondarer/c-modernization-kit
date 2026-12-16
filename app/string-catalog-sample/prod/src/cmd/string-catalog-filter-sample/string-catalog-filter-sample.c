@@ -54,8 +54,8 @@
 /** 編集中イメージの行幅 [byte] (終端 NUL を含む) です。 */
 #define FILTER_SAMPLE_LINE_WIDTH 256U
 
-static_assert(FILTER_SAMPLE_LINE_WIDTH <= CPLAT_STRING_CATALOG_FILTER_LINE_WIDTH_MAX, "行幅は上限以下");
-static_assert(FILTER_SAMPLE_LINE_WIDTH >= CPLAT_STRING_CATALOG_FILTER_LINE_WIDTH_MIN, "行幅は下限以上");
+static_assert(FILTER_SAMPLE_LINE_WIDTH <= CPLAT_STRING_CATALOG_FILTER_LINE_MAX_SIZE, "行幅は上限以下");
+static_assert(FILTER_SAMPLE_LINE_WIDTH >= CPLAT_STRING_CATALOG_FILTER_LINE_MIN_SIZE, "行幅は下限以上");
 
 /** 編集中イメージのバイト数です。 */
 #define FILTER_SAMPLE_IMAGE_SIZE \
@@ -89,7 +89,7 @@ static_assert((FILTER_SAMPLE_WORKER_DEFAULT_COUNT >= 1U) &&
 #define FILTER_SAMPLE_PENDING_LINE_MAX 256U
 
 /** 保留する表示行 1 行のバイト数です。レベルの表示とメッセージの最大長を収めます。 */
-#define FILTER_SAMPLE_PENDING_LINE_WIDTH (CPLAT_TRACER_MESSAGE_MAX_BYTES + 32U)
+#define FILTER_SAMPLE_PENDING_LINE_WIDTH (CPLAT_TRACER_MESSAGE_SIZE + 32U)
 
 /** 条件式 1 行の説明文のバイト数です。brief と引数の説明を複数含むため、行幅より大きく取ります。 */
 #define FILTER_SAMPLE_DESCRIPTION_SIZE 2048U
@@ -2378,13 +2378,13 @@ static int open_share(void)
     char *temp_dir = NULL;
     int ret;
 
-    s_share_path = (char *)cplat_malloc(PLATFORM_LONG_PATH_UTF8_MAX);
+    s_share_path = (char *)cplat_malloc(PLATFORM_LONG_PATH_UTF8_SIZE);
     if (s_share_path == NULL)
     {
         return CPLAT_ERR_OUT_OF_MEMORY;
     }
 
-    temp_dir = (char *)cplat_malloc(PLATFORM_LONG_PATH_UTF8_MAX);
+    temp_dir = (char *)cplat_malloc(PLATFORM_LONG_PATH_UTF8_SIZE);
     if (temp_dir == NULL)
     {
         cplat_free(s_share_path);
@@ -2392,7 +2392,7 @@ static int open_share(void)
         return CPLAT_ERR_OUT_OF_MEMORY;
     }
 
-    ret = cplat_path_get_temp_dir(temp_dir, PLATFORM_LONG_PATH_UTF8_MAX, NULL);
+    ret = cplat_path_get_temp_dir(temp_dir, PLATFORM_LONG_PATH_UTF8_SIZE, NULL);
     if (ret != CPLAT_OK)
     {
         cplat_free(temp_dir);
@@ -2401,7 +2401,7 @@ static int open_share(void)
         return ret;
     }
 
-    ret = cplat_path_join(s_share_path, PLATFORM_LONG_PATH_UTF8_MAX, NULL, temp_dir, FILTER_SAMPLE_SHARE_FILE_NAME);
+    ret = cplat_path_join(s_share_path, PLATFORM_LONG_PATH_UTF8_SIZE, NULL, temp_dir, FILTER_SAMPLE_SHARE_FILE_NAME);
     cplat_free(temp_dir);
 
     if (ret != CPLAT_OK)
@@ -2451,7 +2451,7 @@ static void command_status(cplat_pinned_prompt *screen)
     cplat_string_catalog_filter_source_status status = {0};
     cplat_string_catalog_filter_source_info info;
     uint64_t own_catalog_id = 0U;
-    char published_at[CPLAT_UTC_TIME_RFC3339_BUFFER_SIZE] = "-";
+    char published_at[CPLAT_UTC_TIME_RFC3339_TEXT_SIZE] = "-";
     const void *source;
     size_t source_size = 0U;
     int ret;

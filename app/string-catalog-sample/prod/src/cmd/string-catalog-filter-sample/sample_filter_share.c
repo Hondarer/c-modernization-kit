@@ -75,8 +75,8 @@ int sample_filter_share_open(const char *path, sample_filter_share_lock *lock, c
 
     if ((path == NULL) || (lock == NULL) || (share_out == NULL) || (line_capacity == 0U) ||
         (line_capacity > CPLAT_STRING_CATALOG_FILTER_LINE_MAX) ||
-        (line_width < CPLAT_STRING_CATALOG_FILTER_LINE_WIDTH_MIN) ||
-        (line_width > CPLAT_STRING_CATALOG_FILTER_LINE_WIDTH_MAX))
+        (line_width < CPLAT_STRING_CATALOG_FILTER_LINE_MIN_SIZE) ||
+        (line_width > CPLAT_STRING_CATALOG_FILTER_LINE_MAX_SIZE))
     {
         return CPLAT_ERR_INVALID_ARGUMENT;
     }

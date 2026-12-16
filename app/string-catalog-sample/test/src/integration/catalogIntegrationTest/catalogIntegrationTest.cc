@@ -16,7 +16,7 @@ class catalogIntegrationTest : public Test
 {
   protected:
     /** 組み立てた文字列の格納先です。 */
-    char dest[CPLAT_STRING_CATALOG_TEXT_MAX];
+    char dest[CPLAT_STRING_CATALOG_TEXT_SIZE];
 
     // [サブ手順 名前=catalogIntegrationTest.SetUp]
     void SetUp() override
@@ -135,7 +135,7 @@ TEST_F(catalogIntegrationTest, neutral_language)
 TEST_F(catalogIntegrationTest, argument_text_is_language_independent)
 {
     // Arrange
-    char english_dest[CPLAT_STRING_CATALOG_TEXT_MAX];
+    char english_dest[CPLAT_STRING_CATALOG_TEXT_SIZE];
     int actual_ret_japanese;
     int actual_ret_english;
 
@@ -170,7 +170,7 @@ TEST_F(catalogIntegrationTest, argument_text_is_language_independent)
 TEST_F(catalogIntegrationTest, language_changes_order_only)
 {
     // Arrange
-    char english_dest[CPLAT_STRING_CATALOG_TEXT_MAX];
+    char english_dest[CPLAT_STRING_CATALOG_TEXT_SIZE];
     int actual_ret_japanese;
     int actual_ret_english;
 

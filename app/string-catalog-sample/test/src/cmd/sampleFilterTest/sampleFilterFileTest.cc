@@ -22,7 +22,7 @@ class sampleFilterFileTest : public Test
     // [サブ手順 名前=sampleFilterFileTest.SetUp]
     void SetUp() override
     {
-        char temp_dir[PLATFORM_PATH_MAX];
+        char temp_dir[PLATFORM_PATH_SIZE];
         const TestInfo *info = UnitTest::GetInstance()->current_test_info();
 
         // [状態確認] - cplat_path_get_temp_dir() の戻り値が CPLAT_OK であること。
@@ -118,7 +118,7 @@ TEST_F(sampleFilterFileTest, resumes_after_line_exceeding_read_limit)
 {
     // Arrange
     // [サブ手順参照 名前=sampleFilterFileTest.write_file]
-    write_file(std::string(CPLAT_LINE_BUFFER_MAX_BYTES_DEFAULT, 'x') + "\r\ncategory <= 2");
+    write_file(std::string(CPLAT_LINE_BUFFER_DEFAULT_MAX_SIZE, 'x') + "\r\ncategory <= 2");
 
     // Act
     int actual_ret = load(path_); // [手順] - 読み込み上限を超えた行と有効な行を読み込む。

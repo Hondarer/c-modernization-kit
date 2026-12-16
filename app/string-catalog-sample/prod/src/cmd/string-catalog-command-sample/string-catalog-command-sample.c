@@ -228,7 +228,7 @@ static cplat_trace_level trace_level_of(const cplat_string_catalog *const catalo
 
 static int print_string(const cplat_string_catalog *const catalog, const int string_key, ...)
 {
-    char text[CPLAT_STRING_CATALOG_TEXT_MAX];
+    char text[CPLAT_STRING_CATALOG_TEXT_SIZE];
     va_list args;
     int ret;
 
