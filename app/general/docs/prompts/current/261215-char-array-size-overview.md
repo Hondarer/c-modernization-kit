@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-16 10:26:21 JST
+最終更新日時: 2026-12-16 10:48:05 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261214-char-array-size-backlog.md` (BL-001)
@@ -15,7 +15,7 @@
 
 検討 ID: 261215-char-array-size
 
-検討用 Markdown の版: 10
+検討用 Markdown の版: 11
 
 状態: 実施中
 
@@ -23,7 +23,7 @@
 
 凡例: ⏸️ 未着手、🔁️ 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる末端項目の末尾に `← **CURRENT**` を付けます。
 
-- 🔁️ 1. 検討用 Markdown のための情報収集と質問の実施
+- ✅ 1. 検討用 Markdown のための情報収集と質問の実施
     - ✅ 1.1. 前提条件と要求事項の調査 (第一者管理の C/C++ の大きさを表す定数の全件調査と分類。Fable に委譲。結果は `261215-char-array-size-inventory.md`)
     - ✅ 1.2. 理想の規則の全体案と確認項目 (Q-001 から Q-017、追加の Q-018 と Q-019) の作成
     - ✅ 1.3. ユーザー回答の受付と記録 (Q-001 から Q-019)
@@ -37,7 +37,7 @@
     - ✅ 1.11. ユーザー回答の受付と記録 (Q-026 から Q-034) (すべて A。2026-12-16 08:18:35 JST 保存)
     - ✅ 1.12. 回答検証、簡易 ADR 反映、WBS 見直し (LADR-002、006、007、010 に反映)
     - ✅ 1.13. 最終仕様の仕上げで判明した名前 2 点の、版 8 の質問 ([Q-035](261215-char-array-size-discussion.md#q-035-elevated_processc-のパイプのバッファーの定数)、[Q-036](261215-char-array-size-discussion.md#q-036-struct-meta-sample-の読み取りの領域の定数)) の作成と回答の受付 (どちらも A。2026-12-16 08:31:58 JST 保存)
-    - 🔁️ 1.14. 4.2 の機械検査で見つかった、付録 A にない定数の名前 3 点の、版 10 の質問 ([Q-037](261215-char-array-size-discussion.md#q-037-porter-の設定項目の番号の-udp-受信バッファーの名前)、[Q-038](261215-char-array-size-discussion.md#q-038-struct-meta-のテストの書式の名前の定数)、[Q-039](261215-char-array-size-discussion.md#q-039-testfw-の端末の読み取りの領域の定数)) の作成と回答の受付
+    - ✅ 1.14. 4.2 の機械検査で見つかった、付録 A にない定数の名前 3 点の、版 10 の質問 ([Q-037](261215-char-array-size-discussion.md#q-037-porter-の設定項目の番号の-udp-受信バッファーの名前)、[Q-038](261215-char-array-size-discussion.md#q-038-struct-meta-のテストの書式の名前の定数)、[Q-039](261215-char-array-size-discussion.md#q-039-testfw-の端末の読み取りの領域の定数)) の作成と回答の受付 (すべて A。2026-12-16 10:46:08 JST 保存)
 - ✅ 2. 前提合意と残懸念の解消 (第 1 ゲート: 自動通過。Q-026 から Q-034 の解決後に再確認)
     - ✅ 2.1. 全論点の未解決事項・質問の解消確認
     - ✅ 2.2. 方針確定・簡易 ADR 一致確認・合意版記録
@@ -134,9 +134,9 @@
 | [Q-034](261215-char-array-size-discussion.md#q-034-testfw-の-mock-が写す-os-の引数の名前) | testfw の mock が写す OS の引数の名前 | 解決済み | [Q-001](261215-char-array-size-discussion.md#q-001-理想の規則の全体案) | LADR-006、LADR-007 |
 | [Q-035](261215-char-array-size-discussion.md#q-035-elevated_processc-のパイプのバッファーの定数) | elevated_process.c のパイプのバッファーの定数 | 解決済み | Q-030、Q-031 | LADR-002 |
 | [Q-036](261215-char-array-size-discussion.md#q-036-struct-meta-sample-の読み取りの領域の定数) | struct-meta-sample の読み取りの領域の定数 | 解決済み | Q-030、Q-031 | LADR-002 |
-| [Q-037](261215-char-array-size-discussion.md#q-037-porter-の設定項目の番号の-udp-受信バッファーの名前) | porter の設定項目の番号の UDP 受信バッファーの名前 | 未回答 | Q-035 | - |
-| [Q-038](261215-char-array-size-discussion.md#q-038-struct-meta-のテストの書式の名前の定数) | struct-meta のテストの書式の名前の定数 | 未回答 | Q-031 | - |
-| [Q-039](261215-char-array-size-discussion.md#q-039-testfw-の端末の読み取りの領域の定数) | testfw の端末の読み取りの領域の定数 | 未回答 | Q-036 | - |
+| [Q-037](261215-char-array-size-discussion.md#q-037-porter-の設定項目の番号の-udp-受信バッファーの名前) | porter の設定項目の番号の UDP 受信バッファーの名前 | 解決済み | Q-035 | LADR-002 |
+| [Q-038](261215-char-array-size-discussion.md#q-038-struct-meta-のテストの書式の名前の定数) | struct-meta のテストの書式の名前の定数 | 解決済み | Q-031 | LADR-002 |
+| [Q-039](261215-char-array-size-discussion.md#q-039-testfw-の端末の読み取りの領域の定数) | testfw の端末の読み取りの領域の定数 | 解決済み | Q-036 | LADR-002 |
 
 ## 対象成果物と合意版
 
@@ -169,6 +169,7 @@
 | 2026-12-16 10:15 | 4.2 の完了と版 10 の質問 | kiro-cli から機械検査のスクリプトとテストを受け取り、確認しました。変更前のツリーの検出件数と最終仕様の件数の差は、すべて理由が分かりました (別案件で増えた行と、仕様の収集コマンドの漏れ)。付録 A にない定数のうち、名前が一意に決まらない 3 点を版 10 の質問 (Q-037 から Q-039) にしました。回答を待つ間に 4.3 に進みます |
 | 2026-12-16 10:19 | 4.3 の実装と 4.4 の着手 | kiro-cli から `CPLAT_COUNTOF` を受け取り、`extern "C++"` で囲む修正を加えてコミットしました (cplat)。MSVC の確認が残るため 4.3 は要注意とし、4.4 に進みます |
 | 2026-12-16 10:26 | 4.4 の完了と 4.5 の着手 | Windows 側のセッションから変更前の出力を受け取り、4.4 を完了にしました。4.5 (cplat の非公開の定数と宣言の移行) を kiro-cli に委譲しました |
+| 2026-12-16 10:48 | 版 10 の回答の検証と最終仕様の改訂 | Q-037 から Q-039 はすべて A で、補足はありませんでした (2026-12-16 10:46:08 JST 保存)。解決済みとし、LADR-002 に加えました。第 1 ゲートを通過とし、版 11 を合意版にしました。Q-037 の例外の追加を規範とスクリプトに反映しました。最終仕様の例外の表と付録 A を改め、改訂部分の承認を依頼します |
 
 ## 反映と検証の記録
 
@@ -197,7 +198,7 @@
 - `GUID_TEXT_LENGTH` (`app/cplat/prod/libsrc/cplat/trace/backends/etw/trace_etw_session.c`) を `GUID_TEXT_LEN` に改めます。
 - `kPacketEstimateBytes` (`app/porter/test/src/libporter/potrFlowControlTest/potrFlowControlN1WidthTest.cc`) を `kPacketEstimateSize` に改めます。
 
-名前が一意に決まらない 5 個は Q-037 から Q-039 で確認します。
+名前が一意に決まらなかった 5 個は Q-037 から Q-039 で決まりました (すべて A)。`POTR_CONFIG_GFIELD_UDP_RECEIVE_BUFFER_SIZE` と `POTR_CONFIG_SFIELD_UDP_RECEIVE_BUFFER_SIZE` は規範の例外の表とスクリプトの許可の一覧に加え (テスト 51 件が成功)、`kBytes` などは `kBytesField` などに、`kReadBufferSize` は `kReadChunkSize` に改めます (4.10)。最終仕様の付録 A に「付録の作成の後に見つかった定数」の表を加えました。
 
 ### CPLAT_COUNTOF の追加 (WBS 4.3、2026-12-16 10:19)
 

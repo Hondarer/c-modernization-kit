@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 最終仕様 (design)
-最終更新日時: 2026-12-16 08:22:02 JST
+最終更新日時: 2026-12-16 10:48:05 JST
 最終更新エージェント: claude code (Fable 委譲) / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261215-char-array-size-overview.md`、`261215-char-array-size-discussion.md`、`261215-char-array-size-lightadr.md`
@@ -103,7 +103,7 @@ Table: 末尾の語の例外
 | 例外 | 理由 | 例 |
 | --- | --- | --- |
 | 分野の用語としての「ウィンドウ サイズ」 | 通信の分野で、パケットの個数を表す語として定着している | `POTR_DEFAULT_WINDOW_SIZE`、`POTR_MAX_WINDOW_SIZE`、`POTR_MIN_WINDOW_SIZE` |
-| OS が定めるバッファーの大きさ | ソケットやパイプのバッファーの大きさは、OS の用語が「バッファー サイズ」である | `POTR_DEFAULT_UDP_RECEIVE_BUFFER_SIZE`、`CPLAT_IPC_INTERNAL_PIPE_BUF_SIZE`、`TCPSERVER_PIPE_BUF_SIZE`、`CPLAT_ELEVATED_PIPE_IN_BUFFER_SIZE`、`CPLAT_ELEVATED_PIPE_OUT_BUFFER_SIZE` |
+| OS が定めるバッファーの大きさ | ソケットやパイプのバッファーの大きさは、OS の用語が「バッファー サイズ」である | `POTR_DEFAULT_UDP_RECEIVE_BUFFER_SIZE`、`POTR_CONFIG_GFIELD_UDP_RECEIVE_BUFFER_SIZE`、`POTR_CONFIG_SFIELD_UDP_RECEIVE_BUFFER_SIZE`、`CPLAT_IPC_INTERNAL_PIPE_BUF_SIZE`、`TCPSERVER_PIPE_BUF_SIZE`、`CPLAT_ELEVATED_PIPE_IN_BUFFER_SIZE`、`CPLAT_ELEVATED_PIPE_OUT_BUFFER_SIZE` |
 | OS のヘッダーにない定数を `#ifndef` で補う定義 | OS の定数の名前そのものである | `NAME_MAX` |
 | OS、標準ライブラリ、第三者のライブラリが定める名前 | 第一者が名前を決められない | `PATH_MAX`、`MAX_PATH`、`INET_ADDRSTRLEN` |
 | OS、標準ライブラリの宣言の写し | `framework/testfw` の mock は、OS や標準ライブラリの関数と同じシグネチャを持つ。引数の名前を OS の文書と同じにすると、期待値を書くときに引数を取り違えない | `mock_mmap` の `length`、`mock_send` の `len` |
@@ -940,11 +940,28 @@ Table: 例外として改名しない定数
 | `CPLAT_IPC_INTERNAL_PIPE_BUF_SIZE` | `65536U` | `app/cplat/prod/libsrc/cplat_ipc/ipc_transport_pipe_windows.c:32` | OS のパイプのバッファーの大きさ |
 | `POTR_DEFAULT_WINDOW_SIZE` | `64U` | `app/porter/prod/include/porter/porter_const.h:122` | ウィンドウ サイズ |
 | `POTR_DEFAULT_UDP_RECEIVE_BUFFER_SIZE` | `4194304U` | `app/porter/prod/include/porter/porter_const.h:144` | OS のソケットの受信バッファーの大きさ |
+| `POTR_CONFIG_GFIELD_UDP_RECEIVE_BUFFER_SIZE` | (列挙子) | `app/porter/prod/include_internal/porter/protocol/config_schema.h:84` | OS のソケットの受信バッファーの大きさを指す設定項目の番号 |
+| `POTR_CONFIG_SFIELD_UDP_RECEIVE_BUFFER_SIZE` | (列挙子) | `app/porter/prod/include_internal/porter/protocol/config_schema.h:123` | OS のソケットの受信バッファーの大きさを指す設定項目の番号 |
 | `POTR_MAX_WINDOW_SIZE` | `256U` | `app/porter/prod/include/porter/porter_const.h:179` | ウィンドウ サイズ |
 | `POTR_MIN_WINDOW_SIZE` | `2U` | `app/porter/prod/libsrc/porter/api/potr_service_open.c:57` | ウィンドウ サイズ |
 | `TCPSERVER_PIPE_BUF_SIZE` | `4096U` | `app/porter/prod/src/cmd/tech-sample/tcpServer/tcpServer_windows.c:82` | OS のパイプのバッファーの大きさ |
 
 `ARGPARSER_USAGE_SHORT_NAME_WIDTH` (`app/cplat/prod/libsrc/cplat/argparser/argparser.c:47`) は、表示の桁数を表す定数です。`_WIDTH` のまま改名しません。コメントの単位は [桁] と書きます。
+
+### 付録の作成の後に見つかった定数
+
+機械検査で見つかった、上の表にない定数です。
+
+Table: 付録の作成の後に見つかった定数の改名
+
+| 旧名 | 新名 | 定義場所 | 範囲 | 分類 |
+| --- | --- | --- | --- | --- |
+| `GUID_TEXT_LENGTH` | `GUID_TEXT_LEN` | `app/cplat/prod/libsrc/cplat/trace/backends/etw/trace_etw_session.c:42` | 非公開 | 長さ |
+| `kPacketEstimateBytes` | `kPacketEstimateSize` | `app/porter/test/src/libporter/potrFlowControlTest/potrFlowControlN1WidthTest.cc:65` | テスト | バイト列の大きさ |
+| `kBytes` | `kBytesField` | `app/struct-meta/test/src/bytesTest/bytesTest.cc:15` | テスト | 書式の記述子 (大きさではない) |
+| `kHexBytes` | `kHexBytesField` | `app/struct-meta/test/src/bytesTest/bytesTest.cc:17` | テスト | 書式の記述子 (大きさではない) |
+| `kScalarBytes` | `kScalarBytesField` | `app/struct-meta/test/src/bytesTest/bytesTest.cc:21` | テスト | 書式の記述子 (大きさではない) |
+| `kReadBufferSize` | `kReadChunkSize` | `framework/testfw/libsrc/test_com/consoleUtf8.cc:26` | テスト | バイト列 |
 
 ## 付録 B: 新設する定数と書き換える宣言
 

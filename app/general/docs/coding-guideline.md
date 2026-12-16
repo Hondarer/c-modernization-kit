@@ -1552,7 +1552,7 @@ Table: 末尾の語の例外
 | 例外 | 理由 | 例 |
 |---|---|---|
 | 分野の用語としての「ウィンドウ サイズ」 | 通信の分野で、パケットの個数を表す語として定着している | `POTR_DEFAULT_WINDOW_SIZE`、`POTR_MAX_WINDOW_SIZE`、`POTR_MIN_WINDOW_SIZE` |
-| OS が定めるバッファーの大きさ | ソケットやパイプのバッファーの大きさは、OS の用語が「バッファー サイズ」である | `POTR_DEFAULT_UDP_RECEIVE_BUFFER_SIZE`、`CPLAT_IPC_INTERNAL_PIPE_BUF_SIZE`、`TCPSERVER_PIPE_BUF_SIZE`、`CPLAT_ELEVATED_PIPE_IN_BUFFER_SIZE`、`CPLAT_ELEVATED_PIPE_OUT_BUFFER_SIZE` |
+| OS が定めるバッファーの大きさ | ソケットやパイプのバッファーの大きさは、OS の用語が「バッファー サイズ」である | `POTR_DEFAULT_UDP_RECEIVE_BUFFER_SIZE`、`POTR_CONFIG_GFIELD_UDP_RECEIVE_BUFFER_SIZE`、`POTR_CONFIG_SFIELD_UDP_RECEIVE_BUFFER_SIZE`、`CPLAT_IPC_INTERNAL_PIPE_BUF_SIZE`、`TCPSERVER_PIPE_BUF_SIZE`、`CPLAT_ELEVATED_PIPE_IN_BUFFER_SIZE`、`CPLAT_ELEVATED_PIPE_OUT_BUFFER_SIZE` |
 | OS のヘッダーにない定数を `#ifndef` で補う定義 | OS の定数の名前そのものである | `NAME_MAX` |
 | OS、標準ライブラリ、第三者のライブラリが定める名前 | 第一者が名前を決められない | `PATH_MAX`、`MAX_PATH`、`INET_ADDRSTRLEN` |
 | OS、標準ライブラリの宣言の写し | `framework/testfw` の mock は、OS や標準ライブラリの関数と同じシグネチャを持つ。引数の名前を OS の文書と同じにすると、期待値を書くときに引数を取り違えない | `mock_mmap` の `length`、`mock_send` の `len` |

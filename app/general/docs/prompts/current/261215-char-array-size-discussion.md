@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 検討用 Markdown (discussion)
-最終更新日時: 2026-12-16 10:15:48 JST
+最終更新日時: 2026-12-16 10:46:28 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261215-char-array-size-overview.md` (削除あり)
@@ -2358,7 +2358,7 @@ A (推奨) を選択されました。補足はありません。`SAMPLE_CAT_CHU
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -2376,12 +2376,19 @@ porter の設定項目の番号 `POTR_CONFIG_GFIELD_UDP_RECEIVE_BUFFER_SIZE` と
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) 例外の表と許可の一覧に加え、名前を変えない。
-- [ ] B: `_UDP_RECEIVE_SIZE` に改める。
-- [ ] C: その他
-- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+- ✅ A: (推奨) 例外の表と許可の一覧に加え、名前を変えない。
+- ➖ B: `_UDP_RECEIVE_SIZE` に改める。
+- ➖ C: その他
+- ➖ X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-16 10:46:08 JST (ファイルの最終保存日時)
+
+**Assessment**
+
+A (推奨) を選択されました。補足はありません。2 個の名前は変えず、規範の例外の表の「OS が定めるバッファーの大きさ」の行と、スクリプトの許可の一覧に加えます。決定は LADR-002 に記録します。
 
 **Recommendation**
 
@@ -2397,7 +2404,7 @@ porter の設定項目の番号 `POTR_CONFIG_GFIELD_UDP_RECEIVE_BUFFER_SIZE` と
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -2422,13 +2429,20 @@ struct-meta のテストで、末尾が `Bytes` の定数 `kBytes`、`kHexBytes`
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) `kBytesField` などに改める。
-- [ ] B: スクリプトの検出を整数型の定数に限る。
-- [ ] C: 例外の注記を書く。
-- [ ] D: その他
-- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+- ✅ A: (推奨) `kBytesField` などに改める。
+- ➖ B: スクリプトの検出を整数型の定数に限る。
+- ➖ C: 例外の注記を書く。
+- ➖ D: その他
+- ➖ X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-16 10:46:08 JST (ファイルの最終保存日時)
+
+**Assessment**
+
+A (推奨) を選択されました。補足はありません。`kBytesField`、`kHexBytesField`、`kScalarBytesField` に改めます。スクリプトは変えません。決定は LADR-002 に記録します。
 
 **Recommendation**
 
@@ -2444,7 +2458,7 @@ struct-meta のテストで、末尾が `Bytes` の定数 `kBytes`、`kHexBytes`
 
 **Status**
 
-未回答
+解決済み
 
 **Question**
 
@@ -2461,12 +2475,19 @@ struct-meta のテストで、末尾が `Bytes` の定数 `kBytes`、`kHexBytes`
 
 選択方式: 単一選択
 
-- [ ] A: (推奨) `kReadChunkSize` に改める。
-- [ ] B: `kReadSize` に改める。
-- [ ] C: その他
-- [ ] X: 意図不明 (詳細な質問内容に再生成すること)
+- ✅ A: (推奨) `kReadChunkSize` に改める。
+- ➖ B: `kReadSize` に改める。
+- ➖ C: その他
+- ➖ X: 意図不明 (詳細な質問内容に再生成すること)
 
 その他の回答 / 補足:
+
+回答者: Tetsuo Honda  
+回答日時: 2026-12-16 10:46:08 JST (ファイルの最終保存日時)
+
+**Assessment**
+
+A (推奨) を選択されました。補足はありません。`kReadChunkSize` に改めます。決定は LADR-002 に記録します。
 
 **Recommendation**
 

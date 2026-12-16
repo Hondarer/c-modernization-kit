@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 簡易 ADR (lightadr)
-最終更新日時: 2026-12-16 08:32:27 JST
+最終更新日時: 2026-12-16 10:48:05 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261215-char-array-size-overview.md`、`261215-char-array-size-discussion.md` (削除あり)
@@ -69,7 +69,7 @@
 
 上限と下限の語は単位の語の直前に置き (`_MAX_SIZE`、`_MIN_LEN`、`_MAX_WCHAR_COUNT`)、既定値は `_DEFAULT_MAX_SIZE` とします。バイト列の領域でも `_BUF_SIZE` と `_BUFFER_SIZE` を使わず、OS のバッファーを指す 3 件だけを例外として規範に挙げます。文字列以外の定数でも `_BYTES` を使わず、`_SIZE` に改めます。`_WIDTH` と `_width` は表示の桁数だけに使います。通信データの欄は `payload_size`、`POTR_PKT_SIZE_PAYLOAD_SIZE`、`POTR_PKT_OFF_PAYLOAD_SIZE`、`DTLS_RECORD_HDR_SIZE` とします。改名の一覧は最終仕様の付録 A のとおりとします。
 
-OS のバッファーの例外には、`elevated_process.c` のパイプのバッファーの 2 件 (`CPLAT_ELEVATED_PIPE_IN_BUFFER_SIZE`、`CPLAT_ELEVATED_PIPE_OUT_BUFFER_SIZE`) も含め、5 件とします。struct-meta-sample の読み取りの領域は `SAMPLE_CAT_CHUNK_SIZE` とします。
+OS のバッファーの例外には、`elevated_process.c` のパイプのバッファーの 2 件 (`CPLAT_ELEVATED_PIPE_IN_BUFFER_SIZE`、`CPLAT_ELEVATED_PIPE_OUT_BUFFER_SIZE`) と、porter の設定項目の番号の 2 件 (`POTR_CONFIG_GFIELD_UDP_RECEIVE_BUFFER_SIZE`、`POTR_CONFIG_SFIELD_UDP_RECEIVE_BUFFER_SIZE`) も含め、7 件とします。struct-meta-sample の読み取りの領域は `SAMPLE_CAT_CHUNK_SIZE`、testfw の端末の読み取りの領域は `kReadChunkSize` とします。struct-meta のテストの書式の記述子 `kBytes`、`kHexBytes`、`kScalarBytes` は、`kBytesField`、`kHexBytesField`、`kScalarBytesField` に改めます。
 
 ### 経緯
 
@@ -89,6 +89,9 @@ OS のバッファーの例外には、`elevated_process.c` のパイプのバ�
 | 2026-12-16 08:19 | [Q-032](261215-char-array-size-discussion.md#q-032-表示幅を表す-_width) | A (推奨) | なし | 決定に反映 |
 | 2026-12-16 08:32 | [Q-035](261215-char-array-size-discussion.md#q-035-elevated_processc-のパイプのバッファーの定数) | A (推奨) | なし | 決定に反映 |
 | 2026-12-16 08:32 | [Q-036](261215-char-array-size-discussion.md#q-036-struct-meta-sample-の読み取りの領域の定数) | A (推奨) | なし | 決定に反映 |
+| 2026-12-16 10:46 | [Q-037](261215-char-array-size-discussion.md#q-037-porter-の設定項目の番号の-udp-受信バッファーの名前) | A (推奨) | なし | 決定に反映 |
+| 2026-12-16 10:46 | [Q-038](261215-char-array-size-discussion.md#q-038-struct-meta-のテストの書式の名前の定数) | A (推奨) | なし | 決定に反映 |
+| 2026-12-16 10:46 | [Q-039](261215-char-array-size-discussion.md#q-039-testfw-の端末の読み取りの領域の定数) | A (推奨) | なし | 決定に反映 |
 
 ## LADR-003 ワイド文字と文字数
 
