@@ -87,13 +87,13 @@ static void on_shutdown_request(const cplat_shutdown_event *event, void *context
  *  @param[in]      request_data      要求ペイロード。
  *  @param[in]      request_size      要求ペイロード長 [byte]。
  *  @param[out]     response_buffer   応答ペイロードの格納先。
- *  @param[in]      response_capacity @p response_buffer の容量 [byte]。
+ *  @param[in]      response_size     @p response_buffer の容量 [byte]。
  *  @param[out]     response_size_out 書き込んだ応答ペイロード長 [byte] の格納先。
  *  @param[in]      user_context      登録時に渡した状態。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
 static int handle_parent_stop(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
-                              size_t response_capacity, size_t *response_size_out, void *user_context);
+                              size_t response_size, size_t *response_size_out, void *user_context);
 
 /**
  *  @brief          「子の起動」の要求を処理し、起動後の子の状態を返します。
@@ -101,13 +101,13 @@ static int handle_parent_stop(uint32_t method_id, const void *request_data, size
  *  @param[in]      request_data      要求ペイロード。
  *  @param[in]      request_size      要求ペイロード長 [byte]。
  *  @param[out]     response_buffer   応答ペイロードの格納先。
- *  @param[in]      response_capacity @p response_buffer の容量 [byte]。
+ *  @param[in]      response_size     @p response_buffer の容量 [byte]。
  *  @param[out]     response_size_out 書き込んだ応答ペイロード長 [byte] の格納先。
  *  @param[in]      user_context      登録時に渡した状態。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
 static int handle_child_start(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
-                              size_t response_capacity, size_t *response_size_out, void *user_context);
+                              size_t response_size, size_t *response_size_out, void *user_context);
 
 /**
  *  @brief          「子の終了」の要求を処理し、停止後の子の状態を返します。
@@ -115,13 +115,13 @@ static int handle_child_start(uint32_t method_id, const void *request_data, size
  *  @param[in]      request_data      要求ペイロード。
  *  @param[in]      request_size      要求ペイロード長 [byte]。
  *  @param[out]     response_buffer   応答ペイロードの格納先。
- *  @param[in]      response_capacity @p response_buffer の容量 [byte]。
+ *  @param[in]      response_size     @p response_buffer の容量 [byte]。
  *  @param[out]     response_size_out 書き込んだ応答ペイロード長 [byte] の格納先。
  *  @param[in]      user_context      登録時に渡した状態。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
 static int handle_child_stop(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
-                             size_t response_capacity, size_t *response_size_out, void *user_context);
+                             size_t response_size, size_t *response_size_out, void *user_context);
 
 /**
  *  @brief          「子の状態取得」の要求を処理し、子の状態を返します。
@@ -129,13 +129,13 @@ static int handle_child_stop(uint32_t method_id, const void *request_data, size_
  *  @param[in]      request_data      要求ペイロード。
  *  @param[in]      request_size      要求ペイロード長 [byte]。
  *  @param[out]     response_buffer   応答ペイロードの格納先。
- *  @param[in]      response_capacity @p response_buffer の容量 [byte]。
+ *  @param[in]      response_size     @p response_buffer の容量 [byte]。
  *  @param[out]     response_size_out 書き込んだ応答ペイロード長 [byte] の格納先。
  *  @param[in]      user_context      登録時に渡した状態。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
 static int handle_child_status(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
-                               size_t response_capacity, size_t *response_size_out, void *user_context);
+                               size_t response_size, size_t *response_size_out, void *user_context);
 
 /**
  *  @brief          一定間隔で、親が要求していない子の終了を検知して記録します。
@@ -483,7 +483,7 @@ static void on_shutdown_request(const cplat_shutdown_event *event, void *context
 /* Doxygen コメントは、宣言に記載 */
 
 static int handle_parent_stop(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
-                              size_t response_capacity, size_t *response_size_out, void *user_context)
+                              size_t response_size, size_t *response_size_out, void *user_context)
 {
     pos_parent_state *state = (pos_parent_state *)user_context;
 
@@ -491,7 +491,7 @@ static int handle_parent_stop(uint32_t method_id, const void *request_data, size
     (void)request_data;
     (void)request_size;
     (void)response_buffer;
-    (void)response_capacity;
+    (void)response_size;
     *response_size_out = 0U;
 
     stop_all_children(state);
@@ -507,7 +507,7 @@ static int handle_parent_stop(uint32_t method_id, const void *request_data, size
 /* Doxygen コメントは、宣言に記載 */
 
 static int handle_child_start(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
-                              size_t response_capacity, size_t *response_size_out, void *user_context)
+                              size_t response_size, size_t *response_size_out, void *user_context)
 {
     pos_parent_state *state = (pos_parent_state *)user_context;
     pos_child_status status;
@@ -522,7 +522,7 @@ static int handle_child_start(uint32_t method_id, const void *request_data, size
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
 
-    if (response_capacity < POS_ORCH_STATUS_PAYLOAD_SIZE)
+    if (response_size < POS_ORCH_STATUS_PAYLOAD_SIZE)
     {
         return CPLAT_ERR_BUFFER_TOO_SMALL;
     }
@@ -543,7 +543,7 @@ static int handle_child_start(uint32_t method_id, const void *request_data, size
 /* Doxygen コメントは、宣言に記載 */
 
 static int handle_child_stop(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
-                             size_t response_capacity, size_t *response_size_out, void *user_context)
+                             size_t response_size, size_t *response_size_out, void *user_context)
 {
     pos_parent_state *state = (pos_parent_state *)user_context;
     pos_child_status status;
@@ -558,7 +558,7 @@ static int handle_child_stop(uint32_t method_id, const void *request_data, size_
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
 
-    if (response_capacity < POS_ORCH_STATUS_PAYLOAD_SIZE)
+    if (response_size < POS_ORCH_STATUS_PAYLOAD_SIZE)
     {
         return CPLAT_ERR_BUFFER_TOO_SMALL;
     }
@@ -579,7 +579,7 @@ static int handle_child_stop(uint32_t method_id, const void *request_data, size_
 /* Doxygen コメントは、宣言に記載 */
 
 static int handle_child_status(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
-                               size_t response_capacity, size_t *response_size_out, void *user_context)
+                               size_t response_size, size_t *response_size_out, void *user_context)
 {
     pos_parent_state *state = (pos_parent_state *)user_context;
     pos_child_status status;
@@ -593,7 +593,7 @@ static int handle_child_status(uint32_t method_id, const void *request_data, siz
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
 
-    if (response_capacity < POS_ORCH_STATUS_PAYLOAD_SIZE)
+    if (response_size < POS_ORCH_STATUS_PAYLOAD_SIZE)
     {
         return CPLAT_ERR_BUFFER_TOO_SMALL;
     }

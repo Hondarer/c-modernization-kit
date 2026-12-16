@@ -51,13 +51,13 @@ typedef struct pos_bench_worker_arg
  *  @param[in]      request_data      要求ペイロード。
  *  @param[in]      request_size      要求ペイロード長 [byte]。
  *  @param[out]     response_buffer   応答ペイロードの格納先。
- *  @param[in]      response_capacity @p response_buffer の容量 [byte]。
+ *  @param[in]      response_size     @p response_buffer の容量 [byte]。
  *  @param[out]     response_size_out 書き込んだ応答ペイロード長 [byte] の格納先。
  *  @param[in]      user_context      登録時に渡した状態。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
 static int bench_echo_handler(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
-                              size_t response_capacity, size_t *response_size_out, void *user_context);
+                              size_t response_size, size_t *response_size_out, void *user_context);
 
 /**
  *  @brief          1 つの接続モードで計測を実行し、統計を標準出力へ出力します。
@@ -234,12 +234,12 @@ int main(int argc, char *argv[])
 /* Doxygen コメントは、宣言に記載 */
 
 static int bench_echo_handler(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
-                              size_t response_capacity, size_t *response_size_out, void *user_context)
+                              size_t response_size, size_t *response_size_out, void *user_context)
 {
     (void)method_id;
     (void)user_context;
 
-    if (request_size > response_capacity)
+    if (request_size > response_size)
     {
         *response_size_out = 0U;
         return CPLAT_ERR_BUFFER_TOO_SMALL;

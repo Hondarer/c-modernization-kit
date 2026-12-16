@@ -4762,7 +4762,7 @@ Table: Doxygen 方向タグで [in,out] を使用する例と理由
 | --- | --- |
 | `strcat` の `dest` | 内容を append、呼び出し元が後で文字列として読む |
 | `path_normalize` の `path` | in-place 編集、呼び出し元が後で読む |
-| `compress`/`crypto` の `dst_len` | 入力: バッファー サイズ / 出力: 必要サイズ |
+| `compress`/`crypto` の `dst_size` | 入力: バッファー サイズ / 出力: 必要サイズ |
 | `file_open` の `file` | 既存ハンドル状態を読んで再オープン判定 + 新規オープン結果を書き込む |
 
 物理的な mutex 取得や内部状態変更は `@par スレッド セーフ` で言及し、`[in/out]` には反映しません。

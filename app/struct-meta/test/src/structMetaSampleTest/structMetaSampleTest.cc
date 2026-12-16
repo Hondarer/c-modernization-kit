@@ -447,8 +447,8 @@ TEST(structMetaSampleTest, select_descriptor_reports_out_of_range_numbers_and_pr
                 return CPLAT_ERR_OUT_OF_MEMORY;
             }
 
-            line->length = text.size();
-            line->capacity = text.size() + 1U;
+            line->len = text.size();
+            line->size = text.size() + 1U;
             return CPLAT_OK;
         };
     };

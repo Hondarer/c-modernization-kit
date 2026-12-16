@@ -68,7 +68,7 @@ extern "C"
      *                                ハンドルを閉じるまで有効である必要があります。
      *                                同じ共有メモリを開くすべてのハンドルに、同じ排他を渡します。
      *  @param[in]      line_capacity 配布するフィルター オブジェクトの行数の上限。
-     *  @param[in]      line_width    配布するフィルター オブジェクトの行幅。
+     *  @param[in]      line_size     配布するフィルター オブジェクトの行幅。
      *  @param[out]     share_out     開いたハンドルの格納先。
      *  @return         成功時は `CPLAT_OK` を返します。
      *  @return         引数が不正な場合は `CPLAT_ERR_INVALID_ARGUMENT` を返します。
@@ -85,7 +85,7 @@ extern "C"
      *  共有メモリを開く処理と閉じる処理は、同時に呼び出さないことを呼び出し側で保証してください。
      */
     int sample_filter_share_open(const char *path, sample_filter_share_lock *lock, size_t line_capacity,
-                                 size_t line_width, sample_filter_share **share_out);
+                                 size_t line_size, sample_filter_share **share_out);
 
     /**
      *  @brief          共有メモリを閉じます。

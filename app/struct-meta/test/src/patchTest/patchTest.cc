@@ -63,8 +63,8 @@ void copy_line(cplat_line_buffer *dest, const std::string &line)
     cplat_line_buffer_dispose(dest);
     dest->data = cplat_strdup(line.c_str());
     ASSERT_NE(nullptr, dest->data); // [状態確認] - 入力文字列を複製できること。
-    dest->length = line.size();
-    dest->capacity = line.size() + 1U;
+    dest->len = line.size();
+    dest->size = line.size() + 1U;
     dest->lines_read = 1U;
 }
 // [サブ手順終了]

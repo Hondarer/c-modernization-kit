@@ -71,13 +71,13 @@ handler_mode current_mode()
 
 // 呼び出し回数を数え、子の識別情報に続けて要求をそのまま返す処理側の関数。
 int counting_handler(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
-                     size_t response_capacity, size_t *response_size_out, void *user_context)
+                     size_t response_size, size_t *response_size_out, void *user_context)
 {
     (void)method_id;
     (void)user_context;
     g_handler_calls.fetch_add(1);
 
-    if ((request_size + POS_ORCH_IDENTITY_PAYLOAD_SIZE) > response_capacity)
+    if ((request_size + POS_ORCH_IDENTITY_PAYLOAD_SIZE) > response_size)
     {
         *response_size_out = 0U;
         return CPLAT_ERR_BUFFER_TOO_SMALL;
@@ -98,7 +98,7 @@ int counting_handler(uint32_t method_id, const void *request_data, size_t reques
 
 // g_mode に従い、子 1 として子の識別情報と要求を返す、エコー バックの処理側の関数。
 int scripted_echo_handler(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
-                          size_t response_capacity, size_t *response_size_out, void *user_context)
+                          size_t response_size, size_t *response_size_out, void *user_context)
 {
     uint8_t *out = static_cast<uint8_t *>(response_buffer);
     const size_t extra = (current_mode() == handler_mode::oversized) ? 1U : 0U;
@@ -121,7 +121,7 @@ int scripted_echo_handler(uint32_t method_id, const void *request_data, size_t r
         return CPLAT_OK;
     }
 
-    if (need > response_capacity)
+    if (need > response_size)
     {
         return CPLAT_ERR_BUFFER_TOO_SMALL;
     }
@@ -145,7 +145,7 @@ int scripted_echo_handler(uint32_t method_id, const void *request_data, size_t r
 
 // g_mode に従い、要求の子 ID を記録して、子の状態を返す、親の処理側の関数。
 int scripted_parent_handler(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
-                            size_t response_capacity, size_t *response_size_out, void *user_context)
+                            size_t response_size, size_t *response_size_out, void *user_context)
 {
     uint8_t *out = static_cast<uint8_t *>(response_buffer);
     uint32_t child_id = 0U;
@@ -179,7 +179,7 @@ int scripted_parent_handler(uint32_t method_id, const void *request_data, size_t
         return CPLAT_OK;
     }
 
-    if (response_capacity < POS_ORCH_STATUS_PAYLOAD_SIZE)
+    if (response_size < POS_ORCH_STATUS_PAYLOAD_SIZE)
     {
         return CPLAT_ERR_BUFFER_TOO_SMALL;
     }

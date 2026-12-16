@@ -2049,7 +2049,7 @@ static void command_image(cplat_pinned_prompt *screen)
                                      "形式版: %u\n"
                                      "内容のハッシュ値: 0x%016llx\n",
                                      (const void *)s_draft_image, (unsigned long long)info.image_size,
-                                     (unsigned int)info.line_capacity, (unsigned int)info.line_width,
+                                     (unsigned int)info.line_capacity, (unsigned int)info.line_size,
                                      (unsigned int)info.line_count, (unsigned int)info.format_version,
                                      (unsigned long long)info.content_hash);
 

@@ -44,7 +44,7 @@ extern "C"
      *  @brief          条件式リストのファイルを読み込み、フィルター オブジェクトへコンパイルします。
      *  @param[in]      path                ファイルのパス (UTF-8)。
      *  @param[in]      line_capacity       フィルター オブジェクトの行数の上限。
-     *  @param[in]      line_width          フィルター オブジェクトの行幅。
+     *  @param[in]      line_size           フィルター オブジェクトの行幅。
      *  @param[out]     image               フィルター オブジェクトの格納先。失敗した場合は変更しません。
      *  @param[in]      image_size          @p image のバイト数。
      *  @param[out]     diagnostics         無効にした行の診断情報の格納先。ファイルの行の順に並びます。NULL を指定できます。
@@ -64,7 +64,7 @@ extern "C"
      *  @par            スレッド セーフ
      *  本関数はスレッド セーフです。
      */
-    int sample_filter_file_load(const char *path, size_t line_capacity, size_t line_width, void *image,
+    int sample_filter_file_load(const char *path, size_t line_capacity, size_t line_size, void *image,
                                 size_t image_size, cplat_string_catalog_filter_diagnostic *diagnostics,
                                 size_t diagnostic_capacity, sample_filter_file_result *result_out);
 

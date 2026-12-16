@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-17 02:19:28 JST
+最終更新日時: 2026-12-17 04:26:40 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261214-char-array-size-backlog.md` (BL-001)
@@ -54,8 +54,8 @@
     - ✅ 4.4. 変更前の配置の記録 (kiro-cli に委譲。`--trust-all-tools` で起動。Windows の出力は Windows 側のセッション)
     - ✅ 4.5. cplat の非公開の定数と宣言の移行 (kiro-cli に委譲。`--trust-all-tools` で起動)。Windows は CI 49737541896 の再実行で cplat が成功
     - ✅ 4.6. cplat の公開の定数の移行 (kiro-cli に委譲。`--trust-all-tools` で起動)。Windows は CI 49798069966 (root 65ae7aae) で成功
-    - 🔁️ 4.7. cplat の公開の引数と構造体のメンバーの移行 (kiro-cli に委譲。`--trust-all-tools` で起動。付録 C の `cplat/...` の行と関数名の 11 個。porter と struct-meta の行は 4.9 と 4.10 で行う) ← **CURRENT**
-    - ⏸️ 4.8. cplat の非公開の引数と構造体のメンバーの移行
+    - ⚠️ 4.7. cplat の公開の引数と構造体のメンバーの移行 (kiro-cli に委譲。`--trust-all-tools` で起動。付録 C の `cplat/...` の行と関数名の 11 個。porter と struct-meta の行は 4.9 と 4.10 で行う)。未確認: Windows 専用のソースのビルドとテスト (CI で確かめる)
+    - 🔁️ 4.8. cplat の非公開の引数と構造体のメンバーの移行 ← **CURRENT**
     - ⏸️ 4.9. porter の移行
     - ⏸️ 4.10. ルートの app と framework の移行
     - ⏸️ 4.11. `sizeof(a) / sizeof(a[0])` と容量の引数の移行
@@ -175,6 +175,7 @@
 | 2026-12-16 21:35 | 4.6 の実施 | kiro-cli が付録 A の公開の定数 28 個を改名し、`PLATFORM_PATH_WCHAR_COUNT` などの `wchar_t` 用の 3 個を新設しました。cplat 120、porter 17、ルート 20 のファイルを変えました。cplat の `make`、変更したテストのディレクトリ 33 か所 (958 件)、porter (1157 件)、override-sample、string-catalog-sample、struct-meta、process-orchestration-sample の `make test` が成功し、`.warn` は空でした。cplat の `array-size-name` は 215 件から 0 件になりました。レビューで、`CPLAT_DLLMAIN_SYSLOG_MESSAGE_SIZE` のコメント (末尾は改行で、終端 NUL は置かない) を直しました。CI 49737541896 の Windows の 1 回目は、cplat の ipcClientTest の 1 件が異常終了しました。4.5 の変更 (改名だけ) と関係がなく、直前の CI で成功していたため、一過性と判断して再実行しました |
 | 2026-12-17 00:22 | 4.5 の完了 | CI 49737541896 の Windows のジョブの再実行で、cplat のテスト (Windows 専用のソースと追加したテストを含む) が成功しました。ipcClientTest の異常終了は再発せず、一過性でした。失敗は porter の通信記録のテスト 3 件だけで、root 65ae7aae で修正済みです |
 | 2026-12-17 02:19 | 4.6 の完了 | CI 49798069966 (root 65ae7aae) が Windows を含めてすべて成功しました。注釈は GitHub Pages の大きさの警告 (既知) だけで、警告のまとめのアーティファクトはありません |
+| 2026-12-17 04:26 | 4.7 の実施 | kiro-cli が付録 C の cplat の行 (引数とメンバー) と、`cplat_hashtable_*_with_key_length` の 11 関数の `*_with_key_size` への改名を行いました。cplat 149、porter 10、ルート 15 のファイルを変えました。cplat の `make`、テスト ディレクトリ 20 か所 (exportTest を含む)、porter、process-orchestration-sample、string-catalog-sample、struct-meta の `make test` が成功し、`.warn` は空でした。公開ヘッダーの `param-suffix` は 25 件から 0 件になりました。レビューで、改名で崩れた `@param` の説明の桁を元の桁に戻しました (コメントだけ)。Windows は CI で確かめます。4.8 に着手しました |
 
 ## 反映と検証の記録
 

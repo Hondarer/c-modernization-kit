@@ -35,7 +35,7 @@ struct sample_filter_share
     source_lock_context writer_lock;    /**< 公開で使う排他。取得できるまで待つ。 */
     source_lock_context reader_lock;    /**< 取り込みで使う排他。待ち時間に上限を設ける。 */
     uint32_t line_capacity;             /**< 行数の上限。 */
-    uint32_t line_width;                /**< 行幅。 */
+    uint32_t line_size;                 /**< 行幅。 */
 };
 
 /** cplat が公開と取り込みの間に、排他を取得するために呼び出します。 */
@@ -67,7 +67,7 @@ int sample_filter_share_to_result(const sample_filter_share_region_result result
 /* Doxygen コメントは、宣言に記載 */
 
 int sample_filter_share_open(const char *path, sample_filter_share_lock *lock, const size_t line_capacity,
-                             const size_t line_width, sample_filter_share **share_out)
+                             const size_t line_size, sample_filter_share **share_out)
 {
     sample_filter_share *share;
     int ret;
@@ -75,8 +75,8 @@ int sample_filter_share_open(const char *path, sample_filter_share_lock *lock, c
 
     if ((path == NULL) || (lock == NULL) || (share_out == NULL) || (line_capacity == 0U) ||
         (line_capacity > CPLAT_STRING_CATALOG_FILTER_LINE_MAX) ||
-        (line_width < CPLAT_STRING_CATALOG_FILTER_LINE_MIN_SIZE) ||
-        (line_width > CPLAT_STRING_CATALOG_FILTER_LINE_MAX_SIZE))
+        (line_size < CPLAT_STRING_CATALOG_FILTER_LINE_MIN_SIZE) ||
+        (line_size > CPLAT_STRING_CATALOG_FILTER_LINE_MAX_SIZE))
     {
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
@@ -95,8 +95,8 @@ int sample_filter_share_open(const char *path, sample_filter_share_lock *lock, c
     share->reader_lock.lock = lock;
     share->reader_lock.timeout_ms = SAMPLE_FILTER_SHARE_READER_TIMEOUT_MS;
     share->line_capacity = (uint32_t)line_capacity;
-    share->line_width = (uint32_t)line_width;
-    share->source_size = CPLAT_STRING_CATALOG_FILTER_SOURCE_SIZE(line_capacity, line_width);
+    share->line_size = (uint32_t)line_size;
+    share->source_size = CPLAT_STRING_CATALOG_FILTER_SOURCE_SIZE(line_capacity, line_size);
 
     /*
      * 複数のプロセスが同時に作成しないよう、排他の下で開く。新しく作成した領域は 0 で埋まり、
@@ -159,7 +159,7 @@ int sample_filter_share_publish(sample_filter_share *share, const void *image, c
 
     /* 読み取り側のスロットが受け付ける形だけを公開する。異なる形を公開すると、どの読み取り側も取り込めないため。 */
     ret = cplat_string_catalog_filter_get_info(image, image_size, &info);
-    if ((ret != CPLAT_OK) || (info.line_capacity != share->line_capacity) || (info.line_width != share->line_width))
+    if ((ret != CPLAT_OK) || (info.line_capacity != share->line_capacity) || (info.line_size != share->line_size))
     {
         return CPLAT_ERR_CORRUPT_DESCRIPTOR;
     }
