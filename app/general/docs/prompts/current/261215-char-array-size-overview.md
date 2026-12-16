@@ -53,7 +53,7 @@
     - ⚠️ 4.3. `CPLAT_COUNTOF` の追加 (kiro-cli に委譲。`--trust-all-tools` で起動)。未確認: MSVC の C++ でポインターを渡すとコンパイル エラーになること、MSVC でのビルドとテスト (4.14 で確かめる)
     - ✅ 4.4. 変更前の配置の記録 (kiro-cli に委譲。`--trust-all-tools` で起動。Windows の出力は Windows 側のセッション)
     - ⚠️ 4.5. cplat の非公開の定数と宣言の移行 (kiro-cli に委譲。`--trust-all-tools` で起動)。未確認: Windows 専用のソース (`session_windows.c` など) と追加したテスト `token_from_id_accepts_session_id_of_max_length` のビルドとテスト (CI の Windows のジョブで確かめる)
-    - 🔁️ 4.6. cplat の公開の定数の移行 ← **CURRENT**
+    - 🔁️ 4.6. cplat の公開の定数の移行 (kiro-cli に委譲。`--trust-all-tools` で起動) ← **CURRENT**
     - ⏸️ 4.7. cplat の公開の引数と構造体のメンバーの移行
     - ⏸️ 4.8. cplat の非公開の引数と構造体のメンバーの移行
     - ⏸️ 4.9. porter の移行
