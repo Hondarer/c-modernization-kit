@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-17 21:45:16 JST
+最終更新日時: 2026-12-17 21:50:46 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: なし (`261211-ci-windows-job-time` の実施後に CI で判明した事象)
@@ -15,30 +15,31 @@
 
 検討 ID: 261217-ci-windows-job-limit
 
-検討用 Markdown の版: 3
+検討用 Markdown の版: 4
 
-状態: 検討中 (分割の前の調査で Q-005 と Q-006 を追加)
+状態: 最終仕様の作成中 (分割の前の測定)
 
 ## 作業 WBS と進捗管理
 
 凡例: ⏸️ 未着手、🔁️ 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる末端項目の末尾に `← **CURRENT**` を付けます。
 
-- 🔁️ 1. 検討用 Markdown のための情報収集と質問の実施
+- ✅ 1. 検討用 Markdown のための情報収集と質問の実施
     - ✅ 1.1. 前提条件と要求事項の調査 (直近 30 回の Windows のジョブの所要時間、ステップと単位ごとの内訳、ランナーの CPU とメモリ)
     - ✅ 1.2. 課題・論点の抽出と確認項目 ([Q-001](261217-ci-windows-job-limit-discussion.md#q-001-既存の案件との関係) から [Q-004](261217-ci-windows-job-limit-discussion.md#q-004-目標の時間)) の作成
     - ✅ 1.3. ユーザー回答の受付と記録 (版 1 の Q-001 から Q-004)
     - ✅ 1.4. 回答検証、簡易 ADR (`lightadr.md`) 反映 (LADR-001 から LADR-004)、WBS 見直し (版 2。分割の前の測定を 3.1 に追加)
-    - 🔁️ 1.5. ユーザー回答の受付と記録 (版 3。分割の前の調査で分かった事実による [Q-005](261217-ci-windows-job-limit-discussion.md#q-005-linux-のジョブの扱い) と [Q-006](261217-ci-windows-job-limit-discussion.md#q-006-分け方)) ← **CURRENT**
-    - ⏸️ 1.6. 回答検証、簡易 ADR 反映、WBS 見直し
-- 🔁️ 2. 前提合意と残懸念の解消 (第 1 ゲート: 自動通過)
+    - ✅ 1.5. ユーザー回答の受付と記録 (版 3。分割の前の調査で分かった事実による [Q-005](261217-ci-windows-job-limit-discussion.md#q-005-linux-のジョブの扱い) と [Q-006](261217-ci-windows-job-limit-discussion.md#q-006-分け方))
+    - ✅ 1.6. 回答検証、簡易 ADR 反映、WBS 見直し (版 4)
+- ✅ 2. 前提合意と残懸念の解消 (第 1 ゲート: 自動通過)
     - ✅ 2.1. 全論点の未解決事項・質問の解消確認
     - ✅ 2.2. 方針確定・簡易 ADR 一致確認・合意版記録
-    - ⏸️ 2.3. Q-005 と Q-006 の解決後の残懸念の再確認と合意版の記録
+    - ✅ 2.3. Q-005 と Q-006 の解決後の残懸念の再確認と合意版の記録
 - 🔁️ 3. 最終仕様 (`design.md`) の作成と承認の受付 (第 2 ゲート)
     - 🔁️ 3.1. 分割の前の調査と測定 (LADR-003)
         - ✅ 3.1.1. 分け方の候補と、ジョブの間で受け渡すファイルの洗い出し (app の依存、後段のジョブの make が受け取ったライブラリを作り直さない条件。kiro-cli に委譲。`--trust-all-tools` で起動)。分け方の 3 案、受け渡すディレクトリ、後段のジョブは受け取った app を make しないことを確認
         - ⏸️ 3.1.2. 受け渡すファイルの量の測定 (Windows のセッションのビルド後のツリー。char 配列の容量の案件の 4.14 の再実行で全体をビルドした後に依頼)
-        - ⏸️ 3.1.3. 受け渡しの時間の測定 (CI。測定用のワークフローの実行)
+        - 🔁️ 3.1.3. 受け渡しの時間の測定 (CI。測定用のワークフローの実行) ← **CURRENT**
+        - ✅ 3.1.4. cplat-lib のジョブが base のジョブを待つ必要の確認 (cplat の mock のライブラリは静的ライブラリで testfw のライブラリをリンクしないが、cplat のビルドに openssl のビルドが生成するヘッダーが要るため、base を待つ)
     - ⏸️ 3.2. 最終仕様 (`261217-ci-windows-job-limit-design.md`) の作成
     - ⏸️ 3.3. 受入条件と整合性の確認
     - ⏸️ 3.4. 最終仕様の承認の受付 (第 2 ゲート)
@@ -57,7 +58,7 @@
 
 対象成果物: 未確定 (候補は `.github/workflows/ci.yml` と、ワークスペース作業ガイドの CI の節)
 
-今回の対象範囲: CI の Windows のジョブを、GitHub Actions のジョブの上限 (360 分) に余裕をもって収めること。方式はジョブの分割です (LADR-002)。
+今回の対象範囲: CI の Windows のジョブと Linux のジョブ (ol8、ol9、ol10。LADR-005) を、GitHub Actions のジョブの上限 (360 分) に余裕をもって収めること。方式はジョブの分割です (LADR-002)。
 
 書き込み可能な検討文書: この文書、検討用 Markdown (`discussion.md`)、簡易 ADR (`lightadr.md`)、残課題一覧 (`backlog.md`)
 
@@ -72,7 +73,7 @@
 | 観点 | 状態 | 根拠・関連 Q |
 | --- | --- | --- |
 | 目的・利用者 | 確認済み | main への push の CI が、Windows のジョブの上限で取り消されないこと |
-| 範囲・境界 | 未解決 | Linux のジョブの扱いは [Q-005](261217-ci-windows-job-limit-discussion.md#q-005-linux-のジョブの扱い)、分け方は [Q-006](261217-ci-windows-job-limit-discussion.md#q-006-分け方) で確認中。[Q-001](261217-ci-windows-job-limit-discussion.md#q-001-既存の案件との関係)、[Q-002](261217-ci-windows-job-limit-discussion.md#q-002-対策の方式) |
+| 範囲・境界 | 確認済み | [Q-001](261217-ci-windows-job-limit-discussion.md#q-001-既存の案件との関係)、[Q-002](261217-ci-windows-job-limit-discussion.md#q-002-対策の方式) |
 | 入力・根拠 | 確認済み | 直近 30 回の実行の所要時間と、2 回の実行のステップの内訳 |
 | 整合性・依存関係 | 確認済み | [Q-001](261217-ci-windows-job-limit-discussion.md#q-001-既存の案件との関係) |
 | 実現性・例外 | 確認済み | [Q-003](261217-ci-windows-job-limit-discussion.md#q-003-分割の前の測定) |
@@ -86,20 +87,20 @@
 | [Q-002](261217-ci-windows-job-limit-discussion.md#q-002-対策の方式) | 対策の方式 | 解決済み | Q-001 | [LADR-002](261217-ci-windows-job-limit-lightadr.md#ladr-002-対策の方式) |
 | [Q-003](261217-ci-windows-job-limit-discussion.md#q-003-分割の前の測定) | 分割の前の測定 | 解決済み | Q-002 | [LADR-003](261217-ci-windows-job-limit-lightadr.md#ladr-003-分割の前の測定) |
 | [Q-004](261217-ci-windows-job-limit-discussion.md#q-004-目標の時間) | 目標の時間 | 解決済み | Q-002 | [LADR-004](261217-ci-windows-job-limit-lightadr.md#ladr-004-目標の時間) |
-| [Q-005](261217-ci-windows-job-limit-discussion.md#q-005-linux-のジョブの扱い) | Linux のジョブの扱い | 未回答 | Q-002、Q-004 | 未反映 |
-| [Q-006](261217-ci-windows-job-limit-discussion.md#q-006-分け方) | 分け方 | 未回答 | Q-002、Q-003、Q-005 | 未反映 |
+| [Q-005](261217-ci-windows-job-limit-discussion.md#q-005-linux-のジョブの扱い) | Linux のジョブの扱い | 解決済み | Q-002、Q-004 | [LADR-005](261217-ci-windows-job-limit-lightadr.md#ladr-005-linux-のジョブの扱い) |
+| [Q-006](261217-ci-windows-job-limit-discussion.md#q-006-分け方) | 分け方 | 解決済み | Q-002、Q-003、Q-005 | [LADR-006](261217-ci-windows-job-limit-lightadr.md#ladr-006-分け方) |
 
 ## 対象成果物と合意版
 
 最終仕様の設計書: `261217-ci-windows-job-limit-design.md`
 
-検討用 Markdown の合意版 (第 1 ゲート): 版 2 (2026-12-17。Q-001 から Q-004 がすべて解決済み)
+検討用 Markdown の合意版 (第 1 ゲート): 版 4 (2026-12-17。Q-001 から Q-006 がすべて解決済み)
 
 最終仕様の合意版 (第 2 ゲート): 未承認
 
 更新予定の成果物: `.github/workflows/ci.yml` の Windows のジョブ、ワークスペース作業ガイドの CI の節
 
-受入条件: 分割の後の各ジョブが 240 分以下であることを、変更後の 3 回の実行のすべてで満たす (LADR-004)
+受入条件: Windows と Linux の分割の後の各ジョブが 240 分以下であることを、変更後の 3 回の実行のすべてで満たす (LADR-004、LADR-005)
 
 ## 経緯
 
@@ -108,6 +109,7 @@
 | 2026-12-17 21:15 | 案件の開始 | 全体管理文書と検討用 Markdown (版 1、Q-001 から Q-004) を作成 |
 | 2026-12-17 21:29 | 版 1 の回答の反映と第 1 ゲートの通過 | Q-001 から Q-004 の回答を反映し (版 2)、簡易 ADR (LADR-001 から LADR-004) と残課題一覧 (BL-001) を作成しました。`261211-ci-windows-job-time` の残課題一覧に BL-003 を記録しました。6 観点を確認済みとし、第 1 ゲートを自動通過しました。最終仕様の前の調査と測定 (3.1) に着手しました |
 | 2026-12-17 21:45 | 分割の前の調査 (3.1.1) の完了と Q-005、Q-006 の追加 | kiro-cli の調査で、分け方の 3 案と受け渡すファイル、後段のジョブの make の条件が分かりました。Linux のジョブも上限に近い (ol8 で 353 分) ことが分かったため、Q-005 と Q-006 を追加しました (版 3) |
+| 2026-12-17 21:50 | 版 3 の回答の反映と第 1 ゲートの再通過 | Q-005 と Q-006 の回答 (A) を反映し (版 4)、簡易 ADR に LADR-005 と LADR-006 を追加しました。範囲に Linux のジョブを加え、5 ジョブに分けます。cplat-lib が base を待つ必要を確かめました (3.1.4)。受け渡しの時間の測定 (3.1.3) に着手しました |
 
 ## 反映と検証の記録
 

@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 簡易 ADR (lightadr)
-最終更新日時: 2026-12-17 21:28:04 JST
+最終更新日時: 2026-12-17 21:50:46 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261217-ci-windows-job-limit-overview.md`、`261217-ci-windows-job-limit-discussion.md` (削除あり)
@@ -20,6 +20,8 @@
 | [LADR-002](#ladr-002-対策の方式) | 対策の方式 | 2026-12-17 | [Q-002](261217-ci-windows-job-limit-discussion.md#q-002-対策の方式) |
 | [LADR-003](#ladr-003-分割の前の測定) | 分割の前の測定 | 2026-12-17 | [Q-003](261217-ci-windows-job-limit-discussion.md#q-003-分割の前の測定) |
 | [LADR-004](#ladr-004-目標の時間) | 目標の時間 | 2026-12-17 | [Q-004](261217-ci-windows-job-limit-discussion.md#q-004-目標の時間) |
+| [LADR-005](#ladr-005-linux-のジョブの扱い) | Linux のジョブの扱い | 2026-12-17 | [Q-005](261217-ci-windows-job-limit-discussion.md#q-005-linux-のジョブの扱い) |
+| [LADR-006](#ladr-006-分け方) | 分け方 | 2026-12-17 | [Q-006](261217-ci-windows-job-limit-discussion.md#q-006-分け方) |
 
 ## LADR-001 既存の案件との関係
 
@@ -116,3 +118,52 @@ Windows のジョブを複数のジョブに分けます。分け方は最終仕
 | 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
 | --- | --- | --- | --- | --- |
 | 2026-12-17 21:25 | [Q-004](261217-ci-windows-job-limit-discussion.md#q-004-目標の時間) | A: 各ジョブ 240 分以下 | なし | 新規に決定 |
+
+## LADR-005 Linux のジョブの扱い
+
+決定者: Tetsuo Honda  
+最終更新日: 2026-12-17
+
+### 背景と課題
+
+分割の前の調査で、Linux のジョブも上限に近いことが分かりました。この案件の範囲に加えるかを決める必要がありました。
+
+### 得られた事実
+
+- 直近 14 回の push の実行で、Linux のジョブは ol8 で 353 分と 340 分、ol9 で 317 分と 313 分でした。
+- Linux のジョブは、ビルドとテストの構成が Windows と同じです (ルートの `make` と `make quicktest`)。
+
+### 決定
+
+この案件の範囲に Linux のジョブ (ol8、ol9、ol10) を加え、Windows と同じ分け方と目標 (各ジョブ 240 分以下、変更後の 3 回のすべて) を使います。
+
+### 経緯
+
+| 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
+| --- | --- | --- | --- | --- |
+| 2026-12-17 21:49 | [Q-005](261217-ci-windows-job-limit-discussion.md#q-005-linux-のジョブの扱い) | A: 範囲に加え、Windows と同じ分け方と目標を使う | なし | 新規に決定 |
+
+## LADR-006 分け方
+
+決定者: Tetsuo Honda  
+最終更新日: 2026-12-17
+
+### 背景と課題
+
+ジョブの分け方を決める必要がありました。
+
+### 得られた事実
+
+- 実行 49966541317 の Windows の Build は、testfw 28 分、openssl 10 分、cplat 98 分 (prod 1 分、mock のライブラリ約 33 分、テストの実行ファイル約 65 分)、porter 74 分の順に、ほぼ直列に進みます。
+- すべての app が cplat に依存し、porter に依存する app はありません。porter のテストは cplat の mock のライブラリをリンクします。
+- 受け取った成果物を後段のジョブで再び make すると、テストのソースの複製の記録が一致せず、テスト全体を作り直します。
+
+### 決定
+
+ジョブを 5 つに分けます。base (testfw と、依存のない app)、cplat-lib (cplat の prod と mock のライブラリ)、cplat-test (cplat のテストの実行ファイルのビルドと実行)、porter ほか (porter と、cplat に依存するほかの app)、script (スクリプトのテスト) です。後段のジョブは、受け取った app を make せず、自分の担当の app だけを make します。
+
+### 経緯
+
+| 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
+| --- | --- | --- | --- | --- |
+| 2026-12-17 21:49 | [Q-006](261217-ci-windows-job-limit-discussion.md#q-006-分け方) | A: 案 B の 5 ジョブ | なし | 新規に決定 |
