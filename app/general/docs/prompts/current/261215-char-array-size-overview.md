@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-18 00:17:47 JST
+最終更新日時: 2026-12-18 01:05:02 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261214-char-array-size-backlog.md` (BL-001)
@@ -50,15 +50,15 @@
 - 🔁️ 4. 承認された最終仕様に従った作業の実施 (内容は最終仕様の「作業 WBS の案」のとおり。ユーザーの指示により、実施中のほかの作業 (porter の通信記録の 4.4 と 4.5 など) の完了後に着手する。付録の行番号は着手時に集め直す)
     - ✅ 4.1. 規範の改定 (kiro-cli に委譲。安全性のオプション `--trust-all-tools` を解除して起動)
     - ✅ 4.2. 機械検査の追加 (kiro-cli に委譲。`--trust-all-tools` で起動)
-    - ⚠️ 4.3. `CPLAT_COUNTOF` の追加 (kiro-cli に委譲。`--trust-all-tools` で起動)。MSVC の C++ でポインターを渡すとコンパイル エラーになることは確認済み (4.14)。未確認: MSVC でのビルドとテスト (4.14 で確かめる)
+    - ✅ 4.3. `CPLAT_COUNTOF` の追加 (kiro-cli に委譲。`--trust-all-tools` で起動)。MSVC のビルドとテストは CI 50029481440 で成功
     - ✅ 4.4. 変更前の配置の記録 (kiro-cli に委譲。`--trust-all-tools` で起動。Windows の出力は Windows 側のセッション)
     - ✅ 4.5. cplat の非公開の定数と宣言の移行 (kiro-cli に委譲。`--trust-all-tools` で起動)。Windows は CI 49737541896 の再実行で cplat が成功
     - ✅ 4.6. cplat の公開の定数の移行 (kiro-cli に委譲。`--trust-all-tools` で起動)。Windows は CI 49798069966 (root 65ae7aae) で成功
     - ✅ 4.7. cplat の公開の引数と構造体のメンバーの移行 (kiro-cli に委譲。`--trust-all-tools` で起動。付録 C の `cplat/...` の行と関数名の 11 個。porter と struct-meta の行は 4.9 と 4.10 で行う)。Windows は CI 49884458705 (root 31af4737) で成功
     - ✅ 4.8. cplat の非公開の引数と構造体のメンバーの移行 (kiro-cli に委譲。`--trust-all-tools` で起動)
     - ✅ 4.9. porter の移行 (kiro-cli に委譲。`--trust-all-tools` で起動)
-    - ⚠️ 4.10. ルートの app と framework の移行 (kiro-cli に委譲。`--trust-all-tools` で起動)。未確認: Windows 専用のソースのビルドとテスト (4.11 の後の CI で確かめる)
-    - ⚠️ 4.11. `sizeof(a) / sizeof(a[0])` と容量の引数の移行 (kiro-cli に委譲。`--trust-all-tools` で起動。機械検査をワークスペース全体で 0 件にする)。未確認: Windows 専用のソースのビルドとテスト、4.10 の Windows (CI で確かめる)
+    - ✅ 4.10. ルートの app と framework の移行 (kiro-cli に委譲。`--trust-all-tools` で起動)。Windows は CI 50029481440 で成功
+    - ✅ 4.11. `sizeof(a) / sizeof(a[0])` と容量の引数の移行 (kiro-cli に委譲。`--trust-all-tools` で起動。機械検査をワークスペース全体で 0 件にする)。Windows は CI 50029481440 で成功
     - ✅ 4.12. 文書の更新 (kiro-cli に委譲。`--trust-all-tools` で起動)
     - ✅ 4.13. 全体の検証 (WSL)
     - 🔁️ 4.14. 全体の検証 (Windows。Windows 側のセッションに依頼。WSL の 4.13 の完了後に cplat から再実行) ← **CURRENT**
@@ -188,6 +188,7 @@
 | 2026-12-17 19:37 | 4.13 と 4.14 の着手 | ユーザーが全体の検証の実施を承認しました。WSL で、変更した app (framework/testfw、cplat、porter、string-catalog-sample、struct-meta、override-sample、process-orchestration-sample) の `make` と `make test` を直列で始めました。Windows 側のセッションに 4.14 を依頼しました。A-2 (機械検査の終了コード 0、例外の注記はすべて理由付き)、A-8 (検査のテスト 51 件成功) を確かめました。A-4 は、Linux (GCC) と Windows (MSVC、ルート 02eb9757) の両方で、変更前と変更後の出力 51 行が一致しました。A-7 の MSVC の C++ は、配列で `count=5`、ポインターでコンパイル エラー (C2672) でした。最初の指示に `/utf-8` がなく、日本語のコメントの読み違えで 2 回ともエラーになったため、`/utf-8` を加えて再実行した結果です |
 | 2026-12-17 20:24 | 4.14 の中断 | Windows 側のセッションで、framework/testfw (16 件) と process-orchestration-sample (37 件) は成功しました。cplat の mock_cplat の 57 ファイルが、MSVC の仮想メモリの不足 (C3859、C1076) でコンパイルできませんでした。後続の 4 つの app は、古い libmock_cplat とリンクしたため `*_with_key_size` の 11 件が未解決になりました。同じマシンの WSL で 4.13 の全体テストが動いており、メモリを取り合ったと判断しました。WSL の 4.13 の完了後に、cplat から override-sample までを再実行します。内容のある `.warn` はありません |
 | 2026-12-18 00:17 | 4.13 の完了と 4.14 の再依頼 | WSL で、framework/testfw (275 秒)、cplat (11401 秒)、porter (4460 秒)、string-catalog-sample、struct-meta、override-sample、process-orchestration-sample の `make` と `make test` がすべて終了コード 0 で、内容のある `.warn` はありませんでした。Windows 側のセッションに、cplat から override-sample までの直列の再実行を依頼しました |
+| 2026-12-18 01:05 | 4.11 の CI の成功 | CI 50029481440 (ルート 9482ce10) で、Windows と Linux (ol8、ol9、ol10) のビルドとテスト、文書、生成物の検証がすべて成功しました。`*-warns` のアーティファクトはなく、注釈は GitHub Pages のアーティファクトが 1 GB を超える既知の警告だけです (cplat の scan-fields の案件で記録済み)。4.3、4.10、4.11 の未確認事項が解消したため、完了にしました |
 
 ## 反映と検証の記録
 
