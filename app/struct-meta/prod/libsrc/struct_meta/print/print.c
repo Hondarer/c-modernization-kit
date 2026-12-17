@@ -213,7 +213,7 @@ static int print_element(const struct_meta_field *field, const unsigned char *el
     }
 
     {
-        char current[STRUCT_META_SCALAR_TEXT_BYTES];
+        char current[STRUCT_META_SCALAR_TEXT_SIZE];
         int ret = format_scalar_value(field->kind, elem_ptr, field->element_size, current, sizeof(current));
         if (ret != CPLAT_OK)
         {

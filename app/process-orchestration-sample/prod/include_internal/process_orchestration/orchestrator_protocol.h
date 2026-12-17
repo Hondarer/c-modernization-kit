@@ -43,10 +43,10 @@ extern "C"
     uint32_t pos_orch_decode_u32(const uint8_t in[4]);
 
     void pos_orch_encode_status(const pos_child_status *status, uint8_t out[POS_ORCH_STATUS_PAYLOAD_SIZE]);
-    int pos_orch_decode_status(const uint8_t *in, size_t len, pos_child_status *status_out);
+    int pos_orch_decode_status(const uint8_t *in, size_t in_size, pos_child_status *status_out);
 
     void pos_orch_encode_identity(uint32_t child_id, uint32_t child_pid, uint8_t out[POS_ORCH_IDENTITY_PAYLOAD_SIZE]);
-    int pos_orch_decode_identity(const uint8_t *in, size_t len, uint32_t *child_id_out, uint32_t *child_pid_out);
+    int pos_orch_decode_identity(const uint8_t *in, size_t in_size, uint32_t *child_id_out, uint32_t *child_pid_out);
 
 #ifdef __cplusplus
 }

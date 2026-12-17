@@ -42,7 +42,7 @@ extern "C"
     /**
      *  @brief          メモリ上のヘッダー内容を構文解析し、AST を返します。
      *  @param[in]      text            解析対象の内容。NULL を渡してはなりません。
-     *  @param[in]      length          @p text のバイト数。
+     *  @param[in]      text_len        @p text のバイト数。
      *  @param[out]     structs_out     AST の格納先。NULL を渡してはなりません。
      *  @param[out]     diagnostic_out  診断の格納先。NULL を渡せます。
      *  @return         @c CPLAT_OK 、@c CPLAT_ERR_INVALID_ARGUMENT 、@c CPLAT_ERR_NOT_FOUND 、
@@ -51,7 +51,7 @@ extern "C"
      *  @par            スレッド セーフ
      *  本関数はスレッド セーフです。
      */
-    int struct_meta_internal_parse_header_text(const char *text, size_t length,
+    int struct_meta_internal_parse_header_text(const char *text, size_t text_len,
                                                struct_meta_internal_parse_struct_list **structs_out,
                                                struct_meta_diagnostic *diagnostic_out);
 

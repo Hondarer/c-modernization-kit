@@ -67,11 +67,11 @@ class sampleFilterShareTest : public Test
     void open_handles()
     {
         // [状態確認] - 書き込み側の sample_filter_share_open() の戻り値が CPLAT_OK であること。
-        ASSERT_EQ(CPLAT_OK, sample_filter_share_open(path_.c_str(), lock_, kLineCapacity, kLineWidth, &writer_));
+        ASSERT_EQ(CPLAT_OK, sample_filter_share_open(path_.c_str(), lock_, kLineCapacity, kLineSize, &writer_));
         // [状態確認] - 読み取り側の sample_filter_share_open() の戻り値が CPLAT_OK であること。
-        ASSERT_EQ(CPLAT_OK, sample_filter_share_open(path_.c_str(), lock_, kLineCapacity, kLineWidth, &reader_));
+        ASSERT_EQ(CPLAT_OK, sample_filter_share_open(path_.c_str(), lock_, kLineCapacity, kLineSize, &reader_));
         // [状態確認] - sample_worker_trace_create_filter() の戻り値が CPLAT_OK であること。
-        ASSERT_EQ(CPLAT_OK, sample_worker_trace_create_filter(nullptr, kLineCapacity, kLineWidth, &slot_));
+        ASSERT_EQ(CPLAT_OK, sample_worker_trace_create_filter(nullptr, kLineCapacity, kLineSize, &slot_));
 
         /* 読み取り側の共有メモリを、書き込み側の排他とともにスロットへ結び付け、別プロセスの読み取り側に見立てる */
         source_ = sample_filter_share_get_source(reader_, &source_size_);
@@ -239,7 +239,7 @@ TEST_F(sampleFilterShareTest, revision_advances_across_writers)
     ASSERT_EQ(CPLAT_OK, compile_single_line("category <= 2", image));
     // [状態] - 別の書き込み側を開く。
     // [状態確認] - sample_filter_share_open() の戻り値が CPLAT_OK であること。
-    ASSERT_EQ(CPLAT_OK, sample_filter_share_open(path_.c_str(), lock_, kLineCapacity, kLineWidth, &another_writer));
+    ASSERT_EQ(CPLAT_OK, sample_filter_share_open(path_.c_str(), lock_, kLineCapacity, kLineSize, &another_writer));
 
     // Pre-Assert
 
@@ -274,7 +274,7 @@ TEST_F(sampleFilterShareTest, invalid_image_is_not_published)
     // [状態] - 条件式をコンパイルする。
     // [状態確認] - compile_single_line() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, compile_single_line("category <= 2", image));
-    filter_test_record_address(image, kLineWidth, 0U)[0] ^= 0xFFU; // [状態] - 行レコードを壊す。
+    filter_test_record_address(image, kLineSize, 0U)[0] ^= 0xFFU; // [状態] - 行レコードを壊す。
 
     // Pre-Assert
 
@@ -477,7 +477,7 @@ TEST_F(sampleFilterShareTest, open_rejects_existing_region_too_small)
 
     // Act
     int actual_ret = sample_filter_share_open(
-        path_.c_str(), lock_, kLineCapacity, kLineWidth + 8U,
+        path_.c_str(), lock_, kLineCapacity, kLineSize + 8U,
         &other); // [手順] - 行幅を広げて、既存の領域より大きな大きさを指定して sample_filter_share_open() を呼び出す。
 
     // Assert
@@ -499,7 +499,7 @@ TEST_F(sampleFilterShareTest, open_accepts_existing_region_larger_than_required)
 
     // Act
     int actual_ret = sample_filter_share_open(
-        path_.c_str(), lock_, kLineCapacity, kLineWidth - 8U,
+        path_.c_str(), lock_, kLineCapacity, kLineSize - 8U,
         &other); // [手順] - 行幅を狭めて、既存の領域より小さな大きさを指定して sample_filter_share_open() を呼び出す。
     const void *actual_source = sample_filter_share_get_source(other, &actual_source_size);
 
@@ -508,8 +508,8 @@ TEST_F(sampleFilterShareTest, open_accepts_existing_region_larger_than_required)
     EXPECT_EQ(CPLAT_OK, actual_ret);
     // [確認_正常系] - sample_filter_share_get_source() の戻り値が nullptr 以外であること。
     EXPECT_NE(nullptr, actual_source);
-    // [確認_正常系] - actual_source_size が CPLAT_STRING_CATALOG_FILTER_SOURCE_SIZE(kLineCapacity, kLineWidth - 8U) と一致すること。(必要な大きさだけをソース領域として使ったことの確認)
-    EXPECT_EQ((size_t)CPLAT_STRING_CATALOG_FILTER_SOURCE_SIZE(kLineCapacity, kLineWidth - 8U), actual_source_size);
+    // [確認_正常系] - actual_source_size が CPLAT_STRING_CATALOG_FILTER_SOURCE_SIZE(kLineCapacity, kLineSize - 8U) と一致すること。(必要な大きさだけをソース領域として使ったことの確認)
+    EXPECT_EQ((size_t)CPLAT_STRING_CATALOG_FILTER_SOURCE_SIZE(kLineCapacity, kLineSize - 8U), actual_source_size);
 
     sample_filter_share_close(&other);
 }
@@ -572,7 +572,7 @@ TEST_F(sampleFilterShareTest, open_reports_interprocess_unlock_failure)
 
     // Act
     const int actual_ret = sample_filter_share_open(
-        path_.c_str(), lock_, kLineCapacity, kLineWidth,
+        path_.c_str(), lock_, kLineCapacity, kLineSize,
         &share); // [手順] - プロセス間ロック解放を失敗させて sample_filter_share_open() を呼び出す。
 
     // Assert
@@ -650,8 +650,8 @@ namespace
  */
 constexpr std::size_t kPublishedRevisionOffset = 0x18U;
 
-/** フィルター オブジェクトの先頭から書き換えるバイト数です。書き込みの途中で止まった内容に見立てます。 */
-constexpr std::size_t kTornImageBytes = 64U;
+/** フィルター オブジェクトの先頭から書き換える大きさ [byte] です。書き込みの途中で止まった内容に見立てます。 */
+constexpr std::size_t kTornImageSize = 64U;
 } // namespace
 
 // 書き込みの途中で止まった内容が残るファイルを開き直した読み取り側は、その内容を取り込まず、
@@ -661,7 +661,7 @@ TEST_F(sampleFilterShareTest, file_left_while_writing_is_not_taken_until_next_pu
 {
     // Arrange
     static unsigned char image[kImageSize];
-    unsigned char torn_image[kTornImageBytes];
+    unsigned char torn_image[kTornImageSize];
     uint64_t first_revision = 0U;
     uint64_t recovered_revision = 0U;
     int actual_while_writing = 1;

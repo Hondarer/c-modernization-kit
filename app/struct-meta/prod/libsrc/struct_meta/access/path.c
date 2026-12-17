@@ -19,7 +19,7 @@
 #include <string.h>
 
 static const struct_meta_field *find_field_segment(const struct_meta_descriptor *descriptor, const char *name,
-                                                   size_t name_length);
+                                                   size_t name_len);
 static int parse_index(const char **cursor_in_out, size_t *index_out);
 static int resolve_path(const struct_meta_descriptor *descriptor, uintptr_t instance_address, const char *path,
                         const struct_meta_field **field_out, uintptr_t *value_address_out);
@@ -107,11 +107,11 @@ int struct_meta_path_resolve(const struct_meta_descriptor *descriptor, void *ins
  * フィールドが見つかった場合はそのポインターを返し、見つからない場合は NULL を返す。
  */
 static const struct_meta_field *find_field_segment(const struct_meta_descriptor *descriptor, const char *name,
-                                                   size_t name_length)
+                                                   size_t name_len)
 {
     /* 登録済みの記述子は表引きで済む。未登録なら CPLAT_SKIPPED が返り、線形走査へ進む。 */
     size_t index;
-    int index_ret = struct_meta_internal_index_find_field(descriptor, name, name_length, &index);
+    int index_ret = struct_meta_internal_index_find_field(descriptor, name, name_len, &index);
     if (index_ret == CPLAT_OK)
     {
         return &descriptor->fields[index];
@@ -125,7 +125,7 @@ static const struct_meta_field *find_field_segment(const struct_meta_descriptor 
     for (size_t i = 0; i < descriptor->field_count; i++)
     {
         const struct_meta_field *field = &descriptor->fields[i];
-        if ((strlen(field->name) == name_length) && (strncmp(field->name, name, name_length) == 0))
+        if ((strlen(field->name) == name_len) && (strncmp(field->name, name, name_len) == 0))
         {
             return field;
         }
@@ -197,7 +197,7 @@ static int resolve_path(const struct_meta_descriptor *descriptor, uintptr_t inst
     while (*cursor != '\0')
     {
         const char *name = cursor;
-        size_t name_length = 0;
+        size_t name_len = 0;
         size_t index = 0;
         int has_index = 0;
 
@@ -209,10 +209,10 @@ static int resolve_path(const struct_meta_descriptor *descriptor, uintptr_t inst
         do
         {
             cursor++;
-            name_length++;
+            name_len++;
         } while ((isalnum((unsigned char)*cursor) != 0) || (*cursor == '_'));
 
-        const struct_meta_field *field = find_field_segment(current_descriptor, name, name_length);
+        const struct_meta_field *field = find_field_segment(current_descriptor, name, name_len);
         if (field == NULL)
         {
             return CPLAT_ERR_NOT_FOUND;

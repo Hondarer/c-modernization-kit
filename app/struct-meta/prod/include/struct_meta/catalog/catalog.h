@@ -73,7 +73,7 @@ extern "C"
     /**
      *  @brief          メモリ上の C ヘッダー内容を構文解析し、カタログを作ります。
      *  @param[in]      text            解析対象の内容。NULL を渡してはなりません。
-     *  @param[in]      length          @p text のバイト数。
+     *  @param[in]      text_len        @p text のバイト数。
      *  @param[out]     catalog_out     カタログの格納先。NULL を渡してはなりません。
      *  @param[out]     diagnostic_out  診断の格納先。NULL を渡せます。
      *  @return         @ref struct_meta_catalog_create_from_header_file と同じです。
@@ -90,7 +90,7 @@ extern "C"
      *  それ以外の操作とは、同時に実行できます。
      */
     STRUCT_META_EXPORT int STRUCT_META_API struct_meta_catalog_create_from_header_text(
-        const char *text, size_t length, struct_meta_catalog **catalog_out, struct_meta_diagnostic *diagnostic_out);
+        const char *text, size_t text_len, struct_meta_catalog **catalog_out, struct_meta_diagnostic *diagnostic_out);
 
     /**
      *  @brief          静的な記述子と埋め込み索引イメージからカタログを作ります。

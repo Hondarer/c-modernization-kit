@@ -15,7 +15,7 @@
 #include <stdint.h>
 
 /** スカラー値の文字列表現を格納する配列の大きさ [byte] (終端 NUL を含む) です。 */
-#define STRUCT_META_SCALAR_TEXT_BYTES 64U
+#define STRUCT_META_SCALAR_TEXT_SIZE 64U
 
 /**
  *  @brief          整数フィールドとして扱える要素サイズかを判定します。

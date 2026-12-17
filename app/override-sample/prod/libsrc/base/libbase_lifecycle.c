@@ -38,7 +38,7 @@ void onLoad(void)
     CPLAT_DLLMAIN_INFO_MSG("base: onLoad called");
 
     /* 長いパスを扱うため、設定ファイルのパスの領域をヒープに確保する。 */
-    sym_loader_configpath = (char *)cplat_malloc(SYM_LOADER_CONFIG_PATH_MAX);
+    sym_loader_configpath = (char *)cplat_malloc(SYM_LOADER_CONFIG_PATH_SIZE);
     if (sym_loader_configpath == NULL)
     {
         CPLAT_DLLMAIN_INFO_MSG("base: config path memory allocation failed; override disabled");
@@ -70,15 +70,15 @@ void onLoad(void)
         }
         else
         {
-            tmpdir = (char *)cplat_malloc(SYM_LOADER_CONFIG_PATH_MAX);
+            tmpdir = (char *)cplat_malloc(SYM_LOADER_CONFIG_PATH_SIZE);
             if (tmpdir == NULL)
             {
                 sym_loader_configpath[0] = '\0';
                 CPLAT_DLLMAIN_INFO_MSG("base: tmpdir memory allocation failed; override disabled");
             }
-            else if (cplat_path_get_temp_dir(tmpdir, SYM_LOADER_CONFIG_PATH_MAX, &error) == CPLAT_OK)
+            else if (cplat_path_get_temp_dir(tmpdir, SYM_LOADER_CONFIG_PATH_SIZE, &error) == CPLAT_OK)
             {
-                if (cplat_path_concat(sym_loader_configpath, SYM_LOADER_CONFIG_PATH_MAX, &error, tmpdir,
+                if (cplat_path_concat(sym_loader_configpath, SYM_LOADER_CONFIG_PATH_SIZE, &error, tmpdir,
                                       PLATFORM_PATH_SEP, leafname) != CPLAT_OK)
                 {
                     sym_loader_configpath[0] = '\0';

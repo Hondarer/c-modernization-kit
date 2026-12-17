@@ -39,8 +39,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-/** 生成パス・識別子を組み立てる作業バッファーのバイト数です。 */
-#define STRUCT_META_GEN_EMIT_PATH_BYTES 512U
+/** 生成パス・識別子を組み立てる作業領域の容量 [byte] (終端 NUL を含む) です。 */
+#define STRUCT_META_GEN_EMIT_PATH_SIZE 512U
 
 /**
  *  @brief          記述子をすでに出力した構造体名を記録する連結リストです。
@@ -230,9 +230,9 @@ int struct_meta_gen_emit(const struct_meta_catalog *catalog, const char *header_
 {
     /* 診断の出力先がほかにないため、この関数の stderr への fprintf の戻り値は明示的に破棄する。 */
 
-    char stem[STRUCT_META_GEN_EMIT_PATH_BYTES];
-    char prefix[STRUCT_META_GEN_EMIT_PATH_BYTES];
-    char header_out[STRUCT_META_GEN_EMIT_PATH_BYTES];
+    char stem[STRUCT_META_GEN_EMIT_PATH_SIZE];
+    char prefix[STRUCT_META_GEN_EMIT_PATH_SIZE];
+    char header_out[STRUCT_META_GEN_EMIT_PATH_SIZE];
     size_t count = 0U;
 
     if ((catalog == NULL) || (header_path == NULL) || (out_path == NULL))
@@ -376,7 +376,7 @@ static const char *path_basename(const char *path)
 static int header_stem(const char *header_path, char *dest, size_t dest_size)
 {
     const char *base = path_basename(header_path);
-    char raw[STRUCT_META_GEN_EMIT_PATH_BYTES];
+    char raw[STRUCT_META_GEN_EMIT_PATH_SIZE];
     size_t raw_len = 0;
 
     /*
@@ -670,7 +670,7 @@ static int emit_struct(FILE *out, const struct_meta_descriptor *descriptor, emit
     for (size_t i = 0; i < descriptor->field_count; i++)
     {
         const struct_meta_field *field = &descriptor->fields[i];
-        char symbol[STRUCT_META_GEN_EMIT_PATH_BYTES];
+        char symbol[STRUCT_META_GEN_EMIT_PATH_SIZE];
 
         if (formatted_fits(snprintf(symbol, sizeof(symbol), "%s_%s", descriptor->name, field->name), sizeof(symbol)) ==
             0)
@@ -704,9 +704,9 @@ static int emit_struct(FILE *out, const struct_meta_descriptor *descriptor, emit
             element = "";
         }
 
-        char element_size_expr[STRUCT_META_GEN_EMIT_PATH_BYTES];
-        char char_buffer_expr[STRUCT_META_GEN_EMIT_PATH_BYTES];
-        char nested_expr[STRUCT_META_GEN_EMIT_PATH_BYTES];
+        char element_size_expr[STRUCT_META_GEN_EMIT_PATH_SIZE];
+        char char_buffer_expr[STRUCT_META_GEN_EMIT_PATH_SIZE];
+        char nested_expr[STRUCT_META_GEN_EMIT_PATH_SIZE];
 
         if (formatted_fits(snprintf(element_size_expr, sizeof(element_size_expr), "sizeof(((%s *)0)->%s%s)",
                                     descriptor->name, field->name, element),
@@ -729,7 +729,7 @@ static int emit_struct(FILE *out, const struct_meta_descriptor *descriptor, emit
         else
         {
             /*
-             * 固定の短い文字列を STRUCT_META_GEN_EMIT_PATH_BYTES バイトのバッファーへ書き、切り詰めは起きないため、
+             * 固定の短い文字列を STRUCT_META_GEN_EMIT_PATH_SIZE バイトのバッファーへ書き、切り詰めは起きないため、
              * 戻り値は明示的に破棄する。
              */
             (void)snprintf(char_buffer_expr, sizeof(char_buffer_expr), "0");
@@ -747,7 +747,7 @@ static int emit_struct(FILE *out, const struct_meta_descriptor *descriptor, emit
         else
         {
             /*
-             * 固定の短い文字列を STRUCT_META_GEN_EMIT_PATH_BYTES バイトのバッファーへ書き、切り詰めは起きないため、
+             * 固定の短い文字列を STRUCT_META_GEN_EMIT_PATH_SIZE バイトのバッファーへ書き、切り詰めは起きないため、
              * 戻り値は明示的に破棄する。
              */
             (void)snprintf(nested_expr, sizeof(nested_expr), "NULL");

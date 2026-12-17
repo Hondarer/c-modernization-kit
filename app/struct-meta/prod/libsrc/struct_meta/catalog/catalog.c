@@ -94,7 +94,7 @@ int struct_meta_catalog_create_from_header_file(const char *path, struct_meta_ca
 
 /* Doxygen コメントは、宣言に記載 */
 
-int struct_meta_catalog_create_from_header_text(const char *text, size_t length, struct_meta_catalog **catalog_out,
+int struct_meta_catalog_create_from_header_text(const char *text, size_t text_len, struct_meta_catalog **catalog_out,
                                                 struct_meta_diagnostic *diagnostic_out)
 {
     if ((text == NULL) || (catalog_out == NULL))
@@ -103,7 +103,7 @@ int struct_meta_catalog_create_from_header_text(const char *text, size_t length,
     }
 
     struct_meta_internal_parse_struct_list *structs = NULL;
-    const int ret = struct_meta_internal_parse_header_text(text, length, &structs, diagnostic_out);
+    const int ret = struct_meta_internal_parse_header_text(text, text_len, &structs, diagnostic_out);
     if (ret != CPLAT_OK)
     {
         return ret;

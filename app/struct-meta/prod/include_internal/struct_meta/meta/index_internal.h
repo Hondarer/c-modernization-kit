@@ -45,7 +45,7 @@ int struct_meta_internal_index_find_validation(const struct_meta_descriptor *des
  *  @param[in]      descriptor  記述子です。NULL を渡してはなりません。
  *  @param[in]      name        フィールド名です。NUL 終端していなくても構いません。
  *                              NULL を渡してはなりません。
- *  @param[in]      name_length @p name の長さです。
+ *  @param[in]      name_len    @p name の長さです。
  *  @param[out]     index_out   インデックスの格納先です。NULL を渡してはなりません。
  *  @return         見つかれば @c CPLAT_OK 、索引にあって不一致なら @c CPLAT_ERR_NOT_FOUND 、
  *                  索引がなければ @c CPLAT_SKIPPED 、引数が不正なら
@@ -58,7 +58,7 @@ int struct_meta_internal_index_find_validation(const struct_meta_descriptor *des
  *  本関数同士の呼び出しは同時に実行できます。\n
  *  @ref struct_meta_index_register および @ref struct_meta_index_unregister との呼び出しは、呼び出し側で直列化してください。
  */
-int struct_meta_internal_index_find_field(const struct_meta_descriptor *descriptor, const char *name,
-                                          size_t name_length, size_t *index_out);
+int struct_meta_internal_index_find_field(const struct_meta_descriptor *descriptor, const char *name, size_t name_len,
+                                          size_t *index_out);
 
 #endif /* STRUCT_META_META_INDEX_INTERNAL_H */

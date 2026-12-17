@@ -12,13 +12,13 @@ const struct_meta_attribute kBadFormatAttributes[] = {{"meta.format", "base64"}}
 const struct_meta_attribute kBytesAttributes[] = {{"meta.kind", "bytes"}};
 const struct_meta_field kScalar = {
     "scalar", STRUCT_META_FIELD_UNSIGNED_INTEGER, 0, 0, 1, 1, 0, nullptr, nullptr, nullptr, 0};
-const struct_meta_field kBytes = {"bytes", STRUCT_META_FIELD_UNSIGNED_INTEGER, 0, 0, 1, 3, 0, nullptr, nullptr, nullptr,
-                                  0};
-const struct_meta_field kHexBytes = {
+const struct_meta_field kBytesField = {
+    "bytes", STRUCT_META_FIELD_UNSIGNED_INTEGER, 0, 0, 1, 3, 0, nullptr, nullptr, nullptr, 0};
+const struct_meta_field kHexBytesField = {
     "hex", STRUCT_META_FIELD_UNSIGNED_INTEGER, 0, 0, 1, 3, 0, nullptr, nullptr, kHexAttributes, 1};
 const struct_meta_field kBadFormat = {
     "bad", STRUCT_META_FIELD_UNSIGNED_INTEGER, 0, 0, 1, 3, 0, nullptr, nullptr, kBadFormatAttributes, 1};
-const struct_meta_field kScalarBytes = {
+const struct_meta_field kScalarBytesField = {
     "bad", STRUCT_META_FIELD_UNSIGNED_INTEGER, 0, 0, 1, 1, 0, nullptr, nullptr, kBytesAttributes, 1};
 } // namespace
 
@@ -33,10 +33,10 @@ TEST(bytesTest, classifies_byte_arrays_and_formats)
 
     // Act
     int integer_ret = struct_meta_internal_field_byte_format(
-        &kBytes,
+        &kBytesField,
         &integer_format); // [手順] - 既定形式のフィールドを指定して struct_meta_internal_field_byte_format() を呼び出す。
     int hex_ret = struct_meta_internal_field_byte_format(
-        &kHexBytes,
+        &kHexBytesField,
         &hex_format); // [手順] - 16 進形式のフィールドを指定して struct_meta_internal_field_byte_format() を呼び出す。
 
     // Assert
@@ -45,7 +45,7 @@ TEST(bytesTest, classifies_byte_arrays_and_formats)
     // [確認_正常系] - スカラーに対する struct_meta_internal_field_is_byte_array() の戻り値が 0 であること。(バイト配列と判定されないことの確認)
     EXPECT_EQ(0, struct_meta_internal_field_is_byte_array(&kScalar));
     // [確認_正常系] - 1 バイト整数配列に対する struct_meta_internal_field_is_byte_array() の戻り値が 1 であること。(バイト配列と判定されることの確認)
-    EXPECT_EQ(1, struct_meta_internal_field_is_byte_array(&kBytes));
+    EXPECT_EQ(1, struct_meta_internal_field_is_byte_array(&kBytesField));
     // [確認_正常系] - 既定形式を取得した struct_meta_internal_field_byte_format() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(CPLAT_OK, integer_ret);
     // [確認_正常系] - integer_format が STRUCT_META_INTERNAL_BYTE_FORMAT_INTEGER であること。
@@ -69,7 +69,7 @@ TEST(bytesTest, rejects_invalid_meta_attributes)
         &kBadFormat,
         &format); // [手順] - 未知の形式のフィールドを指定して struct_meta_internal_field_byte_format() を呼び出す。
     int scalar_bytes = struct_meta_internal_field_byte_format(
-        &kScalarBytes,
+        &kScalarBytesField,
         &format); // [手順] - bytes を指定したスカラーのフィールドを指定して struct_meta_internal_field_byte_format() を呼び出す。
 
     // Assert
@@ -80,7 +80,7 @@ TEST(bytesTest, rejects_invalid_meta_attributes)
     // [確認_異常系] - nullptr フィールドに対する struct_meta_internal_field_byte_format() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
     EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, struct_meta_internal_field_byte_format(nullptr, &format));
     // [確認_異常系] - nullptr 出力に対する struct_meta_internal_field_byte_format() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
-    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, struct_meta_internal_field_byte_format(&kBytes, nullptr));
+    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, struct_meta_internal_field_byte_format(&kBytesField, nullptr));
 }
 
 // 固定長バイト配列と 16 進数文字列の相互変換が正しく行われることの確認

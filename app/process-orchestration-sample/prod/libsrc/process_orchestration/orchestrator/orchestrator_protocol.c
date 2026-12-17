@@ -39,11 +39,11 @@ void pos_orch_encode_status(const pos_child_status *status, uint8_t out[POS_ORCH
     pos_orch_encode_u32(status->has_last_exit_code, out + 20U);
 }
 
-int pos_orch_decode_status(const uint8_t *in, size_t len, pos_child_status *status_out)
+int pos_orch_decode_status(const uint8_t *in, size_t in_size, pos_child_status *status_out)
 {
     uint32_t raw_state;
 
-    if ((in == NULL) || (status_out == NULL) || (len != POS_ORCH_STATUS_PAYLOAD_SIZE))
+    if ((in == NULL) || (status_out == NULL) || (in_size != POS_ORCH_STATUS_PAYLOAD_SIZE))
     {
         return CPLAT_ERR_CORRUPT_DATA;
     }
@@ -70,9 +70,9 @@ void pos_orch_encode_identity(uint32_t child_id, uint32_t child_pid, uint8_t out
     pos_orch_encode_u32(child_pid, out + 4U);
 }
 
-int pos_orch_decode_identity(const uint8_t *in, size_t len, uint32_t *child_id_out, uint32_t *child_pid_out)
+int pos_orch_decode_identity(const uint8_t *in, size_t in_size, uint32_t *child_id_out, uint32_t *child_pid_out)
 {
-    if ((in == NULL) || (len < POS_ORCH_IDENTITY_PAYLOAD_SIZE))
+    if ((in == NULL) || (in_size < POS_ORCH_IDENTITY_PAYLOAD_SIZE))
     {
         return CPLAT_ERR_CORRUPT_DATA;
     }

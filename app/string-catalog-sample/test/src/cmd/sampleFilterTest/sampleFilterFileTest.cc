@@ -59,8 +59,8 @@ class sampleFilterFileTest : public Test
 
     int load(const std::string &path)
     {
-        return sample_filter_file_load(path.c_str(), kLineCapacity, kLineWidth, image_, sizeof(image_), diagnostics_,
-                                       4U, &result_);
+        return sample_filter_file_load(path.c_str(), kLineCapacity, kLineSize, image_, sizeof(image_), diagnostics_, 4U,
+                                       &result_);
     }
 
     std::string path_;
@@ -75,7 +75,7 @@ class sampleFilterFileTest : public Test
 TEST_F(sampleFilterFileTest, load_reports_invalid_lines_by_file_line_number)
 {
     // Arrange
-    char actual_first[kLineWidth];
+    char actual_first[kLineSize];
     // [サブ手順参照 名前=sampleFilterFileTest.write_file]
     write_file("\xEF\xBB\xBF# comment\r\n"
                "key == SAMPLE_WORKER_TRACE_KEY_JOB_FAILED\r\n"
@@ -136,7 +136,7 @@ TEST_F(sampleFilterFileTest, resumes_after_line_exceeding_read_limit)
 TEST_F(sampleFilterFileTest, line_longer_than_width_is_invalid)
 {
     // Arrange
-    const std::string long_line = "arg.job_name == \"" + std::string(kLineWidth, 'x') + "\"";
+    const std::string long_line = "arg.job_name == \"" + std::string(kLineSize, 'x') + "\"";
     // [サブ手順参照 名前=sampleFilterFileTest.write_file]
     write_file("category <= 2\n" + long_line +
                "\nkey == SAMPLE_WORKER_TRACE_KEY_JOB_FAILED\n"); // [状態] - 行幅を超える行を含むファイルを書き込む。

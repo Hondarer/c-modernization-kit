@@ -55,14 +55,14 @@ struct captured_print
     unsigned char pad[4] = {}; // 明示的アラインメントのためのパディング。
 };
 
-/** 条件式 1 行だけのフィルター オブジェクトの行幅です。 */
-constexpr std::size_t kLineWidth = 160U;
+/** 条件式 1 行だけのフィルター オブジェクトの 1 行の容量 [byte] (終端 NUL を含む) です。 */
+constexpr std::size_t kLineSize = 160U;
 
 /** 条件式 1 行だけのフィルター オブジェクトの行数の上限です。 */
 constexpr std::size_t kLineCapacity = 4U;
 
 /** フィルター オブジェクトのバイト数です。 */
-constexpr std::size_t kImageSize = CPLAT_STRING_CATALOG_FILTER_IMAGE_SIZE(kLineCapacity, kLineWidth);
+constexpr std::size_t kImageSize = CPLAT_STRING_CATALOG_FILTER_IMAGE_SIZE(kLineCapacity, kLineSize);
 
 /** 見張りがワーカーの本体の終了の通知を待つ上限時間です。 */
 constexpr std::chrono::seconds kWorkerWatchdogTimeout(10);
@@ -191,16 +191,16 @@ TEST(string_catalog_filter_sampleTest, print_filter_lines_reports_line_error_fai
     NiceMock<Mock_cplat> mock_cplat;
     std::vector<captured_print> prints;
     static unsigned char image[kImageSize];
-    char rows[1][kLineWidth] = {};
+    char rows[1][kLineSize] = {};
     const char expression[] = "key == SAMPLE_WORKER_TRACE_KEY_JOB_FAILED";
     std::size_t invalid_count = 0U;
     std::memcpy(rows[0], expression, sizeof(expression));
     // [状態確認] - 条件式 1 行のフィルター オブジェクトをコンパイルできること。
-    ASSERT_EQ(CPLAT_OK, cplat_string_catalog_filter_compile(&rows[0][0], 1U, kLineWidth, kLineCapacity, image,
+    ASSERT_EQ(CPLAT_OK, cplat_string_catalog_filter_compile(&rows[0][0], 1U, kLineSize, kLineCapacity, image,
                                                             kImageSize, nullptr, 0U, &invalid_count));
     cplat_string_catalog_filter_slot *slot = nullptr;
     // [状態確認] - 説明の取得に使うスロットを作成できること。
-    ASSERT_EQ(CPLAT_OK, sample_worker_trace_create_filter(nullptr, kLineCapacity, kLineWidth, &slot));
+    ASSERT_EQ(CPLAT_OK, sample_worker_trace_create_filter(nullptr, kLineCapacity, kLineSize, &slot));
     ON_CALL(mock_cplat, cplat_pinned_prompt_printf(_, _, _))
         .WillByDefault(Invoke(
             [&prints](cplat_pinned_prompt *, cplat_pinned_prompt_channel channel, const char *text) -> int

@@ -30,12 +30,12 @@ int struct_meta_internal_parse_header_file(const char *path, struct_meta_interna
     return CPLAT_ERR_NOT_FOUND;
 }
 
-int struct_meta_internal_parse_header_text(const char *text, size_t length,
+int struct_meta_internal_parse_header_text(const char *text, size_t text_len,
                                            struct_meta_internal_parse_struct_list **structs_out,
                                            struct_meta_diagnostic *diagnostic_out)
 {
     (void)text;
-    (void)length;
+    (void)text_len;
     (void)structs_out;
     (void)diagnostic_out;
     return CPLAT_ERR_NOT_FOUND;

@@ -26,8 +26,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-/** 組み立てた文字列を受け取るバッファー サイズ [byte] (終端 NUL を含む) です。 */
-#define TEXT_MAX 256U
+/** 組み立てた文字列を受け取る領域の容量 [byte] (終端 NUL を含む) です。 */
+#define TEXT_SIZE 256U
 
 /** 検索の実例として、ライブラリが保持する項目と保持しない項目を定義します。 */
 static const char *const s_lookup_names[] = {"beta", "delta"};
@@ -179,7 +179,7 @@ static cplat_tracer *create_stderr_tracer(void)
 
 static int print_lookup_results(void)
 {
-    char text[TEXT_MAX];
+    char text[TEXT_SIZE];
     int index;
 
     /*
@@ -218,7 +218,7 @@ static int print_lookup_results(void)
 
 static int print_library_messages(void)
 {
-    char text[TEXT_MAX];
+    char text[TEXT_SIZE];
     int ret;
 
     ret = samplecatalog_messages_key_library_ready(text, sizeof(text));

@@ -35,7 +35,7 @@ struct Sample
     Address addresses[2];
     int scores[3];
     int id;
-    uint8_t hex_bytes[4];
+    uint8_t hex_byte_array[4];
 };
 
 const struct_meta_field kAddressFields[] = {
@@ -52,8 +52,8 @@ const struct_meta_field kSampleFields[] = {
     {"scores", STRUCT_META_FIELD_SIGNED_INTEGER, 0, offsetof(Sample, scores), sizeof(int), 3, 0, nullptr, nullptr,
      nullptr, 0},
     {"id", STRUCT_META_FIELD_SIGNED_INTEGER, 0, offsetof(Sample, id), sizeof(int), 1, 0, nullptr, nullptr, nullptr, 0},
-    {"hex_bytes", STRUCT_META_FIELD_UNSIGNED_INTEGER, 0, offsetof(Sample, hex_bytes), sizeof(uint8_t), 4, 0, nullptr,
-     nullptr, kHexAttributes, 1},
+    {"hex_byte_array", STRUCT_META_FIELD_UNSIGNED_INTEGER, 0, offsetof(Sample, hex_byte_array), sizeof(uint8_t), 4, 0,
+     nullptr, nullptr, kHexAttributes, 1},
 };
 const struct_meta_descriptor kSampleDescriptor = {"Sample", sizeof(Sample), kSampleFields, 4, nullptr, nullptr, 0};
 
@@ -176,16 +176,16 @@ TEST_F(patchTest, path_edits_hex_array_as_a_whole)
     // プロンプトの作成、破棄、入力の 3 つの呼び出し期待を満たすこと。
 
     // Act
-    int actual_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "hex_bytes");
-    // [手順] - 不正な入力に続けて正しい 16 進文字列を入力する状態で、hex 配列のパス "hex_bytes" を指定して struct_meta_patch_path_interactive() を呼び出す。
+    int actual_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "hex_byte_array");
+    // [手順] - 不正な入力に続けて正しい 16 進文字列を入力する状態で、hex 配列のパス "hex_byte_array" を指定して struct_meta_patch_path_interactive() を呼び出す。
 
     // Assert
     // [確認_正常系] - 再入力後の struct_meta_patch_path_interactive() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(CPLAT_OK, actual_ret);
-    EXPECT_EQ(0xaa, sample.hex_bytes[0]); // [確認_正常系] - sample.hex_bytes[0] が 0xaa であること。
-    EXPECT_EQ(0xbb, sample.hex_bytes[1]); // [確認_正常系] - sample.hex_bytes[1] が 0xbb であること。
-    EXPECT_EQ(0xcc, sample.hex_bytes[2]); // [確認_正常系] - sample.hex_bytes[2] が 0xcc であること。
-    EXPECT_EQ(0xdd, sample.hex_bytes[3]); // [確認_正常系] - sample.hex_bytes[3] が 0xdd であること。
+    EXPECT_EQ(0xaa, sample.hex_byte_array[0]); // [確認_正常系] - sample.hex_byte_array[0] が 0xaa であること。
+    EXPECT_EQ(0xbb, sample.hex_byte_array[1]); // [確認_正常系] - sample.hex_byte_array[1] が 0xbb であること。
+    EXPECT_EQ(0xcc, sample.hex_byte_array[2]); // [確認_正常系] - sample.hex_byte_array[2] が 0xcc であること。
+    EXPECT_EQ(0xdd, sample.hex_byte_array[3]); // [確認_正常系] - sample.hex_byte_array[3] が 0xdd であること。
 }
 
 // パス指定により 16 進配列の個別要素を 10 進整数として対話編集できることの確認
@@ -200,13 +200,13 @@ TEST_F(patchTest, path_edits_hex_array_element_as_decimal)
     // プロンプトの作成、破棄、入力の 3 つの呼び出し期待を満たすこと。
 
     // Act
-    int actual_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "hex_bytes[1]");
-    // [手順] - 10 進整数を入力する状態で、hex 配列の 1 要素のパス "hex_bytes[1]" を指定して struct_meta_patch_path_interactive() を呼び出す。
+    int actual_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "hex_byte_array[1]");
+    // [手順] - 10 進整数を入力する状態で、hex 配列の 1 要素のパス "hex_byte_array[1]" を指定して struct_meta_patch_path_interactive() を呼び出す。
 
     // Assert
     // [確認_正常系] - struct_meta_patch_path_interactive() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(CPLAT_OK, actual_ret);
-    EXPECT_EQ(127, sample.hex_bytes[1]); // [確認_正常系] - sample.hex_bytes[1] が 127 であること。
+    EXPECT_EQ(127, sample.hex_byte_array[1]); // [確認_正常系] - sample.hex_byte_array[1] が 127 であること。
 }
 
 // 構造体要素を終端とするパスを指定した場合にフィールド選択メニューが開くことの確認

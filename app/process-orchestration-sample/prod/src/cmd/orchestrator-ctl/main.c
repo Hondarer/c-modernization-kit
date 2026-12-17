@@ -26,7 +26,7 @@
 #include <string.h>
 
 #define POS_CTL_DEFAULT_TIMEOUT_MS 5000
-#define POS_CTL_ECHO_BUF_SIZE      65536U
+#define POS_CTL_ECHO_SIZE          65536U
 
 /**
  *  @brief          子 ID の文字列を検証し、1〜3 の整数へ変換します。
@@ -246,7 +246,7 @@ static void print_child_status(const pos_child_status *status)
 static int run_child_echo(const pos_orch_config *config, uint32_t child_id, const char *message, int persistent_count,
                           cplat_timespan timeout)
 {
-    char *echo_buf = (char *)malloc(POS_CTL_ECHO_BUF_SIZE);
+    char *echo_buf = (char *)malloc(POS_CTL_ECHO_SIZE);
     pos_child_echo_result res;
     cplat_error detail;
     int rc = CPLAT_OK;
@@ -262,7 +262,7 @@ static int run_child_echo(const pos_orch_config *config, uint32_t child_id, cons
 
     if (persistent_count <= 0)
     {
-        rc = pos_orch_child_echo(config, child_id, message, echo_buf, POS_CTL_ECHO_BUF_SIZE, &res, timeout, &detail);
+        rc = pos_orch_child_echo(config, child_id, message, echo_buf, POS_CTL_ECHO_SIZE, &res, timeout, &detail);
         if (rc == CPLAT_OK)
         {
             printf("child_id=%u child_pid=%u message=%s\n", (unsigned int)res.child_id, (unsigned int)res.child_pid,
@@ -285,7 +285,7 @@ static int run_child_echo(const pos_orch_config *config, uint32_t child_id, cons
         {
             for (i = 0; i < persistent_count; ++i)
             {
-                rc = pos_orch_child_echo_with_client(client, message, echo_buf, POS_CTL_ECHO_BUF_SIZE, &res, timeout,
+                rc = pos_orch_child_echo_with_client(client, message, echo_buf, POS_CTL_ECHO_SIZE, &res, timeout,
                                                      &detail);
                 if (rc != CPLAT_OK)
                 {

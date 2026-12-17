@@ -14,8 +14,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-/** 塊 1 個の既定バイト数です。これを超える要求には専用の塊を割り当てます。 */
-#define ARENA_CHUNK_BYTES 4096U
+/** 塊 1 個の既定の大きさ [byte] です。これを超える要求には専用の塊を割り当てます。 */
+#define ARENA_CHUNK_SIZE 4096U
 
 /**
  *  @brief          アリーナが連ねる記憶域の塊です。
@@ -78,7 +78,7 @@ void *struct_meta_internal_arena_allocate(struct_meta_internal_arena *arena, siz
     }
 
     /* 既定の塊に収まらない要求には、その要求だけを入れる塊を割り当てる。 */
-    size_t capacity = ARENA_CHUNK_BYTES;
+    size_t capacity = ARENA_CHUNK_SIZE;
 
     if (size > (SIZE_MAX - alignment))
     {

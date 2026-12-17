@@ -18,7 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define POS_ORCH_STACK_ECHO_BUF_SIZE 4096U
+#define POS_ORCH_STACK_ECHO_SIZE 4096U
 
 /**
  *  @brief          親へ子 ID を指定した操作を要求し、応答の子の状態を復号します。
@@ -36,13 +36,13 @@ static int call_parent_child_op(const pos_orch_config *config, uint32_t method_i
 /**
  *  @brief          エコー バックの応答から、子の ID、PID、文字列を取り出します。
  *  @param[in]      raw_resp         応答のペイロード。
- *  @param[in]      raw_len          応答の長さ [byte]。
+ *  @param[in]      raw_size         応答の大きさ [byte]。
  *  @param[out]     echo_buffer      返却文字列の格納先。NULL 可。
  *  @param[in]      echo_buffer_size @p echo_buffer のサイズ [byte]。
  *  @param[out]     result_out       応答のメタ情報の格納先。NULL 可。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
-static int parse_echo_response(const uint8_t *raw_resp, size_t raw_len, char *echo_buffer, size_t echo_buffer_size,
+static int parse_echo_response(const uint8_t *raw_resp, size_t raw_size, char *echo_buffer, size_t echo_buffer_size,
                                pos_child_echo_result *result_out);
 
 /* Doxygen コメントは、宣言に記載 */
@@ -182,7 +182,7 @@ int POS_API pos_orch_child_echo_with_client(cplat_ipc_client *client, const char
 {
     size_t msg_len;
     size_t need_raw_cap;
-    uint8_t stack_buf[POS_ORCH_STACK_ECHO_BUF_SIZE + POS_ORCH_IDENTITY_PAYLOAD_SIZE];
+    uint8_t stack_buf[POS_ORCH_STACK_ECHO_SIZE + POS_ORCH_IDENTITY_PAYLOAD_SIZE];
     uint8_t *heap_buf = NULL;
     uint8_t *recv_buf = stack_buf;
     size_t recv_len = 0U;
@@ -371,7 +371,7 @@ static int call_parent_child_op(const pos_orch_config *config, uint32_t method_i
 
 /* Doxygen コメントは、宣言に記載 */
 
-static int parse_echo_response(const uint8_t *raw_resp, size_t raw_len, char *echo_buffer, size_t echo_buffer_size,
+static int parse_echo_response(const uint8_t *raw_resp, size_t raw_size, char *echo_buffer, size_t echo_buffer_size,
                                pos_child_echo_result *result_out)
 {
     uint32_t child_id = 0U;
@@ -379,13 +379,13 @@ static int parse_echo_response(const uint8_t *raw_resp, size_t raw_len, char *ec
     size_t msg_len;
     int rc;
 
-    rc = pos_orch_decode_identity(raw_resp, raw_len, &child_id, &child_pid);
+    rc = pos_orch_decode_identity(raw_resp, raw_size, &child_id, &child_pid);
     if (rc != CPLAT_OK)
     {
         return rc;
     }
 
-    msg_len = raw_len - POS_ORCH_IDENTITY_PAYLOAD_SIZE;
+    msg_len = raw_size - POS_ORCH_IDENTITY_PAYLOAD_SIZE;
 
     if (result_out != NULL)
     {

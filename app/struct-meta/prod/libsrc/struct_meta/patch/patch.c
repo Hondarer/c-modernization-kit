@@ -503,7 +503,7 @@ static int patch_scalar(cplat_prompt *prompt, const struct_meta_field *field, un
                         const char *path)
 {
     cplat_line_buffer line;
-    char current[STRUCT_META_SCALAR_TEXT_BYTES];
+    char current[STRUCT_META_SCALAR_TEXT_SIZE];
 
     cplat_line_buffer_init(&line);
     format_scalar_value(field->kind, field_ptr, field->element_size, field->char_buffer_size, current, sizeof(current));
@@ -889,7 +889,7 @@ static int patch_struct(cplat_prompt *prompt, const struct_meta_descriptor *desc
             }
             else
             {
-                char current[STRUCT_META_SCALAR_TEXT_BYTES];
+                char current[STRUCT_META_SCALAR_TEXT_SIZE];
                 format_scalar_value(field->kind, field_ptr, field->element_size, field->char_buffer_size, current,
                                     sizeof(current));
                 (void)printf("  %zu) %s = %s%s%s\n", i + 1U, field_path, current, brief_sep, brief);

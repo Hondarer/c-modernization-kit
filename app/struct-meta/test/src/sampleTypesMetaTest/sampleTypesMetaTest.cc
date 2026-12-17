@@ -77,10 +77,10 @@ TEST(sampleTypesMetaTest, classifies_character_and_byte_fields)
     const struct_meta_field *fixed_unsigned = nullptr;
     const struct_meta_field *text = nullptr;
     const struct_meta_field *raw_chars = nullptr;
-    const struct_meta_field *signed_bytes = nullptr;
-    const struct_meta_field *unsigned_bytes = nullptr;
-    const struct_meta_field *fixed_signed_bytes = nullptr;
-    const struct_meta_field *fixed_unsigned_bytes = nullptr;
+    const struct_meta_field *signed_byte_array = nullptr;
+    const struct_meta_field *unsigned_byte_array = nullptr;
+    const struct_meta_field *fixed_signed_byte_array = nullptr;
+    const struct_meta_field *fixed_unsigned_byte_array = nullptr;
     // [状態確認] - "byte_fields" を探した sample_types_meta_find() の戻り値が nullptr 以外であること。
     ASSERT_NE(nullptr, descriptor);
 
@@ -123,24 +123,24 @@ TEST(sampleTypesMetaTest, classifies_character_and_byte_fields)
     // [状態確認] - "raw_chars" を探した struct_meta_descriptor_find_field() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, actual_ret_raw_chars);
     int actual_ret_signed_bytes = struct_meta_descriptor_find_field(
-        descriptor, "signed_bytes",
-        &signed_bytes); // [手順] - signed_bytes フィールドを指定して struct_meta_descriptor_find_field() を呼び出す。
-    // [状態確認] - "signed_bytes" を探した struct_meta_descriptor_find_field() の戻り値が CPLAT_OK であること。
+        descriptor, "signed_byte_array",
+        &signed_byte_array); // [手順] - signed_byte_array フィールドを指定して struct_meta_descriptor_find_field() を呼び出す。
+    // [状態確認] - "signed_byte_array" を探した struct_meta_descriptor_find_field() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, actual_ret_signed_bytes);
     int actual_ret_unsigned_bytes = struct_meta_descriptor_find_field(
-        descriptor, "unsigned_bytes",
-        &unsigned_bytes); // [手順] - unsigned_bytes フィールドを指定して struct_meta_descriptor_find_field() を呼び出す。
-    // [状態確認] - "unsigned_bytes" を探した struct_meta_descriptor_find_field() の戻り値が CPLAT_OK であること。
+        descriptor, "unsigned_byte_array",
+        &unsigned_byte_array); // [手順] - unsigned_byte_array フィールドを指定して struct_meta_descriptor_find_field() を呼び出す。
+    // [状態確認] - "unsigned_byte_array" を探した struct_meta_descriptor_find_field() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, actual_ret_unsigned_bytes);
     int actual_ret_fixed_signed_bytes = struct_meta_descriptor_find_field(
-        descriptor, "fixed_signed_bytes",
-        &fixed_signed_bytes); // [手順] - fixed_signed_bytes フィールドを指定して struct_meta_descriptor_find_field() を呼び出す。
-    // [状態確認] - "fixed_signed_bytes" を探した struct_meta_descriptor_find_field() の戻り値が CPLAT_OK であること。
+        descriptor, "fixed_signed_byte_array",
+        &fixed_signed_byte_array); // [手順] - fixed_signed_byte_array フィールドを指定して struct_meta_descriptor_find_field() を呼び出す。
+    // [状態確認] - "fixed_signed_byte_array" を探した struct_meta_descriptor_find_field() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, actual_ret_fixed_signed_bytes);
     int actual_ret_fixed_unsigned_bytes = struct_meta_descriptor_find_field(
-        descriptor, "fixed_unsigned_bytes",
-        &fixed_unsigned_bytes); // [手順] - fixed_unsigned_bytes フィールドを指定して struct_meta_descriptor_find_field() を呼び出す。
-    // [状態確認] - "fixed_unsigned_bytes" を探した struct_meta_descriptor_find_field() の戻り値が CPLAT_OK であること。
+        descriptor, "fixed_unsigned_byte_array",
+        &fixed_unsigned_byte_array); // [手順] - fixed_unsigned_byte_array フィールドを指定して struct_meta_descriptor_find_field() を呼び出す。
+    // [状態確認] - "fixed_unsigned_byte_array" を探した struct_meta_descriptor_find_field() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, actual_ret_fixed_unsigned_bytes);
 
     // Assert
@@ -160,14 +160,14 @@ TEST(sampleTypesMetaTest, classifies_character_and_byte_fields)
     EXPECT_EQ(STRUCT_META_FIELD_SIGNED_INTEGER, raw_chars->kind);
     // [確認_正常系] - raw_chars->element_count が 3U であること。(char 配列の全要素が保持されることの確認)
     EXPECT_EQ(3U, raw_chars->element_count);
-    // [確認_正常系] - signed_bytes->kind が STRUCT_META_FIELD_SIGNED_INTEGER であること。
-    EXPECT_EQ(STRUCT_META_FIELD_SIGNED_INTEGER, signed_bytes->kind);
-    // [確認_正常系] - unsigned_bytes->kind が STRUCT_META_FIELD_UNSIGNED_INTEGER であること。
-    EXPECT_EQ(STRUCT_META_FIELD_UNSIGNED_INTEGER, unsigned_bytes->kind);
-    // [確認_正常系] - fixed_signed_bytes->kind が STRUCT_META_FIELD_SIGNED_INTEGER であること。
-    EXPECT_EQ(STRUCT_META_FIELD_SIGNED_INTEGER, fixed_signed_bytes->kind);
-    // [確認_正常系] - fixed_unsigned_bytes->kind が STRUCT_META_FIELD_UNSIGNED_INTEGER であること。
-    EXPECT_EQ(STRUCT_META_FIELD_UNSIGNED_INTEGER, fixed_unsigned_bytes->kind);
+    // [確認_正常系] - signed_byte_array->kind が STRUCT_META_FIELD_SIGNED_INTEGER であること。
+    EXPECT_EQ(STRUCT_META_FIELD_SIGNED_INTEGER, signed_byte_array->kind);
+    // [確認_正常系] - unsigned_byte_array->kind が STRUCT_META_FIELD_UNSIGNED_INTEGER であること。
+    EXPECT_EQ(STRUCT_META_FIELD_UNSIGNED_INTEGER, unsigned_byte_array->kind);
+    // [確認_正常系] - fixed_signed_byte_array->kind が STRUCT_META_FIELD_SIGNED_INTEGER であること。
+    EXPECT_EQ(STRUCT_META_FIELD_SIGNED_INTEGER, fixed_signed_byte_array->kind);
+    // [確認_正常系] - fixed_unsigned_byte_array->kind が STRUCT_META_FIELD_UNSIGNED_INTEGER であること。
+    EXPECT_EQ(STRUCT_META_FIELD_UNSIGNED_INTEGER, fixed_unsigned_byte_array->kind);
 }
 
 // 型名に NULL を渡して検索した場合に NULL が返ることの確認

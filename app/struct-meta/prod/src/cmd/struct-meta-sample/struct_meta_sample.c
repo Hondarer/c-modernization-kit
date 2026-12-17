@@ -67,16 +67,16 @@
 #include "gen/sample_types_meta.h"
 
 /** カタログ名またはヘッダー パスの領域の大きさ [byte] です。 */
-#define SAMPLE_CMD_LINE_BYTES 256U
+#define SAMPLE_CMD_LINE_SIZE 256U
 
-/** cat 系コマンドが一度に読み取るバイト数です。 */
-#define SAMPLE_CAT_BUFFER_BYTES 4096U
+/** cat 系コマンドが一度に読み取る大きさ [byte] です。 */
+#define SAMPLE_CAT_CHUNK_SIZE 4096U
 
 /** catbin が 1 行に表示するバイト数です。 */
 #define SAMPLE_HEXDUMP_BYTES_PER_LINE 16U
 
 /* 1 行分が読み取りブロックをまたがないようにし、行の組み立てを 1 ブロック内で完結させる。 */
-static_assert((SAMPLE_CAT_BUFFER_BYTES % SAMPLE_HEXDUMP_BYTES_PER_LINE) == 0U,
+static_assert((SAMPLE_CAT_CHUNK_SIZE % SAMPLE_HEXDUMP_BYTES_PER_LINE) == 0U,
               "catbin の読み取りバイト数は 1 行のバイト数の倍数である必要があります");
 
 /** 組み込みカタログを返す関数の型です。 */
@@ -120,7 +120,7 @@ typedef struct sample_target
     struct_meta_catalog *parsed_catalog;      /**< 実行時に解析して作ったカタログです。組み込みでは NULL です。 */
     const struct_meta_descriptor *descriptor; /**< 選択した記述子です。未選択では NULL です。 */
     void *instance;                           /**< 記述子のサイズで確保した領域です。未選択では NULL です。 */
-    char catalog_name[SAMPLE_CMD_LINE_BYTES]; /**< init へ渡したカタログ名またはヘッダー パスです。 */
+    char catalog_name[SAMPLE_CMD_LINE_SIZE];  /**< init へ渡したカタログ名またはヘッダー パスです。 */
 } sample_target;
 
 /**
@@ -874,7 +874,7 @@ static void cmd_catjson(const char *path)
 {
     /* 診断の出力先がほかにないため、この関数の stderr への fprintf の戻り値は明示的に破棄する。 */
 
-    unsigned char buffer[SAMPLE_CAT_BUFFER_BYTES];
+    unsigned char buffer[SAMPLE_CAT_CHUNK_SIZE];
     unsigned char last_byte = 0U;
     int has_output = 0;
     cplat_error error;
@@ -1038,7 +1038,7 @@ static void cmd_catbin(const char *path)
 {
     /* 診断の出力先がほかにないため、この関数の stderr への fprintf の戻り値は明示的に破棄する。 */
 
-    unsigned char buffer[SAMPLE_CAT_BUFFER_BYTES];
+    unsigned char buffer[SAMPLE_CAT_CHUNK_SIZE];
     size_t offset = 0U;
     cplat_error error;
     FILE *stream = cplat_fopen(path, "rb", &error);

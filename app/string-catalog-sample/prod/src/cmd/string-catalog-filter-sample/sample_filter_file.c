@@ -21,7 +21,7 @@
 #include <string.h>
 
 /** 復元した 1 行を格納する大きさ [byte] (終端 NUL を含む) です。括弧を補うため、行幅の上限より大きく取ります。 */
-#define DECOMPILE_BUFFER_SIZE ((size_t)CPLAT_STRING_CATALOG_FILTER_LINE_MAX_SIZE * 2U)
+#define DECOMPILE_LINE_SIZE ((size_t)CPLAT_STRING_CATALOG_FILTER_LINE_MAX_SIZE * 2U)
 
 /**
  *  @brief          ファイルの行を、行幅ごとの条件式リストの配列へ読み込みます。
@@ -152,7 +152,7 @@ int sample_filter_file_load(const char *path, const size_t line_capacity, const 
 int sample_filter_file_save(const char *path, const void *image, const size_t image_size)
 {
     cplat_string_catalog_filter_info info;
-    char text[DECOMPILE_BUFFER_SIZE];
+    char text[DECOMPILE_LINE_SIZE];
     FILE *stream;
     int ret;
 

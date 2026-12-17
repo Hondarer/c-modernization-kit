@@ -37,8 +37,8 @@ static_assert(STRUCT_META_INDEX_REGISTRY_LIFETIME >= 2U &&
                   STRUCT_META_INDEX_REGISTRY_LIFETIME < CPLAT_HASHTABLE_LIFETIME_INFINITE,
               "registry lifetime must be finite and at least 2");
 
-/** フィールド名の鍵に許す最大バイト数です (NUL を含む)。 */
-#define STRUCT_META_INDEX_FIELD_NAME_BYTES 64U
+/** フィールド名の鍵の容量 [byte] (終端 NUL を含む) です。 */
+#define STRUCT_META_INDEX_FIELD_NAME_SIZE 64U
 
 /**
  *  @brief          記述子 1 個分の索引です。
@@ -194,8 +194,8 @@ int struct_meta_internal_index_find_validation(const struct_meta_descriptor *des
 
 /* Doxygen コメントは、宣言に記載 */
 
-int struct_meta_internal_index_find_field(const struct_meta_descriptor *descriptor, const char *name,
-                                          size_t name_length, size_t *index_out)
+int struct_meta_internal_index_find_field(const struct_meta_descriptor *descriptor, const char *name, size_t name_len,
+                                          size_t *index_out)
 {
     if ((descriptor == NULL) || (name == NULL) || (index_out == NULL))
     {
@@ -208,16 +208,16 @@ int struct_meta_internal_index_find_field(const struct_meta_descriptor *descript
         return CPLAT_SKIPPED;
     }
 
-    if (name_length >= STRUCT_META_INDEX_FIELD_NAME_BYTES)
+    if (name_len >= STRUCT_META_INDEX_FIELD_NAME_SIZE)
     {
         /* 表へ入れたどの名前より長いため、線形走査でも一致しない。 */
         return CPLAT_ERR_NOT_FOUND;
     }
 
     /* 鍵は NUL 終端が要るため、区間名を一時バッファーへ複製する。 */
-    char key[STRUCT_META_INDEX_FIELD_NAME_BYTES];
-    memcpy(key, name, name_length);
-    key[name_length] = '\0';
+    char key[STRUCT_META_INDEX_FIELD_NAME_SIZE];
+    memcpy(key, name, name_len);
+    key[name_len] = '\0';
 
     const void *value = NULL;
     if (cplat_hashtable_find_value_ref(record->field_names, key, &value) != CPLAT_OK)
@@ -297,7 +297,7 @@ static int build_field_names(const struct_meta_descriptor *descriptor, cplat_has
 
     for (size_t i = 0; i < descriptor->field_count; i++)
     {
-        if (strlen(descriptor->fields[i].name) >= STRUCT_META_INDEX_FIELD_NAME_BYTES)
+        if (strlen(descriptor->fields[i].name) >= STRUCT_META_INDEX_FIELD_NAME_SIZE)
         {
             /* 一部だけを表に入れると、表引きの不一致を「無い」と誤って判断する。表は作らない。 */
             return CPLAT_OK;
@@ -310,7 +310,7 @@ static int build_field_names(const struct_meta_descriptor *descriptor, cplat_has
     /* 件数の STRUCT_META_INDEX_CAPACITY_FACTOR 倍とする。正本は app/struct-meta/docs/architecture.md の「索引の容量」節である。 */
     config.capacity = descriptor->field_count * STRUCT_META_INDEX_CAPACITY_FACTOR;
     config.key_type = CPLAT_HASHTABLE_FIELD_FIXED_STRING;
-    config.key_size = STRUCT_META_INDEX_FIELD_NAME_BYTES;
+    config.key_size = STRUCT_META_INDEX_FIELD_NAME_SIZE;
     config.value_type = CPLAT_HASHTABLE_FIELD_BINARY;
     config.value_size = sizeof(size_t);
     config.value_align = sizeof(size_t);

@@ -98,12 +98,12 @@ int struct_meta_internal_parse_header_file(const char *path, struct_meta_interna
 
 /* Doxygen コメントは、宣言に記載 */
 
-int struct_meta_internal_parse_header_text(const char *text, size_t length,
+int struct_meta_internal_parse_header_text(const char *text, size_t text_len,
                                            struct_meta_internal_parse_struct_list **structs_out,
                                            struct_meta_diagnostic *diagnostic_out)
 {
     /* yy_scan_bytes() の長さに int を渡すため、INT_MAX を超える長さを拒否する。 */
-    if ((text == NULL) || (structs_out == NULL) || (length > (size_t)INT_MAX))
+    if ((text == NULL) || (structs_out == NULL) || (text_len > (size_t)INT_MAX))
     {
         return CPLAT_ERR_INVALID_ARGUMENT;
     }
@@ -117,7 +117,7 @@ int struct_meta_internal_parse_header_text(const char *text, size_t length,
         return CPLAT_ERR_OUT_OF_MEMORY;
     }
 
-    YY_BUFFER_STATE buffer = yy_scan_bytes(text, (int)length, scanner);
+    YY_BUFFER_STATE buffer = yy_scan_bytes(text, (int)text_len, scanner);
     if (buffer == NULL)
     {
         /* yylex_destroy() は flex 2.6.4 の生成コードでは分岐なしで 0 を返すため、戻り値は明示的に破棄する。 */

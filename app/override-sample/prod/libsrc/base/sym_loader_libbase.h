@@ -41,7 +41,7 @@ extern "C"
     extern const size_t fobj_length_libbase;
 
 /** sym_loader 設定ファイルのパス長 [byte] (終端 '\0' を含む)。長いパスを扱うためヒープに確保する。 */
-#define SYM_LOADER_CONFIG_PATH_MAX PLATFORM_LONG_PATH_UTF8_SIZE
+#define SYM_LOADER_CONFIG_PATH_SIZE PLATFORM_LONG_PATH_UTF8_SIZE
 
     /** sym_loader 設定ファイルのパスです。ヒープに確保した領域へのポインターです。 */
     extern char *sym_loader_configpath;

@@ -48,7 +48,7 @@ class sampleFilterOutputTest : public Test
     void SetUp() override
     {
         // [状態確認] - sample_worker_trace_create_filter() の戻り値が CPLAT_OK であること。
-        ASSERT_EQ(CPLAT_OK, sample_worker_trace_create_filter(nullptr, kLineCapacity, kLineWidth, &slot_));
+        ASSERT_EQ(CPLAT_OK, sample_worker_trace_create_filter(nullptr, kLineCapacity, kLineSize, &slot_));
 
         std::memset(&capture_, 0, sizeof(capture_));
 

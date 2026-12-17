@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-17 12:19:21 JST
+最終更新日時: 2026-12-17 12:54:46 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261214-char-array-size-backlog.md` (BL-001)
@@ -57,8 +57,8 @@
     - ✅ 4.7. cplat の公開の引数と構造体のメンバーの移行 (kiro-cli に委譲。`--trust-all-tools` で起動。付録 C の `cplat/...` の行と関数名の 11 個。porter と struct-meta の行は 4.9 と 4.10 で行う)。Windows は CI 49884458705 (root 31af4737) で成功
     - ⚠️ 4.8. cplat の非公開の引数と構造体のメンバーの移行 (kiro-cli に委譲。`--trust-all-tools` で起動)。未確認: Windows 専用のソースのビルドとテスト (CI で確かめる)
     - ⚠️ 4.9. porter の移行 (kiro-cli に委譲。`--trust-all-tools` で起動)。未確認: Windows 専用のソースのビルドとテスト (CI で確かめる)
-    - 🔁️ 4.10. ルートの app と framework の移行 (kiro-cli に委譲。`--trust-all-tools` で起動) ← **CURRENT**
-    - ⏸️ 4.11. `sizeof(a) / sizeof(a[0])` と容量の引数の移行
+    - ⚠️ 4.10. ルートの app と framework の移行 (kiro-cli に委譲。`--trust-all-tools` で起動)。未確認: Windows 専用のソースのビルドとテスト (4.11 の後の CI で確かめる)
+    - 🔁️ 4.11. `sizeof(a) / sizeof(a[0])` と容量の引数の移行 ← **CURRENT**
     - ⏸️ 4.12. 文書の更新
     - ⏸️ 4.13. 全体の検証 (WSL)
     - ⏸️ 4.14. 全体の検証 (Windows)
@@ -179,6 +179,7 @@
 | 2026-12-17 09:00 | 4.8 の実施 | kiro-cli が cplat の非公開の引数とメンバーを改名しました (89 ファイル)。`length`、`_length`、`_bytes` はすべて改め、`len` は送受信のバイト数など、バイト列の大きさの分だけ `_size` に改めました。`param-suffix` は 211 件から 0 件になりました。cplat の `make` と、変更したテストのディレクトリの `make test` が成功し、`.warn` は空でした。公開ヘッダーと mock のヘッダーは変わらないため、利用側のビルドは不要です。Windows は CI で確かめます。4.9 に着手しました |
 | 2026-12-17 10:05 | 4.7 の完了 | CI 49884458705 (root 31af4737) が Windows を含めてすべて成功しました。注釈は GitHub Pages の大きさの警告 (既知) だけで、警告のまとめのアーティファクトはありません |
 | 2026-12-17 12:18 | 4.9 の実施 | kiro-cli が porter の定数 (付録 A の 28 個と `kPacketEstimateSize`)、公開の `len` と `payload_len` (`size`、`payload_size`)、非公開の引数とメンバーを改名しました (134 ファイル)。`param-suffix`、`constant-suffix`、`array-size-name`、`capacity-constant` は 0 件になりました。容量の引数に定数を渡す呼び出しのうち、配列が見える `porter_spec.h` の 4 件と並行処理テストの 5 件、`trace_monitor.c` の 2 件は `sizeof` に改め、`reason` がポインターの 4 件は例外の注記を書きました (4.11 の分を前倒し)。`make` と `make test` が成功し、`.warn` は空でした。レビューで、最終仕様の「終端を置かない領域」の PEM の 2 個が、関数の中の配列ではなく `potr_auth.c` の中だけで使う構造体のメンバーと分かりました。kiro-cli は例外の注記で済ませていましたが、ファイルの外に見えない構造体で ABI に影響しないため、最終仕様どおりに `_SIZE` の配列と終端 NUL に改め、増えた大きさを明示のパディングで埋めました (potrAuthTest 成功、`.warn` は空)。Windows は CI で確かめます。4.10 に着手しました |
+| 2026-12-17 12:54 | 4.10 の実施 | kiro-cli が struct-meta (14)、string-catalog-sample (8)、process-orchestration-sample (4)、override-sample (2)、framework/testfw (2) のファイルを改名しました。付録 A の定数 18 個、`catalog.h` の `length` → `text_len`、非公開の引数とメンバーです。struct-meta の `signed_bytes` などのバイト配列のメンバーは、`kBytesField` の扱いに合わせて `*_byte_array` に改めました。`wide_buf` 用に `kReadChunkWcharCount` を新設しました。4.11 の 3 種別を除く検出は 0 件で、各 app の `make` と `make test` が成功し、`.warn` は空でした。CI は 2 本が実行中のため、`[skip ci]` でコミットし、Windows は 4.11 の後の CI で確かめます。4.11 に着手しました |
 
 ## 反映と検証の記録
 

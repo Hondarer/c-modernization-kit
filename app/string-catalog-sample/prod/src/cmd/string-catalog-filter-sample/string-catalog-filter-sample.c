@@ -51,15 +51,15 @@
 /** 編集中イメージが格納できる行数の上限です。 */
 #define FILTER_SAMPLE_LINE_CAPACITY 32U
 
-/** 編集中イメージの行幅 [byte] (終端 NUL を含む) です。 */
-#define FILTER_SAMPLE_LINE_WIDTH 256U
+/** 編集中イメージの 1 行の容量 [byte] (終端 NUL を含む) です。 */
+#define FILTER_SAMPLE_LINE_SIZE 256U
 
-static_assert(FILTER_SAMPLE_LINE_WIDTH <= CPLAT_STRING_CATALOG_FILTER_LINE_MAX_SIZE, "行幅は上限以下");
-static_assert(FILTER_SAMPLE_LINE_WIDTH >= CPLAT_STRING_CATALOG_FILTER_LINE_MIN_SIZE, "行幅は下限以上");
+static_assert(FILTER_SAMPLE_LINE_SIZE <= CPLAT_STRING_CATALOG_FILTER_LINE_MAX_SIZE, "行幅は上限以下");
+static_assert(FILTER_SAMPLE_LINE_SIZE >= CPLAT_STRING_CATALOG_FILTER_LINE_MIN_SIZE, "行幅は下限以上");
 
 /** 編集中イメージのバイト数です。 */
 #define FILTER_SAMPLE_IMAGE_SIZE \
-    CPLAT_STRING_CATALOG_FILTER_IMAGE_SIZE(FILTER_SAMPLE_LINE_CAPACITY, FILTER_SAMPLE_LINE_WIDTH)
+    CPLAT_STRING_CATALOG_FILTER_IMAGE_SIZE(FILTER_SAMPLE_LINE_CAPACITY, FILTER_SAMPLE_LINE_SIZE)
 
 /** 適用の失敗診断を受け取る最大件数です。 */
 #define FILTER_SAMPLE_DIAGNOSTIC_CAPACITY 8U
@@ -88,13 +88,13 @@ static_assert((FILTER_SAMPLE_WORKER_DEFAULT_COUNT >= 1U) &&
 /** コマンドの表示区間に保留できる、他スレッドの表示行の数です。超えた分は破棄し、件数だけを表示します。 */
 #define FILTER_SAMPLE_PENDING_LINE_MAX 256U
 
-/** 保留する表示行 1 行のバイト数です。レベルの表示とメッセージの最大長を収めます。 */
-#define FILTER_SAMPLE_PENDING_LINE_WIDTH (CPLAT_TRACER_MESSAGE_SIZE + 32U)
+/** 保留する表示行 1 行の容量 [byte] (終端 NUL を含む) です。レベルの表示とメッセージの最大長を収めます。 */
+#define FILTER_SAMPLE_PENDING_LINE_SIZE (CPLAT_TRACER_MESSAGE_SIZE + 32U)
 
 /** 条件式 1 行の説明文のバイト数です。brief と引数の説明を複数含むため、行幅より大きく取ります。 */
 #define FILTER_SAMPLE_DESCRIPTION_SIZE 2048U
 
-static_assert(FILTER_SAMPLE_DESCRIPTION_SIZE > FILTER_SAMPLE_LINE_WIDTH, "説明文の配列は行幅より大きいこと");
+static_assert(FILTER_SAMPLE_DESCRIPTION_SIZE > FILTER_SAMPLE_LINE_SIZE, "説明文の配列は行幅より大きいこと");
 
 /** 型が合わない比較要素の警告を受け取る件数です。超えた分は件数だけを表示します。 */
 #define FILTER_SAMPLE_WARNING_CAPACITY 16U
@@ -105,8 +105,8 @@ static_assert(FILTER_SAMPLE_DESCRIPTION_SIZE > FILTER_SAMPLE_LINE_WIDTH, "説明
 /** ワーカーの出力間隔の既定値 [ms] です。 */
 #define FILTER_SAMPLE_WORKER_DEFAULT_INTERVAL_MS 500U
 
-/** BUFFER_ALLOCATED の例として使うダミー領域のバイト数です。 */
-#define FILTER_SAMPLE_DUMMY_BUFFER_SIZE 64U
+/** BUFFER_ALLOCATED の例として使うダミー領域の大きさ [byte] です。 */
+#define FILTER_SAMPLE_DUMMY_IMAGE_SIZE 64U
 
 /** ジョブ名を組み立てる配列の大きさ [byte] (終端 NUL を含む) です。 */
 #define FILTER_SAMPLE_JOB_NAME_SIZE 32U
@@ -114,7 +114,7 @@ static_assert(FILTER_SAMPLE_DESCRIPTION_SIZE > FILTER_SAMPLE_LINE_WIDTH, "説明
 static_assert(FILTER_SAMPLE_JOB_NAME_SIZE >= (7U + 10U + 1U), "ジョブ名の接頭辞 7 文字と 10 桁と終端 NUL が収まること");
 
 /** キャレット行の配列で、行幅に加えて確保する大きさ [byte] です。キャレット '^' と終端 NUL の分です。 */
-#define FILTER_SAMPLE_MARKER_EXTRA_BYTES 2U
+#define FILTER_SAMPLE_MARKER_EXTRA_SIZE 2U
 
 /** ヘッダーの 16 進ダンプの 1 行あたりのバイト数です。 */
 #define FILTER_SAMPLE_DUMP_BYTES_PER_LINE 16U
@@ -150,7 +150,7 @@ static int s_is_command_section = 0;
 static uint32_t s_command_thread_id = 0U;
 
 /** 表示を保留した行です。 */
-static char s_pending_lines[FILTER_SAMPLE_PENDING_LINE_MAX][FILTER_SAMPLE_PENDING_LINE_WIDTH];
+static char s_pending_lines[FILTER_SAMPLE_PENDING_LINE_MAX][FILTER_SAMPLE_PENDING_LINE_SIZE];
 
 /** 表示を保留した行の数です。 */
 static size_t s_pending_line_count = 0U;
@@ -200,7 +200,7 @@ static unsigned char s_draft_backup[FILTER_SAMPLE_IMAGE_SIZE];
 static unsigned char s_draft_image[FILTER_SAMPLE_IMAGE_SIZE];
 
 /** BUFFER_ALLOCATED の非 NULL アドレスの例として使うダミー領域です。 */
-static unsigned char s_dummy_buffer[FILTER_SAMPLE_DUMMY_BUFFER_SIZE];
+static unsigned char s_dummy_buffer[FILTER_SAMPLE_DUMMY_IMAGE_SIZE];
 
 /** 判定に使用するフィルター スロットです。 */
 static cplat_string_catalog_filter_slot *s_slot = NULL;
@@ -640,7 +640,7 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 
-    ret = cplat_string_catalog_filter_compile(NULL, 0, FILTER_SAMPLE_LINE_WIDTH, FILTER_SAMPLE_LINE_CAPACITY,
+    ret = cplat_string_catalog_filter_compile(NULL, 0, FILTER_SAMPLE_LINE_SIZE, FILTER_SAMPLE_LINE_CAPACITY,
                                               s_draft_image, sizeof(s_draft_image), NULL, 0, NULL);
     if (ret != CPLAT_OK)
     {
@@ -652,7 +652,7 @@ int main(int argc, char *argv[])
      * 分類値はトレース レベルとして扱うため、条件式と説明文でもレベルの名前を使う。
      * 名前解決表は生成物が持つため、作成は生成物の簡易関数に任せる。
      */
-    ret = sample_worker_trace_create_filter(&s_category_names, FILTER_SAMPLE_LINE_CAPACITY, FILTER_SAMPLE_LINE_WIDTH,
+    ret = sample_worker_trace_create_filter(&s_category_names, FILTER_SAMPLE_LINE_CAPACITY, FILTER_SAMPLE_LINE_SIZE,
                                             &slot);
     if (ret != CPLAT_OK)
     {
@@ -660,7 +660,7 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 
-    ret = sample_worker_trace_create_filter(&s_category_names, FILTER_SAMPLE_LINE_CAPACITY, FILTER_SAMPLE_LINE_WIDTH,
+    ret = sample_worker_trace_create_filter(&s_category_names, FILTER_SAMPLE_LINE_CAPACITY, FILTER_SAMPLE_LINE_SIZE,
                                             &s_preview_slot);
     if (ret != CPLAT_OK)
     {
@@ -1197,7 +1197,7 @@ static void filter_sample_trace_hook(cplat_tracer_hook_entry *prev, cplat_tracer
                                      const cplat_utc_time *timestamp, const char *message, void *context)
 {
     cplat_pinned_prompt *screen = (cplat_pinned_prompt *)context;
-    char text[FILTER_SAMPLE_PENDING_LINE_WIDTH];
+    char text[FILTER_SAMPLE_PENDING_LINE_SIZE];
     cplat_trace_level threshold;
 
     cplat_local_lock_lock(s_display_lock, cplat_timespan_infinity());
@@ -1302,13 +1302,13 @@ static void end_command_section(cplat_pinned_prompt *screen)
 /* 条件式の解析エラーなどの発生位置を示すキャレット行を表示する。 */
 static void print_column_marker(cplat_pinned_prompt *screen, const size_t column)
 {
-    char marker[FILTER_SAMPLE_LINE_WIDTH + FILTER_SAMPLE_MARKER_EXTRA_BYTES];
+    char marker[FILTER_SAMPLE_LINE_SIZE + FILTER_SAMPLE_MARKER_EXTRA_SIZE];
     size_t fill_count = column;
     size_t i;
 
-    if (fill_count > (sizeof(marker) - FILTER_SAMPLE_MARKER_EXTRA_BYTES))
+    if (fill_count > (sizeof(marker) - FILTER_SAMPLE_MARKER_EXTRA_SIZE))
     {
-        fill_count = sizeof(marker) - FILTER_SAMPLE_MARKER_EXTRA_BYTES;
+        fill_count = sizeof(marker) - FILTER_SAMPLE_MARKER_EXTRA_SIZE;
     }
 
     for (i = 0; i < fill_count; i++)
@@ -1345,7 +1345,7 @@ static void print_filter_lines(cplat_pinned_prompt *screen, const unsigned char 
                                cplat_string_catalog_filter_slot *describing_slot)
 {
     cplat_string_catalog_filter_info info;
-    char text[FILTER_SAMPLE_LINE_WIDTH];
+    char text[FILTER_SAMPLE_LINE_SIZE];
     char description[FILTER_SAMPLE_DESCRIPTION_SIZE];
     unsigned int i;
     int ret;
@@ -1819,7 +1819,7 @@ static void command_edit(cplat_pinned_prompt *screen, char *arg)
     /* 条件式を省略した場合は、現在の条件式を次の入力欄へ呼び出して終える。確定した入力で置き換える。 */
     if (expression == NULL)
     {
-        char text[FILTER_SAMPLE_LINE_WIDTH];
+        char text[FILTER_SAMPLE_LINE_SIZE];
 
         ret = cplat_string_catalog_filter_decompile_line(s_draft_image, sizeof(s_draft_image),
                                                          (size_t)(line_number - 1UL), text, sizeof(text));
@@ -1922,7 +1922,7 @@ static void command_clear(cplat_pinned_prompt *screen)
 {
     int ret;
 
-    ret = cplat_string_catalog_filter_compile(NULL, 0, FILTER_SAMPLE_LINE_WIDTH, FILTER_SAMPLE_LINE_CAPACITY,
+    ret = cplat_string_catalog_filter_compile(NULL, 0, FILTER_SAMPLE_LINE_SIZE, FILTER_SAMPLE_LINE_CAPACITY,
                                               s_draft_image, sizeof(s_draft_image), NULL, 0, NULL);
     if (ret != CPLAT_OK)
     {
@@ -1949,7 +1949,7 @@ static void command_load(cplat_pinned_prompt *screen, const char *path)
         return;
     }
 
-    ret = sample_filter_file_load(path, FILTER_SAMPLE_LINE_CAPACITY, FILTER_SAMPLE_LINE_WIDTH, s_draft_image,
+    ret = sample_filter_file_load(path, FILTER_SAMPLE_LINE_CAPACITY, FILTER_SAMPLE_LINE_SIZE, s_draft_image,
                                   sizeof(s_draft_image), diagnostics, sizeof(diagnostics) / sizeof(diagnostics[0]),
                                   &result);
     if (ret != CPLAT_OK)
@@ -2414,14 +2414,14 @@ static int open_share(void)
     ret = sample_filter_share_to_result(sample_filter_share_lock_create(s_share_path, &s_share_lock));
     if (ret == CPLAT_OK)
     {
-        ret = sample_filter_share_open(s_share_path, s_share_lock, FILTER_SAMPLE_LINE_CAPACITY,
-                                       FILTER_SAMPLE_LINE_WIDTH, &s_writer_share);
+        ret = sample_filter_share_open(s_share_path, s_share_lock, FILTER_SAMPLE_LINE_CAPACITY, FILTER_SAMPLE_LINE_SIZE,
+                                       &s_writer_share);
     }
 
     if (ret == CPLAT_OK)
     {
-        ret = sample_filter_share_open(s_share_path, s_share_lock, FILTER_SAMPLE_LINE_CAPACITY,
-                                       FILTER_SAMPLE_LINE_WIDTH, &s_reader_share);
+        ret = sample_filter_share_open(s_share_path, s_share_lock, FILTER_SAMPLE_LINE_CAPACITY, FILTER_SAMPLE_LINE_SIZE,
+                                       &s_reader_share);
     }
 
     if (ret != CPLAT_OK)
