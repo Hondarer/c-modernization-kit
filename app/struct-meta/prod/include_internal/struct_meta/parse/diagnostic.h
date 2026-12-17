@@ -11,6 +11,7 @@
 #ifndef STRUCT_META_PARSE_DIAGNOSTIC_H
 #define STRUCT_META_PARSE_DIAGNOSTIC_H
 
+#include <cplat/base/attribute.h>
 #include <struct_meta/parse/parse.h>
 
 #ifdef __cplusplus
@@ -34,7 +35,8 @@ extern "C"
      *  異なる診断情報に対する呼び出しは同時に実行できます。\n
      *  同一診断情報に対する操作は、呼び出し側で同期してください。
      */
-    void struct_meta_internal_diagnose(struct_meta_diagnostic *diagnostic, int line, const char *format, ...);
+    void struct_meta_internal_diagnose(struct_meta_diagnostic *diagnostic, int line,
+                                       CPLAT_PRINTF_FORMAT_STRING const char *format, ...) CPLAT_PRINTF_FORMAT(3, 4);
 
     /**
      *  @brief          診断を空にします。

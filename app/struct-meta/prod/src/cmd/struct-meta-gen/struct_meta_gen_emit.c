@@ -281,6 +281,7 @@ int struct_meta_gen_emit(const struct_meta_catalog *catalog, const char *header_
     (void)fprintf(out, "#include \"%s\"\n\n", generated_header_include(header_out));
     (void)fprintf(out, "#include <struct_meta/catalog/catalog.h>\n");
     (void)fprintf(out, "#include <struct_meta/meta/index.h>\n\n");
+    (void)fprintf(out, "#include <cplat/base/macro.h>\n");
     (void)fprintf(out, "#include <cplat/base/result.h>\n");
     (void)fprintf(out, "#include <cplat/hashtable/hashtable.h>\n");
     (void)fprintf(out, "#include <cplat/runtime/abort.h>\n");
@@ -708,7 +709,7 @@ static int emit_struct(FILE *out, const struct_meta_descriptor *descriptor, emit
         char char_buffer_expr[STRUCT_META_GEN_EMIT_PATH_SIZE];
         char nested_expr[STRUCT_META_GEN_EMIT_PATH_SIZE];
 
-        if (formatted_fits(snprintf(element_size_expr, sizeof(element_size_expr), "sizeof(((%s *)0)->%s%s)",
+        if (formatted_fits(snprintf(element_size_expr, sizeof(element_size_expr), "CPLAT_SIZEOF_MEMBER(%s, %s%s)",
                                     descriptor->name, field->name, element),
                            sizeof(element_size_expr)) == 0)
         {
@@ -718,7 +719,7 @@ static int emit_struct(FILE *out, const struct_meta_descriptor *descriptor, emit
 
         if (field->char_buffer_size != 0U)
         {
-            if (formatted_fits(snprintf(char_buffer_expr, sizeof(char_buffer_expr), "sizeof(((%s *)0)->%s)",
+            if (formatted_fits(snprintf(char_buffer_expr, sizeof(char_buffer_expr), "CPLAT_SIZEOF_MEMBER(%s, %s)",
                                         descriptor->name, field->name),
                                sizeof(char_buffer_expr)) == 0)
             {

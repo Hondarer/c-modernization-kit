@@ -27,6 +27,7 @@
 
 #include "gen/sample_worker_trace.h"
 
+#include <cplat/base/macro.h>
 #include <cplat/base/result.h>
 #include <cplat/clock/timespan.h>
 #include <cplat/clock/utc_time.h>

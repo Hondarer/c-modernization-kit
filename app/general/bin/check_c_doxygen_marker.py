@@ -39,6 +39,9 @@ MARKER = "/* Doxygen コメントは、宣言に記載 */"
 LEGACY_MARKER = "/* Doxygen コメントは、ヘッダーに記載 */"
 TRANSPARENT_RE = re.compile(r'^(extern\s+"[^"]*"|namespace\b[^;{}]*)$')
 ATTRIBUTE_TAIL_RE = re.compile(r"\s*(__attribute__|__declspec|_Pragma)\s*\(\((?:[^()]|\([^()]*\))*\)\)\s*$")
+# 引数の並びの後ろに置く、大文字の名前の属性のマクロ (例: CPLAT_PRINTF_FORMAT(3, 4))。
+# 直前の閉じ括弧は残すため、括弧の後ろからを取り除く。
+ATTRIBUTE_MACRO_TAIL_RE = re.compile(r"(?<=\))\s*[A-Z][A-Z0-9_]*\s*\((?:[^()]|\([^()]*\))*\)\s*$")
 KEYWORDS = frozenset({"if", "for", "while", "switch", "return", "sizeof", "defined", "typeof", "alignof"})
 SKIP_DIR_NAMES = frozenset({".git", "node_modules", "__pycache__"})
 
@@ -91,9 +94,9 @@ def classify_comment(text: str) -> str:
 def function_name(text: str) -> tuple[str, bool] | None:
     """宣言または定義の先頭部分 (本体や ; を除く) から関数名と static の有無を返す。"""
     text = text.strip()
-    # 末尾の属性指定 (__attribute__((...)) など) を取り除く。
+    # 末尾の属性指定 (__attribute__((...)) や大文字の名前の属性のマクロ) を取り除く。
     while True:
-        stripped = ATTRIBUTE_TAIL_RE.sub("", text)
+        stripped = ATTRIBUTE_MACRO_TAIL_RE.sub("", ATTRIBUTE_TAIL_RE.sub("", text))
         if stripped == text:
             break
         text = stripped.rstrip()

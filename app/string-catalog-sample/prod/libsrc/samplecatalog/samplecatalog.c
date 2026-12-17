@@ -11,6 +11,7 @@
  *******************************************************************************
  */
 
+#include <cplat/base/macro.h>
 #include <cplat/base/result.h>
 #include <samplecatalog/samplecatalog.h>
 #include <samplecatalog/samplecatalog_messages.h>

@@ -48,6 +48,7 @@
 
 #include <cplat/base/result.h>
 #include <cplat/base/error.h>
+#include <cplat/base/macro.h>
 #include <cplat/argparser/argparser.h>
 #include <cplat/console/console.h>
 #include <cplat/crt/stdio.h>

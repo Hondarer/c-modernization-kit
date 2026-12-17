@@ -16,6 +16,7 @@
  *******************************************************************************
  */
 
+#include <cplat/base/macro.h>
 #include <cplat/base/result.h>
 #include <cplat/console/console.h>
 #include <cplat/string_catalog/string_catalog.h>

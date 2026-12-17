@@ -23,6 +23,7 @@
 #ifndef BASE_SPEC_H
 #define BASE_SPEC_H
 
+#include <cplat/base/attribute.h>
 #include <cplat/base/platform.h>
 #include <cplat/runtime/sym_loader.h>
 #include <stddef.h>
@@ -88,7 +89,8 @@ extern "C"
      *  ほかのスレッドも標準出力へ書き込む場合、出力の順序は呼び出しごとに前後します。\n
      *  書式文字列が参照する引数は、呼び出し側で保護してください。
      */
-    BASE_EXPORT extern void BASE_API base_console_output(const char *format, ...);
+    BASE_EXPORT extern void BASE_API base_console_output(CPLAT_PRINTF_FORMAT_STRING const char *format, ...)
+        CPLAT_PRINTF_FORMAT(1, 2);
 
     /**
      *  @brief          libbase が管理する cplat_sym_loader_entry ポインター配列の内容を標準出力に出力します。

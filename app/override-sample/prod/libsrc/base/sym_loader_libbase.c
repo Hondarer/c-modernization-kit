@@ -15,6 +15,7 @@
  */
 
 #include "sym_loader_libbase.h"
+#include <cplat/base/macro.h>
 #include <cplat/base/result.h>
 #include <stdio.h>
 

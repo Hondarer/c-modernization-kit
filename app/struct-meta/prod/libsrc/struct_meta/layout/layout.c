@@ -10,6 +10,7 @@
 
 #include <struct_meta/layout/layout.h>
 
+#include <cplat/base/macro.h>
 #include <cplat/base/result.h>
 
 #include <stdint.h>

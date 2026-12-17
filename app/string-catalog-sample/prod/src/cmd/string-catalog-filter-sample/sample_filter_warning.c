@@ -12,6 +12,7 @@
 
 #include "sample_filter_warning.h"
 
+#include <cplat/base/macro.h>
 #include <cplat/base/result.h>
 #include <cplat/crt/stdio.h>
 

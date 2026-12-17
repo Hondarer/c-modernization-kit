@@ -3,11 +3,7 @@
 #include <string>
 #include <testfw.h>
 
-// TARGET_ARCH は識別子として定義されます。文字列化には TOSTRING を使用します。
-// TARGET_ARCH is defined as an identifier token; use TOSTRING to stringify it
-#define _STRINGIFY(x) #x
-#define TOSTRING(x)   _STRINGIFY(x)
-
+#include <cplat/base/macro.h>
 #include <cplat/crt/path.h>
 
 #if defined(PLATFORM_LINUX)
@@ -35,7 +31,7 @@ class overrideSampleIntegrationTest : public Test
         lib_path = workspace_root + "/app/override-sample/prod/lib" + ":" + workspace_root + "/app/cplat/prod/lib" +
                    ":" + workspace_root + "/app/cjson/prod/lib" + ":" + workspace_root + "/app/zlib/prod/lib" + ":" +
                    workspace_root + "/app/openssl/prod/lib";
-        mock_lib_path = workspace_root + "/framework/testfw/lib/" TOSTRING(TARGET_ARCH) "/libmock_syslog.so";
+        mock_lib_path = workspace_root + "/framework/testfw/lib/" CPLAT_STRINGIFY(TARGET_ARCH) "/libmock_syslog.so";
         config_path = "/tmp/libbase_extdef.jsonc";
 #elif defined(PLATFORM_WINDOWS)
         binary_path = workspace_root + "\\app\\override-sample\\prod\\cbin\\override-sample.exe";

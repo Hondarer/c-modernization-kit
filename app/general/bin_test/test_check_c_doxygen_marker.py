@@ -146,6 +146,19 @@ class PublicFunctionTest(unittest.TestCase):
         self.assertEqual([(i.kind, i.name) for i in items], [("decl", "f")])
         self.assertIsNotNone(items[0].doc)
 
+    def test_attribute_macro_after_declaration_in_header(self) -> None:
+        header = source(
+            """
+            /**
+             * @brief 説明です。
+             */
+            int f(char *dest, CPLAT_PRINTF_FORMAT_STRING const char *fmt, ...) CPLAT_PRINTF_FORMAT(2, 3);
+            """
+        )
+        items = CHECKER.parse_items(header)
+        self.assertEqual([(i.kind, i.name) for i in items], [("decl", "f")])
+        self.assertIsNotNone(items[0].doc)
+
     def test_macro_wrapped_return_type(self) -> None:
         text = f"""
             {MARKER}
