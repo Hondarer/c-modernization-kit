@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-17 09:00:03 JST
+最終更新日時: 2026-12-17 09:00:53 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261214-char-array-size-backlog.md` (BL-001)
@@ -56,7 +56,7 @@
     - ✅ 4.6. cplat の公開の定数の移行 (kiro-cli に委譲。`--trust-all-tools` で起動)。Windows は CI 49798069966 (root 65ae7aae) で成功
     - ⚠️ 4.7. cplat の公開の引数と構造体のメンバーの移行 (kiro-cli に委譲。`--trust-all-tools` で起動。付録 C の `cplat/...` の行と関数名の 11 個。porter と struct-meta の行は 4.9 と 4.10 で行う)。未確認: Windows 専用のソースのビルドとテスト (CI で確かめる)
     - ⚠️ 4.8. cplat の非公開の引数と構造体のメンバーの移行 (kiro-cli に委譲。`--trust-all-tools` で起動)。未確認: Windows 専用のソースのビルドとテスト (CI で確かめる)
-    - 🔁️ 4.9. porter の移行 ← **CURRENT**
+    - 🔁️ 4.9. porter の移行 (kiro-cli に委譲。`--trust-all-tools` で起動) ← **CURRENT**
     - ⏸️ 4.10. ルートの app と framework の移行
     - ⏸️ 4.11. `sizeof(a) / sizeof(a[0])` と容量の引数の移行
     - ⏸️ 4.12. 文書の更新
