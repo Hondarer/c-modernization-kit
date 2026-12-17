@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-17 15:06:09 JST
+最終更新日時: 2026-12-17 18:19:27 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261214-char-array-size-backlog.md` (BL-001)
@@ -56,7 +56,7 @@
     - ✅ 4.6. cplat の公開の定数の移行 (kiro-cli に委譲。`--trust-all-tools` で起動)。Windows は CI 49798069966 (root 65ae7aae) で成功
     - ✅ 4.7. cplat の公開の引数と構造体のメンバーの移行 (kiro-cli に委譲。`--trust-all-tools` で起動。付録 C の `cplat/...` の行と関数名の 11 個。porter と struct-meta の行は 4.9 と 4.10 で行う)。Windows は CI 49884458705 (root 31af4737) で成功
     - ✅ 4.8. cplat の非公開の引数と構造体のメンバーの移行 (kiro-cli に委譲。`--trust-all-tools` で起動)
-    - ⚠️ 4.9. porter の移行 (kiro-cli に委譲。`--trust-all-tools` で起動)。未確認: Windows 専用のソースのビルドとテスト (CI で確かめる)
+    - ✅ 4.9. porter の移行 (kiro-cli に委譲。`--trust-all-tools` で起動)
     - ⚠️ 4.10. ルートの app と framework の移行 (kiro-cli に委譲。`--trust-all-tools` で起動)。未確認: Windows 専用のソースのビルドとテスト (4.11 の後の CI で確かめる)
     - 🔁️ 4.11. `sizeof(a) / sizeof(a[0])` と容量の引数の移行 (kiro-cli に委譲。`--trust-all-tools` で起動。機械検査をワークスペース全体で 0 件にする) ← **CURRENT**
     - ⏸️ 4.12. 文書の更新
@@ -181,6 +181,7 @@
 | 2026-12-17 12:18 | 4.9 の実施 | kiro-cli が porter の定数 (付録 A の 28 個と `kPacketEstimateSize`)、公開の `len` と `payload_len` (`size`、`payload_size`)、非公開の引数とメンバーを改名しました (134 ファイル)。`param-suffix`、`constant-suffix`、`array-size-name`、`capacity-constant` は 0 件になりました。容量の引数に定数を渡す呼び出しのうち、配列が見える `porter_spec.h` の 4 件と並行処理テストの 5 件、`trace_monitor.c` の 2 件は `sizeof` に改め、`reason` がポインターの 4 件は例外の注記を書きました (4.11 の分を前倒し)。`make` と `make test` が成功し、`.warn` は空でした。レビューで、最終仕様の「終端を置かない領域」の PEM の 2 個が、関数の中の配列ではなく `potr_auth.c` の中だけで使う構造体のメンバーと分かりました。kiro-cli は例外の注記で済ませていましたが、ファイルの外に見えない構造体で ABI に影響しないため、最終仕様どおりに `_SIZE` の配列と終端 NUL に改め、増えた大きさを明示のパディングで埋めました (potrAuthTest 成功、`.warn` は空)。Windows は CI で確かめます。4.10 に着手しました |
 | 2026-12-17 12:54 | 4.10 の実施 | kiro-cli が struct-meta (14)、string-catalog-sample (8)、process-orchestration-sample (4)、override-sample (2)、framework/testfw (2) のファイルを改名しました。付録 A の定数 18 個、`catalog.h` の `length` → `text_len`、非公開の引数とメンバーです。struct-meta の `signed_bytes` などのバイト配列のメンバーは、`kBytesField` の扱いに合わせて `*_byte_array` に改めました。`wide_buf` 用に `kReadChunkWcharCount` を新設しました。4.11 の 3 種別を除く検出は 0 件で、各 app の `make` と `make test` が成功し、`.warn` は空でした。CI は 2 本が実行中のため、`[skip ci]` でコミットし、Windows は 4.11 の後の CI で確かめます。4.11 に着手しました |
 | 2026-12-17 15:06 | 4.8 の完了 | CI 49937032550 (root 7aefa5b9) は、Windows のビルドとテストが成功しました。続くスクリプトのテストの途中で、ジョブの上限の 6 時間に達して打ち切られました。ビルドが前回の約 4 時間 5 分から約 4 時間 47 分に延びたためです (cplat の全ソースの再ビルド)。4.8 の変更は C のソースだけで、スクリプトのテストは 4.9 の CI でも実行するため、4.8 は完了とします。Linux の 3 ジョブと文書は成功し、注釈は打ち切りの 2 件だけで、警告のまとめのアーティファクトはありません |
+| 2026-12-17 18:19 | 4.9 の完了 | CI 49966541317 (root 256ea644) は、Windows (ビルド約 3 時間 32 分、スクリプトのテストまで成功)、ol8、ol9、文書が成功しました。ol10 は cplat の `ipcClientTest.ClientOpenLockCreateFailure` が `CPLAT_ABORT: local lock を破棄できません` で異常終了し、以降の app のテストが飛ばされました。4.9 は cplat を変更しておらず、porter は ol8 と ol9 で成功しているため、4.9 は完了とします。この異常終了は cplat 行バッファーの案件の BL-001 の再発で、別に調べます。注釈は終了コードの 1 件だけで、警告のまとめのアーティファクトはありません |
 
 ## 反映と検証の記録
 
