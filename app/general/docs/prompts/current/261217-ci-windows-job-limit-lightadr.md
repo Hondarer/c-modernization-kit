@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 簡易 ADR (lightadr)
-最終更新日時: 2026-12-17 21:50:46 JST
+最終更新日時: 2026-12-18 08:51:07 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261217-ci-windows-job-limit-overview.md`、`261217-ci-windows-job-limit-discussion.md` (削除あり)
@@ -22,6 +22,12 @@
 | [LADR-004](#ladr-004-目標の時間) | 目標の時間 | 2026-12-17 | [Q-004](261217-ci-windows-job-limit-discussion.md#q-004-目標の時間) |
 | [LADR-005](#ladr-005-linux-のジョブの扱い) | Linux のジョブの扱い | 2026-12-17 | [Q-005](261217-ci-windows-job-limit-discussion.md#q-005-linux-のジョブの扱い) |
 | [LADR-006](#ladr-006-分け方) | 分け方 | 2026-12-17 | [Q-006](261217-ci-windows-job-limit-discussion.md#q-006-分け方) |
+| [LADR-007](#ladr-007-linux-のスクリプトのテストのジョブの待ち合わせ) | Linux のスクリプトのテストのジョブの待ち合わせ | 2026-12-18 | [Q-007](261217-ci-windows-job-limit-discussion.md#q-007-linux-のスクリプトのテストのジョブの待ち合わせ) |
+| [LADR-008](#ladr-008-ツリー全体で-1-回だけ行う確認の置き場所) | ツリー全体で 1 回だけ行う確認の置き場所 | 2026-12-18 | [Q-008](261217-ci-windows-job-limit-discussion.md#q-008-ツリー全体で-1-回だけ行う確認の置き場所) |
+| [LADR-009](#ladr-009-カバレッジの合成) | カバレッジの合成 | 2026-12-18 | [Q-009](261217-ci-windows-job-limit-discussion.md#q-009-カバレッジの合成) |
+| [LADR-010](#ladr-010-生成ソースの一覧の作り方) | 生成ソースの一覧の作り方 | 2026-12-18 | [Q-010](261217-ci-windows-job-limit-discussion.md#q-010-生成ソースの一覧の作り方) |
+| [LADR-011](#ladr-011-windows-のジョブのツールの導入) | Windows のジョブのツールの導入 | 2026-12-18 | [Q-011](261217-ci-windows-job-limit-discussion.md#q-011-windows-のジョブのツールの導入) |
+| [LADR-012](#ladr-012-同時に走るジョブの数の上限) | 同時に走るジョブの数の上限 | 2026-12-18 | [Q-012](261217-ci-windows-job-limit-discussion.md#q-012-同時に走るジョブの数の上限) |
 
 ## LADR-001 既存の案件との関係
 
@@ -167,3 +173,148 @@ Windows のジョブを複数のジョブに分けます。分け方は最終仕
 | 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
 | --- | --- | --- | --- | --- |
 | 2026-12-17 21:49 | [Q-006](261217-ci-windows-job-limit-discussion.md#q-006-分け方) | A: 案 B の 5 ジョブ | なし | 新規に決定 |
+
+## LADR-007 Linux のスクリプトのテストのジョブの待ち合わせ
+
+決定者: Tetsuo Honda  
+最終更新日: 2026-12-18
+
+### 背景と課題
+
+分割の後の script のジョブを、ほかのジョブを待たずに始められるかを決める必要がありました。
+
+### 得られた事実
+
+- cjson、zlib、lua、sqlite の `bin_test/test_namespace_coexistence.py` は、`app/<name>/prod/lib/lib<name>_app.so` がないと失敗します。
+- Windows では、このテストは Linux 専用としてスキップされ、ビルドの成果物を読むテストはほかに見つかっていません。
+- Linux の base のジョブは約 28 分、script のジョブは約 13 分です。
+
+### 決定
+
+Linux の script のジョブは base のジョブを待ち、base から 4 つのライブラリ (cjson、zlib、lua、sqlite) を受け取ります。Windows の script のジョブは待たずに始めます。
+
+### 経緯
+
+| 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
+| --- | --- | --- | --- | --- |
+| 2026-12-18 08:51 | [Q-007](261217-ci-windows-job-limit-discussion.md#q-007-linux-のスクリプトのテストのジョブの待ち合わせ) | A: Linux は base を待ち、4 つのライブラリを受け取る | なし | 新規に決定 |
+
+## LADR-008 ツリー全体で 1 回だけ行う確認の置き場所
+
+決定者: Tetsuo Honda  
+最終更新日: 2026-12-18
+
+### 背景と課題
+
+ルートの `make` が行う 3 つの確認 (スキルの同期、`c_cpp_properties`、app の環境変数の同期) は、分割の後のジョブでは動かないため、置き場所を決める必要がありました。
+
+### 得られた事実
+
+- 3 つの確認はソースと設定ファイルだけを入力にし、ビルドの成果物を読みません。所要は Windows で合わせて約 2 分です。
+- 結果は `app/c_cpp_properties.warn` と `app/app_env.warn` に書かれ、複数のジョブで実行すると同じ警告が重複します。
+
+### 決定
+
+3 つの確認は、各 OS の base のジョブで 1 回ずつ実行します。
+
+### 経緯
+
+| 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
+| --- | --- | --- | --- | --- |
+| 2026-12-18 08:51 | [Q-008](261217-ci-windows-job-limit-discussion.md#q-008-ツリー全体で-1-回だけ行う確認の置き場所) | A: 各 OS の base のジョブで 1 回ずつ | なし | 新規に決定 |
+
+## LADR-009 カバレッジの合成
+
+決定者: Tetsuo Honda  
+最終更新日: 2026-12-18
+
+### 背景と課題
+
+`app/makefile` の `quicktest` が最後に行うカバレッジの合成 (`cobertura_merge.py` による `app/coverage.xml` の作成) は、分割の後のジョブでは動かないため、扱いを決める必要がありました。
+
+### 得られた事実
+
+- CI は `app/coverage.xml` を使っておらず、成果物として保存しているのは各テストの `results/` だけです。
+- 各ジョブの `results/` を 1 つのツリーに展開して `cobertura_merge.py` を 1 回実行すれば、合成できます。
+
+### 決定
+
+分割の後も、各ジョブの `results/` を集めてカバレッジを合成し、成果物に加えます。合成を行うジョブと合成の単位は未決です ([Q-013](261217-ci-windows-job-limit-discussion.md#q-013-カバレッジを合成するジョブ)、[Q-014](261217-ci-windows-job-limit-discussion.md#q-014-カバレッジを合成する単位))。
+
+### 経緯
+
+| 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
+| --- | --- | --- | --- | --- |
+| 2026-12-18 08:51 | [Q-009](261217-ci-windows-job-limit-discussion.md#q-009-カバレッジの合成) | B: 最後のジョブで各ジョブの `results/` を集めて合成し、成果物に加える | なし | 新規に決定 |
+
+## LADR-010 生成ソースの一覧の作り方
+
+決定者: Tetsuo Honda  
+最終更新日: 2026-12-18
+
+### 背景と課題
+
+分割の後は、各ジョブのツリーにそのジョブがビルドした app の生成ソースしかないため、verify-gen が照合する一覧の作り方を決める必要がありました。
+
+### 得られた事実
+
+- 今は ol8 のジョブが、全体のビルドの後に `list-generated-sources.sh` で一覧を作ります。
+- 今、生成ソースを持つ app は struct-meta と string-catalog-sample だけで、どちらも porter ほかのジョブがビルドします。
+
+### 決定
+
+ol8 の各ジョブが、自分の担当の生成ソースの一覧を作って保存します。verify-gen のジョブは、それらを合わせてから照合します。
+
+### 経緯
+
+| 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
+| --- | --- | --- | --- | --- |
+| 2026-12-18 08:51 | [Q-010](261217-ci-windows-job-limit-discussion.md#q-010-生成ソースの一覧の作り方) | A: ol8 の各ジョブが一覧を作り、verify-gen が合わせる | なし | 新規に決定 |
+
+## LADR-011 Windows のジョブのツールの導入
+
+決定者: Tetsuo Honda  
+最終更新日: 2026-12-18
+
+### 背景と課題
+
+分割の後の Windows のジョブは、ジョブによって要るツールが違うため、導入の仕方を決める必要がありました。
+
+### 得られた事実
+
+- 要るツールは、base が NASM、Strawberry Perl、OpenCppCoverage、ReportGenerator、cplat-lib が MSVC だけ、cplat-test が OpenCppCoverage と ReportGenerator、porter ほかがそれに加えて WinFlexBison、script が WinFlexBison、Pandoc、Doxygen、Puppeteer、docsfw の npm です。
+- 直近の実行で、すべてのツールの導入は合わせて約 48 秒でした。
+
+### 決定
+
+Windows のツールの導入の手順はワークフローの共通の手順 1 か所にまとめ、5 つのジョブのすべてで同じツールを導入します。
+
+### 経緯
+
+| 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
+| --- | --- | --- | --- | --- |
+| 2026-12-18 08:51 | [Q-011](261217-ci-windows-job-limit-discussion.md#q-011-windows-のジョブのツールの導入) | A: 共通の手順 1 か所で、全ジョブに同じツール | なし | 新規に決定 |
+
+## LADR-012 同時に走るジョブの数の上限
+
+決定者: Tetsuo Honda  
+最終更新日: 2026-12-18
+
+### 背景と課題
+
+分割の後は 1 回の CI のジョブが増えるため、同時に走るジョブの数の上限との関係を決める必要がありました。
+
+### 得られた事実
+
+- GitHub の標準のランナーの同時に走るジョブの数の上限は、Free のプランで 20、Pro で 40 です (see: https://docs.github.com/en/actions/reference/limits)。上限を超えたジョブは、失敗せずに待ち行列に入ります。
+- 見積もりでは、CI 2 本の並列で、同時に走るジョブは多くの時間で 16 から 18、最悪で 26 です。
+
+### 決定
+
+同時に走るジョブの数が上限を超える場合も受け入れ、構成は変えません。
+
+### 経緯
+
+| 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
+| --- | --- | --- | --- | --- |
+| 2026-12-18 08:51 | [Q-012](261217-ci-windows-job-limit-discussion.md#q-012-同時に走るジョブの数の上限) | A: 受け入れる | なし | 新規に決定 |
