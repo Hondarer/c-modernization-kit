@@ -1378,7 +1378,8 @@ typedef void (*sample_hook_callback_t)(sample_context *context, void *user_data)
 `.c` の内部だけで使うマクロは接頭辞を省略できます。
 
 OS、アーキテクチャー、コンパイラ、インライン化、スレッド ローカル記憶域など、ライブラリの機能ではなく処理環境そのものを表す汎用ヘルパー マクロは例外とし、用途が分かる接頭辞を使用できます。  
-例として `PLATFORM_WINDOWS`、`ARCH_NAME`、`COMPILER_GCC`、`FORCE_INLINE`、`NO_INLINE`、`THREAD_LOCAL` が該当します。  
+例として `PLATFORM_WINDOWS`、`ARCH_NAME`、`COMPILER_GCC` が該当します。  
+cplat を使う app は、処理系の属性と便利マクロについて、cplat の規範の [属性と便利マクロの使用](../../cplat/docs/coding-guideline.md#属性と便利マクロの使用) に従います。属性は `CPLAT_FORCE_INLINE`、`CPLAT_NO_INLINE`、`CPLAT_THREAD_LOCAL` のように `CPLAT_` を前置きしたマクロで書きます。  
 ライブラリ固有の機能や内部実装を表すマクロには、この例外を適用しません。  
 文字列の長さを表す `_LEN` と `len` は、識別子の略語を避ける方針の例外とします (R7)。  
 インクルード ガードは [インクルード ガードのガイドライン](include-guard-guideline.md) に従います。
@@ -1405,7 +1406,7 @@ Table: マクロの新設が許容される用途一覧
 | 型を取る API | 型名トークンを引数に含むキャストや初期化 | `sample_resolve_as(fobj, type)` |
 | 構造体初期化子の定型 | 定型の中括弧初期化子の共有 | `SAMPLE_ENTRY_INIT(key, type)` |
 | コンパイル時整数定数 | C の公開ヘッダーと製品コードの `.c` における、コンパイル時に値が決まる整数定数 (C++ の製品コードは `constexpr`、排他的な状態・種別の集合は `enum`) | 結果コード、ビット フラグ、パス上限 |
-| 処理系・ABI の抽象 | 呼び出し規約、export、インライン強制など | `SAMPLE_EXPORT`、`FORCE_INLINE` |
+| 処理系・ABI の抽象 | 呼び出し規約、export、インライン強制など | `SAMPLE_EXPORT`、`CPLAT_FORCE_INLINE` |
 | API 表の展開 | 1 つの関数一覧から宣言・実装・テストを生成する X マクロ | `MOCK_CJSON_RET` / `MOCK_SQLITE3_VOID` |
 
 第三者共有ライブラリの mock を API 表から生成する方式は [共有ライブラリの mock 化](shared-library-mock-guideline.md) が正本です。  
@@ -1682,7 +1683,7 @@ count = GetUserDefaultLocaleName(wide_name, (int)CPLAT_COUNTOF(wide_name));
 
 ###### 配列の要素数を求めるマクロ
 
-配列の要素数は、cplat の `CPLAT_COUNTOF(array)` で求めます。`cplat/base/compiler.h` に定義します。  
+配列の要素数は、cplat の `CPLAT_COUNTOF(array)` で求めます。`cplat/base/macro.h` に定義します。  
 cplat に依存しない framework のコード (`framework/testfw`、`framework/docsfw`) は、この規則の対象外です。
 
 ###### 適用範囲
@@ -4619,7 +4620,7 @@ static volatile int s_worker_stopped;
 `.c` ファイルでは `inline` を指定せず、コンパイラの最適化へ任せます。
 
 `inline` と `extern inline` を単独で使用しません。  
-強制インライン化マクロを使用する場合も、内部ヘッダーの `static inline` と同じ適用範囲に限定し、`static FORCE_INLINE` の形にします。  
+強制インライン化マクロを使用する場合も、内部ヘッダーの `static inline` と同じ適用範囲に限定し、`static CPLAT_FORCE_INLINE` の形にします。  
 強制インライン化は、通常の最適化で要求性能を満たせず、GCC と MSVC の計測で改善を確認した場合だけ使用します。  
 使用箇所には強制する理由、計測条件、コード サイズへの影響をコメントで記載します。
 
