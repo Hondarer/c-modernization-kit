@@ -2501,7 +2501,7 @@ Table: 値の意味に対応する整数型と使用条件
 
 - バイト列入出力 (`uint8_t *` バッファー、ヘッダーや任意長データのポインター)
 - ネットワーク バイト順序の値 (`htons` / `htonl` / `ntohs` / `ntohl` の周辺、固定長の通信フィールド)
-- ワイヤ プロトコル / 通信パケットの構造体メンバー (`payload_len`、`flags`、`session_id`、`seq_num` 等の幅が仕様で決まっているフィールド)
+- ワイヤ プロトコル / 通信パケットの構造体メンバー (`payload_size`、`flags`、`session_id`、`seq_num` 等の幅が仕様で決まっているフィールド)
 - アルゴリズム規格上、幅が定義されている計算値 (CRC、暗号鍵長など)
 - OS API 境界で固定幅が要請される箇所
     - Windows `DWORD` を経由する API (`Sleep`、`WriteFile`、`GetCurrentProcessId` 等)

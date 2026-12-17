@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-17 19:17:17 JST
+最終更新日時: 2026-12-17 19:20:22 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261214-char-array-size-backlog.md` (BL-001)
@@ -59,7 +59,7 @@
     - ✅ 4.9. porter の移行 (kiro-cli に委譲。`--trust-all-tools` で起動)
     - ⚠️ 4.10. ルートの app と framework の移行 (kiro-cli に委譲。`--trust-all-tools` で起動)。未確認: Windows 専用のソースのビルドとテスト (4.11 の後の CI で確かめる)
     - ⚠️ 4.11. `sizeof(a) / sizeof(a[0])` と容量の引数の移行 (kiro-cli に委譲。`--trust-all-tools` で起動。機械検査をワークスペース全体で 0 件にする)。未確認: Windows 専用のソースのビルドとテスト、4.10 の Windows (CI で確かめる)
-    - 🔁️ 4.12. 文書の更新 (kiro-cli に委譲。`--trust-all-tools` で起動) ← **CURRENT**
+    - ✅ 4.12. 文書の更新 (kiro-cli に委譲。`--trust-all-tools` で起動)
     - ⏸️ 4.13. 全体の検証 (WSL)
     - ⏸️ 4.14. 全体の検証 (Windows)
     - ⏸️ 4.15. 永続的な知見の反映
@@ -184,6 +184,7 @@
 | 2026-12-17 18:19 | 4.9 の完了 | CI 49966541317 (root 256ea644) は、Windows (ビルド約 3 時間 32 分、スクリプトのテストまで成功)、ol8、ol9、文書が成功しました。ol10 は cplat の `ipcClientTest.ClientOpenLockCreateFailure` が `CPLAT_ABORT: local lock を破棄できません` で異常終了し、以降の app のテストが飛ばされました。4.9 は cplat を変更しておらず、porter は ol8 と ol9 で成功しているため、4.9 は完了とします。この異常終了は cplat 行バッファーの案件の BL-001 の再発で、別に調べます。注釈は終了コードの 1 件だけで、警告のまとめのアーティファクトはありません |
 | 2026-12-17 19:15 | 4.11 の実施 | kiro-cli が、要素数の割り算 267 件を `CPLAT_COUNTOF` に置き換え、`size-minus-one`、`array-size-expression`、`capacity-constant`、`wchar-count-name` を定数の新設、`sizeof`、理由付きの例外の注記 (5 件、9 か所) で解消しました (cplat 70、porter 16、testfw 3、ルート 10 ファイル)。ワークスペース全体の機械検査は終了コード 0 になりました。C で `CPLAT_COUNTOF` を使い始めたことで、GCC と Clang の配列の検査の無名の構造体に末尾の詰め物が入り、`-Wpadded` が出ました。ビット フィールドの幅を `int` の全ビットにして解消しました (ポインターを渡すとコンパイル エラーになることは確認済み)。cplat、porter、string-catalog-sample、struct-meta、override-sample、process-orchestration-sample の `make` が成功し、内容のある `.warn` はありません。kiro-cli による各 app の `make test` (cplat 1230 件、porter 1159 件ほか) はすべて成功しました。Windows は CI で確かめます |
 | 2026-12-17 19:17 | 4.11 のコミットと 4.12 の着手 | 4.11 をコミットし (root 9482ce10)、CI で 4.10 と 4.11 の Windows を確かめます。4.12 (文書の更新) を kiro-cli に委譲しました (`--trust-all-tools` で起動) |
+| 2026-12-17 19:20 | 4.12 の完了 | 表の大半は先行の作業で更新済みでした。kiro-cli が、cplat の規範に「配列の要素数」の節と空白区切り行解析の例の定数、`api-cheatsheet.md` に `CPLAT_COUNTOF` の行を加え、ワークスペースの規範と porter の規範の例に残っていた `payload_len` と `len` を改めました (4 ファイル)。A-3 の旧名の検索 (付録 A と付録 C の公開の旧名、217 個) では、第一者の Markdown とコードと生成器に旧名は残っていません。非公開のコードに残る `src_len` などは、長さを表す名前で機械検査の対象外です。`text_style_jp.py` の指摘はありません |
 
 ## 反映と検証の記録
 
