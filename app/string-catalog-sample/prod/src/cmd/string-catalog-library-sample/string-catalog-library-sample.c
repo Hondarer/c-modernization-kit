@@ -33,7 +33,7 @@
 static const char *const s_lookup_names[] = {"beta", "delta"};
 
 /** `s_lookup_names` の要素数です。 */
-#define LOOKUP_COUNT ((int)(sizeof(s_lookup_names) / sizeof(s_lookup_names[0])))
+#define LOOKUP_COUNT ((int)(CPLAT_COUNTOF(s_lookup_names)))
 
 /**
  *  @brief          ライブラリのトレース出力先となるトレーサーを生成します。

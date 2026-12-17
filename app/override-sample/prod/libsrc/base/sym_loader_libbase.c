@@ -49,7 +49,7 @@ cplat_sym_loader_entry *const fobj_array_libbase[] = {
 
 /* Doxygen コメントは、宣言に記載 */
 
-const size_t fobj_length_libbase = sizeof(fobj_array_libbase) / sizeof(fobj_array_libbase[0]);
+const size_t fobj_length_libbase = CPLAT_COUNTOF(fobj_array_libbase);
 
 /* Doxygen コメントは、宣言に記載 */
 

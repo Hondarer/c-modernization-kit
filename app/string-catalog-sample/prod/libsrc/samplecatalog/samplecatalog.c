@@ -33,13 +33,13 @@ static const samplecatalog_catalog_check s_catalogs[] = {
 };
 
 /** 本ライブラリが保持するカタログの数です。初期化のトレースへ出力します。 */
-#define SAMPLECATALOG_CATALOG_COUNT ((uint32_t)(sizeof(s_catalogs) / sizeof(s_catalogs[0])))
+#define SAMPLECATALOG_CATALOG_COUNT ((uint32_t)(CPLAT_COUNTOF(s_catalogs)))
 
 /** 検索対象とする項目のテーブルです。ライブラリがデータを保持することを示すための固定テーブルです。 */
 static const char *const s_items[] = {"alpha", "beta", "gamma"};
 
 /** `s_items` の要素数です。 */
-#define SAMPLECATALOG_ITEM_COUNT ((size_t)(sizeof(s_items) / sizeof(s_items[0])))
+#define SAMPLECATALOG_ITEM_COUNT ((size_t)(CPLAT_COUNTOF(s_items)))
 
 /* Doxygen コメントは、宣言に記載 */
 

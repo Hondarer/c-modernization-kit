@@ -116,6 +116,9 @@ static_assert(FILTER_SAMPLE_JOB_NAME_SIZE >= (7U + 10U + 1U), "ジョブ名の�
 /** キャレット行の配列で、行幅に加えて確保する大きさ [byte] です。キャレット '^' と終端 NUL の分です。 */
 #define FILTER_SAMPLE_MARKER_EXTRA_SIZE 2U
 
+/** キャレット行の配列の大きさ [byte] です。行幅、キャレット '^'、終端 NUL を含みます。 */
+#define FILTER_SAMPLE_MARKER_SIZE (FILTER_SAMPLE_LINE_SIZE + FILTER_SAMPLE_MARKER_EXTRA_SIZE)
+
 /** ヘッダーの 16 進ダンプの 1 行あたりのバイト数です。 */
 #define FILTER_SAMPLE_DUMP_BYTES_PER_LINE 16U
 
@@ -230,7 +233,7 @@ static const char *const s_level_labels[] = {"CRITICAL", "ERROR", "WARNING", "IN
  */
 static const cplat_string_catalog_filter_category_names s_category_names = {
     s_level_labels,
-    sizeof(s_level_labels) / sizeof(s_level_labels[0]),
+    CPLAT_COUNTOF(s_level_labels),
     "レベル",
     "the level",
 };
@@ -881,7 +884,7 @@ out_dispose_slot:
 
 static const char *line_error_label(const cplat_string_catalog_filter_line_error error)
 {
-    if (((unsigned int)error) >= (sizeof(s_line_error_labels) / sizeof(s_line_error_labels[0])))
+    if (((unsigned int)error) >= (CPLAT_COUNTOF(s_line_error_labels)))
     {
         return "不明なエラー";
     }
@@ -891,7 +894,7 @@ static const char *line_error_label(const cplat_string_catalog_filter_line_error
 
 static const char *filter_state_label(const cplat_string_catalog_filter_state state)
 {
-    if (((unsigned int)state) >= (sizeof(s_filter_state_labels) / sizeof(s_filter_state_labels[0])))
+    if (((unsigned int)state) >= (CPLAT_COUNTOF(s_filter_state_labels)))
     {
         return "不明な状態";
     }
@@ -1302,7 +1305,7 @@ static void end_command_section(cplat_pinned_prompt *screen)
 /* 条件式の解析エラーなどの発生位置を示すキャレット行を表示する。 */
 static void print_column_marker(cplat_pinned_prompt *screen, const size_t column)
 {
-    char marker[FILTER_SAMPLE_LINE_SIZE + FILTER_SAMPLE_MARKER_EXTRA_SIZE];
+    char marker[FILTER_SAMPLE_MARKER_SIZE];
     size_t fill_count = column;
     size_t i;
 
@@ -1456,7 +1459,7 @@ static void print_help(cplat_pinned_prompt *screen)
 
 static const char *argument_kind_label(const cplat_string_catalog_argument_kind kind)
 {
-    if ((unsigned int)kind >= (sizeof(s_argument_kind_labels) / sizeof(s_argument_kind_labels[0])))
+    if ((unsigned int)kind >= (CPLAT_COUNTOF(s_argument_kind_labels)))
     {
         return "?";
     }
@@ -1518,7 +1521,7 @@ static void print_usage(cplat_pinned_prompt *screen)
     (void)cplat_pinned_prompt_printf(screen, CPLAT_PINNED_PROMPT_CHANNEL_STDOUT,
                                      "条件式の例 (add や edit へそのまま指定できます):\n");
 
-    for (size_t index = 0; index < (sizeof(s_expression_examples) / sizeof(s_expression_examples[0])); index++)
+    for (size_t index = 0; index < (CPLAT_COUNTOF(s_expression_examples)); index++)
     {
         const filter_sample_expression_example *example = &s_expression_examples[index];
 
@@ -1650,13 +1653,13 @@ static int reject_invalid_level(cplat_pinned_prompt *screen, const char *express
     int ret;
 
     ret = cplat_string_catalog_filter_slot_apply(s_preview_slot, s_draft_image, sizeof(s_draft_image), diagnostics,
-                                                 sizeof(diagnostics) / sizeof(diagnostics[0]), &invalid_count);
+                                                 CPLAT_COUNTOF(diagnostics), &invalid_count);
     if (ret != CPLAT_OK)
     {
         return 0;
     }
 
-    for (size_t index = 0; (index < invalid_count) && (index < (sizeof(diagnostics) / sizeof(diagnostics[0]))); index++)
+    for (size_t index = 0; (index < invalid_count) && (index < (CPLAT_COUNTOF(diagnostics))); index++)
     {
         if ((diagnostics[index].line_index == (uint32_t)line_index) &&
             ((diagnostics[index].error == CPLAT_STRING_CATALOG_FILTER_LINE_ERROR_UNRESOLVED_CATEGORY_NAME) ||
@@ -1950,8 +1953,7 @@ static void command_load(cplat_pinned_prompt *screen, const char *path)
     }
 
     ret = sample_filter_file_load(path, FILTER_SAMPLE_LINE_CAPACITY, FILTER_SAMPLE_LINE_SIZE, s_draft_image,
-                                  sizeof(s_draft_image), diagnostics, sizeof(diagnostics) / sizeof(diagnostics[0]),
-                                  &result);
+                                  sizeof(s_draft_image), diagnostics, CPLAT_COUNTOF(diagnostics), &result);
     if (ret != CPLAT_OK)
     {
         (void)cplat_pinned_prompt_printf(
@@ -1969,7 +1971,7 @@ static void command_load(cplat_pinned_prompt *screen, const char *path)
         (void)cplat_pinned_prompt_printf(screen, CPLAT_PINNED_PROMPT_CHANNEL_STDOUT,
                                          "無効にした行があります (%zu 件)。\n", result.invalid_count);
 
-        for (size_t i = 0; (i < result.invalid_count) && (i < (sizeof(diagnostics) / sizeof(diagnostics[0]))); i++)
+        for (size_t i = 0; (i < result.invalid_count) && (i < (CPLAT_COUNTOF(diagnostics))); i++)
         {
             (void)cplat_pinned_prompt_printf(screen, CPLAT_PINNED_PROMPT_CHANNEL_STDOUT, "  %u 行目 (桁=%u): %s\n",
                                              (unsigned int)(diagnostics[i].line_index + 1U),
@@ -2100,7 +2102,7 @@ static void command_apply(cplat_pinned_prompt *screen)
     int ret;
 
     ret = cplat_string_catalog_filter_slot_apply(s_preview_slot, s_draft_image, sizeof(s_draft_image), diagnostics,
-                                                 sizeof(diagnostics) / sizeof(diagnostics[0]), &invalid_count);
+                                                 CPLAT_COUNTOF(diagnostics), &invalid_count);
     if (ret != CPLAT_OK)
     {
         (void)cplat_pinned_prompt_printf(screen, CPLAT_PINNED_PROMPT_CHANNEL_STDERR,
@@ -2136,7 +2138,7 @@ static void command_apply(cplat_pinned_prompt *screen)
     (void)cplat_pinned_prompt_printf(screen, CPLAT_PINNED_PROMPT_CHANNEL_STDOUT, "無効になる行があります (%zu 件)。\n",
                                      invalid_count);
 
-    for (i = 0; (i < invalid_count) && (i < (sizeof(diagnostics) / sizeof(diagnostics[0]))); i++)
+    for (i = 0; (i < invalid_count) && (i < (CPLAT_COUNTOF(diagnostics))); i++)
     {
         (void)cplat_pinned_prompt_printf(screen, CPLAT_PINNED_PROMPT_CHANNEL_STDOUT, "  行 %u: %s\n",
                                          (unsigned int)(diagnostics[i].line_index + 1U),
@@ -2188,7 +2190,7 @@ static void command_display(cplat_pinned_prompt *screen, const char *arg)
     found = 0;
     level = CPLAT_TRACE_LEVEL_NONE;
 
-    for (i = 0; i < (sizeof(s_level_labels) / sizeof(s_level_labels[0])); i++)
+    for (i = 0; i < (CPLAT_COUNTOF(s_level_labels)); i++)
     {
         if (strcmp(arg, s_level_labels[i]) == 0)
         {

@@ -87,7 +87,7 @@ int sample_filter_warning_format(const cplat_string_catalog *catalog,
 /* 引数種別の表示名を取得する。範囲外の値の場合は "?" を返す。 */
 static const char *argument_kind_label(const cplat_string_catalog_argument_kind kind)
 {
-    if ((unsigned int)kind >= (sizeof(s_argument_kind_labels) / sizeof(s_argument_kind_labels[0])))
+    if ((unsigned int)kind >= (CPLAT_COUNTOF(s_argument_kind_labels)))
     {
         return "?";
     }

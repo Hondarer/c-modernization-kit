@@ -25,13 +25,16 @@
 
 static int shutdown_completed = 0;
 
+/** 設定ファイルの葉の名前を格納する配列の大きさ [byte] です。基底の名前と "_extdef.jsonc" (終端 NUL を含む) の分です。 */
+#define LEAFNAME_SIZE (CPLAT_SYM_LOADER_NAME_SIZE + sizeof("_extdef.jsonc"))
+
 /**
  *  @brief          ライブラリ ロード時に呼び出されます。
  */
 void onLoad(void)
 {
     char basename[CPLAT_SYM_LOADER_NAME_SIZE] = {0};
-    char leafname[CPLAT_SYM_LOADER_NAME_SIZE + sizeof("_extdef.jsonc")] = {0};
+    char leafname[LEAFNAME_SIZE] = {0};
     cplat_error error;
     char *tmpdir = NULL;
 

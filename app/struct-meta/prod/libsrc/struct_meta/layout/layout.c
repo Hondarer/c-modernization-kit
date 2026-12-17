@@ -66,7 +66,7 @@ const struct_meta_internal_layout_type *struct_meta_internal_layout_find_type(co
         return NULL;
     }
 
-    for (size_t i = 0; i < (sizeof(g_layout_types) / sizeof(g_layout_types[0])); i++)
+    for (size_t i = 0; i < (CPLAT_COUNTOF(g_layout_types)); i++)
     {
         if (strcmp(g_layout_types[i].spelling, spelling) == 0)
         {

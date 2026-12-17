@@ -44,9 +44,10 @@ class overrideSampleIntegrationTest : public Test
                    "\\app\\zlib\\prod\\lib" + ";" + workspace_root + "\\app\\openssl\\prod\\lib";
         {
             wchar_t tmpw[PLATFORM_PATH_WCHAR_COUNT] = L"";
-            char tmpu8[PLATFORM_PATH_SIZE * 4] = {0};
-            DWORD n = GetTempPathW((DWORD)(sizeof(tmpw) / sizeof(tmpw[0])), tmpw);
-            if (n > 0 && n < (DWORD)(sizeof(tmpw) / sizeof(tmpw[0])))
+            constexpr size_t kTmpU8Size = PLATFORM_PATH_SIZE * 4U;
+            char tmpu8[kTmpU8Size] = {0};
+            DWORD n = GetTempPathW((DWORD)(CPLAT_COUNTOF(tmpw)), tmpw);
+            if (n > 0 && n < (DWORD)(CPLAT_COUNTOF(tmpw)))
             {
                 WideCharToMultiByte(CP_UTF8, 0, tmpw, -1, tmpu8, (int)sizeof(tmpu8), nullptr, nullptr);
             }

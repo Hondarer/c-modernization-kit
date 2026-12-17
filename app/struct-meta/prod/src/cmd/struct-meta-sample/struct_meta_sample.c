@@ -514,7 +514,7 @@ int main(int argc, char **argv)
 
 static void print_builtin_catalog_names(FILE *stream)
 {
-    for (size_t i = 0; i < (sizeof(g_builtin_catalogs) / sizeof(g_builtin_catalogs[0])); i++)
+    for (size_t i = 0; i < (CPLAT_COUNTOF(g_builtin_catalogs)); i++)
     {
         const char *separator;
 
@@ -1188,7 +1188,7 @@ static void cmd_init(cplat_prompt *prompt, sample_target *target, const char *ar
         return;
     }
 
-    for (size_t i = 0; i < (sizeof(g_builtin_catalogs) / sizeof(g_builtin_catalogs[0])); i++)
+    for (size_t i = 0; i < (CPLAT_COUNTOF(g_builtin_catalogs)); i++)
     {
         if (strcmp(g_builtin_catalogs[i].name, args) == 0)
         {

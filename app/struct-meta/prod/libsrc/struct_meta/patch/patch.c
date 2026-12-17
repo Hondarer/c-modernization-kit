@@ -304,11 +304,14 @@ static int append_field_path(const char *path, const char *field_name, char **pa
     return append_path(path, separator, field_name, path_out);
 }
 
+/** 添字の経路 "[N]" を格納する配列の大きさ [byte] です。size_t の 10 進の桁数の上限、括弧 2 文字、終端 NUL を含みます。 */
+#define INDEX_PATH_SUFFIX_SIZE ((sizeof(size_t) * 3U) + 3U)
+
 /* Doxygen コメントは、宣言に記載 */
 
 static int append_index_path(const char *path, size_t index, char **path_out)
 {
-    char suffix[(sizeof(size_t) * 3U) + 3U];
+    char suffix[INDEX_PATH_SUFFIX_SIZE];
     int length = snprintf(suffix, sizeof(suffix), "[%zu]", index);
     if ((length < 0) || ((size_t)length >= sizeof(suffix)))
     {
