@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-18 06:31:01 JST
+最終更新日時: 2026-12-18 06:33:37 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261214-char-array-size-backlog.md` (BL-001)
@@ -17,7 +17,7 @@
 
 検討用 Markdown の版: 11
 
-状態: 実施中
+状態: 実施中 (Windows の未確認事項を次の CI で確かめる)
 
 ## 作業 WBS と進捗管理
 
@@ -47,7 +47,7 @@
     - ✅ 3.1. 最終仕様 (`261215-char-array-size-design.md`) の作成 (Q-026 から Q-036 の回答を反映済み)
     - ✅ 3.2. 受入条件と整合性の確認 (受入条件は件数に依存しない書き方で、回答の反映後も整合)
     - ✅ 3.3. 最終仕様の承認の受付 (第 2 ゲート) (2026-12-16 承認)
-- 🔁️ 4. 承認された最終仕様に従った作業の実施 (内容は最終仕様の「作業 WBS の案」のとおり。ユーザーの指示により、実施中のほかの作業 (porter の通信記録の 4.4 と 4.5 など) の完了後に着手する。付録の行番号は着手時に集め直す)
+- ⚠️ 4. 承認された最終仕様に従った作業の実施 (内容は最終仕様の「作業 WBS の案」のとおり。ユーザーの指示により、実施中のほかの作業 (porter の通信記録の 4.4 と 4.5 など) の完了後に着手する。付録の行番号は着手時に集め直す)
     - ✅ 4.1. 規範の改定 (kiro-cli に委譲。安全性のオプション `--trust-all-tools` を解除して起動)
     - ✅ 4.2. 機械検査の追加 (kiro-cli に委譲。`--trust-all-tools` で起動)
     - ✅ 4.3. `CPLAT_COUNTOF` の追加 (kiro-cli に委譲。`--trust-all-tools` で起動)。MSVC のビルドとテストは CI 50029481440 で成功
@@ -63,8 +63,8 @@
     - ✅ 4.13. 全体の検証 (WSL)
     - ✅ 4.14. 全体の検証 (Windows。Windows 側のセッションに依頼。WSL の 4.13 の完了後に cplat から再実行)
     - ✅ 4.15. 永続的な知見の反映
-    - ✅ 4.16. 受入条件との照合と、簡易 ADR の最終確認
-    - 🔁️ 4.17. 残課題一覧の整理と、起点の残課題一覧の最終状態の記録 ← **CURRENT**
+    - ⚠️ 4.16. 受入条件との照合と、簡易 ADR の最終確認。未確認: 4.16 で porter に加えたテストと `static_assert` の Windows (次の CI で確かめる)
+    - ✅ 4.17. 残課題一覧の整理と、起点の残課題一覧の最終状態の記録
 - ⏸️ 5. 成果物の承認の受付 (第 3 ゲート)
     - ⏸️ 5.1. 成果物・検証結果・残課題の提示
     - ⏸️ 5.2. 成果物の承認の受付 (第 3 ゲート・終了処理)
@@ -192,6 +192,7 @@
 | 2026-12-18 06:07 | 4.14 の完了と 4.15 の着手 | Windows 側のセッションで、cplat (2901 件、成功 2898、警告 3)、porter (1169 件)、string-catalog-sample (68 件)、struct-meta (133 件)、override-sample (17 件) の `make` と `make test` がすべて成功しました。WSL のページ キャッシュを捨ててメモリを空けたため、C3859 と C1076 は再発しませんでした。前回の framework/testfw (16 件) と process-orchestration-sample (37 件) と合わせて 7 か所すべて成功で、内容のある `.warn` はありません。cplat の警告 3 件は、`accountLsaLogonFailureTest` のパラメーターの型に `PrintTo()` がないことを知らせる GoogleTest の表示で、失敗ではありません。このテストは今回の案件で変更していません。4.15 に着手しました |
 | 2026-12-18 06:08 | 4.15 の完了 | 反映計画の 8 項目を確かめました。ワークスペースの規範の R7 (検証を含む) と「出力引数」と「マクロ」、`compiler.h` の Doxygen と `compiler.md`、cplat の `api-cheatsheet.md` と規範、パスを受け取る領域の規則は、先行の作業で反映済みでした。`check-coding-guideline` スキルの手順に `check_c_string_size.py` がなかったため、正本 (`app/general/.agents/skills/check-coding-guideline/SKILL.md`) に加えました。4.16 に着手しました |
 | 2026-12-18 06:30 | 4.16 の照合 | A-2 (機械検査の終了コード 0、例外の注記 12 件はすべて理由付き) と A-8 (51 件成功) を再実行で確かめました。A-1、A-3、A-5 は kiro-cli (`--trust-all-tools` で起動) が照合しました。A-1 は付録 A の新名がすべて定義場所にあり、改名しない定数も残っていて合格です。A-3 は付録 A の旧名 173 種類と付録 C の公開の旧名が 0 件で合格です。porter の `packet.c` の `static_assert` のメッセージに残っていた `payload_len` は、`payload_size` に直しました。A-5 では、porter の 2 件に値の `static_assert` と境界のテストがなかったため、`static_assert` 2 件と、PEM の境界の行が 128 [byte] なら受け付け 129 [byte] なら拒否するテスト `credentials_accept_pem_boundary_line_up_to_line_head_max_len` を加えました (porter の potrAuthTest 81 件成功、`.warn` は空)。ラベルの長さの上限 (64) は、許可するラベルの一覧 (最長 21 [byte]) の照合が先に拒否するため、外から境界を確かめられません。値の `static_assert` で確かめます。`SESSION_WINDOWS_ID` の境界のテストは Windows 専用で、4.14 で成功しています。最終仕様の「4 件とも関数の中の配列」は、porter の 2 件が `potr_auth.c` の中だけの構造体のメンバーであることと合いませんが、ABI に影響しないことを 2026-12-17 12:18 に記録済みです。簡易 ADR の決定と実装に食い違いはありません。4.17 に着手しました |
+| 2026-12-18 06:33 | 4.17 の完了 | この案件の残課題一覧を整理済みにしました (BL-001 は非公開の名前に残る旧来の長さの名前、BL-002 は Windows の `accountLsaLogonFailureTest` の `PrintTo()` の警告)。起点の残課題一覧 `261214-char-array-size-backlog.md` の BL-001 を「対応済み」にしました。4.16 で porter に加えた変更の Windows は次の CI で確かめます。第 3 ゲートは、ほかの案件とまとめて提示します |
 
 ## 反映と検証の記録
 
