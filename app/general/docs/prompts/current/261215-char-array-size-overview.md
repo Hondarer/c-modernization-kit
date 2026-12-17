@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-17 09:00:53 JST
+最終更新日時: 2026-12-17 10:05:18 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261214-char-array-size-backlog.md` (BL-001)
@@ -54,7 +54,7 @@
     - ✅ 4.4. 変更前の配置の記録 (kiro-cli に委譲。`--trust-all-tools` で起動。Windows の出力は Windows 側のセッション)
     - ✅ 4.5. cplat の非公開の定数と宣言の移行 (kiro-cli に委譲。`--trust-all-tools` で起動)。Windows は CI 49737541896 の再実行で cplat が成功
     - ✅ 4.6. cplat の公開の定数の移行 (kiro-cli に委譲。`--trust-all-tools` で起動)。Windows は CI 49798069966 (root 65ae7aae) で成功
-    - ⚠️ 4.7. cplat の公開の引数と構造体のメンバーの移行 (kiro-cli に委譲。`--trust-all-tools` で起動。付録 C の `cplat/...` の行と関数名の 11 個。porter と struct-meta の行は 4.9 と 4.10 で行う)。未確認: Windows 専用のソースのビルドとテスト (CI で確かめる)
+    - ✅ 4.7. cplat の公開の引数と構造体のメンバーの移行 (kiro-cli に委譲。`--trust-all-tools` で起動。付録 C の `cplat/...` の行と関数名の 11 個。porter と struct-meta の行は 4.9 と 4.10 で行う)。Windows は CI 49884458705 (root 31af4737) で成功
     - ⚠️ 4.8. cplat の非公開の引数と構造体のメンバーの移行 (kiro-cli に委譲。`--trust-all-tools` で起動)。未確認: Windows 専用のソースのビルドとテスト (CI で確かめる)
     - 🔁️ 4.9. porter の移行 (kiro-cli に委譲。`--trust-all-tools` で起動) ← **CURRENT**
     - ⏸️ 4.10. ルートの app と framework の移行
@@ -177,6 +177,7 @@
 | 2026-12-17 02:19 | 4.6 の完了 | CI 49798069966 (root 65ae7aae) が Windows を含めてすべて成功しました。注釈は GitHub Pages の大きさの警告 (既知) だけで、警告のまとめのアーティファクトはありません |
 | 2026-12-17 04:26 | 4.7 の実施 | kiro-cli が付録 C の cplat の行 (引数とメンバー) と、`cplat_hashtable_*_with_key_length` の 11 関数の `*_with_key_size` への改名を行いました。cplat 149、porter 10、ルート 15 のファイルを変えました。cplat の `make`、テスト ディレクトリ 20 か所 (exportTest を含む)、porter、process-orchestration-sample、string-catalog-sample、struct-meta の `make test` が成功し、`.warn` は空でした。公開ヘッダーの `param-suffix` は 25 件から 0 件になりました。レビューで、改名で崩れた `@param` の説明の桁を元の桁に戻しました (コメントだけ)。Windows は CI で確かめます。4.8 に着手しました |
 | 2026-12-17 09:00 | 4.8 の実施 | kiro-cli が cplat の非公開の引数とメンバーを改名しました (89 ファイル)。`length`、`_length`、`_bytes` はすべて改め、`len` は送受信のバイト数など、バイト列の大きさの分だけ `_size` に改めました。`param-suffix` は 211 件から 0 件になりました。cplat の `make` と、変更したテストのディレクトリの `make test` が成功し、`.warn` は空でした。公開ヘッダーと mock のヘッダーは変わらないため、利用側のビルドは不要です。Windows は CI で確かめます。4.9 に着手しました |
+| 2026-12-17 10:05 | 4.7 の完了 | CI 49884458705 (root 31af4737) が Windows を含めてすべて成功しました。注釈は GitHub Pages の大きさの警告 (既知) だけで、警告のまとめのアーティファクトはありません |
 
 ## 反映と検証の記録
 
