@@ -1,0 +1,103 @@
+<!--
+生成元: agree-before-implement スキル
+文書種別: 全体管理文書 (overview)
+最終更新日時: 2026-12-17 21:15:47 JST
+最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
+稼働 OS: Linux (WSL)
+上流文書: なし (`261211-ci-windows-job-time` の実施後に CI で判明した事象)
+下流文書: `261217-ci-windows-job-limit-discussion.md`、`261217-ci-windows-job-limit-lightadr.md`、`261217-ci-windows-job-limit-design.md`、`261217-ci-windows-job-limit-backlog.md` (未作成・削除あり)
+再開手順: 作業前に agree-before-implement スキル (`SKILL.md`) を読み込んでください (正規のスキル配置先に見つからない場合は、ワークスペースや環境内のパスから探索してください)。この文書と最新の検討用 Markdown、対象成果物の実態を照合し、作業 WBS の `← **CURRENT**` (並行待機時は `🔁️`) から再開します。
+-->
+
+# 261217 CI の Windows のジョブの上限 全体管理
+
+## 案件の識別
+
+検討 ID: 261217-ci-windows-job-limit
+
+検討用 Markdown の版: 1
+
+状態: 検討中
+
+## 作業 WBS と進捗管理
+
+凡例: ⏸️ 未着手、🔁️ 実施中、🚫 ブロック中、⚠️ 要注意、✅ 完了。現在取り組んでいる末端項目の末尾に `← **CURRENT**` を付けます。
+
+- 🔁️ 1. 検討用 Markdown のための情報収集と質問の実施
+    - ✅ 1.1. 前提条件と要求事項の調査 (直近 30 回の Windows のジョブの所要時間、ステップと単位ごとの内訳、ランナーの CPU とメモリ)
+    - ✅ 1.2. 課題・論点の抽出と確認項目 ([Q-001](261217-ci-windows-job-limit-discussion.md#q-001-既存の案件との関係) から [Q-004](261217-ci-windows-job-limit-discussion.md#q-004-目標の時間)) の作成
+    - 🔁️ 1.3. ユーザー回答の受付と記録 ← **CURRENT**
+    - ⏸️ 1.4. 回答検証、簡易 ADR (`lightadr.md`) 反映、WBS 見直し
+- ⏸️ 2. 前提合意と残懸念の解消 (第 1 ゲート: 自動通過)
+    - ⏸️ 2.1. 全論点の未解決事項・質問の解消確認
+    - ⏸️ 2.2. 方針確定・簡易 ADR 一致確認・合意版記録
+- ⏸️ 3. 最終仕様 (`design.md`) の作成と承認の受付 (第 2 ゲート)
+    - ⏸️ 3.1. 最終仕様 (`261217-ci-windows-job-limit-design.md`) の作成
+    - ⏸️ 3.2. 受入条件と整合性の確認
+    - ⏸️ 3.3. 最終仕様の承認の受付 (第 2 ゲート)
+- ⏸️ 4. 承認された最終仕様に従った作業の実施 (回答に応じて具体化します)
+    - ⏸️ 4.1. ワークフロー (`.github/workflows/ci.yml`) の Windows のジョブの変更
+    - ⏸️ 4.2. CI の 3 回の実行と所要時間の判定
+    - ⏸️ 4.3. 正本文書 (ワークスペース作業ガイドの CI の節) への反映
+    - ⏸️ 4.4. 受入条件への適合確認
+    - ⏸️ 4.5. 簡易 ADR (`lightadr.md`) の最終確認
+    - ⏸️ 4.6. 残課題一覧 (`backlog.md`) の再構築と整理
+- ⏸️ 5. 成果物の承認の受付 (第 3 ゲート)
+    - ⏸️ 5.1. 成果物・検証結果・残課題の提示
+    - ⏸️ 5.2. 成果物の承認の受付 (第 3 ゲート・終了処理)
+
+## 対象と参照資料
+
+対象成果物: 未確定 (候補は `.github/workflows/ci.yml` と、ワークスペース作業ガイドの CI の節)
+
+今回の対象範囲: CI の Windows のジョブを、GitHub Actions のジョブの上限 (360 分) に余裕をもって収めること。範囲は Q-002 の回答で確定します。
+
+書き込み可能な検討文書: この文書、検討用 Markdown (`discussion.md`)、簡易 ADR (`lightadr.md`)、残課題一覧 (`backlog.md`)
+
+参照資料と版:
+
+- `.github/workflows/ci.yml` (ルートの 2026-12-17 時点。Windows の Build の `MAKEFW_CPU_BUDGET` は 12)
+- 案件 `261211-ci-windows-job-time` の全体管理文書と簡易 ADR (LADR-008: 360 分以内の受け入れ)
+- CI の実行 49966541317 と 49937032550 のログ (ステップと単位の所要時間)
+
+## 観点別の確認
+
+| 観点 | 状態 | 根拠・関連 Q |
+| --- | --- | --- |
+| 目的・利用者 | 確認済み | main への push の CI が、Windows のジョブの上限で取り消されないこと |
+| 範囲・境界 | 未解決 | [Q-001](261217-ci-windows-job-limit-discussion.md#q-001-既存の案件との関係)、[Q-002](261217-ci-windows-job-limit-discussion.md#q-002-対策の方式) |
+| 入力・根拠 | 確認済み | 直近 30 回の実行の所要時間と、2 回の実行のステップの内訳 |
+| 整合性・依存関係 | 未解決 | [Q-001](261217-ci-windows-job-limit-discussion.md#q-001-既存の案件との関係) |
+| 実現性・例外 | 未解決 | [Q-003](261217-ci-windows-job-limit-discussion.md#q-003-分割の前の測定) |
+| 受入条件・検証 | 未解決 | [Q-004](261217-ci-windows-job-limit-discussion.md#q-004-目標の時間) |
+
+## 質問一覧
+
+| Q-ID | 論点 | 状態 | 依存・関連 | 反映先の決定 |
+| --- | --- | --- | --- | --- |
+| [Q-001](261217-ci-windows-job-limit-discussion.md#q-001-既存の案件との関係) | 既存の案件との関係 | 未回答 | なし | 未反映 |
+| [Q-002](261217-ci-windows-job-limit-discussion.md#q-002-対策の方式) | 対策の方式 | 未回答 | Q-001 | 未反映 |
+| [Q-003](261217-ci-windows-job-limit-discussion.md#q-003-分割の前の測定) | 分割の前の測定 | 未回答 | Q-002 | 未反映 |
+| [Q-004](261217-ci-windows-job-limit-discussion.md#q-004-目標の時間) | 目標の時間 | 未回答 | Q-002 | 未反映 |
+
+## 対象成果物と合意版
+
+最終仕様の設計書: `261217-ci-windows-job-limit-design.md`
+
+検討用 Markdown の合意版 (第 1 ゲート): 未確定
+
+最終仕様の合意版 (第 2 ゲート): 未承認
+
+更新予定の成果物: 未確定
+
+受入条件: 未確定
+
+## 経緯
+
+| 日時 (JST) | 出来事 | 内容・参照先 |
+| --- | --- | --- |
+| 2026-12-17 21:52 | 案件の開始 | 全体管理文書と検討用 Markdown (版 1、Q-001 から Q-004) を作成 |
+
+## 反映と検証の記録
+
+未着手。作業後の対応箇所、検証結果、未完了項目を記録します。
