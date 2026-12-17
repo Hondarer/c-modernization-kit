@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-18 06:07:49 JST
+最終更新日時: 2026-12-18 06:08:38 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261214-char-array-size-backlog.md` (BL-001)
@@ -62,8 +62,8 @@
     - ✅ 4.12. 文書の更新 (kiro-cli に委譲。`--trust-all-tools` で起動)
     - ✅ 4.13. 全体の検証 (WSL)
     - ✅ 4.14. 全体の検証 (Windows。Windows 側のセッションに依頼。WSL の 4.13 の完了後に cplat から再実行)
-    - 🔁️ 4.15. 永続的な知見の反映 ← **CURRENT**
-    - ⏸️ 4.16. 受入条件との照合と、簡易 ADR の最終確認
+    - ✅ 4.15. 永続的な知見の反映
+    - 🔁️ 4.16. 受入条件との照合と、簡易 ADR の最終確認 ← **CURRENT**
     - ⏸️ 4.17. 残課題一覧の整理と、起点の残課題一覧の最終状態の記録
 - ⏸️ 5. 成果物の承認の受付 (第 3 ゲート)
     - ⏸️ 5.1. 成果物・検証結果・残課題の提示
@@ -190,6 +190,7 @@
 | 2026-12-18 00:17 | 4.13 の完了と 4.14 の再依頼 | WSL で、framework/testfw (275 秒)、cplat (11401 秒)、porter (4460 秒)、string-catalog-sample、struct-meta、override-sample、process-orchestration-sample の `make` と `make test` がすべて終了コード 0 で、内容のある `.warn` はありませんでした。Windows 側のセッションに、cplat から override-sample までの直列の再実行を依頼しました |
 | 2026-12-18 01:05 | 4.11 の CI の成功 | CI 50029481440 (ルート 9482ce10) で、Windows と Linux (ol8、ol9、ol10) のビルドとテスト、文書、生成物の検証がすべて成功しました。`*-warns` のアーティファクトはなく、注釈は GitHub Pages のアーティファクトが 1 GB を超える既知の警告だけです (cplat の scan-fields の案件で記録済み)。4.3、4.10、4.11 の未確認事項が解消したため、完了にしました |
 | 2026-12-18 06:07 | 4.14 の完了と 4.15 の着手 | Windows 側のセッションで、cplat (2901 件、成功 2898、警告 3)、porter (1169 件)、string-catalog-sample (68 件)、struct-meta (133 件)、override-sample (17 件) の `make` と `make test` がすべて成功しました。WSL のページ キャッシュを捨ててメモリを空けたため、C3859 と C1076 は再発しませんでした。前回の framework/testfw (16 件) と process-orchestration-sample (37 件) と合わせて 7 か所すべて成功で、内容のある `.warn` はありません。cplat の警告 3 件は、`accountLsaLogonFailureTest` のパラメーターの型に `PrintTo()` がないことを知らせる GoogleTest の表示で、失敗ではありません。このテストは今回の案件で変更していません。4.15 に着手しました |
+| 2026-12-18 06:08 | 4.15 の完了 | 反映計画の 8 項目を確かめました。ワークスペースの規範の R7 (検証を含む) と「出力引数」と「マクロ」、`compiler.h` の Doxygen と `compiler.md`、cplat の `api-cheatsheet.md` と規範、パスを受け取る領域の規則は、先行の作業で反映済みでした。`check-coding-guideline` スキルの手順に `check_c_string_size.py` がなかったため、正本 (`app/general/.agents/skills/check-coding-guideline/SKILL.md`) に加えました。4.16 に着手しました |
 
 ## 反映と検証の記録
 
