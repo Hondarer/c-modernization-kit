@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-17 19:37:58 JST
+最終更新日時: 2026-12-17 20:24:37 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261214-char-array-size-backlog.md` (BL-001)
@@ -61,7 +61,7 @@
     - ⚠️ 4.11. `sizeof(a) / sizeof(a[0])` と容量の引数の移行 (kiro-cli に委譲。`--trust-all-tools` で起動。機械検査をワークスペース全体で 0 件にする)。未確認: Windows 専用のソースのビルドとテスト、4.10 の Windows (CI で確かめる)
     - ✅ 4.12. 文書の更新 (kiro-cli に委譲。`--trust-all-tools` で起動)
     - 🔁️ 4.13. 全体の検証 (WSL) ← **CURRENT**
-    - 🔁️ 4.14. 全体の検証 (Windows。Windows 側のセッションに依頼)
+    - 🔁️ 4.14. 全体の検証 (Windows。Windows 側のセッションに依頼。WSL の 4.13 の完了後に cplat から再実行)
     - ⏸️ 4.15. 永続的な知見の反映
     - ⏸️ 4.16. 受入条件との照合と、簡易 ADR の最終確認
     - ⏸️ 4.17. 残課題一覧の整理と、起点の残課題一覧の最終状態の記録
@@ -186,6 +186,7 @@
 | 2026-12-17 19:17 | 4.11 のコミットと 4.12 の着手 | 4.11 をコミットし (root 9482ce10)、CI で 4.10 と 4.11 の Windows を確かめます。4.12 (文書の更新) を kiro-cli に委譲しました (`--trust-all-tools` で起動) |
 | 2026-12-17 19:20 | 4.12 の完了 | 表の大半は先行の作業で更新済みでした。kiro-cli が、cplat の規範に「配列の要素数」の節と空白区切り行解析の例の定数、`api-cheatsheet.md` に `CPLAT_COUNTOF` の行を加え、ワークスペースの規範と porter の規範の例に残っていた `payload_len` と `len` を改めました (4 ファイル)。A-3 の旧名の検索 (付録 A と付録 C の公開の旧名、217 個) では、第一者の Markdown とコードと生成器に旧名は残っていません。非公開のコードには、`src_len` などの引数と、cplat の hashtable の非公開の関数 `hashtable_entry_key_length` などが残っています。関数の名前は最終仕様の改名の対象外のため、残課題 BL-001 に記録しました。`text_style_jp.py` の指摘はありません |
 | 2026-12-17 19:37 | 4.13 と 4.14 の着手 | ユーザーが全体の検証の実施を承認しました。WSL で、変更した app (framework/testfw、cplat、porter、string-catalog-sample、struct-meta、override-sample、process-orchestration-sample) の `make` と `make test` を直列で始めました。Windows 側のセッションに 4.14 を依頼しました。A-2 (機械検査の終了コード 0、例外の注記はすべて理由付き)、A-8 (検査のテスト 51 件成功) を確かめました。A-4 は、Linux (GCC) と Windows (MSVC、ルート 02eb9757) の両方で、変更前と変更後の出力 51 行が一致しました。A-7 の MSVC の C++ は、配列で `count=5`、ポインターでコンパイル エラー (C2672) でした。最初の指示に `/utf-8` がなく、日本語のコメントの読み違えで 2 回ともエラーになったため、`/utf-8` を加えて再実行した結果です |
+| 2026-12-17 20:24 | 4.14 の中断 | Windows 側のセッションで、framework/testfw (16 件) と process-orchestration-sample (37 件) は成功しました。cplat の mock_cplat の 57 ファイルが、MSVC の仮想メモリの不足 (C3859、C1076) でコンパイルできませんでした。後続の 4 つの app は、古い libmock_cplat とリンクしたため `*_with_key_size` の 11 件が未解決になりました。同じマシンの WSL で 4.13 の全体テストが動いており、メモリを取り合ったと判断しました。WSL の 4.13 の完了後に、cplat から override-sample までを再実行します。内容のある `.warn` はありません |
 
 ## 反映と検証の記録
 
