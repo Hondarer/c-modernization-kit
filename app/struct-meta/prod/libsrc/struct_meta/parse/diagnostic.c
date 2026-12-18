@@ -28,7 +28,8 @@ void struct_meta_internal_diagnostic_clear(struct_meta_diagnostic *diagnostic)
 
 /* Doxygen コメントは、宣言に記載 */
 
-void struct_meta_internal_diagnose(struct_meta_diagnostic *diagnostic, int line, const char *format, ...)
+void struct_meta_internal_diagnose(struct_meta_diagnostic *diagnostic, int line,
+                                   CPLAT_PRINTF_FORMAT_STRING const char *format, ...)
 {
     if ((diagnostic == NULL) || (format == NULL))
     {

@@ -17,7 +17,7 @@
 
 /* Doxygen コメントは、宣言に記載 */
 
-void base_console_output(const char *format, ...)
+void base_console_output(CPLAT_PRINTF_FORMAT_STRING const char *format, ...)
 {
     va_list args;
     va_start(args, format);
