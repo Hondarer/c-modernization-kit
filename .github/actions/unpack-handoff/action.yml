@@ -1,0 +1,37 @@
+name: Download and unpack handoff
+description: >-
+  pack-handoff が保存した受け渡しを取得し、ワークスペースの同じ相対パスへ展開する。
+
+inputs:
+  name:
+    description: 受け渡しの名前 (例 handoff-windows-base)。成果物の名前は <name>.tar.zst になる。
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # archive: false の成果物はファイル名が名前になる。
+    # 取得先は測定用ワークフロー (コミット 0eed893 の measure-transfer.yml) と同じく、作業ディレクトリにする。
+    - name: Download handoff
+      uses: actions/download-artifact@v8
+      with:
+        name: ${{ inputs.name }}.tar.zst
+
+    # 受け取った app は make しない。make すると、テストのソースの複製の記録がチェックアウトし直したソースと
+    # 一致せず、テスト全体を作り直すことになる。
+    - name: Unpack handoff
+      shell: bash
+      env:
+        HANDOFF_NAME: ${{ inputs.name }}
+      run: |
+        set -euo pipefail
+        if ! command -v zstd > /dev/null 2>&1; then
+          echo "::error::zstd が見つかりません。"
+          exit 1
+        fi
+        ls -l "${HANDOFF_NAME}.tar.zst"
+        start=$(date +%s)
+        zstd -d -c "${HANDOFF_NAME}.tar.zst" | tar -xf -
+        end=$(date +%s)
+        echo "unpack_seconds=$((end - start))"
+        rm -f "${HANDOFF_NAME}.tar.zst"

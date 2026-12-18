@@ -10,21 +10,40 @@ main ブランチへの変更時に、Linux/Windows 両環境での自動ビル�
 
 ### ワークフロー ファイル
 
-本プロジェクトでは統合ワークフローを使用しています:
+本プロジェクトでは統合ワークフローと、Linux 用の再利用可能なワークフローを使用しています。
 
 - `.github/workflows/ci.yml` - ビルド、テスト、ドキュメント生成、Pages デプロイの統合ワークフロー
+- `.github/workflows/linux-build-and-test.yml` - Linux の 1 つの OS (OL8/OL9/OL10) のビルドとテストを定義する再利用可能なワークフロー (`on: workflow_call`)
+- `.github/actions/` - 複数のジョブで共通に使う composite action (Windows のツールの導入、ジョブ間の受け渡しのまとめと展開など)
 
-このワークフローには、次の 4 つのジョブが含まれています。
+`ci.yml` には、次のジョブが含まれています。
 
-1. `build-and-test-linux` - Linux 環境でのビルドとテスト (Oracle Linux 8 / Oracle Linux 9 / Oracle Linux 10 のマトリクス実行)。OL8 のレグではビルドとテストの後にドキュメント生成も実行
-2. `build-and-test-windows` - Windows 環境でのビルドとテスト
-3. `warnings-summary` - warning artifact の有無を集約し、annotation と Step Summary で通知
-4. `deploy-pages` - テスト結果とドキュメントの統合と GitHub Pages へのデプロイ
+1. `linux-ol8` / `linux-ol9` / `linux-ol10` - `linux-build-and-test.yml` の呼び出し。OS ごとに 5 つのジョブ (`base`、`cplat-lib`、`cplat-test`、`porter-others`、`script`) へ展開される。GitHub 上の表示は `linux-ol8 / base` の形式
+2. `windows-base` / `windows-cplat-lib` / `windows-cplat-test` / `windows-porter-others` / `windows-script` - Windows 環境でのビルドとテスト (Linux と同じ 5 分割)
+3. `docs` - `make gen` で生成ソースをそろえてからのドキュメント生成
+4. `verify-gen` - フル ビルド後の生成ソースの一覧と `make gen` 後の一覧の照合
+5. `coverage-merge` - OS ごとのカバレッジの合成
+6. `warnings-summary` - warning artifact の有無を集約し、annotation と Step Summary で通知
+7. `deploy-pages` - テスト結果とドキュメントの統合と GitHub Pages へのデプロイ
 
-Linux ビルド (OL8/OL9/OL10) と Windows ビルドのジョブが並列実行されます。これらの完了後に `warnings-summary` が warning artifact を集約し、main ブランチへの push では `deploy-pages` がテスト結果とドキュメントを統合して GitHub Pages にデプロイします。
+ビルドとテストを 1 ジョブの上限 (360 分) に収めるため、OS ごとにビルドとテストを 5 つのジョブに分けています。
 
-ドキュメント生成を独立したジョブにせず、OL8 のレグへ含めています。Doxygen の入力には `gen/` 配下の自動生成ソースが含まれますが、これらは Git の管理対象外であり、make のパース時またはビルド規則でしか生成されません。ビルド済みの断面でドキュメントを生成することが、自動生成ソースを成果物へ含めるための条件です。詳細は [build-and-test-linux ジョブ](#build-and-test-linux-ジョブ) を参照してください。  
-`.jenkins/inner-build.sh` も `BUILD_DOCS` により 1 つの OS だけがドキュメント生成を担当する構成であり、GitHub Actions と Jenkins で同じ実行順になります。
+Table: OS ごとのビルドとテストのジョブ
+
+| ジョブ | 担当 | 待つジョブ |
+|--------|------|-----------|
+| `base` | framework/testfw と、cplat に依存しない app。ツリー全体で 1 回だけ行う確認 (スキルの同期、`c_cpp_properties.json` と app の環境変数の同期の確認) も担当 | なし |
+| `cplat-lib` | cplat の prod と mock のライブラリのビルド | `base` |
+| `cplat-test` | cplat のテストの実行ファイルのビルドと実行 | `cplat-lib` |
+| `porter-others` | porter と、cplat に依存するほかの app | `cplat-lib` |
+| `script` | スクリプトのテスト (`make bin-test`) | Linux は `base`、Windows はなし |
+
+app の割り当ては、各 app の `appdeps.mk` の `APP_DEPS` からワークフローの中で決めます。cplat を直接にも間接にも依存先に持たない app は `base` に、持つ app は `porter-others` に割り当てます。固定の一覧は持ちません。  
+`needs` は同じ OS の中だけで効きます。1 つの OS が失敗しても、ほかの OS のジョブは最後まで実行されます。  
+ドキュメント生成はビルドとテストのジョブと並行して `docs` ジョブが実行します。後段の `verify-gen`、`coverage-merge`、`warnings-summary`、`deploy-pages` は、ビルドとテストのジョブの完了後に実行します。`deploy-pages` は main ブランチへの push のときだけ実行します。
+
+Doxygen の入力には `gen/` 配下の自動生成ソースが含まれます。詳細は [docs ジョブ](#docs-ジョブ) を参照してください。  
+`.jenkins/inner-build.sh` はジョブを直列に実行し、ビルドとテストの後に `BUILD_DOCS` で指定した 1 つの OS だけがドキュメント生成を担当します。
 
 ### トリガー条件
 
@@ -65,29 +84,29 @@ framework home 系 (`MAKEFW_HOME` / `DOCSFW_HOME` / `DOXYFW_HOME` / `TESTFW_HOME
 
 ### Linux 環境
 
-Linux 環境では Oracle Linux 開発コンテナーをマトリクス戦略で使用し、複数バージョンでのビルドとテストを実行しています。
+Linux 環境では Oracle Linux 開発コンテナーを使用し、複数バージョンでのビルドとテストを実行しています。  
+`ci.yml` は、OS ごとに再利用可能なワークフロー `linux-build-and-test.yml` を呼び出します。呼び出しの入力は次のとおりです。
+
+Table: linux-build-and-test.yml の入力
+
+| 入力 | 説明 |
+|------|------|
+| `os-name` | OS の名前 (`ol8` / `ol9` / `ol10`)。成果物の名前とキャッシュのキーに使用 |
+| `image` | ジョブを動かすコンテナー イメージ |
+| `gen-manifest` | フル ビルド後の生成ソースの一覧を保存するか。OL8 だけ `true` |
 
 ```yaml
-runs-on: ubuntu-latest
-strategy:
-  matrix:
-    include:
-      - os-name: ol8
-        image: ghcr.io/hondarer/oracle-linux-container/oracle-linux-8-dev:latest
-        docs: true
-        fetch-depth: 0
-      - os-name: ol9
-        image: ghcr.io/hondarer/oracle-linux-container/oracle-linux-9-dev:latest
-        fetch-depth: 1
-      - os-name: ol10
-        image: ghcr.io/hondarer/oracle-linux-container/oracle-linux-10-dev:latest
-        fetch-depth: 1
-container:
-  image: ${{ matrix.image }}
+linux-ol8:
+  uses: ./.github/workflows/linux-build-and-test.yml
+  with:
+    os-name: ol8
+    image: ghcr.io/hondarer/oracle-linux-container/oracle-linux-8-dev:latest
+    gen-manifest: true
+  secrets:
+    ghcr_token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-`docs` はドキュメント生成を担当するレグを示します。ドキュメント関連のステップは `if: ${{ matrix.docs }}` で OL8 だけが実行します。  
-`fetch-depth` は `actions/checkout` へ渡す取得履歴の深さです。`make docs` が Markdown の author と date を `git log` から取得するため、OL8 だけ全履歴 (`0`) が必要です。値を `${{ matrix.docs && 0 || 1 }}` のような式で導出してはいけません。GitHub Actions の式では数値の `0` が falsy と評価され、OL8 でも `1` になります。
+呼び出しの中の 5 つのジョブは、すべて `runs-on: ubuntu-latest` のコンテナー上で実行します。
 
 Table: Linux CI 実行環境で使用するコンテナー イメージ
 
@@ -103,7 +122,7 @@ Table: Linux 環境における用途別の OS 識別子命名規則
 
 | 用途 | 命名 |
 |------|------|
-| コンテナー、matrix、artifact | `ol8` / `ol9` / `ol10` |
+| コンテナー、呼び出しの入力、成果物 | `ol8` / `ol9` / `ol10` |
 | `TARGET_ARCH` の OS 部分 | `el8` / `el9` / `el10` |
 | Linux ライブラリ配置 | `linux_el8_x64` / `linux_el9_x64` / `linux_el10_x64` |
 
@@ -134,65 +153,79 @@ Windows 環境では Windows Server 2025 (VS 2026 イメージ) ランナーを�
 runs-on: windows-2025-vs2026
 ```
 
-Windows 環境では、次のツールを動的にセットアップしています。いずれも devbin-win と同じ公式リリースをダウンロードして展開し、`GITHUB_PATH` へ追加します。パッケージ マネージャー (Chocolatey、.NET グローバル ツール) は使用しません。
+Windows 環境では、5 つのジョブのすべてで同じツールを動的にセットアップしています。導入手順は composite action `.github/actions/setup-windows-tools` にまとめています。いずれも devbin-win と同じ公式リリースをダウンロードして展開し、`GITHUB_PATH` へ追加します。パッケージ マネージャー (Chocolatey、.NET グローバル ツール) は使用しません。
 
 - **WinFlexBison** - flex/bison 互換のコード生成ツール (公式リリース ZIP の SHA-256 を検証して展開)
 - **innoextract** - Inno Setup インストーラーの展開ツール (OpenCppCoverage の展開に使用)
 - **OpenCppCoverage** - C++ コード カバレッジ ツール (公式インストーラーを innoextract で展開)
 - **ReportGenerator** - カバレッジ レポート生成ツール (公式リリース ZIP の `net47` を展開)
+- **NASM / Strawberry Perl** - `app/openssl` のビルドで使用 (SHA-256 を検証して展開)
+- **Pandoc / pandoc-crossref / Doxygen / doxybook2** - ドキュメント生成に使用するツールと、docsfw の npm、livedocs の Python のキャッシュ
 - **MSVC 環境** - カスタム スクリプト (`Add-VSBT-Env-x64.ps1`) で環境変数を設定
 
 OpenCppCoverage の配布物は Inno Setup 形式のインストーラーです。  
 innoextract で展開すると、インストーラーの実行と管理者権限が不要になり、devbin-win がローカルに配置する内容と同じファイル構成になります。
 
 WinFlexBison の実行ファイル名は `win_bison` / `win_flex` です。  
-Windows ジョブの `BISON` / `FLEX` 環境変数を通じて、makefw のコマンド上書き機構へ渡します。
+各 Windows ジョブの `BISON` / `FLEX` 環境変数を通じて、makefw のコマンド上書き機構へ渡します。
 
 ## ジョブ実行フロー
 
 ```mermaid
 flowchart TD
-    subgraph parallel ["並列実行"]
-        linux_ol8["build-and-test-linux<br>(OL8)<br>ビルド + テスト + ドキュメント生成"]
-        linux_ol9["build-and-test-linux<br>(OL9)"]
-        linux_ol10["build-and-test-linux<br>(OL10)"]
-        windows["build-and-test-windows"]
+    subgraph linux ["Linux (OL8/OL9/OL10 ごとに同じ構成)"]
+        l_base["base"]
+        l_lib["cplat-lib"]
+        l_test["cplat-test"]
+        l_porter["porter-others"]
+        l_script["script"]
+        l_base --> l_lib
+        l_base --> l_script
+        l_lib --> l_test
+        l_lib --> l_porter
     end
 
-    linux_ol8_artifact[/"linux-ol8-test-results"/]
-    linux_ol9_artifact[/"linux-ol9-test-results"/]
-    linux_ol10_artifact[/"linux-ol10-test-results"/]
-    windows_artifact[/"windows-test-results"/]
-    docs_artifact[/"documentation"/]
+    subgraph windows ["Windows"]
+        w_base["windows-base"]
+        w_lib["windows-cplat-lib"]
+        w_test["windows-cplat-test"]
+        w_porter["windows-porter-others"]
+        w_script["windows-script"]
+        w_base --> w_lib
+        w_lib --> w_test
+        w_lib --> w_porter
+    end
 
-    warns["warnings-summary<br>(annotation + summary)"]
-    deploy["deploy-pages<br>(needs: すべて完了後)"]
+    docs["docs<br>(make gen + make doxy + make docs)"]
+    verify["verify-gen"]
+    coverage["coverage-merge<br>(always)"]
+    warns["warnings-summary<br>(always: annotation + summary)"]
+    deploy["deploy-pages<br>(main への push のみ)"]
     pages(["GitHub Pages"])
 
-    note_linux_ol8["注: ドキュメント生成はビルド済みの断面で行う<br>gen 配下の自動生成ソースを Doxygen の入力に含めるため"]
-    linux_ol8 --- note_linux_ol8
+    linux_ol8["linux-ol8 の完了"]
+    l_test --> linux_ol8
+    l_porter --> linux_ol8
+    l_script --> linux_ol8
 
-    linux_ol8 --> linux_ol8_artifact
-    linux_ol9 --> linux_ol9_artifact
-    linux_ol10 --> linux_ol10_artifact
-    windows --> windows_artifact
-    linux_ol8 --> docs_artifact
+    linux_ol8 --> verify
+    docs --> verify
 
-    linux_ol8_artifact --> deploy
-    linux_ol9_artifact --> deploy
-    linux_ol10_artifact --> deploy
-    windows_artifact --> deploy
-    docs_artifact --> deploy
+    linux --> coverage
+    windows --> coverage
 
-    linux_ol8_artifact --> warns
-    linux_ol9_artifact --> warns
-    linux_ol10_artifact --> warns
-    windows_artifact --> warns
-    docs_artifact --> warns
+    linux --> warns
+    windows --> warns
+    docs --> warns
+
+    linux --> deploy
+    windows --> deploy
+    docs --> deploy
+    verify --> deploy
 
     deploy -->|アーティファクト統合| pages
 
-    note_deploy["注: アーティファクトストレージ経由で異なる OS 環境のファイルを統合<br>すべてのジョブ成功時のみ実行"]
+    note_deploy["注: アーティファクト ストレージ経由で異なる OS 環境のファイルを統合<br>すべてのジョブ成功時のみ実行"]
     deploy --- note_deploy
 
     note_warns["注: warning artifact の有無を検知し、ジョブは成功のまま<br>annotation と Step Summary で通知"]
@@ -201,45 +234,98 @@ flowchart TD
 
 Figure: ジョブ実行フロー
 
+ジョブの待ち合わせ (`needs`) は次のとおりです。
+
+Table: 後段のジョブの待ち合わせと実行条件
+
+| ジョブ | 待つジョブ | 実行の条件 |
+|--------|-----------|-----------|
+| `verify-gen` | `linux-ol8`、`docs` | 待つジョブが成功したとき |
+| `coverage-merge` | `linux-ol8`、`linux-ol9`、`linux-ol10`、Windows の 5 ジョブ | `always()` (失敗があっても実行) |
+| `warnings-summary` | Linux の 3 つの呼び出し、Windows の 5 ジョブ、`docs` | `always()` (失敗があっても実行) |
+| `deploy-pages` | Linux の 3 つの呼び出し、Windows の 5 ジョブ、`docs`、`verify-gen` | main ブランチへの push のとき。待つジョブがすべて成功した場合だけ実行 |
+
+`docs` は、ビルドとテストのジョブを待たずに並行して実行します。
+
+## ジョブ間の受け渡し
+
+OS ごとのジョブは、前段のジョブが作ったビルド成果物を受け渡しの成果物として受け取ります。
+
+Table: ジョブ間の受け渡しの成果物
+
+| 成果物 | 作るジョブ | 内容 |
+|--------|-----------|------|
+| `handoff-<os>-base` | `base` | `framework/testfw/lib` と、`base` の各 app の `prod/include`、`prod/lib`、`prod/cbin`、`test/lib`、`test/include`、`test/include_override` |
+| `handoff-<os>-cplat-lib` | `cplat-lib` | cplat の `prod/include`、`prod/lib`、`prod/cbin`、`test/lib`、`test/include`、`test/include_override` |
+
+- `<os>` は `linux-ol8`、`linux-ol9`、`linux-ol10`、`windows` です。
+- `cplat-test` と `porter-others` は、`handoff-<os>-base` と `handoff-<os>-cplat-lib` の両方を受け取ります。Linux の `script` は `handoff-<os>-base` を受け取ります。
+- テストの実行ファイル、`test/src`、`test/libsrc`、`obj/` は受け渡しません。
+- 受け取ったジョブは、受け取った app を `make` しません。受け取った app を `make` すると、テストのソースの複製の記録がチェックアウトし直したソースと一致せず、テスト全体を作り直すためです。
+- 受け渡しの成果物は、tar と zstd で 1 ファイルにまとめ、`actions/upload-artifact` の `archive: false` で保存します。まとめと展開は composite action `pack-handoff` と `unpack-handoff` が行います。
+- 受け渡しの成果物は、警告のまとめと GitHub Pages の一覧の対象ではありません。
+
 ## 実行ステップ
 
-### build-and-test-linux ジョブ
+### Linux のジョブ
+
+`linux-build-and-test.yml` の 5 つのジョブは、共通して次の順に処理します。後段のジョブは、チェックアウトの後に前段の受け渡しの成果物を展開します。
 
 1. **リポジトリのチェックアウト**
     - サブモジュールを含めて再帰的にチェックアウト
-    - 取得する履歴の深さは `matrix.fetch-depth` に従い、OL8 は全履歴、OL9 と OL10 は最新コミットのみを取得
 
-2. **Git safe directory 設定**
+2. **Git safe directory 設定と環境変数の読み込み**
     - コンテナー内での Git 操作を許可
+    - `.vscode/.env.linux` から app 環境変数を読み込み
 
 3. **ビルド**
-    - `make` を実行してプロジェクトをビルド
-    - ビルド ログを `logs/linux-build.log` に保存
+    - 担当する app だけを `make` でビルド
+    - ビルド ログを `logs/linux-<os>-build-<job>.log` に保存
+    - ビルド後に Windows のパスの長さを確認 (`Check Windows path budget`)
 
-4. **テストの実行**
-    - `make quicktest` を実行
-    - testfw および test ディレクトリ配下のテストを実行
-    - テスト ログを `logs/linux-test.log` に保存
+4. **テストの実行** (`script` 以外)
+    - 担当する app の `make quicktest` を実行
+    - テスト ログを `logs/linux-<os>-test-<job>.log` に保存
 
-5. **テスト結果アーティファクトのアップロード**
-    - テスト結果 (`app/**/results/`) と `make quicktest` ログを同じ artifact に保存
+5. **アーティファクトのアップロード**
+    - 受け渡しの成果物 (`handoff-*`)、テスト結果、警告、ビルド ログ、リソースの採取の結果をジョブごとに保存
+    - 名前は [成果物の名前](#成果物の名前) を参照
 
-6. **ビルド ログ アーティファクトのアップロード**
-    - ビルド ログのみを保存
+`script` ジョブは `make bin-test` を実行し、ログを `logs/linux-<os>-bin-test.log` として `linux-<os>-bin-test-logs` に保存します。
 
-7. **ドキュメント生成と発行** (OL8 のみ)
+`base` ジョブは、さらにツリー全体で 1 回だけ行う確認を実行します。
+
+- スキルの同期 (`make skills`)
+- `c_cpp_properties.json` の同期の確認
+- app の環境変数の同期の確認 (`sync-app-env.sh --check`)
+
+結果の `app/c_cpp_properties.warn` と `app/app_env.warn` は、`base` ジョブの警告として保存します。
+
+OL8 の各ジョブ (`gen-manifest: true`) は、ビルドの後に生成ソースの一覧を `gen-manifest-build-<job>` として保存します。`verify-gen` ジョブが照合に使用します。
+
+### docs ジョブ
+
+ドキュメント生成は、ビルドとテストのジョブに並行して `docs` ジョブが担当します。OL8 のコンテナーで実行します。
+
+1. **リポジトリのチェックアウト**
+    - サブモジュールを含めて再帰的にチェックアウト
+    - `make docs` が Markdown の author と date を `git log` から取得するため、全履歴 (`fetch-depth: 0`) を取得
+
+2. **生成ソースの作成**
+    - `make gen` を実行し、ログを `logs/linux-docs-gen.log` として `linux-docs-gen-logs` に保存
+    - 生成ソースの一覧を `gen-manifest-gen` として保存
+
+3. **ドキュメント生成と発行**
     - docsfw の npm モジュールと puppeteer のキャッシュを復元
     - `make doxy && make docs` を実行
-    - Doxygen および Pandoc でドキュメントを生成
     - `make` 系ターゲットは `MAKEFW_HOME` を必須で参照し、`make doxy` は `DOXYFW_HOME`、`make docs` は `DOCSFW_HOME` を参照
-    - ルート `makefile` の既定ターゲットが `make skills` を実行済みのため、ここでの skill 同期は不要
 
-8. **ドキュメント アーティファクトのアップロード** (OL8 のみ)
+4. **ドキュメント アーティファクトのアップロード**
     - 中継用に `documentation-ja`、`documentation-en`、`documentation-doxygen` を分割して保存
     - ドキュメント警告を `docs-warns` として保存
     - HTML と docx を言語・種別ごとの SHA 付き artifact としても保存
 
-#### ドキュメント生成を OL8 のレグで行う理由
+#### 生成ソースの扱い
 
 `gen/` 配下の自動生成ソースは Git の管理対象外であり、チェックアウト直後のワークスペースには存在しません。生成のタイミングは対象により異なります。
 
@@ -251,51 +337,63 @@ Table: 各 app の自動生成ソースと生成タイミング
 | `struct-meta` | `prod/libsrc/struct_meta/parse/gen/` | flex/bison のビルド規則 |
 | `struct-meta` | `prod/src/cmd/struct-meta-sample/gen/` | ビルド済みの `prod/cbin/struct-meta-gen` を実行するビルド規則 |
 
-いずれも `make doxy` の経路ではリーフ makefile をパースしないため生成されません。`struct-meta` は生成に実行体のビルドを必要とするため、ソース生成だけを行う軽量な手段も成立しません。ビルドとテストを終えた断面でドキュメントを生成することが、自動生成ソースを Doxygen の入力に含めるための条件です。
+`make doxy` の経路ではリーフ makefile をパースしないため、これらは生成されません。`docs` ジョブは `make gen` で、`prod/` 配下の生成ソースだけを先に作ります。生成にビルドが必要な app は、`appdeps.mk` の `APP_GEN_REQUIRES_BUILD` で宣言します。詳細は [生成ソースだけを作る (make gen)](../../../framework/makefw/docs/build-configurations.md#生成ソースだけを作る-make-gen) を参照してください。
+
+`verify-gen` ジョブは、宣言の漏れを検出します。OL8 の各ジョブが作るフル ビルド後の生成ソースの一覧 (`gen-manifest-build-*`) をすべて取得して合わせ、重複を除いて並べ替えたうえで、`docs` ジョブの `make gen` 後の一覧 (`gen-manifest-gen`) と照合します。差分があれば失敗し、`deploy-pages` を止めます。
 
 Doxygen 側に追加の設定は不要です。`framework/doxyfw/Doxyfile` の `EXCLUDE_PATTERNS` は `*/obj/*` のみであり、`gen/` を除外していません。特定の app で自動生成ソースを除外する場合は、その app の `Doxyfile.part` へ `EXCLUDE_PATTERNS` を全量で指定します。`Doxyfile.part` は共通 `Doxyfile` への単純連結であり、Doxygen は後から指定された設定を優先して解釈するため、`+=` による追記は使えません。
 
 Windows 専用の生成物は対象外です。`app/cplat/prod/src/cmd/eventlog-register/` の `.mc` から `mc.exe` が生成する `gen/` は、Linux 環境でドキュメントを生成する構成上、成果物に含まれません。
 
-### build-and-test-windows ジョブ
+### Windows のジョブ
 
-1. **リポジトリのチェックアウト**
+Windows の 5 つのジョブ (`windows-base`、`windows-cplat-lib`、`windows-cplat-test`、`windows-porter-others`、`windows-script`) は、Linux と同じ役割分担です。待ち合わせと受け渡しも Linux と同じで、`windows-script` だけは前段を待ちません。共通して次の順に処理します。
+
+1. **リポジトリのチェックアウトと環境変数の読み込み**
     - サブモジュールを含めて再帰的にチェックアウト
+    - `.vscode/.env.windows` から app 環境変数を読み込み
 
-2. **WinFlexBison のインストール**
-    - 公式リリース ZIP をダウンロード
-    - SHA-256 の一致と `win_bison` / `win_flex` の実行を確認
-    - PATH に追加し、makefw の `BISON` / `FLEX` へ実行ファイル名を設定
+2. **ツールのセットアップ**
+    - composite action `setup-windows-tools` で、WinFlexBison、NASM、Strawberry Perl、OpenCppCoverage、ReportGenerator などを導入
+    - WinFlexBison は公式リリース ZIP の SHA-256 の一致と `win_bison` / `win_flex` の実行を確認し、makefw の `BISON` / `FLEX` へ実行ファイル名を設定
+    - OpenCppCoverage は innoextract の公式リリース ZIP を展開し、公式インストーラーを innoextract で展開して、`app` ディレクトリを PATH に追加
+    - ReportGenerator は公式リリース ZIP を展開し、`net47` ディレクトリを PATH に追加
 
-3. **OpenCppCoverage のインストール**
-    - innoextract の公式リリース ZIP をダウンロードして展開
-    - OpenCppCoverage の公式インストーラーをダウンロードし、innoextract で展開
-    - 展開先の `app` ディレクトリを PATH に追加
-
-4. **ReportGenerator のインストール**
-    - 公式リリース ZIP をダウンロードして展開
-    - `net47` ディレクトリを PATH に追加
-
-5. **MSVC 環境のセットアップ**
+3. **MSVC 環境のセットアップ**
     - カスタム スクリプト (`Add-VSBT-Env-x64.ps1`) で環境変数を設定
 
-6. **ビルド**
-    - `make` を実行してプロジェクトをビルド
-    - ビルド ログを `logs/windows-build.log` に保存
+4. **ビルド**
+    - 担当する app だけを `make` でビルド
+    - ビルド ログを `logs/windows-build-<job>.log` に保存
+    - C1060 (コンパイラのヒープ不足) の件数を集計
 
-7. **テストの実行**
-    - `make quicktest` を実行
-    - テスト ログを `logs/windows-test.log` に保存
+5. **テストの実行** (`windows-script` 以外)
+    - 担当する app の `make quicktest` を実行
+    - テスト ログを `logs/windows-test-<job>.log` に保存
 
-8. **テスト結果アーティファクトのアップロード**
-    - テスト結果 (`app/**/results/`) と `make quicktest` ログを同じ artifact に保存
+6. **アーティファクトのアップロード**
+    - 受け渡しの成果物 (`handoff-windows-*`)、テスト結果、警告、ビルド ログ、リソースの採取の結果をジョブごとに保存
 
-9. **ビルド ログ アーティファクトのアップロード**
-    - ビルド ログのみを保存
+`windows-script` ジョブは `make bin-test` を実行し、ログを `windows-bin-test-logs` に保存します。  
+ツリー全体で 1 回だけ行う確認 (スキルの同期、`c_cpp_properties.json` と app の環境変数の同期の確認) は、`windows-base` ジョブが行います。
+
+### coverage-merge ジョブ
+
+このジョブは、Linux の 3 つの呼び出しと Windows の 5 ジョブの完了後に `if: always()` で実行され、OS ごとにカバレッジを合成します。`ubuntu-latest` で実行します。
+
+**処理フロー**:
+
+1. OS ごとに、`linux-<os>-test-results-*` と `windows-test-results-*` を `pattern` と `merge-multiple: true` で別々のディレクトリへ取得します。
+2. 各ディレクトリで `framework/testfw/bin_internal/cobertura_merge.py` を実行し、`linux-ol8-coverage.xml`、`linux-ol9-coverage.xml`、`linux-ol10-coverage.xml`、`windows-coverage.xml` を作ります。
+3. 作成したファイルを `coverage-merged` として保存します。
+
+- テスト結果を作らないジョブ (`cplat-lib`、`script`) は対象になりません。
+- 一部のジョブが失敗しても、得られた結果で合成します。`coverage.xml` が 1 つもない OS は飛ばします。
+- Windows の `coverage.xml` の `<source>` はドライブ名だけのため、Linux 上で合成しても Windows 上で合成した場合と同じ相対のファイル名になります。
 
 ### warnings-summary ジョブ
 
-このジョブは、`build-and-test-linux` および `build-and-test-windows` の完了後に `if: always()` で実行されます。
+このジョブは、Linux の 3 つの呼び出し (`linux-ol8` / `linux-ol9` / `linux-ol10`)、Windows の 5 ジョブ、`docs` の完了後に `if: always()` で実行されます。
 
 **目的**:
 
@@ -306,17 +404,17 @@ Windows 専用の生成物は対象外です。`app/cplat/prod/src/cmd/eventlog-
 **処理フロー**:
 
 1. workflow run にアップロードされた artifact 一覧を取得します。
-2. `linux-ol8-warns` / `linux-ol9-warns` / `linux-ol10-warns` / `windows-warns` / `docs-warns` の有無を確認します。
+2. 名前が `linux-ol8-warns-` / `linux-ol9-warns-` / `linux-ol10-warns-` / `windows-warns-` で始まる artifact と、`docs-warns` の有無を確認します。受け渡しの成果物 (`handoff-*`) は対象にしません。
 3. warning artifact が存在する場合は warning annotation を出力し、Step Summary に対象 artifact 名を列挙します。
 4. warning artifact が存在しない場合は Step Summary に「warning なし」を出力します。
 
 ### deploy-pages ジョブ
 
-このジョブは、先行のジョブ (`build-and-test-linux` (OL8/OL9/OL10)、`build-and-test-windows`) が並列実行され、すべて完了した後に実行されます。
+このジョブは、先行のジョブ (Linux の 3 つの呼び出し、Windows の 5 ジョブ、`docs`、`verify-gen`) がすべて完了した後に実行されます。
 
 **実行条件**:
 
-- `needs: [build-and-test-linux, build-and-test-windows]` により、並列実行されたすべてのジョブが成功するまで待機
+- `needs` に Linux の 3 つの呼び出し (`linux-ol8`、`linux-ol9`、`linux-ol10`)、Windows の 5 ジョブ、`docs`、`verify-gen` を指定し、すべてが成功するまで待機
 - `if: github.ref == 'refs/heads/main' && github.event_name == 'push'` により、main ブランチへの push 時のみ実行
 
 **処理フロー**:
@@ -325,29 +423,20 @@ Windows 専用の生成物は対象外です。`app/cplat/prod/src/cmd/eventlog-
     - `index.html` のタイトル解決に必要な `bin` と `.vscode` だけを取得 (サブモジュールは取得しない)
 
 2. **アーティファクトのダウンロード**
-    - Linux OL8 テスト結果アーティファクト (`linux-ol8-test-results`) をダウンロード
-    - Linux OL9 テスト結果アーティファクト (`linux-ol9-test-results`) をダウンロード
-    - Linux OL10 テスト結果アーティファクト (`linux-ol10-test-results`) をダウンロード
-    - Windows テスト結果アーティファクト (`windows-test-results`) をダウンロード
+    - OS ごとのテスト結果 (`linux-ol8-test-results-*`、`linux-ol9-test-results-*`、`linux-ol10-test-results-*`、`windows-test-results-*`) を、`pattern` と `merge-multiple: true` で OS ごとに 1 つのディレクトリへ集約
+    - OS ごとのビルド ログ (`linux-ol8-logs-*` など) も同じ方法で集約
     - ドキュメント アーティファクト (`documentation-ja` / `documentation-en` / `documentation-doxygen`) をダウンロードして `pages/` へ結合
-    - Linux OL8 ログ アーティファクト (`linux-ol8-logs`) をダウンロード
-    - Linux OL9 ログ アーティファクト (`linux-ol9-logs`) をダウンロード
-    - Linux OL10 ログ アーティファクト (`linux-ol10-logs`) をダウンロード
-    - Windows ログ アーティファクト (`windows-logs`) をダウンロード
-    - ビルド警告アーティファクト (`linux-ol8-warns` / `linux-ol9-warns` / `linux-ol10-warns` / `windows-warns`) は、存在する場合のみダウンロード
+    - ビルド警告アーティファクト (`linux-ol8-warns-*` / `linux-ol9-warns-*` / `linux-ol10-warns-*` / `windows-warns-*`) は、OS ごとに前方一致する artifact が存在する場合のみ集約
+    - 各テストの `results/` は `app/<name>/` の下の別々のパスにあり、集約しても衝突しません。
 
 3. **アーティファクトの整理と統合**
-    - Linux OL8 テスト結果と `make test` ログを `linux-ol8-test-results.zip` にアーカイブ
-    - Linux OL9 テスト結果と `make test` ログを `linux-ol9-test-results.zip` にアーカイブ
-    - Linux OL10 テスト結果と `make test` ログを `linux-ol10-test-results.zip` にアーカイブ
-    - Windows テスト結果と `make test` ログを `windows-test-results.zip` にアーカイブ
-    - Linux OL8 ビルド ログを `linux-ol8-logs.zip` にアーカイブ
-    - Linux OL9 ビルド ログを `linux-ol9-logs.zip` にアーカイブ
-    - Linux OL10 ビルド ログを `linux-ol10-logs.zip` にアーカイブ
-    - Windows ビルド ログを `windows-logs.zip` にアーカイブ
+    - OS ごとにテスト結果とテスト ログを `linux-ol8-test-results.zip` / `linux-ol9-test-results.zip` / `linux-ol10-test-results.zip` / `windows-test-results.zip` にアーカイブ
+    - OS ごとにビルド ログを `linux-ol8-logs.zip` / `linux-ol9-logs.zip` / `linux-ol10-logs.zip` / `windows-logs.zip` にアーカイブ
     - ビルド警告は、存在する OS のみ `linux-ol8-warns.zip` / `linux-ol9-warns.zip` / `linux-ol10-warns.zip` / `windows-warns.zip` にアーカイブ
     - アーカイブを `pages/artifacts/` に配置
     - `pages/` 配下のドキュメントと統合
+
+    ジョブごとの成果物を OS ごとに集約するため、Pages に配置する zip の名前はジョブの分割に影響されません。スクリプトのテストのログ (`*-bin-test-logs`) と受け渡しの成果物は、zip の対象にしません。
 
 4. **GitHub Pages へのデプロイ**
     - 閲覧用の HTML を `pages/` に保持
@@ -499,37 +588,48 @@ GitHub Pages を有効にするには、リポジトリ設定で次の操作を�
 
 CI 実行時に生成されるファイルをアーティファクトとして保存し、後から確認できます。
 
+### 成果物の名前
+
+1 つの実行の中で同じ名前の成果物は保存できないため、ビルドとテストのジョブごとの成果物は、名前の末尾にジョブの名前 (`<job>`: `base`、`cplat-lib`、`cplat-test`、`porter-others`) を付けます。
+
+Table: ビルドとテストのジョブが作る成果物の名前
+
+| 種別 | 名前 |
+|------|------|
+| テスト結果 | `linux-<os>-test-results-<job>`、`windows-test-results-<job>` |
+| 警告 | `linux-<os>-warns-<job>`、`windows-warns-<job>` |
+| ビルド ログ | `linux-<os>-logs-<job>`、`windows-logs-<job>` |
+| スクリプトのテストのログ | `linux-<os>-bin-test-logs`、`windows-bin-test-logs` (`script` ジョブだけが作る) |
+| リソースの採取 | `linux-<os>-resource-samples-<job>`、`windows-resource-samples-<job>` |
+| 生成ソースの一覧 | `gen-manifest-build-<job>` (OL8 の各ジョブ)、`gen-manifest-gen` (`docs`) |
+| ジョブ間の受け渡し | `handoff-<os>-base`、`handoff-<os>-cplat-lib` |
+| カバレッジの合成の結果 | `coverage-merged` |
+
+`linux-<os>` の `<os>` は `ol8` / `ol9` / `ol10` です。  
+ログのファイルの名前にもジョブの名前を付けます (例: `logs/linux-ol8-build-base.log`)。  
+Pages に配置する zip の名前 (`<os>-test-results.zip`、`<os>-logs.zip`、`<os>-warns.zip`) には、ジョブの名前を付けません。
+
 ### ジョブ間アーティファクト (中継用)
 
-ジョブ間でファイルを受け渡すためのアーティファクトです。これらは `deploy-pages` ジョブで統合されます。
+ジョブ間でファイルを受け渡すためのアーティファクトです。テスト結果、ビルド ログ、ビルド警告は `deploy-pages` ジョブで OS ごとに統合されます。
 
-#### Linux テスト結果
+#### テスト結果
 
-マトリクス戦略により、OL8/OL9/OL10 それぞれのアーティファクトが生成されます。
-
-```yaml
-- name: Upload test results artifacts
-  uses: actions/upload-artifact@v7
-  with:
-    name: linux-${{ matrix.os-name }}-test-results
-    path: |
-      app/**/results/
-      logs/linux-${{ matrix.os-name }}-test.log
-    if-no-files-found: warn
-```
-
-#### Windows テスト結果
+Linux のジョブの例です。Windows も同じ構成で、名前は `windows-test-results-<job>`、ログは `logs/windows-test-<job>.log` です。
 
 ```yaml
 - name: Upload test results artifacts
   uses: actions/upload-artifact@v7
   with:
-    name: windows-test-results
+    name: linux-${{ inputs.os-name }}-test-results-base
     path: |
       app/**/results/
-      logs/windows-test.log
+      logs/linux-${{ inputs.os-name }}-test-base.log
     if-no-files-found: warn
 ```
+
+`cplat-lib` と `script` はテストの結果を作らないため、テスト結果の成果物を作りません。  
+`deploy-pages` と `coverage-merge` は、`linux-<os>-test-results-*` のように前方一致する成果物を `merge-multiple: true` で 1 つのディレクトリへ集めます。
 
 #### ドキュメント
 
@@ -560,17 +660,23 @@ Pages で閲覧しない DOCX は中継せず、コミット固有の run artifa
 - name: Upload build warnings
   uses: actions/upload-artifact@v7
   with:
-    name: linux-${{ matrix.os-name }}-warns
+    name: linux-${{ inputs.os-name }}-warns-base
     path: |
+      app/app_env.warn
       app/c_cpp_properties.warn
       app/**/prod/**/*.warn
       app/**/test/**/*.warn
+      framework/**/*.warn
     if-no-files-found: ignore
 ```
 
-`.warn` は警告が出力された場合のみ生成され、警告が存在しないビルドではアーティファクト自体が作成されません。`app/c_cpp_properties.warn` は、`INCDIR` と `SYSTEM_INCDIR` では `makepart.mk`、`app/makepart.mk`、`app/*/**/makepart.mk`、`DEFINES` では `makepart.mk`、`app/makepart.mk`、`app/*/makepart.mk` の同期結果と `.vscode/c_cpp_properties.json` の不一致を知らせる dry-run 警告です。`deploy-pages` では、実行中の workflow run に warn artifact が存在するか確認したうえで、存在するものだけをダウンロードします。
+`.warn` は警告が出力された場合のみ生成され、警告が存在しないジョブではアーティファクト自体が作成されません。  
+`app/c_cpp_properties.warn` は、`INCDIR` と `SYSTEM_INCDIR` では `makepart.mk`、`app/makepart.mk`、`app/*/**/makepart.mk`、`DEFINES` では `makepart.mk`、`app/makepart.mk`、`app/*/makepart.mk` の同期結果と `.vscode/c_cpp_properties.json` の不一致を知らせる dry-run 警告です。`app/app_env.warn` は、app の環境変数の同期の確認の警告です。この 2 つは、ツリー全体で 1 回だけ行う確認を担当する `base` ジョブ (Windows は `windows-base`) の警告として保存します。
 
-`warnings-summary` ジョブは同じ artifact 名を検知し、warning annotation と Step Summary で通知します。警告があっても workflow 自体は成功のままです。
+警告の成果物は、ジョブごとに名前の末尾にジョブの名前が付きます (例: `linux-ol8-warns-base`、`windows-warns-porter-others`)。警告の取得は、OS ごとに `linux-<os>-warns-*` / `windows-warns-*` の前方一致で行います。
+
+- `warnings-summary` ジョブは、前方一致する成果物と `docs-warns` を検知し、warning annotation と Step Summary で通知します。警告があっても workflow 自体は成功のままです。
+- `deploy-pages` は、実行中の workflow run に前方一致する成果物が存在するか OS ごとに確認し、存在するものだけをダウンロードして `<os>-warns.zip` にまとめます。
 
 #### ドキュメント警告
 

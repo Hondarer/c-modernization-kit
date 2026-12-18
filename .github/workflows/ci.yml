@@ -47,239 +47,42 @@ env:
   PYTHONSAFEPATH: "1"
 
 jobs:
-  build-and-test-linux:
-    runs-on: ubuntu-latest
-    env:
-      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
-      # bin_test/ の docsfw のテストが使用する。
-      PUPPETEER_CACHE_DIR: ${{ github.workspace }}/framework/docsfw/.cache/puppeteer
-      # 多数のテスト実行ファイルが保持する DWARF を圧縮し、runner の容量不足を防ぐ。
-      # makefw が付加する警告・最適化・カバレッジのフラグを維持する。
-      # see: https://gcc.gnu.org/onlinedocs/gcc-8.1.0/gcc/Debugging-Options.html
-      MAKEFW_GCC_DEBUG_COMPRESSION: zlib
-    strategy:
-      fail-fast: false
-      matrix:
-        # ドキュメント生成は docs ジョブが担当し、このジョブと並行して実行する。
-        # Jenkins (.jenkins/build.sh の BUILD_DOCS) は直列に実行するため、1 つのレグが担当する。
-        include:
-          - os-name: ol8
-            image: ghcr.io/hondarer/oracle-linux-container/oracle-linux-8-dev:latest
-            # フル ビルド後の生成ソースの一覧を保存し、verify-gen ジョブが make gen の結果と照合する。
-            gen-manifest: true
-          - os-name: ol9
-            image: ghcr.io/hondarer/oracle-linux-container/oracle-linux-9-dev:latest
-          - os-name: ol10
-            image: ghcr.io/hondarer/oracle-linux-container/oracle-linux-10-dev:latest
-    container:
-      image: ${{ matrix.image }}
-      credentials:
-        username: ${{ github.actor }}
-        password: ${{ secrets.GITHUB_TOKEN }}
-      env:
-        HOST_USER: user
-        HOST_UID: 1001
-        HOST_GID: 127
-        TZ: Asia/Tokyo
+  # Linux の 3 つの OS は、再利用可能なワークフロー (linux-build-and-test.yml) を OS ごとに呼び出す。
+  # 1 つの OS のジョブは base、cplat-lib、cplat-test、porter-others、script に分かれ、
+  # needs は同じ OS の中だけで効く。1 つの OS が失敗してもほかの OS は最後まで動く。
+  # ドキュメント生成は docs ジョブが担当し、これらのジョブと並行して実行する。
+  # Jenkins (.jenkins/build.sh の BUILD_DOCS) は直列に実行するため、1 つのレグが担当する。
+  linux-ol8:
+    uses: ./.github/workflows/linux-build-and-test.yml
+    with:
+      os-name: ol8
+      image: ghcr.io/hondarer/oracle-linux-container/oracle-linux-8-dev:latest
+      # フル ビルド後の生成ソースの一覧を保存し、verify-gen ジョブが make gen の結果と照合する。
+      gen-manifest: true
+    secrets:
+      ghcr_token: ${{ secrets.GITHUB_TOKEN }}
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          submodules: recursive
+  linux-ol9:
+    uses: ./.github/workflows/linux-build-and-test.yml
+    with:
+      os-name: ol9
+      image: ghcr.io/hondarer/oracle-linux-container/oracle-linux-9-dev:latest
+    secrets:
+      ghcr_token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Configure git safe directory
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+  linux-ol10:
+    uses: ./.github/workflows/linux-build-and-test.yml
+    with:
+      os-name: ol10
+      image: ghcr.io/hondarer/oracle-linux-container/oracle-linux-10-dev:latest
+    secrets:
+      ghcr_token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Check NBSP
-        run: python3 app/general/bin/check-nbsp.py --force
-
-      # .editorconfig が charset = utf-8-bom と定めるファイル (ps1、mc) の BOM を確かめる。
-      - name: Check UTF-8 BOM
-        run: python3 app/general/bin/check-utf8-bom.py
-
-      - name: Check app .gitignore
-        run: python3 app/general/bin_internal/check-app-gitignore.py --check
-
-      - name: Check Python import path
-        run: python3 app/general/bin/check-python-import-path.py
-
-      - name: Load app environment
-        run: bash app/general/bin_internal/load-app-env.sh --env-file .vscode/.env.linux --workspace "$GITHUB_WORKSPACE" --format github
-
-      - name: Record make version
-        run: make --version
-
-      - name: Make build log directory
-        run: mkdir -p logs
-
-      # 並列の予算の根拠にするため、ランナーの論理 CPU 数、メモリの総量、CPU の型番、リージョンを記録する。
-      # リージョンは Azure のインスタンス メタデータ サービスから得る。得られない場合は「不明」とする。
-      # see: https://learn.microsoft.com/azure/virtual-machines/instance-metadata-service
-      - name: Record runner resources
-        run: |
-          echo "論理 CPU 数: $(nproc)"
-          free -m
-          echo "CPU の型番: $(sed -n 's/^model name[[:space:]]*: //p' /proc/cpuinfo | head -n 1)"
-          region=$(curl -s -m 5 -H 'Metadata: true' 'http://169.254.169.254/metadata/instance/compute/location?api-version=2021-02-01&format=text' || true)
-          echo "リージョン: ${region:-不明}"
-
-      # ビルド中のコンパイラのプロセス数、ロード アベレージ、空きメモリを 30 秒ごとに採取する。
-      # 採取はバックグラウンドで動かし、Stop resource sampler ステップで止める。
-      # コンテナーの /proc/meminfo はホスト (ランナー) の値を返す。
-      - name: Start resource sampler
-        run: |
-          cat > "$RUNNER_TEMP/sample-resources.sh" <<'EOF'
-          out="$1"
-          echo "time,cc1,cc1plus,loadavg_1min,mem_available_mb" > "$out"
-          while true; do
-            now=$(date +%Y-%m-%dT%H:%M:%S%z)
-            cc1=$(cat /proc/[0-9]*/comm 2>/dev/null | grep -cx cc1 || true)
-            cc1plus=$(cat /proc/[0-9]*/comm 2>/dev/null | grep -cx cc1plus || true)
-            load=$(cut -d' ' -f1 /proc/loadavg)
-            mem=$(awk '/^MemAvailable:/ {printf "%d", $2 / 1024}' /proc/meminfo)
-            echo "$now,$cc1,$cc1plus,$load,$mem" >> "$out"
-            sleep 30
-          done
-          EOF
-          setsid bash "$RUNNER_TEMP/sample-resources.sh" "logs/linux-${{ matrix.os-name }}-resource-samples.csv" > /dev/null 2>&1 &
-          echo $! > "$RUNNER_TEMP/sample-resources.pid"
-
-      - name: Build
-        env:
-          # ランナーは 4 論理 CPU でビルド専用のため、CPU をすべて使う。
-          # makefw は CPU 予算の半分をコンパイルに使うので、予算を論理 CPU 数の 2 倍に指定する。
-          # make bin-test が実行する makefw のテストへ伝えないよう、ステップに指定する。
-          # app の同時ビルドへの予算の割り振りは makefw が行う。
-          # see: framework/makefw/docs/build-configurations.md (並列ビルド)
-          MAKEFW_CPU_BUDGET: "8"
-        run: |
-          set -o pipefail
-          df -h "$GITHUB_WORKSPACE"
-          make 2>&1 | tee logs/linux-${{ matrix.os-name }}-build.log
-
-      - name: Stop resource sampler
-        if: always()
-        run: |
-          if [ -f "$RUNNER_TEMP/sample-resources.pid" ]; then
-            kill "$(cat "$RUNNER_TEMP/sample-resources.pid")" || true
-          fi
-          wc -l "logs/linux-${{ matrix.os-name }}-resource-samples.csv" || true
-
-      # Windows でルートが 100 文字のワークスペースでも、ビルドが開くパスが 260 文字の上限に収まることを、
-      # Linux のビルド後の作業ツリーで確かめる。
-      # see: framework/makefw/docs/path-restrictions.md
-      - name: Check Windows path budget
-        run: python3 framework/makefw/bin/check_windows_path_budget.py --workspace "$GITHUB_WORKSPACE" --root-length 100
-
-      - name: Record build disk usage
-        if: always()
-        run: |
-          df -h "$GITHUB_WORKSPACE"
-          du -sh app framework
-
-      # docs ジョブの同名のステップと同じコマンドで一覧を作る。
-      - name: List generated sources
-        if: ${{ matrix.gen-manifest }}
-        run: bash .github/scripts/list-generated-sources.sh > gen-manifest.txt
-
-      - name: Upload generated source list
-        if: ${{ matrix.gen-manifest }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: gen-manifest-build
-          path: gen-manifest.txt
-          if-no-files-found: error
-
-      - name: Run tests
-        env:
-          # Build ステップと同じ理由で指定する。テストの同時実行数も make の並列度と同じ 4 になる。
-          MAKEFW_CPU_BUDGET: "8"
-        run: |
-          set -o pipefail
-          make quicktest 2>&1 | tee logs/linux-${{ matrix.os-name }}-test.log
-
-      - name: Upload test results artifacts
-        uses: actions/upload-artifact@v7
-        with:
-          name: linux-${{ matrix.os-name }}-test-results
-          path: |
-            app/**/results/
-            logs/linux-${{ matrix.os-name }}-test.log
-          if-no-files-found: warn
-
-      - name: Upload build warnings
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: linux-${{ matrix.os-name }}-warns
-          path: |
-            app/app_env.warn
-            app/c_cpp_properties.warn
-            app/**/prod/**/*.warn
-            app/**/test/**/*.warn
-            framework/**/*.warn
-          if-no-files-found: ignore
-
-      - name: Upload build logs
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: linux-${{ matrix.os-name }}-logs
-          path: logs/linux-${{ matrix.os-name }}-build.log
-          if-no-files-found: warn
-
-      - name: Upload resource samples
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: linux-${{ matrix.os-name }}-resource-samples
-          path: logs/linux-${{ matrix.os-name }}-resource-samples.csv
-          if-no-files-found: warn
-
-      - name: Identify docsfw Node cache
-        id: docsfw-node-cache
-        run: |
-          echo "node-version=$(node --version)" >> "$GITHUB_OUTPUT"
-          echo "npm-cache=$(npm config get cache)" >> "$GITHUB_OUTPUT"
-
-      - name: Restore docsfw npm and puppeteer cache
-        uses: actions/cache@v6
-        with:
-          path: |
-            framework/docsfw/bin_internal/node_modules
-            framework/docsfw/.cache/puppeteer
-            ${{ steps.docsfw-node-cache.outputs.npm-cache }}
-          key: docsfw-cache-${{ matrix.os-name }}-${{ runner.arch }}-${{ steps.docsfw-node-cache.outputs.node-version }}-${{ hashFiles('framework/docsfw/bin_internal/package.json', 'framework/docsfw/bin_internal/package-lock.json') }}
-
-      - name: Identify livedocs Python cache
-        id: livedocs-cache
-        run: python3 framework/docsfw/livedocs/bin/resolve_python_components.py --cache-info >> "$GITHUB_OUTPUT"
-
-      - name: Restore livedocs Python cache
-        uses: actions/cache@v6
-        with:
-          path: |
-            framework/docsfw/livedocs/.venv
-            ${{ steps.livedocs-cache.outputs.pip-cache }}
-          key: livedocs-${{ matrix.os-name }}-${{ runner.arch }}-${{ steps.livedocs-cache.outputs.key }}
-
-      # bin_test/ のスクリプトのテストは、空白を含む一時ディレクトリでの検証を含む。
-      # 想定外のスキップは失敗として扱う (app/general/bin_internal/run-bin-tests.py)。
-      - name: Run script tests
-        run: |
-          set -o pipefail
-          make bin-test 2>&1 | tee logs/linux-${{ matrix.os-name }}-bin-test.log
-
-      - name: Upload script test logs
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: linux-${{ matrix.os-name }}-bin-test-logs
-          path: logs/linux-${{ matrix.os-name }}-bin-test.log
-          if-no-files-found: ignore
-
-  build-and-test-windows:
+  # Windows のビルドとテストは、5 つのジョブに分けて実行する (Linux と同じ構成)。
+  # framework/testfw と、cplat に依存しない app をビルドしてテストする。
+  # ソースだけを読む確認と、ツリー全体の確認 (スキルの同期、c_cpp_properties.json と app の環境変数の同期) は、
+  # このジョブで 1 回だけ行う。
+  windows-base:
     runs-on: windows-2025-vs2026
     env:
       TZ: JST-9
@@ -307,286 +110,8 @@ jobs:
         run: bash app/general/bin_internal/load-app-env.sh --env-file .vscode/.env.windows --workspace '${{ github.workspace }}' --format github
         shell: bash
 
-      - name: Install WinFlexBison
-        run: |
-          $ErrorActionPreference = "Stop"
-          $archiveName = "win_flex_bison-$env:WINFLEXBISON_VERSION.zip"
-          $archivePath = Join-Path $env:RUNNER_TEMP $archiveName
-          $installPath = Join-Path $env:RUNNER_TEMP "winflexbison-$env:WINFLEXBISON_VERSION"
-          # see: https://github.com/lexxmark/winflexbison/releases/tag/v2.5.25
-          $download = Join-Path $env:GITHUB_WORKSPACE ".github\scripts\Get-GitHubReleaseAsset.ps1"
-          & $download -Repo "lexxmark/winflexbison" -Tag "v$env:WINFLEXBISON_VERSION" -Name $archiveName -OutFile $archivePath
-
-          $actualHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $archivePath).Hash
-          if ($actualHash -ne $env:WINFLEXBISON_SHA256) {
-              throw "WinFlexBison SHA-256 mismatch: expected $env:WINFLEXBISON_SHA256, actual $actualHash"
-          }
-
-          Expand-Archive -LiteralPath $archivePath -DestinationPath $installPath -Force
-          Add-Content -Path $env:GITHUB_PATH -Value $installPath
-
-          $bisonPath = Join-Path $installPath "win_bison.exe"
-          $flexPath = Join-Path $installPath "win_flex.exe"
-          & $bisonPath --version
-          if ($LASTEXITCODE -ne 0) {
-              throw "win_bison --version failed with exit code $LASTEXITCODE"
-          }
-          & $flexPath --version
-          if ($LASTEXITCODE -ne 0) {
-              throw "win_flex --version failed with exit code $LASTEXITCODE"
-          }
-        shell: pwsh
-
-      # app/openssl の Windows ビルドは、アセンブラー ソースを NASM でアセンブルする。
-      - name: Install NASM
-        run: |
-          $ErrorActionPreference = "Stop"
-          $archiveName = "nasm-$env:NASM_VERSION-win64.zip"
-          $archivePath = Join-Path $env:RUNNER_TEMP $archiveName
-          $extractPath = Join-Path $env:RUNNER_TEMP "nasm"
-          # see: https://www.nasm.us/pub/nasm/releasebuilds/3.02/win64/
-          $url = "https://www.nasm.us/pub/nasm/releasebuilds/$env:NASM_VERSION/win64/$archiveName"
-          Invoke-WebRequest -Uri $url -OutFile $archivePath -MaximumRetryCount 3 -RetryIntervalSec 5
-
-          $actualHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $archivePath).Hash
-          if ($actualHash -ne $env:NASM_SHA256) {
-              throw "NASM SHA-256 mismatch: expected $env:NASM_SHA256, actual $actualHash"
-          }
-
-          Expand-Archive -LiteralPath $archivePath -DestinationPath $extractPath -Force
-          $nasmExe = Get-ChildItem -LiteralPath $extractPath -Recurse -Filter nasm.exe | Select-Object -First 1
-          if (-not $nasmExe) {
-              throw "nasm.exe not found in $archiveName"
-          }
-          Add-Content -Path $env:GITHUB_PATH -Value $nasmExe.DirectoryName
-
-          & $nasmExe.FullName -v
-          if ($LASTEXITCODE -ne 0) {
-              throw "nasm -v failed with exit code $LASTEXITCODE"
-          }
-        shell: pwsh
-
-      # app/openssl の Configure は、osname が MSWin32 の Perl を strawberry-perl の名前で探す。
-      # devbin-win と同じく、perl.exe を strawberry-perl.exe に改名し、perl では起動させない。
-      # Configure に必要なのはコア モジュールだけのため、perl\bin と perl\lib だけを展開する。
-      # see: app/openssl/README.md
-      - name: Install Strawberry Perl
-        run: |
-          $ErrorActionPreference = "Stop"
-          $archiveName = "strawberry-perl-$env:STRAWBERRY_PERL_VERSION-64bit-portable.zip"
-          $archivePath = Join-Path $env:RUNNER_TEMP $archiveName
-          $installPath = Join-Path $env:RUNNER_TEMP "strawberry-perl"
-          # see: https://github.com/StrawberryPerl/Perl-Dist-Strawberry/releases/tag/SP_54231_64bit
-          $download = Join-Path $env:GITHUB_WORKSPACE ".github\scripts\Get-GitHubReleaseAsset.ps1"
-          & $download -Repo "StrawberryPerl/Perl-Dist-Strawberry" -Tag $env:STRAWBERRY_PERL_TAG -Name $archiveName -OutFile $archivePath
-
-          $actualHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $archivePath).Hash
-          if ($actualHash -ne $env:STRAWBERRY_PERL_SHA256) {
-              throw "Strawberry Perl SHA-256 mismatch: expected $env:STRAWBERRY_PERL_SHA256, actual $actualHash"
-          }
-
-          New-Item -ItemType Directory -Force -Path $installPath | Out-Null
-          # Windows 標準の tar (libarchive) で、必要なディレクトリだけを ZIP から取り出す。
-          & "$env:SystemRoot\System32\tar.exe" -xf $archivePath -C $installPath perl/bin perl/lib licenses
-          if ($LASTEXITCODE -ne 0) {
-              throw "tar failed with exit code $LASTEXITCODE"
-          }
-          $binPath = Join-Path $installPath "perl\bin"
-          Move-Item -LiteralPath (Join-Path $binPath "perl.exe") -Destination (Join-Path $binPath "strawberry-perl.exe")
-          Add-Content -Path $env:GITHUB_PATH -Value $binPath
-
-          $perlExe = Join-Path $binPath "strawberry-perl.exe"
-          & $perlExe -MConfig -MIPC::Cmd -MTime::Piece -e 'print "$Config{osname} $^V\n"'
-          if ($LASTEXITCODE -ne 0) {
-              throw "strawberry-perl failed with exit code $LASTEXITCODE"
-          }
-        shell: pwsh
-
-      - name: Install OpenCppCoverage
-        run: |
-          $ErrorActionPreference = "Stop"
-
-          # OpenCppCoverage の配布物は Inno Setup インストーラーのため、devbin-win と同じく
-          # innoextract で展開する。インストーラーの実行と管理者権限が不要になる。
-          # see: https://github.com/dscharrer/innoextract/releases/tag/1.9
-          $innoArchiveName = "innoextract-$env:INNOEXTRACT_VERSION-windows.zip"
-          $innoArchivePath = Join-Path $env:RUNNER_TEMP $innoArchiveName
-          $innoInstallPath = Join-Path $env:RUNNER_TEMP "innoextract-$env:INNOEXTRACT_VERSION"
-          $download = Join-Path $env:GITHUB_WORKSPACE ".github\scripts\Get-GitHubReleaseAsset.ps1"
-          & $download -Repo "dscharrer/innoextract" -Tag $env:INNOEXTRACT_VERSION -Name $innoArchiveName -OutFile $innoArchivePath
-          Expand-Archive -LiteralPath $innoArchivePath -DestinationPath $innoInstallPath -Force
-          $innoextractPath = Join-Path $innoInstallPath "innoextract.exe"
-
-          # see: https://github.com/OpenCppCoverage/OpenCppCoverage/releases/tag/release-0.9.9.0
-          $setupName = "OpenCppCoverageSetup-x64-$env:OPENCPPCOVERAGE_VERSION.exe"
-          $setupPath = Join-Path $env:RUNNER_TEMP $setupName
-          $extractPath = Join-Path $env:RUNNER_TEMP "opencppcoverage-$env:OPENCPPCOVERAGE_VERSION"
-          & $download -Repo "OpenCppCoverage/OpenCppCoverage" -Tag "release-$env:OPENCPPCOVERAGE_VERSION" -Name $setupName -OutFile $setupPath
-          if (Test-Path $extractPath) {
-              Remove-Item -LiteralPath $extractPath -Recurse -Force
-          }
-          & $innoextractPath -d $extractPath $setupPath
-          if ($LASTEXITCODE -ne 0) {
-              throw "innoextract failed with exit code $LASTEXITCODE"
-          }
-
-          # devbin-win の InnoSetup 戦略と同じく、インストーラー内の app を配置先とする。
-          $installPath = Join-Path $extractPath "app"
-          $opencppExe = Join-Path $installPath "OpenCppCoverage.exe"
-          if (-not (Test-Path $opencppExe)) {
-              throw "OpenCppCoverage.exe not found at $opencppExe"
-          }
-          Add-Content -Path $env:GITHUB_PATH -Value $installPath
-
-          & $opencppExe --help
-          # OpenCppCoverage は --help でも終了コード 1 を返すことがある。
-          if ($LASTEXITCODE -gt 1) {
-              throw "OpenCppCoverage --help failed with exit code $LASTEXITCODE"
-          }
-          $global:LASTEXITCODE = 0
-        shell: pwsh
-
-      - name: Install ReportGenerator
-        run: |
-          $ErrorActionPreference = "Stop"
-          # see: https://github.com/danielpalme/ReportGenerator/releases/tag/v5.5.11
-          $archiveName = "ReportGenerator_$env:REPORTGENERATOR_VERSION.zip"
-          $archivePath = Join-Path $env:RUNNER_TEMP $archiveName
-          $extractPath = Join-Path $env:RUNNER_TEMP "reportgenerator-$env:REPORTGENERATOR_VERSION"
-          $download = Join-Path $env:GITHUB_WORKSPACE ".github\scripts\Get-GitHubReleaseAsset.ps1"
-          & $download -Repo "danielpalme/ReportGenerator" -Tag "v$env:REPORTGENERATOR_VERSION" -Name $archiveName -OutFile $archivePath
-          Expand-Archive -LiteralPath $archivePath -DestinationPath $extractPath -Force
-
-          # devbin-win と同じく .NET Framework 4.7 版を配置する。
-          $installPath = Join-Path $extractPath "net47"
-          $reportGeneratorExe = Join-Path $installPath "ReportGenerator.exe"
-          if (-not (Test-Path $reportGeneratorExe)) {
-              throw "ReportGenerator.exe not found at $reportGeneratorExe"
-          }
-          Add-Content -Path $env:GITHUB_PATH -Value $installPath
-
-          & $reportGeneratorExe -h
-          if ($LASTEXITCODE -gt 1) {
-              throw "ReportGenerator -h failed with exit code $LASTEXITCODE"
-          }
-          $global:LASTEXITCODE = 0
-        shell: pwsh
-
-      # 以降の文書ツールは、bin_test/ の docsfw、livedocs、doxyfw のテストが使用する。
-      # Windows のジョブは文書を発行しないが、スクリプトのテストは全レグで実行する。
-      - name: Install Pandoc
-        run: |
-          $ErrorActionPreference = "Stop"
-          $installRoot = Join-Path $env:RUNNER_TEMP "pandoc"
-
-          # see: https://github.com/jgm/pandoc/releases/tag/3.11
-          $archiveName = "pandoc-$env:PANDOC_VERSION-windows-x86_64.zip"
-          $archivePath = Join-Path $env:RUNNER_TEMP $archiveName
-          $download = Join-Path $env:GITHUB_WORKSPACE ".github\scripts\Get-GitHubReleaseAsset.ps1"
-          & $download -Repo "jgm/pandoc" -Tag $env:PANDOC_VERSION -Name $archiveName -OutFile $archivePath
-          Expand-Archive -LiteralPath $archivePath -DestinationPath $installRoot -Force
-          # devbin-win と同じく、アーカイブ内の pandoc-<version> を配置先とする。
-          $installPath = Join-Path $installRoot "pandoc-$env:PANDOC_VERSION"
-
-          # pandoc-crossref の配布物は 7z のため、Windows 標準の tar (libarchive) で展開する。
-          # see: https://github.com/lierdakil/pandoc-crossref/releases/tag/v0.3.25a
-          $crossrefName = "pandoc-crossref-Windows-X64.7z"
-          $crossrefPath = Join-Path $env:RUNNER_TEMP $crossrefName
-          & $download -Repo "lierdakil/pandoc-crossref" -Tag "v$env:PANDOC_CROSSREF_VERSION" -Name $crossrefName -OutFile $crossrefPath
-          & "$env:SystemRoot\System32\tar.exe" -xf $crossrefPath -C $installPath
-          if ($LASTEXITCODE -ne 0) {
-              throw "tar failed to extract pandoc-crossref with exit code $LASTEXITCODE"
-          }
-
-          Add-Content -Path $env:GITHUB_PATH -Value $installPath
-          & (Join-Path $installPath "pandoc.exe") --version
-          if ($LASTEXITCODE -ne 0) {
-              throw "pandoc --version failed with exit code $LASTEXITCODE"
-          }
-          & (Join-Path $installPath "pandoc-crossref.exe") --version
-          if ($LASTEXITCODE -ne 0) {
-              throw "pandoc-crossref --version failed with exit code $LASTEXITCODE"
-          }
-        shell: pwsh
-
-      - name: Install Doxygen and doxybook2
-        run: |
-          $ErrorActionPreference = "Stop"
-
-          # see: https://www.doxygen.nl/download.html
-          $doxygenName = "doxygen-$env:DOXYGEN_VERSION.windows.x64.bin.zip"
-          $doxygenPath = Join-Path $env:RUNNER_TEMP $doxygenName
-          $doxygenInstall = Join-Path $env:RUNNER_TEMP "doxygen-$env:DOXYGEN_VERSION"
-          Invoke-WebRequest -Uri "https://www.doxygen.nl/files/$doxygenName" -OutFile $doxygenPath
-          Expand-Archive -LiteralPath $doxygenPath -DestinationPath $doxygenInstall -Force
-          Add-Content -Path $env:GITHUB_PATH -Value $doxygenInstall
-
-          # see: https://github.com/Antonz0/doxybook2/releases/tag/v1.6.1
-          $doxybookName = "doxybook2-windows-win64-v$env:DOXYBOOK2_VERSION.zip"
-          $doxybookPath = Join-Path $env:RUNNER_TEMP $doxybookName
-          $doxybookExtract = Join-Path $env:RUNNER_TEMP "doxybook2-$env:DOXYBOOK2_VERSION"
-          $download = Join-Path $env:GITHUB_WORKSPACE ".github\scripts\Get-GitHubReleaseAsset.ps1"
-          & $download -Repo "Antonz0/doxybook2" -Tag "v$env:DOXYBOOK2_VERSION" -Name $doxybookName -OutFile $doxybookPath
-          Expand-Archive -LiteralPath $doxybookPath -DestinationPath $doxybookExtract -Force
-          # devbin-win と同じく、アーカイブ内の bin を配置先とする。
-          $doxybookInstall = Join-Path $doxybookExtract "bin"
-          Add-Content -Path $env:GITHUB_PATH -Value $doxybookInstall
-
-          & (Join-Path $doxygenInstall "doxygen.exe") --version
-          if ($LASTEXITCODE -ne 0) {
-              throw "doxygen --version failed with exit code $LASTEXITCODE"
-          }
-          & (Join-Path $doxybookInstall "doxybook2.exe") --version
-          if ($LASTEXITCODE -ne 0) {
-              throw "doxybook2 --version failed with exit code $LASTEXITCODE"
-          }
-        shell: pwsh
-
-      # Windows の docsfw は Puppeteer 用 Chrome をダウンロードせず、Microsoft Edge を使う
-      # (framework/docsfw/docs/node-components.md)。ランナーに導入済みの Edge を指定する。
-      - name: Configure Puppeteer browser
-        run: |
-          $ErrorActionPreference = "Stop"
-          $edgePath = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
-          if (-not (Test-Path -LiteralPath $edgePath)) {
-              throw "Microsoft Edge not found at $edgePath"
-          }
-          Add-Content -Path $env:GITHUB_ENV -Value "PUPPETEER_EXECUTABLE_PATH=$edgePath"
-          Add-Content -Path $env:GITHUB_ENV -Value "PUPPETEER_SKIP_DOWNLOAD=1"
-        shell: pwsh
-
-      - name: Identify docsfw Node cache
-        id: docsfw-node-cache
-        run: |
-          echo "node-version=$(node --version)" >> "$GITHUB_OUTPUT"
-          echo "npm-cache=$(npm config get cache)" >> "$GITHUB_OUTPUT"
-        shell: bash
-
-      - name: Restore docsfw npm cache
-        uses: actions/cache@v6
-        with:
-          path: |
-            framework/docsfw/bin_internal/node_modules
-            ${{ steps.docsfw-node-cache.outputs.npm-cache }}
-          key: docsfw-cache-windows-${{ runner.arch }}-${{ steps.docsfw-node-cache.outputs.node-version }}-${{ hashFiles('framework/docsfw/bin_internal/package.json', 'framework/docsfw/bin_internal/package-lock.json') }}
-
-      - name: Install docsfw npm components
-        run: |
-          $ErrorActionPreference = "Stop"
-          # グローバルと復元済みローカルを確認し、不足分だけ導入する。
-          node framework/docsfw/bin_internal/resolve-node-components.js --ensure
-          if ($LASTEXITCODE -ne 0) {
-              throw "docsfw npm component resolution failed with exit code $LASTEXITCODE"
-          }
-          # 不足があっても終了コードは 0 のため、missing が空であることを確かめる。
-          $resolved = node framework/docsfw/bin_internal/resolve-node-components.js | ConvertFrom-Json
-          if ($LASTEXITCODE -ne 0) {
-              throw "resolve-node-components.js failed with exit code $LASTEXITCODE"
-          }
-          if (@($resolved.missing).Count -ne 0) {
-              throw "docsfw npm components are missing: $($resolved.missing -join ', ')"
-          }
-        shell: pwsh
+      - name: Setup Windows tools
+        uses: ./.github/actions/setup-windows-tools
 
       - name: Setup MSVC environment
         run: |
@@ -601,52 +126,24 @@ jobs:
         run: New-Item -ItemType Directory -Force -Path logs
         shell: pwsh
 
-      # 並列の予算の根拠にするため、ランナーの論理 CPU 数、メモリの総量、CPU の型番、リージョンを記録する。
-      # リージョンは Azure のインスタンス メタデータ サービスから得る。得られない場合は「不明」とする。
-      # see: https://learn.microsoft.com/azure/virtual-machines/instance-metadata-service
-      - name: Record runner resources
-        run: |
-          Write-Host "論理 CPU 数: $env:NUMBER_OF_PROCESSORS"
-          $totalMemory = (Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory
-          Write-Host ("メモリの総量: {0} MB" -f [math]::Round($totalMemory / 1MB))
-          $cpuName = (Get-CimInstance Win32_Processor | Select-Object -First 1).Name
-          Write-Host "CPU の型番: $cpuName"
-          try {
-            $region = Invoke-RestMethod -Headers @{ Metadata = 'true' } -TimeoutSec 5 -Uri 'http://169.254.169.254/metadata/instance/compute/location?api-version=2021-02-01&format=text'
-          } catch {
-            $region = ''
-          }
-          if (-not $region) { $region = '不明' }
-          Write-Host "リージョン: $region"
-        shell: pwsh
+      - name: Classify apps
+        id: classify
+        uses: ./.github/actions/classify-apps
 
-      # ビルド中の cl.exe と MSBuild のプロセス数、CPU の使用率、空きメモリを 30 秒ごとに採取する。
-      # 採取はバックグラウンドで動かし、Stop resource sampler ステップで止める。
+      - name: Sync skills
+        uses: ./.github/actions/tree-checks
+        with:
+          phase: pre
+
       - name: Start resource sampler
-        run: |
-          $script = Join-Path $env:RUNNER_TEMP 'sample-resources.ps1'
-          $out = Join-Path $env:GITHUB_WORKSPACE 'logs\windows-resource-samples.csv'
-          @'
-          param([string]$Out)
-          'time,cl_exe,msbuild,cpu_percent,free_memory_mb' | Set-Content -Path $Out -Encoding utf8
-          while ($true) {
-            $now = Get-Date -Format 'yyyy-MM-ddTHH:mm:sszzz'
-            $cl = @(Get-Process -Name cl -ErrorAction SilentlyContinue).Count
-            $msbuild = @(Get-Process -Name MSBuild -ErrorAction SilentlyContinue).Count
-            $cpu = [math]::Round((Get-Counter '\Processor(_Total)\% Processor Time').CounterSamples[0].CookedValue, 1)
-            $free = [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1024)
-            "$now,$cl,$msbuild,$cpu,$free" | Add-Content -Path $Out -Encoding utf8
-            Start-Sleep -Seconds 30
-          }
-          '@ | Set-Content -Path $script -Encoding utf8
-          $process = Start-Process -FilePath pwsh -PassThru -WindowStyle Hidden `
-            -ArgumentList '-NoProfile', '-File', "`"$script`"", '-Out', "`"$out`""
-          $process.Id | Set-Content -Path (Join-Path $env:RUNNER_TEMP 'sample-resources.pid')
-        shell: pwsh
+        uses: ./.github/actions/resource-sampler
+        with:
+          action: start
+          csv: logs/windows-resource-samples-base.csv
 
       - name: Build
         env:
-          # build-and-test-linux の Build ステップより大きい予算にする。
+          # linux-build-and-test.yml の Build ステップより大きい予算にする。
           # ランナーは 4 論理 CPU、メモリ 16 GB で、予算 8 ではビルドの時間帯の CPU 使用率の平均が 80% 未満、
           # 空きメモリの最小が 2 GB 以上、C1060 (コンパイラのヒープ不足) が 0 回だった。
           # このため 12 にしてコンパイルの予算を 4 から 6 に増やす (単独の make では -j5、/MP は 1)。
@@ -656,9 +153,14 @@ jobs:
           # ワークスペース内の app はすべて既定の RelWithDebInfo / shared (md) でリンクするため、
           # testfw も md のみをビルドし、未使用の mdd / mt / mtd のビルドを省く。
           TESTFW_WINDOWS_VARIANTS: "md"
+          BASE_APPS: ${{ steps.classify.outputs.base-apps }}
         run: |
           set -o pipefail
-          make 2>&1 | tee logs/windows-build.log
+          {
+            set -e
+            make -C framework/testfw
+            for app in $BASE_APPS; do make -C "app/$app"; done
+          } 2>&1 | tee logs/windows-build-base.log
         shell: bash
 
       # C1060 (コンパイラのヒープ不足) の発生回数を数える。
@@ -666,43 +168,59 @@ jobs:
       - name: Count C1060 occurrences
         if: always()
         run: |
-          count=$(grep -c 'C1060' logs/windows-build.log || true)
-          echo "C1060 の回数: ${count:-0}" | tee logs/windows-c1060-count.txt
+          count=$(grep -c 'C1060' logs/windows-build-base.log || true)
+          echo "C1060 の回数: ${count:-0}" | tee logs/windows-c1060-count-base.txt
         shell: bash
+
+      - name: Tree-wide checks and warnings
+        uses: ./.github/actions/tree-checks
+        with:
+          phase: post
+          tree-checks: "true"
+
+      - name: Pack and upload handoff (base)
+        uses: ./.github/actions/pack-handoff
+        with:
+          name: handoff-windows-base
+          apps: ${{ steps.classify.outputs.base-apps }}
+          paths: framework/testfw/lib
 
       - name: Run tests
         env:
           # Build ステップと同じ理由で指定する。テストの同時実行数も make の並列度と同じ 4 になる。
           MAKEFW_CPU_BUDGET: "8"
           TESTFW_WINDOWS_VARIANTS: "md"
+          BASE_APPS: ${{ steps.classify.outputs.base-apps }}
         run: |
           set -o pipefail
-          make quicktest 2>&1 | tee logs/windows-test.log
+          {
+            set -e
+            make -C framework/testfw quicktest
+            for app in $BASE_APPS; do make -C "app/$app" quicktest; done
+          } 2>&1 | tee logs/windows-test-base.log
         shell: bash
 
       # ビルドとテストの間の採取を止める。
       - name: Stop resource sampler
         if: always()
-        run: |
-          $pidFile = Join-Path $env:RUNNER_TEMP 'sample-resources.pid'
-          if (Test-Path $pidFile) {
-            Stop-Process -Id ([int](Get-Content $pidFile)) -ErrorAction SilentlyContinue
-          }
-        shell: pwsh
+        uses: ./.github/actions/resource-sampler
+        with:
+          action: stop
+          csv: logs/windows-resource-samples-base.csv
 
       - name: Upload test results artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: windows-test-results
+          name: windows-test-results-base
           path: |
             app/**/results/
-            logs/windows-test.log
+            logs/windows-test-base.log
           if-no-files-found: warn
 
       - name: Upload build warnings
         uses: actions/upload-artifact@v7
         with:
-          name: windows-warns
+          name: windows-warns-base
           path: |
             app/app_env.warn
             app/c_cpp_properties.warn
@@ -714,32 +232,462 @@ jobs:
       - name: Upload build logs
         uses: actions/upload-artifact@v7
         with:
-          name: windows-logs
-          path: logs/windows-build.log
+          name: windows-logs-base
+          path: logs/windows-build-base.log
           if-no-files-found: warn
 
       - name: Upload resource samples
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: windows-resource-samples
+          name: windows-resource-samples-base
           path: |
-            logs/windows-resource-samples.csv
-            logs/windows-c1060-count.txt
+            logs/windows-resource-samples-base.csv
+            logs/windows-c1060-count-base.txt
           if-no-files-found: warn
 
-      - name: Identify livedocs Python cache
-        id: livedocs-cache
-        run: python3 framework/docsfw/livedocs/bin/resolve_python_components.py --cache-info >> "$GITHUB_OUTPUT"
+  # cplat の prod と mock のライブラリをビルドする。
+  windows-cplat-lib:
+    runs-on: windows-2025-vs2026
+    needs: [windows-base]
+    env:
+      TZ: JST-9
+      BISON: win_bison
+      FLEX: win_flex
+      PYTHONIOENCODING: utf-8
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Load app environment
+        run: bash app/general/bin_internal/load-app-env.sh --env-file .vscode/.env.windows --workspace '${{ github.workspace }}' --format github
         shell: bash
 
-      - name: Restore livedocs Python cache
-        uses: actions/cache@v6
+      - name: Setup Windows tools
+        uses: ./.github/actions/setup-windows-tools
+
+      - name: Setup MSVC environment
+        run: |
+          & "${{ github.workspace }}\.github\scripts\Add-VSBT-Env-x64.ps1"
+        shell: pwsh
+
+      - name: Record make version
+        run: make --version
+        shell: pwsh
+
+      - name: Make build log directory
+        run: New-Item -ItemType Directory -Force -Path logs
+        shell: pwsh
+
+      - name: Unpack handoff (base)
+        uses: ./.github/actions/unpack-handoff
         with:
+          name: handoff-windows-base
+
+      - name: Start resource sampler
+        uses: ./.github/actions/resource-sampler
+        with:
+          action: start
+          csv: logs/windows-resource-samples-cplat-lib.csv
+
+      - name: Build
+        env:
+          # 予算の根拠は windows-base ジョブの Build ステップと同じ。
+          MAKEFW_CPU_BUDGET: "12"
+          TESTFW_WINDOWS_VARIANTS: "md"
+        run: |
+          set -o pipefail
+          {
+            set -e
+            make -C app/cplat/prod
+            make -C app/cplat/test/libsrc
+          } 2>&1 | tee logs/windows-build-cplat-lib.log
+        shell: bash
+
+      # C1060 (コンパイラのヒープ不足) の発生回数を数える。
+      # see: https://learn.microsoft.com/cpp/error-messages/compiler-errors-1/fatal-error-c1060
+      - name: Count C1060 occurrences
+        if: always()
+        run: |
+          count=$(grep -c 'C1060' logs/windows-build-cplat-lib.log || true)
+          echo "C1060 の回数: ${count:-0}" | tee logs/windows-c1060-count-cplat-lib.txt
+        shell: bash
+
+      - name: Show build warnings
+        uses: ./.github/actions/tree-checks
+        with:
+          phase: post
+
+      - name: Pack and upload handoff (cplat-lib)
+        uses: ./.github/actions/pack-handoff
+        with:
+          name: handoff-windows-cplat-lib
+          apps: cplat
+
+      # ビルドとテストの間の採取を止める。
+      - name: Stop resource sampler
+        if: always()
+        uses: ./.github/actions/resource-sampler
+        with:
+          action: stop
+          csv: logs/windows-resource-samples-cplat-lib.csv
+
+      - name: Upload build warnings
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-warns-cplat-lib
           path: |
-            framework/docsfw/livedocs/.venv
-            ${{ steps.livedocs-cache.outputs.pip-cache }}
-          key: livedocs-windows-${{ runner.arch }}-${{ steps.livedocs-cache.outputs.key }}
+            app/app_env.warn
+            app/c_cpp_properties.warn
+            app/**/prod/**/*.warn
+            app/**/test/**/*.warn
+            framework/**/*.warn
+          if-no-files-found: ignore
+
+      - name: Upload build logs
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-logs-cplat-lib
+          path: logs/windows-build-cplat-lib.log
+          if-no-files-found: warn
+
+      - name: Upload resource samples
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-resource-samples-cplat-lib
+          path: |
+            logs/windows-resource-samples-cplat-lib.csv
+            logs/windows-c1060-count-cplat-lib.txt
+          if-no-files-found: warn
+
+  # cplat のテストの実行ファイルをビルドして実行する。
+  # make -C app/cplat/test (1 段上) は test/libsrc も巡回して受け取ったライブラリを作り直すため、
+  # test/src を直接 make する。
+  windows-cplat-test:
+    runs-on: windows-2025-vs2026
+    needs: [windows-cplat-lib]
+    env:
+      TZ: JST-9
+      BISON: win_bison
+      FLEX: win_flex
+      PYTHONIOENCODING: utf-8
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Load app environment
+        run: bash app/general/bin_internal/load-app-env.sh --env-file .vscode/.env.windows --workspace '${{ github.workspace }}' --format github
+        shell: bash
+
+      - name: Setup Windows tools
+        uses: ./.github/actions/setup-windows-tools
+
+      - name: Setup MSVC environment
+        run: |
+          & "${{ github.workspace }}\.github\scripts\Add-VSBT-Env-x64.ps1"
+        shell: pwsh
+
+      - name: Record make version
+        run: make --version
+        shell: pwsh
+
+      - name: Make build log directory
+        run: New-Item -ItemType Directory -Force -Path logs
+        shell: pwsh
+
+      - name: Unpack handoff (base)
+        uses: ./.github/actions/unpack-handoff
+        with:
+          name: handoff-windows-base
+
+      - name: Unpack handoff (cplat-lib)
+        uses: ./.github/actions/unpack-handoff
+        with:
+          name: handoff-windows-cplat-lib
+
+      - name: Start resource sampler
+        uses: ./.github/actions/resource-sampler
+        with:
+          action: start
+          csv: logs/windows-resource-samples-cplat-test.csv
+
+      - name: Build
+        env:
+          # 予算の根拠は windows-base ジョブの Build ステップと同じ。
+          MAKEFW_CPU_BUDGET: "12"
+          TESTFW_WINDOWS_VARIANTS: "md"
+        run: |
+          set -o pipefail
+          {
+            set -e
+            make -C app/cplat/test/src
+          } 2>&1 | tee logs/windows-build-cplat-test.log
+        shell: bash
+
+      # C1060 (コンパイラのヒープ不足) の発生回数を数える。
+      # see: https://learn.microsoft.com/cpp/error-messages/compiler-errors-1/fatal-error-c1060
+      - name: Count C1060 occurrences
+        if: always()
+        run: |
+          count=$(grep -c 'C1060' logs/windows-build-cplat-test.log || true)
+          echo "C1060 の回数: ${count:-0}" | tee logs/windows-c1060-count-cplat-test.txt
+        shell: bash
+
+      - name: Show build warnings
+        uses: ./.github/actions/tree-checks
+        with:
+          phase: post
+
+      - name: Run tests
+        env:
+          # Build ステップと同じ理由で指定する。テストの同時実行数も make の並列度と同じ 4 になる。
+          MAKEFW_CPU_BUDGET: "8"
+          TESTFW_WINDOWS_VARIANTS: "md"
+        run: |
+          set -o pipefail
+          {
+            set -e
+            make -C app/cplat/test/src quicktest
+          } 2>&1 | tee logs/windows-test-cplat-test.log
+        shell: bash
+
+      # ビルドとテストの間の採取を止める。
+      - name: Stop resource sampler
+        if: always()
+        uses: ./.github/actions/resource-sampler
+        with:
+          action: stop
+          csv: logs/windows-resource-samples-cplat-test.csv
+
+      - name: Upload test results artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-test-results-cplat-test
+          path: |
+            app/**/results/
+            logs/windows-test-cplat-test.log
+          if-no-files-found: warn
+
+      - name: Upload build warnings
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-warns-cplat-test
+          path: |
+            app/app_env.warn
+            app/c_cpp_properties.warn
+            app/**/prod/**/*.warn
+            app/**/test/**/*.warn
+            framework/**/*.warn
+          if-no-files-found: ignore
+
+      - name: Upload build logs
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-logs-cplat-test
+          path: logs/windows-build-cplat-test.log
+          if-no-files-found: warn
+
+      - name: Upload resource samples
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-resource-samples-cplat-test
+          path: |
+            logs/windows-resource-samples-cplat-test.csv
+            logs/windows-c1060-count-cplat-test.txt
+          if-no-files-found: warn
+
+  # porter と、cplat に依存するほかの app をビルドしてテストする。
+  windows-porter-others:
+    runs-on: windows-2025-vs2026
+    needs: [windows-cplat-lib]
+    env:
+      TZ: JST-9
+      BISON: win_bison
+      FLEX: win_flex
+      PYTHONIOENCODING: utf-8
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Load app environment
+        run: bash app/general/bin_internal/load-app-env.sh --env-file .vscode/.env.windows --workspace '${{ github.workspace }}' --format github
+        shell: bash
+
+      - name: Setup Windows tools
+        uses: ./.github/actions/setup-windows-tools
+
+      - name: Setup MSVC environment
+        run: |
+          & "${{ github.workspace }}\.github\scripts\Add-VSBT-Env-x64.ps1"
+        shell: pwsh
+
+      - name: Record make version
+        run: make --version
+        shell: pwsh
+
+      - name: Make build log directory
+        run: New-Item -ItemType Directory -Force -Path logs
+        shell: pwsh
+
+      - name: Unpack handoff (base)
+        uses: ./.github/actions/unpack-handoff
+        with:
+          name: handoff-windows-base
+
+      - name: Unpack handoff (cplat-lib)
+        uses: ./.github/actions/unpack-handoff
+        with:
+          name: handoff-windows-cplat-lib
+
+      - name: Classify apps
+        id: classify
+        uses: ./.github/actions/classify-apps
+
+      - name: Start resource sampler
+        uses: ./.github/actions/resource-sampler
+        with:
+          action: start
+          csv: logs/windows-resource-samples-porter-others.csv
+
+      - name: Build
+        env:
+          # 予算の根拠は windows-base ジョブの Build ステップと同じ。
+          MAKEFW_CPU_BUDGET: "12"
+          TESTFW_WINDOWS_VARIANTS: "md"
+          PORTER_OTHERS_APPS: ${{ steps.classify.outputs.porter-others-apps }}
+        run: |
+          set -o pipefail
+          {
+            set -e
+            for app in $PORTER_OTHERS_APPS; do make -C "app/$app"; done
+          } 2>&1 | tee logs/windows-build-porter-others.log
+        shell: bash
+
+      # C1060 (コンパイラのヒープ不足) の発生回数を数える。
+      # see: https://learn.microsoft.com/cpp/error-messages/compiler-errors-1/fatal-error-c1060
+      - name: Count C1060 occurrences
+        if: always()
+        run: |
+          count=$(grep -c 'C1060' logs/windows-build-porter-others.log || true)
+          echo "C1060 の回数: ${count:-0}" | tee logs/windows-c1060-count-porter-others.txt
+        shell: bash
+
+      - name: Show build warnings
+        uses: ./.github/actions/tree-checks
+        with:
+          phase: post
+
+      - name: Run tests
+        env:
+          # Build ステップと同じ理由で指定する。テストの同時実行数も make の並列度と同じ 4 になる。
+          MAKEFW_CPU_BUDGET: "8"
+          TESTFW_WINDOWS_VARIANTS: "md"
+          PORTER_OTHERS_APPS: ${{ steps.classify.outputs.porter-others-apps }}
+        run: |
+          set -o pipefail
+          {
+            set -e
+            for app in $PORTER_OTHERS_APPS; do make -C "app/$app" quicktest; done
+          } 2>&1 | tee logs/windows-test-porter-others.log
+        shell: bash
+
+      # ビルドとテストの間の採取を止める。
+      - name: Stop resource sampler
+        if: always()
+        uses: ./.github/actions/resource-sampler
+        with:
+          action: stop
+          csv: logs/windows-resource-samples-porter-others.csv
+
+      - name: Upload test results artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-test-results-porter-others
+          path: |
+            app/**/results/
+            logs/windows-test-porter-others.log
+          if-no-files-found: warn
+
+      - name: Upload build warnings
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-warns-porter-others
+          path: |
+            app/app_env.warn
+            app/c_cpp_properties.warn
+            app/**/prod/**/*.warn
+            app/**/test/**/*.warn
+            framework/**/*.warn
+          if-no-files-found: ignore
+
+      - name: Upload build logs
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-logs-porter-others
+          path: logs/windows-build-porter-others.log
+          if-no-files-found: warn
+
+      - name: Upload resource samples
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-resource-samples-porter-others
+          path: |
+            logs/windows-resource-samples-porter-others.csv
+            logs/windows-c1060-count-porter-others.txt
+          if-no-files-found: warn
+
+  # スクリプトのテスト。Windows の make bin-test は、ビルド成果物に依存しないため、ほかのジョブを待たない。
+  windows-script:
+    runs-on: windows-2025-vs2026
+    env:
+      TZ: JST-9
+      BISON: win_bison
+      FLEX: win_flex
+      PYTHONIOENCODING: utf-8
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Load app environment
+        run: bash app/general/bin_internal/load-app-env.sh --env-file .vscode/.env.windows --workspace '${{ github.workspace }}' --format github
+        shell: bash
+
+      - name: Setup Windows tools
+        uses: ./.github/actions/setup-windows-tools
+        with:
+          save-livedocs-cache: "true"
+
+      - name: Setup MSVC environment
+        run: |
+          & "${{ github.workspace }}\.github\scripts\Add-VSBT-Env-x64.ps1"
+        shell: pwsh
+
+      - name: Record make version
+        run: make --version
+        shell: pwsh
+
+      - name: Make build log directory
+        run: New-Item -ItemType Directory -Force -Path logs
+        shell: pwsh
 
       # bin_test/ のスクリプトのテストは、空白を含む一時ディレクトリでの検証を含む。
       # 想定外のスキップは失敗として扱う (app/general/bin_internal/run-bin-tests.py)。
@@ -810,7 +758,7 @@ jobs:
           path: logs/linux-docs-gen.log
           if-no-files-found: warn
 
-      # build-and-test-linux の同名のステップと同じコマンドで一覧を作る。
+      # linux-build-and-test.yml の同名のステップと同じコマンドで一覧を作る。
       - name: List generated sources
         run: bash .github/scripts/list-generated-sources.sh > gen-manifest.txt
 
@@ -827,7 +775,7 @@ jobs:
           echo "node-version=$(node --version)" >> "$GITHUB_OUTPUT"
           echo "npm-cache=$(npm config get cache)" >> "$GITHUB_OUTPUT"
 
-      # キーは build-and-test-linux の OL8 のレグと同じにし、キャッシュを共有する。
+      # キーは linux-build-and-test.yml の script ジョブ (ol8) と同じにし、キャッシュを共有する。
       - name: Restore docsfw npm and puppeteer cache
         uses: actions/cache@v6
         with:
@@ -980,18 +928,20 @@ jobs:
           if-no-files-found: warn
 
   # make gen の生成漏れを検出する。
-  # フル ビルド後の生成ソースの一覧 (OL8 のレグ) と、make gen 後の一覧 (docs ジョブ) を照合する。
+  # フル ビルド後の生成ソースの一覧 (OL8 の各ジョブ) と、make gen 後の一覧 (docs ジョブ) を照合する。
   # appdeps.mk の APP_GEN_REQUIRES_BUILD の宣言が漏れても docs ジョブはエラーにならず、
   # 文書からページが欠けるだけになるため、差分があれば失敗にして公開を止める。
+  # OL8 の各ジョブは自分のツリーの一覧を作るため、すべてを合わせ、重複を除いて並べ替えてから照合する。
   verify-gen:
     runs-on: ubuntu-latest
-    needs: [build-and-test-linux, docs]
+    needs: [linux-ol8, docs]
 
     steps:
       - name: Download generated source list (full build)
         uses: actions/download-artifact@v8
         with:
-          name: gen-manifest-build
+          pattern: gen-manifest-build-*
+          merge-multiple: true
           path: gen-manifest/build
 
       - name: Download generated source list (make gen)
@@ -1002,17 +952,102 @@ jobs:
 
       - name: Compare generated source lists
         run: |
-          echo "full build: $(wc -l < gen-manifest/build/gen-manifest.txt) files"
+          cat gen-manifest/build/gen-manifest-build-*.txt | LC_ALL=C sort -u > gen-manifest/build-merged.txt
+          echo "full build: $(wc -l < gen-manifest/build-merged.txt) files"
           echo "make gen:   $(wc -l < gen-manifest/gen/gen-manifest.txt) files"
-          if ! diff -u gen-manifest/build/gen-manifest.txt gen-manifest/gen/gen-manifest.txt; then
+          if ! diff -u gen-manifest/build-merged.txt gen-manifest/gen/gen-manifest.txt; then
             echo "::error::make gen の生成ソースが、フル ビルドの生成ソースと一致しません。appdeps.mk の APP_GEN_REQUIRES_BUILD の宣言を確認してください。"
             exit 1
           fi
           echo "generated sources match."
 
+  # OS ごとにカバレッジを合成する。
+  # ビルドとテストのジョブが、テストごとの coverage.xml を test-results の成果物へ保存するため、
+  # OS ごとにそれらを集めて cobertura_merge.py で 1 つにする。
+  # 一部のジョブが失敗しても、得られた結果で合成する。結果が 1 つもない OS は飛ばす。
+  # 合成は標準ライブラリだけの Python で動くため、ubuntu-latest で行う。
+  # Windows の coverage.xml の source はドライブ名だけのため、Linux の上で合成しても相対のファイル名は変わらない。
+  coverage-merge:
+    runs-on: ubuntu-latest
+    needs:
+      - linux-ol8
+      - linux-ol9
+      - linux-ol10
+      - windows-base
+      - windows-cplat-lib
+      - windows-cplat-test
+      - windows-porter-others
+      - windows-script
+    if: ${{ always() }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          submodules: false
+          sparse-checkout: |
+            framework/testfw/bin_internal
+
+      - name: Download Linux OL8 test results
+        uses: actions/download-artifact@v8
+        with:
+          pattern: linux-ol8-test-results-*
+          merge-multiple: true
+          path: coverage-input/linux-ol8
+
+      - name: Download Linux OL9 test results
+        uses: actions/download-artifact@v8
+        with:
+          pattern: linux-ol9-test-results-*
+          merge-multiple: true
+          path: coverage-input/linux-ol9
+
+      - name: Download Linux OL10 test results
+        uses: actions/download-artifact@v8
+        with:
+          pattern: linux-ol10-test-results-*
+          merge-multiple: true
+          path: coverage-input/linux-ol10
+
+      - name: Download Windows test results
+        uses: actions/download-artifact@v8
+        with:
+          pattern: windows-test-results-*
+          merge-multiple: true
+          path: coverage-input/windows
+
+      - name: Merge coverage
+        run: |
+          mkdir -p coverage-merged
+          for os in linux-ol8 linux-ol9 linux-ol10 windows; do
+            dir="coverage-input/${os}"
+            if [ -d "$dir" ] && [ -n "$(find "$dir" -type f -name coverage.xml -print -quit)" ]; then
+              python3 framework/testfw/bin_internal/cobertura_merge.py "$dir" "coverage-merged/${os}-coverage.xml"
+            else
+              echo "skip ${os}: coverage.xml not found"
+            fi
+          done
+          ls -l coverage-merged
+
+      - name: Upload merged coverage
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-merged
+          path: coverage-merged/*.xml
+          if-no-files-found: warn
+
   warnings-summary:
     runs-on: ubuntu-latest
-    needs: [build-and-test-linux, build-and-test-windows, docs]
+    needs:
+      - linux-ol8
+      - linux-ol9
+      - linux-ol10
+      - windows-base
+      - windows-cplat-lib
+      - windows-cplat-test
+      - windows-porter-others
+      - windows-script
+      - docs
     if: ${{ always() }}
 
     steps:
@@ -1020,11 +1055,15 @@ jobs:
         uses: actions/github-script@v9
         with:
           script: |
-            const trackedArtifacts = [
-              'linux-ol8-warns',
-              'linux-ol9-warns',
-              'linux-ol10-warns',
-              'windows-warns',
+            // ビルドとテストの警告の成果物は、ジョブごとに名前の後ろにジョブの名前が付く
+            // (例: linux-ol8-warns-base)。前方一致で追跡する。受け渡し用の成果物 (handoff-*) は対象にしない。
+            const trackedPrefixes = [
+              'linux-ol8-warns-',
+              'linux-ol9-warns-',
+              'linux-ol10-warns-',
+              'windows-warns-',
+            ];
+            const trackedNames = [
               'docs-warns',
             ];
 
@@ -1039,7 +1078,10 @@ jobs:
             );
 
             const artifactNames = new Set(artifacts.map((artifact) => artifact.name));
-            const detectedNames = trackedArtifacts.filter((artifactName) => artifactNames.has(artifactName));
+            const detectedNames = Array.from(artifactNames)
+              .filter((artifactName) => trackedNames.includes(artifactName)
+                || trackedPrefixes.some((prefix) => artifactName.startsWith(prefix)))
+              .sort();
 
             core.info(`Artifacts in run: ${Array.from(artifactNames).sort().join(', ')}`);
 
@@ -1064,7 +1106,17 @@ jobs:
             }
 
   deploy-pages:
-    needs: [build-and-test-linux, build-and-test-windows, docs, verify-gen]
+    needs:
+      - linux-ol8
+      - linux-ol9
+      - linux-ol10
+      - windows-base
+      - windows-cplat-lib
+      - windows-cplat-test
+      - windows-porter-others
+      - windows-script
+      - docs
+      - verify-gen
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     environment:
@@ -1086,25 +1138,29 @@ jobs:
       - name: Download Linux OL8 test results
         uses: actions/download-artifact@v8
         with:
-          name: linux-ol8-test-results
+          pattern: linux-ol8-test-results-*
+          merge-multiple: true
           path: test-results/linux-ol8
 
       - name: Download Linux OL9 test results
         uses: actions/download-artifact@v8
         with:
-          name: linux-ol9-test-results
+          pattern: linux-ol9-test-results-*
+          merge-multiple: true
           path: test-results/linux-ol9
 
       - name: Download Linux OL10 test results
         uses: actions/download-artifact@v8
         with:
-          name: linux-ol10-test-results
+          pattern: linux-ol10-test-results-*
+          merge-multiple: true
           path: test-results/linux-ol10
 
       - name: Download Windows test results
         uses: actions/download-artifact@v8
         with:
-          name: windows-test-results
+          pattern: windows-test-results-*
+          merge-multiple: true
           path: test-results/windows
 
       - name: Download documentation
@@ -1117,25 +1173,29 @@ jobs:
       - name: Download Linux OL8 logs
         uses: actions/download-artifact@v8
         with:
-          name: linux-ol8-logs
+          pattern: linux-ol8-logs-*
+          merge-multiple: true
           path: logs/linux-ol8
 
       - name: Download Linux OL9 logs
         uses: actions/download-artifact@v8
         with:
-          name: linux-ol9-logs
+          pattern: linux-ol9-logs-*
+          merge-multiple: true
           path: logs/linux-ol9
 
       - name: Download Linux OL10 logs
         uses: actions/download-artifact@v8
         with:
-          name: linux-ol10-logs
+          pattern: linux-ol10-logs-*
+          merge-multiple: true
           path: logs/linux-ol10
 
       - name: Download Windows logs
         uses: actions/download-artifact@v8
         with:
-          name: windows-logs
+          pattern: windows-logs-*
+          merge-multiple: true
           path: logs/windows
 
       - name: Detect optional build warning artifacts
@@ -1154,37 +1214,44 @@ jobs:
             );
             const artifactNames = new Set(artifacts.map((artifact) => artifact.name));
             core.info(`Artifacts in run: ${Array.from(artifactNames).sort().join(', ')}`);
-            core.setOutput('linux_ol8', String(artifactNames.has('linux-ol8-warns')));
-            core.setOutput('linux_ol9', String(artifactNames.has('linux-ol9-warns')));
-            core.setOutput('linux_ol10', String(artifactNames.has('linux-ol10-warns')));
-            core.setOutput('windows', String(artifactNames.has('windows-warns')));
+            // 警告の成果物は、ジョブごとに名前の後ろにジョブの名前が付く (例: linux-ol8-warns-base)。
+            // OS ごとに、前方一致する成果物があるかを調べる。
+            const hasPrefix = (prefix) => Array.from(artifactNames).some((name) => name.startsWith(prefix));
+            core.setOutput('linux_ol8', String(hasPrefix('linux-ol8-warns-')));
+            core.setOutput('linux_ol9', String(hasPrefix('linux-ol9-warns-')));
+            core.setOutput('linux_ol10', String(hasPrefix('linux-ol10-warns-')));
+            core.setOutput('windows', String(hasPrefix('windows-warns-')));
 
       - name: Download Linux OL8 build warnings
         if: steps.warning_artifacts.outputs.linux_ol8 == 'true'
         uses: actions/download-artifact@v8
         with:
-          name: linux-ol8-warns
+          pattern: linux-ol8-warns-*
+          merge-multiple: true
           path: warns/linux-ol8
 
       - name: Download Linux OL9 build warnings
         if: steps.warning_artifacts.outputs.linux_ol9 == 'true'
         uses: actions/download-artifact@v8
         with:
-          name: linux-ol9-warns
+          pattern: linux-ol9-warns-*
+          merge-multiple: true
           path: warns/linux-ol9
 
       - name: Download Linux OL10 build warnings
         if: steps.warning_artifacts.outputs.linux_ol10 == 'true'
         uses: actions/download-artifact@v8
         with:
-          name: linux-ol10-warns
+          pattern: linux-ol10-warns-*
+          merge-multiple: true
           path: warns/linux-ol10
 
       - name: Download Windows build warnings
         if: steps.warning_artifacts.outputs.windows == 'true'
         uses: actions/download-artifact@v8
         with:
-          name: windows-warns
+          pattern: windows-warns-*
+          merge-multiple: true
           path: warns/windows
 
       - name: Organize artifacts for Pages

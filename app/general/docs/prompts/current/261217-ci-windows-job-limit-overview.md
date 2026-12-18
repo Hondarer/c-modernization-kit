@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-18 14:21:02 JST
+最終更新日時: 2026-12-18 17:38:09 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: なし (`261211-ci-windows-job-time` の実施後に CI で判明した事象)
@@ -52,10 +52,10 @@
     - ✅ 3.3. 受入条件と整合性の確認 (LADR-001 から LADR-013 と最終仕様の一致を確認)
     - ✅ 3.4. 最終仕様の承認の受付 (第 2 ゲート)
 - 🔁️ 4. 承認された最終仕様に従った作業の実施
-    - 🔁️ 4.1. ワークフローの変更 (`.github/workflows/ci.yml`、新設の `.github/workflows/linux-build-and-test.yml`、`.github/actions/` の composite action) (kiro-cli に委譲。`--trust-all-tools` で起動) ← **CURRENT**
-    - ⏸️ 4.2. 変更のレビューと静的な確認 (YAML の構文、成果物の名前と待ち合わせの対応)
-    - ⏸️ 4.3. 文書への反映 (`app/c-modernization-kit/docs/github-actions.md`、`fix-ci-warnings` スキル、ワークスペース作業ガイドの CI の節)
-    - ⏸️ 4.4. CI の 3 回の実行と所要時間の判定 (各ジョブ 240 分以下、注釈と警告の成果物)
+    - ✅ 4.1. ワークフローの変更 (`.github/workflows/ci.yml`、新設の `.github/workflows/linux-build-and-test.yml`、`.github/actions/` の composite action) (kiro-cli に委譲。`--trust-all-tools` で起動)
+    - ✅ 4.2. 変更のレビューと静的な確認 (YAML の構文、成果物の名前と待ち合わせの対応、Linux のコンテナーの zstd の有無)
+    - ✅ 4.3. 文書への反映 (kiro-cli に委譲。`--trust-all-tools` で起動) (`app/c-modernization-kit/docs/github-actions.md`、`fix-ci-warnings` スキル、ワークスペース作業ガイドの CI の節)
+    - 🔁️ 4.4. CI の 3 回の実行と所要時間の判定 (各ジョブ 240 分以下、注釈と警告の成果物) ← **CURRENT**
     - ⏸️ 4.5. 受入条件への適合確認
     - ⏸️ 4.6. 簡易 ADR (`lightadr.md`) の最終確認
     - ⏸️ 4.7. 残課題一覧 (`backlog.md`) の再構築と整理
@@ -139,6 +139,8 @@
 | 2026-12-18 12:43 | 版 8 の回答の反映と第 1 ゲートの再通過 | [Q-015](261217-ci-windows-job-limit-discussion.md#q-015-linux-の-3-つの-os-のジョブの定義の仕方) (A) の回答を反映し (版 9)、LADR-013 を追加しました。6 観点を確認済みとし、第 1 ゲートを再通過しました。最終仕様の作成 (3.2) を続けます |
 | 2026-12-18 12:45 | 最終仕様の作成と第 2 ゲートの提示 | 最終仕様 (`261217-ci-windows-job-limit-design.md`) を作成し、承認を依頼しました。app の割り当ては `APP_DEPS` からワークフローの中で決め、Windows のツールの導入と受け渡しは composite action にまとめます |
 | 2026-12-18 14:21 | 第 2 ゲートの通過と 4.1 の着手 | ユーザーが対話で最終仕様を承認しました。ワークフローの変更 (4.1) を kiro-cli に委譲しました (`--trust-all-tools` で起動) |
+| 2026-12-18 14:33 | 4.1 の完了、4.2 と 4.3 の着手 | kiro-cli が `ci.yml` を変え、`linux-build-and-test.yml` と composite action 6 個 (Windows のツールの導入、app の割り当て、受け渡しのまとめと展開、リソースの採取、ツリー全体の確認) を新設しました。yamllint のエラーはなく、待ち合わせと成果物の名前の対応の確認は成功しました。レビュー (4.2) で、受け渡しの対象 (testfw の gtest は Git の管理下、openssl の生成ヘッダーは `prod/include`)、`cobertura_merge.py` の出力先の引数を確かめました。Linux のコンテナーの zstd の有無を確かめています。文書への反映 (4.3) を kiro-cli に委譲しました (`--trust-all-tools` で起動) |
+| 2026-12-18 17:38 | 4.2 と 4.3 の完了、4.4 の着手 | ol8、ol9、ol10 のイメージのすべてに zstd があることを確かめました。zstd は Dockerfile で明示的には入れておらず、`Development Tools` の `rpm-build` の依存で入ります。kiro-cli による文書の反映 (`github-actions.md`、`fix-ci-warnings` スキル、ワークスペース作業ガイド) をレビューしました。変更をコミットして main へ push し、CI の 1 回目を起動しました |
 
 ## 反映と検証の記録
 

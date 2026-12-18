@@ -1,0 +1,324 @@
+name: Setup Windows tools
+description: >-
+  Windows のジョブが使うツール (WinFlexBison、NASM、Strawberry Perl、OpenCppCoverage、ReportGenerator、
+  Pandoc、pandoc-crossref、Doxygen、doxybook2、Puppeteer のブラウザーの設定、docsfw の npm、
+  livedocs の Python のキャッシュ) を導入する。
+  バージョンと SHA-256 は、呼び出し元のワークフローの env (ci.yml の env) を源泉とする。
+  チェックアウトの後に使う (.github/scripts を参照するため)。
+
+inputs:
+  save-livedocs-cache:
+    description: >-
+      livedocs の Python のキャッシュをジョブの終了時に保存するか (true / false)。
+      キャッシュの中身 (livedocs の venv) を作るのは make bin-test のため、windows-script だけ true にする。
+      ほかのジョブは復元だけを行い、中身のないキャッシュで同じキーを先に確保しないようにする。
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Install WinFlexBison
+      run: |
+        $ErrorActionPreference = "Stop"
+        $archiveName = "win_flex_bison-$env:WINFLEXBISON_VERSION.zip"
+        $archivePath = Join-Path $env:RUNNER_TEMP $archiveName
+        $installPath = Join-Path $env:RUNNER_TEMP "winflexbison-$env:WINFLEXBISON_VERSION"
+        # see: https://github.com/lexxmark/winflexbison/releases/tag/v2.5.25
+        $download = Join-Path $env:GITHUB_WORKSPACE ".github\scripts\Get-GitHubReleaseAsset.ps1"
+        & $download -Repo "lexxmark/winflexbison" -Tag "v$env:WINFLEXBISON_VERSION" -Name $archiveName -OutFile $archivePath
+
+        $actualHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $archivePath).Hash
+        if ($actualHash -ne $env:WINFLEXBISON_SHA256) {
+            throw "WinFlexBison SHA-256 mismatch: expected $env:WINFLEXBISON_SHA256, actual $actualHash"
+        }
+
+        Expand-Archive -LiteralPath $archivePath -DestinationPath $installPath -Force
+        Add-Content -Path $env:GITHUB_PATH -Value $installPath
+
+        $bisonPath = Join-Path $installPath "win_bison.exe"
+        $flexPath = Join-Path $installPath "win_flex.exe"
+        & $bisonPath --version
+        if ($LASTEXITCODE -ne 0) {
+            throw "win_bison --version failed with exit code $LASTEXITCODE"
+        }
+        & $flexPath --version
+        if ($LASTEXITCODE -ne 0) {
+            throw "win_flex --version failed with exit code $LASTEXITCODE"
+        }
+      shell: pwsh
+
+    # app/openssl の Windows ビルドは、アセンブラー ソースを NASM でアセンブルする。
+    - name: Install NASM
+      run: |
+        $ErrorActionPreference = "Stop"
+        $archiveName = "nasm-$env:NASM_VERSION-win64.zip"
+        $archivePath = Join-Path $env:RUNNER_TEMP $archiveName
+        $extractPath = Join-Path $env:RUNNER_TEMP "nasm"
+        # see: https://www.nasm.us/pub/nasm/releasebuilds/3.02/win64/
+        $url = "https://www.nasm.us/pub/nasm/releasebuilds/$env:NASM_VERSION/win64/$archiveName"
+        Invoke-WebRequest -Uri $url -OutFile $archivePath -MaximumRetryCount 3 -RetryIntervalSec 5
+
+        $actualHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $archivePath).Hash
+        if ($actualHash -ne $env:NASM_SHA256) {
+            throw "NASM SHA-256 mismatch: expected $env:NASM_SHA256, actual $actualHash"
+        }
+
+        Expand-Archive -LiteralPath $archivePath -DestinationPath $extractPath -Force
+        $nasmExe = Get-ChildItem -LiteralPath $extractPath -Recurse -Filter nasm.exe | Select-Object -First 1
+        if (-not $nasmExe) {
+            throw "nasm.exe not found in $archiveName"
+        }
+        Add-Content -Path $env:GITHUB_PATH -Value $nasmExe.DirectoryName
+
+        & $nasmExe.FullName -v
+        if ($LASTEXITCODE -ne 0) {
+            throw "nasm -v failed with exit code $LASTEXITCODE"
+        }
+      shell: pwsh
+
+    # app/openssl の Configure は、osname が MSWin32 の Perl を strawberry-perl の名前で探す。
+    # devbin-win と同じく、perl.exe を strawberry-perl.exe に改名し、perl では起動させない。
+    # Configure に必要なのはコア モジュールだけのため、perl\bin と perl\lib だけを展開する。
+    # see: app/openssl/README.md
+    - name: Install Strawberry Perl
+      run: |
+        $ErrorActionPreference = "Stop"
+        $archiveName = "strawberry-perl-$env:STRAWBERRY_PERL_VERSION-64bit-portable.zip"
+        $archivePath = Join-Path $env:RUNNER_TEMP $archiveName
+        $installPath = Join-Path $env:RUNNER_TEMP "strawberry-perl"
+        # see: https://github.com/StrawberryPerl/Perl-Dist-Strawberry/releases/tag/SP_54231_64bit
+        $download = Join-Path $env:GITHUB_WORKSPACE ".github\scripts\Get-GitHubReleaseAsset.ps1"
+        & $download -Repo "StrawberryPerl/Perl-Dist-Strawberry" -Tag $env:STRAWBERRY_PERL_TAG -Name $archiveName -OutFile $archivePath
+
+        $actualHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $archivePath).Hash
+        if ($actualHash -ne $env:STRAWBERRY_PERL_SHA256) {
+            throw "Strawberry Perl SHA-256 mismatch: expected $env:STRAWBERRY_PERL_SHA256, actual $actualHash"
+        }
+
+        New-Item -ItemType Directory -Force -Path $installPath | Out-Null
+        # Windows 標準の tar (libarchive) で、必要なディレクトリだけを ZIP から取り出す。
+        & "$env:SystemRoot\System32\tar.exe" -xf $archivePath -C $installPath perl/bin perl/lib licenses
+        if ($LASTEXITCODE -ne 0) {
+            throw "tar failed with exit code $LASTEXITCODE"
+        }
+        $binPath = Join-Path $installPath "perl\bin"
+        Move-Item -LiteralPath (Join-Path $binPath "perl.exe") -Destination (Join-Path $binPath "strawberry-perl.exe")
+        Add-Content -Path $env:GITHUB_PATH -Value $binPath
+
+        $perlExe = Join-Path $binPath "strawberry-perl.exe"
+        & $perlExe -MConfig -MIPC::Cmd -MTime::Piece -e 'print "$Config{osname} $^V\n"'
+        if ($LASTEXITCODE -ne 0) {
+            throw "strawberry-perl failed with exit code $LASTEXITCODE"
+        }
+      shell: pwsh
+
+    - name: Install OpenCppCoverage
+      run: |
+        $ErrorActionPreference = "Stop"
+
+        # OpenCppCoverage の配布物は Inno Setup インストーラーのため、devbin-win と同じく
+        # innoextract で展開する。インストーラーの実行と管理者権限が不要になる。
+        # see: https://github.com/dscharrer/innoextract/releases/tag/1.9
+        $innoArchiveName = "innoextract-$env:INNOEXTRACT_VERSION-windows.zip"
+        $innoArchivePath = Join-Path $env:RUNNER_TEMP $innoArchiveName
+        $innoInstallPath = Join-Path $env:RUNNER_TEMP "innoextract-$env:INNOEXTRACT_VERSION"
+        $download = Join-Path $env:GITHUB_WORKSPACE ".github\scripts\Get-GitHubReleaseAsset.ps1"
+        & $download -Repo "dscharrer/innoextract" -Tag $env:INNOEXTRACT_VERSION -Name $innoArchiveName -OutFile $innoArchivePath
+        Expand-Archive -LiteralPath $innoArchivePath -DestinationPath $innoInstallPath -Force
+        $innoextractPath = Join-Path $innoInstallPath "innoextract.exe"
+
+        # see: https://github.com/OpenCppCoverage/OpenCppCoverage/releases/tag/release-0.9.9.0
+        $setupName = "OpenCppCoverageSetup-x64-$env:OPENCPPCOVERAGE_VERSION.exe"
+        $setupPath = Join-Path $env:RUNNER_TEMP $setupName
+        $extractPath = Join-Path $env:RUNNER_TEMP "opencppcoverage-$env:OPENCPPCOVERAGE_VERSION"
+        & $download -Repo "OpenCppCoverage/OpenCppCoverage" -Tag "release-$env:OPENCPPCOVERAGE_VERSION" -Name $setupName -OutFile $setupPath
+        if (Test-Path $extractPath) {
+            Remove-Item -LiteralPath $extractPath -Recurse -Force
+        }
+        & $innoextractPath -d $extractPath $setupPath
+        if ($LASTEXITCODE -ne 0) {
+            throw "innoextract failed with exit code $LASTEXITCODE"
+        }
+
+        # devbin-win の InnoSetup 戦略と同じく、インストーラー内の app を配置先とする。
+        $installPath = Join-Path $extractPath "app"
+        $opencppExe = Join-Path $installPath "OpenCppCoverage.exe"
+        if (-not (Test-Path $opencppExe)) {
+            throw "OpenCppCoverage.exe not found at $opencppExe"
+        }
+        Add-Content -Path $env:GITHUB_PATH -Value $installPath
+
+        & $opencppExe --help
+        # OpenCppCoverage は --help でも終了コード 1 を返すことがある。
+        if ($LASTEXITCODE -gt 1) {
+            throw "OpenCppCoverage --help failed with exit code $LASTEXITCODE"
+        }
+        $global:LASTEXITCODE = 0
+      shell: pwsh
+
+    - name: Install ReportGenerator
+      run: |
+        $ErrorActionPreference = "Stop"
+        # see: https://github.com/danielpalme/ReportGenerator/releases/tag/v5.5.11
+        $archiveName = "ReportGenerator_$env:REPORTGENERATOR_VERSION.zip"
+        $archivePath = Join-Path $env:RUNNER_TEMP $archiveName
+        $extractPath = Join-Path $env:RUNNER_TEMP "reportgenerator-$env:REPORTGENERATOR_VERSION"
+        $download = Join-Path $env:GITHUB_WORKSPACE ".github\scripts\Get-GitHubReleaseAsset.ps1"
+        & $download -Repo "danielpalme/ReportGenerator" -Tag "v$env:REPORTGENERATOR_VERSION" -Name $archiveName -OutFile $archivePath
+        Expand-Archive -LiteralPath $archivePath -DestinationPath $extractPath -Force
+
+        # devbin-win と同じく .NET Framework 4.7 版を配置する。
+        $installPath = Join-Path $extractPath "net47"
+        $reportGeneratorExe = Join-Path $installPath "ReportGenerator.exe"
+        if (-not (Test-Path $reportGeneratorExe)) {
+            throw "ReportGenerator.exe not found at $reportGeneratorExe"
+        }
+        Add-Content -Path $env:GITHUB_PATH -Value $installPath
+
+        & $reportGeneratorExe -h
+        if ($LASTEXITCODE -gt 1) {
+            throw "ReportGenerator -h failed with exit code $LASTEXITCODE"
+        }
+        $global:LASTEXITCODE = 0
+      shell: pwsh
+
+    # 以降の文書ツールは、bin_test/ の docsfw、livedocs、doxyfw のテストが使用する。
+    # Windows のジョブは文書を発行しないが、スクリプトのテストを行う windows-script のためにも導入する。
+    # 5 つの Windows のジョブのすべてで同じツールを導入し、導入の手順を 1 か所にまとめる。
+    - name: Install Pandoc
+      run: |
+        $ErrorActionPreference = "Stop"
+        $installRoot = Join-Path $env:RUNNER_TEMP "pandoc"
+
+        # see: https://github.com/jgm/pandoc/releases/tag/3.11
+        $archiveName = "pandoc-$env:PANDOC_VERSION-windows-x86_64.zip"
+        $archivePath = Join-Path $env:RUNNER_TEMP $archiveName
+        $download = Join-Path $env:GITHUB_WORKSPACE ".github\scripts\Get-GitHubReleaseAsset.ps1"
+        & $download -Repo "jgm/pandoc" -Tag $env:PANDOC_VERSION -Name $archiveName -OutFile $archivePath
+        Expand-Archive -LiteralPath $archivePath -DestinationPath $installRoot -Force
+        # devbin-win と同じく、アーカイブ内の pandoc-<version> を配置先とする。
+        $installPath = Join-Path $installRoot "pandoc-$env:PANDOC_VERSION"
+
+        # pandoc-crossref の配布物は 7z のため、Windows 標準の tar (libarchive) で展開する。
+        # see: https://github.com/lierdakil/pandoc-crossref/releases/tag/v0.3.25a
+        $crossrefName = "pandoc-crossref-Windows-X64.7z"
+        $crossrefPath = Join-Path $env:RUNNER_TEMP $crossrefName
+        & $download -Repo "lierdakil/pandoc-crossref" -Tag "v$env:PANDOC_CROSSREF_VERSION" -Name $crossrefName -OutFile $crossrefPath
+        & "$env:SystemRoot\System32\tar.exe" -xf $crossrefPath -C $installPath
+        if ($LASTEXITCODE -ne 0) {
+            throw "tar failed to extract pandoc-crossref with exit code $LASTEXITCODE"
+        }
+
+        Add-Content -Path $env:GITHUB_PATH -Value $installPath
+        & (Join-Path $installPath "pandoc.exe") --version
+        if ($LASTEXITCODE -ne 0) {
+            throw "pandoc --version failed with exit code $LASTEXITCODE"
+        }
+        & (Join-Path $installPath "pandoc-crossref.exe") --version
+        if ($LASTEXITCODE -ne 0) {
+            throw "pandoc-crossref --version failed with exit code $LASTEXITCODE"
+        }
+      shell: pwsh
+
+    - name: Install Doxygen and doxybook2
+      run: |
+        $ErrorActionPreference = "Stop"
+
+        # see: https://www.doxygen.nl/download.html
+        $doxygenName = "doxygen-$env:DOXYGEN_VERSION.windows.x64.bin.zip"
+        $doxygenPath = Join-Path $env:RUNNER_TEMP $doxygenName
+        $doxygenInstall = Join-Path $env:RUNNER_TEMP "doxygen-$env:DOXYGEN_VERSION"
+        Invoke-WebRequest -Uri "https://www.doxygen.nl/files/$doxygenName" -OutFile $doxygenPath
+        Expand-Archive -LiteralPath $doxygenPath -DestinationPath $doxygenInstall -Force
+        Add-Content -Path $env:GITHUB_PATH -Value $doxygenInstall
+
+        # see: https://github.com/Antonz0/doxybook2/releases/tag/v1.6.1
+        $doxybookName = "doxybook2-windows-win64-v$env:DOXYBOOK2_VERSION.zip"
+        $doxybookPath = Join-Path $env:RUNNER_TEMP $doxybookName
+        $doxybookExtract = Join-Path $env:RUNNER_TEMP "doxybook2-$env:DOXYBOOK2_VERSION"
+        $download = Join-Path $env:GITHUB_WORKSPACE ".github\scripts\Get-GitHubReleaseAsset.ps1"
+        & $download -Repo "Antonz0/doxybook2" -Tag "v$env:DOXYBOOK2_VERSION" -Name $doxybookName -OutFile $doxybookPath
+        Expand-Archive -LiteralPath $doxybookPath -DestinationPath $doxybookExtract -Force
+        # devbin-win と同じく、アーカイブ内の bin を配置先とする。
+        $doxybookInstall = Join-Path $doxybookExtract "bin"
+        Add-Content -Path $env:GITHUB_PATH -Value $doxybookInstall
+
+        & (Join-Path $doxygenInstall "doxygen.exe") --version
+        if ($LASTEXITCODE -ne 0) {
+            throw "doxygen --version failed with exit code $LASTEXITCODE"
+        }
+        & (Join-Path $doxybookInstall "doxybook2.exe") --version
+        if ($LASTEXITCODE -ne 0) {
+            throw "doxybook2 --version failed with exit code $LASTEXITCODE"
+        }
+      shell: pwsh
+
+    # Windows の docsfw は Puppeteer 用 Chrome をダウンロードせず、Microsoft Edge を使う
+    # (framework/docsfw/docs/node-components.md)。ランナーに導入済みの Edge を指定する。
+    - name: Configure Puppeteer browser
+      run: |
+        $ErrorActionPreference = "Stop"
+        $edgePath = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
+        if (-not (Test-Path -LiteralPath $edgePath)) {
+            throw "Microsoft Edge not found at $edgePath"
+        }
+        Add-Content -Path $env:GITHUB_ENV -Value "PUPPETEER_EXECUTABLE_PATH=$edgePath"
+        Add-Content -Path $env:GITHUB_ENV -Value "PUPPETEER_SKIP_DOWNLOAD=1"
+      shell: pwsh
+
+    - name: Identify docsfw Node cache
+      id: docsfw-node-cache
+      run: |
+        echo "node-version=$(node --version)" >> "$GITHUB_OUTPUT"
+        echo "npm-cache=$(npm config get cache)" >> "$GITHUB_OUTPUT"
+      shell: bash
+
+    - name: Restore docsfw npm cache
+      uses: actions/cache@v6
+      with:
+        path: |
+          framework/docsfw/bin_internal/node_modules
+          ${{ steps.docsfw-node-cache.outputs.npm-cache }}
+        key: docsfw-cache-windows-${{ runner.arch }}-${{ steps.docsfw-node-cache.outputs.node-version }}-${{ hashFiles('framework/docsfw/bin_internal/package.json', 'framework/docsfw/bin_internal/package-lock.json') }}
+
+    - name: Install docsfw npm components
+      run: |
+        $ErrorActionPreference = "Stop"
+        # グローバルと復元済みローカルを確認し、不足分だけ導入する。
+        node framework/docsfw/bin_internal/resolve-node-components.js --ensure
+        if ($LASTEXITCODE -ne 0) {
+            throw "docsfw npm component resolution failed with exit code $LASTEXITCODE"
+        }
+        # 不足があっても終了コードは 0 のため、missing が空であることを確かめる。
+        $resolved = node framework/docsfw/bin_internal/resolve-node-components.js | ConvertFrom-Json
+        if ($LASTEXITCODE -ne 0) {
+            throw "resolve-node-components.js failed with exit code $LASTEXITCODE"
+        }
+        if (@($resolved.missing).Count -ne 0) {
+            throw "docsfw npm components are missing: $($resolved.missing -join ', ')"
+        }
+      shell: pwsh
+
+    - name: Identify livedocs Python cache
+      id: livedocs-cache
+      run: python3 framework/docsfw/livedocs/bin/resolve_python_components.py --cache-info >> "$GITHUB_OUTPUT"
+      shell: bash
+
+    - name: Restore livedocs Python cache
+      if: ${{ inputs.save-livedocs-cache == 'true' }}
+      uses: actions/cache@v6
+      with:
+        path: |
+          framework/docsfw/livedocs/.venv
+          ${{ steps.livedocs-cache.outputs.pip-cache }}
+        key: livedocs-windows-${{ runner.arch }}-${{ steps.livedocs-cache.outputs.key }}
+
+    - name: Restore livedocs Python cache (restore only)
+      if: ${{ inputs.save-livedocs-cache != 'true' }}
+      uses: actions/cache/restore@v6
+      with:
+        path: |
+          framework/docsfw/livedocs/.venv
+          ${{ steps.livedocs-cache.outputs.pip-cache }}
+        key: livedocs-windows-${{ runner.arch }}-${{ steps.livedocs-cache.outputs.key }}

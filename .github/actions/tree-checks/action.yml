@@ -1,0 +1,83 @@
+name: Tree-wide checks and warning report
+description: >-
+  ルートの make と app/makefile が行う、ツリー全体を対象にした確認を、ジョブの中で行う。
+  スキルの同期 (make skills)、c_cpp_properties.json の同期の確認 (app/makefile の APP_POST_BUILD_CHECKS)、
+  app の環境変数の同期の確認 (makefile の APP_ENV_SYNC_CHECK)、*.warn の表示である。
+  ルートの make と同じスクリプトと引数を使い、終了コード 3 は警告として扱う。
+
+inputs:
+  phase:
+    description: >-
+      pre (ビルドの前。スキルの同期) または post (ビルドの後。同期の確認と *.warn の表示)
+    required: true
+  tree-checks:
+    description: >-
+      post で c_cpp_properties.json と app の環境変数の同期を確認するか (true / false)。
+      ソースだけを読む確認のため、OS ごとに 1 つのジョブだけ true にする。
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    # makefile の skills ターゲットと同じスクリプトを実行する。
+    - name: Sync skills
+      if: ${{ inputs.phase == 'pre' }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        printf 'INFO: Checking skills sync...\n'
+        bash app/general/bin_internal/sync-skills.sh
+        printf 'INFO: skills sync completed.\n'
+
+    # app/makefile の APP_POST_BUILD_CHECKS と同じスクリプトと引数にする。
+    # 差分は警告扱いとするため、終了コード 3 は致命扱いしない。
+    # 結果は app/c_cpp_properties.warn に書かれ、このジョブの警告として保存される。
+    - name: Check c_cpp_properties.json sync
+      if: ${{ inputs.phase == 'post' && inputs.tree-checks == 'true' }}
+      shell: bash
+      run: |
+        cpp_sync_status=0
+        printf 'INFO: Checking c_cpp_properties.json sync...\n'
+        bash framework/makefw/bin/sync_c_cpp_properties.sh --check || cpp_sync_status=$?
+        if [ "$cpp_sync_status" -ne 0 ] && [ "$cpp_sync_status" -ne 3 ]; then
+          exit "$cpp_sync_status"
+        fi
+        printf 'INFO: c_cpp_properties.json sync check completed.\n'
+
+    # app/makefile の APP_POST_BUILD_CHECKS と同じ条件で、内容のある *.warn を表示する。
+    - name: Show build warnings
+      if: ${{ inputs.phase == 'post' }}
+      shell: bash
+      run: |
+        warn_files=$(find . -type f -name '*.warn' ! -name 'doxy.warn' ! -name 'doxy_*.warn' -size +0 | sort)
+        if [ -n "$warn_files" ]; then
+          printf '\n'
+          bash framework/testfw/bin_internal/banner.sh WARNING "\e[33m"
+          printf '\n'
+          first_warn=1
+          for warn_file in $warn_files; do
+            if [ "$first_warn" -eq 0 ]; then
+              printf '\n'
+            fi
+            first_warn=0
+            printf '\033[33m===== %s =====\033[0m\n' "$warn_file"
+            while IFS= read -r line || [ -n "$line" ]; do
+              printf '\033[33m%s\033[0m\n' "$line"
+            done < "$warn_file"
+          done
+        fi
+
+    # makefile の APP_ENV_SYNC_CHECK と同じスクリプトと引数にする。
+    # 差分は警告扱いとするため、終了コード 3 は致命扱いしない。
+    # 結果は app/app_env.warn に書かれ、このジョブの警告として保存される。
+    - name: Check app env sync
+      if: ${{ inputs.phase == 'post' && inputs.tree-checks == 'true' }}
+      shell: bash
+      run: |
+        app_env_sync_status=0
+        printf 'INFO: Checking app env sync...\n'
+        bash app/general/bin/sync-app-env.sh --check || app_env_sync_status=$?
+        if [ "$app_env_sync_status" -ne 0 ] && [ "$app_env_sync_status" -ne 3 ]; then
+          exit "$app_env_sync_status"
+        fi

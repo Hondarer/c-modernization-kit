@@ -1,0 +1,748 @@
+# Linux の 1 つの OS (ol8、ol9、ol10) のビルドとテストを、5 つのジョブに分けて実行する再利用可能なワークフロー。
+# ci.yml が OS ごとに呼び出す。needs は同じ OS の中だけで効き、1 つの OS が失敗してもほかの OS は最後まで動く。
+#
+#   base          framework/testfw と、cplat に依存しない app
+#   cplat-lib     cplat の prod と mock のライブラリ
+#   cplat-test    cplat のテストの実行ファイルのビルドと実行
+#   porter-others porter と、cplat に依存するほかの app
+#   script        スクリプトのテスト (make bin-test)
+#
+# app の割り当ては、各 app の appdeps.mk の APP_DEPS から classify-apps アクションが決める。
+# ジョブの間は、tar と zstd にまとめたビルド成果物 (handoff-*) で受け渡し、受け取った app は make しない。
+name: Linux build and test
+
+on:
+  workflow_call:
+    inputs:
+      os-name:
+        description: OS の名前 (ol8、ol9、ol10)。成果物の名前とキャッシュのキーに使う。
+        type: string
+        required: true
+      image:
+        description: ジョブを動かすコンテナーのイメージ
+        type: string
+        required: true
+      gen-manifest:
+        description: >-
+          フル ビルド後の生成ソースの一覧を保存するか。保存した一覧を、verify-gen ジョブが make gen の結果と照合する。
+        type: boolean
+        required: false
+        default: false
+    secrets:
+      # コンテナーのイメージの取得に使う。呼び出し側が secrets.GITHUB_TOKEN を渡す。
+      # (GITHUB_ で始まる名前のシークレットは宣言できないため、別の名前で受け取る。)
+      ghcr_token:
+        required: true
+
+# 呼び出し側の permissions を上限とし、このワークフローが使う権限だけに絞る。
+permissions:
+  contents: read
+
+# ci.yml のワークフローの env は、再利用可能なワークフローへ引き継がれない。
+# このワークフローが使う値だけを、ここに定義する。
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+  # bin_test/ の docsfw のテストが使用する。
+  PUPPETEER_CACHE_DIR: ${{ github.workspace }}/framework/docsfw/.cache/puppeteer
+  # 多数のテスト実行ファイルが保持する DWARF を圧縮し、runner の容量不足を防ぐ。
+  # makefw が付加する警告・最適化・カバレッジのフラグを維持する。
+  # see: https://gcc.gnu.org/onlinedocs/gcc-8.1.0/gcc/Debugging-Options.html
+  MAKEFW_GCC_DEBUG_COMPRESSION: zlib
+  # ci.yml の env と同じ値。ci.yml の PYTHONSAFEPATH と一緒に変更する。
+  # 埋め込み版 Python (._pth) と同じく、スクリプトのディレクトリを sys.path に入れずに
+  # ビルド、テスト、文書生成を実行し、同じディレクトリの import 漏れを検出する。
+  # see: app/general/docs/python-import-path-guideline.md
+  PYTHONSAFEPATH: "1"
+
+jobs:
+  # framework/testfw と、cplat に依存しない app をビルドしてテストする。
+  # ソースだけを読む確認と、ツリー全体の確認 (スキルの同期、c_cpp_properties.json と app の環境変数の同期) は、
+  # このジョブで 1 回だけ行う。
+  base:
+    runs-on: ubuntu-latest
+    container:
+      image: ${{ inputs.image }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.ghcr_token }}
+      env:
+        HOST_USER: user
+        HOST_UID: 1001
+        HOST_GID: 127
+        TZ: Asia/Tokyo
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Configure git safe directory
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Check NBSP
+        run: python3 app/general/bin/check-nbsp.py --force
+
+      # .editorconfig が charset = utf-8-bom と定めるファイル (ps1、mc) の BOM を確かめる。
+      - name: Check UTF-8 BOM
+        run: python3 app/general/bin/check-utf8-bom.py
+
+      - name: Check app .gitignore
+        run: python3 app/general/bin_internal/check-app-gitignore.py --check
+
+      - name: Check Python import path
+        run: python3 app/general/bin/check-python-import-path.py
+
+      - name: Load app environment
+        run: bash app/general/bin_internal/load-app-env.sh --env-file .vscode/.env.linux --workspace "$GITHUB_WORKSPACE" --format github
+
+      - name: Record make version
+        run: make --version
+
+      - name: Make build log directory
+        run: mkdir -p logs
+
+      - name: Classify apps
+        id: classify
+        uses: ./.github/actions/classify-apps
+
+      - name: Sync skills
+        uses: ./.github/actions/tree-checks
+        with:
+          phase: pre
+
+      - name: Start resource sampler
+        uses: ./.github/actions/resource-sampler
+        with:
+          action: start
+          csv: logs/linux-${{ inputs.os-name }}-resource-samples-base.csv
+
+      - name: Build
+        env:
+          # ランナーは 4 論理 CPU でビルド専用のため、CPU をすべて使う。
+          # makefw は CPU 予算の半分をコンパイルに使うので、予算を論理 CPU 数の 2 倍に指定する。
+          # make bin-test が実行する makefw のテストへ伝えないよう、ステップに指定する。
+          # app の同時ビルドへの予算の割り振りは makefw が行う。
+          # see: framework/makefw/docs/build-configurations.md (並列ビルド)
+          MAKEFW_CPU_BUDGET: "8"
+          BASE_APPS: ${{ steps.classify.outputs.base-apps }}
+        run: |
+          set -o pipefail
+          df -h "$GITHUB_WORKSPACE"
+          {
+            set -e
+            make -C framework/testfw
+            for app in $BASE_APPS; do make -C "app/$app"; done
+          } 2>&1 | tee logs/linux-${{ inputs.os-name }}-build-base.log
+
+      - name: Tree-wide checks and warnings
+        uses: ./.github/actions/tree-checks
+        with:
+          phase: post
+          tree-checks: "true"
+
+      - name: Stop resource sampler
+        if: always()
+        uses: ./.github/actions/resource-sampler
+        with:
+          action: stop
+          csv: logs/linux-${{ inputs.os-name }}-resource-samples-base.csv
+
+      # Windows でルートが 100 文字のワークスペースでも、ビルドが開くパスが 260 文字の上限に収まることを、
+      # このジョブのビルド後の作業ツリーで確かめる。判定はファイルの単位のため、各ジョブが通れば全体も通る。
+      # see: framework/makefw/docs/path-restrictions.md
+      - name: Check Windows path budget
+        run: python3 framework/makefw/bin/check_windows_path_budget.py --workspace "$GITHUB_WORKSPACE" --root-length 100
+
+      - name: Record build disk usage
+        if: always()
+        run: |
+          df -h "$GITHUB_WORKSPACE"
+          du -sh app framework
+
+      # docs ジョブの同名のステップと同じコマンドで、このジョブのツリーの一覧を作る。
+      # verify-gen ジョブが、すべてのジョブの一覧を合わせて make gen の結果と照合する。
+      - name: List generated sources
+        if: ${{ inputs.gen-manifest }}
+        run: bash .github/scripts/list-generated-sources.sh > gen-manifest-build-base.txt
+
+      - name: Upload generated source list
+        if: ${{ inputs.gen-manifest }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: gen-manifest-build-base
+          path: gen-manifest-build-base.txt
+          if-no-files-found: error
+
+      - name: Pack and upload handoff (base)
+        uses: ./.github/actions/pack-handoff
+        with:
+          name: handoff-linux-${{ inputs.os-name }}-base
+          apps: ${{ steps.classify.outputs.base-apps }}
+          paths: framework/testfw/lib
+
+      - name: Run tests
+        env:
+          # Build ステップと同じ理由で指定する。テストの同時実行数も make の並列度と同じ 4 になる。
+          MAKEFW_CPU_BUDGET: "8"
+          BASE_APPS: ${{ steps.classify.outputs.base-apps }}
+        run: |
+          set -o pipefail
+          {
+            set -e
+            make -C framework/testfw quicktest
+            for app in $BASE_APPS; do make -C "app/$app" quicktest; done
+          } 2>&1 | tee logs/linux-${{ inputs.os-name }}-test-base.log
+
+      - name: Upload test results artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-${{ inputs.os-name }}-test-results-base
+          path: |
+            app/**/results/
+            logs/linux-${{ inputs.os-name }}-test-base.log
+          if-no-files-found: warn
+
+      - name: Upload build warnings
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-${{ inputs.os-name }}-warns-base
+          path: |
+            app/app_env.warn
+            app/c_cpp_properties.warn
+            app/**/prod/**/*.warn
+            app/**/test/**/*.warn
+            framework/**/*.warn
+          if-no-files-found: ignore
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-${{ inputs.os-name }}-logs-base
+          path: logs/linux-${{ inputs.os-name }}-build-base.log
+          if-no-files-found: warn
+
+      - name: Upload resource samples
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-${{ inputs.os-name }}-resource-samples-base
+          path: logs/linux-${{ inputs.os-name }}-resource-samples-base.csv
+          if-no-files-found: warn
+
+  # cplat の prod と mock のライブラリをビルドする。
+  cplat-lib:
+    runs-on: ubuntu-latest
+    needs: [base]
+    container:
+      image: ${{ inputs.image }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.ghcr_token }}
+      env:
+        HOST_USER: user
+        HOST_UID: 1001
+        HOST_GID: 127
+        TZ: Asia/Tokyo
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Configure git safe directory
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Load app environment
+        run: bash app/general/bin_internal/load-app-env.sh --env-file .vscode/.env.linux --workspace "$GITHUB_WORKSPACE" --format github
+
+      - name: Record make version
+        run: make --version
+
+      - name: Make build log directory
+        run: mkdir -p logs
+
+      - name: Unpack handoff (base)
+        uses: ./.github/actions/unpack-handoff
+        with:
+          name: handoff-linux-${{ inputs.os-name }}-base
+
+      - name: Start resource sampler
+        uses: ./.github/actions/resource-sampler
+        with:
+          action: start
+          csv: logs/linux-${{ inputs.os-name }}-resource-samples-cplat-lib.csv
+
+      - name: Build
+        env:
+          # 予算の根拠は base ジョブの Build ステップと同じ。
+          MAKEFW_CPU_BUDGET: "8"
+        run: |
+          set -o pipefail
+          df -h "$GITHUB_WORKSPACE"
+          {
+            set -e
+            make -C app/cplat/prod
+            make -C app/cplat/test/libsrc
+          } 2>&1 | tee logs/linux-${{ inputs.os-name }}-build-cplat-lib.log
+
+      - name: Stop resource sampler
+        if: always()
+        uses: ./.github/actions/resource-sampler
+        with:
+          action: stop
+          csv: logs/linux-${{ inputs.os-name }}-resource-samples-cplat-lib.csv
+
+      - name: Show build warnings
+        uses: ./.github/actions/tree-checks
+        with:
+          phase: post
+
+      # Windows でルートが 100 文字のワークスペースでも、ビルドが開くパスが 260 文字の上限に収まることを、
+      # このジョブのビルド後の作業ツリーで確かめる。判定はファイルの単位のため、各ジョブが通れば全体も通る。
+      # see: framework/makefw/docs/path-restrictions.md
+      - name: Check Windows path budget
+        run: python3 framework/makefw/bin/check_windows_path_budget.py --workspace "$GITHUB_WORKSPACE" --root-length 100
+
+      - name: Record build disk usage
+        if: always()
+        run: |
+          df -h "$GITHUB_WORKSPACE"
+          du -sh app framework
+
+      # docs ジョブの同名のステップと同じコマンドで、このジョブのツリーの一覧を作る。
+      # verify-gen ジョブが、すべてのジョブの一覧を合わせて make gen の結果と照合する。
+      - name: List generated sources
+        if: ${{ inputs.gen-manifest }}
+        run: bash .github/scripts/list-generated-sources.sh > gen-manifest-build-cplat-lib.txt
+
+      - name: Upload generated source list
+        if: ${{ inputs.gen-manifest }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: gen-manifest-build-cplat-lib
+          path: gen-manifest-build-cplat-lib.txt
+          if-no-files-found: error
+
+      - name: Pack and upload handoff (cplat-lib)
+        uses: ./.github/actions/pack-handoff
+        with:
+          name: handoff-linux-${{ inputs.os-name }}-cplat-lib
+          apps: cplat
+
+      - name: Upload build warnings
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-${{ inputs.os-name }}-warns-cplat-lib
+          path: |
+            app/app_env.warn
+            app/c_cpp_properties.warn
+            app/**/prod/**/*.warn
+            app/**/test/**/*.warn
+            framework/**/*.warn
+          if-no-files-found: ignore
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-${{ inputs.os-name }}-logs-cplat-lib
+          path: logs/linux-${{ inputs.os-name }}-build-cplat-lib.log
+          if-no-files-found: warn
+
+      - name: Upload resource samples
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-${{ inputs.os-name }}-resource-samples-cplat-lib
+          path: logs/linux-${{ inputs.os-name }}-resource-samples-cplat-lib.csv
+          if-no-files-found: warn
+
+  # cplat のテストの実行ファイルをビルドして実行する。
+  # make -C app/cplat/test (1 段上) は test/libsrc も巡回して受け取ったライブラリを作り直すため、
+  # test/src を直接 make する。
+  cplat-test:
+    runs-on: ubuntu-latest
+    needs: [cplat-lib]
+    container:
+      image: ${{ inputs.image }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.ghcr_token }}
+      env:
+        HOST_USER: user
+        HOST_UID: 1001
+        HOST_GID: 127
+        TZ: Asia/Tokyo
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Configure git safe directory
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Load app environment
+        run: bash app/general/bin_internal/load-app-env.sh --env-file .vscode/.env.linux --workspace "$GITHUB_WORKSPACE" --format github
+
+      - name: Record make version
+        run: make --version
+
+      - name: Make build log directory
+        run: mkdir -p logs
+
+      - name: Unpack handoff (base)
+        uses: ./.github/actions/unpack-handoff
+        with:
+          name: handoff-linux-${{ inputs.os-name }}-base
+
+      - name: Unpack handoff (cplat-lib)
+        uses: ./.github/actions/unpack-handoff
+        with:
+          name: handoff-linux-${{ inputs.os-name }}-cplat-lib
+
+      - name: Start resource sampler
+        uses: ./.github/actions/resource-sampler
+        with:
+          action: start
+          csv: logs/linux-${{ inputs.os-name }}-resource-samples-cplat-test.csv
+
+      - name: Build
+        env:
+          # 予算の根拠は base ジョブの Build ステップと同じ。
+          MAKEFW_CPU_BUDGET: "8"
+        run: |
+          set -o pipefail
+          df -h "$GITHUB_WORKSPACE"
+          {
+            set -e
+            make -C app/cplat/test/src
+          } 2>&1 | tee logs/linux-${{ inputs.os-name }}-build-cplat-test.log
+
+      - name: Show build warnings
+        uses: ./.github/actions/tree-checks
+        with:
+          phase: post
+
+      # Windows でルートが 100 文字のワークスペースでも、ビルドが開くパスが 260 文字の上限に収まることを、
+      # このジョブのビルド後の作業ツリーで確かめる。判定はファイルの単位のため、各ジョブが通れば全体も通る。
+      # see: framework/makefw/docs/path-restrictions.md
+      - name: Check Windows path budget
+        run: python3 framework/makefw/bin/check_windows_path_budget.py --workspace "$GITHUB_WORKSPACE" --root-length 100
+
+      - name: Record build disk usage
+        if: always()
+        run: |
+          df -h "$GITHUB_WORKSPACE"
+          du -sh app framework
+
+      # docs ジョブの同名のステップと同じコマンドで、このジョブのツリーの一覧を作る。
+      # verify-gen ジョブが、すべてのジョブの一覧を合わせて make gen の結果と照合する。
+      - name: List generated sources
+        if: ${{ inputs.gen-manifest }}
+        run: bash .github/scripts/list-generated-sources.sh > gen-manifest-build-cplat-test.txt
+
+      - name: Upload generated source list
+        if: ${{ inputs.gen-manifest }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: gen-manifest-build-cplat-test
+          path: gen-manifest-build-cplat-test.txt
+          if-no-files-found: error
+
+      - name: Run tests
+        env:
+          # Build ステップと同じ理由で指定する。テストの同時実行数も make の並列度と同じ 4 になる。
+          MAKEFW_CPU_BUDGET: "8"
+        run: |
+          set -o pipefail
+          {
+            set -e
+            make -C app/cplat/test/src quicktest
+          } 2>&1 | tee logs/linux-${{ inputs.os-name }}-test-cplat-test.log
+
+      - name: Stop resource sampler
+        if: always()
+        uses: ./.github/actions/resource-sampler
+        with:
+          action: stop
+          csv: logs/linux-${{ inputs.os-name }}-resource-samples-cplat-test.csv
+
+      - name: Upload test results artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-${{ inputs.os-name }}-test-results-cplat-test
+          path: |
+            app/**/results/
+            logs/linux-${{ inputs.os-name }}-test-cplat-test.log
+          if-no-files-found: warn
+
+      - name: Upload build warnings
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-${{ inputs.os-name }}-warns-cplat-test
+          path: |
+            app/app_env.warn
+            app/c_cpp_properties.warn
+            app/**/prod/**/*.warn
+            app/**/test/**/*.warn
+            framework/**/*.warn
+          if-no-files-found: ignore
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-${{ inputs.os-name }}-logs-cplat-test
+          path: logs/linux-${{ inputs.os-name }}-build-cplat-test.log
+          if-no-files-found: warn
+
+      - name: Upload resource samples
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-${{ inputs.os-name }}-resource-samples-cplat-test
+          path: logs/linux-${{ inputs.os-name }}-resource-samples-cplat-test.csv
+          if-no-files-found: warn
+
+  # porter と、cplat に依存するほかの app をビルドしてテストする。
+  porter-others:
+    runs-on: ubuntu-latest
+    needs: [cplat-lib]
+    container:
+      image: ${{ inputs.image }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.ghcr_token }}
+      env:
+        HOST_USER: user
+        HOST_UID: 1001
+        HOST_GID: 127
+        TZ: Asia/Tokyo
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Configure git safe directory
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Load app environment
+        run: bash app/general/bin_internal/load-app-env.sh --env-file .vscode/.env.linux --workspace "$GITHUB_WORKSPACE" --format github
+
+      - name: Record make version
+        run: make --version
+
+      - name: Make build log directory
+        run: mkdir -p logs
+
+      - name: Unpack handoff (base)
+        uses: ./.github/actions/unpack-handoff
+        with:
+          name: handoff-linux-${{ inputs.os-name }}-base
+
+      - name: Unpack handoff (cplat-lib)
+        uses: ./.github/actions/unpack-handoff
+        with:
+          name: handoff-linux-${{ inputs.os-name }}-cplat-lib
+
+      - name: Classify apps
+        id: classify
+        uses: ./.github/actions/classify-apps
+
+      - name: Start resource sampler
+        uses: ./.github/actions/resource-sampler
+        with:
+          action: start
+          csv: logs/linux-${{ inputs.os-name }}-resource-samples-porter-others.csv
+
+      - name: Build
+        env:
+          # 予算の根拠は base ジョブの Build ステップと同じ。
+          MAKEFW_CPU_BUDGET: "8"
+          PORTER_OTHERS_APPS: ${{ steps.classify.outputs.porter-others-apps }}
+        run: |
+          set -o pipefail
+          df -h "$GITHUB_WORKSPACE"
+          {
+            set -e
+            for app in $PORTER_OTHERS_APPS; do make -C "app/$app"; done
+          } 2>&1 | tee logs/linux-${{ inputs.os-name }}-build-porter-others.log
+
+      - name: Show build warnings
+        uses: ./.github/actions/tree-checks
+        with:
+          phase: post
+
+      # Windows でルートが 100 文字のワークスペースでも、ビルドが開くパスが 260 文字の上限に収まることを、
+      # このジョブのビルド後の作業ツリーで確かめる。判定はファイルの単位のため、各ジョブが通れば全体も通る。
+      # see: framework/makefw/docs/path-restrictions.md
+      - name: Check Windows path budget
+        run: python3 framework/makefw/bin/check_windows_path_budget.py --workspace "$GITHUB_WORKSPACE" --root-length 100
+
+      - name: Record build disk usage
+        if: always()
+        run: |
+          df -h "$GITHUB_WORKSPACE"
+          du -sh app framework
+
+      # docs ジョブの同名のステップと同じコマンドで、このジョブのツリーの一覧を作る。
+      # verify-gen ジョブが、すべてのジョブの一覧を合わせて make gen の結果と照合する。
+      - name: List generated sources
+        if: ${{ inputs.gen-manifest }}
+        run: bash .github/scripts/list-generated-sources.sh > gen-manifest-build-porter-others.txt
+
+      - name: Upload generated source list
+        if: ${{ inputs.gen-manifest }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: gen-manifest-build-porter-others
+          path: gen-manifest-build-porter-others.txt
+          if-no-files-found: error
+
+      - name: Run tests
+        env:
+          # Build ステップと同じ理由で指定する。テストの同時実行数も make の並列度と同じ 4 になる。
+          MAKEFW_CPU_BUDGET: "8"
+          PORTER_OTHERS_APPS: ${{ steps.classify.outputs.porter-others-apps }}
+        run: |
+          set -o pipefail
+          {
+            set -e
+            for app in $PORTER_OTHERS_APPS; do make -C "app/$app" quicktest; done
+          } 2>&1 | tee logs/linux-${{ inputs.os-name }}-test-porter-others.log
+
+      - name: Stop resource sampler
+        if: always()
+        uses: ./.github/actions/resource-sampler
+        with:
+          action: stop
+          csv: logs/linux-${{ inputs.os-name }}-resource-samples-porter-others.csv
+
+      - name: Upload test results artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-${{ inputs.os-name }}-test-results-porter-others
+          path: |
+            app/**/results/
+            logs/linux-${{ inputs.os-name }}-test-porter-others.log
+          if-no-files-found: warn
+
+      - name: Upload build warnings
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-${{ inputs.os-name }}-warns-porter-others
+          path: |
+            app/app_env.warn
+            app/c_cpp_properties.warn
+            app/**/prod/**/*.warn
+            app/**/test/**/*.warn
+            framework/**/*.warn
+          if-no-files-found: ignore
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-${{ inputs.os-name }}-logs-porter-others
+          path: logs/linux-${{ inputs.os-name }}-build-porter-others.log
+          if-no-files-found: warn
+
+      - name: Upload resource samples
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-${{ inputs.os-name }}-resource-samples-porter-others
+          path: logs/linux-${{ inputs.os-name }}-resource-samples-porter-others.csv
+          if-no-files-found: warn
+
+  # スクリプトのテスト。make bin-test は、base が作る 4 つのライブラリ
+  # (app/{cjson,zlib,lua,sqlite}/prod/lib/lib<name>_app.so) を読むため、base の成果物を受け取る。
+  script:
+    runs-on: ubuntu-latest
+    needs: [base]
+    container:
+      image: ${{ inputs.image }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.ghcr_token }}
+      env:
+        HOST_USER: user
+        HOST_UID: 1001
+        HOST_GID: 127
+        TZ: Asia/Tokyo
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Configure git safe directory
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Load app environment
+        run: bash app/general/bin_internal/load-app-env.sh --env-file .vscode/.env.linux --workspace "$GITHUB_WORKSPACE" --format github
+
+      - name: Record make version
+        run: make --version
+
+      - name: Make build log directory
+        run: mkdir -p logs
+
+      - name: Unpack handoff (base)
+        uses: ./.github/actions/unpack-handoff
+        with:
+          name: handoff-linux-${{ inputs.os-name }}-base
+
+      - name: Identify docsfw Node cache
+        id: docsfw-node-cache
+        run: |
+          echo "node-version=$(node --version)" >> "$GITHUB_OUTPUT"
+          echo "npm-cache=$(npm config get cache)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore docsfw npm and puppeteer cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            framework/docsfw/bin_internal/node_modules
+            framework/docsfw/.cache/puppeteer
+            ${{ steps.docsfw-node-cache.outputs.npm-cache }}
+          key: docsfw-cache-${{ inputs.os-name }}-${{ runner.arch }}-${{ steps.docsfw-node-cache.outputs.node-version }}-${{ hashFiles('framework/docsfw/bin_internal/package.json', 'framework/docsfw/bin_internal/package-lock.json') }}
+
+      - name: Identify livedocs Python cache
+        id: livedocs-cache
+        run: python3 framework/docsfw/livedocs/bin/resolve_python_components.py --cache-info >> "$GITHUB_OUTPUT"
+
+      - name: Restore livedocs Python cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            framework/docsfw/livedocs/.venv
+            ${{ steps.livedocs-cache.outputs.pip-cache }}
+          key: livedocs-${{ inputs.os-name }}-${{ runner.arch }}-${{ steps.livedocs-cache.outputs.key }}
+
+      # bin_test/ のスクリプトのテストは、空白を含む一時ディレクトリでの検証を含む。
+      # 想定外のスキップは失敗として扱う (app/general/bin_internal/run-bin-tests.py)。
+      - name: Run script tests
+        run: |
+          set -o pipefail
+          make bin-test 2>&1 | tee logs/linux-${{ inputs.os-name }}-bin-test.log
+
+      - name: Upload script test logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-${{ inputs.os-name }}-bin-test-logs
+          path: logs/linux-${{ inputs.os-name }}-bin-test.log
+          if-no-files-found: ignore

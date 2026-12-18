@@ -11,16 +11,24 @@ CI の失敗と警告アーティファクトを、同じ CI 実行の単位で�
 ## マトリクス ジョブの確認
 
 同じ CI 実行に含まれる Linux、Windows、文書生成などの全ジョブを一覧化し、各ジョブの終了状態と警告アーティファクトの有無を確認してください。  
+Linux と Windows のビルドとテストは、OS ごとに `base`、`cplat-lib`、`cplat-test`、`porter-others`、`script` のジョブに分かれています (Linux は `linux-ol8 / base` のように表示され、Windows は `windows-base` のように表示されます)。  
+同じ OS の複数のジョブが、それぞれ警告アーティファクトを作る場合があります。  
 手元で実行できない OS の失敗も対象から除外せず、ログに含まれるコンパイル、リンク、実行コマンドと、プラットフォーム固有の仕組みを確認してください。  
 一つの OS での成功だけを、別の OS におけるコンパイル、リンク、実行結果の代用として扱わないでください。
 
 ## 確認対象
 
-- `docs-warns.zip`
-- `linux-ol8-warns.zip`
-- `linux-ol9-warns.zip`
-- `linux-ol10-warns.zip`
-- `windows-warns.zip`
+- `docs-warns` (GitHub Pages では `docs-warns.zip`)
+- `linux-ol8-warns-<job>`
+- `linux-ol9-warns-<job>`
+- `linux-ol10-warns-<job>`
+- `windows-warns-<job>`
+
+`<job>` は `base`、`cplat-lib`、`cplat-test`、`porter-others` のいずれかです。  
+CI 実行のアーティファクトは、名前が `linux-ol8-warns-` などで始まるものをすべて取得してください。  
+`app/c_cpp_properties.warn` と `app/app_env.warn` は、各 OS の `base` ジョブの警告にだけ含まれます。  
+GitHub Pages の `linux-ol8-warns.zip`、`linux-ol9-warns.zip`、`linux-ol10-warns.zip`、`windows-warns.zip` は、OS ごとにジョブの警告をまとめた zip です。  
+`handoff-*` は、ジョブ間の受け渡しの成果物であり、警告ではありません。
 
 対象の CI 実行からアーティファクトを取得し、警告を発生元のファイルとオプションごとに分類してください。
 

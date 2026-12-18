@@ -1,0 +1,118 @@
+name: Resource sampler
+description: >-
+  ランナーの資源を記録し、ビルド中の資源の使用量を 30 秒ごとに採取する (start)。
+  採取はバックグラウンドで動かし、stop で止める。Linux と Windows の両方で使う。
+
+inputs:
+  action:
+    description: start (ランナーの資源の記録と採取の開始) または stop (採取の停止)
+    required: true
+  csv:
+    description: 採取の結果の CSV のパス (ワークスペースからの相対パス。start で使う)
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    # 並列の予算の根拠にするため、ランナーの論理 CPU 数、メモリの総量、CPU の型番、リージョンを記録する。
+    # リージョンは Azure のインスタンス メタデータ サービスから得る。得られない場合は「不明」とする。
+    # see: https://learn.microsoft.com/azure/virtual-machines/instance-metadata-service
+    - name: Record runner resources (Linux)
+      if: ${{ inputs.action == 'start' && runner.os == 'Linux' }}
+      shell: bash
+      run: |
+        echo "論理 CPU 数: $(nproc)"
+        free -m
+        echo "CPU の型番: $(sed -n 's/^model name[[:space:]]*: //p' /proc/cpuinfo | head -n 1)"
+        region=$(curl -s -m 5 -H 'Metadata: true' 'http://169.254.169.254/metadata/instance/compute/location?api-version=2021-02-01&format=text' || true)
+        echo "リージョン: ${region:-不明}"
+
+    - name: Record runner resources (Windows)
+      if: ${{ inputs.action == 'start' && runner.os == 'Windows' }}
+      shell: pwsh
+      run: |
+        Write-Host "論理 CPU 数: $env:NUMBER_OF_PROCESSORS"
+        $totalMemory = (Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory
+        Write-Host ("メモリの総量: {0} MB" -f [math]::Round($totalMemory / 1MB))
+        $cpuName = (Get-CimInstance Win32_Processor | Select-Object -First 1).Name
+        Write-Host "CPU の型番: $cpuName"
+        try {
+          $region = Invoke-RestMethod -Headers @{ Metadata = 'true' } -TimeoutSec 5 -Uri 'http://169.254.169.254/metadata/instance/compute/location?api-version=2021-02-01&format=text'
+        } catch {
+          $region = ''
+        }
+        if (-not $region) { $region = '不明' }
+        Write-Host "リージョン: $region"
+
+    # ビルド中のコンパイラのプロセス数、ロード アベレージ、空きメモリを 30 秒ごとに採取する。
+    # コンテナーの /proc/meminfo はホスト (ランナー) の値を返す。
+    - name: Start resource sampler (Linux)
+      if: ${{ inputs.action == 'start' && runner.os == 'Linux' }}
+      shell: bash
+      env:
+        SAMPLER_CSV: ${{ inputs.csv }}
+      run: |
+        mkdir -p "$(dirname "$SAMPLER_CSV")"
+        cat > "$RUNNER_TEMP/sample-resources.sh" <<'EOF'
+        out="$1"
+        echo "time,cc1,cc1plus,loadavg_1min,mem_available_mb" > "$out"
+        while true; do
+          now=$(date +%Y-%m-%dT%H:%M:%S%z)
+          cc1=$(cat /proc/[0-9]*/comm 2>/dev/null | grep -cx cc1 || true)
+          cc1plus=$(cat /proc/[0-9]*/comm 2>/dev/null | grep -cx cc1plus || true)
+          load=$(cut -d' ' -f1 /proc/loadavg)
+          mem=$(awk '/^MemAvailable:/ {printf "%d", $2 / 1024}' /proc/meminfo)
+          echo "$now,$cc1,$cc1plus,$load,$mem" >> "$out"
+          sleep 30
+        done
+        EOF
+        setsid bash "$RUNNER_TEMP/sample-resources.sh" "$SAMPLER_CSV" > /dev/null 2>&1 &
+        echo $! > "$RUNNER_TEMP/sample-resources.pid"
+
+    # ビルド中の cl.exe と MSBuild のプロセス数、CPU の使用率、空きメモリを 30 秒ごとに採取する。
+    - name: Start resource sampler (Windows)
+      if: ${{ inputs.action == 'start' && runner.os == 'Windows' }}
+      shell: pwsh
+      env:
+        SAMPLER_CSV: ${{ inputs.csv }}
+      run: |
+        $script = Join-Path $env:RUNNER_TEMP 'sample-resources.ps1'
+        $out = Join-Path $env:GITHUB_WORKSPACE $env:SAMPLER_CSV
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $out) | Out-Null
+        @'
+        param([string]$Out)
+        'time,cl_exe,msbuild,cpu_percent,free_memory_mb' | Set-Content -Path $Out -Encoding utf8
+        while ($true) {
+          $now = Get-Date -Format 'yyyy-MM-ddTHH:mm:sszzz'
+          $cl = @(Get-Process -Name cl -ErrorAction SilentlyContinue).Count
+          $msbuild = @(Get-Process -Name MSBuild -ErrorAction SilentlyContinue).Count
+          $cpu = [math]::Round((Get-Counter '\Processor(_Total)\% Processor Time').CounterSamples[0].CookedValue, 1)
+          $free = [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1024)
+          "$now,$cl,$msbuild,$cpu,$free" | Add-Content -Path $Out -Encoding utf8
+          Start-Sleep -Seconds 30
+        }
+        '@ | Set-Content -Path $script -Encoding utf8
+        $process = Start-Process -FilePath pwsh -PassThru -WindowStyle Hidden `
+          -ArgumentList '-NoProfile', '-File', "`"$script`"", '-Out', "`"$out`""
+        $process.Id | Set-Content -Path (Join-Path $env:RUNNER_TEMP 'sample-resources.pid')
+
+    - name: Stop resource sampler (Linux)
+      if: ${{ always() && inputs.action == 'stop' && runner.os == 'Linux' }}
+      shell: bash
+      env:
+        SAMPLER_CSV: ${{ inputs.csv }}
+      run: |
+        if [ -f "$RUNNER_TEMP/sample-resources.pid" ]; then
+          kill "$(cat "$RUNNER_TEMP/sample-resources.pid")" || true
+        fi
+        wc -l "$SAMPLER_CSV" || true
+
+    - name: Stop resource sampler (Windows)
+      if: ${{ always() && inputs.action == 'stop' && runner.os == 'Windows' }}
+      shell: pwsh
+      run: |
+        $pidFile = Join-Path $env:RUNNER_TEMP 'sample-resources.pid'
+        if (Test-Path $pidFile) {
+          Stop-Process -Id ([int](Get-Content $pidFile)) -ErrorAction SilentlyContinue
+        }

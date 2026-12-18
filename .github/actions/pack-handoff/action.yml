@@ -1,0 +1,68 @@
+name: Pack and upload handoff
+description: >-
+  後段のジョブへ渡すビルド成果物 (ライブラリ、公開ヘッダー、実行ファイルなど) を、tar と zstd で 1 ファイルにまとめ、
+  actions/upload-artifact の archive: false で保存する。
+  archive: false の成果物の名前はファイル名 (<name>.tar.zst) になる。
+
+inputs:
+  name:
+    description: 受け渡しの名前 (例 handoff-windows-base)。ファイル名は <name>.tar.zst になる。
+    required: true
+  apps:
+    description: 成果物を渡す app の名前 (空白区切り)。app/<name>/ の下の既定のディレクトリだけを対象にする。
+    required: false
+    default: ""
+  paths:
+    description: app 以外にまとめるディレクトリ (空白区切り、ワークスペースからの相対パス)
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    # テストの実行ファイル、test/src、test/libsrc、obj/ は渡さない。
+    # 存在しないディレクトリは飛ばす。tar はファイルの時刻を保つ。
+    # tar と zstd のオプションは、測定用ワークフロー (コミット 0eed893 の measure-transfer.yml) と同じ。
+    - name: Pack handoff
+      shell: bash
+      env:
+        HANDOFF_NAME: ${{ inputs.name }}
+        HANDOFF_APPS: ${{ inputs.apps }}
+        HANDOFF_PATHS: ${{ inputs.paths }}
+      run: |
+        set -euo pipefail
+        if ! command -v zstd > /dev/null 2>&1; then
+          echo "::error::zstd が見つかりません。"
+          exit 1
+        fi
+        targets=()
+        for dir in $HANDOFF_PATHS; do
+          if [ -d "$dir" ]; then
+            targets+=("$dir")
+          fi
+        done
+        for app in $HANDOFF_APPS; do
+          for sub in prod/include prod/lib prod/cbin test/lib test/include test/include_override; do
+            if [ -d "app/$app/$sub" ]; then
+              targets+=("app/$app/$sub")
+            fi
+          done
+        done
+        if [ "${#targets[@]}" -eq 0 ]; then
+          echo "::error::受け渡すディレクトリがありません (${HANDOFF_NAME})。"
+          exit 1
+        fi
+        printf '%s\n' "${targets[@]}"
+        start=$(date +%s)
+        tar -cf - "${targets[@]}" | zstd -T0 -3 -f -o "${HANDOFF_NAME}.tar.zst"
+        end=$(date +%s)
+        echo "pack_seconds=$((end - start))"
+        ls -l "${HANDOFF_NAME}.tar.zst"
+
+    - name: Upload handoff
+      uses: actions/upload-artifact@v7
+      with:
+        path: ${{ inputs.name }}.tar.zst
+        archive: false
+        if-no-files-found: error
+        retention-days: 1

@@ -1,0 +1,125 @@
+name: Classify apps
+description: >-
+  app/ の下の app を、各 app の appdeps.mk の APP_DEPS から推移的に cplat への依存を判定して、
+  base 向けと porter-others 向けに分ける。cplat 自身は対象外 (cplat-lib と cplat-test が担当する)。
+  並びは framework/makefw/bin_internal/resolve_app_deps.sh --app-order の順に従う。
+
+outputs:
+  base-apps:
+    description: cplat を直接にも間接にも依存先に持たない app (空白区切り、make の順)
+    value: ${{ steps.classify.outputs.base-apps }}
+  porter-others-apps:
+    description: cplat を直接または間接に依存先に持つ app (空白区切り、make の順)
+    value: ${{ steps.classify.outputs.porter-others-apps }}
+
+runs:
+  using: composite
+  steps:
+    # ルートの make -C app は run_ordered_subdir_target.sh --silent-missing で app を巡回するため、
+    # makefile を持たない app (app/general など) は make の対象にならない。ここでも同じ app を除外する。
+    # appdeps.mk を持たない app は依存先なしとして扱う (resolve_app_deps.sh の read_direct_deps と同じ)。
+    - name: Classify apps by cplat dependency
+      id: classify
+      shell: bash
+      run: |
+        set -euo pipefail
+
+        # appdeps.mk の APP_DEPS を空白区切りで標準出力へ書く。
+        # 自明な代入は awk で読み、make 関数 ($(...)) やバッククォートを含む場合だけ make で評価する
+        # (resolve_app_deps.sh の read_direct_deps と同じ方針)。
+        read_deps() {
+          local file="app/$1/appdeps.mk"
+          [ -f "$file" ] || return 0
+          if grep -Eq '\$\(|`' "$file"; then
+            local tmp
+            tmp=$(mktemp)
+            {
+              printf 'APP_DEPS :=\n'
+              printf -- '-include %s\n' "$file"
+              printf 'print:\n'
+              printf '\t@printf "%%s\\n" "$(APP_DEPS)"\n'
+            } > "$tmp"
+            MAKEFLAGS= MFLAGS= make --no-print-directory -f "$tmp" print
+            rm -f "$tmp"
+            return 0
+          fi
+          awk '
+            {
+              line = $0
+              sub(/#.*/, "", line)
+              if (collecting) {
+                cont = (line ~ /\\[[:space:]]*$/)
+                sub(/\\[[:space:]]*$/, "", line)
+                m = split(line, a, /[[:space:]]+/)
+                for (i = 1; i <= m; i++) if (a[i] != "") printf "%s ", a[i]
+                if (!cont) collecting = 0
+                next
+              }
+              if (line ~ /^[[:space:]]*APP_DEPS[[:space:]]*[:+]?=/) {
+                sub(/^[[:space:]]*APP_DEPS[[:space:]]*[:+]?=/, "", line)
+                cont = (line ~ /\\[[:space:]]*$/)
+                sub(/\\[[:space:]]*$/, "", line)
+                m = split(line, a, /[[:space:]]+/)
+                for (i = 1; i <= m; i++) if (a[i] != "") printf "%s ", a[i]
+                if (cont) collecting = 1
+              }
+            }
+          ' "$file"
+        }
+
+        has_makefile() {
+          [ -f "app/$1/makefile" ] || [ -f "app/$1/GNUmakefile" ] || [ -f "app/$1/Makefile" ]
+        }
+
+        declare -A direct_deps=()
+
+        # app $1 が、直接または間接に cplat を依存先に持つかを調べる。
+        depends_on_cplat() {
+          local -A seen=()
+          local -a queue=("$1")
+          local current dep
+          while [ "${#queue[@]}" -gt 0 ]; do
+            current="${queue[0]}"
+            queue=("${queue[@]:1}")
+            if [ -n "${seen[$current]+x}" ]; then
+              continue
+            fi
+            seen["$current"]=1
+            if [ -z "${direct_deps[$current]+x}" ]; then
+              direct_deps["$current"]=$(read_deps "$current")
+            fi
+            for dep in ${direct_deps[$current]}; do
+              if [ "$dep" = "cplat" ]; then
+                return 0
+              fi
+              queue+=("$dep")
+            done
+          done
+          return 1
+        }
+
+        app_order=$(bash framework/makefw/bin_internal/resolve_app_deps.sh --app-order)
+
+        base_apps=""
+        porter_others_apps=""
+        for app in $app_order; do
+          if ! has_makefile "$app"; then
+            echo "skip (no makefile): $app"
+            continue
+          fi
+          if [ "$app" = "cplat" ]; then
+            continue
+          fi
+          if depends_on_cplat "$app"; then
+            porter_others_apps="${porter_others_apps:+$porter_others_apps }$app"
+          else
+            base_apps="${base_apps:+$base_apps }$app"
+          fi
+        done
+
+        echo "base-apps: $base_apps"
+        echo "porter-others-apps: $porter_others_apps"
+        {
+          echo "base-apps=$base_apps"
+          echo "porter-others-apps=$porter_others_apps"
+        } >> "$GITHUB_OUTPUT"
