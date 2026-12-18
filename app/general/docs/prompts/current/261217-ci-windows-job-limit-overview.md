@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-18 08:51:28 JST
+最終更新日時: 2026-12-18 12:41:11 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: なし (`261211-ci-windows-job-time` の実施後に CI で判明した事象)
@@ -15,9 +15,9 @@
 
 検討 ID: 261217-ci-windows-job-limit
 
-検討用 Markdown の版: 6
+検討用 Markdown の版: 8
 
-状態: 回答待ち (Q-009 の回答から一意に決まらない 2 点の追加の質問)
+状態: 回答待ち (最終仕様の作成中に分かった、Linux のジョブの定義の仕方の追加の質問)
 
 ## 作業 WBS と進捗管理
 
@@ -32,20 +32,23 @@
     - ✅ 1.6. 回答検証、簡易 ADR 反映、WBS 見直し (版 4)
     - ✅ 1.7. ユーザー回答の受付と記録 (版 5。最終仕様の作成の前の調査で分かった事実による [Q-007](261217-ci-windows-job-limit-discussion.md#q-007-linux-のスクリプトのテストのジョブの待ち合わせ) から [Q-012](261217-ci-windows-job-limit-discussion.md#q-012-同時に走るジョブの数の上限))
     - ✅ 1.8. 回答検証、簡易 ADR 反映 (LADR-007 から LADR-012)、WBS 見直し (版 6。Q-009 の回答から一意に決まらない 2 点を [Q-013](261217-ci-windows-job-limit-discussion.md#q-013-カバレッジを合成するジョブ) と [Q-014](261217-ci-windows-job-limit-discussion.md#q-014-カバレッジを合成する単位) として追加)
-    - 🔁️ 1.9. ユーザー回答の受付と記録 (版 6 の Q-013 と Q-014) ← **CURRENT**
-    - ⏸️ 1.10. 回答検証、簡易 ADR 反映、WBS 見直し
+    - ✅ 1.9. ユーザー回答の受付と記録 (版 6 の Q-013 と Q-014)
+    - ✅ 1.10. 回答検証、簡易 ADR 反映 (LADR-009 の確定)、WBS 見直し (版 7)
+    - 🔁️ 1.11. ユーザー回答の受付と記録 (版 8。最終仕様の作成中に分かった [Q-015](261217-ci-windows-job-limit-discussion.md#q-015-linux-の-3-つの-os-のジョブの定義の仕方)) ← **CURRENT**
+    - ⏸️ 1.12. 回答検証、簡易 ADR 反映、WBS 見直し
 - 🔁️ 2. 前提合意と残懸念の解消 (第 1 ゲート: 自動通過)
     - ✅ 2.1. 全論点の未解決事項・質問の解消確認
     - ✅ 2.2. 方針確定・簡易 ADR 一致確認・合意版記録
     - ✅ 2.3. Q-005 と Q-006 の解決後の残懸念の再確認と合意版の記録
-    - ⏸️ 2.4. Q-007 から Q-014 の解決後の残懸念の再確認と合意版の記録
+    - ✅ 2.4. Q-007 から Q-014 の解決後の残懸念の再確認と合意版の記録
+    - ⏸️ 2.5. Q-015 の解決後の残懸念の再確認と合意版の記録
 - 🔁️ 3. 最終仕様 (`design.md`) の作成と承認の受付 (第 2 ゲート)
     - 🔁️ 3.1. 分割の前の調査と測定 (LADR-003)
         - ✅ 3.1.1. 分け方の候補と、ジョブの間で受け渡すファイルの洗い出し (app の依存、後段のジョブの make が受け取ったライブラリを作り直さない条件。kiro-cli に委譲。`--trust-all-tools` で起動)。分け方の 3 案、受け渡すディレクトリ、後段のジョブは受け取った app を make しないことを確認
         - ✅ 3.1.2. 受け渡すファイルの量の測定 (Windows のセッションのビルド後のツリー。char 配列の容量の案件の 4.14 の再実行で全体をビルドした後に依頼)
         - ✅ 3.1.3. 受け渡しの時間の測定 (CI。測定用のワークフローの実行 50057135641)。4 GiB (圧縮後 2 GiB) の受け渡しは、Windows で約 130 秒、Linux で約 89 秒
         - ✅ 3.1.4. cplat-lib のジョブが base のジョブを待つ必要の確認 (cplat の mock のライブラリは静的ライブラリで testfw のライブラリをリンクしないが、cplat のビルドに openssl のビルドが生成するヘッダーが要るため、base を待つ)
-    - 🔁️ 3.2. 最終仕様 (`261217-ci-windows-job-limit-design.md`) の作成。ツリー全体を前提にする処理、下流のジョブの参照、ツールの導入、同時実行の上限を調べる (kiro-cli に委譲。`--trust-all-tools` で起動)。調査は完了し、判断が要る 6 点を Q-007 から Q-012 にした。Q-013 と Q-014 の回答を待つ
+    - 🔁️ 3.2. 最終仕様 (`261217-ci-windows-job-limit-design.md`) の作成。ツリー全体を前提にする処理、下流のジョブの参照、ツールの導入、同時実行の上限を調べる (kiro-cli に委譲。`--trust-all-tools` で起動)。調査は完了し、判断が要る点を Q-007 から Q-014 で決めた。Q-015 の回答を待つ
     - ⏸️ 3.3. 受入条件と整合性の確認
     - ⏸️ 3.4. 最終仕様の承認の受付 (第 2 ゲート)
 - ⏸️ 4. 承認された最終仕様に従った作業の実施 (回答に応じて具体化します)
@@ -81,7 +84,7 @@
 | 範囲・境界 | 確認済み | [Q-001](261217-ci-windows-job-limit-discussion.md#q-001-既存の案件との関係)、[Q-002](261217-ci-windows-job-limit-discussion.md#q-002-対策の方式) |
 | 入力・根拠 | 確認済み | 直近 30 回の実行の所要時間と、2 回の実行のステップの内訳 |
 | 整合性・依存関係 | 確認済み | [Q-001](261217-ci-windows-job-limit-discussion.md#q-001-既存の案件との関係) |
-| 実現性・例外 | 未解決 | [Q-013](261217-ci-windows-job-limit-discussion.md#q-013-カバレッジを合成するジョブ) と [Q-014](261217-ci-windows-job-limit-discussion.md#q-014-カバレッジを合成する単位) の回答待ち。[Q-003](261217-ci-windows-job-limit-discussion.md#q-003-分割の前の測定)、[Q-007](261217-ci-windows-job-limit-discussion.md#q-007-linux-のスクリプトのテストのジョブの待ち合わせ) から [Q-012](261217-ci-windows-job-limit-discussion.md#q-012-同時に走るジョブの数の上限) |
+| 実現性・例外 | 未解決 | [Q-015](261217-ci-windows-job-limit-discussion.md#q-015-linux-の-3-つの-os-のジョブの定義の仕方) の回答待ち。[Q-003](261217-ci-windows-job-limit-discussion.md#q-003-分割の前の測定)、[Q-007](261217-ci-windows-job-limit-discussion.md#q-007-linux-のスクリプトのテストのジョブの待ち合わせ) から [Q-014](261217-ci-windows-job-limit-discussion.md#q-014-カバレッジを合成する単位) |
 | 受入条件・検証 | 確認済み | [Q-004](261217-ci-windows-job-limit-discussion.md#q-004-目標の時間) |
 
 ## 質問一覧
@@ -96,18 +99,19 @@
 | [Q-006](261217-ci-windows-job-limit-discussion.md#q-006-分け方) | 分け方 | 解決済み | Q-002、Q-003、Q-005 | [LADR-006](261217-ci-windows-job-limit-lightadr.md#ladr-006-分け方) |
 | [Q-007](261217-ci-windows-job-limit-discussion.md#q-007-linux-のスクリプトのテストのジョブの待ち合わせ) | Linux のスクリプトのテストのジョブの待ち合わせ | 解決済み | Q-006 | [LADR-007](261217-ci-windows-job-limit-lightadr.md#ladr-007-linux-のスクリプトのテストのジョブの待ち合わせ) |
 | [Q-008](261217-ci-windows-job-limit-discussion.md#q-008-ツリー全体で-1-回だけ行う確認の置き場所) | ツリー全体で 1 回だけ行う確認の置き場所 | 解決済み | Q-006、Q-012 | [LADR-008](261217-ci-windows-job-limit-lightadr.md#ladr-008-ツリー全体で-1-回だけ行う確認の置き場所) |
-| [Q-009](261217-ci-windows-job-limit-discussion.md#q-009-カバレッジの合成) | カバレッジの合成 | 未解決 | Q-006 | [LADR-009](261217-ci-windows-job-limit-lightadr.md#ladr-009-カバレッジの合成) |
+| [Q-009](261217-ci-windows-job-limit-discussion.md#q-009-カバレッジの合成) | カバレッジの合成 | 解決済み | Q-006 | [LADR-009](261217-ci-windows-job-limit-lightadr.md#ladr-009-カバレッジの合成) |
 | [Q-010](261217-ci-windows-job-limit-discussion.md#q-010-生成ソースの一覧の作り方) | 生成ソースの一覧の作り方 | 解決済み | Q-006 | [LADR-010](261217-ci-windows-job-limit-lightadr.md#ladr-010-生成ソースの一覧の作り方) |
 | [Q-011](261217-ci-windows-job-limit-discussion.md#q-011-windows-のジョブのツールの導入) | Windows のジョブのツールの導入 | 解決済み | Q-006 | [LADR-011](261217-ci-windows-job-limit-lightadr.md#ladr-011-windows-のジョブのツールの導入) |
 | [Q-012](261217-ci-windows-job-limit-discussion.md#q-012-同時に走るジョブの数の上限) | 同時に走るジョブの数の上限 | 解決済み | Q-008 | [LADR-012](261217-ci-windows-job-limit-lightadr.md#ladr-012-同時に走るジョブの数の上限) |
-| [Q-013](261217-ci-windows-job-limit-discussion.md#q-013-カバレッジを合成するジョブ) | カバレッジを合成するジョブ | 未回答 | Q-009、Q-012 | 未定 |
-| [Q-014](261217-ci-windows-job-limit-discussion.md#q-014-カバレッジを合成する単位) | カバレッジを合成する単位 | 未回答 | Q-009 | 未定 |
+| [Q-013](261217-ci-windows-job-limit-discussion.md#q-013-カバレッジを合成するジョブ) | カバレッジを合成するジョブ | 解決済み | Q-009、Q-012 | [LADR-009](261217-ci-windows-job-limit-lightadr.md#ladr-009-カバレッジの合成) |
+| [Q-014](261217-ci-windows-job-limit-discussion.md#q-014-カバレッジを合成する単位) | カバレッジを合成する単位 | 解決済み | Q-009 | [LADR-009](261217-ci-windows-job-limit-lightadr.md#ladr-009-カバレッジの合成) |
+| [Q-015](261217-ci-windows-job-limit-discussion.md#q-015-linux-の-3-つの-os-のジョブの定義の仕方) | Linux の 3 つの OS のジョブの定義の仕方 | 未回答 | Q-005、Q-006 | 未定 |
 
 ## 対象成果物と合意版
 
 最終仕様の設計書: `261217-ci-windows-job-limit-design.md`
 
-検討用 Markdown の合意版 (第 1 ゲート): 版 4 (2026-12-17。Q-001 から Q-006 がすべて解決済み)
+検討用 Markdown の合意版 (第 1 ゲート): 版 7 (2026-12-18。Q-001 から Q-014 がすべて解決済み)
 
 最終仕様の合意版 (第 2 ゲート): 未承認
 
@@ -129,6 +133,8 @@
 | 2026-12-18 06:10 | 3.2 の着手 | 最終仕様に必要な事実の調査 (ツリー全体を前提にする処理、下流のジョブの参照、ツールの導入、同時実行の上限、Linux の段ごとの時間) を kiro-cli に委譲しました。結果に判断が要る点があれば、Q を追加します |
 | 2026-12-18 06:32 | 最終仕様の前の追加の質問 (版 5) | 調査の結果、Linux の `make bin-test` が base のライブラリを読むこと、ルートの `make` が行う確認とカバレッジの合成が分割の後は動かないこと、生成ソースの一覧が部分的になること、ツールの導入、同時に走るジョブの数の上限の 6 点に判断が要ると分かり、Q-007 から Q-012 を追加しました。main のブランチ保護はなく、ジョブ名の変更は必須のチェックに影響しないことを確かめました |
 | 2026-12-18 08:51 | 版 5 の回答の反映と版 6 の作成 | [Q-007](261217-ci-windows-job-limit-discussion.md#q-007-linux-のスクリプトのテストのジョブの待ち合わせ) から [Q-012](261217-ci-windows-job-limit-discussion.md#q-012-同時に走るジョブの数の上限) の回答を反映し、Q-009 以外を解決済みにしました。簡易 ADR に LADR-007 から LADR-012 を追加しました。Q-009 (B: 合成する) は、合成を行うジョブと合成の単位が回答から一意に決まらないため、[Q-013](261217-ci-windows-job-limit-discussion.md#q-013-カバレッジを合成するジョブ) と [Q-014](261217-ci-windows-job-limit-discussion.md#q-014-カバレッジを合成する単位) を追加しました (版 6) |
+| 2026-12-18 12:37 | 版 6 の回答の反映と第 1 ゲートの再通過 | [Q-013](261217-ci-windows-job-limit-discussion.md#q-013-カバレッジを合成するジョブ) (A) と [Q-014](261217-ci-windows-job-limit-discussion.md#q-014-カバレッジを合成する単位) (A) の回答を反映し、Q-009 も解決済みにしました (版 7)。LADR-009 を確定しました。6 観点を確認済みとし、第 1 ゲートを再通過しました。最終仕様の作成 (3.2) を続けます |
+| 2026-12-18 12:41 | 最終仕様の作成中の追加の質問 (版 8) | Windows の `results/` を Linux で合成すると、Windows で合成した場合と同じ相対のファイル名になることを、実行 50029481440 の成果物で確かめました。スクリプトのテストは、`make skills` が作るディレクトリを読まないことを確かめました。Linux の 5 ジョブを matrix にすると、1 つの OS の失敗でほかの OS の後段も止まると分かったため、[Q-015](261217-ci-windows-job-limit-discussion.md#q-015-linux-の-3-つの-os-のジョブの定義の仕方) を追加しました |
 
 ## 反映と検証の記録
 

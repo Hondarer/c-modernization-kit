@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 簡易 ADR (lightadr)
-最終更新日時: 2026-12-18 08:51:07 JST
+最終更新日時: 2026-12-18 12:37:37 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261217-ci-windows-job-limit-overview.md`、`261217-ci-windows-job-limit-discussion.md` (削除あり)
@@ -24,7 +24,7 @@
 | [LADR-006](#ladr-006-分け方) | 分け方 | 2026-12-17 | [Q-006](261217-ci-windows-job-limit-discussion.md#q-006-分け方) |
 | [LADR-007](#ladr-007-linux-のスクリプトのテストのジョブの待ち合わせ) | Linux のスクリプトのテストのジョブの待ち合わせ | 2026-12-18 | [Q-007](261217-ci-windows-job-limit-discussion.md#q-007-linux-のスクリプトのテストのジョブの待ち合わせ) |
 | [LADR-008](#ladr-008-ツリー全体で-1-回だけ行う確認の置き場所) | ツリー全体で 1 回だけ行う確認の置き場所 | 2026-12-18 | [Q-008](261217-ci-windows-job-limit-discussion.md#q-008-ツリー全体で-1-回だけ行う確認の置き場所) |
-| [LADR-009](#ladr-009-カバレッジの合成) | カバレッジの合成 | 2026-12-18 | [Q-009](261217-ci-windows-job-limit-discussion.md#q-009-カバレッジの合成) |
+| [LADR-009](#ladr-009-カバレッジの合成) | カバレッジの合成 | 2026-12-18 | [Q-009](261217-ci-windows-job-limit-discussion.md#q-009-カバレッジの合成)、[Q-013](261217-ci-windows-job-limit-discussion.md#q-013-カバレッジを合成するジョブ)、[Q-014](261217-ci-windows-job-limit-discussion.md#q-014-カバレッジを合成する単位) |
 | [LADR-010](#ladr-010-生成ソースの一覧の作り方) | 生成ソースの一覧の作り方 | 2026-12-18 | [Q-010](261217-ci-windows-job-limit-discussion.md#q-010-生成ソースの一覧の作り方) |
 | [LADR-011](#ladr-011-windows-のジョブのツールの導入) | Windows のジョブのツールの導入 | 2026-12-18 | [Q-011](261217-ci-windows-job-limit-discussion.md#q-011-windows-のジョブのツールの導入) |
 | [LADR-012](#ladr-012-同時に走るジョブの数の上限) | 同時に走るジョブの数の上限 | 2026-12-18 | [Q-012](261217-ci-windows-job-limit-discussion.md#q-012-同時に走るジョブの数の上限) |
@@ -235,17 +235,22 @@ Linux の script のジョブは base のジョブを待ち、base から 4 つ�
 ### 得られた事実
 
 - CI は `app/coverage.xml` を使っておらず、成果物として保存しているのは各テストの `results/` だけです。
+- `warnings-summary` はすべての実行で動き、`deploy-pages` は main への push のときだけ動きます。
+- 直近の CI (50029481440) の `results/` の成果物は、Windows が 48 MiB、ol8、ol9、ol10 が 13 から 14 MiB です。
+- `cobertura_merge.py` は、ソースのパスの共通の接頭辞からの相対パスでファイルをまとめます。Linux と Windows の結果を混ぜると共通の接頭辞がなく、同じソースが OS ごとに別の行になります。
 - 各ジョブの `results/` を 1 つのツリーに展開して `cobertura_merge.py` を 1 回実行すれば、合成できます。
 
 ### 決定
 
-分割の後も、各ジョブの `results/` を集めてカバレッジを合成し、成果物に加えます。合成を行うジョブと合成の単位は未決です ([Q-013](261217-ci-windows-job-limit-discussion.md#q-013-カバレッジを合成するジョブ)、[Q-014](261217-ci-windows-job-limit-discussion.md#q-014-カバレッジを合成する単位))。
+分割の後も、各ジョブの `results/` を集めてカバレッジを合成し、成果物に加えます。合成は、合成だけを行う新しいジョブで行います。このジョブはすべてのテストのジョブを待ち、失敗があっても動きます。合成は OS ごとに行い、ol8、ol9、ol10、Windows の 4 つの結果を作ります。
 
 ### 経緯
 
 | 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
 | --- | --- | --- | --- | --- |
 | 2026-12-18 08:51 | [Q-009](261217-ci-windows-job-limit-discussion.md#q-009-カバレッジの合成) | B: 最後のジョブで各ジョブの `results/` を集めて合成し、成果物に加える | なし | 新規に決定 |
+| 2026-12-18 12:37 | [Q-013](261217-ci-windows-job-limit-discussion.md#q-013-カバレッジを合成するジョブ) | A: 合成だけを行う新しいジョブ | なし | 合成を行うジョブを決定 |
+| 2026-12-18 12:37 | [Q-014](261217-ci-windows-job-limit-discussion.md#q-014-カバレッジを合成する単位) | A: OS ごとに 4 つ | なし | 合成の単位を決定 |
 
 ## LADR-010 生成ソースの一覧の作り方
 
