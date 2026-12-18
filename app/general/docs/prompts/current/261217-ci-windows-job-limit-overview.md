@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-18 21:30:12 JST
+最終更新日時: 2026-12-19 06:09:11 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: なし (`261211-ci-windows-job-time` の実施後に CI で判明した事象)
@@ -142,6 +142,7 @@
 | 2026-12-18 14:33 | 4.1 の完了、4.2 と 4.3 の着手 | kiro-cli が `ci.yml` を変え、`linux-build-and-test.yml` と composite action 6 個 (Windows のツールの導入、app の割り当て、受け渡しのまとめと展開、リソースの採取、ツリー全体の確認) を新設しました。yamllint のエラーはなく、待ち合わせと成果物の名前の対応の確認は成功しました。レビュー (4.2) で、受け渡しの対象 (testfw の gtest は Git の管理下、openssl の生成ヘッダーは `prod/include`)、`cobertura_merge.py` の出力先の引数を確かめました。Linux のコンテナーの zstd の有無を確かめています。文書への反映 (4.3) を kiro-cli に委譲しました (`--trust-all-tools` で起動) |
 | 2026-12-18 17:38 | 4.2 と 4.3 の完了、4.4 の着手 | ol8、ol9、ol10 のイメージのすべてに zstd があることを確かめました。zstd は Dockerfile で明示的には入れておらず、`Development Tools` の `rpm-build` の依存で入ります。kiro-cli による文書の反映 (`github-actions.md`、`fix-ci-warnings` スキル、ワークスペース作業ガイド) をレビューしました。変更をコミットして main へ push し、CI の 1 回目を起動しました |
 | 2026-12-18 21:30 | CI の 1 回目の結果と coverage-merge の修正 | 実行 50258618840 は、ビルドとテストの 20 ジョブと docs が成功しました。最長は Linux ol8 の cplat-lib で 115 分、Windows の最長は porter-others で 83 分でした。coverage-merge は、`cobertura_merge.py` がサブモジュール `framework/testfw` にあるのに、取得をサブモジュールなしの sparse-checkout にしていたため失敗しました。testfw だけを取得するように直し、同じ実行の成果物で合成が動くことをローカルで確かめました。`docs-warns` の警告は cplat 便利マクロの案件の変更が原因のため、その案件で扱います。github-pages の 1 GB 超の注釈は前回の実行にもありました |
+| 2026-12-19 06:09 | CI の 2 回目の結果と 3 回目の起動 | 実行 50295630919 (ルート 2d78a022) は 25 ジョブすべてが成功しました。最長は Linux ol8 の cplat-lib で 138 分、Windows の最長は porter-others で 106 分でした。coverage-merge は 4 つの OS の合成結果 (`linux-ol8-coverage.xml` ほか) を作りました。注釈は github-pages の 1 GB 超 (前回からある) と `docs-warns` (cplat 便利マクロの案件で扱う) だけです。このコミットで 3 回目を起動しました |
 
 ## 反映と検証の記録
 
