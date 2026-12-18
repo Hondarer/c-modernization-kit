@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 簡易 ADR (lightadr)
-最終更新日時: 2026-12-18 12:37:37 JST
+最終更新日時: 2026-12-18 12:43:06 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261217-ci-windows-job-limit-overview.md`、`261217-ci-windows-job-limit-discussion.md` (削除あり)
@@ -28,6 +28,7 @@
 | [LADR-010](#ladr-010-生成ソースの一覧の作り方) | 生成ソースの一覧の作り方 | 2026-12-18 | [Q-010](261217-ci-windows-job-limit-discussion.md#q-010-生成ソースの一覧の作り方) |
 | [LADR-011](#ladr-011-windows-のジョブのツールの導入) | Windows のジョブのツールの導入 | 2026-12-18 | [Q-011](261217-ci-windows-job-limit-discussion.md#q-011-windows-のジョブのツールの導入) |
 | [LADR-012](#ladr-012-同時に走るジョブの数の上限) | 同時に走るジョブの数の上限 | 2026-12-18 | [Q-012](261217-ci-windows-job-limit-discussion.md#q-012-同時に走るジョブの数の上限) |
+| [LADR-013](#ladr-013-linux-の-3-つの-os-のジョブの定義の仕方) | Linux の 3 つの OS のジョブの定義の仕方 | 2026-12-18 | [Q-015](261217-ci-windows-job-limit-discussion.md#q-015-linux-の-3-つの-os-のジョブの定義の仕方) |
 
 ## LADR-001 既存の案件との関係
 
@@ -323,3 +324,28 @@ Windows のツールの導入の手順はワークフローの共通の手順 1 
 | 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
 | --- | --- | --- | --- | --- |
 | 2026-12-18 08:51 | [Q-012](261217-ci-windows-job-limit-discussion.md#q-012-同時に走るジョブの数の上限) | A: 受け入れる | なし | 新規に決定 |
+
+## LADR-013 Linux の 3 つの OS のジョブの定義の仕方
+
+決定者: Tetsuo Honda  
+最終更新日: 2026-12-18
+
+### 背景と課題
+
+5 ジョブを Linux の 3 つの OS に展開する方法を決める必要がありました。
+
+### 得られた事実
+
+- 今の Linux のジョブは OS を matrix で展開し、`fail-fast: false` を指定しています。1 つの OS が失敗しても、ほかの OS のジョブは最後まで動きます。
+- `needs` は matrix のジョブを 1 つの単位として待ちます。5 ジョブをそれぞれ matrix にすると、1 つの OS の前段の失敗で、すべての OS の後段が動きません。
+- 再利用可能なワークフロー (`workflow_call`) を OS ごとに呼び出すと、`needs` は同じ OS の中だけで効きます。
+
+### 決定
+
+Linux の 1 つの OS の 5 ジョブを再利用可能なワークフローに定義し、ci.yml から ol8、ol9、ol10 ごとに呼び出します。OS の間は今と同じく独立します。Windows の 5 ジョブは ci.yml に直接書きます。
+
+### 経緯
+
+| 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
+| --- | --- | --- | --- | --- |
+| 2026-12-18 12:43 | [Q-015](261217-ci-windows-job-limit-discussion.md#q-015-linux-の-3-つの-os-のジョブの定義の仕方) | A: 再利用可能なワークフロー | なし | 新規に決定 |
