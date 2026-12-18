@@ -985,8 +985,10 @@ jobs:
         uses: actions/checkout@v7
         with:
           submodules: false
-          sparse-checkout: |
-            framework/testfw/bin_internal
+
+      # cobertura_merge.py は framework/testfw (サブモジュール) にあるため、testfw だけを取得する。
+      - name: Checkout testfw submodule
+        run: git submodule update --init --depth 1 -- framework/testfw
 
       - name: Download Linux OL8 test results
         uses: actions/download-artifact@v8
