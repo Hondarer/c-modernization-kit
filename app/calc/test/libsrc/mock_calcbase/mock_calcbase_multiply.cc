@@ -5,9 +5,9 @@ MOCK_WEAK_IMPL(int, calcbase_multiply, int a, int b, int *result)
 {
     int mock_ret = 0;
 
-    if (_mock_calcbase != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_calcbase); mock_call)
     {
-        mock_ret = _mock_calcbase->calcbase_multiply(a, b, result);
+        mock_ret = mock_call->calcbase_multiply(a, b, result);
     }
 
     if (getTraceLevel() > TRACE_NONE)

@@ -5,9 +5,9 @@ MOCK_WEAK_IMPL(int, calc_handler, calc_kind kind, int a, int b, int *result)
 {
     int mock_ret = 0;
 
-    if (_mock_calc != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_calc); mock_call)
     {
-        mock_ret = _mock_calc->calc_handler(kind, a, b, result);
+        mock_ret = mock_call->calc_handler(kind, a, b, result);
     }
 
     if (getTraceLevel() > TRACE_NONE)
