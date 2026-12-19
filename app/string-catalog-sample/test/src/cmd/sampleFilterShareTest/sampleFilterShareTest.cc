@@ -1,170 +1,4 @@
-#include <testfw.h>
-#include <mock_cplat.h>
-
-#include "sampleFilterTestSupport.h"
-
-#include "gen/sample_worker_trace.h"
-#include "sample_filter_share.h"
-#include "sample_filter_share_region.h"
-
-#include <cplat/base/result.h>
-#include <cplat/crt/path.h>
-#include <cplat/crt/stdio.h>
-#include <cplat/runtime/process.h>
-#include <cplat/sync/sync.h>
-#include <cplat/trace/tracer.h>
-
-#include <atomic>
-#include <cstdint>
-#include <cstdio>
-#include <cstring>
-#include <string>
-
-using namespace sample_filter_test;
-using testing::DoAll;
-using testing::Invoke;
-using testing::NiceMock;
-using testing::Return;
-
-class sampleFilterShareTest : public Test
-{
-  protected:
-    // [サブ手順 名前=sampleFilterShareTest.SetUp]
-    void SetUp() override
-    {
-        char temp_dir[PLATFORM_PATH_SIZE];
-        const TestInfo *info = UnitTest::GetInstance()->current_test_info();
-
-        // [状態確認] - cplat_path_get_temp_dir() の戻り値が CPLAT_OK であること。
-        ASSERT_EQ(CPLAT_OK, cplat_path_get_temp_dir(temp_dir, sizeof(temp_dir), nullptr));
-        path_ = std::string(temp_dir) + "/sampleFilterShareTest_" + std::to_string(cplat_process_get_pid()) + "_" +
-                info->name() + ".share";
-        lock_path_ = path_ + ".lock";
-        (void)std::remove(path_.c_str());
-        (void)std::remove(lock_path_.c_str());
-
-        // [状態確認] - sample_filter_share_lock_create() の戻り値が SAMPLE_FILTER_SHARE_REGION_OK であること。
-        ASSERT_EQ(SAMPLE_FILTER_SHARE_REGION_OK, sample_filter_share_lock_create(path_.c_str(), &lock_));
-        // [状態確認] - cplat_string_catalog_filter_get_catalog_id() の戻り値が CPLAT_OK であること。
-        ASSERT_EQ(CPLAT_OK, cplat_string_catalog_filter_get_catalog_id(sample_worker_trace_catalog(), &catalog_id_));
-        // [サブ手順参照 名前=sampleFilterShareTest.open_handles]
-        open_handles();
-    }
-    // [サブ手順終了]
-
-    // [サブ手順 名前=sampleFilterShareTest.TearDown]
-    void TearDown() override
-    {
-        close_handles();
-        sample_filter_share_lock_dispose(&lock_);
-        (void)std::remove(path_.c_str());
-        (void)std::remove(lock_path_.c_str());
-    }
-    // [サブ手順終了]
-
-    /** 書き込み側と読み取り側のハンドルで共有ファイルを開き、読み取り側の共有メモリをスロットへ結び付けます。 */
-    // [サブ手順 名前=sampleFilterShareTest.open_handles]
-    void open_handles()
-    {
-        // [状態確認] - 書き込み側の sample_filter_share_open() の戻り値が CPLAT_OK であること。
-        ASSERT_EQ(CPLAT_OK, sample_filter_share_open(path_.c_str(), lock_, kLineCapacity, kLineSize, &writer_));
-        // [状態確認] - 読み取り側の sample_filter_share_open() の戻り値が CPLAT_OK であること。
-        ASSERT_EQ(CPLAT_OK, sample_filter_share_open(path_.c_str(), lock_, kLineCapacity, kLineSize, &reader_));
-        // [状態確認] - sample_worker_trace_create_filter() の戻り値が CPLAT_OK であること。
-        ASSERT_EQ(CPLAT_OK, sample_worker_trace_create_filter(nullptr, kLineCapacity, kLineSize, &slot_));
-
-        /* 読み取り側の共有メモリを、書き込み側の排他とともにスロットへ結び付け、別プロセスの読み取り側に見立てる */
-        source_ = sample_filter_share_get_source(reader_, &source_size_);
-        // [状態確認] - sample_filter_share_get_source() の戻り値が nullptr 以外であること。
-        ASSERT_NE(nullptr, source_);
-        // [状態確認] - sample_filter_share_get_source_lock() の戻り値が CPLAT_OK であること。
-        ASSERT_EQ(CPLAT_OK, sample_filter_share_get_source_lock(reader_, &source_lock_));
-        // [状態確認] - cplat_string_catalog_filter_slot_attach_source() の戻り値が CPLAT_OK であること。
-        ASSERT_EQ(CPLAT_OK,
-                  cplat_string_catalog_filter_slot_attach_source(slot_, source_, source_size_, &source_lock_));
-    }
-    // [サブ手順終了]
-
-    /** スロットと、書き込み側と読み取り側のハンドルを閉じます。排他は閉じません。 */
-    void close_handles()
-    {
-        (void)cplat_string_catalog_filter_slot_attach_source(slot_, nullptr, 0U, nullptr);
-        cplat_string_catalog_filter_slot_dispose(&slot_);
-        sample_filter_share_close(&reader_);
-        sample_filter_share_close(&writer_);
-        source_ = nullptr;
-        source_size_ = 0U;
-    }
-
-    /**
-     *  @brief          共有ファイルの一部を、メモリ マップを経由せずに直接書き換えます。
-     *
-     *  close_handles() でハンドルを閉じてから呼び出します。
-     *  異常終了などで壊れた内容がファイルに残った状態を作り、open_handles() で再起動したプロセスに見立てて開き直します。
-     */
-    // [サブ手順 名前=sampleFilterShareTest.rewrite_file]
-    void rewrite_file(const std::size_t offset, const void *data, const std::size_t size)
-    {
-        FILE *file = cplat_fopen(path_.c_str(), "r+b", nullptr);
-        ASSERT_NE(nullptr, file); // [状態確認] - cplat_fopen() の戻り値が nullptr 以外であること。
-        const bool written =
-            (std::fseek(file, static_cast<long>(offset), SEEK_SET) == 0) && (std::fwrite(data, 1U, size, file) == size);
-        (void)std::fclose(file);
-        ASSERT_TRUE(written); // [状態確認] - written が true であること。
-    }
-    // [サブ手順終了]
-
-    cplat_string_catalog_filter_state state_of(const int string_key)
-    {
-        cplat_string_catalog_filter_state state = CPLAT_STRING_CATALOG_FILTER_STATE_NEVER_MATCH;
-
-        (void)cplat_string_catalog_filter_slot_test(slot_, string_key, &state);
-        return state;
-    }
-
-    /** 判定付きで JOB_FAILED を組み立てます。トレース出力と同じく、組み立ての前に公開内容を取り込みます。 */
-    int format_job_failed(int *matched_out)
-    {
-        char dest[CPLAT_STRING_CATALOG_TEXT_SIZE];
-
-        return cplat_string_catalog_filter_slot_format(slot_, dest, sizeof(dest), matched_out,
-                                                       SAMPLE_WORKER_TRACE_KEY_JOB_FAILED, (uint64_t)1, (int)5,
-                                                       SAMPLE_FILTER_TEST_CONTEXT_ARGS(1));
-    }
-
-    uint64_t published_revision()
-    {
-        cplat_string_catalog_filter_source_info info;
-
-        if (cplat_string_catalog_filter_source_get_info(source_, source_size_, &info) != CPLAT_OK)
-        {
-            return UINT64_MAX;
-        }
-        return info.published_revision;
-    }
-
-    uint64_t taken_revision()
-    {
-        cplat_string_catalog_filter_source_status status;
-
-        if (cplat_string_catalog_filter_slot_get_source_status(slot_, &status) != CPLAT_OK)
-        {
-            return UINT64_MAX;
-        }
-        return status.taken_revision;
-    }
-
-    std::string path_;
-    std::string lock_path_;
-    uint64_t catalog_id_ = 0U;
-    sample_filter_share_lock *lock_ = nullptr;
-    sample_filter_share *writer_ = nullptr;
-    sample_filter_share *reader_ = nullptr;
-    cplat_string_catalog_filter_slot *slot_ = nullptr;
-    const void *source_ = nullptr;
-    size_t source_size_ = 0U;
-    cplat_string_catalog_filter_source_lock source_lock_ = {nullptr, nullptr, nullptr};
-};
+#include "../sampleFilterShareTest.h"
 
 // 未公開の共有メモリからは何も取り込まないことの確認
 // [サブ手順参照 名前=sampleFilterShareTest.SetUp]
@@ -466,122 +300,6 @@ TEST_F(sampleFilterShareTest, concurrent_publish_and_format_converge)
 }
 // [サブ手順参照 名前=sampleFilterShareTest.TearDown]
 
-// 既存の領域が必要な大きさに満たない場合は、作り直さずに開くことを拒否することの確認
-// [サブ手順参照 名前=sampleFilterShareTest.SetUp]
-TEST_F(sampleFilterShareTest, open_rejects_existing_region_too_small)
-{
-    // Arrange
-    sample_filter_share *other = nullptr;
-
-    // Pre-Assert
-
-    // Act
-    int actual_ret = sample_filter_share_open(
-        path_.c_str(), lock_, kLineCapacity, kLineSize + 8U,
-        &other); // [手順] - 行幅を広げて、既存の領域より大きな大きさを指定して sample_filter_share_open() を呼び出す。
-
-    // Assert
-    // [確認_異常系] - sample_filter_share_open() の戻り値が CPLAT_ERR_CORRUPT_DESCRIPTOR であること。(大きさが足りない領域を拒否したことの確認)
-    EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, actual_ret);
-    EXPECT_EQ(nullptr, other); // [確認_異常系] - other が nullptr であること。(ハンドルを返さないことの確認)
-}
-// [サブ手順参照 名前=sampleFilterShareTest.TearDown]
-
-// 既存の領域が必要な大きさより大きい場合は受け付け、先頭の必要な大きさだけを使うことの確認
-// [サブ手順参照 名前=sampleFilterShareTest.SetUp]
-TEST_F(sampleFilterShareTest, open_accepts_existing_region_larger_than_required)
-{
-    // Arrange
-    sample_filter_share *other = nullptr;
-    size_t actual_source_size = 0U;
-
-    // Pre-Assert
-
-    // Act
-    int actual_ret = sample_filter_share_open(
-        path_.c_str(), lock_, kLineCapacity, kLineSize - 8U,
-        &other); // [手順] - 行幅を狭めて、既存の領域より小さな大きさを指定して sample_filter_share_open() を呼び出す。
-    const void *actual_source = sample_filter_share_get_source(other, &actual_source_size);
-
-    // Assert
-    // [確認_正常系] - sample_filter_share_open() の戻り値が CPLAT_OK であること。(大きい領域を受け付けたことの確認)
-    EXPECT_EQ(CPLAT_OK, actual_ret);
-    // [確認_正常系] - sample_filter_share_get_source() の戻り値が nullptr 以外であること。
-    EXPECT_NE(nullptr, actual_source);
-    // [確認_正常系] - actual_source_size が CPLAT_STRING_CATALOG_FILTER_SOURCE_SIZE(kLineCapacity, kLineSize - 8U) と一致すること。(必要な大きさだけをソース領域として使ったことの確認)
-    EXPECT_EQ((size_t)CPLAT_STRING_CATALOG_FILTER_SOURCE_SIZE(kLineCapacity, kLineSize - 8U), actual_source_size);
-
-    sample_filter_share_close(&other);
-}
-// [サブ手順参照 名前=sampleFilterShareTest.TearDown]
-
-// 別に作成した排他 (別プロセスに見立てる) が保持している間は、待ち時間のうちに取得できないことの確認
-// [サブ手順参照 名前=sampleFilterShareTest.SetUp]
-TEST_F(sampleFilterShareTest, lock_held_by_another_handle_times_out)
-{
-    // Arrange
-    sample_filter_share_lock *another = nullptr;
-    // [状態] - 同じパスで別の排他を作成する。
-    // [状態確認] - sample_filter_share_lock_create() の戻り値が SAMPLE_FILTER_SHARE_REGION_OK であること。
-    ASSERT_EQ(SAMPLE_FILTER_SHARE_REGION_OK, sample_filter_share_lock_create(path_.c_str(), &another));
-    // [状態] - 別の排他を保持する。
-    // [状態確認] - sample_filter_share_lock_acquire() の戻り値が SAMPLE_FILTER_SHARE_REGION_OK であること。
-    ASSERT_EQ(SAMPLE_FILTER_SHARE_REGION_OK,
-              sample_filter_share_lock_acquire(another, SAMPLE_FILTER_SHARE_WAIT_FOREVER));
-
-    // Pre-Assert
-
-    // Act
-    const sample_filter_share_region_result actual_while_held = sample_filter_share_lock_acquire(
-        lock_, 0); // [手順] - 排他が保持されている間に、待たない指定で sample_filter_share_lock_acquire() を呼び出す。
-    const sample_filter_share_region_result actual_another_release = sample_filter_share_lock_release(
-        another); // [手順] - 別の排他を指定して sample_filter_share_lock_release() を呼び出す。
-    const sample_filter_share_region_result actual_after_release = sample_filter_share_lock_acquire(
-        lock_, 0); // [手順] - 排他が解放された後に、待たない指定で sample_filter_share_lock_acquire() を呼び出す。
-
-    // Assert
-    // [確認_異常系] - 保持されている間の sample_filter_share_lock_acquire() の戻り値が SAMPLE_FILTER_SHARE_REGION_TIMEOUT であること。(保持されている間は取得できないことの確認)
-    EXPECT_EQ(SAMPLE_FILTER_SHARE_REGION_TIMEOUT, actual_while_held);
-    // [確認_正常系] - 解放後の sample_filter_share_lock_acquire() の戻り値が SAMPLE_FILTER_SHARE_REGION_OK であること。
-    EXPECT_EQ(SAMPLE_FILTER_SHARE_REGION_OK, actual_after_release);
-    // [確認_正常系] - 別の排他を解放した sample_filter_share_lock_release() の戻り値が SAMPLE_FILTER_SHARE_REGION_OK であること。
-    EXPECT_EQ(SAMPLE_FILTER_SHARE_REGION_OK, actual_another_release);
-
-    // [確認_正常系] - 自身の排他を解放できること。
-    EXPECT_EQ(SAMPLE_FILTER_SHARE_REGION_OK, sample_filter_share_lock_release(lock_));
-    sample_filter_share_lock_dispose(&another);
-}
-// [サブ手順参照 名前=sampleFilterShareTest.TearDown]
-
-// プロセス間ロック解放失敗を共有領域のオープン結果へ返すことの確認
-// [サブ手順参照 名前=sampleFilterShareTest.SetUp]
-TEST_F(sampleFilterShareTest, open_reports_interprocess_unlock_failure)
-{
-    // Arrange
-    sample_filter_share *share = nullptr;
-
-    // Pre-Assert
-    NiceMock<Mock_cplat> mock;
-    // [Pre-Assert確認_異常系] - cplat_interprocess_lock_unlock() が 1 回呼び出されること。
-    // [Pre-Assert手順] - 実ロックを解放した後に CPLAT_ERR_UNKNOWN を返す。
-    EXPECT_CALL(mock, cplat_interprocess_lock_unlock(_))
-        .WillOnce(DoAll(Invoke(delegate_real_cplat_interprocess_lock_unlock), Return(CPLAT_ERR_UNKNOWN)));
-    // [Pre-Assert確認_正常系] - プロセス間ロック解放失敗後にローカル ロックを 1 回解放すること。
-    // [Pre-Assert手順] - cplat_local_lock_unlock() を通常の実装へ委譲する。
-    EXPECT_CALL(mock, cplat_local_lock_unlock(_)).WillOnce(Invoke(delegate_real_cplat_local_lock_unlock));
-
-    // Act
-    const int actual_ret = sample_filter_share_open(
-        path_.c_str(), lock_, kLineCapacity, kLineSize,
-        &share); // [手順] - プロセス間ロック解放を失敗させて sample_filter_share_open() を呼び出す。
-
-    // Assert
-    // [確認_異常系] - sample_filter_share_open() がロック解放失敗を CPLAT_ERR_UNKNOWN として返すこと。
-    EXPECT_EQ(CPLAT_ERR_UNKNOWN, actual_ret);
-    EXPECT_EQ(nullptr, share); // [確認_異常系] - オープン失敗時に共有領域のハンドルを返さないこと。
-}
-// [サブ手順参照 名前=sampleFilterShareTest.TearDown]
-
 // 別の排他が保持している間の取り込みは待ち時間の上限で諦め、解放後の出力で取り込むことの確認
 // [サブ手順参照 名前=sampleFilterShareTest.SetUp]
 TEST_F(sampleFilterShareTest, take_retries_after_reader_lock_timeout)
@@ -802,5 +520,54 @@ TEST_F(sampleFilterShareTest, file_with_corrupt_header_is_rejected_until_removed
     EXPECT_NE(0, actual_after_recreate);
     // [確認_正常系] - taken_revision() の戻り値が recreated_revision と一致すること。(公開した版番号を取り込み済みとしたことの確認)
     EXPECT_EQ(recreated_revision, taken_revision());
+}
+// [サブ手順参照 名前=sampleFilterShareTest.TearDown]
+
+// 共有領域のサイズ不足を呼び出し元へ通知することの確認
+// [サブ手順参照 名前=sampleFilterShareTest.SetUp]
+TEST_F(sampleFilterShareTest, open_maps_insufficient_size_to_corrupt_descriptor)
+{
+    // Arrange
+    sample_filter_share *share = nullptr;
+    NiceMock<Mock_cplat> mock;
+
+    // Pre-Assert
+    // [Pre-Assert確認_異常系] - cplat_mmap_get_size() が 1 回呼び出されること。
+    // [Pre-Assert手順] - マップのサイズとして必要なバイト数より 1 小さい値を返す。
+    EXPECT_CALL(mock, cplat_mmap_get_size(_)).WillOnce(Return(source_size_ - 1U));
+
+    // Act
+    // [手順] - 共有領域のサイズが不足する状態で sample_filter_share_open() を呼び出す。
+    const int actual_ret = sample_filter_share_open(path_.c_str(), lock_, kLineCapacity, kLineSize, &share);
+
+    // Assert
+    // [確認_異常系] - sample_filter_share_open() の戻り値が CPLAT_ERR_CORRUPT_DESCRIPTOR であること。
+    EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, actual_ret);
+    EXPECT_EQ(nullptr, share); // [確認_異常系] - ハンドルを返さないこと。
+}
+// [サブ手順参照 名前=sampleFilterShareTest.TearDown]
+
+// 共有領域を開いた後の解錠失敗を呼び出し元へ通知することの確認
+// [サブ手順参照 名前=sampleFilterShareTest.SetUp]
+TEST_F(sampleFilterShareTest, open_discards_handle_on_unlock_failure)
+{
+    // Arrange
+    sample_filter_share *share = nullptr;
+    NiceMock<Mock_cplat> mock;
+
+    // Pre-Assert
+    // [Pre-Assert確認_異常系] - cplat_interprocess_lock_unlock() が 1 回呼び出されること。
+    // [Pre-Assert手順] - 実ロックを解放した後に CPLAT_ERR_UNKNOWN を返す。
+    EXPECT_CALL(mock, cplat_interprocess_lock_unlock(_))
+        .WillOnce(DoAll(Invoke(delegate_real_cplat_interprocess_lock_unlock), Return(CPLAT_ERR_UNKNOWN)));
+
+    // Act
+    // [手順] - 解錠が失敗する状態で sample_filter_share_open() を呼び出す。
+    const int actual_ret = sample_filter_share_open(path_.c_str(), lock_, kLineCapacity, kLineSize, &share);
+
+    // Assert
+    // [確認_異常系] - sample_filter_share_open() の戻り値が CPLAT_ERR_UNKNOWN であること。
+    EXPECT_EQ(CPLAT_ERR_UNKNOWN, actual_ret);
+    EXPECT_EQ(nullptr, share); // [確認_異常系] - ハンドルを返さないこと。
 }
 // [サブ手順参照 名前=sampleFilterShareTest.TearDown]

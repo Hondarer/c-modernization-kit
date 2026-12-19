@@ -1,0 +1,8 @@
+TEST_SRCS := $(MYAPP_DIR)/prod/src/cmd/string-catalog-filter-sample/sample_filter_warning.c
+ADD_SRCS := $(MYAPP_DIR)/prod/src/cmd/string-catalog-filter-sample/gen/sample_worker_trace.c
+
+INCDIR += \
+	$(MYAPP_DIR)/prod/src/cmd/string-catalog-filter-sample \
+	$(MYAPP_DIR)/prod/src/cmd/string-catalog-filter-sample/gen
+
+LIBS += cplat
