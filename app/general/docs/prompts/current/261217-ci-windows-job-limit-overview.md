@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-19 06:09:11 JST
+最終更新日時: 2026-12-19 10:22:46 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: なし (`261211-ci-windows-job-time` の実施後に CI で判明した事象)
@@ -143,6 +143,7 @@
 | 2026-12-18 17:38 | 4.2 と 4.3 の完了、4.4 の着手 | ol8、ol9、ol10 のイメージのすべてに zstd があることを確かめました。zstd は Dockerfile で明示的には入れておらず、`Development Tools` の `rpm-build` の依存で入ります。kiro-cli による文書の反映 (`github-actions.md`、`fix-ci-warnings` スキル、ワークスペース作業ガイド) をレビューしました。変更をコミットして main へ push し、CI の 1 回目を起動しました |
 | 2026-12-18 21:30 | CI の 1 回目の結果と coverage-merge の修正 | 実行 50258618840 は、ビルドとテストの 20 ジョブと docs が成功しました。最長は Linux ol8 の cplat-lib で 115 分、Windows の最長は porter-others で 83 分でした。coverage-merge は、`cobertura_merge.py` がサブモジュール `framework/testfw` にあるのに、取得をサブモジュールなしの sparse-checkout にしていたため失敗しました。testfw だけを取得するように直し、同じ実行の成果物で合成が動くことをローカルで確かめました。`docs-warns` の警告は cplat 便利マクロの案件の変更が原因のため、その案件で扱います。github-pages の 1 GB 超の注釈は前回の実行にもありました |
 | 2026-12-19 06:09 | CI の 2 回目の結果と 3 回目の起動 | 実行 50295630919 (ルート 2d78a022) は 25 ジョブすべてが成功しました。最長は Linux ol8 の cplat-lib で 138 分、Windows の最長は porter-others で 106 分でした。coverage-merge は 4 つの OS の合成結果 (`linux-ol8-coverage.xml` ほか) を作りました。注釈は github-pages の 1 GB 超 (前回からある) と `docs-warns` (cplat 便利マクロの案件で扱う) だけです。このコミットで 3 回目を起動しました |
+| 2026-12-19 10:22 | CI の 3 回目の結果と 4 回目の起動 | 実行 50388903499 (ルート ada8af4d、約 4 時間) は、25 ジョブのうち windows-cplat-test だけが失敗しました。`ipcClientTest` の一括実行が最初のテスト (`ClientOpenClientAllocationFailure`) で止まり、323 秒で打ち切られました (`TESTFW_TEST_TIMEOUT_SEC=300`)。これは、サーバーの稼働中に `NiceMock<Mock_cplat>` を作るテストの既知の競合で、testfw の mock の後片付けの競合の案件 (LADR-005) で扱います。CI の分割による失敗ではありません。所要時間は、Linux の最長が ol8 の cplat-lib で 111 分、Windows の最長が porter-others で 133 分で、すべて 240 分以下でした。注釈は、上の失敗のほかに、ol10 の script と cplat-lib、ol8 の cplat-test のサブモジュールの取得の接続の打ち切り (再試行で成功) と、`docs-warns` (cplat 便利マクロの案件で扱う) です。失敗したジョブは再実行せず、このコミットで 4 回目を起動して全ジョブの成功を確かめます |
 
 ## 反映と検証の記録
 
