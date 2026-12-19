@@ -312,9 +312,9 @@ WEAK_ATR int add(int a, int b, int *result)
     int mock_ret = 0;
 
     // モック インスタンスが存在する場合はモックを呼び出す
-    if (_mock_examplebase != nullptr)
+    if (auto mock_call = TESTFW_MOCK_ACQUIRE(_mock_examplebase); mock_call)
     {
-        mock_ret = _mock_examplebase->add(a, b, result);
+        mock_ret = mock_call->add(a, b, result);
     }
 
     // トレース出力 (デバッグ用)
@@ -339,7 +339,7 @@ WEAK_ATR int add(int a, int b, int *result)
 
 - **WEAK_ATR 属性**: リンク時に弱いシンボルとして扱われ、実装がない場合にモック関数が使用されます。
 - **C 言語関数**: `extern "C"` は不要です (`.cc` ファイルでも関数名が C++ のマングル名になりません)。
-- **モック インスタンス チェック**: `_mock_examplebase != nullptr` でモックの有無を確認します。
+- **モック インスタンスの確認**: `TESTFW_MOCK_ACQUIRE(_mock_examplebase)` のガードでモックの有無を確認し、then 部では `mock_call->` を経由して呼び出します。ガードの役割と破棄の待ちは [testfw の mock](../../../framework/testfw/docs/how-to-mock.md) の「呼び出し口のガードと破棄の待ち」を参照してください。
 - **トレース機能**: デバッグ時に関数呼び出しを確認できます。
 
 ### モック ライブラリの makefile

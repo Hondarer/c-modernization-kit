@@ -9,6 +9,7 @@ description: 第三者共有ライブラリの公開 API 表から、実関数�
 可変長引数、公開変数、Windows の import 属性を扱う場合は、対応する節も参照してください。
 
 API 表から宣言、`MOCK_METHOD`、real delegate、ラッパー、`ON_CALL` を生成してください。  
+呼び出し口には `TESTFW_MOCK_ACQUIRE` のガードを使用し、詳細は `framework/testfw/docs/how-to-mock.md` の「呼び出し口のガードと破棄の待ち」を参照してください。  
 既定動作は実ライブラリへの委譲とし、解決失敗時は理由を出力して終了してください。  
 利用側は実ライブラリと mock を同時リンクせず、Windows では import 属性を解除してください。  
 mock の `makepart.mk` を作成・変更する場合は、`framework/testfw/docs/how-to-mock.md` の「モック ライブラリのビルド設定」を確認してください。
