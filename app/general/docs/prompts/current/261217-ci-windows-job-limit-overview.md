@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-19 10:22:46 JST
+最終更新日時: 2026-12-19 14:40:08 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: なし (`261211-ci-windows-job-time` の実施後に CI で判明した事象)
@@ -51,14 +51,14 @@
     - ✅ 3.2. 最終仕様 (`261217-ci-windows-job-limit-design.md`) の作成。ツリー全体を前提にする処理、下流のジョブの参照、ツールの導入、同時実行の上限を調べる (kiro-cli に委譲。`--trust-all-tools` で起動)。調査は完了し、判断が要る点を Q-007 から Q-015 で決めた
     - ✅ 3.3. 受入条件と整合性の確認 (LADR-001 から LADR-013 と最終仕様の一致を確認)
     - ✅ 3.4. 最終仕様の承認の受付 (第 2 ゲート)
-- 🔁️ 4. 承認された最終仕様に従った作業の実施
+- ✅ 4. 承認された最終仕様に従った作業の実施
     - ✅ 4.1. ワークフローの変更 (`.github/workflows/ci.yml`、新設の `.github/workflows/linux-build-and-test.yml`、`.github/actions/` の composite action) (kiro-cli に委譲。`--trust-all-tools` で起動)
     - ✅ 4.2. 変更のレビューと静的な確認 (YAML の構文、成果物の名前と待ち合わせの対応、Linux のコンテナーの zstd の有無)
     - ✅ 4.3. 文書への反映 (kiro-cli に委譲。`--trust-all-tools` で起動) (`app/c-modernization-kit/docs/github-actions.md`、`fix-ci-warnings` スキル、ワークスペース作業ガイドの CI の節)
-    - 🔁️ 4.4. CI の 3 回の実行と所要時間の判定 (各ジョブ 240 分以下、注釈と警告の成果物) ← **CURRENT**
-    - ⏸️ 4.5. 受入条件への適合確認
-    - ⏸️ 4.6. 簡易 ADR (`lightadr.md`) の最終確認
-    - ⏸️ 4.7. 残課題一覧 (`backlog.md`) の再構築と整理
+    - ✅ 4.4. CI の 3 回の実行と所要時間の判定 (各ジョブ 240 分以下、注釈と警告の成果物)
+    - ✅ 4.5. 受入条件への適合確認
+    - ✅ 4.6. 簡易 ADR (`lightadr.md`) の最終確認
+    - ✅ 4.7. 残課題一覧 (`backlog.md`) の再構築と整理 (BL-001、BL-002。整理済み)
 - ⏸️ 5. 成果物の承認の受付 (第 3 ゲート)
     - ⏸️ 5.1. 成果物・検証結果・残課題の提示
     - ⏸️ 5.2. 成果物の承認の受付 (第 3 ゲート・終了処理)
@@ -144,6 +144,7 @@
 | 2026-12-18 21:30 | CI の 1 回目の結果と coverage-merge の修正 | 実行 50258618840 は、ビルドとテストの 20 ジョブと docs が成功しました。最長は Linux ol8 の cplat-lib で 115 分、Windows の最長は porter-others で 83 分でした。coverage-merge は、`cobertura_merge.py` がサブモジュール `framework/testfw` にあるのに、取得をサブモジュールなしの sparse-checkout にしていたため失敗しました。testfw だけを取得するように直し、同じ実行の成果物で合成が動くことをローカルで確かめました。`docs-warns` の警告は cplat 便利マクロの案件の変更が原因のため、その案件で扱います。github-pages の 1 GB 超の注釈は前回の実行にもありました |
 | 2026-12-19 06:09 | CI の 2 回目の結果と 3 回目の起動 | 実行 50295630919 (ルート 2d78a022) は 25 ジョブすべてが成功しました。最長は Linux ol8 の cplat-lib で 138 分、Windows の最長は porter-others で 106 分でした。coverage-merge は 4 つの OS の合成結果 (`linux-ol8-coverage.xml` ほか) を作りました。注釈は github-pages の 1 GB 超 (前回からある) と `docs-warns` (cplat 便利マクロの案件で扱う) だけです。このコミットで 3 回目を起動しました |
 | 2026-12-19 10:22 | CI の 3 回目の結果と 4 回目の起動 | 実行 50388903499 (ルート ada8af4d、約 4 時間) は、25 ジョブのうち windows-cplat-test だけが失敗しました。`ipcClientTest` の一括実行が最初のテスト (`ClientOpenClientAllocationFailure`) で止まり、323 秒で打ち切られました (`TESTFW_TEST_TIMEOUT_SEC=300`)。これは、サーバーの稼働中に `NiceMock<Mock_cplat>` を作るテストの既知の競合で、testfw の mock の後片付けの競合の案件 (LADR-005) で扱います。CI の分割による失敗ではありません。所要時間は、Linux の最長が ol8 の cplat-lib で 111 分、Windows の最長が porter-others で 133 分で、すべて 240 分以下でした。注釈は、上の失敗のほかに、ol10 の script と cplat-lib、ol8 の cplat-test のサブモジュールの取得の接続の打ち切り (再試行で成功) と、`docs-warns` (cplat 便利マクロの案件で扱う) です。失敗したジョブは再実行せず、このコミットで 4 回目を起動して全ジョブの成功を確かめます |
+| 2026-12-19 14:40 | CI の 4 回目の結果、受入条件の確認、残課題の整理 | 実行 50424836787 (ルート cb5071e5) は 25 ジョブすべてが成功し、警告の成果物はありませんでした。最長は Linux の ol9 の cplat-lib で 132 分、Windows の porter-others で 134 分でした。`coverage-merged` は 4 つの OS の合成結果を持ち、受け渡しの成果物は 92 MB から 677 MB でした。変更の後の実行 (50258618840、50295630919、50388903499、50407715594、50424836787) のすべてで各ジョブが 240 分以下で、受入条件を満たしました。50258618840 の coverage-merge の失敗は修正済み、50388903499 の windows-cplat-test の失敗は testfw の mock の後片付けの競合の案件で扱う既知の競合です。簡易 ADR は実装と食い違いがないことを確かめました。毎回出るサブモジュールの取得の打ち切りを残課題 BL-002 として記録し、残課題一覧を整理済みにしました。第 3 ゲートは、一括で進めている案件の完了時にまとめて提示します |
 
 ## 反映と検証の記録
 
