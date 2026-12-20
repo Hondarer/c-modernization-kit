@@ -5,7 +5,7 @@ ADD_SRCS := $(MYAPP_DIR)/prod/src/cmd/string-catalog-filter-sample/sample_filter
 INCDIR += \
 	$(MYAPP_DIR)/prod/src/cmd/string-catalog-filter-sample \
 	$(MYAPP_DIR)/prod/src/cmd/string-catalog-filter-sample/gen \
-	..
+	$(MYAPP_DIR)/test/src/cmd
 
 LIBS += mock_libc mock_cplat
 
