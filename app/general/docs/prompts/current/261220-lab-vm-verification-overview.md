@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-20 17:29:26 JST
+最終更新日時: 2026-12-20 17:49:42 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53TUGH5Ji1XgS4Kgsn6
 稼働 OS: Linux (WSL)
 上流文書: `261211-remaining-backlog-plan-design.md` (推進計画)、`261203-past-backlog-inventory-backlog.md`、`../../../../cplat/docs/prompts/current/261130-cplat-account-session-backlog.md`、`../../../../cplat/docs/prompts/current/261205-systemd-live-verification-backlog.md`、`../../../../cplat/docs/prompts/current/261201-clock-time-types-followup-backlog.md`、`../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`、`../../../../cplat/docs/prompts/current/261220-cplat-timing-test-flakes-backlog.md`、`../../../../porter/docs/prompts/current/261203-past-backlog-inventory-backlog.md`、`../../../../porter/docs/prompts/current/261219-porter-service-reorganization-overview.md`、`../../../../../framework/testfw/docs/prompts/current/261211-testfw-signature-memory-backlog.md` (削除あり)
@@ -15,7 +15,7 @@
 
 検討 ID: 261220-lab-vm-verification
 
-検討用 Markdown の版: 3
+検討用 Markdown の版: 4
 
 状態: 検討中
 
@@ -28,9 +28,11 @@
     - ✅ 1.2. 版 1 の回答 (Q-001 から Q-015) の受付と記録、回答検証、簡易 ADR (`261220-lab-vm-verification-lightadr.md`) の LADR-001 から LADR-013 の作成、追加の確認項目 ([Q-016](261220-lab-vm-verification-discussion.md#q-016-save-vm-と復元を休止の確認に使う場合の合否の基準) から [Q-018](261220-lab-vm-verification-discussion.md#q-018-q-001-の-b-で加えた項目の実施の位置)) の作成 (版 2)。Q-017 は対話の回答で解決済み
     - ✅ 1.3. 版 2 の回答 (Q-016、Q-018、Q-019 から Q-021) の受付と記録 (いずれも推奨の A。Q-016 と Q-021 は補足あり)
     - ✅ 1.4. 版 2 の回答検証、簡易 ADR への反映 (LADR-010、LADR-013 の補足、LADR-014 の新設)、対話の指示 2 件の記録 (Q-005 と Q-006 の History、LADR-004 と LADR-005 の変更)、WBS の見直し (G8 を 4.8 に追加)。対策元の資料の照合で見つかった未決の点を、追加の確認項目 ([Q-022](261220-lab-vm-verification-discussion.md#q-022-手順書の新設と追記) から [Q-027](261220-lab-vm-verification-discussion.md#q-027-porter-の再編の-ac-21-の追加の確認の時期と版)) として作成 (版 3)
-    - 🔁️ 1.5. 対策元の文書の更新 (Q-015 の回答に従う)。対策元の残課題一覧の状態、下流文書、継続作業の経緯は更新済み。推進計画の簡易 ADR (LADR-012 の操作の方法の変更、P14 と P15 と P17 の一部をこの案件で扱う構成の変更) と、長いパスの案件の簡易 ADR (段階 11 の検証機の変更) への記録は未実施
-    - 🔁️ 1.6. 版 3 の回答 (Q-022 から Q-027) の受付と記録 ← **CURRENT**
-    - ⏸️ 1.7. 版 3 の回答検証、簡易 ADR への反映、WBS の見直し
+    - 🔁️ 1.5. 対策元の文書の更新 (Q-015 の回答に従う)。対策元の残課題一覧の状態、下流文書、継続作業の経緯は更新済み。推進計画の簡易 ADR (LADR-012 の操作の方法の変更、P14 と P15 と P17 の一部をこの案件で扱う構成の変更、P15 の作業の種類「手順書の作成」を手順書なしに変えること (Q-022)) と、長いパスの案件の簡易 ADR (段階 11 の検証機の変更) への記録、systemd の実機確認の残課題一覧の BL-003 と BL-004 の継続作業の経緯への、手順書を作らない旨の記録 (Q-022) は未実施
+    - ✅ 1.6. 版 3 の回答 (Q-022 から Q-027) の受付と記録 (Q-022 は D、Q-023 は C、Q-024 から Q-027 は推奨の A)
+    - ✅ 1.7. 版 3 の回答検証、簡易 ADR への反映 (LADR-002、LADR-011、LADR-013、LADR-014 の変更と補足、LADR-015 から LADR-017 の新設)、WBS の見直し (4.4 に BL-013 の修正、4.8 の環境、4.10 の追加)。回答から一意に決まらない点を、追加の確認項目 ([Q-028](261220-lab-vm-verification-discussion.md#q-028-既存の手順書の結果の記録への記載) と [Q-029](261220-lab-vm-verification-discussion.md#q-029-棚卸しの-bl-013-で原因が特定できない場合の扱い)) として作成 (版 4)
+    - 🔁️ 1.8. 版 4 の回答 (Q-028、Q-029) の受付と記録 ← **CURRENT**
+    - ⏸️ 1.9. 版 4 の回答検証、簡易 ADR への反映、WBS の見直し
 - ⏸️ 2. 前提合意と残懸念の解消 (第 1 ゲート: 自動通過)
     - ⏸️ 2.1. 全論点の未解決事項・質問の解消確認
     - ⏸️ 2.2. 方針確定・簡易 ADR 一致確認・合意版記録
@@ -42,25 +44,26 @@
     - ⏸️ 4.1. G0: 検証機の準備 (作成物の一覧の作成、ソースの送付、ビルド環境の導入とビルド (cmk-lab3 は Build Tools の導入を含む)、検証用のユーザー、基準のチェックポイント)。事前準備として着手済み (環境だけ。「反映と検証の記録」を参照)
     - ⏸️ 4.2. G1: testfw の BL-003 (最初の実行での Firewall の確認画面) と BL-002 (管理者が追加した除外範囲)
     - ⏸️ 4.3. G2: 長いパスの段階 11 (P04。porter の行は段階 8 の後)
-    - ⏸️ 4.4. G3: Windows の管理者権限 (P15 の Windows の項目: F01 の BL-002 の W0 と W14、F06 の BL-004、F07 の BL-007、BL-010、BL-013、BL-014)
+    - ⏸️ 4.4. G3: Windows の管理者権限 (P15 の Windows の項目: F01 の BL-002 の W0 と W14、F06 の BL-004、F07 の BL-007、BL-010、BL-013、BL-014)。BL-013 は、原因が特定できた場合に cplat のコンソールの修正を試みる (LADR-015。修正の方法は、原因が分かった時点で中断してユーザーに確かめる)
     - ⏸️ 4.5. G4: Linux のセッションとサスペンド (P15 の Linux の項目、F06 の BL-003、F06 の BL-002 の S2 の systemd 252 での観察)
     - ⏸️ 4.6. G5: 時計の休止 (F02 の BL-001)
     - ⏸️ 4.7. G6: 複数のホスト (F10 の BL-005)
-    - ⏸️ 4.8. G8: porter の 2 件 (F10 の BL-001 の相互接続試験のスクリプトの Windows での実行、F07 の BL-003 の負荷下での停止の時間の測定)。G6 の後に、ほかの重い作業と重ねずに行う
+    - ⏸️ 4.8. G8: porter の 2 件 (F10 の BL-001 の相互接続試験のスクリプトの実行 (Windows のホストと WSL、元の 12 組み合わせ)、F07 の BL-003 の負荷下での停止の時間の測定)。G6 の後に、ほかの重い作業と重ねずに行う
     - ⏸️ 4.9. G7: cplat の全体テスト (時間判定のテストの不安定の BL-001)。ほかの重い作業がない時間帯に行う
-    - ⏸️ 4.10. 結果の記録先への反映 (Q-015 の回答に従う) と、見つかった不具合の所管の案件の残課題への記録
-    - ⏸️ 4.11. 検証環境の維持の確認 (作成物と削除に要る情報が、リポジトリの外の一覧に記録されていることの確認。削除は、ユーザーが時期を決めた時点で一覧に基づいて行い、報告する)
-    - ⏸️ 4.12. 簡易 ADR (`lightadr.md`) の最終確認
-    - ⏸️ 4.13. 残課題一覧 (`261220-lab-vm-verification-backlog.md`) の再構築と整理
+    - ⏸️ 4.10. porter の再編の AC-21 の追加の確認 (porter の再編のフェーズ 1 のコミットの後に送り直し、cmk-lab1 と cmk-lab3 の 2 台間で行う。G8 までにコミットされなければ、検証機を維持している間に行う)
+    - ⏸️ 4.11. 結果の記録先への反映 (Q-015、Q-022 の回答に従う) と、見つかった不具合の所管の案件の残課題への記録
+    - ⏸️ 4.12. 検証環境の維持の確認 (作成物と削除に要る情報が、リポジトリの外の一覧に記録されていることの確認。削除は、ユーザーが時期を決めた時点で一覧に基づいて行い、報告する)
+    - ⏸️ 4.13. 簡易 ADR (`lightadr.md`) の最終確認
+    - ⏸️ 4.14. 残課題一覧 (`261220-lab-vm-verification-backlog.md`) の再構築と整理
 - ⏸️ 5. 成果物の承認の受付 (第 3 ゲート)
     - ⏸️ 5.1. 成果物・検証結果・残課題の提示 (`Save-VM` と復元の結果を対話でも報告する)
     - ⏸️ 5.2. 成果物の承認の受付 (第 3 ゲート・終了処理)
 
 ## 対象と参照資料
 
-対象成果物: 検証機での確認の実施と、その結果の記録 (対策元の残課題一覧、進行中の各案件の全体管理文書、手順書の「結果の記録」。記録先は Q-015 で決めます)。検証機の中の準備 (ソースの送付、ビルド、ユーザー、チェックポイント) を含みます。
+対象成果物: 検証機での確認の実施と、その手順と結果の記録 (この案件の文書、対策元の残課題一覧、進行中の各案件の全体管理文書。`app/cplat/docs/` の手順書は新設も追記もしません。既存の手順書の「結果の記録」への記載は Q-028 で確認中)。検証機の中の準備 (ソースの送付、ビルド、ユーザー、チェックポイント) と、棚卸しの BL-013 で原因が特定できた場合の cplat のコンソールの修正 (LADR-015) を含みます。
 
-今回の対象範囲: ユーザーが Hyper-V に用意した 4 台の検証機 (Linux 2 台、Windows 2 台) で、複数のホストや実際の OS の環境が要る残件を消化するための、項目の選定、順序、受入の解釈、準備、結果の記録。この案件は製品のコードを変えません。確認で見つかった製品の不具合は、所管の案件の残課題に送ります。
+今回の対象範囲: ユーザーが Hyper-V に用意した 4 台の検証機 (Linux 2 台、Windows 2 台) で、複数のホストや実際の OS の環境が要る残件を消化するための、項目の選定、順序、受入の解釈、準備、結果の記録。この案件は、棚卸しの BL-013 の修正を除き、製品のコードを変えません。確認で見つかったほかの製品の不具合は、所管の案件の残課題に送ります。
 
 書き込み可能な検討文書: この文書、検討用 Markdown (`261220-lab-vm-verification-discussion.md`)、簡易 ADR (`261220-lab-vm-verification-lightadr.md`)、残課題一覧 (`261220-lab-vm-verification-backlog.md`、必要時・対策元過去分を含む)
 
@@ -84,11 +87,11 @@
 | 観点 | 状態 | 根拠・関連 Q |
 | --- | --- | --- |
 | 目的・利用者 | 確認済み | [Q-001](261220-lab-vm-verification-discussion.md#q-001-検証機で前倒しして消化する推進計画の案件の範囲)、[Q-015](261220-lab-vm-verification-discussion.md#q-015-結果の記録先と案件の構成) |
-| 範囲・境界 | 確認済み | [Q-001](261220-lab-vm-verification-discussion.md#q-001-検証機で前倒しして消化する推進計画の案件の範囲)、[Q-009](261220-lab-vm-verification-discussion.md#q-009-ドメインのアカウントの確認-p3-の扱い)、[Q-011](261220-lab-vm-verification-discussion.md#q-011-時計の休止の確認の範囲) |
+| 範囲・境界 | 未解決 | [Q-001](261220-lab-vm-verification-discussion.md#q-001-検証機で前倒しして消化する推進計画の案件の範囲)、[Q-009](261220-lab-vm-verification-discussion.md#q-009-ドメインのアカウントの確認-p3-の扱い)、[Q-011](261220-lab-vm-verification-discussion.md#q-011-時計の休止の確認の範囲)、[Q-022](261220-lab-vm-verification-discussion.md#q-022-手順書の新設と追記)、[Q-023](261220-lab-vm-verification-discussion.md#q-023-棚卸しの-bl-013-の確認の目標) (BL-013 の修正の例外。回答済みで、原因が特定できない場合の扱いが未解決) は解決済みまたは回答済み。[Q-028](261220-lab-vm-verification-discussion.md#q-028-既存の手順書の結果の記録への記載) (既存の手順書の「結果の記録」を変えるか) が未回答 |
 | 入力・根拠 | 確認済み | [Q-004](261220-lab-vm-verification-discussion.md#q-004-検証機へ送るソースの版)、[Q-005](261220-lab-vm-verification-discussion.md#q-005-ビルドの置き場所)、[Q-017](261220-lab-vm-verification-discussion.md#q-017-評価版の検証機への-build-tools-の導入) |
-| 整合性・依存関係 | 確認済み | [Q-003](261220-lab-vm-verification-discussion.md#q-003-検証機の操作の方法)、[Q-008](261220-lab-vm-verification-discussion.md#q-008-長いパスの段階-11-の検証機)、[Q-012](261220-lab-vm-verification-discussion.md#q-012-porter-の-ac-21-の-2-台間の確認の環境)、[Q-015](261220-lab-vm-verification-discussion.md#q-015-結果の記録先と案件の構成)。推進計画と長いパスの案件の簡易 ADR への記録は作業 WBS の 1.5 で行う |
-| 実現性・例外 | 未解決 | [Q-005](261220-lab-vm-verification-discussion.md#q-005-ビルドの置き場所) (対話の指示による持ち込みの許容を含む)、[Q-006](261220-lab-vm-verification-discussion.md#q-006-チェックポイントの運用) (対話の指示による検証機の維持を含む)、[Q-007](261220-lab-vm-verification-discussion.md#q-007-uac-の確認画面の扱い)、[Q-010](261220-lab-vm-verification-discussion.md#q-010-ゲストの中の休止の扱い)、[Q-014](261220-lab-vm-verification-discussion.md#q-014-実施の順序)、[Q-017](261220-lab-vm-verification-discussion.md#q-017-評価版の検証機への-build-tools-の導入)、[Q-018](261220-lab-vm-verification-discussion.md#q-018-q-001-の-b-で加えた項目の実施の位置)、[Q-019](261220-lab-vm-verification-discussion.md#q-019-停止の時間の測定を仮想-nic-で完了とするか)、[Q-021](261220-lab-vm-verification-discussion.md#q-021-停止の時間の測定を常設のテストにするか) は解決済み。[Q-024](261220-lab-vm-verification-discussion.md#q-024-相互接続試験のスクリプトを実行する環境) (スクリプトが同じ機械の WSL を要する) と [Q-026](261220-lab-vm-verification-discussion.md#q-026-firewall-の確認画面への応答) が未回答 |
-| 受入条件・検証 | 未解決 | [Q-002](261220-lab-vm-verification-discussion.md#q-002-同じ物理ホストの-vm-を独立したホストとみなすか)、[Q-012](261220-lab-vm-verification-discussion.md#q-012-porter-の-ac-21-の-2-台間の確認の環境)、[Q-013](261220-lab-vm-verification-discussion.md#q-013-時間判定の不安定の閉じる条件への算入)、[Q-016](261220-lab-vm-verification-discussion.md#q-016-save-vm-と復元を休止の確認に使う場合の合否の基準)、[Q-020](261220-lab-vm-verification-discussion.md#q-020-停止の時間の合格の基準) は解決済み。[Q-022](261220-lab-vm-verification-discussion.md#q-022-手順書の新設と追記) (結果の記録先の手順書)、[Q-023](261220-lab-vm-verification-discussion.md#q-023-棚卸しの-bl-013-の確認の目標)、[Q-025](261220-lab-vm-verification-discussion.md#q-025-相互接続試験の範囲)、[Q-027](261220-lab-vm-verification-discussion.md#q-027-porter-の再編の-ac-21-の追加の確認の時期と版) (AC-21 の追加の確認の時期と版) が未回答 |
+| 整合性・依存関係 | 未解決 | [Q-003](261220-lab-vm-verification-discussion.md#q-003-検証機の操作の方法)、[Q-008](261220-lab-vm-verification-discussion.md#q-008-長いパスの段階-11-の検証機)、[Q-012](261220-lab-vm-verification-discussion.md#q-012-porter-の-ac-21-の-2-台間の確認の環境)、[Q-015](261220-lab-vm-verification-discussion.md#q-015-結果の記録先と案件の構成)。推進計画と長いパスの案件の簡易 ADR への記録は作業 WBS の 1.5 で行う。[Q-022](261220-lab-vm-verification-discussion.md#q-022-手順書の新設と追記) の回答と [Q-015](261220-lab-vm-verification-discussion.md#q-015-結果の記録先と案件の構成) の回答 (結果を手順書の「結果の記録」に書く) の食い違いを [Q-028](261220-lab-vm-verification-discussion.md#q-028-既存の手順書の結果の記録への記載) で確認中 |
+| 実現性・例外 | 確認済み | [Q-005](261220-lab-vm-verification-discussion.md#q-005-ビルドの置き場所) (対話の指示による持ち込みの許容を含む)、[Q-006](261220-lab-vm-verification-discussion.md#q-006-チェックポイントの運用) (対話の指示による検証機の維持を含む)、[Q-007](261220-lab-vm-verification-discussion.md#q-007-uac-の確認画面の扱い)、[Q-010](261220-lab-vm-verification-discussion.md#q-010-ゲストの中の休止の扱い)、[Q-014](261220-lab-vm-verification-discussion.md#q-014-実施の順序)、[Q-017](261220-lab-vm-verification-discussion.md#q-017-評価版の検証機への-build-tools-の導入)、[Q-018](261220-lab-vm-verification-discussion.md#q-018-q-001-の-b-で加えた項目の実施の位置)、[Q-019](261220-lab-vm-verification-discussion.md#q-019-停止の時間の測定を仮想-nic-で完了とするか)、[Q-021](261220-lab-vm-verification-discussion.md#q-021-停止の時間の測定を常設のテストにするか) は解決済み。[Q-024](261220-lab-vm-verification-discussion.md#q-024-相互接続試験のスクリプトを実行する環境) (Windows のホストと WSL で実行) と [Q-026](261220-lab-vm-verification-discussion.md#q-026-firewall-の確認画面への応答) (確認画面への応答と受信の許可) も解決済み。BL-013 の修正の流れは [Q-023](261220-lab-vm-verification-discussion.md#q-023-棚卸しの-bl-013-の確認の目標) の回答 (LADR-015) |
+| 受入条件・検証 | 未解決 | [Q-002](261220-lab-vm-verification-discussion.md#q-002-同じ物理ホストの-vm-を独立したホストとみなすか)、[Q-012](261220-lab-vm-verification-discussion.md#q-012-porter-の-ac-21-の-2-台間の確認の環境)、[Q-013](261220-lab-vm-verification-discussion.md#q-013-時間判定の不安定の閉じる条件への算入)、[Q-016](261220-lab-vm-verification-discussion.md#q-016-save-vm-と復元を休止の確認に使う場合の合否の基準)、[Q-020](261220-lab-vm-verification-discussion.md#q-020-停止の時間の合格の基準)、[Q-022](261220-lab-vm-verification-discussion.md#q-022-手順書の新設と追記)、[Q-025](261220-lab-vm-verification-discussion.md#q-025-相互接続試験の範囲)、[Q-027](261220-lab-vm-verification-discussion.md#q-027-porter-の再編の-ac-21-の追加の確認の時期と版) は解決済み。[Q-023](261220-lab-vm-verification-discussion.md#q-023-棚卸しの-bl-013-の確認の目標) (原因が特定できない場合の扱い) は未解決で、[Q-029](261220-lab-vm-verification-discussion.md#q-029-棚卸しの-bl-013-で原因が特定できない場合の扱い) が未回答。[Q-028](261220-lab-vm-verification-discussion.md#q-028-既存の手順書の結果の記録への記載) (結果の記録先) が未回答 |
 
 ## 質問一覧
 
@@ -114,13 +117,15 @@
 | [Q-018](261220-lab-vm-verification-discussion.md#q-018-q-001-の-b-で加えた項目の実施の位置) | Q-001 の B で加えた項目の実施の位置 | 解決済み | Q-001、Q-014、Q-024 | [LADR-013](261220-lab-vm-verification-lightadr.md#ladr-013-実施の順序) |
 | [Q-019](261220-lab-vm-verification-discussion.md#q-019-停止の時間の測定を仮想-nic-で完了とするか) | 停止の時間の測定を仮想 NIC で完了とするか | 解決済み | Q-001、Q-002 | [LADR-014](261220-lab-vm-verification-lightadr.md#ladr-014-負荷下での停止の時間の測定) |
 | [Q-020](261220-lab-vm-verification-discussion.md#q-020-停止の時間の合格の基準) | 停止の時間の合格の基準 | 解決済み | Q-019 | [LADR-014](261220-lab-vm-verification-lightadr.md#ladr-014-負荷下での停止の時間の測定) |
-| [Q-021](261220-lab-vm-verification-discussion.md#q-021-停止の時間の測定を常設のテストにするか) | 停止の時間の測定を常設のテストにするか | 解決済み | Q-015、Q-006 | [LADR-014](261220-lab-vm-verification-lightadr.md#ladr-014-負荷下での停止の時間の測定)、[LADR-005](261220-lab-vm-verification-lightadr.md#ladr-005-チェックポイントの運用と検証機の維持) |
-| [Q-022](261220-lab-vm-verification-discussion.md#q-022-手順書の新設と追記) | 手順書の新設と追記 | 未回答 | Q-015 | 未反映 |
-| [Q-023](261220-lab-vm-verification-discussion.md#q-023-棚卸しの-bl-013-の確認の目標) | 棚卸しの BL-013 の確認の目標 | 未回答 | Q-007、Q-015 | 未反映 |
-| [Q-024](261220-lab-vm-verification-discussion.md#q-024-相互接続試験のスクリプトを実行する環境) | 相互接続試験のスクリプトを実行する環境 | 未回答 | Q-001、Q-018、Q-025 | 未反映 |
-| [Q-025](261220-lab-vm-verification-discussion.md#q-025-相互接続試験の範囲) | 相互接続試験の範囲 | 未回答 | Q-024 | 未反映 |
-| [Q-026](261220-lab-vm-verification-discussion.md#q-026-firewall-の確認画面への応答) | Firewall の確認画面への応答 | 未回答 | Q-003、Q-006、Q-014 | 未反映 |
-| [Q-027](261220-lab-vm-verification-discussion.md#q-027-porter-の再編の-ac-21-の追加の確認の時期と版) | porter の再編の AC-21 の追加の確認の時期と版 | 未回答 | Q-004、Q-012、Q-018 | 未反映 |
+| [Q-021](261220-lab-vm-verification-discussion.md#q-021-停止の時間の測定を常設のテストにするか) | 停止の時間の測定を常設のテストにするか | 解決済み | Q-015、Q-006、Q-025 | [LADR-014](261220-lab-vm-verification-lightadr.md#ladr-014-負荷下での停止の時間の測定)、[LADR-005](261220-lab-vm-verification-lightadr.md#ladr-005-チェックポイントの運用と検証機の維持) |
+| [Q-022](261220-lab-vm-verification-discussion.md#q-022-手順書の新設と追記) | 手順書の新設と追記 | 解決済み | Q-015、Q-028 | [LADR-002](261220-lab-vm-verification-lightadr.md#ladr-002-案件の構成と結果の記録先) |
+| [Q-023](261220-lab-vm-verification-discussion.md#q-023-棚卸しの-bl-013-の確認の目標) | 棚卸しの BL-013 の確認の目標 | 未解決 | Q-007、Q-015、Q-029 | [LADR-002](261220-lab-vm-verification-lightadr.md#ladr-002-案件の構成と結果の記録先)、[LADR-015](261220-lab-vm-verification-lightadr.md#ladr-015-棚卸しの-bl-013-の調査と修正) |
+| [Q-024](261220-lab-vm-verification-discussion.md#q-024-相互接続試験のスクリプトを実行する環境) | 相互接続試験のスクリプトを実行する環境 | 解決済み | Q-001、Q-018、Q-025 | [LADR-013](261220-lab-vm-verification-lightadr.md#ladr-013-実施の順序)、[LADR-016](261220-lab-vm-verification-lightadr.md#ladr-016-相互接続試験の環境と範囲) |
+| [Q-025](261220-lab-vm-verification-discussion.md#q-025-相互接続試験の範囲) | 相互接続試験の範囲 | 解決済み | Q-021、Q-024 | [LADR-016](261220-lab-vm-verification-lightadr.md#ladr-016-相互接続試験の環境と範囲)、[LADR-014](261220-lab-vm-verification-lightadr.md#ladr-014-負荷下での停止の時間の測定) |
+| [Q-026](261220-lab-vm-verification-discussion.md#q-026-firewall-の確認画面への応答) | Firewall の確認画面への応答 | 解決済み | Q-003、Q-006、Q-014 | [LADR-017](261220-lab-vm-verification-lightadr.md#ladr-017-firewall-の確認画面への応答) |
+| [Q-027](261220-lab-vm-verification-discussion.md#q-027-porter-の再編の-ac-21-の追加の確認の時期と版) | porter の再編の AC-21 の追加の確認の時期と版 | 解決済み | Q-004、Q-012、Q-018 | [LADR-011](261220-lab-vm-verification-lightadr.md#ladr-011-porter-の-ac-21-の-2-台間の確認の環境)、[LADR-013](261220-lab-vm-verification-lightadr.md#ladr-013-実施の順序) |
+| [Q-028](261220-lab-vm-verification-discussion.md#q-028-既存の手順書の結果の記録への記載) | 既存の手順書の結果の記録への記載 | 未回答 | Q-015、Q-022 | 未反映 |
+| [Q-029](261220-lab-vm-verification-discussion.md#q-029-棚卸しの-bl-013-で原因が特定できない場合の扱い) | 棚卸しの BL-013 で原因が特定できない場合の扱い | 未回答 | Q-023 | 未反映 |
 
 ## 対象成果物と合意版
 
@@ -147,6 +152,7 @@
 | 2026-12-20 17:20 | 版 2 の回答の確認 | 検討用 Markdown で Q-016、Q-018 から Q-021 の回答 (いずれも推奨の A) を確認し、解決済みとして記録。Q-016 の補足 (第 3 ゲートで `Save-VM` の結果を対話でも報告) と Q-021 の補足 (検証機をしばらく維持する可能性) を照合。簡易 ADR の LADR-010 と LADR-013 を補足し、LADR-014 を新設 |
 | 2026-12-20 17:21 | 対話での指示の受領 | 検証機の維持とチェックポイントの作成、作成と削除の情報の永続化 (Q-006 の History、LADR-005 を変更) と、メモリの量のためにビルドが難しい場合の実行ファイルの持ち込みの許容 (Q-005 の History、LADR-004 を補足) を記録 |
 | 2026-12-20 17:29 | 版 3 の提示 | 対策元の資料との照合で、回答から一意に決まらない点が見つかったため、Q-022 から Q-026 と Q-027 を追記 (手順書の新設、棚卸しの BL-013 の目標、相互接続試験の環境と範囲、Firewall の確認画面への応答、porter の再編の AC-21 の追加の確認の時期と版)。第 1 ゲートは、これらの回答の後に判定する |
+| 2026-12-20 17:49 | 版 3 の回答の確認と版 4 の提示 | 検討用 Markdown で Q-022 から Q-027 の回答を確認。Q-022 (D: 手順書を作らず、手順を案件の文書に記録して past に保持) と Q-024 から Q-027 (推奨の A) を解決済みとし、Q-023 (C: この案件で修正を試みる) は原因が特定できない場合の扱いが一意に決まらないため未解決とした。簡易 ADR の LADR-002、LADR-011、LADR-013、LADR-014 を変更・補足し、LADR-015 から LADR-017 を新設。Q-022 と Q-015 の回答の食い違い (既存の手順書の「結果の記録」) と、Q-023 の補足の範囲を確かめる Q-028 と Q-029 を追記 (版 4)。第 1 ゲートは通過せず、これらの回答の後に判定する |
 
 ## 反映と検証の記録
 
