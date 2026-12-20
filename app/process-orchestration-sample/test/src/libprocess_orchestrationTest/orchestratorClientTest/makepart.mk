@@ -1,6 +1,6 @@
 # テスト対象のソース ファイル
 TEST_SRCS := \
-	$(MYAPP_DIR)/prod/libsrc/process_orchestration/orchestrator/orchestrator_client.c
+	$(MYAPP_DIR)/prod/libsrc/process_orchestration/orchestrator_client.c
 
 # 実ライブラリをリンクする。
 # 先頭へ加え、実ライブラリ、mock の順を保つ。
