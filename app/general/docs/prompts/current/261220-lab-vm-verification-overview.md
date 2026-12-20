@@ -172,10 +172,11 @@
 | 2026-12-21 04:49 | G0 の手順 5 と 6 の Linux 分 | cmk-lab1 と cmk-lab2 に、手順書のとおり検証用のユーザー cplatv1 (補助グループ cplatvgrp、パスワードなし) を作った。構成は両台とも 8 CPU、OL9.9 (カーネル 5.14.0-741.37.1)、メモリは cmk-lab1 が 3,863 MB、cmk-lab2 が 4,083 MB、休止の状態は freeze と mem (mem_sleep は s2idle)。Windows の 2 台の分を Windows 側のセッションに頼んだ |
 | 2026-12-21 04:50 | G0 の手順 5 と 6 の Windows 分 | Windows 側のセッションが、cmk-lab3 と cmk-lab4 に手順書のとおり cplatv1 と cplatv2 を作った (4 つとも新規)。ホスト側の構成は 4 台とも第 2 世代、8 CPU、起動時のメモリ 8,192 MB、動的メモリ (最小は Linux が 2,048 MB、Windows が 4,096 MB、最大 16,384 MB)。Windows の 2 台は Windows 11 Enterprise LTSC 評価版 (ビルド 26100.9457) で、`powercfg /a` に使える休止の状態がない。最終仕様の「休止の状態を使えない OS は機材待ちに残す」のとおり、Windows のゲストの中の休止は機材待ちとし、`Save-VM` と復元の観察だけを行う。cmk-lab1 から cmk-lab3 の 02-build-env はユーザーの作成より前の状態のため、復元した場合はユーザーを作り直す。cmk-lab4 の 02-build-env を頼んだ |
 | 2026-12-21 04:51 | G0 の完了 | Windows 側のセッションが cmk-lab4 にチェックポイント 02-build-env を作成した (04:50:49。01-os-installed も残す)。4 台に基準のチェックポイントがそろい、G0 の合格の条件を確認した。cmk-lab2 は、成果物の複製ではなく VM の中でルートの make を行った (実行に要るパッケージを導入済みのため)。G1 に着手する |
+| 2026-12-21 08:26 | G1 の除外範囲 (testfw の BL-002) の確認 | Windows 側のセッションが cmk-lab3 で確かめた。管理者が追加した除外範囲の番号への bind は、127.0.0.1 と 0.0.0.0 のどちらでも成功し、testfw の払い出しも避けなかった。範囲は削除済みで、検証機に残したものはない。結果を testfw の対策元の BL-002 に記録した。cmk-lab3 の作業ツリーをルート c0c00d77 に更新し、porter のビルドは mock_openssl と mock_zlib の不足で 1 回目が失敗したため、作り直している (テストの実行ファイルは起動していない) |
 
 ## 反映と検証の記録
 
-対象成果物への作業は未着手です。作業後の対応箇所、検証結果、未完了項目を記録します。
+作業後の対応箇所、検証結果、未完了項目を記録します。
 
 ### 検証機の事前準備 (環境だけ。2026-12-20 17:27 の時点、まとめ役の報告)
 
@@ -187,3 +188,19 @@
 - **Windows のビルド環境**: cmk-lab3 で、別のエージェントが Visual Studio の Build Tools と Windows の道具を導入中です。
 - **チェックポイント**: 最初のチェックポイント `01-os-installed` を cmk-lab1、cmk-lab2、cmk-lab4 で作成中です。cmk-lab3 は Build Tools の導入の後に作ります。
 - **作成物と削除の情報**: リポジトリの外 (Claude Code のメモリと、WSL の作業ディレクトリの後片付けの一覧) に記録しています。
+
+### G1 管理者が追加した除外範囲 (testfw の BL-002)
+
+- **実施**: 2026-12-21、cmk-lab3 (Windows 11 Enterprise LTSC 評価版、ビルド 26100.9457)。Windows 側のセッションが、PowerShell Direct で、昇格した管理者として行いました。
+- **手順**:
+    1. `netsh int ipv4 show excludedportrange protocol=tcp` と `protocol=udp` で、追加前の範囲が 0 件であることと、29000〜29009 を使うエンドポイントがないことを確かめました。
+    2. `netsh int ipv4 add excludedportrange protocol=tcp startport=29000 numberofports=10` と、`protocol=udp` の同じ範囲を追加しました (どちらも `Ok.`)。
+    3. 追加後の表示で、TCP と UDP の両方に `29000  29009  *` の行が出ることを確かめました。
+    4. `System.Net.Sockets.Socket.Bind` (listen なし) で、28999、29000、29009、29010 の各番号に、TCP と UDP、`127.0.0.1` と `0.0.0.0` の組み合わせで bind しました。
+    5. testfw の `testPort.cc` と `testPort_windows.cc` を `cl /utf-8 /W4` で確認用のプログラムにリンクし (警告 0 件)、`probe_port` と `allocate_from` を呼びました。払い出しの記録は専用の一時ディレクトリに置きました。
+    6. 追加した範囲を `netsh int ipv4 delete excludedportrange` で削除し、表示が追加前と同じ 0 件に戻ったことを確かめました。確認用のプログラムも削除しました。
+- **結果**:
+    - bind は 16 通りすべてで成功し (例外なし)、WSAEACCES (10013) になりませんでした。`0.0.0.0` への bind でも、除外範囲は検出できません。
+    - `probe_port` は 28995〜29014 の 20 個をすべて AVAILABLE と判定しました。`allocate_from` は、除外範囲の番号を含めて払い出しました (20 個の払い出しで 29000〜29009 を含み、別の記録での 10 個の払い出しで 29000〜29005 を含む)。
+    - 0.0.0.0 への bind の後も、Firewall の規則と確認画面は作られませんでした。
+- **判定**: 観察の記録です。testfw の払い出しは、管理者が追加した除外範囲を避けません。対策 (除外範囲の一覧の取得) は、testfw の対策元の BL-002 に残しました。標準ユーザーでの bind は試していません。
