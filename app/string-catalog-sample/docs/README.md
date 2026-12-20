@@ -7,19 +7,12 @@ cplat の文字列カタログ機能の利用例です。
 
 ## モジュール仕様書
 
-### Doxygen
-
 <!-- docsfw の仕上がりパスに対する相対リンク。この Markdown からの相対パスではないことに注意 -->
 
 生成前またはリンク先を参照できない場合は、[Doxygen の生成入口](../prod/README.md) と [doxyfw の生成手順](../../../framework/doxyfw/docs/makefile-usage.md) を参照してください。
 
-- [string-catalog-sample](../../../doxygen/string-catalog-sample/index.html)
-    - [ファイルの一覧](../../../doxygen/string-catalog-sample/files.html)
-
-### 単一ファイル版
-
-- [string-catalog-sample](doxybook2/README.md)
-    - [ファイルの一覧](doxybook2/Files/README.md)
+- [string-catalog-sample の Doxygen](../../../doxygen/string-catalog-sample/index.html)
+- [string-catalog-sample の単一ファイル版](doxybook2/README.md)
 
 ## 文字列カタログの API 仕様書
 
