@@ -170,6 +170,7 @@
 | 2026-12-21 03:58 | cmk-lab4 の VC++ 再頒布可能パッケージの導入 | Windows 側のセッションが、cmk-lab4 に VC++ 再頒布可能パッケージ (x64) 14.52.37025 を導入した (Microsoft の固定リンクから入手し、署名は有効、終了コード 0、再起動なし)。cmk-lab3 の MSVC 14.52.37025 と同じ版。続けて、cmk-lab3 の成果物を cmk-lab4 の同じパスへ複製し、起動を確かめる |
 | 2026-12-21 04:58 | G0 の手順 4 の cmk-lab4 への複製 | Windows 側のセッションが、cmk-lab3 の C:\cmk\c-modernization-kit (ルート 007ca73a、18,495 ファイル、13.08 GiB) を cmk-lab4 の同じパスへ複製した (tar と PowerShell Direct、約 55 分、途中のファイルは消去済み)。ビルド環境のない cmk-lab4 で、fileIdTest.exe を直接起動して 13/13 が成功 (終了コード 0)。porter の実行ファイルは動かしていない |
 | 2026-12-21 05:00 | G0 の手順 5 と 6 の Linux 分 | cmk-lab1 と cmk-lab2 に、手順書のとおり検証用のユーザー cplatv1 (補助グループ cplatvgrp、パスワードなし) を作った。構成は両台とも 8 CPU、OL9.9 (カーネル 5.14.0-741.37.1)、メモリは cmk-lab1 が 3,863 MB、cmk-lab2 が 4,083 MB、休止の状態は freeze と mem (mem_sleep は s2idle)。Windows の 2 台の分を Windows 側のセッションに頼んだ |
+| 2026-12-21 05:10 | G0 の手順 5 と 6 の Windows 分 | Windows 側のセッションが、cmk-lab3 と cmk-lab4 に手順書のとおり cplatv1 と cplatv2 を作った (4 つとも新規)。ホスト側の構成は 4 台とも第 2 世代、8 CPU、起動時のメモリ 8,192 MB、動的メモリ (最小は Linux が 2,048 MB、Windows が 4,096 MB、最大 16,384 MB)。Windows の 2 台は Windows 11 Enterprise LTSC 評価版 (ビルド 26100.9457) で、`powercfg /a` に使える休止の状態がない。最終仕様の「休止の状態を使えない OS は機材待ちに残す」のとおり、Windows のゲストの中の休止は機材待ちとし、`Save-VM` と復元の観察だけを行う。cmk-lab1 から cmk-lab3 の 02-build-env はユーザーの作成より前の状態のため、復元した場合はユーザーを作り直す。cmk-lab4 の 02-build-env を頼んだ |
 
 ## 反映と検証の記録
 
