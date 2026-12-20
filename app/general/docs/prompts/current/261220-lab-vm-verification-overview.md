@@ -15,7 +15,7 @@
 
 検討 ID: 261220-lab-vm-verification
 
-検討用 Markdown の版: 6
+検討用 Markdown の版: 7
 
 状態: 作業中
 
@@ -41,7 +41,7 @@
     - ✅ 3.2. 受入条件と整合性の確認 (最終仕様の各節が LADR-001 から LADR-017 と一致し、本文に検討文書への個別参照がないことを確認)
     - ✅ 3.3. 最終仕様の承認の受付 (第 2 ゲート。2026-12-20 18:39 に承認)
 - 🔁️ 4. 承認された最終仕様に従った作業の実施 (まとまりの記号は [Q-014](261220-lab-vm-verification-discussion.md#q-014-実施の順序) の表。順序は回答に従って並べ替える)
-    - 🚫 4.1. G0: 検証機の準備 (作成物の一覧の作成、ソースの送付、ビルド環境の導入とビルド (cmk-lab3 は Build Tools の導入を含む)、検証用のユーザー、基準のチェックポイント)。事前準備として着手済み (環境だけ。「反映と検証の記録」を参照) ← **CURRENT** (停止理由: cmk-lab1 の /home の容量不足でルートの make が止まった。[Q-030](261220-lab-vm-verification-discussion.md#q-030-linux-の検証機のディスクの容量) で確認中。cmk-lab3 は完了)
+    - 🔁️ 4.1. G0: 検証機の準備 (作成物の一覧の作成、ソースの送付、ビルド環境の導入とビルド (cmk-lab3 は Build Tools の導入を含む)、検証用のユーザー、基準のチェックポイント)。事前準備として着手済み (環境だけ。「反映と検証の記録」を参照) ← **CURRENT** (cmk-lab1 と cmk-lab2 のディスクの拡張を c-mod-sub-win に依頼中。LADR-018)
     - ⏸️ 4.2. G1: testfw の BL-003 (最初の実行での Firewall の確認画面) と BL-002 (管理者が追加した除外範囲)
     - ⏸️ 4.3. G2: 長いパスの段階 11 (P04。porter の行は段階 8 の後)
     - ⏸️ 4.4. G3: Windows の管理者権限 (P15 の Windows の項目: F01 の BL-002 の W0 と W14、F06 の BL-004、F07 の BL-007、BL-010、BL-013、BL-014)。BL-013 は、原因が特定できた場合に cplat のコンソールの修正を試みる (LADR-015。修正の方法は、原因が分かった時点で中断してユーザーに確かめる)。再現しない場合は条件付きで閉じ、再現したが原因が分からない場合は残す
@@ -126,7 +126,7 @@
 | [Q-027](261220-lab-vm-verification-discussion.md#q-027-porter-の再編の-ac-21-の追加の確認の時期と版) | porter の再編の AC-21 の追加の確認の時期と版 | 解決済み | Q-004、Q-012、Q-018 | [LADR-011](261220-lab-vm-verification-lightadr.md#ladr-011-porter-の-ac-21-の-2-台間の確認の環境)、[LADR-013](261220-lab-vm-verification-lightadr.md#ladr-013-実施の順序) |
 | [Q-028](261220-lab-vm-verification-discussion.md#q-028-既存の手順書の結果の記録への記載) | 既存の手順書の結果の記録への記載 | 解決済み | Q-015、Q-022 | [LADR-002](261220-lab-vm-verification-lightadr.md#ladr-002-案件の構成と結果の記録先) |
 | [Q-029](261220-lab-vm-verification-discussion.md#q-029-棚卸しの-bl-013-で原因が特定できない場合の扱い) | 棚卸しの BL-013 で原因が特定できない場合の扱い | 解決済み | Q-023 | [LADR-015](261220-lab-vm-verification-lightadr.md#ladr-015-棚卸しの-bl-013-の調査と修正) |
-| [Q-030](261220-lab-vm-verification-discussion.md#q-030-linux-の検証機のディスクの容量) | Linux の検証機のディスクの容量 | 未回答 | G0 の準備 | — |
+| [Q-030](261220-lab-vm-verification-discussion.md#q-030-linux-の検証機のディスクの容量) | Linux の検証機のディスクの容量 | 解決済み | G0 の準備 | LADR-018 |
 
 ## 対象成果物と合意版
 
@@ -162,6 +162,7 @@
 | 2026-12-20 18:39 | 第 2 ゲートの通過 | ユーザーが対話で最終仕様を承認 (「3 つの最終仕様を承認」)。作業 4 に着手する |
 | 2026-12-20 19:16 | G0 の cmk-lab3 の準備の完了 | cmk-lab3 に Visual Studio 2026 Build Tools 18.13.2 (MSVC 14.52.37025、Windows SDK 10.0.26100) と devbin-win を導入し、リポジトリを復元した。依存先の app、testfw、mock_cplat をビルドし、fileIdTest が 13/13 で成功、警告 0。MSVC はホスト (14.50) と CI (14.44) と異なる版で、結果には版を記録する。Defender の設定は変えていない。基準のチェックポイント 02-build-env を Windows 側のセッションに依頼した。cmk-lab1 は OL9 の既定の Python 3.9 ではリポジトリが動かないため、Python 3.12 を優先させてビルドをやり直している |
 | 2026-12-20 23:07 | G0 の停止と検討用 Markdown の版 6 | cmk-lab1 のルートの make が /home (48.5 GB) の空きがなくなって止まった (app/cplat だけで 46 GB)。容量の確保の方法を Q-030 で確認する |
+| 2026-12-20 23:22 | Q-030 の回答と G0 の再開 | Q-030 は A (推奨)。仮想ディスクを 400 GB に広げる (LADR-018)。G0 を再開し、拡張を c-mod-sub-win に依頼する |
 
 ## 反映と検証の記録
 
