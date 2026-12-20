@@ -25,11 +25,11 @@
 
 | ID | 題名 | 状態 |
 | --- | --- | --- |
-| [BL-001](#bl-001-doxy-のスタンプが-doxyfw-のスクリプトの変更を検知しない) | doxy のスタンプが doxyfw のスクリプトの変更を検知しない | 検討中 |
-| [BL-002](#bl-002-警告の抽出が-doxygen-の続きの行を落とす) | 警告の抽出が Doxygen の続きの行を落とす | 検討中 |
-| [BL-003](#bl-003-cjson-と-subfolder-sample-の公開文書の索引) | cjson と subfolder-sample の公開文書の索引 | 検討中 |
-| [BL-004](#bl-004-長い文字列の-utf-8-の検査の高速化) | 長い文字列の UTF-8 の検査の高速化 | 未着手 |
-| [BL-005](#bl-005-string-catalog-の生成器の-messages-のスレッド-セーフの文面の重複) | string catalog の生成器の messages のスレッド セーフの文面の重複 | 検討中 |
+| [BL-001](#bl-001-doxy-のスタンプが-doxyfw-のスクリプトの変更を検知しない) | doxy のスタンプが doxyfw のスクリプトの変更を検知しない | 対応済み (継続案件 261220-doxy-build-followup。第 3 ゲート待ち) |
+| [BL-002](#bl-002-警告の抽出が-doxygen-の続きの行を落とす) | 警告の抽出が Doxygen の続きの行を落とす | 対応済み (継続案件 261220-doxy-build-followup。第 3 ゲート待ち) |
+| [BL-003](#bl-003-cjson-と-subfolder-sample-の公開文書の索引) | cjson と subfolder-sample の公開文書の索引 | 対応済み (継続案件 261220-doxy-build-followup。第 3 ゲート待ち) |
+| [BL-004](#bl-004-長い文字列の-utf-8-の検査の高速化) | 長い文字列の UTF-8 の検査の高速化 | 次フェーズへ転記 (転記先: `../../../../../framework/doxyfw/docs/prompts/current/261220-doxy-build-followup-backlog.md` の BL-001) |
+| [BL-005](#bl-005-string-catalog-の生成器の-messages-のスレッド-セーフの文面の重複) | string catalog の生成器の messages のスレッド セーフの文面の重複 | 対応済み (継続案件 261220-doxy-build-followup。第 3 ゲート待ち) |
 
 ## BL-001 doxy のスタンプが doxyfw のスクリプトの変更を検知しない
 
