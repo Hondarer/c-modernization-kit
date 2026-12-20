@@ -13,7 +13,7 @@
 
 ## 明確化のための確認項目
 
-この文書の「検証機」は、ユーザーが Windows のホストの Hyper-V に用意した次の 4 台の VM を指します。4 台は検証の後にすべて削除します (ユーザーの指示)。
+この文書の「検証機」は、ユーザーが Windows のホストの Hyper-V に用意した次の 4 台の VM を指します。4 台は、ユーザーの指示があった場合に削除します。削除に要る情報は、エージェントのメモリに保持します (ユーザーの指示)。
 
 Table: 4 台の検証機
 
@@ -22,7 +22,7 @@ Table: 4 台の検証機
 | cmk-lab1、cmk-lab2 | Oracle Linux 9.9 (systemd 252、SELinux は enforcing) | GNOME に自動ログインする `cmk` (パスワードなしの sudo)、一般ユーザー `cmk2` | |
 | cmk-lab3、cmk-lab4 | Windows 11 Enterprise LTSC 2024 の評価版 (90 日、ビルド 26100、vTPM) | 自動ログオンするローカルの管理者 `cmk`、一般ユーザー `cmk2` | OpenSSH のサーバー、システム ロケールは ja-JP、Visual Studio なし |
 
-- ネットワーク: NIC1 は Default Switch (NAT。ホストから到達できる)、NIC2 はプライベートのスイッチ `cmk-lab` で、192.168.250.11 から 192.168.250.14 です。WSL からは、Windows のホストの `ssh.exe` を経由して到達します。
+- ネットワーク: NIC1 は Default Switch (NAT。ホストから到達できる)、NIC2 はプライベートのスイッチ `cmk-lab` で、cmk-lab1 から cmk-lab4 の順に 192.168.250.11 から 192.168.250.14 (/24) です (2026-12-20 17:57 に 4 台で確かめた、接続できている状態)。NIC1 のアドレスはホストの再起動で変わることがあるため、記録しません。WSL からは、Windows のホストの `ssh.exe` を経由して到達します。
 - Windows 側のセッション (c-mod-sub-win) は、昇格なしで Hyper-V の `Checkpoint-VM`、`Restore-VMSnapshot`、`Disconnect-VMNetworkAdapter`、`Save-VM` を実行できます。
 - 4 台は 1 台の物理ホスト (論理コア 72) を共有します。各 VM の仮想 CPU の数とメモリは、この文書の作成の時点で確かめていません。
 - ユーザーの発言: 「Windows も 2 台用意してはどうか。それで、4 台で進められるテストで消化する。」
