@@ -1,11 +1,11 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-12 19:54:29 JST
+最終更新日時: 2026-12-20 19:01:43 JST
 最終更新エージェント: claude code (Opus 5.5、セッション c-mod-main-wsl)
 稼働 OS: Linux (WSL)
 上流文書: `261205-process-orchestration-sample-backlog-phase3-overview.md` (全体管理文書)、`261205-process-orchestration-sample-backlog-phase3-design.md` (最終仕様)、`261205-process-orchestration-sample-backlog-phase3-discussion.md` (検討用 Markdown)、`261205-process-orchestration-sample-backlog-phase3-lightadr.md` (簡易 ADR)。いずれも削除されている場合があります。
-下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。 推進計画 (261211-remaining-backlog-plan): `../../../../general/docs/prompts/current/261211-remaining-backlog-plan-overview.md` (全体管理文書)、`../../../../general/docs/prompts/current/261211-remaining-backlog-plan-design.md` (最終仕様)。 継続案件 `../../../../cplat/docs/prompts/current/261212-cplat-defect-suspects-overview.md` (P03)。 最終仕様 `../../../cplat/docs/prompts/current/261212-cplat-defect-suspects-design.md`。 継続案件 `../../../../cplat/docs/prompts/current/261220-cplat-account-of-peer-and-owner-security-overview.md` (BL-002、BL-003)。 継続案件 `../../../../cplat/docs/prompts/current/261220-cplat-ipc-test-completion-overview.md` (BL-013、BL-017、BL-020。BL-020 は 261220-cplat-account-of-peer-and-owner-security で扱う案もあり)。
+下流文書: この残課題一覧を対策する継続作業が開始された場合は、その全体管理文書・検討用 Markdown・最終仕様・残課題一覧のパスを追記します。未作成の場合や、削除されている場合があります。 推進計画 (261211-remaining-backlog-plan): `../../../../general/docs/prompts/current/261211-remaining-backlog-plan-overview.md` (全体管理文書)、`../../../../general/docs/prompts/current/261211-remaining-backlog-plan-design.md` (最終仕様)。 継続案件 `../../../../cplat/docs/prompts/current/261212-cplat-defect-suspects-overview.md` (P03)。 最終仕様 `../../../cplat/docs/prompts/current/261212-cplat-defect-suspects-design.md`。 継続案件 `../../../../cplat/docs/prompts/current/261220-cplat-account-of-peer-and-owner-security-overview.md` (BL-002、BL-003、BL-020)。 最終仕様 `../../../../cplat/docs/prompts/current/261220-cplat-account-of-peer-and-owner-security-design.md`。 継続案件 `../../../../cplat/docs/prompts/current/261220-cplat-ipc-test-completion-overview.md` (BL-013、BL-017)。 最終仕様 `../../../../cplat/docs/prompts/current/261220-cplat-ipc-test-completion-design.md`。 残課題一覧 `../../../../cplat/docs/prompts/current/261220-cplat-ipc-test-completion-backlog.md` (BL-017 の移管先 BL-001)。
 再開手順: このファイルを開いたエージェントは、作業の前に agree-before-implement スキルを読み込んでください。「整理状態」が「随時追記中」であれば、案件の作業中です。気付いた事項を追記し、第 3 ゲートの前に文書を再構築して整理します。上流文書が存在する場合は、各課題の背景と見送りの判断を上流文書で確認します。存在しない場合は、この文書を単体の残課題一覧として扱います。このファイルの残課題を参照して新たな成果物の作成または更新を始めるときは、元案件の再開とは別の作業として扱います。その開始には agree-before-implement を原則として使い、新しい全体管理文書と検討用 Markdown から開始してください。継続作業によってこのファイルの残課題を対策する場合は、このファイルや各項目の記載を削除することなく、継続作業の開始時 (全体管理文書と検討用 Markdown の作成時) から検討・設計・実装・整理の各段階において、このファイルのメタ情報、各項目の状態、および経緯と対処を随時更新することを原則とします。また、フェーズ分けした対策で対処できていない項目がある場合は、当該継続作業の backlog にも必ず転記し、最新作業の backlog を見れば残件が把握できるようにしてください。最終更新エージェントのセッション情報や稼働 OS・最終更新日時が参照可能であれば再開時のコンテキストや環境差分の把握に利用し、別エージェントや別環境・別 OS からの引き継ぎ、担当変更によりセッションが見つからない場合も異常とせず、文書の記載から継続してください。
 -->
 
@@ -27,15 +27,15 @@
 
 | 課題 ID | 題名 | 区分 | 優先度 / 影響度 | 状態 |
 | --- | --- | --- | --- | --- |
-| [BL-002](#bl-002-cplat-に別のプロセスや接続相手のアカウントを取得する公開関数がない) | cplat に別のプロセスや接続相手のアカウントを取得する公開関数がない | 検討時見送り | 中 | 検討中 |
-| [BL-003](#bl-003-cplat-に所有者だけに許可するセキュリティ属性を作る公開関数がない) | cplat に所有者だけに許可するセキュリティ属性を作る公開関数がない | 検討時見送り | 低 | 検討中 |
+| [BL-002](#bl-002-cplat-に別のプロセスや接続相手のアカウントを取得する公開関数がない) | cplat に別のプロセスや接続相手のアカウントを取得する公開関数がない | 検討時見送り | 中 | 対応中 (継続案件 261220-cplat-account-of-peer-and-owner-security) |
+| [BL-003](#bl-003-cplat-に所有者だけに許可するセキュリティ属性を作る公開関数がない) | cplat に所有者だけに許可するセキュリティ属性を作る公開関数がない | 検討時見送り | 低 | 対応中 (継続案件 261220-cplat-account-of-peer-and-owner-security) |
 | [BL-012](#bl-012-事前の条件で値が常に決まる製品のソースの条件) | 事前の条件で値が常に決まる製品のソースの条件 | 作業中摘出 | 低 | 対策済み (継続案件 261212-cplat-defect-suspects) |
-| [BL-013](#bl-013-mock_cplat_ipc-の実行時の委譲を確かめていない) | mock_cplat_ipc の実行時の委譲を確かめていない | 検討時見送り | 低 | 検討中 |
+| [BL-013](#bl-013-mock_cplat_ipc-の実行時の委譲を確かめていない) | mock_cplat_ipc の実行時の委譲を確かめていない | 検討時見送り | 低 | 対応済み (継続案件 261220-cplat-ipc-test-completion) |
 | [BL-016](#bl-016-共通サービス空間の実装と異ユーザーの実機検証) | 共通サービス空間の実装と異ユーザーの実機検証 | 過去 backlog からの転記 | 中 | 未着手 |
-| [BL-017](#bl-017-windows-専用の-ipc-単体テスト-3-ディレクトリの条件網羅-c2-の確認) | Windows 専用の IPC 単体テスト 3 ディレクトリの条件網羅 (C2) の確認 | 過去 backlog からの転記 | 低 | 検討中 |
+| [BL-017](#bl-017-windows-専用の-ipc-単体テスト-3-ディレクトリの条件網羅-c2-の確認) | Windows 専用の IPC 単体テスト 3 ディレクトリの条件網羅 (C2) の確認 | 過去 backlog からの転記 | 低 | 次フェーズへ転記 ([261220-cplat-ipc-test-completion-backlog.md](../../../../cplat/docs/prompts/current/261220-cplat-ipc-test-completion-backlog.md) の BL-001) |
 | [BL-018](#bl-018-古い-windows-の版での-sio_af_unix_getpeerpid-の実機確認) | 古い Windows の版での SIO_AF_UNIX_GETPEERPID の実機確認 | 過去 backlog からの転記 | 低 | 対策不要 (古い Windows の版はサポート対象外) |
 | [BL-019](#bl-019-process-orchestration-sample-の-makepartmk-に残る-windows-の-libs--ws2_32-の要否調査と整理) | process-orchestration-sample の makepart.mk に残る Windows の LIBS += ws2_32 の要否調査と整理 | 作業中摘出 | 低 | 対策済み (継続案件 261212-cplat-defect-suspects) |
-| [BL-020](#bl-020-権限が-232-以上の-sid-の文字列化の-windows-実機確認) | 権限が 2^32 以上の SID の文字列化の Windows 実機確認 | 作業中摘出 | 低 | 検討中 |
+| [BL-020](#bl-020-権限が-232-以上の-sid-の文字列化の-windows-実機確認) | 権限が 2^32 以上の SID の文字列化の Windows 実機確認 | 作業中摘出 | 低 | 対応中 (継続案件 261220-cplat-account-of-peer-and-owner-security) |
 | [BL-021](#bl-021-cplat-の-ipc-実機検証手順から個別-app-への参照の解消) | cplat の IPC 実機検証手順から個別 app への参照の解消 | 作業中摘出 | 低 | 対策済み (継続案件 261212-cplat-defect-suspects) |
 | [BL-022](#bl-022-cplat-の-ipc-テストのソースに残る-check_c_blank_linespy-の既存指摘の解消) | cplat の IPC テストのソースに残る check_c_blank_lines.py の既存指摘の解消 | 作業中摘出 | 低 | 未着手 |
 
@@ -51,7 +51,7 @@
 
 - **摘出契機**: 前提検討時に見送り (検討用 Markdown の Q-024、Q-047、Q-049。簡易 ADR の LADR-008)。
 - **今回の見送り理由**: `cplat` の公開 API の追加はこの案件の範囲を超えるため、残課題として残すと合意しました (LADR-008)。
-- **継続作業での経緯と対処**: 未着手。 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P09 に割り当てました (状態: 未着手)。
+- **継続作業での経緯と対処**: 未着手。 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P09 に割り当てました (状態: 未着手)。 2026-12-20 18:41: 継続案件 261220-cplat-account-of-peer-and-owner-security (全体管理文書 `../../../../cplat/docs/prompts/current/261220-cplat-account-of-peer-and-owner-security-overview.md`) の最終仕様 (`../../../../cplat/docs/prompts/current/261220-cplat-account-of-peer-and-owner-security-design.md`) で、接続ハンドルから相手のアカウントを取得する公開 API を libcplat に置く方針にしました (状態: 対応中)。Linux では `cplat_socket_linux_get_peer_account` が接続済みソケットの `SO_PEERCRED` から実効 uid または gid を取得し、Windows では `cplat_named_pipe_get_peer_account` が名前付きパイプの相手の SID を取得します。PID を引数にする取得関数は公開せず、IPC はこれらの公開関数と `cplat_account_id_equals` で同一ユーザーかを判定します。
 
 ### 影響範囲とリスク
 
@@ -75,7 +75,7 @@
 
 - **摘出契機**: 前提検討時に見送り (検討用 Markdown の Q-024、Q-047、Q-049。簡易 ADR の LADR-008)。
 - **今回の見送り理由**: `cplat` の公開 API の追加はこの案件の範囲を超えるため、残課題として残すと合意しました (LADR-008)。
-- **継続作業での経緯と対処**: 未着手。 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P10 に割り当てました (状態: 未着手)。
+- **継続作業での経緯と対処**: 未着手。 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P10 に割り当てました (状態: 未着手)。 2026-12-20 18:41: 継続案件 261220-cplat-account-of-peer-and-owner-security (全体管理文書 `../../../../cplat/docs/prompts/current/261220-cplat-account-of-peer-and-owner-security-overview.md`) の最終仕様 (`../../../../cplat/docs/prompts/current/261220-cplat-account-of-peer-and-owner-security-design.md`) では、ファイル、Windows の名前付きパイプ、プロセス間ロックの作成時に所有者限定を指定します (状態: 対応中)。ファイルは既存の `CPLAT_FILE_OPEN_OWNER_ONLY`、名前付きパイプは `CPLAT_NAMED_PIPE_OWNER_ONLY`、プロセス間ロックは `CPLAT_INTERPROCESS_LOCK_OWNER_ONLY` です。記述子と `SECURITY_ATTRIBUTES` は libcplat が構築して解放し、利用側へ返す公開関数は置かず、IPC のパイプ作成は `cplat_named_pipe_create` へ移します。
 
 ### 影響範囲とリスク
 
@@ -125,7 +125,7 @@
 
 - **摘出契機**: 前提検討時に見送り (Q-053。簡易 ADR の LADR-009)。
 - **今回の見送り理由**: 確認のためだけのテストは設けず、`mock_cplat_ipc` を使う将来の利用側のテストに実行時の委譲の確認を委ねる方針としました (LADR-009)。
-- **継続作業での経緯と対処**: 未着手。 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P08 に割り当てました (状態: 未着手)。
+- **継続作業での経緯と対処**: 未着手。 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P08 に割り当てました (状態: 未着手)。 2026-12-20 19:01: 継続案件 261220-cplat-ipc-test-completion (全体管理文書 `../../../../cplat/docs/prompts/current/261220-cplat-ipc-test-completion-overview.md`、最終仕様 `../../../../cplat/docs/prompts/current/261220-cplat-ipc-test-completion-design.md`) で、`mock_cplat_ipc` を API 表方式へ移し、実行時の委譲と差し替えを `mockCplatIpcTest` で確かめるようにしました (状態: 対応済み)。実装はルート 9b421f77 でコミット済みです。Linux の局所検証は完了し、Windows の確認は実施中です。
 
 ### 影響範囲とリスク
 
@@ -173,7 +173,7 @@
 
 - **摘出契機**: 過去 backlog からの転記 (`261130-process-orchestration-sample-remaining-backlog-backlog.md` の `BL-009` のうち未対処の Windows 専用 3 ディレクトリ)。
 - **今回の見送り理由**: 条件網羅の計測の正本は Linux の gcov / gcovr であり、Windows の OpenCppCoverage では C2 を実測できないため、Linux で計測できる 4 ディレクトリのみ本案件で充足し、Windows 専用の 3 ディレクトリは残課題に残すと合意しました (Q-012。簡易 ADR の LADR-005)。
-- **継続作業での経緯と対処**: 未着手。 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P08 に割り当てました (状態: 未着手)。
+- **継続作業での経緯と対処**: 未着手。 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P08 に割り当てました (状態: 未着手)。 2026-12-20 19:01: 継続案件 261220-cplat-ipc-test-completion の残課題一覧 (`../../../../cplat/docs/prompts/current/261220-cplat-ipc-test-completion-backlog.md`) の BL-001 へ移管しました (状態: 次フェーズへ転記)。移管先の BL-001 は未着手です。
 
 ### 影響範囲とリスク
 
@@ -249,7 +249,7 @@
 
 - **摘出契機**: 作業 6.5 (M5) の AC-35 の Windows 実機確認 (2026-12-08) で、現在のローカル ユーザーの SID のみを確認し、権限が `2^32` 以上の SID は未確認として記録。
 - **今回の見送り理由**: 通常の Windows アカウントでは権限 `5` (`SECURITY_NT_AUTHORITY`) などの `2^32` 未満の値が使われるため、合成 SID を用いた追加検証は本案件の必須範囲外として残課題へ送りました。
-- **継続作業での経緯と対処**: 未着手。 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P08 に割り当てました (状態: 未着手)。
+- **継続作業での経緯と対処**: 未着手。 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P08 に割り当てました (状態: 未着手)。 2026-12-20 18:41: 継続案件 261220-cplat-account-of-peer-and-owner-security (全体管理文書 `../../../../cplat/docs/prompts/current/261220-cplat-account-of-peer-and-owner-security-overview.md`) の最終仕様 (`../../../../cplat/docs/prompts/current/261220-cplat-account-of-peer-and-owner-security-design.md`) では、識別子権限が 2^32 以上の合成 SID の文字列表現を、`accountIdTest` の Windows の節で恒久的に比較します (状態: 対応中)。Windows が文字列化できる場合は `ConvertSidToStringSidW` の結果と `cplat_account_id_to_string` の全体を比べ、差があれば `account_id_format` を OS の出力に合わせます。Windows が作成または文字列化を拒否した場合は MS-DTYP の `0x` と 12 桁の 16 進を期待値とし、cplat の書式は維持して 2^32 以上の権限を拒否しません。
 
 ### 影響範囲とリスク
 
