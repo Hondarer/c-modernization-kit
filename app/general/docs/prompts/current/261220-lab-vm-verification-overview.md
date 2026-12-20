@@ -163,6 +163,7 @@
 | 2026-12-20 19:16 | G0 の cmk-lab3 の準備の完了 | cmk-lab3 に Visual Studio 2026 Build Tools 18.13.2 (MSVC 14.52.37025、Windows SDK 10.0.26100) と devbin-win を導入し、リポジトリを復元した。依存先の app、testfw、mock_cplat をビルドし、fileIdTest が 13/13 で成功、警告 0。MSVC はホスト (14.50) と CI (14.44) と異なる版で、結果には版を記録する。Defender の設定は変えていない。基準のチェックポイント 02-build-env を Windows 側のセッションに依頼した。cmk-lab1 は OL9 の既定の Python 3.9 ではリポジトリが動かないため、Python 3.12 を優先させてビルドをやり直している |
 | 2026-12-20 23:07 | G0 の停止と検討用 Markdown の版 6 | cmk-lab1 のルートの make が /home (48.5 GB) の空きがなくなって止まった (app/cplat だけで 46 GB)。容量の確保の方法を Q-030 で確認する |
 | 2026-12-20 23:22 | Q-030 の回答と G0 の再開 | Q-030 は A (推奨)。仮想ディスクを 400 GB に広げる (LADR-018)。G0 を再開し、拡張を c-mod-sub-win に依頼する |
+| 2026-12-21 00:45 | cmk-lab1 のルートの make の再開 | /home を 321 GB に広げて再開したルートの make は、app/calc.net で dotnet が見つからずに止まった (ほかの app はビルド済み、/home の使用は 145 GB)。CI のイメージと同じ dotnet-sdk-10.0 (10.0.116) を入れて、ルートの make を再開した |
 
 ## 反映と検証の記録
 
