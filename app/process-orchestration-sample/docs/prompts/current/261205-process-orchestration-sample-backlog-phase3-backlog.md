@@ -30,7 +30,7 @@
 | [BL-002](#bl-002-cplat-に別のプロセスや接続相手のアカウントを取得する公開関数がない) | cplat に別のプロセスや接続相手のアカウントを取得する公開関数がない | 検討時見送り | 中 | 対応中 (継続案件 261220-cplat-account-of-peer-and-owner-security) |
 | [BL-003](#bl-003-cplat-に所有者だけに許可するセキュリティ属性を作る公開関数がない) | cplat に所有者だけに許可するセキュリティ属性を作る公開関数がない | 検討時見送り | 低 | 対応中 (継続案件 261220-cplat-account-of-peer-and-owner-security) |
 | [BL-012](#bl-012-事前の条件で値が常に決まる製品のソースの条件) | 事前の条件で値が常に決まる製品のソースの条件 | 作業中摘出 | 低 | 対策済み (継続案件 261212-cplat-defect-suspects) |
-| [BL-013](#bl-013-mock_cplat_ipc-の実行時の委譲を確かめていない) | mock_cplat_ipc の実行時の委譲を確かめていない | 検討時見送り | 低 | 対応済み (継続案件 261220-cplat-ipc-test-completion) |
+| [BL-013](#bl-013-mock_cplat_ipc-の実行時の委譲を確かめていない) | mock_cplat_ipc の実行時の委譲を確かめていない | 検討時見送り | 低 | 対策済み (継続案件 261220-cplat-ipc-test-completion) |
 | [BL-016](#bl-016-共通サービス空間の実装と異ユーザーの実機検証) | 共通サービス空間の実装と異ユーザーの実機検証 | 過去 backlog からの転記 | 中 | 未着手 |
 | [BL-017](#bl-017-windows-専用の-ipc-単体テスト-3-ディレクトリの条件網羅-c2-の確認) | Windows 専用の IPC 単体テスト 3 ディレクトリの条件網羅 (C2) の確認 | 過去 backlog からの転記 | 低 | 次フェーズへ転記 ([261220-cplat-ipc-test-completion-backlog.md](../../../../cplat/docs/prompts/current/261220-cplat-ipc-test-completion-backlog.md) の BL-001) |
 | [BL-018](#bl-018-古い-windows-の版での-sio_af_unix_getpeerpid-の実機確認) | 古い Windows の版での SIO_AF_UNIX_GETPEERPID の実機確認 | 過去 backlog からの転記 | 低 | 対策不要 (古い Windows の版はサポート対象外) |
@@ -125,7 +125,7 @@
 
 - **摘出契機**: 前提検討時に見送り (Q-053。簡易 ADR の LADR-009)。
 - **今回の見送り理由**: 確認のためだけのテストは設けず、`mock_cplat_ipc` を使う将来の利用側のテストに実行時の委譲の確認を委ねる方針としました (LADR-009)。
-- **継続作業での経緯と対処**: 未着手。 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P08 に割り当てました (状態: 未着手)。 2026-12-20 19:01: 継続案件 261220-cplat-ipc-test-completion (全体管理文書 `../../../../cplat/docs/prompts/current/261220-cplat-ipc-test-completion-overview.md`、最終仕様 `../../../../cplat/docs/prompts/current/261220-cplat-ipc-test-completion-design.md`) で、`mock_cplat_ipc` を API 表方式へ移し、実行時の委譲と差し替えを `mockCplatIpcTest` で確かめるようにしました (状態: 対応済み)。実装はルート 9b421f77 でコミット済みです。Linux の局所検証は完了し、Windows の確認は実施中です。
+- **継続作業での経緯と対処**: 未着手。 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P08 に割り当てました (状態: 未着手)。 2026-12-20 19:01: 継続案件 261220-cplat-ipc-test-completion (全体管理文書 `../../../../cplat/docs/prompts/current/261220-cplat-ipc-test-completion-overview.md`、最終仕様 `../../../../cplat/docs/prompts/current/261220-cplat-ipc-test-completion-design.md`) で、`mock_cplat_ipc` を API 表方式へ移し、実行時の委譲と差し替えを `mockCplatIpcTest` で確かめるようにしました (状態: 対応済み)。実装はルート 9b421f77 でコミット済みです。Linux の局所検証は完了し、Windows の確認は実施中です。 2026-12-20 19:25: Windows で exportTest 1 件、mockCplatIpcTest 3 件など 10 ディレクトリが成功し、警告は 0 件でした。2026-12-21 00:11: CI (ルート 9b421f77、実行 50610490851) が全ジョブ成功し、受入条件にすべて適合することを確かめました (状態: 対策済み)。
 
 ### 影響範囲とリスク
 
