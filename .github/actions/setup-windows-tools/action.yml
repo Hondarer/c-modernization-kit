@@ -225,11 +225,14 @@ runs:
       run: |
         $ErrorActionPreference = "Stop"
 
-        # see: https://www.doxygen.nl/download.html
+        # www.doxygen.nl からの取得は接続の切断で止まることがあるため、GitHub のリリースの同じ配布物を使う。
+        # see: https://github.com/doxygen/doxygen/releases/tag/Release_1_18_0
+        $download = Join-Path $env:GITHUB_WORKSPACE ".github\scripts\Get-GitHubReleaseAsset.ps1"
+        $doxygenTag = "Release_" + $env:DOXYGEN_VERSION.Replace(".", "_")
         $doxygenName = "doxygen-$env:DOXYGEN_VERSION.windows.x64.bin.zip"
         $doxygenPath = Join-Path $env:RUNNER_TEMP $doxygenName
         $doxygenInstall = Join-Path $env:RUNNER_TEMP "doxygen-$env:DOXYGEN_VERSION"
-        Invoke-WebRequest -Uri "https://www.doxygen.nl/files/$doxygenName" -OutFile $doxygenPath
+        & $download -Repo "doxygen/doxygen" -Tag $doxygenTag -Name $doxygenName -OutFile $doxygenPath
         Expand-Archive -LiteralPath $doxygenPath -DestinationPath $doxygenInstall -Force
         Add-Content -Path $env:GITHUB_PATH -Value $doxygenInstall
 
@@ -237,7 +240,6 @@ runs:
         $doxybookName = "doxybook2-windows-win64-v$env:DOXYBOOK2_VERSION.zip"
         $doxybookPath = Join-Path $env:RUNNER_TEMP $doxybookName
         $doxybookExtract = Join-Path $env:RUNNER_TEMP "doxybook2-$env:DOXYBOOK2_VERSION"
-        $download = Join-Path $env:GITHUB_WORKSPACE ".github\scripts\Get-GitHubReleaseAsset.ps1"
         & $download -Repo "Antonz0/doxybook2" -Tag "v$env:DOXYBOOK2_VERSION" -Name $doxybookName -OutFile $doxybookPath
         Expand-Archive -LiteralPath $doxybookPath -DestinationPath $doxybookExtract -Force
         # devbin-win と同じく、アーカイブ内の bin を配置先とする。
