@@ -130,8 +130,8 @@
 | [Q-031](261220-lab-vm-verification-discussion.md#q-031-g1-の後の基準のチェックポイント) | G1 の後の基準のチェックポイント | 解決済み | [Q-030](261220-lab-vm-verification-discussion.md#q-030-linux-の検証機のディスクの容量) | LADR-019 |
 | [Q-032](261220-lab-vm-verification-discussion.md#q-032-コンソールの再接続の修正の方法) | コンソールの再接続の修正の方法 | 解決済み | なし | LADR-020 |
 | [Q-033](261220-lab-vm-verification-discussion.md#q-033-名前からの識別子の取得の不具合の扱い) | 名前からの識別子の取得の不具合の扱い | 解決済み | [Q-032](261220-lab-vm-verification-discussion.md#q-032-コンソールの再接続の修正の方法) | LADR-021 |
-| [Q-034](261220-lab-vm-verification-discussion.md#q-034-コンソールの再接続の修正の付け替えの方法) | コンソールの再接続の修正の付け替えの方法 | 未回答 | [Q-032](261220-lab-vm-verification-discussion.md#q-032-コンソールの再接続の修正の方法) | 未定 |
-| [Q-035](261220-lab-vm-verification-discussion.md#q-035-system-などの名前からの識別子の種別) | SYSTEM などの名前からの識別子の種別 | 未回答 | [Q-033](261220-lab-vm-verification-discussion.md#q-033-名前からの識別子の取得の不具合の扱い) | 未定 |
+| [Q-034](261220-lab-vm-verification-discussion.md#q-034-コンソールの再接続の修正の付け替えの方法) | コンソールの再接続の修正の付け替えの方法 | 解決済み | [Q-032](261220-lab-vm-verification-discussion.md#q-032-コンソールの再接続の修正の方法) | LADR-020 |
+| [Q-035](261220-lab-vm-verification-discussion.md#q-035-system-などの名前からの識別子の種別) | SYSTEM などの名前からの識別子の種別 | 解決済み | [Q-033](261220-lab-vm-verification-discussion.md#q-033-名前からの識別子の取得の不具合の扱い) | LADR-021 |
 
 ## 対象成果物と合意版
 
@@ -192,6 +192,7 @@
 | 2026-12-21 23:08 | Q-033 の回答 | ユーザーが対話で A を選んだ。名前からの識別子の取得の不具合をこの案件で直し、W14 の 3 項目をやり直す (LADR-021) |
 | 2026-12-21 23:13 | 2 つの修正の push | コンソールの再接続 (app/cplat 19a49fca。agy が実装し、Linux の console のテスト 19 件が成功、行と分岐の網羅 100%、内容のある .warn なし) と、名前からの識別子の取得 (app/cplat a7c21d6c。まとめ役が実装) を push し、CI (実行 50819354568) を起動した。Windows 側のセッションに、ホストのテストと cmk-lab3 での反復と W14 の 3 項目のやり直しを頼んだ |
 | 2026-12-21 23:32 | 修正の確認の結果と検討用 Markdown の版 11 | 名前からの識別子の取得の修正は、ホストの accountWindowsTest の 39 件と cmk-lab3 の M1、M2 で合格した。コンソールの再接続の修正は、ホストで 6 件が失敗し、反復の失敗も減らなかった (原因は、昇格したプロセスの FreeConsole() が最初の標準ハンドルの値を閉じ、_dup2() の NUL が同じ値に入るため)。付け替えの方法を Q-034 で、LocalSystem の whoami の往復が FAIL になる件を Q-035 で確認する |
+| 2026-12-22 06:07 | Q-034 と Q-035 の回答 | ユーザーが対話でどちらも A を選んだ。コンソールの付け替えの手段を変え (LADR-020)、SYSTEM などの 3 つの識別子をユーザーとして扱う (LADR-021) |
 
 ## 反映と検証の記録
 

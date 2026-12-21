@@ -599,13 +599,14 @@ G3 で、昇格した子が `cplat_console_attach_parent()` で親のコンソ�
 
 ### 決定
 
-- `cplat_console_attach_parent()` で、`FreeConsole()` の前に NUL を開いて `_dup2()` で CRT の fd 0〜2 を付け替え、古いハンドルを有効な間に 1 回だけ閉じます。`AttachConsole()` の後の `_close()` は、自分で開いた NUL のハンドルだけを閉じます。
+- `cplat_console_attach_parent()` で、`FreeConsole()` の前に、古いコンソールのハンドルを開いたまま NUL を 3 個開き、fd ごとに `_close(i)`、`_open_osfhandle(NUL_i)`、`SetStdHandle()` で付け替えます。NUL のハンドルを古いハンドルの値と重ならない値に置き、`AttachConsole()` の後の `_close()` が自分で開いた NUL のハンドルだけを閉じるようにします。
 - `console.c` のコメント、`console.h` の契約、同じディレクトリの `README.md` の既知の制限の記載を、原因の説明に書き換えます。
 - 修正の後に cmk-lab3 で 3 種 × 100 回の反復をやり直し、終了コード 1 の失敗が消えるかも確かめます。
 
 ### 経緯
 
 - 2026-12-21 22:57: [Q-032](261220-lab-vm-verification-discussion.md#q-032-コンソールの再接続の修正の方法) で、ユーザーが対話で A (推奨) を選びました。補足はありません。
+- 2026-12-22 06:07: `_dup2()` の方式は効果がありませんでした。昇格したプロセスの `FreeConsole()` が最初の標準ハンドルの値を必ず閉じ、NUL の複製が同じ値に入るためです (Windows 側のセッションの確認用のプログラムと、cmk-lab3 の反復)。[Q-034](261220-lab-vm-verification-discussion.md#q-034-コンソールの再接続の修正の付け替えの方法) で、ユーザーが対話で A (推奨) を選び、NUL を 3 個開いてから fd ごとに付け替える方法に変えました。補足はありません。
 
 ## LADR-021 名前からの識別子の取得の不具合の修正
 
@@ -623,8 +624,10 @@ G3 で、Windows の `cplat_account_lookup_name()` が、存在する名前で�
 
 - この案件で直します。成功の後に `IsValidSid()` で確かめ、`GetLengthSid()` の値を SID の長さとして渡します。mock の振る舞いとテストを実機に合わせます。
 - 修正の後に、W14 の M1、M2 の from-id、M7 の from-id をやり直します。
+- `SidTypeWellKnownGroup` のうち S-1-5-18、S-1-5-19、S-1-5-20 をユーザーとして扱います (LocalSystem の whoami の往復を成り立たせるため)。
 - 所管の案件 (261130-cplat-account-session) の残課題一覧の BL-004 に、対処を記録します。
 
 ### 経緯
 
 - 2026-12-21 23:08: [Q-033](261220-lab-vm-verification-discussion.md#q-033-名前からの識別子の取得の不具合の扱い) で、ユーザーが対話で A (推奨) を選びました。補足はありません。
+- 2026-12-22 06:07: LocalSystem の whoami の往復が FAIL になる件を [Q-035](261220-lab-vm-verification-discussion.md#q-035-system-などの名前からの識別子の種別) で確認し、ユーザーが対話で A (推奨) を選びました。補足はありません。
