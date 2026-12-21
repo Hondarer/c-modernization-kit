@@ -15,7 +15,7 @@
 
 検討 ID: 261220-lab-vm-verification
 
-検討用 Markdown の版: 9
+検討用 Markdown の版: 10
 
 状態: 作業中
 
@@ -129,6 +129,7 @@
 | [Q-030](261220-lab-vm-verification-discussion.md#q-030-linux-の検証機のディスクの容量) | Linux の検証機のディスクの容量 | 解決済み | G0 の準備 | LADR-018 |
 | [Q-031](261220-lab-vm-verification-discussion.md#q-031-g1-の後の基準のチェックポイント) | G1 の後の基準のチェックポイント | 解決済み | [Q-030](261220-lab-vm-verification-discussion.md#q-030-linux-の検証機のディスクの容量) | LADR-019 |
 | [Q-032](261220-lab-vm-verification-discussion.md#q-032-コンソールの再接続の修正の方法) | コンソールの再接続の修正の方法 | 解決済み | なし | LADR-020 |
+| [Q-033](261220-lab-vm-verification-discussion.md#q-033-名前からの識別子の取得の不具合の扱い) | 名前からの識別子の取得の不具合の扱い | 未回答 | [Q-032](261220-lab-vm-verification-discussion.md#q-032-コンソールの再接続の修正の方法) | 未定 |
 
 ## 対象成果物と合意版
 
@@ -185,6 +186,7 @@
 | 2026-12-21 20:42 | G4 の Save-VM の観察 | Windows 側のセッションが cmk-lab1 の Save-VM と復元を行い、インヒビター ロックが保持され、PrepareForSleep が届かないことを確かめた。「反映と検証の記録」に記録した。G3 では、コンソールの再接続 (BL-013) が既存のコンソールで再現し、Windows 側のセッションが証拠を集めている |
 | 2026-12-21 20:49 | G3 の中断と検討用 Markdown の版 9 | Windows 側のセッションが、コンソールの再接続 (BL-013) を 3 種の出力先で再現し、原因 (FreeConsole() の後に CRT の fd が持つ閉じ済みのハンドルの値を _close() で閉じ直す) を特定した。最終仕様のとおり G3 を中断し、修正の方法を Q-032 で確認する。G3 の残りの項目 (W0、W14、BL-007、BL-010、BL-014、SCM) は回答の後に再開する |
 | 2026-12-21 22:57 | Q-032 の回答 | ユーザーが対話で A を選んだ。FreeConsole() の前に NUL へ付け替える修正を行う (LADR-020)。修正と単体テストを委譲する |
+| 2026-12-21 23:07 | G3 の途中経過と検討用 Markdown の版 10 | BL-014 と BL-007 は期待どおり。W14 の準備中に、Windows の cplat_account_lookup_name() が常に失敗する不具合が見つかった。所管の残課題一覧に BL-004 として記録し、この案件で直すかを Q-033 で確認する |
 
 ## 反映と検証の記録
 
