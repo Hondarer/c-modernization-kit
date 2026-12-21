@@ -219,6 +219,6 @@
 - **結果**:
     - 両方の検証機で、確認画面が出ました。タイトルは「Windows Security」、見出しは「Do you want to allow public and private networks to access this app?」、本文は「Windows Firewall has blocked some features of porter-test on all public and private networks.」です。アプリは porter-test、発行元は Unknown、パスは `C:\cmk\c-modernization-kit\app\porter\prod\cbin\porter-test.exe` です。ネットワークの種類の初期の選択は、Public だけでした。ボタンは Allow と Cancel です。
     - 確認画面が出た時点で、Windows が受信の規則 2 件 (TCP と UDP の「Query User」、表示名 porter-test、プロファイルは Public、動作は Block) を作りました。Allow の応答で、2 件の動作が Allow に変わりました。
-    - テストは応答を待たずに成功しました (cmk-lab3 は 5,811 ms、cmk-lab4 は 4,147 ms)。cmk-lab3 では、UAC の確認は出ませんでした。
+    - テストは応答を待たずに成功しました (cmk-lab3 は 5,811 ms、cmk-lab4 は 4,147 ms)。Allow の応答で、UAC の確認は両方の検証機で出ませんでした (`ConsentPromptBehaviorAdmin` はどちらも 5)。
     - 待ち受けのアドレスとポートは、プロセスが短いため採取できませんでした。ソース上は `0.0.0.0` に結合します。
 - **判定**: 観察の記録です。確認画面が出るため、対策 (テストの待ち受けのアドレスの見直し、または文書への記載) を testfw の対策元の BL-003 に残しました。
