@@ -127,7 +127,7 @@
 | [Q-028](261220-lab-vm-verification-discussion.md#q-028-既存の手順書の結果の記録への記載) | 既存の手順書の結果の記録への記載 | 解決済み | Q-015、Q-022 | [LADR-002](261220-lab-vm-verification-lightadr.md#ladr-002-案件の構成と結果の記録先) |
 | [Q-029](261220-lab-vm-verification-discussion.md#q-029-棚卸しの-bl-013-で原因が特定できない場合の扱い) | 棚卸しの BL-013 で原因が特定できない場合の扱い | 解決済み | Q-023 | [LADR-015](261220-lab-vm-verification-lightadr.md#ladr-015-棚卸しの-bl-013-の調査と修正) |
 | [Q-030](261220-lab-vm-verification-discussion.md#q-030-linux-の検証機のディスクの容量) | Linux の検証機のディスクの容量 | 解決済み | G0 の準備 | LADR-018 |
-| [Q-031](261220-lab-vm-verification-discussion.md#q-031-g1-の後の基準のチェックポイント) | G1 の後の基準のチェックポイント | 未回答 | [Q-030](261220-lab-vm-verification-discussion.md#q-030-linux-の検証機のディスクの容量) | (回答後に記録) |
+| [Q-031](261220-lab-vm-verification-discussion.md#q-031-g1-の後の基準のチェックポイント) | G1 の後の基準のチェックポイント | 解決済み | [Q-030](261220-lab-vm-verification-discussion.md#q-030-linux-の検証機のディスクの容量) | LADR-019 |
 
 ## 対象成果物と合意版
 
@@ -178,6 +178,7 @@
 | 2026-12-21 12:36 | G1 の確認画面の観察の開始 | ユーザーがいまから立ち会えると答えたため、Windows 側のセッションに cmk-lab3、続いて cmk-lab4 での観察を依頼した。確認画面は対話のデスクトップにだけ出るため、テストを対話のセッションで起動するよう求めた |
 | 2026-12-21 17:38 | G1 の完了 | Windows 側のセッションが、cmk-lab3 と cmk-lab4 で確認画面を観察した (両方で表示され、既定のまま Allow で規則が Block から Allow に変わった)。結果を「反映と検証の記録」と testfw の対策元の BL-003 に記録した。Allow で変わった規則は、G2 の終了の基準のチェックポイントへの復元で戻るため、そのまま残す。G2 に進む |
 | 2026-12-21 17:40 | G2 の着手前の確認と検討用 Markdown の版 8 | Windows 側のセッションから、基準のチェックポイント 02-build-env が G1 の準備より前の状態だと指摘があった。G2 以降の基準を Q-031 で確認する。G2 は回答を待って始める |
+| 2026-12-21 17:42 | Q-031 の回答 | ユーザーが対話で A を選んだ。G1 で作られた規則を消してから、cmk-lab3 と cmk-lab4 で 03-g1-built を作り、以後の基準にする (LADR-019)。Windows 側のセッションに G2 の開始を伝えた |
 
 ## 反映と検証の記録
 
