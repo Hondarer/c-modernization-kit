@@ -94,7 +94,7 @@
 
 ### 概要と問題点
 
-- **現状の事象**: `app/cplat/docs/account-session-manual-verification.md` の付録の `cplatverify` は、`service-events` で `cplat_service_prepare_run()` を呼ばずに `cplat_service_run()` を呼びます。Linux では `SIGHUP` がブロックされていないためイベント監視スレッドを起動できず、`CPLAT_ERR_UNKNOWN` (終了コード 1) で終わります。記録の出力先がないため、理由は表示されません。また、時間切れの表示が、手順書の期待は `wait: result=-12 (CPLAT_ERR_TIMEOUT)` ですが、実際は `wait: result=-12 ((other))` です。
+- **現状の事象**: `app/cplat/docs/account-session-manual-verification.md` の付録の `cplatverify` は、`service-events` で `cplat_service_prepare_run()` を呼ばずに `cplat_service_run()` を呼びます。Linux では `SIGHUP` がブロックされていないためイベント監視スレッドを起動できず、`CPLAT_ERR_UNKNOWN` (終了コード 1) で終わります。記録の出力先がないため、理由は表示されません。また、時間切れの表示が、手順書の期待は `wait: result=-12 (CPLAT_ERR_TIMEOUT)` ですが、実際は `wait: result=-12 ((other))` です。M6 の手順 4 の表示の例は `detail.domain=2` ですが、実際は `detail.domain=0 detail.code=0` です。
 - **本来あるべき姿**: 付録のソースをそのまま使って、手順書のとおりに M9 を実施でき、表示が期待と一致すること。
 
 ### 経緯と見送り理由
@@ -110,4 +110,4 @@
 
 ### 推奨される対応策
 
-- 付録のソースの `service` と `service-events` の分岐の先頭で `cplat_service_prepare_run()` を呼び、結果コードの名前の表に `CPLAT_ERR_TIMEOUT` を加えます。準備の節に、BL-003 と同じ SELinux の扱いを加えます。
+- 付録のソースの `service` と `service-events` の分岐の先頭で `cplat_service_prepare_run()` を呼び、結果コードの名前の表に `CPLAT_ERR_TIMEOUT` を加えます。M6 の手順 4 の表示の例を、実際の値に直します。準備の節に、BL-003 と同じ SELinux の扱いを加えます。
