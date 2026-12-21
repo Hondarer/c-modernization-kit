@@ -23,6 +23,7 @@
 | --- | --- | --- | --- | --- |
 | BL-001 | 依存先の app が生成したヘッダーの変化で再コンパイルされない | 作業中摘出 | 中 | 未着手 |
 | BL-002 | Oracle Linux 9 の既定の Python 3.9 でビルドが失敗する | 作業中摘出 | 中 | 未着手 |
+| BL-003 | systemd の実機検証手順の一時ディレクトリが SELinux の Enforcing で使えない | 作業中摘出 | 低 | 未着手 |
 
 ## BL-001 依存先の app が生成したヘッダーの変化で再コンパイルされない
 
@@ -65,3 +66,25 @@
 ### 推奨される対応策
 
 - 必要な Python の最小の版を、ビルドの前提の文書に記載し、make の最初に版を確かめて、満たさない場合は導入の方法を示して止めます。
+
+## BL-003 systemd の実機検証手順の一時ディレクトリが SELinux の Enforcing で使えない
+
+### 概要と問題点
+
+- **現状の事象**: systemd の実機検証手順 (`app/cplat/docs/service-systemd-manual-verification.md`) は、確認用プログラムを `mktemp -d /tmp/cplatverify.XXXXXX` の一時ディレクトリに置き、`install` が生成する unit の `ExecStart=` からその実行ファイルを起動します。SELinux が `Enforcing` の Oracle Linux 9.9 では、`/tmp` の配下のファイルのラベルが `user_tmp_t` のため、systemd が実行ファイルを起動できず、`status=203/EXEC` (`Failed to locate executable ...: Permission denied`) になります。起動回数の制限 (S2) の数え方は同じですが、`on_start` に到達しないため、手順書の期待 (`status=10`) と異なります。
+- **本来あるべき姿**: SELinux が有効な環境でも、手順書のとおりに実行して期待どおりの結果が得られること。たとえば、準備の節で実行ファイルのラベルを `bin_t` に変える (`chcon -t bin_t`) 手順か、SELinux の状態を確かめる手順を示すこと。
+
+### 経緯と見送り理由
+
+- **摘出契機**: G4 で、cmk-lab1 (SELinux は `Enforcing`) で S2 を実施した際に発見しました (2026-12-21)。`chcon -t bin_t` で実行ファイルのラベルを変えて、手順書のとおりの結果を得ました。
+- **今回の見送り理由**: この案件では、手順書は「結果の記録」の節だけを変える定めです。
+- **継続作業での経緯と対処**: 未着手。
+
+### 影響範囲とリスク
+
+- **影響範囲**: systemd の実機検証手順のうち、`install` で unit を登録して systemd から起動する項目 (S1、S2、S3、S5 の (3)、S7)。WSL の Oracle Linux 8 (SELinux が無効) では起きません。
+- **放置リスク**: SELinux が有効な Linux で手順を実行した人が、cplat の不具合と誤って判断するおそれがあります。
+
+### 推奨される対応策
+
+- 手順書の「準備」の節に、SELinux が `Enforcing` の場合の扱い (実行ファイルへの `chcon -t bin_t`、または一時ディレクトリの場所の変更) と、その確かめ方 (`getenforce`) を加えます。
