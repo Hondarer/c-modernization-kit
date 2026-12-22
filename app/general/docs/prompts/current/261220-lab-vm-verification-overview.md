@@ -15,7 +15,7 @@
 
 検討 ID: 261220-lab-vm-verification
 
-検討用 Markdown の版: 14
+検討用 Markdown の版: 15
 
 状態: 作業中
 
@@ -134,8 +134,8 @@
 | [Q-035](261220-lab-vm-verification-discussion.md#q-035-system-などの名前からの識別子の種別) | SYSTEM などの名前からの識別子の種別 | 解決済み | [Q-033](261220-lab-vm-verification-discussion.md#q-033-名前からの識別子の取得の不具合の扱い) | LADR-021 |
 | [Q-036](261220-lab-vm-verification-discussion.md#q-036-別の管理者での昇格の出力パイプの不具合の扱い) | 別の管理者での昇格の出力パイプの不具合の扱い | 解決済み | [Q-033](261220-lab-vm-verification-discussion.md#q-033-名前からの識別子の取得の不具合の扱い) | LADR-022 |
 | [Q-037](261220-lab-vm-verification-discussion.md#q-037-g6-で-1-回に送るメッセージの件数) | G6 で 1 回に送るメッセージの件数 | 解決済み | なし | LADR-023 |
-| [Q-038](261220-lab-vm-verification-discussion.md#q-038-tcp-の停止のデッドロックを停止の時間の測定の前に直すか) | TCP の停止のデッドロックを、停止の時間の測定の前に直すか | 未回答 | [Q-036](261220-lab-vm-verification-discussion.md#q-036-別の管理者での昇格の出力パイプの不具合の扱い) | 未定 |
-| [Q-039](261220-lab-vm-verification-discussion.md#q-039-停止の時間の測定でメモリの残留を確かめる道具) | 停止の時間の測定で、メモリの残留を確かめる道具 | 未回答 | Q-038 | 未定 |
+| [Q-038](261220-lab-vm-verification-discussion.md#q-038-tcp-の停止のデッドロックを停止の時間の測定の前に直すか) | TCP の停止のデッドロックを、停止の時間の測定の前に直すか | 解決済み | [Q-036](261220-lab-vm-verification-discussion.md#q-036-別の管理者での昇格の出力パイプの不具合の扱い) | LADR-024 |
+| [Q-039](261220-lab-vm-verification-discussion.md#q-039-停止の時間の測定でメモリの残留を確かめる道具) | 停止の時間の測定で、メモリの残留を確かめる道具 | 解決済み | Q-038 | LADR-025 |
 
 ## 対象成果物と合意版
 
@@ -211,6 +211,7 @@
 | 2026-12-22 14:00 | G7 の開始 | G8 の停止の時間の測定が Q-038 と Q-039 の回答を待つため、ほかの重い作業のない時間帯を使い、G7 (cmk-lab3 での cplat の全体テスト) を先に始めた |
 | 2026-12-22 18:15 | G7 の結果 | cmk-lab3 で cplat の全体テストを 8 並列で実行し、2,970 件のうち 6 件が失敗した。すべて ETW のセッションのテストで、検証機のユーザーに権限 (`Performance Log Users`) がないためだった。BL-001 の 2 件は再発しなかった。権限を加えて、このディレクトリだけをやり直す |
 | 2026-12-22 18:21 | G7 の完了 | cmk-lab3 で、権限を加えた昇格なしのプロセスから `etwSessionIntegrationTest` だけをやり直し、9 件すべてが成功した。`accountLsaTest` の 22 件も、`PrintTo()` を加えた版で警告なしに成功した |
+| 2026-12-22 19:29 | Q-038 と Q-039 の回答と検討用 Markdown の版 15 | どちらも A。TCP の停止の 2 件 (porter の棚卸しの BL-014 と BL-015) をこの案件で直してから測り、メモリの残留は valgrind で見る (LADR-024、LADR-025)。修正を Opus 5.6 xhigh に依頼した。ASan の記載は、valgrind で問題がないことを確かめた後に改める |
 
 ## 反映と検証の記録
 
