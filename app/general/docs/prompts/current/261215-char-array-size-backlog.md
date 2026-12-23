@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-18 06:33:23 JST
+最終更新日時: 2026-12-24 08:02:49 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261215-char-array-size-overview.md`、`261215-char-array-size-design.md`、`261215-char-array-size-discussion.md`、`261215-char-array-size-lightadr.md` (削除あり)
@@ -24,7 +24,7 @@ Table: 残課題
 | 課題 ID | 題名 | 区分 | 優先度 / 影響度 | 状態 |
 | --- | --- | --- | --- | --- |
 | BL-001 | 非公開の関数とローカル変数に旧来の長さの名前が残る | 作業中に摘出 | 低 | 未着手 |
-| BL-002 | accountLsaLogonFailureTest のパラメーターに PrintTo がない | 作業中に摘出 | 低 | 未着手 |
+| BL-002 | accountLsaLogonFailureTest のパラメーターに PrintTo がない | 作業中に摘出 | 低 | 対応済み |
 
 ## BL-001 非公開の関数とローカル変数に旧来の長さの名前が残る
 
@@ -57,6 +57,8 @@ cplat の `app/cplat/test/src/libcplatTest/account/accountLsaTest/accountLsaLogo
 ### 経緯と見送り理由
 
 WBS 4.14 の Windows の全体テストで見つかりました。このテストは今回の案件で変えておらず、文字列の大きさの規則とは関係がないため、この案件では直していません。
+
+- **継続作業での経緯と対処**: 2026-12-22 に、時機に左右されるテストの案件 (`261220-cplat-timing-test-flakes`) の中で `PrintTo()` を加えました (cplat 10a74f34)。
 
 ### 影響範囲とリスク
 

@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-24 06:58:35 JST
+最終更新日時: 2026-12-24 08:02:49 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53TUGH5Ji1XgS4Kgsn6
 稼働 OS: Linux (WSL)
 上流文書: `261211-remaining-backlog-plan-design.md` (推進計画)、`261203-past-backlog-inventory-backlog.md`、`../../../../cplat/docs/prompts/current/261130-cplat-account-session-backlog.md`、`../../../../cplat/docs/prompts/current/261205-systemd-live-verification-backlog.md`、`../../../../cplat/docs/prompts/current/261201-clock-time-types-followup-backlog.md`、`../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`、`../../../../cplat/docs/prompts/current/261220-cplat-timing-test-flakes-backlog.md`、`../../../../porter/docs/prompts/current/261203-past-backlog-inventory-backlog.md`、`../../../../porter/docs/prompts/current/261219-porter-service-reorganization-overview.md`、`../../../../../framework/testfw/docs/prompts/current/261211-testfw-signature-memory-backlog.md` (削除あり)
@@ -51,8 +51,8 @@
     - ✅ 4.8. G8: porter の 2 件 (F10 の BL-001 の相互接続試験のスクリプトの実行 (Windows のホストと WSL、元の 12 組み合わせ)、F07 の BL-003 の負荷下での停止の時間の測定)。G6 の後に、ほかの重い作業と重ねずに行う
     - ✅ 4.9. G7: cplat の全体テスト (時間判定のテストの不安定の BL-001)。ほかの重い作業がない時間帯に行う
     - ✅ 4.10. porter の再編の AC-21 の追加の確認 (porter の再編のフェーズ 1 のコミットの後に送り直し、cmk-lab1 と cmk-lab3 の 2 台間で行う。G8 までにコミットされなければ、検証機を維持している間に行う) (2026-12-24 に、porter 349d8a9 を、`max_payload` を省略した既定の設定で確かめ、2 経路の 3 場面を含む 16 場面がすべて合格)
-    - ⏸️ 4.11. 結果の記録先への反映 (Q-015、Q-022、Q-028 の回答に従う。`app/cplat/docs/account-session-manual-verification.md` と `app/cplat/docs/service-systemd-manual-verification.md` の「結果の記録」の節を含む) と、見つかった不具合の所管の案件の残課題への記録
-    - ⏸️ 4.12. 検証環境の維持の確認 (作成物と削除に要る情報が、リポジトリの外の一覧に記録されていることの確認。削除は、ユーザーが時期を決めた時点で一覧に基づいて行い、報告する)
+    - ✅ 4.11. 結果の記録先への反映 (Q-015、Q-022、Q-028 の回答に従う。`app/cplat/docs/account-session-manual-verification.md` と `app/cplat/docs/service-systemd-manual-verification.md` の「結果の記録」の節を含む) と、見つかった不具合の所管の案件の残課題への記録
+    - 🔁️ 4.12. 検証環境の維持の確認 (作成物と削除に要る情報が、リポジトリの外の一覧に記録されていることの確認。削除は、ユーザーが時期を決めた時点で一覧に基づいて行い、報告する)
     - ⏸️ 4.13. 簡易 ADR (`lightadr.md`) の最終確認
     - ⏸️ 4.14. 残課題一覧 (`261220-lab-vm-verification-backlog.md`) の再構築と整理
 - ⏸️ 5. 成果物の承認の受付 (第 3 ゲート)
@@ -229,6 +229,7 @@
 | 2026-12-23 10:46 | BL-018 と BL-023 の修正の CI | CI 51170591528 (ルート 7b08cda2) の 25 のジョブがすべて成功した。前回失敗した `potrFlowControlTest` も成功し、警告の成果物はない。注釈は、公開サイトの成果物が 1 GB を超える既知の 1 件だけ |
 | 2026-12-23 10:47 | BL-023 の修正の後の停止の場面の確かめ直し | cmk-lab1 と cmk-lab3 で、porter e51c0a8 の TCP の停止を 2,300 回測った。期限の超過は最大 5.2 ミリ秒 (許容 100 ミリ秒) で、戻らない close、異常終了、残留はなく、合格とした。先頭の経路だけがつながらない場面では、80 回すべてで全データが届いた。一方で、届かないデータがあるのに `POTR_OK` を返す既知の問題 (porter の棚卸しの残課題一覧の BL-024) が 214 回起き、重要度を高に改めた。まとめ役が、元のデータから回数と超過を数え直して一致を確かめた。検証機の設定は元に戻した |
 | 2026-12-24 06:58 | porter の再編の追加の確認 (4.10) の完了 | cmk-lab1 と cmk-lab3 で、porter 349d8a9 の `unicast_raw_group` の 16 場面 (2 経路の 3 場面を含む) がすべて合格した。12 月 22 日に欠落した 5,000 バイトのメッセージも、既定の設定で全件届いた。詳細は porter の再編の案件に記録した。検証機は、cplat の Windows の MTU の修正の確認に続けて使う |
+| 2026-12-24 08:02 | 結果の記録先への反映 (4.11) の完了と、検証環境の一覧の確認 (4.12) の開始 | 手順書に手順がある項目 (W14 の M1、M2、M3、M5 から M9、S2) の結果は、2 つの手順書の「結果の記録」にすでにあった。案件の文書と照合し、再実施の日、修正の後の版で確かめたこと、SELinux のラベルの変更などを 5 行に補った。経緯に出てくる不具合は、所管の案件の残課題か修正のコミットに記録されていることを確かめた。`accountLsaLogonFailureTest` の `PrintTo()` は cplat 10a74f34 で直っていたため、文字列の大きさの案件の残課題の BL-002 を対応済みにした。2026-12-21 08:26 の porter の 1 回目のビルドの失敗 (mock_openssl と mock_zlib の不足) は、依存先の app のモックを作る前に `app/porter` だけを make したためで、`app` の make は依存の順に作るため、不具合とはしない。検証環境の一覧は、チェックポイントの名前などを確かめて補う |
 
 ## 反映と検証の記録
 
