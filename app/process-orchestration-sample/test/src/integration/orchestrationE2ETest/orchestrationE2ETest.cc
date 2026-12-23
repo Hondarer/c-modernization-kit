@@ -380,44 +380,59 @@ TEST(orchestrationE2ETest, ExitedStateAndTransitionRules)
     EXPECT_STREQ("EXITED", pos_orch_child_state_name(POS_CHILD_STATE_EXITED));
 
     // Act 2: 子 3 の起動中に、停止を繰り返し要求する
-    std::atomic<bool> start_done{false};
+    const int max_attempts = 20;
     int start_rc = CPLAT_ERR_UNKNOWN;
-    pos_child_status start_st{};
-    std::thread starter(
-        [&cfg, &start_done, &start_rc, &start_st]()
-        {
-            start_rc = pos_orch_child_start(&cfg, 3U, &start_st, timeout_from_ms(8000), nullptr);
-            start_done.store(true);
-        });
     int busy_count = 0;
     int unexpected_count = 0;
 
-    // 最初の CPLAT_ERR_BUSY を確認したら、停止の要求をやめる (起動完了後の正当な停止で子を止めないため)。
-    while (!start_done.load() && (busy_count == 0))
+    // 起動が短いか、停止の要求が遅れると、要求が起動と重ならないことがある。重なるまで、起動からやり直す。
+    for (int attempt = 0; (attempt < max_attempts) && (busy_count == 0); ++attempt)
     {
-        pos_child_status st{};
-        const int rc = pos_orch_child_stop(&cfg, 3U, &st, timeout_from_ms(2000), nullptr);
-        if (rc == CPLAT_ERR_BUSY)
+        std::atomic<bool> start_done{false};
+        pos_child_status start_st{};
+
+        if (attempt > 0)
         {
-            busy_count++;
+            pos_child_status stopped_st{};
+            // [状態確認] - やり直す前に、pos_orch_child_stop() の戻り値が CPLAT_OK であること。
+            ASSERT_EQ(CPLAT_OK, pos_orch_child_stop(&cfg, 3U, &stopped_st, timeout_from_ms(8000), nullptr));
         }
-        else if (rc == CPLAT_OK)
+
+        std::thread starter(
+            [&cfg, &start_done, &start_rc, &start_st]()
+            {
+                start_rc = pos_orch_child_start(&cfg, 3U, &start_st, timeout_from_ms(8000), nullptr);
+                start_done.store(true);
+            });
+
+        // 最初の CPLAT_ERR_BUSY を確認したら、停止の要求をやめる (起動完了後の正当な停止で子を止めないため)。
+        // 起動と重なるよう、要求の間を空けない。
+        while (!start_done.load() && (busy_count == 0))
         {
-            // 起動の要求が届く前の停止 (子が停止済み) は成功してよい。起動中の子を STOPPED と偽ってはならない。
-            if (st.state != POS_CHILD_STATE_STOPPED)
+            pos_child_status st{};
+            const int rc = pos_orch_child_stop(&cfg, 3U, &st, timeout_from_ms(2000), nullptr);
+            if (rc == CPLAT_ERR_BUSY)
+            {
+                busy_count++;
+            }
+            else if (rc == CPLAT_OK)
+            {
+                // 起動の要求が届く前の停止 (子が停止済み) と、起動の完了後の停止は成功してよい。
+                // 起動中の子を STOPPED と偽ってはならない。
+                if (st.state != POS_CHILD_STATE_STOPPED)
+                {
+                    unexpected_count++;
+                }
+            }
+            else
             {
                 unexpected_count++;
             }
         }
-        else
-        {
-            unexpected_count++;
-        }
 
-        std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        starter.join();
     }
 
-    starter.join();
     pos_child_status final_st{};
     // [状態確認] - pos_orch_child_status() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, pos_orch_child_status(&cfg, 3U, &final_st, timeout_from_ms(2000), nullptr));
