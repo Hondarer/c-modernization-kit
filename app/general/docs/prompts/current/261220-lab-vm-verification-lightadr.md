@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 簡易 ADR (lightadr)
-最終更新日時: 2026-12-20 18:06:26 JST
+最終更新日時: 2026-12-24 08:03:49 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53TUGH5Ji1XgS4Kgsn6
 稼働 OS: Linux (WSL)
 上流文書: `261220-lab-vm-verification-overview.md`、`261220-lab-vm-verification-discussion.md` (削除あり)
@@ -28,7 +28,7 @@
 | [LADR-008](#ladr-008-長いパスの段階-11-の検証機) | 長いパスの段階 11 の検証機 | 2026-12-20 | [Q-008](261220-lab-vm-verification-discussion.md#q-008-長いパスの段階-11-の検証機) |
 | [LADR-009](#ladr-009-ドメインのアカウントの確認-p3-の扱い) | ドメインのアカウントの確認 P3 の扱い | 2026-12-20 | [Q-009](261220-lab-vm-verification-discussion.md#q-009-ドメインのアカウントの確認-p3-の扱い) |
 | [LADR-010](#ladr-010-休止の確認の方法と範囲) | 休止の確認の方法と範囲 | 2026-12-20 | [Q-010](261220-lab-vm-verification-discussion.md#q-010-ゲストの中の休止の扱い)、[Q-011](261220-lab-vm-verification-discussion.md#q-011-時計の休止の確認の範囲)、[Q-016](261220-lab-vm-verification-discussion.md#q-016-save-vm-と復元を休止の確認に使う場合の合否の基準) |
-| [LADR-011](#ladr-011-porter-の-ac-21-の-2-台間の確認の環境) | porter の AC-21 の 2 台間の確認の環境 | 2026-12-20 | [Q-012](261220-lab-vm-verification-discussion.md#q-012-porter-の-ac-21-の-2-台間の確認の環境)、[Q-027](261220-lab-vm-verification-discussion.md#q-027-porter-の再編の-ac-21-の追加の確認の時期と版) |
+| [LADR-011](#ladr-011-porter-の-ac-21-の-2-台間の確認の環境) | porter の AC-21 の 2 台間の確認の環境 | 2026-12-22 | [Q-012](261220-lab-vm-verification-discussion.md#q-012-porter-の-ac-21-の-2-台間の確認の環境)、[Q-027](261220-lab-vm-verification-discussion.md#q-027-porter-の再編の-ac-21-の追加の確認の時期と版) |
 | [LADR-012](#ladr-012-時間判定の不安定の閉じる条件への算入) | 時間判定の不安定の閉じる条件への算入 | 2026-12-20 | [Q-013](261220-lab-vm-verification-discussion.md#q-013-時間判定の不安定の閉じる条件への算入) |
 | [LADR-013](#ladr-013-実施の順序) | 実施の順序 | 2026-12-20 | [Q-014](261220-lab-vm-verification-discussion.md#q-014-実施の順序)、[Q-018](261220-lab-vm-verification-discussion.md#q-018-q-001-の-b-で加えた項目の実施の位置)、[Q-024](261220-lab-vm-verification-discussion.md#q-024-相互接続試験のスクリプトを実行する環境)、[Q-027](261220-lab-vm-verification-discussion.md#q-027-porter-の再編の-ac-21-の追加の確認の時期と版) |
 | [LADR-014](#ladr-014-負荷下での停止の時間の測定) | 負荷下での停止の時間の測定 | 2026-12-20 | [Q-019](261220-lab-vm-verification-discussion.md#q-019-停止の時間の測定を仮想-nic-で完了とするか)、[Q-020](261220-lab-vm-verification-discussion.md#q-020-停止の時間の合格の基準)、[Q-021](261220-lab-vm-verification-discussion.md#q-021-停止の時間の測定を常設のテストにするか)、[Q-025](261220-lab-vm-verification-discussion.md#q-025-相互接続試験の範囲) |
@@ -349,7 +349,7 @@ cplat の時計の BL-001 (F02) と systemd の BL-003 (F06) は、実際のシ�
 ## LADR-011 porter の AC-21 の 2 台間の確認の環境
 
 決定者: Tetsuo Honda  
-最終更新日: 2026-12-20
+最終更新日: 2026-12-22
 
 ### 背景と課題
 
@@ -363,7 +363,7 @@ porter の再編の受入条件 AC-21 は、2 台間の手動確認を各フェ�
 
 ### 決定
 
-- AC-21 は、porter の最終仕様のとおり WSL と Windows の 2 台間で確かめます。検証機での確認は、追加の確認として porter の再編の全体管理文書に記録し、AC-21 の受入の判定には使いません。
+- AC-21 は、porter の最終仕様のとおり、1 経路の場面を WSL と Windows の物理ホスト、2 経路の場面を cmk-lab1 と cmk-lab3 の結果で判定します。検証機でのほかの場面は、追加の確認として porter の再編の全体管理文書に記録し、AC-21 の受入の判定には使いません。
 - 追加の確認は、porter の再編のフェーズ 1 の変更がコミットされた後に、その版を送り直して、cmk-lab1 と cmk-lab3 の 2 台間で、porter の再編の最終仕様の 2 台間の手動確認と同じ内容を行います。G8 の時点でコミットされていない場合は、検証機を維持している間に、ほかの重い作業と重ねずに行います。
 
 ### 経緯
@@ -372,6 +372,7 @@ porter の再編の受入条件 AC-21 は、2 台間の手動確認を各フェ�
 | --- | --- | --- | --- | --- |
 | 2026-12-20 16:56 | [Q-012](261220-lab-vm-verification-discussion.md#q-012-porter-の-ac-21-の-2-台間の確認の環境) | B: 最終仕様のとおり WSL と Windows で確かめ、検証機の確認は追加の確認とする | なし | 新規に決定 |
 | 2026-12-20 17:48 | [Q-027](261220-lab-vm-verification-discussion.md#q-027-porter-の再編の-ac-21-の追加の確認の時期と版) | A: フェーズ 1 のコミットの後に送り直し、cmk-lab1 と cmk-lab3 で行う。G8 までにコミットされなければ、検証機の維持の間に行う | なし | 決定を補足 (時期と版) |
+| 2026-12-22 19:33 | porter の再編の [Q-148](../../../../porter/docs/prompts/current/261219-porter-service-reorganization-discussion.md#q-148-ac-21-の-2-台間の確認で2-経路の場面をどの構成で判定するか) (porter の再編の LADR-019) | A: 2 経路の場面は、cmk-lab1 と cmk-lab3 の結果で判定する | なし | 決定を変更 (2 経路の場面だけを判定に使う) |
 
 ## LADR-012 時間判定の不安定の閉じる条件への算入
 

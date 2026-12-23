@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-20 22:15:26 JST
+最終更新日時: 2026-12-24 08:03:49 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53TUGH5Ji1XgS4Kgsn6
 稼働 OS: Linux (WSL)
 上流文書: `261220-lab-vm-verification-overview.md`、`261220-lab-vm-verification-design.md`、`261220-lab-vm-verification-discussion.md`、`261220-lab-vm-verification-lightadr.md` (削除あり)
@@ -15,7 +15,7 @@
 
 案件名: 4 台の検証機での残件消化  
 作成日: 2026-12-20  
-整理状態: 随時追記中
+整理状態: 整理済み
 
 ## 残課題一覧
 
