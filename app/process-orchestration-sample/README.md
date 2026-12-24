@@ -15,7 +15,7 @@
 
 本サンプルは、cplat の汎用 IPC 層の上に親・子プロセス制御層を重ねた 2 層構成です。
 
-1. **汎用同期要求応答 IPC 層 (`app/cplat/prod/include/cplat/ipc/ipc.h`、`libcplat_ipc`)**: `cplat` の別共有ライブラリ `libcplat_ipc` が提供する汎用ローカル RPC 基盤です。単発接続 (`cplat_ipc_call`) と持続接続 (`cplat_ipc_client_*`)、I/O 多重化 + 固定ワーカー プール サーバー、内部トランスポート抽象層 (Linux は抽象名前空間の `AF_UNIX`、Windows は `AF_UNIX` 既定 + 名前付きパイプ) を利用します。
+1. **汎用同期要求応答 IPC 層 (`app/cplat/prod/include/cplat/ipc/ipc.h`、`libcplat_ipc`)**: `cplat` の別共有ライブラリ `libcplat_ipc` が提供する汎用ローカル RPC 基盤です。単発接続 (`cplat_ipc_call`) と持続接続 (`cplat_ipc_client_*`)、I/O 多重化 + 固定ワーカー プール サーバー、内部トランスポート抽象層 (Linux は抽象名前空間の Unix ドメイン ソケット、Windows は名前付きパイプ) を利用します。
 2. **親・子プロセス制御層 (`prod/include/process_orchestration/orchestrator.h`、`libprocess_orchestration`)**: 親への 4 操作 (`parent-stop`、`child-start`、`child-stop`、`child-status`) と、親を経由しない子への直接操作 (`child-echo`) を提供します。
 
 ## ビルドとテスト
@@ -45,6 +45,6 @@ make test
 # 親の終了 (稼働中の全子プロセスを IPC 経由で停止・回収してから終了)
 ./prod/cbin/orchestrator-ctl --scope user --instance demo parent-stop
 
-# 汎用 IPC ベンチマーク実行 (Windows では --backend af_unix / named_pipe を比較可能)
-./prod/cbin/orchestrator-bench --backend default --mode both --iterations 2000 --payload-size 64
+# 汎用 IPC ベンチマーク実行 (単発接続と持続接続を比較)
+./prod/cbin/orchestrator-bench --mode both --iterations 2000 --payload-size 64
 ```

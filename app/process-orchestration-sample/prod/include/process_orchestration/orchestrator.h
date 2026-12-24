@@ -85,7 +85,7 @@ extern "C"
     typedef struct pos_orch_config
     {
         cplat_ipc_scope scope;      /**< 空間スコープ (`CPLAT_IPC_SCOPE_USER` または `CPLAT_IPC_SCOPE_CUSTOM`)。 */
-        cplat_ipc_backend backend;  /**< トランスポート バックエンド。 */
+        uint32_t pad;               /**< 明示的アラインメント。 */
         const char *namespace_name; /**< 名前空間 (NULL または空文字列時は既定値)。 */
         const char *instance_name;  /**< インスタンス識別子 (NULL または空文字列時は既定値)。 */
         const char *custom_dir;     /**< `CPLAT_IPC_SCOPE_CUSTOM` 時のベース ディレクトリ (UTF-8)。 */
@@ -238,17 +238,6 @@ extern "C"
      *  本関数はスレッド セーフです。
      */
     POS_EXPORT int POS_API pos_orch_parse_scope(const char *value, cplat_ipc_scope *scope_out);
-
-    /**
-     *  @brief          バックエンドを表す引数の文字列を、`cplat_ipc_backend` へ変換します。
-     *  @param[in]      value       `"default"`、`"af_unix"`、または `"named_pipe"`。NULL 不可。
-     *  @param[out]     backend_out 変換結果の格納先。NULL 不可。
-     *  @return         `CPLAT_OK` または `CPLAT_ERR_INVALID_ARGUMENT` を返します。
-     *
-     *  @par            スレッド セーフ
-     *  本関数はスレッド セーフです。
-     */
-    POS_EXPORT int POS_API pos_orch_parse_backend(const char *value, cplat_ipc_backend *backend_out);
 
 #ifdef __cplusplus
 }

@@ -96,13 +96,11 @@ static uint64_t now_monotonic_ns(void);
 int main(int argc, char *argv[])
 {
     int need_help = 0;
-    const char *backend_str = "default";
     const char *mode_str = "both";
     const char *base_dir = NULL;
     int iterations = POS_BENCH_DEFAULT_ITERS;
     int payload_size = POS_BENCH_DEFAULT_PAYLOAD;
     int connections = POS_BENCH_DEFAULT_CONNS;
-    cplat_ipc_backend backend = CPLAT_IPC_BACKEND_DEFAULT;
     cplat_ipc_endpoint endpoint;
     cplat_ipc_server_options srv_opts;
     cplat_ipc_server *server = NULL;
@@ -125,8 +123,6 @@ int main(int argc, char *argv[])
     }
 
     (void)cplat_argparser_register_flag("-h", "--help", "ヘルプを表示します", &need_help);
-    (void)cplat_argparser_register_option_string(NULL, "--backend", "BACKEND",
-                                                 "バックエンド (default|af_unix|named_pipe)", 0U, &backend_str);
     (void)cplat_argparser_register_option_string(NULL, "--mode", "MODE", "計測モード (oneshot|persistent|both)", 0U,
                                                  &mode_str);
     (void)cplat_argparser_register_option_int_range(NULL, "--iterations", "N", "総反復回数", 0U, &iterations, 1,
@@ -159,12 +155,6 @@ int main(int argc, char *argv[])
         return 2;
     }
 
-    if (pos_orch_parse_backend(backend_str, &backend) != CPLAT_OK)
-    {
-        (void)cplat_fprintf(stderr, "オプション値が不正です。\n");
-        return 2;
-    }
-
     if ((strcmp(mode_str, "oneshot") != 0) && (strcmp(mode_str, "persistent") != 0) && (strcmp(mode_str, "both") != 0))
     {
         (void)cplat_fprintf(stderr, "--mode は oneshot|persistent|both を指定してください。\n");
@@ -173,7 +163,6 @@ int main(int argc, char *argv[])
 
     (void)snprintf(instance_name, sizeof(instance_name), "bench-%u", (unsigned int)cplat_process_get_pid());
     endpoint.scope = ((base_dir != NULL) && (base_dir[0] != '\0')) ? CPLAT_IPC_SCOPE_CUSTOM : CPLAT_IPC_SCOPE_USER;
-    endpoint.backend = backend;
     endpoint.namespace_name = "pos";
     endpoint.instance_name = instance_name;
     endpoint.target_name = "bench";
@@ -201,8 +190,7 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    printf("backend=%s iterations=%d payload_size=%d connections=%d\n", backend_str, iterations, payload_size,
-           connections);
+    printf("iterations=%d payload_size=%d connections=%d\n", iterations, payload_size, connections);
 
     if ((strcmp(mode_str, "oneshot") == 0) || (strcmp(mode_str, "both") == 0))
     {

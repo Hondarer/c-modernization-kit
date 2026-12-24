@@ -186,7 +186,6 @@ TEST(orchestrationE2ETest, FullLifecycleAndCrashRecovery)
 
     pos_orch_config cfg{};
     cfg.scope = CPLAT_IPC_SCOPE_CUSTOM;
-    cfg.backend = CPLAT_IPC_BACKEND_DEFAULT;
     cfg.namespace_name = "pos";
     cfg.instance_name = "e2e";
     cfg.custom_dir = temp_dir.c_str();
@@ -355,7 +354,6 @@ TEST(orchestrationE2ETest, ExitedStateAndTransitionRules)
 
     pos_orch_config cfg{};
     cfg.scope = CPLAT_IPC_SCOPE_CUSTOM;
-    cfg.backend = CPLAT_IPC_BACKEND_DEFAULT;
     cfg.namespace_name = "pos";
     cfg.instance_name = "e2etr";
     cfg.custom_dir = temp_dir.c_str();

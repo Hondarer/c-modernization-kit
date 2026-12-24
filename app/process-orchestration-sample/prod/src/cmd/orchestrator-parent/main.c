@@ -52,7 +52,6 @@ typedef struct pos_parent_state
     pos_orch_config config;
     char *child_exe_path;
     char scope_arg[16];
-    char backend_arg[16];
     char instance_arg[128];
     char *base_dir_arg;
     pos_managed_child children[POS_ORCH_CHILD_COUNT];
@@ -191,7 +190,6 @@ int main(int argc, char *argv[])
     const char *scope_str = "user";
     const char *instance_str = "default";
     const char *base_dir = NULL;
-    const char *backend_str = "default";
     int child_stop_timeout_ms = POS_PARENT_DEFAULT_STOP_TIMEOUT_MS;
     cplat_timespan server_stop_timeout = {CPLAT_IPC_DEFAULT_STOP_TIMEOUT_SECONDS, 0};
     pos_parent_state state;
@@ -220,8 +218,6 @@ int main(int argc, char *argv[])
     (void)cplat_argparser_register_option_string(NULL, "--instance", "NAME", "インスタンス名", 0U, &instance_str);
     (void)cplat_argparser_register_option_string(NULL, "--base-dir", "DIR", "CUSTOM スコープ時のベース ディレクトリ",
                                                  0U, &base_dir);
-    (void)cplat_argparser_register_option_string(NULL, "--backend", "BACKEND",
-                                                 "バックエンド (default|af_unix|named_pipe)", 0U, &backend_str);
     (void)cplat_argparser_register_option_int_range(NULL, "--child-stop-timeout-ms", "MS",
                                                     "子のグレースフル停止待機時間 [ms]", 0U, &child_stop_timeout_ms, 1,
                                                     INT_MAX);
@@ -247,8 +243,7 @@ int main(int argc, char *argv[])
         return 2;
     }
 
-    if ((pos_orch_parse_scope(scope_str, &state.config.scope) != CPLAT_OK) ||
-        (pos_orch_parse_backend(backend_str, &state.config.backend) != CPLAT_OK))
+    if (pos_orch_parse_scope(scope_str, &state.config.scope) != CPLAT_OK)
     {
         (void)cplat_fprintf(stderr, "オプション値が不正です。\n");
         return 2;
@@ -281,10 +276,9 @@ int main(int argc, char *argv[])
 
     /* 子プロセスへ渡す引数は、収まらない場合に切り詰めず、エラーにする。 */
     if ((cplat_strcpy(state.scope_arg, sizeof(state.scope_arg), scope_str) != CPLAT_OK) ||
-        (cplat_strcpy(state.backend_arg, sizeof(state.backend_arg), backend_str) != CPLAT_OK) ||
         (cplat_strcpy(state.instance_arg, sizeof(state.instance_arg), instance_str) != CPLAT_OK))
     {
-        (void)cplat_fprintf(stderr, "引数が長すぎます (--scope、--backend、--instance)。\n");
+        (void)cplat_fprintf(stderr, "引数が長すぎます (--scope、--instance)。\n");
         return 2;
     }
 
@@ -669,7 +663,6 @@ static int start_child(pos_parent_state *state, uint32_t child_id, pos_child_sta
         char opt_child_id[] = "--child-id";
         char opt_scope[] = "--scope";
         char opt_instance[] = "--instance";
-        char opt_backend[] = "--backend";
         char opt_base_dir[] = "--base-dir";
 
         (void)snprintf(child_id_arg, sizeof(child_id_arg), "%u", (unsigned int)child_id);
@@ -680,8 +673,6 @@ static int start_child(pos_parent_state *state, uint32_t child_id, pos_child_sta
         argv_buf[argc_idx++] = state->scope_arg;
         argv_buf[argc_idx++] = opt_instance;
         argv_buf[argc_idx++] = state->instance_arg;
-        argv_buf[argc_idx++] = opt_backend;
-        argv_buf[argc_idx++] = state->backend_arg;
 
         if ((state->base_dir_arg != NULL) && (state->base_dir_arg[0] != '\0'))
         {

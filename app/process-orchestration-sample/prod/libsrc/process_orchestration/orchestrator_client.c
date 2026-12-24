@@ -56,7 +56,6 @@ int POS_API pos_orch_make_parent_endpoint(const pos_orch_config *config, cplat_i
 
     memset(endpoint_out, 0, sizeof(*endpoint_out));
     endpoint_out->scope = config->scope;
-    endpoint_out->backend = config->backend;
     endpoint_out->namespace_name = config->namespace_name;
     endpoint_out->instance_name = config->instance_name;
     endpoint_out->target_name = "parent";
@@ -84,7 +83,6 @@ int POS_API pos_orch_make_child_endpoint(const pos_orch_config *config, uint32_t
 
     memset(endpoint_out, 0, sizeof(*endpoint_out));
     endpoint_out->scope = config->scope;
-    endpoint_out->backend = config->backend;
     endpoint_out->namespace_name = config->namespace_name;
     endpoint_out->instance_name = config->instance_name;
     endpoint_out->target_name = k_child_names[child_id - POS_ORCH_CHILD_ID_MIN];
@@ -283,36 +281,6 @@ int POS_API pos_orch_parse_scope(const char *value, cplat_ipc_scope *scope_out)
     if (strcmp(value, "custom") == 0)
     {
         *scope_out = CPLAT_IPC_SCOPE_CUSTOM;
-        return CPLAT_OK;
-    }
-
-    return CPLAT_ERR_INVALID_ARGUMENT;
-}
-
-/* Doxygen コメントは、宣言に記載 */
-
-int POS_API pos_orch_parse_backend(const char *value, cplat_ipc_backend *backend_out)
-{
-    if ((value == NULL) || (backend_out == NULL))
-    {
-        return CPLAT_ERR_INVALID_ARGUMENT;
-    }
-
-    if (strcmp(value, "default") == 0)
-    {
-        *backend_out = CPLAT_IPC_BACKEND_DEFAULT;
-        return CPLAT_OK;
-    }
-
-    if (strcmp(value, "af_unix") == 0)
-    {
-        *backend_out = CPLAT_IPC_BACKEND_AF_UNIX;
-        return CPLAT_OK;
-    }
-
-    if (strcmp(value, "named_pipe") == 0)
-    {
-        *backend_out = CPLAT_IPC_BACKEND_NAMED_PIPE;
         return CPLAT_OK;
     }
 

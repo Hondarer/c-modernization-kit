@@ -93,7 +93,6 @@ int main(int argc, char *argv[])
     const char *scope_str = "user";
     const char *instance_str = "default";
     const char *base_dir = NULL;
-    const char *backend_str = "default";
     pos_orch_config config;
     cplat_ipc_endpoint child_ep;
     pos_child_state_ctx ctx;
@@ -123,8 +122,6 @@ int main(int argc, char *argv[])
     (void)cplat_argparser_register_option_string(NULL, "--instance", "NAME", "インスタンス名", 0U, &instance_str);
     (void)cplat_argparser_register_option_string(NULL, "--base-dir", "DIR", "CUSTOM スコープ時のベース ディレクトリ",
                                                  0U, &base_dir);
-    (void)cplat_argparser_register_option_string(NULL, "--backend", "BACKEND",
-                                                 "バックエンド (default|af_unix|named_pipe)", 0U, &backend_str);
 
     if (cplat_argparser_get_register_error_count() > 0)
     {
@@ -147,8 +144,7 @@ int main(int argc, char *argv[])
         return 2;
     }
 
-    if ((pos_orch_parse_scope(scope_str, &config.scope) != CPLAT_OK) ||
-        (pos_orch_parse_backend(backend_str, &config.backend) != CPLAT_OK))
+    if (pos_orch_parse_scope(scope_str, &config.scope) != CPLAT_OK)
     {
         (void)cplat_fprintf(stderr, "オプション値が不正です。\n");
         return 2;

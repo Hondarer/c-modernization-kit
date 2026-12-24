@@ -215,13 +215,11 @@ class orchestratorClientTest : public ::testing::Test
         g_last_method.store(0U);
         g_last_child_id.store(0U);
         endpoint_.scope = CPLAT_IPC_SCOPE_CUSTOM;
-        endpoint_.backend = CPLAT_IPC_BACKEND_AF_UNIX;
         endpoint_.namespace_name = "pos";
         endpoint_.instance_name = instance_.c_str();
         endpoint_.target_name = "svc";
         endpoint_.custom_dir = base_dir_.c_str();
         config_.scope = CPLAT_IPC_SCOPE_CUSTOM;
-        config_.backend = CPLAT_IPC_BACKEND_AF_UNIX;
         config_.namespace_name = "pos";
         config_.instance_name = instance_.c_str();
         config_.custom_dir = base_dir_.c_str();
@@ -392,8 +390,6 @@ TEST_F(orchestratorClientTest, MakeParentEndpointCopiesConfigAndParentName)
     // Assert
     EXPECT_EQ(CPLAT_OK, rc); // [確認_正常系] - pos_orch_make_parent_endpoint() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(CPLAT_IPC_SCOPE_CUSTOM, ep.scope); // [確認_正常系] - ep.scope が CPLAT_IPC_SCOPE_CUSTOM であること。
-    // [確認_正常系] - ep.backend が CPLAT_IPC_BACKEND_AF_UNIX であること。
-    EXPECT_EQ(CPLAT_IPC_BACKEND_AF_UNIX, ep.backend);
     // [確認_正常系] - ep.namespace_name が config_.namespace_name と一致すること。
     EXPECT_EQ(config_.namespace_name, ep.namespace_name);
     // [確認_正常系] - ep.instance_name が config_.instance_name と一致すること。
@@ -468,9 +464,6 @@ TEST_F(orchestratorClientTest, MakeChildEndpointCopiesConfigAndChildName)
     EXPECT_STREQ("child-3", ep_last.target_name);  // [確認_正常系] - ep_last.target_name が "child-3" であること。
     // [確認_正常系] - ep_last.scope が CPLAT_IPC_SCOPE_CUSTOM であること。
     EXPECT_EQ(CPLAT_IPC_SCOPE_CUSTOM, ep_last.scope);
-
-    // [確認_正常系] - ep_last.backend が CPLAT_IPC_BACKEND_AF_UNIX であること。
-    EXPECT_EQ(CPLAT_IPC_BACKEND_AF_UNIX, ep_last.backend);
 
     // [確認_正常系] - ep_last.namespace_name が config_.namespace_name と一致すること。
     EXPECT_EQ(config_.namespace_name, ep_last.namespace_name);
@@ -961,58 +954,5 @@ TEST_F(orchestratorClientTest, ParseScopeAcceptsKnownNames)
     EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, rc_null_value);
 
     // [確認_異常系] - scope_out が nullptr の pos_orch_parse_scope() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
-    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, rc_null_out);
-}
-
-// バックエンドの解析で、3 つの名前を変換し、nullptr と未知の文字列に CPLAT_ERR_INVALID_ARGUMENT を返すことを確認する。
-TEST_F(orchestratorClientTest, ParseBackendAcceptsKnownNames)
-{
-    // Arrange
-    cplat_ipc_backend default_backend = CPLAT_IPC_BACKEND_NAMED_PIPE;
-    cplat_ipc_backend unix_backend = CPLAT_IPC_BACKEND_DEFAULT;
-    cplat_ipc_backend pipe_backend = CPLAT_IPC_BACKEND_DEFAULT;
-    cplat_ipc_backend unused = CPLAT_IPC_BACKEND_DEFAULT;
-
-    // Act
-    // [手順] - "default" を指定して pos_orch_parse_backend() を呼び出す。
-    const int rc_default = pos_orch_parse_backend("default", &default_backend);
-
-    // [手順] - "af_unix" を指定して pos_orch_parse_backend() を呼び出す。
-    const int rc_unix = pos_orch_parse_backend("af_unix", &unix_backend);
-
-    // [手順] - "named_pipe" を指定して pos_orch_parse_backend() を呼び出す。
-    const int rc_pipe = pos_orch_parse_backend("named_pipe", &pipe_backend);
-
-    // [手順] - "tcp" を指定して pos_orch_parse_backend() を呼び出す。
-    const int rc_unknown = pos_orch_parse_backend("tcp", &unused);
-
-    // [手順] - value に nullptr を指定して pos_orch_parse_backend() を呼び出す。
-    const int rc_null_value = pos_orch_parse_backend(nullptr, &unused);
-
-    // [手順] - backend_out に nullptr を指定して pos_orch_parse_backend() を呼び出す。
-    const int rc_null_out = pos_orch_parse_backend("default", nullptr);
-
-    // Assert
-    // [確認_正常系] - "default" の pos_orch_parse_backend() の戻り値が CPLAT_OK であること。
-    EXPECT_EQ(CPLAT_OK, rc_default);
-    // [確認_正常系] - default_backend が CPLAT_IPC_BACKEND_DEFAULT であること。
-    EXPECT_EQ(CPLAT_IPC_BACKEND_DEFAULT, default_backend);
-    // [確認_正常系] - "af_unix" の pos_orch_parse_backend() の戻り値が CPLAT_OK であること。
-    EXPECT_EQ(CPLAT_OK, rc_unix);
-    // [確認_正常系] - unix_backend が CPLAT_IPC_BACKEND_AF_UNIX であること。
-    EXPECT_EQ(CPLAT_IPC_BACKEND_AF_UNIX, unix_backend);
-    // [確認_正常系] - "named_pipe" の pos_orch_parse_backend() の戻り値が CPLAT_OK であること。
-    EXPECT_EQ(CPLAT_OK, rc_pipe);
-
-    // [確認_正常系] - pipe_backend が CPLAT_IPC_BACKEND_NAMED_PIPE であること。
-    EXPECT_EQ(CPLAT_IPC_BACKEND_NAMED_PIPE, pipe_backend);
-
-    // [確認_異常系] - "tcp" の pos_orch_parse_backend() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
-    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, rc_unknown);
-
-    // [確認_異常系] - value が nullptr の pos_orch_parse_backend() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
-    EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, rc_null_value);
-
-    // [確認_異常系] - backend_out が nullptr の pos_orch_parse_backend() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
     EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, rc_null_out);
 }
