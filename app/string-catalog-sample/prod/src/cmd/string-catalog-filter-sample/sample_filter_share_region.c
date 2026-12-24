@@ -158,7 +158,7 @@ sample_filter_share_region_result sample_filter_share_lock_create(const char *pa
     ret = cplat_local_lock_create(&lock->local);
     if (ret == CPLAT_OK)
     {
-        ret = cplat_interprocess_lock_open(lock_path, &lock->process);
+        ret = cplat_interprocess_lock_open(lock_path, 0U, &lock->process);
     }
 
     free(lock_path);

@@ -28,10 +28,10 @@ TEST(sampleFilterShareClockTest, clock_failure_releases_local_lock)
     // [Pre-Assert確認_正常系] - cplat_local_lock_create() が 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_local_lock_create() から、1 番目の引数が指す先に local を設定して CPLAT_OK を返す。
     EXPECT_CALL(mock, cplat_local_lock_create(_)).WillOnce(DoAll(SetArgPointee<0>(local), Return(CPLAT_OK)));
-    // [Pre-Assert確認_正常系] - cplat_interprocess_lock_open() が、一時ディレクトリの下の排他ファイルのパスを指定して 1 回呼び出されること。
-    // [Pre-Assert手順] - cplat_interprocess_lock_open() から、2 番目の引数が指す先に process を設定して CPLAT_OK を返す。
-    EXPECT_CALL(mock, cplat_interprocess_lock_open(StrEq(lock_path), _))
-        .WillOnce(DoAll(SetArgPointee<1>(process), Return(CPLAT_OK)));
+    // [Pre-Assert確認_正常系] - cplat_interprocess_lock_open() が、一時ディレクトリの下の排他ファイルのパスと、flags の 0 を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - cplat_interprocess_lock_open() から、3 番目の引数が指す先に process を設定して CPLAT_OK を返す。
+    EXPECT_CALL(mock, cplat_interprocess_lock_open(StrEq(lock_path), 0U, _))
+        .WillOnce(DoAll(SetArgPointee<2>(process), Return(CPLAT_OK)));
 
     // Act
     // [手順] - 実 OS の資源を使用しない排他ハンドルを用意するため、一時ディレクトリの下のパスを指定して sample_filter_share_lock_create() を呼び出す。
