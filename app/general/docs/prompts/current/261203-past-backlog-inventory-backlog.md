@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-20 17:01:59 JST
+最終更新日時: 2026-12-25 04:56:31 JST
 最終更新エージェント: claude code (session_01KJc53T1R1GDcwNHSVt5a4a)
 稼働 OS: Linux (WSL)
 上流文書: 転記元の過去の残課題一覧は次の 3 つです。`../past/261016-test-assert-comment-followup-backlog.md`、`../past/261123-remaining-backlog-items-backlog.md`、`../past/261125-consumable-backlog-items-backlog.md`。いずれも削除されている場合があります。
@@ -47,14 +47,14 @@
 | BL-015 | `sd_notify()` がブロックする状態での通知の直列化の待ち時間を、実機で測っていない | 261123 の BL-027 | 中 | 完了 (継続案件 261205-systemd-live-verification) |
 | BL-016 | makefw の予算の割り振りの前後で、CI のビルドの所要時間を比べていない | 261123 の BL-032 | 中 | 対応済み (継続案件 261211-ci-windows-job-time) |
 | BL-017 | porter-test の出力のテストが、1 回だけ終了コード 127 で失敗した | 261123 の BL-033 | 中 | 未着手 (再発待ち。推進計画の終了時に閉じる) |
-| BL-018 | `cplat_remove()` が Windows で `MAX_PATH` 以上の長いパスを削除できない | 261125 の BL-001 | 中 | 対応中 (継続案件 261213-windows-long-path-cplat) |
-| BL-019 | 昇格プロセス側の結果のファイルのパスが 780 バイト以上だと受け取れない | 261125 の BL-002 | 低 | 対応中 (継続案件 261213-windows-long-path-cplat) |
-| BL-020 | porter-test の一時ファイルのパスの配列が固定長で、一時ディレクトリが長いと保存に失敗する | 261125 の BL-003 | 低 | 対応中 (継続案件 261213-windows-long-path-cplat) |
-| BL-021 | `cplat_file_get_path_id()` と `cplat_file_get_id()` が、Windows で 64 ビットのファイル識別子を使い、ReFS で一意とは限らない | 261125 の BL-004 | 低 | 対応中 (継続案件 261213-windows-long-path-cplat) |
-| BL-022 | `cplat_path_is_same_file()` が、絶対化すると `MAX_PATH` を超える相対パスを「存在しない」と判定する | 261125 の BL-005 | 低 | 対応中 (継続案件 261213-windows-long-path-cplat) |
+| BL-018 | `cplat_remove()` が Windows で `MAX_PATH` 以上の長いパスを削除できない | 261125 の BL-001 | 中 | 対応済み (継続案件 261213-windows-long-path-cplat) |
+| BL-019 | 昇格プロセス側の結果のファイルのパスが 780 バイト以上だと受け取れない | 261125 の BL-002 | 低 | 対応済み (継続案件 261213-windows-long-path-cplat) |
+| BL-020 | porter-test の一時ファイルのパスの配列が固定長で、一時ディレクトリが長いと保存に失敗する | 261125 の BL-003 | 低 | 対応済み (継続案件 261213-windows-long-path-cplat) |
+| BL-021 | `cplat_file_get_path_id()` と `cplat_file_get_id()` が、Windows で 64 ビットのファイル識別子を使い、ReFS で一意とは限らない | 261125 の BL-004 | 低 | 対応済み (継続案件 261213-windows-long-path-cplat) |
+| BL-022 | `cplat_path_is_same_file()` が、絶対化すると `MAX_PATH` を超える相対パスを「存在しない」と判定する | 261125 の BL-005 | 低 | 対応済み (継続案件 261213-windows-long-path-cplat) |
 | BL-023 | porter-test を子プロセスとして使う結合テストで、待ち受けの失敗の理由が出力に出ない | 261125 の BL-007 | 低 | 対応済み (継続案件 261205-porter-test-diagnostics) |
-| BL-024 | cplat の DLL に依存する実行ファイルを、`MAX_PATH` を超えるディレクトリから `\\?\` なしで起動できない | 261125 の BL-010 | 中 | 対応中 (継続案件 261213-windows-long-path-cplat) |
-| BL-025 | `mt -outputresource` の単独指定が、既存のマニフェストの `activeCodePage` を消す | 261125 の BL-011 | 低 | 対応中 (継続案件 261213-windows-long-path-cplat) |
+| BL-024 | cplat の DLL に依存する実行ファイルを、`MAX_PATH` を超えるディレクトリから `\\?\` なしで起動できない | 261125 の BL-010 | 中 | 対応済み (継続案件 261213-windows-long-path-cplat) |
+| BL-025 | `mt -outputresource` の単独指定が、既存のマニフェストの `activeCodePage` を消す | 261125 の BL-011 | 低 | 対応済み (継続案件 261213-windows-long-path-cplat) |
 | BL-026 | testfw の `allocateTestPort()` が、Windows で新しいテストの実行ファイルごとに Firewall の確認画面を出させる | 261125 の BL-012 | 低 | 対応済み (継続案件 261211-testfw-signature-memory) |
 | BL-027 | Git 管理下の製品のコードに、`check_c_blank_lines.py` の指摘が 2,789 件ある | 2026-12-03 の CI 外のチェックの一括実行 | 中 | 対策済み (継続案件 261205-blank-line-migration) |
 | BL-028 | testfw のエビデンスで、回数を付けた `[手順 回数=…]` のタグが手順の節に出ない | 継続案件での摘出 | 低 | 未着手 |
@@ -723,7 +723,7 @@
 
 - **摘出契機**: 実装作業中に発見 (261125 の U7、2026-11-26)。
 - **転記元**: `../past/261125-consumable-backlog-items-backlog.md` の BL-001 (2026-12-03 の棚卸しで転記)
-- **継続作業での経緯と対処**: なし 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P04 に割り当てました (状態: 未着手)。 2026-12-13 00:17: 推進計画の P04 として継続案件 261213-windows-long-path-cplat (全体管理文書 `../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`) で検討を開始しました (状態: 検討中)。 2026-12-13 08:26: 継続案件 261213-windows-long-path-cplat の版 1 の回答で、crt 全体を長いパスに対応させ、拡張パスの形の入力も受け付ける方針に合意しました (LADR-003)。 2026-12-13 09:15: 継続案件の最終仕様 (`../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-design.md`) を作成し、対策の方針を確定しました。状態を「対応中」にしました (最終仕様の承認待ち)。
+- **継続作業での経緯と対処**: なし 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P04 に割り当てました (状態: 未着手)。 2026-12-13 00:17: 推進計画の P04 として継続案件 261213-windows-long-path-cplat (全体管理文書 `../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`) で検討を開始しました (状態: 検討中)。 2026-12-13 08:26: 継続案件 261213-windows-long-path-cplat の版 1 の回答で、crt 全体を長いパスに対応させ、拡張パスの形の入力も受け付ける方針に合意しました (LADR-003)。 2026-12-13 09:15: 継続案件の最終仕様 (`../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-design.md`) を作成し、対策の方針を確定しました。状態を「対応中」にしました (最終仕様の承認待ち)。 2026-12-25 04:56: CRT のラッパーのパスの変換を、長さの上限のない共通の内部処理に置き換えました。`cplat_remove()` は、260 文字以上のパスのファイルを削除できます。 両 OS のテストと CI が成功しました。状態を「対応済み」にしました。
 
 ### 着手前の調査 (2026-12-03)
 
@@ -758,7 +758,7 @@
 
 - **摘出契機**: 実装作業中に発見 (261125 の U7、2026-11-26)。
 - **転記元**: `../past/261125-consumable-backlog-items-backlog.md` の BL-002 (2026-12-03 の棚卸しで転記。行番号は `origin/main` に合わせて補正した)
-- **継続作業での経緯と対処**: なし 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P04 に割り当てました (状態: 未着手)。 2026-12-13 00:17: 推進計画の P04 として継続案件 261213-windows-long-path-cplat (全体管理文書 `../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`) で検討を開始しました (状態: 検討中)。 2026-12-13 08:26: 継続案件 261213-windows-long-path-cplat の版 1 の回答で、報告先のパスを動的に確保し、cplat の内部の終了処理で解放する方針に合意しました (LADR-004)。実際の昇格を含む往復は検証機で確かめます (LADR-010)。 2026-12-13 09:15: 継続案件の最終仕様 (`../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-design.md`) を作成し、対策の方針を確定しました。状態を「対応中」にしました (最終仕様の承認待ち)。
+- **継続作業での経緯と対処**: なし 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P04 に割り当てました (状態: 未着手)。 2026-12-13 00:17: 推進計画の P04 として継続案件 261213-windows-long-path-cplat (全体管理文書 `../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`) で検討を開始しました (状態: 検討中)。 2026-12-13 08:26: 継続案件 261213-windows-long-path-cplat の版 1 の回答で、報告先のパスを動的に確保し、cplat の内部の終了処理で解放する方針に合意しました (LADR-004)。実際の昇格を含む往復は検証機で確かめます (LADR-010)。 2026-12-13 09:15: 継続案件の最終仕様 (`../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-design.md`) を作成し、対策の方針を確定しました。状態を「対応中」にしました (最終仕様の承認待ち)。 2026-12-25 04:56: 昇格プロセスの報告先のパスを、長さに合わせて確保するようにしました。cmk-lab3 で、実際に昇格した場合の受け取りも確かめました。 両 OS のテストと CI が成功しました。状態を「対応済み」にしました。
 
 ### 着手前の調査 (2026-12-03)
 
@@ -793,7 +793,7 @@
 
 - **摘出契機**: 実装作業中に発見 (261125 の U7、2026-11-26)。
 - **転記元**: `../past/261125-consumable-backlog-items-backlog.md` の BL-003 (2026-12-03 の棚卸しで転記。行番号は `origin/main` に合わせて補正した)
-- **継続作業での経緯と対処**: なし 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P04 に割り当てました (状態: 未着手)。 2026-12-13 00:17: 推進計画の P04 として継続案件 261213-windows-long-path-cplat (全体管理文書 `../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`) で検討を開始しました (状態: 検討中)。 2026-12-13 08:26: 継続案件 261213-windows-long-path-cplat の版 1 の回答で、porter-test の領域を拡張パスの上限まで広げ、長い一時ディレクトリでの porter の結合テストを加える方針に合意しました (LADR-005)。 2026-12-13 09:15: 継続案件の最終仕様 (`../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-design.md`) を作成し、対策の方針を確定しました。状態を「対応中」にしました (最終仕様の承認待ち)。
+- **継続作業での経緯と対処**: なし 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P04 に割り当てました (状態: 未着手)。 2026-12-13 00:17: 推進計画の P04 として継続案件 261213-windows-long-path-cplat (全体管理文書 `../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`) で検討を開始しました (状態: 検討中)。 2026-12-13 08:26: 継続案件 261213-windows-long-path-cplat の版 1 の回答で、porter-test の領域を拡張パスの上限まで広げ、長い一時ディレクトリでの porter の結合テストを加える方針に合意しました (LADR-005)。 2026-12-13 09:15: 継続案件の最終仕様 (`../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-design.md`) を作成し、対策の方針を確定しました。状態を「対応中」にしました (最終仕様の承認待ち)。 2026-12-25 04:56: porter-test の一時ファイルのパスを、長いパスを格納できる領域で受け取るようにしました。cmk-lab3 で、`TMP` が 246 から 1,000 文字の場合の保存、保存先の表示、失敗した後の削除を確かめました。 両 OS のテストと CI が成功しました。状態を「対応済み」にしました。
 
 ### 着手前の調査 (2026-12-03)
 
@@ -827,7 +827,7 @@
 
 - **摘出契機**: 実装作業中に発見 (261125 の U8、2026-11-26)。構造体の変更は公開 API と ABI の変更を伴うため、当時の範囲外とした。
 - **転記元**: `../past/261125-consumable-backlog-items-backlog.md` の BL-004 (2026-12-03 の棚卸しで転記)
-- **継続作業での経緯と対処**: なし 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P04 に割り当てました (状態: 未着手)。 2026-12-13 00:17: 推進計画の P04 として継続案件 261213-windows-long-path-cplat (全体管理文書 `../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`) で検討を開始しました (状態: 検討中)。 2026-12-13 08:26: 継続案件 261213-windows-long-path-cplat の版 1 の回答で、`cplat_file_id` の識別子を 16 バイトの配列にし、比較の公開関数を加え、`FileIdInfo` を使えない場合は従来の照会へ切り替える方針に合意しました (LADR-001、LADR-002)。 2026-12-13 09:15: 継続案件の最終仕様 (`../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-design.md`) を作成し、対策の方針を確定しました。状態を「対応中」にしました (最終仕様の承認待ち)。
+- **継続作業での経緯と対処**: なし 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P04 に割り当てました (状態: 未着手)。 2026-12-13 00:17: 推進計画の P04 として継続案件 261213-windows-long-path-cplat (全体管理文書 `../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`) で検討を開始しました (状態: 検討中)。 2026-12-13 08:26: 継続案件 261213-windows-long-path-cplat の版 1 の回答で、`cplat_file_id` の識別子を 16 バイトの配列にし、比較の公開関数を加え、`FileIdInfo` を使えない場合は従来の照会へ切り替える方針に合意しました (LADR-001、LADR-002)。 2026-12-13 09:15: 継続案件の最終仕様 (`../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-design.md`) を作成し、対策の方針を確定しました。状態を「対応中」にしました (最終仕様の承認待ち)。 2026-12-25 04:56: `cplat_file_id` のファイルの識別子を 128 ビットにしました。cmk-lab3 と cmk-lab4 で、NTFS、ReFS、FAT 系の動作を確かめました。 両 OS のテストと CI が成功しました。状態を「対応済み」にしました。
 
 ### 着手前の調査 (2026-12-03)
 
@@ -862,7 +862,7 @@
 
 - **摘出契機**: 実装作業中に発見 (261125 の U8、2026-11-26)。
 - **転記元**: `../past/261125-consumable-backlog-items-backlog.md` の BL-005 (2026-12-03 の棚卸しで転記)
-- **継続作業での経緯と対処**: なし 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P04 に割り当てました (状態: 未着手)。 2026-12-13 00:17: 推進計画の P04 として継続案件 261213-windows-long-path-cplat (全体管理文書 `../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`) で検討を開始しました (状態: 検討中)。 2026-12-13 08:26: 継続案件 261213-windows-long-path-cplat の版 1 の回答で、長いパスも照会し、長さの失敗は `CPLAT_ERR_BUFFER_TOO_SMALL` にする方針に合意しました (LADR-003)。UNC のパスは共有を用意して確かめます (LADR-010)。 2026-12-13 09:15: 継続案件の最終仕様 (`../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-design.md`) を作成し、対策の方針を確定しました。状態を「対応中」にしました (最終仕様の承認待ち)。
+- **継続作業での経緯と対処**: なし 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P04 に割り当てました (状態: 未着手)。 2026-12-13 00:17: 推進計画の P04 として継続案件 261213-windows-long-path-cplat (全体管理文書 `../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`) で検討を開始しました (状態: 検討中)。 2026-12-13 08:26: 継続案件 261213-windows-long-path-cplat の版 1 の回答で、長いパスも照会し、長さの失敗は `CPLAT_ERR_BUFFER_TOO_SMALL` にする方針に合意しました (LADR-003)。UNC のパスは共有を用意して確かめます (LADR-010)。 2026-12-13 09:15: 継続案件の最終仕様 (`../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-design.md`) を作成し、対策の方針を確定しました。状態を「対応中」にしました (最終仕様の承認待ち)。 2026-12-25 04:56: 絶対化した結果が長い相対パスでも、実体を比べられるようにしました。 両 OS のテストと CI が成功しました。状態を「対応済み」にしました。
 
 ### 着手前の調査 (2026-12-03)
 
@@ -938,7 +938,7 @@
 
 - **摘出契機**: 実装作業中に発見 (261125 の U11、2026-11-26)。原因はローダーの依存 DLL の探索と推測され、特定と文書化は当時の範囲外とした。
 - **転記元**: `../past/261125-consumable-backlog-items-backlog.md` の BL-010 (2026-12-03 の棚卸しで転記。判定は「一部有効」で、残るのは配置の制約の文書化と現環境での再確認だけにした)
-- **継続作業での経緯と対処**: なし 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P04 に割り当てました (状態: 未着手)。 2026-12-13 00:17: 推進計画の P04 として継続案件 261213-windows-long-path-cplat (全体管理文書 `../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`) で検討を開始しました (状態: 検討中)。 2026-12-13 08:26: 継続案件 261213-windows-long-path-cplat の版 1 の回答で、ローダーの原因の特定まで行い、cplat に依存しない DLL も比べる方針に合意しました (LADR-006)。特定の手段と到達点は追加の質問で確かめます。 2026-12-13 09:15: 継続案件の最終仕様 (`../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-design.md`) を作成し、対策の方針を確定しました。状態を「対応中」にしました (最終仕様の承認待ち)。
+- **継続作業での経緯と対処**: なし 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P04 に割り当てました (状態: 未着手)。 2026-12-13 00:17: 推進計画の P04 として継続案件 261213-windows-long-path-cplat (全体管理文書 `../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`) で検討を開始しました (状態: 検討中)。 2026-12-13 08:26: 継続案件 261213-windows-long-path-cplat の版 1 の回答で、ローダーの原因の特定まで行い、cplat に依存しない DLL も比べる方針に合意しました (LADR-006)。特定の手段と到達点は追加の質問で確かめます。 2026-12-13 09:15: 継続案件の最終仕様 (`../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-design.md`) を作成し、対策の方針を確定しました。状態を「対応中」にしました (最終仕様の承認待ち)。 2026-12-25 04:56: 原因は、マニフェストを埋め込んだ DLL の完全なパスが 251 文字以上になることでした。makefw は、マニフェストを EXE だけに埋め込みます。第三者の DLL の制約と回避策は `framework/makefw/docs/path-restrictions.md` に記載しました。 両 OS のテストと CI が成功しました。状態を「対応済み」にしました。
 
 ### 着手前の調査 (2026-12-03)
 
@@ -973,7 +973,7 @@
 
 - **摘出契機**: 実装作業中に発見 (261125 の U11、2026-11-26)。
 - **転記元**: `../past/261125-consumable-backlog-items-backlog.md` の BL-011 (2026-12-03 の棚卸しで転記。判定は「一部有効」で、makefw がすでに `/MANIFEST:EMBED /MANIFESTINPUT` を使っているため、残るのは `longPathAware` を追加する場合の具体的な手順の文書化と、`mt` による置換への注意だけにした)
-- **継続作業での経緯と対処**: なし 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P04 に割り当てました (状態: 未着手)。 2026-12-13 00:17: 推進計画の P04 として継続案件 261213-windows-long-path-cplat (全体管理文書 `../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`) で検討を開始しました (状態: 検討中)。 2026-12-13 08:26: 継続案件 261213-windows-long-path-cplat の版 1 の回答で、`longPathAware` を既定で導入し、`activeCodePage` と両方が残ることを確かめる方針に合意しました (LADR-007)。既定にする方法は追加の質問で確かめます。 2026-12-13 09:15: 継続案件の最終仕様 (`../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-design.md`) を作成し、対策の方針を確定しました。状態を「対応中」にしました (最終仕様の承認待ち)。
+- **継続作業での経緯と対処**: なし 2026-12-11: 推進計画 (261211-remaining-backlog-plan) の案件 P04 に割り当てました (状態: 未着手)。 2026-12-13 00:17: 推進計画の P04 として継続案件 261213-windows-long-path-cplat (全体管理文書 `../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`) で検討を開始しました (状態: 検討中)。 2026-12-13 08:26: 継続案件 261213-windows-long-path-cplat の版 1 の回答で、`longPathAware` を既定で導入し、`activeCodePage` と両方が残ることを確かめる方針に合意しました (LADR-007)。既定にする方法は追加の質問で確かめます。 2026-12-13 09:15: 継続案件の最終仕様 (`../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-design.md`) を作成し、対策の方針を確定しました。状態を「対応中」にしました (最終仕様の承認待ち)。 2026-12-25 04:56: makefw の既定のマニフェストが `activeCodePage` と `longPathAware` の両方を宣言し、独自のマニフェストを使う手順を `framework/makefw/docs/windows-utf8-console.md` に記載しました。 両 OS のテストと CI が成功しました。状態を「対応済み」にしました。
 
 ### 着手前の調査 (2026-12-03)
 
