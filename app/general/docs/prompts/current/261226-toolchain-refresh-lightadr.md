@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 簡易 ADR (lightadr)
-最終更新日時: 2026-12-26 12:07:13 JST
+最終更新日時: 2026-12-26 12:16:04 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53TUGH5Ji1XgS4Kgsn6
 稼働 OS: Linux (WSL)
 上流文書: `261226-toolchain-refresh-overview.md`、`261226-toolchain-refresh-discussion.md` (削除あり)
@@ -22,12 +22,12 @@
 | [LADR-003](#ladr-003-パッケージのダウンロード) | パッケージのダウンロード | 2026-12-26 | 対話での依頼 |
 | [LADR-004](#ladr-004-git-の操作と自律的な進行) | Git の操作と自律的な進行 | 2026-12-26 | [Q-001](261226-toolchain-refresh-discussion.md#q-001-2-つのリポジトリの未コミットの変更の扱い)、[Q-023](261226-toolchain-refresh-discussion.md#q-023-2-つのリポジトリでの-git-の操作) |
 | [LADR-005](#ladr-005-対象の範囲) | 対象の範囲 | 2026-12-26 | [Q-002](261226-toolchain-refresh-discussion.md#q-002-対象に含める範囲) |
-| [LADR-006](#ladr-006-版を選ぶ規則と締め切り) | 版を選ぶ規則と締め切り | 2026-12-26 | [Q-003](261226-toolchain-refresh-discussion.md#q-003-採用する版を選ぶ共通の規則)、[Q-004](261226-toolchain-refresh-discussion.md#q-004-採用する版を締め切る日) |
+| [LADR-006](#ladr-006-版を選ぶ規則と締め切り) | 版を選ぶ規則と締め切り | 2026-12-26 | [Q-003](261226-toolchain-refresh-discussion.md#q-003-採用する版を選ぶ共通の規則)、[Q-004](261226-toolchain-refresh-discussion.md#q-004-採用する版を締め切る日)、[Q-024](261226-toolchain-refresh-discussion.md#q-024-pandoc-の版) |
 | [LADR-007](#ladr-007-コンテナーの-python-パッケージの固定) | コンテナーの Python パッケージの固定 | 2026-12-26 | [Q-005](261226-toolchain-refresh-discussion.md#q-005-コンテナーの固定していない-python-パッケージ) |
 | [LADR-008](#ladr-008-言語の実行環境と開発ツールの系列) | 言語の実行環境と開発ツールの系列 | 2026-12-26 | [Q-006](261226-toolchain-refresh-discussion.md#q-006-コンテナーの-nodejs-の系列)、[Q-007](261226-toolchain-refresh-discussion.md#q-007-ol10-の-nodejs-の取得元)、[Q-008](261226-toolchain-refresh-discussion.md#q-008-コンテナーの-java-の系列)、[Q-009](261226-toolchain-refresh-discussion.md#q-009-コンテナーの-python-の系列)、[Q-010](261226-toolchain-refresh-discussion.md#q-010-net-sdk-の系列)、[Q-011](261226-toolchain-refresh-discussion.md#q-011-powershell-の系列)、[Q-012](261226-toolchain-refresh-discussion.md#q-012-windows-の-msvc-の系列) |
 | [LADR-009](#ladr-009-文書と検査のツールの系列) | 文書と検査のツールの系列 | 2026-12-26 | [Q-013](261226-toolchain-refresh-discussion.md#q-013-mermaid-cli-の系列)、[Q-014](261226-toolchain-refresh-discussion.md#q-014-textlint-の系列)、[Q-015](261226-toolchain-refresh-discussion.md#q-015-editorconfig-checker-の系列)、[Q-016](261226-toolchain-refresh-discussion.md#q-016-nuget-の系列)、[Q-017](261226-toolchain-refresh-discussion.md#q-017-ol8-の-doxygen-のビルドに使う-flex) |
 | [LADR-010](#ladr-010-calcapp-の対象の-net) | CalcApp の対象の .NET | 2026-12-26 | [Q-018](261226-toolchain-refresh-discussion.md#q-018-calcapp-の対象の-net) |
-| [LADR-011](#ladr-011-評価用イメージと更新の段階) | 評価用イメージと更新の段階 | 2026-12-26 | [Q-019](261226-toolchain-refresh-discussion.md#q-019-評価用のコンテナー-イメージの作り方)、[Q-022](261226-toolchain-refresh-discussion.md#q-022-更新を進める段階) |
+| [LADR-011](#ladr-011-評価用イメージと更新の段階) | 評価用イメージと更新の段階 | 2026-12-26 | [Q-019](261226-toolchain-refresh-discussion.md#q-019-評価用のコンテナー-イメージの作り方)、[Q-022](261226-toolchain-refresh-discussion.md#q-022-更新を進める段階)、[Q-025](261226-toolchain-refresh-discussion.md#q-025-評価用のタグの後片付け) |
 | [LADR-012](#ladr-012-確認の範囲と検証機の使い方) | 確認の範囲と検証機の使い方 | 2026-12-26 | [Q-020](261226-toolchain-refresh-discussion.md#q-020-c-modernization-kit-の確認の範囲)、[Q-021](261226-toolchain-refresh-discussion.md#q-021-検証機での導入の評価の方法) |
 
 ## LADR-001 目的と進め方
@@ -157,11 +157,11 @@ Doxygen は、1.18.0 の不具合のため 1.17.0 に固定されています。
 
 ### 得られた事実
 
-公開から日が浅い版や、片方の環境にしか配布物がない版があります。
+公開から日が浅い版や、片方の環境にしか配布物がない版があります。Pandoc 3.14 は、Word の文書を読み込むと表の列が消えることがあり、3.15 で直っています ([Issue #12166](https://github.com/jgm/pandoc/issues/12166))。
 
 ### 決定
 
-正式版の最新を選び、両方の環境にある部品は同じ版に揃えます。片方に配布物がない場合は、両方で使える最新にします。ほかの部品の要求で使えない版と、既知の不具合がある版は避けます。OS のパッケージと言語の実行環境は、揃える対象から外します。最終仕様を作る日に締め切り、公開から 7 日以上たった版を選びます。脆弱性の修正は 7 日を待ちません。
+正式版の最新を選び、両方の環境にある部品は同じ版に揃えます。片方に配布物がない場合は、両方で使える最新にします。ほかの部品の要求で使えない版と、既知の不具合がある版は避けます。OS のパッケージと言語の実行環境は、揃える対象から外します。最終仕様を作る日に締め切り、公開から 7 日以上たった版を選びます。脆弱性の修正は 7 日を待ちません。Pandoc は 3.15、pandoc-crossref は 0.3.27 とし、この組に限り 7 日を待ちません。
 
 ### 経緯
 
@@ -169,6 +169,7 @@ Doxygen は、1.18.0 の不具合のため 1.17.0 に固定されています。
 | --- | --- | --- | --- | --- |
 | 2026-12-26 12:01 | [Q-003](261226-toolchain-refresh-discussion.md#q-003-採用する版を選ぶ共通の規則) | A: 正式版の最新、両方の環境で同じ版 | なし | 新規に決定 |
 | 2026-12-26 12:01 | [Q-004](261226-toolchain-refresh-discussion.md#q-004-採用する版を締め切る日) | A: 最終仕様を作る日に締め切り、公開から 7 日以上 | なし | 新規に決定 |
+| 2026-12-26 12:12 | [Q-024](261226-toolchain-refresh-discussion.md#q-024-pandoc-の版) | A: 3.15 と 0.3.27 | 待機時間を持たず、今回は即時取り込みを計画してよい | 決定を補足 |
 
 ## LADR-007 コンテナーの Python パッケージの固定
 
@@ -287,7 +288,7 @@ CI は常に `:latest` のイメージを使うため、評価の前に更新す
 
 ### 決定
 
-作業用のブランチを GitHub Actions でビルドし、ブランチ名のタグで公開して評価します。1 段階目で系列の中の更新、2 段階目で系列を変える更新を行い、それぞれ評価用のイメージと CI で確かめます。`:latest` の更新と `devbin-win` のリリースは、2 段階目の後に 1 回だけ行います。
+作業用のブランチを GitHub Actions でビルドし、ブランチ名のタグで公開して評価します。1 段階目で系列の中の更新、2 段階目で系列を変える更新を行い、それぞれ評価用のイメージと CI で確かめます。`:latest` の更新と `devbin-win` のリリースは、2 段階目の後に 1 回だけ行います。評価の間だけ、Docker Hub に公開しないようワークフローを一時的に変え、最終的にはいまと同じに戻します。評価用のタグは、担当が消し方を案内し、ユーザーが消します。
 
 ### 経緯
 
@@ -295,6 +296,7 @@ CI は常に `:latest` のイメージを使うため、評価の前に更新す
 | --- | --- | --- | --- | --- |
 | 2026-12-26 12:01 | [Q-019](261226-toolchain-refresh-discussion.md#q-019-評価用のコンテナー-イメージの作り方) | A: GitHub Actions で作り、ブランチ名のタグで公開 | なし | 新規に決定 |
 | 2026-12-26 12:01 | [Q-022](261226-toolchain-refresh-discussion.md#q-022-更新を進める段階) | A: 2 段階、公開は最後に 1 回 | なし | 新規に決定 |
+| 2026-12-26 12:12 | [Q-025](261226-toolchain-refresh-discussion.md#q-025-評価用のタグの後片付け) | C: ワークフローを変えず、タグを残す | 消し方の案内があればユーザーが削除する。テストの段階では、ワークフローを一時的に変えてもよい。最終的には今と同じにする | 決定を補足 (補足を優先) |
 
 ## LADR-012 確認の範囲と検証機の使い方
 
