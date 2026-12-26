@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 最終仕様 (design)
-最終更新日時: 2026-12-26 12:16:04 JST
-最終更新エージェント: claude code / セッション ID: session_01KJc53TUGH5Ji1XgS4Kgsn6
+最終更新日時: 2026-12-26 16:51:02 JST
+最終更新エージェント: claude code / セッション ID: session_01KJc53UCcynRuFpvpHwADCx
 稼働 OS: Linux (WSL)
 上流文書: `261226-toolchain-refresh-overview.md`、`261226-toolchain-refresh-discussion.md`、`261226-toolchain-refresh-lightadr.md`、`261226-toolchain-refresh-survey.md` (削除あり)
 下流文書: `261226-toolchain-refresh-backlog.md` (未作成・削除あり)
@@ -109,7 +109,7 @@ Table: Windows だけの部品の版
 | Visual C++ ランタイム | 14.44.35211 → 14.52.37029 | 1 |
 | CMake | 4.3.5 → 4.5.2 | 1 |
 | GNU Make | 4.4.1-5 → 4.4.1-7 | 1 |
-| MinGW の gcc-libs | 16.2.0-3 → 16.2.0-7 | 1 |
+| MinGW の gcc-libs | 16.2.0-3 → 分かれた 5 つのパッケージ (libgcc、libstdc++、libgomp、libatomic、libquadmath) の 16.2.0-7 | 1 |
 | MinGW の libiconv、iconv | 1.19-1 → 1.19.1-1 | 1 |
 | Strawberry Perl | 5.42.3.1 → 5.42.3.2 | 1 |
 | WinFlexBison | 2.5.25 → 2.5.26 | 1 |
@@ -268,3 +268,4 @@ Table: 永続的な知見の反映先
 - Material for MkDocs は 2027-05-05 に提供が終わるため、後継の検討が必要。
 - Doxygen の修正を含む正式版が出た時の更新。
 - Git 2.98 系への更新 (Windows の正式版の公開後)。
+- PlantUML と `@plantuml/core` の 1.2026.11 への更新 (正式版の公開後)。1.2026.10 以前には、公表済みの脆弱性が 2 件ある。

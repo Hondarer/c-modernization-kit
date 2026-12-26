@@ -1,11 +1,11 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-26 16:38:35 JST
+最終更新日時: 2026-12-26 16:51:02 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53UCcynRuFpvpHwADCx
 稼働 OS: Linux (WSL)
 上流文書: `oracle-linux-container` の `docs/prompts/current/261206-component-update-*.md`、`devbin-win` の `docs/prompts/current/261205-component-update-*.md` (別リポジトリ)
-下流文書: `261226-toolchain-refresh-survey.md`、`261226-toolchain-refresh-discussion.md`、`261226-toolchain-refresh-lightadr.md`、`261226-toolchain-refresh-design.md`、`261226-toolchain-refresh-backlog.md` (未作成・削除あり)
+下流文書: `261226-toolchain-refresh-survey.md`、`261226-toolchain-refresh-discussion.md`、`261226-toolchain-refresh-lightadr.md`、`261226-toolchain-refresh-design.md`、`261226-toolchain-refresh-backlog.md` (削除あり)
 再開手順: 作業前に agree-before-implement スキル (`SKILL.md`) を読み込んでください (正規のスキル配置先に見つからない場合は、ワークスペースや環境内のパスから探索してください)。この文書と最新の検討用 Markdown、対象成果物の実態を照合し、作業 WBS の `← **CURRENT**` (並行待機時は `🔁️`) から再開します。
 -->
 
@@ -15,7 +15,7 @@
 
 検討 ID: 261226-toolchain-refresh
 
-検討用 Markdown の版: 3
+検討用 Markdown の版: 5
 
 状態: 実施中 (最終仕様は承認済み)
 
@@ -114,6 +114,8 @@
 | [Q-023](261226-toolchain-refresh-discussion.md#q-023-2-つのリポジトリでの-git-の操作) | 2 つのリポジトリでの Git の操作 | 解決済み | [Q-001](261226-toolchain-refresh-discussion.md#q-001-2-つのリポジトリの未コミットの変更の扱い) | [LADR-004](261226-toolchain-refresh-lightadr.md#ladr-004-git-の操作と自律的な進行) |
 | [Q-024](261226-toolchain-refresh-discussion.md#q-024-pandoc-の版) | Pandoc の版 | 解決済み | [Q-003](261226-toolchain-refresh-discussion.md#q-003-採用する版を選ぶ共通の規則)、[Q-004](261226-toolchain-refresh-discussion.md#q-004-採用する版を締め切る日) | [LADR-006](261226-toolchain-refresh-lightadr.md#ladr-006-版を選ぶ規則と締め切り) |
 | [Q-025](261226-toolchain-refresh-discussion.md#q-025-評価用のタグの後片付け) | 評価用のタグの後片付け | 解決済み | [Q-019](261226-toolchain-refresh-discussion.md#q-019-評価用のコンテナー-イメージの作り方) | [LADR-011](261226-toolchain-refresh-lightadr.md#ladr-011-評価用イメージと更新の段階) |
+| [Q-026](261226-toolchain-refresh-discussion.md#q-026-plantuml-の脆弱性への対応) | PlantUML の脆弱性への対応 | 解決済み | [Q-003](261226-toolchain-refresh-discussion.md#q-003-採用する版を選ぶ共通の規則) | [LADR-006](261226-toolchain-refresh-lightadr.md#ladr-006-版を選ぶ規則と締め切り) |
+| [Q-027](261226-toolchain-refresh-discussion.md#q-027-mingw-の-gcc-libs-の版) | MinGW の gcc-libs の版 | 解決済み | [Q-003](261226-toolchain-refresh-discussion.md#q-003-採用する版を選ぶ共通の規則) | [LADR-006](261226-toolchain-refresh-lightadr.md#ladr-006-版を選ぶ規則と締め切り) |
 
 ## 対象成果物と合意版
 
@@ -143,6 +145,9 @@
 | 2026-12-26 16:37 | 第 2 ゲートの通過 | ユーザーが最終仕様を承認した (対話)。検証機 4 台の継続利用も合わせて承認された。同じ日の再開のため、版の締め切りは変えない |
 | 2026-12-26 16:37 | 作業の分担と開始 | ユーザーの指示により、作業を並列に進める。ユーザーが用意した担当のセッションに、4.1 (`oracle-linux-container`)、4.2 (`devbin-win`)、検証機の評価の前のチェックポイントの作成 (`c-mod-sub-win`) を依頼した。段階 2 の変更は段階 1 の評価の間に別のコミットで準備し、合否の判定は段階の順に行う |
 | 2026-12-26 16:38 | 作業ツリーの分離 | `framework/doxyfw` に別の案件の未コミットの文書があるため、この案件の変更は、専用の作業ツリー `/home/user/cmk-toolchain-refresh` で行う。案件の記録は、これまでどおり `main` の作業ツリーで更新する |
+| 2026-12-26 16:48 | 検証機のチェックポイントの作成 | `c-mod-sub-win` が、4 台を通常のシャットダウンで停止し、16:38 に `05-before-toolchain-refresh` を作成した。評価の開始まで停止したままにする |
+| 2026-12-26 16:48 | 仕様の一部の確認 | 作業中に、仕様どおりに進められない点が 2 件見つかった ([Q-026](261226-toolchain-refresh-discussion.md#q-026-plantuml-の脆弱性への対応)、[Q-027](261226-toolchain-refresh-discussion.md#q-027-mingw-の-gcc-libs-の版))。関係しない作業は続ける |
+| 2026-12-26 16:51 | 仕様の一部の変更 | ユーザーの回答により、PlantUML は仕様どおり 1.2026.10 とし、gcc-libs は分かれた 5 つのパッケージの 16.2.0-7 とする。最終仕様を直し、各担当に伝えた |
 
 ## 反映と検証の記録
 
