@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-17 21:28:17 JST
+最終更新日時: 2026-12-26 15:31:30 JST
 最終更新エージェント: claude code (Opus 5.5、セッション c-mod-main-wsl)
 稼働 OS: Linux (WSL)
 上流文書: `261211-ci-windows-job-time-overview.md` (全体管理文書)、`261211-ci-windows-job-time-discussion.md` (検討用 Markdown)、`261211-ci-windows-job-time-lightadr.md` (簡易 ADR)、`261211-ci-windows-job-time-design.md` (最終仕様)。削除されている場合があります。
@@ -23,7 +23,7 @@
 | --- | --- | --- | --- | --- |
 | BL-001 | runner が app の起動に失敗すると待ち続ける | 作業中摘出 | 中 | 未着手 |
 | BL-002 | CI の Windows のジョブで、ランナーとの通信断による失敗が繰り返し起きる | 作業中摘出 | 中 | 未着手 |
-| BL-003 | CI の Windows のジョブが、上限の 360 分で取り消される | 作業後に CI で摘出 | 高 | 検討中 (継続案件 261217-ci-windows-job-limit) |
+| BL-003 | CI の Windows のジョブが、上限の 360 分で取り消される | 作業後に CI で摘出 | 高 | 対策済み (継続案件 261217-ci-windows-job-limit) |
 
 ## BL-001 runner が app の起動に失敗すると待ち続ける
 

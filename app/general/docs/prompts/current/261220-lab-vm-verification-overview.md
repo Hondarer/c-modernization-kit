@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-24 08:03:49 JST
+最終更新日時: 2026-12-26 15:31:30 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53TUGH5Ji1XgS4Kgsn6
 稼働 OS: Linux (WSL)
 上流文書: `261211-remaining-backlog-plan-design.md` (推進計画)、`261203-past-backlog-inventory-backlog.md`、`../../../../cplat/docs/prompts/current/261130-cplat-account-session-backlog.md`、`../../../../cplat/docs/prompts/current/261205-systemd-live-verification-backlog.md`、`../../../../cplat/docs/prompts/current/261201-clock-time-types-followup-backlog.md`、`../../../../cplat/docs/prompts/current/261213-windows-long-path-cplat-overview.md`、`../../../../cplat/docs/prompts/current/261220-cplat-timing-test-flakes-backlog.md`、`../../../../porter/docs/prompts/current/261203-past-backlog-inventory-backlog.md`、`../../../../porter/docs/prompts/current/261219-porter-service-reorganization-overview.md`、`../../../../../framework/testfw/docs/prompts/current/261211-testfw-signature-memory-backlog.md` (削除あり)
@@ -17,7 +17,7 @@
 
 検討用 Markdown の版: 21
 
-状態: 作業中
+状態: 完了
 
 ## 作業 WBS と進捗管理
 
@@ -55,9 +55,9 @@
     - ✅ 4.12. 検証環境の維持の確認 (作成物と削除に要る情報が、リポジトリの外の一覧に記録されていることの確認。削除は、ユーザーが時期を決めた時点で一覧に基づいて行い、報告する)
     - ✅ 4.13. 簡易 ADR (`lightadr.md`) の最終確認
     - ✅ 4.14. 残課題一覧 (`261220-lab-vm-verification-backlog.md`) の再構築と整理
-- ⏸️ 5. 成果物の承認の受付 (第 3 ゲート)
-    - ⏸️ 5.1. 成果物・検証結果・残課題の提示 (`Save-VM` と復元の結果を対話でも報告する)
-    - ⏸️ 5.2. 成果物の承認の受付 (第 3 ゲート・終了処理)
+- ✅ 5. 成果物の承認の受付 (第 3 ゲート)
+    - ✅ 5.1. 成果物・検証結果・残課題の提示 (`Save-VM` と復元の結果を対話でも報告する)
+    - ✅ 5.2. 成果物の承認の受付 (第 3 ゲート・終了処理)
 
 ## 対象と参照資料
 
@@ -232,6 +232,7 @@
 | 2026-12-24 08:02 | 結果の記録先への反映 (4.11) の完了と、検証環境の一覧の確認 (4.12) の開始 | 手順書に手順がある項目 (W14 の M1、M2、M3、M5 から M9、S2) の結果は、2 つの手順書の「結果の記録」にすでにあった。案件の文書と照合し、再実施の日、修正の後の版で確かめたこと、SELinux のラベルの変更などを 5 行に補った。経緯に出てくる不具合は、所管の案件の残課題か修正のコミットに記録されていることを確かめた。`accountLsaLogonFailureTest` の `PrintTo()` は cplat 10a74f34 で直っていたため、文字列の大きさの案件の残課題の BL-002 を対応済みにした。2026-12-21 08:26 の porter の 1 回目のビルドの失敗 (mock_openssl と mock_zlib の不足) は、依存先の app のモックを作る前に `app/porter` だけを make したためで、`app` の make は依存の順に作るため、不具合とはしない。検証環境の一覧は、チェックポイントの名前などを確かめて補う |
 | 2026-12-24 08:03 | 検証環境の維持の確認 (4.12) の完了 | 4 台のチェックポイントが計 8 個で、一時的なものが残っていないことを、Windows 側のセッションが読み取りだけで確かめた。リポジトリの外の一覧に、チェックポイントの名前、確認に使った一式の場所、パスワードを含む複製の場所、大きさを加えた。検証機は、ユーザーが削除の時期を決めるまで維持する |
 | 2026-12-24 08:03 | 簡易 ADR の最終確認 (4.13) と残課題の整理 (4.14) の完了 | 26 件の決定を最終仕様と照合し、porter の再編の Q-148 で変わった LADR-011 (AC-21 の判定に使う場面) だけを直した。残課題は 5 件で、どれも未着手のまま残す。2026-12-24 に見つけた porter の再送の問題と Windows の MTU の問題は、porter の再編の案件に記録した (後者は修正済み)。残りは成果物の承認 (第 3 ゲート) だけで、ほかの案件とまとめて求める |
+| 2026-12-26 15:31 | 成果物の承認 (第 3 ゲート) | ユーザーが対話で「成果を承認します。」と回答し、24 件をまとめて承認した。案件を完了とした |
 
 ## 反映と検証の記録
 
