@@ -27,20 +27,20 @@ env:
   # see: https://github.com/Hondarer/devbin-win
   OPENCPPCOVERAGE_VERSION: "0.9.9.0"
   INNOEXTRACT_VERSION: "1.9"
-  REPORTGENERATOR_VERSION: "5.5.11"
-  WINFLEXBISON_VERSION: "2.5.25"
-  WINFLEXBISON_SHA256: "8D324B62BE33604B2C45AD1DD34AB93D722534448F55A16CA7292DE32B6AC135"
-  PANDOC_VERSION: "3.11"
-  PANDOC_CROSSREF_VERSION: "0.3.25a"
-  DOXYGEN_VERSION: "1.18.0"
+  REPORTGENERATOR_VERSION: "5.6.3"
+  WINFLEXBISON_VERSION: "2.5.26"
+  WINFLEXBISON_SHA256: "D6B348E63EF2A1101298ACE92F70DB4CE917AF9AC85AFD4E822BEA9AA7F9E18A"
+  PANDOC_VERSION: "3.15"
+  PANDOC_CROSSREF_VERSION: "0.3.27"
+  DOXYGEN_VERSION: "1.17.0"
   DOXYBOOK2_VERSION: "1.6.1"
   # app/openssl の Windows ビルドが使う NASM と Strawberry Perl。
   # SHA-256 は devbin-win が取得する配布物と同じものを照合する。
   NASM_VERSION: "3.02"
   NASM_SHA256: "161D0BFAFF53C2F9E9F3E69FD0672323EBABAFD1268976A5CEC11BE92A19AEE7"
-  STRAWBERRY_PERL_VERSION: "5.42.3.1"
-  STRAWBERRY_PERL_TAG: "SP_54231_64bit"
-  STRAWBERRY_PERL_SHA256: "6A081A811781C30ACA51DBC036AFD93092AF91E3297901F02C17043795A10690"
+  STRAWBERRY_PERL_VERSION: "5.42.3.2"
+  STRAWBERRY_PERL_TAG: "SP_54232_64bit"
+  STRAWBERRY_PERL_SHA256: "102F1C85D0B12E3E03931E07BF755A12D556726FAC2F1A5F18F64F09F74F1CCA"
   # 埋め込み版 Python (._pth) と同じく、スクリプトのディレクトリを sys.path に入れずに
   # ビルド、テスト、文書生成を実行し、同じディレクトリの import 漏れを検出する。
   # see: app/general/docs/python-import-path-guideline.md
@@ -56,7 +56,7 @@ jobs:
     uses: ./.github/workflows/linux-build-and-test.yml
     with:
       os-name: ol8
-      image: ghcr.io/hondarer/oracle-linux-container/oracle-linux-8-dev:latest
+      image: ghcr.io/hondarer/oracle-linux-container/oracle-linux-8-dev:sha-ff5dae9
       # フル ビルド後の生成ソースの一覧を保存し、verify-gen ジョブが make gen の結果と照合する。
       gen-manifest: true
     secrets:
@@ -66,7 +66,7 @@ jobs:
     uses: ./.github/workflows/linux-build-and-test.yml
     with:
       os-name: ol9
-      image: ghcr.io/hondarer/oracle-linux-container/oracle-linux-9-dev:latest
+      image: ghcr.io/hondarer/oracle-linux-container/oracle-linux-9-dev:sha-ff5dae9
     secrets:
       ghcr_token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -74,7 +74,7 @@ jobs:
     uses: ./.github/workflows/linux-build-and-test.yml
     with:
       os-name: ol10
-      image: ghcr.io/hondarer/oracle-linux-container/oracle-linux-10-dev:latest
+      image: ghcr.io/hondarer/oracle-linux-container/oracle-linux-10-dev:sha-ff5dae9
     secrets:
       ghcr_token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -715,7 +715,7 @@ jobs:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
       PUPPETEER_CACHE_DIR: ${{ github.workspace }}/framework/docsfw/.cache/puppeteer
     container:
-      image: ghcr.io/hondarer/oracle-linux-container/oracle-linux-8-dev:latest
+      image: ghcr.io/hondarer/oracle-linux-container/oracle-linux-8-dev:sha-ff5dae9
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
