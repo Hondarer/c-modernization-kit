@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-26 17:50:56 JST
+最終更新日時: 2026-12-26 18:02:02 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53UCcynRuFpvpHwADCx
 稼働 OS: Linux (WSL)
 上流文書: `oracle-linux-container` の `docs/prompts/current/261206-component-update-*.md`、`devbin-win` の `docs/prompts/current/261205-component-update-*.md` (別リポジトリ)
@@ -44,7 +44,7 @@
     - 🔁️ 4.4. 段階 1: 評価用イメージの作成、CI の全体、文書の比較 ← **CURRENT**
     - 🔁️ 4.5. 段階 2: `oracle-linux-container` の更新 (Node.js 26、OL10 の取得元、OL9 の Python 3.14、文書と検査のツール)
     - ✅ 4.6. 段階 2: `devbin-win` の更新 (Mermaid CLI、textlint、editorconfig-checker、NuGet) と配布物の作成
-    - ✅ 4.7. 段階 2: `framework/docsfw` の図の新しい見た目、`CalcApp` の `net10.0`
+    - 🔁️ 4.7. 段階 2: `framework/docsfw` の図の新しい見た目、`CalcApp` の `net10.0`
     - 🔁️ 4.8. 段階 2: 評価用イメージの作成、CI の全体、文書の比較
     - 🔁️ 4.9. 検証機での導入の評価 (新規、入れ直し、コンテナー) と、評価の前の状態への復元
     - ⏸️ 4.10. 正本ドキュメントへの知見の反映
@@ -161,6 +161,8 @@
 | 2026-12-26 17:35 | Mermaid 12 への対応と Q-030 の追加 | `docsfw` の図の新しい見た目の実装が終わり、画像で確かめた。暗い画面で 4 種類の図が読めなくなるため、扱いを Q-030 で確認する |
 | 2026-12-26 17:46 | 段階 1 の CI の開始 | 段階 1 の評価用イメージ (`sha-ff5dae9`、実行 51917976567) が 3 つの OS ともできた。`:latest` は変わっていない。c-modernization-kit の 9388884a (`docsfw` は 7644d69) で、下書きのプル リクエスト #62 を作り、CI の全体を起動した (実行 51923757731)。段階 2 のイメージは `oracle-linux-container` の 2eb9486 で作成中 (実行 51923646229) |
 | 2026-12-26 17:50 | Q-030 の回答 | B (変えない。Mermaid の側の対処に任せる)。暗い画面の 4 種類の図を、受入条件の 8 番の例外とし、残課題の BL-006 に記録した。`docsfw` の段階 2 は a11d00e のままで確定した |
+| 2026-12-26 18:02 | 文書の比較の準備 | 比較ツールと基準のデータを `/home/user/cmk-toolchain-refresh-doccompare` に用意した。基準は、更新前の `main` の CI (実行 51875417597) の成果物。基準どうしの比較は違い 0 件、変更を加えた 41 項目はすべて期待どおりに判定した |
+| 2026-12-26 18:02 | cmk-lab4 の途中の結果 | 既定の部品 62 件の導入と確認、静的発行は合格。動的発行は不合格。`devbin-win` に入る `pymdown-extensions` 14.0.1 と `watchdog` 7.1.1 が、`docsfw` の採用条件を超えていたことが原因。`docsfw` の条件を新しい版に合わせる作業を始めた (4.7 を再開) |
 
 ## 反映と検証の記録
 
