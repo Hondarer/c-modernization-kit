@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-26 17:35:27 JST
+最終更新日時: 2026-12-26 17:50:56 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53UCcynRuFpvpHwADCx
 稼働 OS: Linux (WSL)
 上流文書: `261226-toolchain-refresh-overview.md`、`261226-toolchain-refresh-design.md`、`261226-toolchain-refresh-discussion.md`、`261226-toolchain-refresh-lightadr.md` (削除あり)
@@ -26,6 +26,7 @@
 | BL-003 | HTML で Salt 図を描画しない | 作業中摘出 | 低 | 未着手 |
 | BL-004 | docsfw の手動のブラウザー テスト test-html-ui.js が失敗する | 作業中摘出 | 中 | 未着手 |
 | BL-005 | Word の radar の図の右端の文字が切れる | 作業中摘出 | 低 | 未着手 |
+| BL-006 | 暗い画面で Mermaid の 4 種類の図が読めない | 作業中摘出 | 低 | 未着手 |
 
 ## BL-001 PlantUML の 1.2026.11 への更新
 
@@ -146,3 +147,26 @@
 
 - **恒久対応案**: Mermaid の新しい版で直っているかを確かめます。直っていない場合は、図の余白の設定を調整するか、Mermaid に報告します。
 - **参考情報**: `framework/docsfw/bin_internal/pandoc-filters/mermaid.lua`
+
+## BL-006 暗い画面で Mermaid の 4 種類の図が読めない
+
+### 概要と問題点
+
+- **現状の事象**: Mermaid 12.4.1 の配色 `redux-dark-color` では、`kanban` の列の見出し、`packet` のビットの番号と表題、`treemap` の項目の名前と数値、`wardley` の軸と線が、背景と近い色になり、読めません。
+- **本来あるべき姿**: 暗い画面でも、4 種類の図の文字と線が読めます。
+
+### 経緯と見送り理由
+
+- **摘出契機**: 図の新しい見た目を確かめたときに見つかりました。
+- **今回の見送り理由**: ユーザーの判断 (Q-030) により、`docsfw` には個別の設定を加えず、Mermaid の側の対処に任せます。
+- **継続作業での経緯と対処**: なし
+
+### 影響範囲とリスク
+
+- **影響対象**: 4 種類の図を含む文書を、暗い画面で見る場合。いまは `framework/docsfw/docs/sample/mermaid-showcase.md` の 4 図だけです。明るい画面と Word には影響しません。
+- **放置した場合のリスク**: 4 種類の図を新しく使った文書が、暗い画面で読めません。
+
+### 推奨される対応策
+
+- **恒久対応案**: Mermaid の版を上げるときに、4 種類の図を暗い画面で確かめます。直っていれば、この課題を閉じます。
+- **参考情報**: `framework/docsfw/bin_internal/build-browser-assets.js`

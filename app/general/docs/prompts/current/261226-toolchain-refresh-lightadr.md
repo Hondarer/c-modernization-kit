@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 簡易 ADR (lightadr)
-最終更新日時: 2026-12-26 17:00:48 JST
+最終更新日時: 2026-12-26 17:50:56 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53UCcynRuFpvpHwADCx
 稼働 OS: Linux (WSL)
 上流文書: `261226-toolchain-refresh-overview.md`、`261226-toolchain-refresh-discussion.md` (削除あり)
@@ -243,6 +243,8 @@ Mermaid 12 では既定の見た目が変わります。docsfw は配色を明�
 
 Mermaid CLI は 12.2.0 に上げ、図を新しい見た目にします。textlint は 16 系、editorconfig-checker は 4 系、NuGet は 8.0.1 に上げます。OL8 で Doxygen のビルドに使う flex は、2.6.3 のままとします。
 
+暗い画面の新しい配色では、`kanban`、`packet`、`treemap`、`wardley` の 4 種類の図が読めません。個別の設定は加えず、Mermaid の側の対処に任せます。
+
 ### 経緯
 
 | 日時 (JST) | 源泉 | ユーザーの選択 | ユーザーのコメント | 決定への反映 |
@@ -252,6 +254,7 @@ Mermaid CLI は 12.2.0 に上げ、図を新しい見た目にします。textli
 | 2026-12-26 12:01 | [Q-015](261226-toolchain-refresh-discussion.md#q-015-editorconfig-checker-の系列) | A: 4 系 | なし | 新規に決定 |
 | 2026-12-26 12:01 | [Q-016](261226-toolchain-refresh-discussion.md#q-016-nuget-の系列) | A: 8.0.1 | なし | 新規に決定 |
 | 2026-12-26 12:01 | [Q-017](261226-toolchain-refresh-discussion.md#q-017-ol8-の-doxygen-のビルドに使う-flex) | A: 2.6.3 のまま | なし | 新規に決定 |
+| 2026-12-26 17:50 | [Q-030](261226-toolchain-refresh-discussion.md#q-030-暗い画面で読めなくなる-4-種類の図の配色) | B: 変えない | Mermaid の側の対処に任せる | 決定を補足 |
 
 ## LADR-010 CalcApp の対象の .NET
 

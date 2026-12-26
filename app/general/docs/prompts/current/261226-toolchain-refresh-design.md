@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 最終仕様 (design)
-最終更新日時: 2026-12-26 17:35:27 JST
+最終更新日時: 2026-12-26 17:50:56 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53UCcynRuFpvpHwADCx
 稼働 OS: Linux (WSL)
 上流文書: `261226-toolchain-refresh-overview.md`、`261226-toolchain-refresh-discussion.md`、`261226-toolchain-refresh-lightadr.md`、`261226-toolchain-refresh-survey.md` (削除あり)
@@ -246,7 +246,7 @@ Table: 検証機での確認
 5. 検証機で取得した 3 つのイメージが起動し、代表的なビルドとテストが成功する。
 6. `c-modernization-kit` の CI の全体が、公開後の `:latest` と `main` で成功する。テストの件数が更新前より減っておらず、新しい警告がない。
 7. 発行した文書の違いをすべて分類し、意図しない崩れがない。
-8. Mermaid の図が新しい見た目になり、明るい画面、暗い画面、Word で正しく表示される。
+8. Mermaid の図が新しい見た目になり、明るい画面、暗い画面、Word で正しく表示される。ただし、暗い画面の `kanban`、`packet`、`treemap`、`wardley` は除く (Mermaid の側の対処に任せる)。
 9. `c-modernization-kit` の CI の Doxygen が 1.17.0 で、`devbin-win` と共通の道具の版が一致する。
 10. `CalcApp` が `net10.0` で動き、`app/calc.net` のテストが成功する。
 11. ワークフローの公開の動作が、更新前と同じである。
