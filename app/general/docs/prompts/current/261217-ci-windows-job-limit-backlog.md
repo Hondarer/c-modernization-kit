@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-23 13:22:20 JST
+最終更新日時: 2026-12-26 10:10:12 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53T1R1GDcwNHSVt5a4a
 稼働 OS: Linux (WSL)
 上流文書: `261217-ci-windows-job-limit-overview.md`、`261217-ci-windows-job-limit-design.md`、`261217-ci-windows-job-limit-discussion.md`、`261217-ci-windows-job-limit-lightadr.md` (削除あり)
@@ -73,7 +73,7 @@ MSVC のビルドの時間の内訳 (`/Bt+`、`/d1reportTime`、リンカーの 
 
 ### 概要と問題点
 
-- **現状の事象**: `deploy-pages` のジョブに、`Uploaded artifact size of 1226354320 bytes exceeds the allowed size of 1 GB. Deployment might fail.` の警告が毎回出ます。配置は成功しています。大きさは、実行 50904315865 で 1,197,484,172 バイト、50964736559 で 1,226,354,320 バイト、51170591528 で 1,229,812,199 バイトと増えています。
+- **現状の事象**: `deploy-pages` のジョブに、`Uploaded artifact size of 1226354320 bytes exceeds the allowed size of 1 GB. Deployment might fail.` の警告が毎回出ます。配置は成功しています。大きさは、実行 50904315865 で 1,197,484,172 バイト、50964736559 で 1,226,354,320 バイト、51170591528 で 1,229,812,199 バイト、51708242092 で 1,679,445,403 バイト (両方の OS のソースを文書に出す設定の後)、51829058256 で 1,720,227,876 バイト (porter の図の要素の上限を 200 にした後) と増えています。配置のジョブの時間は、51829058256 で 6 分 22 秒です。GitHub の上限は 10 分です。
 - **内訳** (50964736559、展開後): 全体 2.4 GB。`ja-details` と `en-details` が各 577 MB、`doxygen` が 585 MB、`ja` と `en` が各 264 MB、`artifacts` (テストの結果とログ) が 108 MB です。
 - **文書との食い違い**: `app/c-modernization-kit/docs/github-actions.md` は、「合計は 1 GB を下回ります」と記載し、上限内に収めることを構成の要件としています。いまの実態と合いません。
 - **本来あるべき姿**: 配置する成果物が 1 GB に収まり、警告が出ないこと。文書の記載が実態と合っていること。
@@ -85,8 +85,13 @@ MSVC のビルドの時間の内訳 (`/Bt+`、`/d1reportTime`、リンカーの 
 
 ### 影響範囲とリスク
 
-GitHub が上限を厳密に適用すると、文書のサイトの更新が止まります。文書が増えるたびに大きくなります。毎回出る注釈は、ほかの注釈を見落とす原因にもなります。
+GitHub が上限を厳密に適用すると、文書のサイトの更新が止まります。配置が 10 分を超えた場合も、時間切れで失敗します。文書が増えるたびに大きくなります。毎回出る注釈は、ほかの注釈を見落とす原因にもなります。
 
 ### 推奨される対応策
 
 `ja` と `ja-details`、`en` と `en-details` の重なり、DOCX の配置の要否、テストの結果の zip の配置の要否、Doxygen の図の中間ファイル (`*_org.svg`、`*.map`、`*.md5`) の除外を評価します。その後、配置の対象を決めて `github-actions.md` の記載を直します。
+
+参考情報:
+
+- see: https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits
+- see: https://github.com/actions/upload-pages-artifact

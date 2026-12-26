@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-24 08:03:49 JST
+最終更新日時: 2026-12-26 10:10:12 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53TUGH5Ji1XgS4Kgsn6
 稼働 OS: Linux (WSL)
 上流文書: `261220-lab-vm-verification-overview.md`、`261220-lab-vm-verification-design.md`、`261220-lab-vm-verification-discussion.md`、`261220-lab-vm-verification-lightadr.md` (削除あり)
@@ -25,7 +25,7 @@
 | BL-002 | Oracle Linux 9 の既定の Python 3.9 でビルドが失敗する | 作業中摘出 | 中 | 未着手 |
 | BL-003 | systemd の実機検証手順の一時ディレクトリが SELinux の Enforcing で使えない | 作業中摘出 | 低 | 未着手 |
 | BL-004 | アカウントとセッションの実機検証手順の付録のプログラムが、Linux の M9 でサービスを開始できない | 作業中摘出 | 中 | 未着手 |
-| BL-005 | 相互接続試験の逆向きとフロー制御のシナリオを、Windows で実行していない (所管: porter) | 検討時見送り | 低 | 未着手 |
+| BL-005 | 相互接続試験の逆向きとフロー制御のシナリオを、Windows で実行していない (所管: porter) | 検討時見送り | 低 | 対応済み (継続案件 261212-porter-packet-trace) |
 
 ## BL-001 依存先の app が生成したヘッダーの変化で再コンパイルされない
 
@@ -124,7 +124,7 @@
 
 - **摘出契機**: G8 で、対策元の範囲 (元の 12 組み合わせ) を確かめた際に、範囲の外として残りました (2026-12-22)。
 - **今回の見送り理由**: 最終仕様で、両方向とフロー制御はこの案件で行わず、起票すると定めています。
-- **継続作業での経緯と対処**: 未着手。
+- **継続作業での経緯と対処**: 2026-12-26 10:10: 継続案件 [261212 porter の通信記録](../../../../porter/docs/prompts/current/261212-porter-packet-trace-overview.md) の受入条件の確認で、Linux の検証機 (cmk-lab1) と Windows の検証機 (cmk-lab3) の間で実行しました。`basic` の 24 件と `flow-control` の 8 件が、両方の向きですべて成功しました。Windows に WSL がないため、Linux 側の起動だけを SSH に差し替えています。`unicast_raw_group` を組み合わせに加えることは、行っていません。
 
 ### 影響範囲とリスク
 
