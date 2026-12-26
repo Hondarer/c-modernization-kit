@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-26 11:46:09 JST
+最終更新日時: 2026-12-26 12:07:13 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53TUGH5Ji1XgS4Kgsn6
 稼働 OS: Linux (WSL)
 上流文書: `oracle-linux-container` の `docs/prompts/current/261206-component-update-*.md`、`devbin-win` の `docs/prompts/current/261205-component-update-*.md` (別リポジトリ)
@@ -15,7 +15,7 @@
 
 検討 ID: 261226-toolchain-refresh
 
-検討用 Markdown の版: 1
+検討用 Markdown の版: 2
 
 状態: 検討中 (回答待ち)
 
@@ -26,8 +26,10 @@
 - 🔁️ 1. 検討用 Markdown のための情報収集と質問の実施
     - ✅ 1.1. 既存の調査と 2 つのリポジトリの定義の確認、公開版とサポート期限の調査 (`261226-toolchain-refresh-survey.md`)
     - ✅ 1.2. 論点の抽出と確認項目 ([Q-001](261226-toolchain-refresh-discussion.md#q-001-2-つのリポジトリの未コミットの変更の扱い) から [Q-023](261226-toolchain-refresh-discussion.md#q-023-2-つのリポジトリでの-git-の操作)) の作成
-    - 🔁️ 1.3. 版 1 の回答の受付と記録 ← **CURRENT**
-    - ⏸️ 1.4. 回答検証、簡易 ADR (`261226-toolchain-refresh-lightadr.md`) への反映、WBS の見直し
+    - ✅ 1.3. 版 1 の回答 (23 件) の受付と記録
+    - ✅ 1.4. 回答検証、簡易 ADR (`261226-toolchain-refresh-lightadr.md`) への反映 (LADR-004 から LADR-012)、追加の確認項目 ([Q-024](261226-toolchain-refresh-discussion.md#q-024-pandoc-の版) と [Q-025](261226-toolchain-refresh-discussion.md#q-025-評価用のタグの後片付け)) の作成 (版 2)
+    - ✅ 1.5. 既存の未コミットの変更の確認と、作業用のブランチへのコミット ([Q-001](261226-toolchain-refresh-discussion.md#q-001-2-つのリポジトリの未コミットの変更の扱い))
+    - 🔁️ 1.6. 版 2 の回答の受付と記録、回答検証 ← **CURRENT**
 - ⏸️ 2. 前提合意と残懸念の解消 (第 1 ゲート: 自動通過)
     - ⏸️ 2.1. 全論点の未解決事項・質問の解消確認
     - ⏸️ 2.2. 方針確定・簡易 ADR 一致確認・合意版記録
@@ -65,46 +67,48 @@
 - `devbin-win` コミット `fc258f6` と、未コミットの Go 1.27.5 への変更 4 ファイル
 - `c-modernization-kit` コミット `3c920019`
 
-前回の調査の残課題 (261206 の BL-001 と BL-002) は、この案件で扱う見込みです。元の文書はコミット前のため、[Q-001](261226-toolchain-refresh-discussion.md#q-001-2-つのリポジトリの未コミットの変更の扱い) の回答を得てから状態を更新します。
+前回の調査の残課題 (261206 の BL-001 と BL-002) は、この案件で扱う見込みです。元の文書は、[Q-001](261226-toolchain-refresh-discussion.md#q-001-2-つのリポジトリの未コミットの変更の扱い) の回答に従って作業用のブランチにコミットしました。
 
 ## 観点別の確認
 
 | 観点 | 状態 | 根拠・関連 Q |
 | --- | --- | --- |
 | 目的・利用者 | 確認済み | ユーザーの依頼 (2 つの配布物を最新化し、`c-modernization-kit` が正しくビルドでき、機能することを確認する) |
-| 範囲・境界 | 未解決 | [Q-001](261226-toolchain-refresh-discussion.md#q-001-2-つのリポジトリの未コミットの変更の扱い)、[Q-002](261226-toolchain-refresh-discussion.md#q-002-対象に含める範囲)、[Q-018](261226-toolchain-refresh-discussion.md#q-018-calcapp-の対象の-net)、[Q-023](261226-toolchain-refresh-discussion.md#q-023-2-つのリポジトリでの-git-の操作) |
-| 入力・根拠 | 未解決 | 公開版と期限は [調査結果](261226-toolchain-refresh-survey.md) で確認済み。版の締め切りは [Q-004](261226-toolchain-refresh-discussion.md#q-004-採用する版を締め切る日) |
-| 整合性・依存関係 | 未解決 | [Q-003](261226-toolchain-refresh-discussion.md#q-003-採用する版を選ぶ共通の規則)、[Q-005](261226-toolchain-refresh-discussion.md#q-005-コンテナーの固定していない-python-パッケージ) から [Q-017](261226-toolchain-refresh-discussion.md#q-017-ol8-の-doxygen-のビルドに使う-flex) |
-| 実現性・例外 | 未解決 | [Q-019](261226-toolchain-refresh-discussion.md#q-019-評価用のコンテナー-イメージの作り方)、[Q-022](261226-toolchain-refresh-discussion.md#q-022-更新を進める段階) |
-| 受入条件・検証 | 未解決 | [Q-020](261226-toolchain-refresh-discussion.md#q-020-c-modernization-kit-の確認の範囲)、[Q-021](261226-toolchain-refresh-discussion.md#q-021-検証機での導入の評価の方法) |
+| 範囲・境界 | 確認済み | [Q-001](261226-toolchain-refresh-discussion.md#q-001-2-つのリポジトリの未コミットの変更の扱い)、[Q-002](261226-toolchain-refresh-discussion.md#q-002-対象に含める範囲)、[Q-018](261226-toolchain-refresh-discussion.md#q-018-calcapp-の対象の-net)、[Q-023](261226-toolchain-refresh-discussion.md#q-023-2-つのリポジトリでの-git-の操作) |
+| 入力・根拠 | 未解決 | 公開版と期限は [調査結果](261226-toolchain-refresh-survey.md)、締め切りは [Q-004](261226-toolchain-refresh-discussion.md#q-004-採用する版を締め切る日) で確認済み。Pandoc の版は [Q-024](261226-toolchain-refresh-discussion.md#q-024-pandoc-の版) |
+| 整合性・依存関係 | 未解決 | [Q-003](261226-toolchain-refresh-discussion.md#q-003-採用する版を選ぶ共通の規則)、[Q-005](261226-toolchain-refresh-discussion.md#q-005-コンテナーの固定していない-python-パッケージ) から [Q-017](261226-toolchain-refresh-discussion.md#q-017-ol8-の-doxygen-のビルドに使う-flex) は確認済み。Pandoc の版は [Q-024](261226-toolchain-refresh-discussion.md#q-024-pandoc-の版) |
+| 実現性・例外 | 未解決 | [Q-022](261226-toolchain-refresh-discussion.md#q-022-更新を進める段階) は確認済み。評価用のタグの後片付けは [Q-025](261226-toolchain-refresh-discussion.md#q-025-評価用のタグの後片付け) |
+| 受入条件・検証 | 確認済み | [Q-020](261226-toolchain-refresh-discussion.md#q-020-c-modernization-kit-の確認の範囲)、[Q-021](261226-toolchain-refresh-discussion.md#q-021-検証機での導入の評価の方法) |
 
 ## 質問一覧
 
 | Q-ID | 論点 | 状態 | 依存・関連 | 反映先の決定 |
 | --- | --- | --- | --- | --- |
-| [Q-001](261226-toolchain-refresh-discussion.md#q-001-2-つのリポジトリの未コミットの変更の扱い) | 2 つのリポジトリの未コミットの変更の扱い | 未回答 | なし | 未反映 |
-| [Q-002](261226-toolchain-refresh-discussion.md#q-002-対象に含める範囲) | 対象に含める範囲 | 未回答 | なし | 未反映 |
-| [Q-003](261226-toolchain-refresh-discussion.md#q-003-採用する版を選ぶ共通の規則) | 採用する版を選ぶ共通の規則 | 未回答 | なし | 未反映 |
-| [Q-004](261226-toolchain-refresh-discussion.md#q-004-採用する版を締め切る日) | 採用する版を締め切る日 | 未回答 | なし | 未反映 |
-| [Q-005](261226-toolchain-refresh-discussion.md#q-005-コンテナーの固定していない-python-パッケージ) | コンテナーの固定していない Python パッケージ | 未回答 | [Q-003](261226-toolchain-refresh-discussion.md#q-003-採用する版を選ぶ共通の規則) | 未反映 |
-| [Q-006](261226-toolchain-refresh-discussion.md#q-006-コンテナーの-nodejs-の系列) | コンテナーの Node.js の系列 | 未回答 | [Q-007](261226-toolchain-refresh-discussion.md#q-007-ol10-の-nodejs-の取得元) | 未反映 |
-| [Q-007](261226-toolchain-refresh-discussion.md#q-007-ol10-の-nodejs-の取得元) | OL10 の Node.js の取得元 | 未回答 | [Q-006](261226-toolchain-refresh-discussion.md#q-006-コンテナーの-nodejs-の系列) | 未反映 |
-| [Q-008](261226-toolchain-refresh-discussion.md#q-008-コンテナーの-java-の系列) | コンテナーの Java の系列 | 未回答 | なし | 未反映 |
-| [Q-009](261226-toolchain-refresh-discussion.md#q-009-コンテナーの-python-の系列) | コンテナーの Python の系列 | 未回答 | なし | 未反映 |
-| [Q-010](261226-toolchain-refresh-discussion.md#q-010-net-sdk-の系列) | .NET SDK の系列 | 未回答 | [Q-018](261226-toolchain-refresh-discussion.md#q-018-calcapp-の対象の-net) | 未反映 |
-| [Q-011](261226-toolchain-refresh-discussion.md#q-011-powershell-の系列) | PowerShell の系列 | 未回答 | なし | 未反映 |
-| [Q-012](261226-toolchain-refresh-discussion.md#q-012-windows-の-msvc-の系列) | Windows の MSVC の系列 | 未回答 | なし | 未反映 |
-| [Q-013](261226-toolchain-refresh-discussion.md#q-013-mermaid-cli-の系列) | Mermaid CLI の系列 | 未回答 | なし | 未反映 |
-| [Q-014](261226-toolchain-refresh-discussion.md#q-014-textlint-の系列) | textlint の系列 | 未回答 | なし | 未反映 |
-| [Q-015](261226-toolchain-refresh-discussion.md#q-015-editorconfig-checker-の系列) | editorconfig-checker の系列 | 未回答 | なし | 未反映 |
-| [Q-016](261226-toolchain-refresh-discussion.md#q-016-nuget-の系列) | NuGet の系列 | 未回答 | なし | 未反映 |
-| [Q-017](261226-toolchain-refresh-discussion.md#q-017-ol8-の-doxygen-のビルドに使う-flex) | OL8 の Doxygen のビルドに使う flex | 未回答 | なし | 未反映 |
-| [Q-018](261226-toolchain-refresh-discussion.md#q-018-calcapp-の対象の-net) | CalcApp の対象の .NET | 未回答 | [Q-010](261226-toolchain-refresh-discussion.md#q-010-net-sdk-の系列) | 未反映 |
-| [Q-019](261226-toolchain-refresh-discussion.md#q-019-評価用のコンテナー-イメージの作り方) | 評価用のコンテナー イメージの作り方 | 未回答 | [Q-020](261226-toolchain-refresh-discussion.md#q-020-c-modernization-kit-の確認の範囲) | 未反映 |
-| [Q-020](261226-toolchain-refresh-discussion.md#q-020-c-modernization-kit-の確認の範囲) | c-modernization-kit の確認の範囲 | 未回答 | なし | 未反映 |
-| [Q-021](261226-toolchain-refresh-discussion.md#q-021-検証機での導入の評価の方法) | 検証機での導入の評価の方法 | 未回答 | なし | 未反映 |
-| [Q-022](261226-toolchain-refresh-discussion.md#q-022-更新を進める段階) | 更新を進める段階 | 未回答 | [Q-019](261226-toolchain-refresh-discussion.md#q-019-評価用のコンテナー-イメージの作り方) | 未反映 |
-| [Q-023](261226-toolchain-refresh-discussion.md#q-023-2-つのリポジトリでの-git-の操作) | 2 つのリポジトリでの Git の操作 | 未回答 | [Q-001](261226-toolchain-refresh-discussion.md#q-001-2-つのリポジトリの未コミットの変更の扱い) | 未反映 |
+| [Q-001](261226-toolchain-refresh-discussion.md#q-001-2-つのリポジトリの未コミットの変更の扱い) | 2 つのリポジトリの未コミットの変更の扱い | 解決済み | なし | [LADR-004](261226-toolchain-refresh-lightadr.md#ladr-004-git-の操作と自律的な進行) |
+| [Q-002](261226-toolchain-refresh-discussion.md#q-002-対象に含める範囲) | 対象に含める範囲 | 解決済み | なし | [LADR-005](261226-toolchain-refresh-lightadr.md#ladr-005-対象の範囲) |
+| [Q-003](261226-toolchain-refresh-discussion.md#q-003-採用する版を選ぶ共通の規則) | 採用する版を選ぶ共通の規則 | 解決済み | なし | [LADR-006](261226-toolchain-refresh-lightadr.md#ladr-006-版を選ぶ規則と締め切り) |
+| [Q-004](261226-toolchain-refresh-discussion.md#q-004-採用する版を締め切る日) | 採用する版を締め切る日 | 解決済み | なし | [LADR-006](261226-toolchain-refresh-lightadr.md#ladr-006-版を選ぶ規則と締め切り) |
+| [Q-005](261226-toolchain-refresh-discussion.md#q-005-コンテナーの固定していない-python-パッケージ) | コンテナーの固定していない Python パッケージ | 解決済み | [Q-003](261226-toolchain-refresh-discussion.md#q-003-採用する版を選ぶ共通の規則) | [LADR-007](261226-toolchain-refresh-lightadr.md#ladr-007-コンテナーの-python-パッケージの固定) |
+| [Q-006](261226-toolchain-refresh-discussion.md#q-006-コンテナーの-nodejs-の系列) | コンテナーの Node.js の系列 | 解決済み | [Q-007](261226-toolchain-refresh-discussion.md#q-007-ol10-の-nodejs-の取得元) | [LADR-008](261226-toolchain-refresh-lightadr.md#ladr-008-言語の実行環境と開発ツールの系列) |
+| [Q-007](261226-toolchain-refresh-discussion.md#q-007-ol10-の-nodejs-の取得元) | OL10 の Node.js の取得元 | 解決済み | [Q-006](261226-toolchain-refresh-discussion.md#q-006-コンテナーの-nodejs-の系列) | [LADR-008](261226-toolchain-refresh-lightadr.md#ladr-008-言語の実行環境と開発ツールの系列) |
+| [Q-008](261226-toolchain-refresh-discussion.md#q-008-コンテナーの-java-の系列) | コンテナーの Java の系列 | 解決済み | なし | [LADR-008](261226-toolchain-refresh-lightadr.md#ladr-008-言語の実行環境と開発ツールの系列) |
+| [Q-009](261226-toolchain-refresh-discussion.md#q-009-コンテナーの-python-の系列) | コンテナーの Python の系列 | 解決済み | なし | [LADR-008](261226-toolchain-refresh-lightadr.md#ladr-008-言語の実行環境と開発ツールの系列) |
+| [Q-010](261226-toolchain-refresh-discussion.md#q-010-net-sdk-の系列) | .NET SDK の系列 | 解決済み | [Q-018](261226-toolchain-refresh-discussion.md#q-018-calcapp-の対象の-net) | [LADR-008](261226-toolchain-refresh-lightadr.md#ladr-008-言語の実行環境と開発ツールの系列) |
+| [Q-011](261226-toolchain-refresh-discussion.md#q-011-powershell-の系列) | PowerShell の系列 | 解決済み | なし | [LADR-008](261226-toolchain-refresh-lightadr.md#ladr-008-言語の実行環境と開発ツールの系列) |
+| [Q-012](261226-toolchain-refresh-discussion.md#q-012-windows-の-msvc-の系列) | Windows の MSVC の系列 | 解決済み | なし | [LADR-008](261226-toolchain-refresh-lightadr.md#ladr-008-言語の実行環境と開発ツールの系列) |
+| [Q-013](261226-toolchain-refresh-discussion.md#q-013-mermaid-cli-の系列) | Mermaid CLI の系列 | 解決済み | なし | [LADR-009](261226-toolchain-refresh-lightadr.md#ladr-009-文書と検査のツールの系列) |
+| [Q-014](261226-toolchain-refresh-discussion.md#q-014-textlint-の系列) | textlint の系列 | 解決済み | なし | [LADR-009](261226-toolchain-refresh-lightadr.md#ladr-009-文書と検査のツールの系列) |
+| [Q-015](261226-toolchain-refresh-discussion.md#q-015-editorconfig-checker-の系列) | editorconfig-checker の系列 | 解決済み | なし | [LADR-009](261226-toolchain-refresh-lightadr.md#ladr-009-文書と検査のツールの系列) |
+| [Q-016](261226-toolchain-refresh-discussion.md#q-016-nuget-の系列) | NuGet の系列 | 解決済み | なし | [LADR-009](261226-toolchain-refresh-lightadr.md#ladr-009-文書と検査のツールの系列) |
+| [Q-017](261226-toolchain-refresh-discussion.md#q-017-ol8-の-doxygen-のビルドに使う-flex) | OL8 の Doxygen のビルドに使う flex | 解決済み | なし | [LADR-009](261226-toolchain-refresh-lightadr.md#ladr-009-文書と検査のツールの系列) |
+| [Q-018](261226-toolchain-refresh-discussion.md#q-018-calcapp-の対象の-net) | CalcApp の対象の .NET | 解決済み | [Q-010](261226-toolchain-refresh-discussion.md#q-010-net-sdk-の系列) | [LADR-010](261226-toolchain-refresh-lightadr.md#ladr-010-calcapp-の対象の-net) |
+| [Q-019](261226-toolchain-refresh-discussion.md#q-019-評価用のコンテナー-イメージの作り方) | 評価用のコンテナー イメージの作り方 | 解決済み | [Q-020](261226-toolchain-refresh-discussion.md#q-020-c-modernization-kit-の確認の範囲) | [LADR-011](261226-toolchain-refresh-lightadr.md#ladr-011-評価用イメージと更新の段階) |
+| [Q-020](261226-toolchain-refresh-discussion.md#q-020-c-modernization-kit-の確認の範囲) | c-modernization-kit の確認の範囲 | 解決済み | なし | [LADR-012](261226-toolchain-refresh-lightadr.md#ladr-012-確認の範囲と検証機の使い方) |
+| [Q-021](261226-toolchain-refresh-discussion.md#q-021-検証機での導入の評価の方法) | 検証機での導入の評価の方法 | 解決済み | なし | [LADR-012](261226-toolchain-refresh-lightadr.md#ladr-012-確認の範囲と検証機の使い方) |
+| [Q-022](261226-toolchain-refresh-discussion.md#q-022-更新を進める段階) | 更新を進める段階 | 解決済み | [Q-019](261226-toolchain-refresh-discussion.md#q-019-評価用のコンテナー-イメージの作り方) | [LADR-011](261226-toolchain-refresh-lightadr.md#ladr-011-評価用イメージと更新の段階) |
+| [Q-023](261226-toolchain-refresh-discussion.md#q-023-2-つのリポジトリでの-git-の操作) | 2 つのリポジトリでの Git の操作 | 解決済み | [Q-001](261226-toolchain-refresh-discussion.md#q-001-2-つのリポジトリの未コミットの変更の扱い) | [LADR-004](261226-toolchain-refresh-lightadr.md#ladr-004-git-の操作と自律的な進行) |
+| [Q-024](261226-toolchain-refresh-discussion.md#q-024-pandoc-の版) | Pandoc の版 | 未回答 | [Q-003](261226-toolchain-refresh-discussion.md#q-003-採用する版を選ぶ共通の規則)、[Q-004](261226-toolchain-refresh-discussion.md#q-004-採用する版を締め切る日) | 未反映 |
+| [Q-025](261226-toolchain-refresh-discussion.md#q-025-評価用のタグの後片付け) | 評価用のタグの後片付け | 未回答 | [Q-019](261226-toolchain-refresh-discussion.md#q-019-評価用のコンテナー-イメージの作り方) | 未反映 |
 
 ## 対象成果物と合意版
 
@@ -123,6 +127,10 @@
 | 日時 (JST) | 出来事 | 内容・参照先 |
 | --- | --- | --- |
 | 2026-12-26 11:46 | 案件の開始 | ユーザーの依頼を受け、既存の調査、公開版、サポート期限、利用側の指定を調べた。調査結果、全体管理文書、検討用 Markdown (版 1、質問 23 件)、簡易 ADR を作成した |
+| 2026-12-26 12:01 | 版 1 の回答の受領 | [Q-001](261226-toolchain-refresh-discussion.md#q-001-2-つのリポジトリの未コミットの変更の扱い) から [Q-023](261226-toolchain-refresh-discussion.md#q-023-2-つのリポジトリでの-git-の操作) の全件に回答。推奨と違う選択は Q-001 (B)、Q-002 (C)、Q-013 (B)、Q-023 (B) |
+| 2026-12-26 12:06 | 既存の変更のコミット | 変更の内容を確かめ、両方のリポジトリの作業用のブランチ `feature/toolchain-refresh` にコミットしてプッシュした。`oracle-linux-container` は 9321d68 (前回の調査の文書 6 件)、`devbin-win` は 4e88235 (Go 1.27.5) と fde9367 (前回の調査の文書 5 件) |
+| 2026-12-26 12:06 | 検証機の操作の確認 | Windows 側のセッションで `hyperv-tweezers-mcp` が使え、4 台の一覧、画面、入力、電源、チェックポイントの操作が許可されていることを確かめた (読み取りだけ)。ゲストの中でのコマンドの実行は、これまでの接続で行う。cmk-lab3 は最後のチェックポイントの後にも変更があるため、評価の前に新しいチェックポイントを作る |
+| 2026-12-26 12:07 | 版 2 の作成 | 回答を検証し、簡易 ADR に反映した。残る 2 点を [Q-024](261226-toolchain-refresh-discussion.md#q-024-pandoc-の版) と [Q-025](261226-toolchain-refresh-discussion.md#q-025-評価用のタグの後片付け) として追加した |
 
 ## 反映と検証の記録
 
