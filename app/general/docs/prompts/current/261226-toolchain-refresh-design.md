@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 最終仕様 (design)
-最終更新日時: 2026-12-26 16:51:02 JST
+最終更新日時: 2026-12-26 17:00:48 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53UCcynRuFpvpHwADCx
 稼働 OS: Linux (WSL)
 上流文書: `261226-toolchain-refresh-overview.md`、`261226-toolchain-refresh-discussion.md`、`261226-toolchain-refresh-lightadr.md`、`261226-toolchain-refresh-survey.md` (削除あり)
@@ -20,7 +20,7 @@ Table: 対象と対象外
 | 区分 | 内容 |
 | --- | --- |
 | 対象 | 3 つの OS (OL8、OL9、OL10) の開発用コンテナー イメージ |
-| 対象 | `devbin-win` の 64 の部品と配布物 |
+| 対象 | `devbin-win` の部品 (更新前は 64 件、更新後は 69 件) と配布物 |
 | 対象 | `c-modernization-kit` のうち、上の 2 つと版を揃える箇所と、期限の切れた .NET 9 の指定 |
 | 案内だけ | 普段お使いの PC の `devbin-win` と WSL の入れ直し。操作はユーザーが行う |
 | 対象外 | 取り込んだ外部ライブラリ (OpenSSL など)、GitHub Actions の部品 (`actions/cache` など) |
@@ -110,6 +110,7 @@ Table: Windows だけの部品の版
 | CMake | 4.3.5 → 4.5.2 | 1 |
 | GNU Make | 4.4.1-5 → 4.4.1-7 | 1 |
 | MinGW の gcc-libs | 16.2.0-3 → 分かれた 5 つのパッケージ (libgcc、libstdc++、libgomp、libatomic、libquadmath) の 16.2.0-7 | 1 |
+| MinGW の libwinpthread | 追加 (上の 5 つの DLL が必要とする。版は規則に従って選ぶ) | 1 |
 | MinGW の libiconv、iconv | 1.19-1 → 1.19.1-1 | 1 |
 | Strawberry Perl | 5.42.3.1 → 5.42.3.2 | 1 |
 | WinFlexBison | 2.5.25 → 2.5.26 | 1 |
@@ -142,6 +143,7 @@ Table: Windows だけの部品の版
 - editorconfig-checker は、新しい配布名 (`editorconfig-checker-windows-amd64.zip`) に合わせる。中の実行ファイルの名前が `editorconfig-checker.exe` に変わったため、改名の指定をやめる。
 - パッケージは担当がダウンロードする。`AGENTS.md` の、取得をユーザーに依頼する規則は変えない。
 - 取得した配布物は、配布元が SHA-256 を公開しているものについて照合する。
+- 導入の処理 (`subscripts/Devbin`) は変えない。いまの版からの更新は、アンインストールしてから入れ直す手順とし、`README.md` に理由とともに書く。上書きの更新では、置き換えた gcc-libs と、libiconv などの依存部品が古い版のまま残るため。
 
 ### c-modernization-kit
 
@@ -227,7 +229,7 @@ Table: 検証機での確認
 | 検証機 | 確認の内容 |
 | --- | --- |
 | cmk-lab4 (Windows 11) | OS を入れた直後のチェックポイントから、`devbin-win` の配布物を新規に導入する。全部品の版の表示、既定の部品だけでの代表的なビルドとテスト、アンインストールを確かめる |
-| cmk-lab3 (Windows 11) | いまの `devbin-win` から、新しい配布物へ更新する。版の表示、古いファイルの残り、代表的なビルドとテストを確かめる |
+| cmk-lab3 (Windows 11) | いまの `devbin-win` をアンインストールし、新しい配布物を入れ直す。アンインストールの後の残り、版の表示、代表的なビルドとテストを確かめる |
 | cmk-lab1 (Oracle Linux 9) | OL8 と OL10 のイメージを取得し、起動、SSH での接続、代表的なビルドとテストを確かめる |
 | cmk-lab2 (Oracle Linux 9) | OL9 のイメージについて、同じ内容を確かめる |
 
@@ -240,7 +242,7 @@ Table: 検証機での確認
 1. 2 つのリポジトリの版の指定が、この仕様の表と一致する。
 2. 3 つの OS のイメージの作成とテストが成功する。
 3. `devbin-win` のテストがすべて合格し、配布物を作成できる。
-4. 新規導入と更新導入で、すべての部品が仕様の版で動く。
+4. 新規導入と、アンインストールしてからの入れ直しで、すべての部品が仕様の版で動く。
 5. 検証機で取得した 3 つのイメージが起動し、代表的なビルドとテストが成功する。
 6. `c-modernization-kit` の CI の全体が、公開後の `:latest` と `main` で成功する。テストの件数が更新前より減っておらず、新しい警告がない。
 7. 発行した文書の違いをすべて分類し、意図しない崩れがない。
@@ -265,6 +267,7 @@ Table: 永続的な知見の反映先
 
 次の事項は、この案件では扱わず、残課題に記録します。
 
+- `devbin-win` の、置き換えた部品と依存部品を更新する処理。
 - Material for MkDocs は 2027-05-05 に提供が終わるため、後継の検討が必要。
 - Doxygen の修正を含む正式版が出た時の更新。
 - Git 2.98 系への更新 (Windows の正式版の公開後)。

@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-26 16:51:02 JST
+最終更新日時: 2026-12-26 17:00:48 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53UCcynRuFpvpHwADCx
 稼働 OS: Linux (WSL)
 上流文書: `oracle-linux-container` の `docs/prompts/current/261206-component-update-*.md`、`devbin-win` の `docs/prompts/current/261205-component-update-*.md` (別リポジトリ)
@@ -15,7 +15,7 @@
 
 検討 ID: 261226-toolchain-refresh
 
-検討用 Markdown の版: 5
+検討用 Markdown の版: 7
 
 状態: 実施中 (最終仕様は承認済み)
 
@@ -46,7 +46,7 @@
     - ⏸️ 4.6. 段階 2: `devbin-win` の更新 (Mermaid CLI、textlint、editorconfig-checker、NuGet) と配布物の作成
     - ⏸️ 4.7. 段階 2: `framework/docsfw` の図の新しい見た目、`CalcApp` の `net10.0`
     - ⏸️ 4.8. 段階 2: 評価用イメージの作成、CI の全体、文書の比較
-    - ⏸️ 4.9. 検証機での導入の評価 (新規、更新、コンテナー) と、評価の前の状態への復元
+    - ⏸️ 4.9. 検証機での導入の評価 (新規、入れ直し、コンテナー) と、評価の前の状態への復元
     - ⏸️ 4.10. 正本ドキュメントへの知見の反映
     - ⏸️ 4.11. 公開 (一時的な変更の復元、`main` への取り込み、タグ、`devbin-win` のリリース) と、`main` の CI の確認
     - ⏸️ 4.12. 評価用のタグの消し方と、PC の入れ直しの手順の案内
@@ -116,6 +116,8 @@
 | [Q-025](261226-toolchain-refresh-discussion.md#q-025-評価用のタグの後片付け) | 評価用のタグの後片付け | 解決済み | [Q-019](261226-toolchain-refresh-discussion.md#q-019-評価用のコンテナー-イメージの作り方) | [LADR-011](261226-toolchain-refresh-lightadr.md#ladr-011-評価用イメージと更新の段階) |
 | [Q-026](261226-toolchain-refresh-discussion.md#q-026-plantuml-の脆弱性への対応) | PlantUML の脆弱性への対応 | 解決済み | [Q-003](261226-toolchain-refresh-discussion.md#q-003-採用する版を選ぶ共通の規則) | [LADR-006](261226-toolchain-refresh-lightadr.md#ladr-006-版を選ぶ規則と締め切り) |
 | [Q-027](261226-toolchain-refresh-discussion.md#q-027-mingw-の-gcc-libs-の版) | MinGW の gcc-libs の版 | 解決済み | [Q-003](261226-toolchain-refresh-discussion.md#q-003-採用する版を選ぶ共通の規則) | [LADR-006](261226-toolchain-refresh-lightadr.md#ladr-006-版を選ぶ規則と締め切り) |
+| [Q-028](261226-toolchain-refresh-discussion.md#q-028-mingw-の-dll-が必要とする-libwinpthread-の追加) | MinGW の DLL が必要とする libwinpthread の追加 | 解決済み | [Q-027](261226-toolchain-refresh-discussion.md#q-027-mingw-の-gcc-libs-の版) | [LADR-006](261226-toolchain-refresh-lightadr.md#ladr-006-版を選ぶ規則と締め切り) |
+| [Q-029](261226-toolchain-refresh-discussion.md#q-029-devbin-win-の更新の処理の修正) | devbin-win の更新の処理の修正 | 解決済み | [Q-027](261226-toolchain-refresh-discussion.md#q-027-mingw-の-gcc-libs-の版) | [LADR-012](261226-toolchain-refresh-lightadr.md#ladr-012-確認の範囲と検証機の使い方) |
 
 ## 対象成果物と合意版
 
@@ -148,6 +150,9 @@
 | 2026-12-26 16:48 | 検証機のチェックポイントの作成 | `c-mod-sub-win` が、4 台を通常のシャットダウンで停止し、16:38 に `05-before-toolchain-refresh` を作成した。評価の開始まで停止したままにする |
 | 2026-12-26 16:48 | 仕様の一部の確認 | 作業中に、仕様どおりに進められない点が 2 件見つかった ([Q-026](261226-toolchain-refresh-discussion.md#q-026-plantuml-の脆弱性への対応)、[Q-027](261226-toolchain-refresh-discussion.md#q-027-mingw-の-gcc-libs-の版))。関係しない作業は続ける |
 | 2026-12-26 16:51 | 仕様の一部の変更 | ユーザーの回答により、PlantUML は仕様どおり 1.2026.10 とし、gcc-libs は分かれた 5 つのパッケージの 16.2.0-7 とする。最終仕様を直し、各担当に伝えた |
+| 2026-12-26 16:56 | `c-modernization-kit` の一部の変更 | CI のツールの版と `CalcApp` の `net10.0` への変更を、作業用のブランチにコミットした。`app/calc.net` のテストは 23 件すべて合格 |
+| 2026-12-26 16:56 | `devbin-win` の段階 1 と段階 2 のプッシュ | 段階 1 は b7576de (テスト 465 件合格、gcc-libs を除く)、段階 2 は 2d24ab9 (466 件合格)。gcc-libs の分割で判断が必要な 2 点を [Q-028](261226-toolchain-refresh-discussion.md#q-028-mingw-の-dll-が必要とする-libwinpthread-の追加) と [Q-029](261226-toolchain-refresh-discussion.md#q-029-devbin-win-の更新の処理の修正) に記録した |
+| 2026-12-26 17:00 | 仕様の一部の変更 | ユーザーの回答により、`libwinpthread` を加え、`devbin-win` の更新はアンインストールしてからの入れ直しとする。最終仕様を直し、各担当に伝えた |
 
 ## 反映と検証の記録
 
