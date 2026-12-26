@@ -66,9 +66,9 @@ Table: ci.yml で定義されている共通環境変数一覧
 |--------|-----|------|
 | `OPENCPPCOVERAGE_VERSION` | `0.9.9.0` | Windows CI で使用する OpenCppCoverage のバージョン |
 | `INNOEXTRACT_VERSION` | `1.9` | OpenCppCoverage のインストーラーを展開する innoextract のバージョン |
-| `REPORTGENERATOR_VERSION` | `5.5.11` | Windows CI で使用する ReportGenerator のバージョン |
-| `WINFLEXBISON_VERSION` | `2.5.25` | Windows CI で使用する WinFlexBison のバージョン |
-| `WINFLEXBISON_SHA256` | `8D324B62BE33604B2C45AD1DD34AB93D722534448F55A16CA7292DE32B6AC135` | WinFlexBison 配布 ZIP の SHA-256 |
+| `REPORTGENERATOR_VERSION` | `5.6.3` | Windows CI で使用する ReportGenerator のバージョン |
+| `WINFLEXBISON_VERSION` | `2.5.26` | Windows CI で使用する WinFlexBison のバージョン |
+| `WINFLEXBISON_SHA256` | `D6B348E63EF2A1101298ACE92F70DB4CE917AF9AC85AFD4E822BEA9AA7F9E18A` | WinFlexBison 配布 ZIP の SHA-256 |
 
 これらのバージョンと配布元は、Windows 開発環境を構築する [devbin-win](https://github.com/Hondarer/devbin-win) の `subscripts/config/packages.psd1` に揃えます。  
 開発者のローカル環境と CI で同じバージョンのツールを使用することが目的であり、どちらか一方を更新した場合はもう一方も合わせて更新します。
