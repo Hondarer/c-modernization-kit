@@ -1,8 +1,8 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-26 13:27:49 JST
-最終更新エージェント: claude code / セッション ID: session_01KJc53TUGH5Ji1XgS4Kgsn6
+最終更新日時: 2026-12-26 16:38:35 JST
+最終更新エージェント: claude code / セッション ID: session_01KJc53UCcynRuFpvpHwADCx
 稼働 OS: Linux (WSL)
 上流文書: `oracle-linux-container` の `docs/prompts/current/261206-component-update-*.md`、`devbin-win` の `docs/prompts/current/261205-component-update-*.md` (別リポジトリ)
 下流文書: `261226-toolchain-refresh-survey.md`、`261226-toolchain-refresh-discussion.md`、`261226-toolchain-refresh-lightadr.md`、`261226-toolchain-refresh-design.md`、`261226-toolchain-refresh-backlog.md` (未作成・削除あり)
@@ -17,7 +17,7 @@
 
 検討用 Markdown の版: 3
 
-状態: 保留 (最終仕様は未承認。PC の再起動の後に再開)
+状態: 実施中 (最終仕様は承認済み)
 
 ## 作業 WBS と進捗管理
 
@@ -33,14 +33,14 @@
 - ✅ 2. 前提合意と残懸念の解消 (第 1 ゲート: 自動通過)
     - ✅ 2.1. 全論点の未解決事項・質問の解消確認
     - ✅ 2.2. 方針確定・簡易 ADR 一致確認・合意版記録
-- 🔁️ 3. 最終仕様 (`261226-toolchain-refresh-design.md`) の作成と承認の受付 (第 2 ゲート)
+- ✅ 3. 最終仕様 (`261226-toolchain-refresh-design.md`) の作成と承認の受付 (第 2 ゲート)
     - ✅ 3.1. 公開版の再取得と、採用する版の確定
     - ✅ 3.2. 最終仕様の作成、受入条件と整合性の確認
-    - 🔁️ 3.3. 最終仕様の承認の受付 (第 2 ゲート) ← **CURRENT**
-- ⏸️ 4. 承認された最終仕様に従った作業の実施
-    - ⏸️ 4.1. 段階 1: `oracle-linux-container` の更新 (系列の中の更新、Python パッケージの固定、評価の間だけの公開先の変更)
-    - ⏸️ 4.2. 段階 1: `devbin-win` の更新 (`packages.psd1`、テスト、文書、パッケージの取得)
-    - ⏸️ 4.3. 段階 1: `c-modernization-kit` と `framework/docsfw` の追随 (CI の版、Doxygen 1.17.0、Material for MkDocs 9.8.3)
+    - ✅ 3.3. 最終仕様の承認の受付 (第 2 ゲート)
+- 🔁️ 4. 承認された最終仕様に従った作業の実施
+    - 🔁️ 4.1. 段階 1: `oracle-linux-container` の更新 (系列の中の更新、Python パッケージの固定、評価の間だけの公開先の変更)
+    - 🔁️ 4.2. 段階 1: `devbin-win` の更新 (`packages.psd1`、テスト、文書、パッケージの取得)
+    - 🔁️ 4.3. 段階 1: `c-modernization-kit` と `framework/docsfw` の追随 (CI の版、Doxygen 1.17.0、Material for MkDocs 9.8.3) ← **CURRENT**
     - ⏸️ 4.4. 段階 1: 評価用イメージの作成、CI の全体、文書の比較
     - ⏸️ 4.5. 段階 2: `oracle-linux-container` の更新 (Node.js 26、OL10 の取得元、OL9 の Python 3.14、文書と検査のツール)
     - ⏸️ 4.6. 段階 2: `devbin-win` の更新 (Mermaid CLI、textlint、editorconfig-checker、NuGet) と配布物の作成
@@ -121,7 +121,7 @@
 
 検討用 Markdown の合意版 (第 1 ゲート): 版 3
 
-最終仕様の合意版 (第 2 ゲート): 未承認
+最終仕様の合意版 (第 2 ゲート): `c-modernization-kit` のコミット `2e8735c4` の `261226-toolchain-refresh-design.md`
 
 更新予定の成果物: 最終仕様の「変更の内容」のとおり
 
@@ -140,6 +140,9 @@
 | 2026-12-26 12:16 | 第 1 ゲートの通過 | 全 25 件が解決済みで、6 観点に未解決がないことと、簡易 ADR の決定が回答と一致することを確かめた。合意版は版 3 |
 | 2026-12-26 12:16 | 最終仕様の作成 | 採用する版を 2026-12-26 で締め切り、`261226-toolchain-refresh-design.md` を作成した。検証機 4 台が外部につながること、図のキャッシュが版の変更では作り直されないことを確かめ、仕様に反映した |
 | 2026-12-26 13:27 | 着手の保留 | ユーザーが PC を再起動するため、着手を保留する (対話)。最終仕様は、まだ承認されていない。再開する時は、改めて承認を受ける。日をまたいだ場合は、版の締め切りをそのままにするかどうかも確かめる |
+| 2026-12-26 16:37 | 第 2 ゲートの通過 | ユーザーが最終仕様を承認した (対話)。検証機 4 台の継続利用も合わせて承認された。同じ日の再開のため、版の締め切りは変えない |
+| 2026-12-26 16:37 | 作業の分担と開始 | ユーザーの指示により、作業を並列に進める。ユーザーが用意した担当のセッションに、4.1 (`oracle-linux-container`)、4.2 (`devbin-win`)、検証機の評価の前のチェックポイントの作成 (`c-mod-sub-win`) を依頼した。段階 2 の変更は段階 1 の評価の間に別のコミットで準備し、合否の判定は段階の順に行う |
+| 2026-12-26 16:38 | 作業ツリーの分離 | `framework/doxyfw` に別の案件の未コミットの文書があるため、この案件の変更は、専用の作業ツリー `/home/user/cmk-toolchain-refresh` で行う。案件の記録は、これまでどおり `main` の作業ツリーで更新する |
 
 ## 反映と検証の記録
 
