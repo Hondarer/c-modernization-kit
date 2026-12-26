@@ -8,7 +8,7 @@ CalcLib ライブラリの包括的な単体テスト。
 
 ## 要件
 
-- .NET SDK 9.0 以降
+- .NET SDK 10.0 以降
 - xUnit テスト フレームワーク
 - ネイティブ calc ライブラリ (Linux では libcalc.so、Windows では libcalc.dll)
 
