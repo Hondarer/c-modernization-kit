@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-26 17:35:27 JST
+最終更新日時: 2026-12-26 17:46:51 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53UCcynRuFpvpHwADCx
 稼働 OS: Linux (WSL)
 上流文書: `oracle-linux-container` の `docs/prompts/current/261206-component-update-*.md`、`devbin-win` の `docs/prompts/current/261205-component-update-*.md` (別リポジトリ)
@@ -38,14 +38,14 @@
     - ✅ 3.2. 最終仕様の作成、受入条件と整合性の確認
     - ✅ 3.3. 最終仕様の承認の受付 (第 2 ゲート)
 - 🔁️ 4. 承認された最終仕様に従った作業の実施
-    - 🔁️ 4.1. 段階 1: `oracle-linux-container` の更新 (系列の中の更新、Python パッケージの固定、評価の間だけの公開先の変更)
+    - ✅ 4.1. 段階 1: `oracle-linux-container` の更新 (系列の中の更新、Python パッケージの固定、評価の間だけの公開先の変更)
     - ✅ 4.2. 段階 1: `devbin-win` の更新 (`packages.psd1`、テスト、文書、パッケージの取得)
     - ✅ 4.3. 段階 1: `c-modernization-kit` と `framework/docsfw` の追随 (CI の版、Doxygen 1.17.0、Material for MkDocs 9.8.3)
     - 🔁️ 4.4. 段階 1: 評価用イメージの作成、CI の全体、文書の比較 ← **CURRENT**
-    - ⏸️ 4.5. 段階 2: `oracle-linux-container` の更新 (Node.js 26、OL10 の取得元、OL9 の Python 3.14、文書と検査のツール)
+    - 🔁️ 4.5. 段階 2: `oracle-linux-container` の更新 (Node.js 26、OL10 の取得元、OL9 の Python 3.14、文書と検査のツール)
     - ✅ 4.6. 段階 2: `devbin-win` の更新 (Mermaid CLI、textlint、editorconfig-checker、NuGet) と配布物の作成
     - 🔁️ 4.7. 段階 2: `framework/docsfw` の図の新しい見た目、`CalcApp` の `net10.0`
-    - ⏸️ 4.8. 段階 2: 評価用イメージの作成、CI の全体、文書の比較
+    - 🔁️ 4.8. 段階 2: 評価用イメージの作成、CI の全体、文書の比較
     - 🔁️ 4.9. 検証機での導入の評価 (新規、入れ直し、コンテナー) と、評価の前の状態への復元
     - ⏸️ 4.10. 正本ドキュメントへの知見の反映
     - ⏸️ 4.11. 公開 (一時的な変更の復元、`main` への取り込み、タグ、`devbin-win` のリリース) と、`main` の CI の確認
@@ -159,6 +159,7 @@
 | 2026-12-26 17:25 | `docsfw` の段階 1 の完了 | `docsfw` の 7644d69 と、親リポジトリの 64511177 を、ブランチ `feature/toolchain-refresh` にプッシュした。検証機は 2 台とも起動し、導入の評価を始めた |
 | 2026-12-26 17:30 | cmk-lab3 の評価のやり直し | 1 回目は、古い版の完全アンインストールが「アクセスが拒否されました」で失敗した。検証機の構築時に管理者権限で導入したため、ファイルの所有者が管理者になっていたことが原因で、`devbin-win` の不具合ではない。評価の前のチェックポイントに戻し、所有者を通常の利用者に直して (16,300 件)、始めからやり直した |
 | 2026-12-26 17:35 | Mermaid 12 への対応と Q-030 の追加 | `docsfw` の図の新しい見た目の実装が終わり、画像で確かめた。暗い画面で 4 種類の図が読めなくなるため、扱いを Q-030 で確認する |
+| 2026-12-26 17:46 | 段階 1 の CI の開始 | 段階 1 の評価用イメージ (`sha-ff5dae9`、実行 51917976567) が 3 つの OS ともできた。`:latest` は変わっていない。c-modernization-kit の 9388884a (`docsfw` は 7644d69) で、下書きのプル リクエスト #62 を作り、CI の全体を起動した (実行 51923757731)。段階 2 のイメージは `oracle-linux-container` の 2eb9486 で作成中 (実行 51923646229) |
 
 ## 反映と検証の記録
 
@@ -187,6 +188,20 @@ Table: 公開値と照合できなかった配布物
 ### c-modernization-kit
 
 `CalcApp` を `net10.0` にし、Linux で `app/calc.net` のテスト 23 件がすべて合格しました。Windows での結果は、CI で確かめます。
+
+### oracle-linux-container の段階 1
+
+Table: 段階 1 の評価用イメージ (タグは sha-ff5dae9)
+
+| OS | ダイジェスト | WSL 用ファイルの大きさ |
+| --- | --- | --- |
+| OL8 | `sha256:a80943d9668452482367a10073ee9637fcfbdbdfc2218dcd5b67f7361698e4fb` | 1890 MiB |
+| OL9 | `sha256:76a22b99d8fa64026edcb4bf18f35c58dd01966dc956d0d920dccd9a885a02d8` | 1977 MiB (更新前は 1953 MiB) |
+| OL10 | `sha256:1fb08fd3ed89b540f860e5ecf58c22db36ea431f161b84c6585fec0184001035` | 1953 MiB |
+
+- 版の更新は 6a5819a、評価の間だけの公開先の変更は ff5dae9 です。Docker Hub への公開は行っていません。
+- GitHub のリリースに置けるファイルの上限は 2048 MiB です。OL9 の残りは約 70 MiB のため、段階 2 でも大きさを確かめます。
+- Chrome for Testing は、配布元が SHA-256 を公開していません。取得したファイルから計算した値を `Dockerfile` で照合します。配信元が返す MD5 とは一致しました。
 
 ### framework/docsfw の段階 1
 
