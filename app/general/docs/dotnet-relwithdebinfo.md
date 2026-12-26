@@ -222,10 +222,10 @@ dotnet run --project <project-path> -c Release
 
 ```bash
 dotnet build
-# 出力: bin/RelWithDebInfo/net9.0/app.dll
+# 出力: bin/RelWithDebInfo/net10.0/app.dll
 
 dotnet build -c Debug
-# 出力: bin/Debug/net9.0/app.dll
+# 出力: bin/Debug/net10.0/app.dll
 ```
 
 ## IDE における対応状況
