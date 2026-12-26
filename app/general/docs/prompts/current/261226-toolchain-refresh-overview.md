@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-26 18:02:02 JST
+最終更新日時: 2026-12-26 18:03:53 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53UCcynRuFpvpHwADCx
 稼働 OS: Linux (WSL)
 上流文書: `oracle-linux-container` の `docs/prompts/current/261206-component-update-*.md`、`devbin-win` の `docs/prompts/current/261205-component-update-*.md` (別リポジトリ)
@@ -163,6 +163,7 @@
 | 2026-12-26 17:50 | Q-030 の回答 | B (変えない。Mermaid の側の対処に任せる)。暗い画面の 4 種類の図を、受入条件の 8 番の例外とし、残課題の BL-006 に記録した。`docsfw` の段階 2 は a11d00e のままで確定した |
 | 2026-12-26 18:02 | 文書の比較の準備 | 比較ツールと基準のデータを `/home/user/cmk-toolchain-refresh-doccompare` に用意した。基準は、更新前の `main` の CI (実行 51875417597) の成果物。基準どうしの比較は違い 0 件、変更を加えた 41 項目はすべて期待どおりに判定した |
 | 2026-12-26 18:02 | cmk-lab4 の途中の結果 | 既定の部品 62 件の導入と確認、静的発行は合格。動的発行は不合格。`devbin-win` に入る `pymdown-extensions` 14.0.1 と `watchdog` 7.1.1 が、`docsfw` の採用条件を超えていたことが原因。`docsfw` の条件を新しい版に合わせる作業を始めた (4.7 を再開) |
+| 2026-12-26 18:03 | 公開の準備の確認 | `v20261226.0.0` は、今回の変更を含まない内容で、すでに公開されていた。今回のタグは、公開する日の日付とし、同じ日のタグがある場合は `v<日付>.1.0` とする (既存の規則と同じ)。`devbin-win` の zip は、大きさと再配布の条件のため、これまでと同じくリリースに添付しない。PC の入れ直しには、評価した zip をそのまま使う。`devbin-win` の前の配布物も、`docsfw` の動的発行の採用条件を超えていた |
 
 ## 反映と検証の記録
 
