@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-26 17:30:31 JST
+最終更新日時: 2026-12-26 17:35:27 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53UCcynRuFpvpHwADCx
 稼働 OS: Linux (WSL)
 上流文書: `oracle-linux-container` の `docs/prompts/current/261206-component-update-*.md`、`devbin-win` の `docs/prompts/current/261205-component-update-*.md` (別リポジトリ)
@@ -15,7 +15,7 @@
 
 検討 ID: 261226-toolchain-refresh
 
-検討用 Markdown の版: 7
+検討用 Markdown の版: 8
 
 状態: 実施中 (最終仕様は承認済み)
 
@@ -118,6 +118,7 @@
 | [Q-027](261226-toolchain-refresh-discussion.md#q-027-mingw-の-gcc-libs-の版) | MinGW の gcc-libs の版 | 解決済み | [Q-003](261226-toolchain-refresh-discussion.md#q-003-採用する版を選ぶ共通の規則) | [LADR-006](261226-toolchain-refresh-lightadr.md#ladr-006-版を選ぶ規則と締め切り) |
 | [Q-028](261226-toolchain-refresh-discussion.md#q-028-mingw-の-dll-が必要とする-libwinpthread-の追加) | MinGW の DLL が必要とする libwinpthread の追加 | 解決済み | [Q-027](261226-toolchain-refresh-discussion.md#q-027-mingw-の-gcc-libs-の版) | [LADR-006](261226-toolchain-refresh-lightadr.md#ladr-006-版を選ぶ規則と締め切り) |
 | [Q-029](261226-toolchain-refresh-discussion.md#q-029-devbin-win-の更新の処理の修正) | devbin-win の更新の処理の修正 | 解決済み | [Q-027](261226-toolchain-refresh-discussion.md#q-027-mingw-の-gcc-libs-の版) | [LADR-012](261226-toolchain-refresh-lightadr.md#ladr-012-確認の範囲と検証機の使い方) |
+| [Q-030](261226-toolchain-refresh-discussion.md#q-030-暗い画面で読めなくなる-4-種類の図の配色) | 暗い画面で読めなくなる 4 種類の図の配色 | 未回答 | - | - |
 
 ## 対象成果物と合意版
 
@@ -157,6 +158,7 @@
 | 2026-12-26 17:21 | 検証機での評価の開始 | `devbin-win` の評価はコンテナー イメージに依存しないため、cmk-lab3 (入れ直し) と cmk-lab4 (新規導入) を先に始める。チェックポイントの適用と起動を `c-mod-sub-win` に依頼した。手順とスクリプトは `/home/user/cmk-lab/toolchain-refresh` に置いた |
 | 2026-12-26 17:25 | `docsfw` の段階 1 の完了 | `docsfw` の 7644d69 と、親リポジトリの 64511177 を、ブランチ `feature/toolchain-refresh` にプッシュした。検証機は 2 台とも起動し、導入の評価を始めた |
 | 2026-12-26 17:30 | cmk-lab3 の評価のやり直し | 1 回目は、古い版の完全アンインストールが「アクセスが拒否されました」で失敗した。検証機の構築時に管理者権限で導入したため、ファイルの所有者が管理者になっていたことが原因で、`devbin-win` の不具合ではない。評価の前のチェックポイントに戻し、所有者を通常の利用者に直して (16,300 件)、始めからやり直した |
+| 2026-12-26 17:35 | Mermaid 12 への対応と Q-030 の追加 | `docsfw` の図の新しい見た目の実装が終わり、画像で確かめた。暗い画面で 4 種類の図が読めなくなるため、扱いを Q-030 で確認する |
 
 ## 反映と検証の記録
 

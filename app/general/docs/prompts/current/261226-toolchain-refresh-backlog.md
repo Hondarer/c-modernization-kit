@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-26 17:25:34 JST
+最終更新日時: 2026-12-26 17:35:27 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53UCcynRuFpvpHwADCx
 稼働 OS: Linux (WSL)
 上流文書: `261226-toolchain-refresh-overview.md`、`261226-toolchain-refresh-design.md`、`261226-toolchain-refresh-discussion.md`、`261226-toolchain-refresh-lightadr.md` (削除あり)
@@ -24,7 +24,8 @@
 | BL-001 | PlantUML の 1.2026.11 への更新 | 作業中摘出 | 中 | 未着手 |
 | BL-002 | devbin-win の更新で古い部品が残る | 作業中摘出 | 中 | 未着手 |
 | BL-003 | HTML で Salt 図を描画しない | 作業中摘出 | 低 | 未着手 |
-| BL-004 | docsfw の手動のブラウザー テスト 2 本が失敗する | 作業中摘出 | 中 | 未着手 |
+| BL-004 | docsfw の手動のブラウザー テスト test-html-ui.js が失敗する | 作業中摘出 | 中 | 未着手 |
+| BL-005 | Word の radar の図の右端の文字が切れる | 作業中摘出 | 低 | 未着手 |
 
 ## BL-001 PlantUML の 1.2026.11 への更新
 
@@ -100,25 +101,48 @@
 - **恒久対応案**: 描画を止める処理を除き、テスト、文書、コメントにしてある Salt のサンプルを合わせて直します。
 - **参考情報**: `framework/docsfw` の `styles/browser/docsfw-diagrams.js` (363 行付近)、`bin_internal/test-html-diagrams.js` (287 行付近)、`docs/html-theme.md`、`docs/livedocs-design.md`、`docs/sample/plantuml-showcase.md`
 
-## BL-004 docsfw の手動のブラウザー テスト 2 本が失敗する
+## BL-004 docsfw の手動のブラウザー テスト test-html-ui.js が失敗する
 
 ### 概要と問題点
 
-- **現状の事象**: `test-html-diagrams.js` は 264 行目で、draw.io の図の `naturalWidth` が 0 のため失敗します。`test-html-ui.js` は 162 行目で、`.docsfw-flat-nav` を待つ間に時間切れになります。
-- **本来あるべき姿**: 2 本とも合格し、`docs/html-theme.md` の手動の確認手順として使えます。
+- **現状の事象**: `test-html-ui.js` は 162 行目で、`.docsfw-flat-nav` を待つ間に時間切れになります。
+- **本来あるべき姿**: 合格し、`docs/html-theme.md` の手動の確認手順として使えます。
 
 ### 経緯と見送り理由
 
-- **摘出契機**: `docsfw` の段階 1 の検証で見つかりました。
+- **摘出契機**: `docsfw` の段階 1 の検証で見つかりました。同時に見つかった `test-html-diagrams.js` の失敗は、テスト用のサーバーが SVG の画像を HTML として返していたことが原因で、この案件の中で直しました。
 - **今回の見送り理由**: 変更前のコードと部品でも同じ箇所で失敗し、この更新が原因ではないためです。
 - **継続作業での経緯と対処**: なし
 
 ### 影響範囲とリスク
 
-- **影響対象**: `framework/docsfw` の `bin_internal/test-html-diagrams.js` と `bin_internal/test-html-ui.js`。CI では実行していません。
-- **放置した場合のリスク**: 失敗した箇所より後の検査が実行されず、HTML の図と操作の不具合に気付けません。
+- **影響対象**: `framework/docsfw` の `bin_internal/test-html-ui.js`。CI では実行していません。
+- **放置した場合のリスク**: 失敗した箇所より後の検査が実行されず、HTML の操作の不具合に気付けません。
 
 ### 推奨される対応策
 
 - **恒久対応案**: 失敗の原因が、テストの期待値と製品コードのどちらにあるかを調べて直します。直した後に、CI で実行する `bin_test` へ移すことも検討します。
 - **参考情報**: `framework/docsfw/docs/html-theme.md`
+
+## BL-005 Word の radar の図の右端の文字が切れる
+
+### 概要と問題点
+
+- **現状の事象**: Mermaid 12 で描いた Word 用の `radar` の図は、右端の項目名「Implement」が「Imple」で切れます。11 系では、文字の一部が図形に重なるだけでした。
+- **本来あるべき姿**: 項目名がすべて表示されます。
+
+### 経緯と見送り理由
+
+- **摘出契機**: 図の新しい見た目を確かめたときに見つかりました。
+- **今回の見送り理由**: 使っているのは図の見本の 1 図だけです。配色を元に戻しても画面でのはみ出しは残るため、Mermaid の版による変化とみられます。
+- **継続作業での経緯と対処**: なし
+
+### 影響範囲とリスク
+
+- **影響対象**: `radar` の図を含む文書の Word 版。いまは `framework/docsfw/docs/sample/mermaid-showcase.md` だけです。
+- **放置した場合のリスク**: 長い項目名を使った図で、右端の文字が読めません。
+
+### 推奨される対応策
+
+- **恒久対応案**: Mermaid の新しい版で直っているかを確かめます。直っていない場合は、図の余白の設定を調整するか、Mermaid に報告します。
+- **参考情報**: `framework/docsfw/bin_internal/pandoc-filters/mermaid.lua`

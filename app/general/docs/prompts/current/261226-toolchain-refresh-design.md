@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 最終仕様 (design)
-最終更新日時: 2026-12-26 17:11:16 JST
+最終更新日時: 2026-12-26 17:35:27 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53UCcynRuFpvpHwADCx
 稼働 OS: Linux (WSL)
 上流文書: `261226-toolchain-refresh-overview.md`、`261226-toolchain-refresh-discussion.md`、`261226-toolchain-refresh-lightadr.md`、`261226-toolchain-refresh-survey.md` (削除あり)
@@ -164,8 +164,8 @@ Table: Mermaid の設定
 | --- | --- | --- |
 | 明るい画面と Word の配色 | `default` | `redux-color` |
 | 暗い画面の配色 | `dark` | `redux-dark-color` |
-| 線と箱の見た目 | 指定なし (11 系の既定の `classic`) | 指定なし (12 系の既定の `neo`) |
-| 配置の方式 | 指定なし (11 系の既定の `dagre`) | 指定なし (12 系の既定の ELK) |
+| 線と箱の見た目 | 指定なし (11 系の既定の `classic`) | 指定なし (12 系の既定。`flowchart`、`sequenceDiagram` など 10 種は `neo`、ほかは `classic`) |
+| 配置の方式 | 指定なし (11 系の既定の `dagre`) | 指定なし (12 系の既定。`flowchart`、`classDiagram`、`stateDiagram` など 7 種は ELK、ほかは種類ごとの方式) |
 
 - 画面で描く図 (`bin_internal/build-browser-assets.js`) と、Word 用の図 (`bin_internal/mmdc-reuse.js` と Mermaid CLI) を同じ設定にする。静的発行と動的発行の両方に効く。
 - 図のキャッシュは、図のソースだけで見分けるため、版や設定を変えても作り直されない。仕組みは変えず、定められた手順 (`make cleandocs`) でキャッシュを消してから発行する。CI が古いキャッシュを引き継がないことを確かめ、PC の入れ直しの案内にもこの手順を含める。
