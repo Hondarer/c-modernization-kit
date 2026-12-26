@@ -1,11 +1,11 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-26 10:10:12 JST
+最終更新日時: 2026-12-26 23:04:01 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53TUGH5Ji1XgS4Kgsn6
 稼働 OS: Linux (WSL)
 上流文書: `261220-lab-vm-verification-overview.md`、`261220-lab-vm-verification-design.md`、`261220-lab-vm-verification-discussion.md`、`261220-lab-vm-verification-lightadr.md` (削除あり)
-下流文書: (この残課題一覧を対策する継続作業の生成物パスを追記。未作成・削除あり)
+下流文書: `../../../../cplat/docs/prompts/current/261226-cplat-service-suspend-overview.md` (全体管理文書。未作成・削除あり)
 再開手順: 作業前に agree-before-implement スキル (`SKILL.md`) を読み込んでください (正規のスキル配置先に見つからない場合は、ワークスペースや環境内のパスから探索してください)。「整理状態」が「随時追記中」なら第 3 ゲート前に整理します。残課題を対策する場合は新規案件として開始し、このファイルは削除せず継続作業の進行に合わせて随時更新します。
 -->
 
@@ -23,8 +23,8 @@
 | --- | --- | --- | --- | --- |
 | BL-001 | 依存先の app が生成したヘッダーの変化で再コンパイルされない | 作業中摘出 | 中 | 未着手 |
 | BL-002 | Oracle Linux 9 の既定の Python 3.9 でビルドが失敗する | 作業中摘出 | 中 | 未着手 |
-| BL-003 | systemd の実機検証手順の一時ディレクトリが SELinux の Enforcing で使えない | 作業中摘出 | 低 | 未着手 |
-| BL-004 | アカウントとセッションの実機検証手順の付録のプログラムが、Linux の M9 でサービスを開始できない | 作業中摘出 | 中 | 未着手 |
+| BL-003 | systemd の実機検証手順の一時ディレクトリが SELinux の Enforcing で使えない | 作業中摘出 | 低 | 対応済み (継続案件 261226-cplat-service-suspend) |
+| BL-004 | アカウントとセッションの実機検証手順の付録のプログラムが、Linux の M9 でサービスを開始できない | 作業中摘出 | 中 | 対応済み (継続案件 261226-cplat-service-suspend) |
 | BL-005 | 相互接続試験の逆向きとフロー制御のシナリオを、Windows で実行していない (所管: porter) | 検討時見送り | 低 | 対応済み (継続案件 261212-porter-packet-trace) |
 
 ## BL-001 依存先の app が生成したヘッダーの変化で再コンパイルされない
@@ -91,6 +91,11 @@
 
 - 手順書の「準備」の節に、SELinux が `Enforcing` の場合の扱い (実行ファイルへの `chcon -t bin_t`、または一時ディレクトリの場所の変更) と、その確かめ方 (`getenforce`) を加えます。
 
+### 継続作業での経緯と対処
+
+- 2026-12-26: [261226-cplat-service-suspend](../../../../cplat/docs/prompts/current/261226-cplat-service-suspend-overview.md) で検討を始めました。
+- 2026-12-26: 手順書の準備に、実行ファイルのラベルを変える手順を加えました。SELinux が Enforcing の Oracle Linux 9.9 で、S1、S2、M9 を実施できました。
+
 ## BL-004 アカウントとセッションの実機検証手順の付録のプログラムが、Linux の M9 でサービスを開始できない
 
 ### 概要と問題点
@@ -112,6 +117,11 @@
 ### 推奨される対応策
 
 - 付録のソースの `service` と `service-events` の分岐の先頭で `cplat_service_prepare_run()` を呼び、結果コードの名前の表に `CPLAT_ERR_TIMEOUT` を加えます。M6 の手順 4 の表示の例を、実際の値に直します。準備の節に、BL-003 と同じ SELinux の扱いを加えます。
+
+### 継続作業での経緯と対処
+
+- 2026-12-26: [261226-cplat-service-suspend](../../../../cplat/docs/prompts/current/261226-cplat-service-suspend-overview.md) で検討を始めました。
+- 2026-12-26: 付録のプログラムを直し、変更を加えずに M9 のサービスを開始できることを、両方の版の Linux で確かめました。
 
 ## BL-005 相互接続試験の逆向きとフロー制御のシナリオを、Windows で実行していない (所管: porter)
 
