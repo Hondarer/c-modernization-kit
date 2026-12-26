@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-26 17:21:44 JST
+最終更新日時: 2026-12-26 17:25:34 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53UCcynRuFpvpHwADCx
 稼働 OS: Linux (WSL)
 上流文書: `oracle-linux-container` の `docs/prompts/current/261206-component-update-*.md`、`devbin-win` の `docs/prompts/current/261205-component-update-*.md` (別リポジトリ)
@@ -40,11 +40,11 @@
 - 🔁️ 4. 承認された最終仕様に従った作業の実施
     - 🔁️ 4.1. 段階 1: `oracle-linux-container` の更新 (系列の中の更新、Python パッケージの固定、評価の間だけの公開先の変更)
     - ✅ 4.2. 段階 1: `devbin-win` の更新 (`packages.psd1`、テスト、文書、パッケージの取得)
-    - 🔁️ 4.3. 段階 1: `c-modernization-kit` と `framework/docsfw` の追随 (CI の版、Doxygen 1.17.0、Material for MkDocs 9.8.3) ← **CURRENT**
-    - ⏸️ 4.4. 段階 1: 評価用イメージの作成、CI の全体、文書の比較
+    - ✅ 4.3. 段階 1: `c-modernization-kit` と `framework/docsfw` の追随 (CI の版、Doxygen 1.17.0、Material for MkDocs 9.8.3)
+    - 🔁️ 4.4. 段階 1: 評価用イメージの作成、CI の全体、文書の比較 ← **CURRENT**
     - ⏸️ 4.5. 段階 2: `oracle-linux-container` の更新 (Node.js 26、OL10 の取得元、OL9 の Python 3.14、文書と検査のツール)
     - ✅ 4.6. 段階 2: `devbin-win` の更新 (Mermaid CLI、textlint、editorconfig-checker、NuGet) と配布物の作成
-    - ⏸️ 4.7. 段階 2: `framework/docsfw` の図の新しい見た目、`CalcApp` の `net10.0`
+    - 🔁️ 4.7. 段階 2: `framework/docsfw` の図の新しい見た目、`CalcApp` の `net10.0`
     - ⏸️ 4.8. 段階 2: 評価用イメージの作成、CI の全体、文書の比較
     - 🔁️ 4.9. 検証機での導入の評価 (新規、入れ直し、コンテナー) と、評価の前の状態への復元
     - ⏸️ 4.10. 正本ドキュメントへの知見の反映
@@ -155,6 +155,7 @@
 | 2026-12-26 17:00 | 仕様の一部の変更 | ユーザーの回答により、`libwinpthread` を加え、`devbin-win` の更新はアンインストールしてからの入れ直しとする。最終仕様を直し、各担当に伝えた |
 | 2026-12-26 17:11 | `devbin-win` の更新の完了 | gcc-libs の分割と `libwinpthread` (14.0.0.r777.g38da246f8-2) の追加を 9899aa7 で終え、評価用の配布物 `devbin-win-261226.zip` を作成した。テストは 467 件すべて合格。実機での導入は 4.9 で確かめる |
 | 2026-12-26 17:21 | 検証機での評価の開始 | `devbin-win` の評価はコンテナー イメージに依存しないため、cmk-lab3 (入れ直し) と cmk-lab4 (新規導入) を先に始める。チェックポイントの適用と起動を `c-mod-sub-win` に依頼した。手順とスクリプトは `/home/user/cmk-lab/toolchain-refresh` に置いた |
+| 2026-12-26 17:25 | `docsfw` の段階 1 の完了 | `docsfw` の 7644d69 と、親リポジトリの 64511177 を、ブランチ `feature/toolchain-refresh` にプッシュした。検証機は 2 台とも起動し、導入の評価を始めた |
 
 ## 反映と検証の記録
 
@@ -183,3 +184,11 @@ Table: 公開値と照合できなかった配布物
 ### c-modernization-kit
 
 `CalcApp` を `net10.0` にし、Linux で `app/calc.net` のテスト 23 件がすべて合格しました。Windows での結果は、CI で確かめます。
+
+### framework/docsfw の段階 1
+
+- コミット 7644d69 で、Puppeteer 25.19.0、sharp 0.35.6、`@plantuml/core` 1.2026.10、MkDocs Material 9.8.3 に更新しました。Material 9.8.3 が Python 3.11 以上を要求するため、前提の版の記載も改めました。
+- 担当のサブエージェントの報告では、`docsfw` の `bin_test` は全 11 グループが合格しました。静的発行と動的発行も、エラーなしで終わりました。
+- 手動で実行する `bin_internal/test-html-diagrams.js` と `bin_internal/test-html-ui.js` は失敗しました。変更前のコードと部品でも同じ箇所で失敗するため、この更新が原因ではありません (`BL-004`)。
+- Pandoc 3.15 では、Word のリストの 2 段落目以降の番号付けと段落の間隔、見出しのブックマーク名、YAML のコードの色付けに、3.11 との差があります。発行文書の比較では、これらを区別して数えます。
+- Windows での動作と、Word での表示は確かめていません。

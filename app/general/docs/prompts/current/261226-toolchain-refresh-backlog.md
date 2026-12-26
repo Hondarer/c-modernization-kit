@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-26 17:11:16 JST
+最終更新日時: 2026-12-26 17:25:34 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53UCcynRuFpvpHwADCx
 稼働 OS: Linux (WSL)
 上流文書: `261226-toolchain-refresh-overview.md`、`261226-toolchain-refresh-design.md`、`261226-toolchain-refresh-discussion.md`、`261226-toolchain-refresh-lightadr.md` (削除あり)
@@ -23,6 +23,8 @@
 | --- | --- | --- | --- | --- |
 | BL-001 | PlantUML の 1.2026.11 への更新 | 作業中摘出 | 中 | 未着手 |
 | BL-002 | devbin-win の更新で古い部品が残る | 作業中摘出 | 中 | 未着手 |
+| BL-003 | HTML で Salt 図を描画しない | 作業中摘出 | 低 | 未着手 |
+| BL-004 | docsfw の手動のブラウザー テスト 2 本が失敗する | 作業中摘出 | 中 | 未着手 |
 
 ## BL-001 PlantUML の 1.2026.11 への更新
 
@@ -74,3 +76,49 @@
     - `Install/ComponentChangePlan.ps1` の 192 行: 依存部品が `Updateable` や `Legacy` でも、「導入済み」として飛ばします。
     - `State/ComponentStatus.ps1` の 422 行から 425 行: 記録がなく、ファイルだけがある部品を `Legacy` と判定します。
     - `Install/ComponentUninstall.ps1` の 153 行から 164 行: いまの定義にある依存部品だけを調べるため、定義から除いた部品は削除されません。
+
+## BL-003 HTML で Salt 図を描画しない
+
+### 概要と問題点
+
+- **現状の事象**: `@plantuml/core` は、1.2026.10 で Salt 図を描画できるようになりました。`docsfw` は `@startsalt` を見つけると描画を止め、描画できないという説明を表示します。文書にも、Salt は非対応と記載しています。
+- **本来あるべき姿**: HTML でも、ほかの図と同じように Salt 図を表示します。
+
+### 経緯と見送り理由
+
+- **摘出契機**: `docsfw` の段階 1 で `@plantuml/core` を更新したときに見つかりました。
+- **今回の見送り理由**: 承認された最終仕様にない、動作の変更のためです。
+- **継続作業での経緯と対処**: なし
+
+### 影響範囲とリスク
+
+- **影響対象**: `framework/docsfw` の静的発行 (HTML) と動的発行
+- **放置した場合のリスク**: Salt 図は、これまでどおり HTML に表示されません。非対応の理由の記載が、部品の実際の機能と合わなくなります。
+
+### 推奨される対応策
+
+- **恒久対応案**: 描画を止める処理を除き、テスト、文書、コメントにしてある Salt のサンプルを合わせて直します。
+- **参考情報**: `framework/docsfw` の `styles/browser/docsfw-diagrams.js` (363 行付近)、`bin_internal/test-html-diagrams.js` (287 行付近)、`docs/html-theme.md`、`docs/livedocs-design.md`、`docs/sample/plantuml-showcase.md`
+
+## BL-004 docsfw の手動のブラウザー テスト 2 本が失敗する
+
+### 概要と問題点
+
+- **現状の事象**: `test-html-diagrams.js` は 264 行目で、draw.io の図の `naturalWidth` が 0 のため失敗します。`test-html-ui.js` は 162 行目で、`.docsfw-flat-nav` を待つ間に時間切れになります。
+- **本来あるべき姿**: 2 本とも合格し、`docs/html-theme.md` の手動の確認手順として使えます。
+
+### 経緯と見送り理由
+
+- **摘出契機**: `docsfw` の段階 1 の検証で見つかりました。
+- **今回の見送り理由**: 変更前のコードと部品でも同じ箇所で失敗し、この更新が原因ではないためです。
+- **継続作業での経緯と対処**: なし
+
+### 影響範囲とリスク
+
+- **影響対象**: `framework/docsfw` の `bin_internal/test-html-diagrams.js` と `bin_internal/test-html-ui.js`。CI では実行していません。
+- **放置した場合のリスク**: 失敗した箇所より後の検査が実行されず、HTML の図と操作の不具合に気付けません。
+
+### 推奨される対応策
+
+- **恒久対応案**: 失敗の原因が、テストの期待値と製品コードのどちらにあるかを調べて直します。直した後に、CI で実行する `bin_test` へ移すことも検討します。
+- **参考情報**: `framework/docsfw/docs/html-theme.md`
