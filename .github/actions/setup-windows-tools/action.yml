@@ -24,7 +24,7 @@ runs:
         $archiveName = "win_flex_bison-$env:WINFLEXBISON_VERSION.zip"
         $archivePath = Join-Path $env:RUNNER_TEMP $archiveName
         $installPath = Join-Path $env:RUNNER_TEMP "winflexbison-$env:WINFLEXBISON_VERSION"
-        # see: https://github.com/lexxmark/winflexbison/releases/tag/v2.5.25
+        # see: https://github.com/lexxmark/winflexbison/releases/tag/v2.5.26
         $download = Join-Path $env:GITHUB_WORKSPACE ".github\scripts\Get-GitHubReleaseAsset.ps1"
         & $download -Repo "lexxmark/winflexbison" -Tag "v$env:WINFLEXBISON_VERSION" -Name $archiveName -OutFile $archivePath
 
@@ -87,7 +87,7 @@ runs:
         $archiveName = "strawberry-perl-$env:STRAWBERRY_PERL_VERSION-64bit-portable.zip"
         $archivePath = Join-Path $env:RUNNER_TEMP $archiveName
         $installPath = Join-Path $env:RUNNER_TEMP "strawberry-perl"
-        # see: https://github.com/StrawberryPerl/Perl-Dist-Strawberry/releases/tag/SP_54231_64bit
+        # see: https://github.com/StrawberryPerl/Perl-Dist-Strawberry/releases/tag/SP_54232_64bit
         $download = Join-Path $env:GITHUB_WORKSPACE ".github\scripts\Get-GitHubReleaseAsset.ps1"
         & $download -Repo "StrawberryPerl/Perl-Dist-Strawberry" -Tag $env:STRAWBERRY_PERL_TAG -Name $archiveName -OutFile $archivePath
 
@@ -160,7 +160,7 @@ runs:
     - name: Install ReportGenerator
       run: |
         $ErrorActionPreference = "Stop"
-        # see: https://github.com/danielpalme/ReportGenerator/releases/tag/v5.5.11
+        # see: https://github.com/danielpalme/ReportGenerator/releases/tag/v5.6.3
         $archiveName = "ReportGenerator_$env:REPORTGENERATOR_VERSION.zip"
         $archivePath = Join-Path $env:RUNNER_TEMP $archiveName
         $extractPath = Join-Path $env:RUNNER_TEMP "reportgenerator-$env:REPORTGENERATOR_VERSION"
@@ -191,7 +191,7 @@ runs:
         $ErrorActionPreference = "Stop"
         $installRoot = Join-Path $env:RUNNER_TEMP "pandoc"
 
-        # see: https://github.com/jgm/pandoc/releases/tag/3.11
+        # see: https://github.com/jgm/pandoc/releases/tag/3.15
         $archiveName = "pandoc-$env:PANDOC_VERSION-windows-x86_64.zip"
         $archivePath = Join-Path $env:RUNNER_TEMP $archiveName
         $download = Join-Path $env:GITHUB_WORKSPACE ".github\scripts\Get-GitHubReleaseAsset.ps1"
@@ -201,7 +201,7 @@ runs:
         $installPath = Join-Path $installRoot "pandoc-$env:PANDOC_VERSION"
 
         # pandoc-crossref の配布物は 7z のため、Windows 標準の tar (libarchive) で展開する。
-        # see: https://github.com/lierdakil/pandoc-crossref/releases/tag/v0.3.25a
+        # see: https://github.com/lierdakil/pandoc-crossref/releases/tag/v0.3.27
         $crossrefName = "pandoc-crossref-Windows-X64.7z"
         $crossrefPath = Join-Path $env:RUNNER_TEMP $crossrefName
         & $download -Repo "lierdakil/pandoc-crossref" -Tag "v$env:PANDOC_CROSSREF_VERSION" -Name $crossrefName -OutFile $crossrefPath
@@ -226,7 +226,7 @@ runs:
         $ErrorActionPreference = "Stop"
 
         # www.doxygen.nl からの取得は接続の切断で止まることがあるため、GitHub のリリースの同じ配布物を使う。
-        # see: https://github.com/doxygen/doxygen/releases/tag/Release_1_18_0
+        # see: https://github.com/doxygen/doxygen/releases/tag/Release_1_17_0
         $download = Join-Path $env:GITHUB_WORKSPACE ".github\scripts\Get-GitHubReleaseAsset.ps1"
         $doxygenTag = "Release_" + $env:DOXYGEN_VERSION.Replace(".", "_")
         $doxygenName = "doxygen-$env:DOXYGEN_VERSION.windows.x64.bin.zip"
