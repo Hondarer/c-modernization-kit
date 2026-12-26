@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-26 17:11:16 JST
+最終更新日時: 2026-12-26 17:21:44 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53UCcynRuFpvpHwADCx
 稼働 OS: Linux (WSL)
 上流文書: `oracle-linux-container` の `docs/prompts/current/261206-component-update-*.md`、`devbin-win` の `docs/prompts/current/261205-component-update-*.md` (別リポジトリ)
@@ -46,7 +46,7 @@
     - ✅ 4.6. 段階 2: `devbin-win` の更新 (Mermaid CLI、textlint、editorconfig-checker、NuGet) と配布物の作成
     - ⏸️ 4.7. 段階 2: `framework/docsfw` の図の新しい見た目、`CalcApp` の `net10.0`
     - ⏸️ 4.8. 段階 2: 評価用イメージの作成、CI の全体、文書の比較
-    - ⏸️ 4.9. 検証機での導入の評価 (新規、入れ直し、コンテナー) と、評価の前の状態への復元
+    - 🔁️ 4.9. 検証機での導入の評価 (新規、入れ直し、コンテナー) と、評価の前の状態への復元
     - ⏸️ 4.10. 正本ドキュメントへの知見の反映
     - ⏸️ 4.11. 公開 (一時的な変更の復元、`main` への取り込み、タグ、`devbin-win` のリリース) と、`main` の CI の確認
     - ⏸️ 4.12. 評価用のタグの消し方と、PC の入れ直しの手順の案内
@@ -154,6 +154,7 @@
 | 2026-12-26 16:56 | `devbin-win` の段階 1 と段階 2 のプッシュ | 段階 1 は b7576de (テスト 465 件合格、gcc-libs を除く)、段階 2 は 2d24ab9 (466 件合格)。gcc-libs の分割で判断が必要な 2 点を [Q-028](261226-toolchain-refresh-discussion.md#q-028-mingw-の-dll-が必要とする-libwinpthread-の追加) と [Q-029](261226-toolchain-refresh-discussion.md#q-029-devbin-win-の更新の処理の修正) に記録した |
 | 2026-12-26 17:00 | 仕様の一部の変更 | ユーザーの回答により、`libwinpthread` を加え、`devbin-win` の更新はアンインストールしてからの入れ直しとする。最終仕様を直し、各担当に伝えた |
 | 2026-12-26 17:11 | `devbin-win` の更新の完了 | gcc-libs の分割と `libwinpthread` (14.0.0.r777.g38da246f8-2) の追加を 9899aa7 で終え、評価用の配布物 `devbin-win-261226.zip` を作成した。テストは 467 件すべて合格。実機での導入は 4.9 で確かめる |
+| 2026-12-26 17:21 | 検証機での評価の開始 | `devbin-win` の評価はコンテナー イメージに依存しないため、cmk-lab3 (入れ直し) と cmk-lab4 (新規導入) を先に始める。チェックポイントの適用と起動を `c-mod-sub-win` に依頼した。手順とスクリプトは `/home/user/cmk-lab/toolchain-refresh` に置いた |
 
 ## 反映と検証の記録
 
