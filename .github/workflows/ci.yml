@@ -56,7 +56,7 @@ jobs:
     uses: ./.github/workflows/linux-build-and-test.yml
     with:
       os-name: ol8
-      image: ghcr.io/hondarer/oracle-linux-container/oracle-linux-8-dev:sha-ff5dae9
+      image: ghcr.io/hondarer/oracle-linux-container/oracle-linux-8-dev:sha-2eb9486
       # フル ビルド後の生成ソースの一覧を保存し、verify-gen ジョブが make gen の結果と照合する。
       gen-manifest: true
     secrets:
@@ -66,7 +66,7 @@ jobs:
     uses: ./.github/workflows/linux-build-and-test.yml
     with:
       os-name: ol9
-      image: ghcr.io/hondarer/oracle-linux-container/oracle-linux-9-dev:sha-ff5dae9
+      image: ghcr.io/hondarer/oracle-linux-container/oracle-linux-9-dev:sha-2eb9486
     secrets:
       ghcr_token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -74,7 +74,7 @@ jobs:
     uses: ./.github/workflows/linux-build-and-test.yml
     with:
       os-name: ol10
-      image: ghcr.io/hondarer/oracle-linux-container/oracle-linux-10-dev:sha-ff5dae9
+      image: ghcr.io/hondarer/oracle-linux-container/oracle-linux-10-dev:sha-2eb9486
     secrets:
       ghcr_token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -715,7 +715,7 @@ jobs:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
       PUPPETEER_CACHE_DIR: ${{ github.workspace }}/framework/docsfw/.cache/puppeteer
     container:
-      image: ghcr.io/hondarer/oracle-linux-container/oracle-linux-8-dev:sha-ff5dae9
+      image: ghcr.io/hondarer/oracle-linux-container/oracle-linux-8-dev:sha-2eb9486
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
