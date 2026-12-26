@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 全体管理文書 (overview)
-最終更新日時: 2026-12-26 17:00:48 JST
+最終更新日時: 2026-12-26 17:11:16 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53UCcynRuFpvpHwADCx
 稼働 OS: Linux (WSL)
 上流文書: `oracle-linux-container` の `docs/prompts/current/261206-component-update-*.md`、`devbin-win` の `docs/prompts/current/261205-component-update-*.md` (別リポジトリ)
@@ -39,11 +39,11 @@
     - ✅ 3.3. 最終仕様の承認の受付 (第 2 ゲート)
 - 🔁️ 4. 承認された最終仕様に従った作業の実施
     - 🔁️ 4.1. 段階 1: `oracle-linux-container` の更新 (系列の中の更新、Python パッケージの固定、評価の間だけの公開先の変更)
-    - 🔁️ 4.2. 段階 1: `devbin-win` の更新 (`packages.psd1`、テスト、文書、パッケージの取得)
+    - ✅ 4.2. 段階 1: `devbin-win` の更新 (`packages.psd1`、テスト、文書、パッケージの取得)
     - 🔁️ 4.3. 段階 1: `c-modernization-kit` と `framework/docsfw` の追随 (CI の版、Doxygen 1.17.0、Material for MkDocs 9.8.3) ← **CURRENT**
     - ⏸️ 4.4. 段階 1: 評価用イメージの作成、CI の全体、文書の比較
     - ⏸️ 4.5. 段階 2: `oracle-linux-container` の更新 (Node.js 26、OL10 の取得元、OL9 の Python 3.14、文書と検査のツール)
-    - ⏸️ 4.6. 段階 2: `devbin-win` の更新 (Mermaid CLI、textlint、editorconfig-checker、NuGet) と配布物の作成
+    - ✅ 4.6. 段階 2: `devbin-win` の更新 (Mermaid CLI、textlint、editorconfig-checker、NuGet) と配布物の作成
     - ⏸️ 4.7. 段階 2: `framework/docsfw` の図の新しい見た目、`CalcApp` の `net10.0`
     - ⏸️ 4.8. 段階 2: 評価用イメージの作成、CI の全体、文書の比較
     - ⏸️ 4.9. 検証機での導入の評価 (新規、入れ直し、コンテナー) と、評価の前の状態への復元
@@ -153,7 +153,32 @@
 | 2026-12-26 16:56 | `c-modernization-kit` の一部の変更 | CI のツールの版と `CalcApp` の `net10.0` への変更を、作業用のブランチにコミットした。`app/calc.net` のテストは 23 件すべて合格 |
 | 2026-12-26 16:56 | `devbin-win` の段階 1 と段階 2 のプッシュ | 段階 1 は b7576de (テスト 465 件合格、gcc-libs を除く)、段階 2 は 2d24ab9 (466 件合格)。gcc-libs の分割で判断が必要な 2 点を [Q-028](261226-toolchain-refresh-discussion.md#q-028-mingw-の-dll-が必要とする-libwinpthread-の追加) と [Q-029](261226-toolchain-refresh-discussion.md#q-029-devbin-win-の更新の処理の修正) に記録した |
 | 2026-12-26 17:00 | 仕様の一部の変更 | ユーザーの回答により、`libwinpthread` を加え、`devbin-win` の更新はアンインストールしてからの入れ直しとする。最終仕様を直し、各担当に伝えた |
+| 2026-12-26 17:11 | `devbin-win` の更新の完了 | gcc-libs の分割と `libwinpthread` (14.0.0.r777.g38da246f8-2) の追加を 9899aa7 で終え、評価用の配布物 `devbin-win-261226.zip` を作成した。テストは 467 件すべて合格。実機での導入は 4.9 で確かめる |
 
 ## 反映と検証の記録
 
-未着手。作業後の対応箇所、検証結果、未完了項目を記録します。
+### devbin-win
+
+Table: devbin-win の結果
+
+| 項目 | 結果 |
+| --- | --- |
+| コミット | 段階 1 は b7576de、段階 2 は 2d24ab9、gcc-libs の分割は 9899aa7、文書は fcdc0f5 (ブランチ `feature/toolchain-refresh`) |
+| テスト | 467 件すべて合格 (全 19 ファイルを並列に実行) |
+| 部品の件数 | 69 件 |
+| 評価用の配布物 | `devbin-win-261226.zip` (5,212,884,067 バイト、SHA-256 `1194fdd37fef104143e2d61dc2f648219b1e72aa89a0abf167c1de050b42deba`) |
+| MinGW の DLL | `PATH` を System32 だけにした状態で、5 つとも、導入した DLL と Windows の DLL だけで読み込めた |
+
+配布元の SHA-256 と照合できなかった配布物は、次のとおり署名で確かめました。npm と pip のパッケージは、各ツールの取得の処理に任せ、個別には照合していません。
+
+Table: 公開値と照合できなかった配布物
+
+| 配布物 | 署名 | 取得したファイルの SHA-256 |
+| --- | --- | --- |
+| Kiro CLI 3.13.0 | 有効 (Amazon Web Services, Inc.) | `9ec186de126f9fca469835fc01079e0b3e361c5ae12ab21d6737dbdf138dd185` |
+| PsTools 2.56 | 中の実行ファイル 26 個がすべて有効 (Microsoft Corporation) | `deec880b471a9c8c70443bf6a180051fbcc48a546176841cffd9486bf10471de` |
+| NuGet 8.0.1 | 有効 (Microsoft Corporation) | `9d5477e6945035f9200391f20e42446590f8eab173a0fef5dd34c00e6f2e67b7` |
+
+### c-modernization-kit
+
+`CalcApp` を `net10.0` にし、Linux で `app/calc.net` のテスト 23 件がすべて合格しました。Windows での結果は、CI で確かめます。

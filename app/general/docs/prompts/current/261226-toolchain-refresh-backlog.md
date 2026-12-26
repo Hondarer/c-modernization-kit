@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 残課題一覧 (backlog)
-最終更新日時: 2026-12-26 17:00:48 JST
+最終更新日時: 2026-12-26 17:11:16 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53UCcynRuFpvpHwADCx
 稼働 OS: Linux (WSL)
 上流文書: `261226-toolchain-refresh-overview.md`、`261226-toolchain-refresh-design.md`、`261226-toolchain-refresh-discussion.md`、`261226-toolchain-refresh-lightadr.md` (削除あり)
@@ -51,7 +51,7 @@
 
 ### 概要と問題点
 
-- **現状の事象**: `devbin-win` を上書きで更新すると、2 種類の古い部品が残る見込みです。コードを読んだ結果で、実機では確かめていません。
+- **現状の事象**: `devbin-win` を上書きで更新すると、2 種類の古い部品が残ります。一時フォルダーで、古い版の上から GNU Make と iconv を入れ直して再現しました。実機では確かめていません。
     - 別の部品に置き換えた部品 (今回は gcc-libs) のファイルと導入の記録が残り、新しい部品が「導入済み」と判定されて導入されません。
     - メニューに出ない依存部品 (libiconv など) は、版が上がっても更新されません。
 - **本来あるべき姿**: 上書きの更新で、すべての部品が新しい版になり、古いファイルと記録が残りません。
@@ -70,4 +70,7 @@
 ### 推奨される対応策
 
 - **恒久対応案**: 置き換え元の部品の名前を定義に書けるようにし、導入とアンインストールのときに古いファイルと記録を消します。部品を導入または更新するときに、古い依存部品も更新します。どちらもテストを加えます。
-- **参考情報**: `subscripts/config/packages.psd1`
+- **参考情報** (`devbin-win` のコミット 9899aa7 の `subscripts/Devbin/`):
+    - `Install/ComponentChangePlan.ps1` の 192 行: 依存部品が `Updateable` や `Legacy` でも、「導入済み」として飛ばします。
+    - `State/ComponentStatus.ps1` の 422 行から 425 行: 記録がなく、ファイルだけがある部品を `Legacy` と判定します。
+    - `Install/ComponentUninstall.ps1` の 153 行から 164 行: いまの定義にある依存部品だけを調べるため、定義から除いた部品は削除されません。

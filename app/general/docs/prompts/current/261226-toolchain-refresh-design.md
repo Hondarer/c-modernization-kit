@@ -1,7 +1,7 @@
 <!--
 生成元: agree-before-implement スキル
 文書種別: 最終仕様 (design)
-最終更新日時: 2026-12-26 17:00:48 JST
+最終更新日時: 2026-12-26 17:11:16 JST
 最終更新エージェント: claude code / セッション ID: session_01KJc53UCcynRuFpvpHwADCx
 稼働 OS: Linux (WSL)
 上流文書: `261226-toolchain-refresh-overview.md`、`261226-toolchain-refresh-discussion.md`、`261226-toolchain-refresh-lightadr.md`、`261226-toolchain-refresh-survey.md` (削除あり)
@@ -110,7 +110,7 @@ Table: Windows だけの部品の版
 | CMake | 4.3.5 → 4.5.2 | 1 |
 | GNU Make | 4.4.1-5 → 4.4.1-7 | 1 |
 | MinGW の gcc-libs | 16.2.0-3 → 分かれた 5 つのパッケージ (libgcc、libstdc++、libgomp、libatomic、libquadmath) の 16.2.0-7 | 1 |
-| MinGW の libwinpthread | 追加 (上の 5 つの DLL が必要とする。版は規則に従って選ぶ) | 1 |
+| MinGW の libwinpthread | 追加 → 14.0.0.r777.g38da246f8-2 (上の 5 つの DLL が必要とする) | 1 |
 | MinGW の libiconv、iconv | 1.19-1 → 1.19.1-1 | 1 |
 | Strawberry Perl | 5.42.3.1 → 5.42.3.2 | 1 |
 | WinFlexBison | 2.5.25 → 2.5.26 | 1 |
@@ -143,7 +143,7 @@ Table: Windows だけの部品の版
 - editorconfig-checker は、新しい配布名 (`editorconfig-checker-windows-amd64.zip`) に合わせる。中の実行ファイルの名前が `editorconfig-checker.exe` に変わったため、改名の指定をやめる。
 - パッケージは担当がダウンロードする。`AGENTS.md` の、取得をユーザーに依頼する規則は変えない。
 - 取得した配布物は、配布元が SHA-256 を公開しているものについて照合する。
-- 導入の処理 (`subscripts/Devbin`) は変えない。いまの版からの更新は、アンインストールしてから入れ直す手順とし、`README.md` に理由とともに書く。上書きの更新では、置き換えた gcc-libs と、libiconv などの依存部品が古い版のまま残るため。
+- 導入の処理 (`subscripts/Devbin`) は変えない。いまの版からの更新は、完全アンインストールしてから入れ直す手順とし、`README.md` に理由とともに書く。上書きの更新では、置き換えた gcc-libs と、libiconv などの依存部品が古い版のまま残るため。
 
 ### c-modernization-kit
 
