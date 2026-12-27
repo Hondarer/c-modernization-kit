@@ -46,9 +46,14 @@ Table: Start-VSCode-With-Env.ps1 が設定する環境変数一覧
 
 | 環境変数  | 内容                                         |
 |-----------|----------------------------------------------|
-| `PATH`    | Git for Windows (MinGW) のバイナリ パスを追加 |
+| `PATH`    | Visual Studio Build Tools と Git for Windows のコマンドのパスを追加 |
 | `INCLUDE` | Visual Studio Build Tools のインクルード パス |
 | `LIB`     | Visual Studio Build Tools のライブラリ パス   |
+
+Git for Windows のコマンドは、Windows 標準のコマンドと名前が重なるものがあります。`PATH` には、次の順に置きます。
+
+- **先頭側**: Git の `bin` (`bash`、`git`、`sh` だけがあります)。`make` が WSL の `bash` を使うことを防ぎます。
+- **末尾**: Git の `ucrt64\bin` (または `mingw64\bin`) と `usr\bin`。`tar`、`find`、`sort`、`curl` は、Windows 標準のものを優先します。
 
 WSL を使った Linux ビルドの確認:
 

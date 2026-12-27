@@ -3,7 +3,7 @@
     Windows 開発環境セットアップスクリプト
 
 .DESCRIPTION
-    MinGW PATH と VSBT 環境変数を現在のセッションに設定し、VS Code を起動します。
+    Git の PATH と VSBT 環境変数を現在のセッションに設定し、VS Code を起動します。
     既定では、起動元のファイルシステムのカレントディレクトリを VS Code で開きます。
     このテンプレートを任意のユーザーフォルダにコピーし、カスタマイズして利用してください。
 
@@ -137,15 +137,31 @@ function Find-FirstValidPath {
 # Git のルートから使用可能なバイナリ ディレクトリの組を返す
 function Find-GitBinaryPaths {
     param([string]$Root)
+    $command = Join-Path $Root "bin"
     $usr = Join-Path $Root "usr\bin"
-    if (-not (Test-Path -LiteralPath (Join-Path $usr "bash.exe") -PathType Leaf)) { return $null }
+    foreach ($directory in @($command, $usr)) {
+        if (-not (Test-Path -LiteralPath (Join-Path $directory "bash.exe") -PathType Leaf)) { return $null }
+    }
     foreach ($environment in @("ucrt64", "mingw64")) {
         $bin = Join-Path $Root "$environment\bin"
         if (Test-Path -LiteralPath (Join-Path $bin "git.exe") -PathType Leaf) {
-            return [PSCustomObject]@{ Bin = $bin; Usr = $usr }
+            return [PSCustomObject]@{ Command = $command; Bin = $bin; Usr = $usr }
         }
     }
     return $null
+}
+
+# PATH の値に Git のディレクトリを加えた値を返す
+# bash、git、sh だけがある Git の bin は先頭に置く。先頭にないと、make が WSL の bash を使う場合がある
+# ucrt64\bin (または mingw64\bin) と usr\bin は、Windows 標準の tar、find、sort、curl などを優先するため、末尾に加える
+# 大文字と小文字、末尾の \ の違いは区別しない。末尾に加えるディレクトリがすでにあれば、位置を変えない
+function Add-GitPathEntries {
+    param([string]$PathValue, [PSCustomObject]$GitPaths)
+    $entries = @($PathValue -split ';' | Where-Object { $_.Trim() -and $_.TrimEnd('\') -ne $GitPaths.Command })
+    foreach ($directory in @($GitPaths.Bin, $GitPaths.Usr)) {
+        if (-not ($entries | Where-Object { $_.TrimEnd('\') -eq $directory })) { $entries += $directory }
+    }
+    return (@($GitPaths.Command) + $entries) -join ';'
 }
 
 # ディレクトリ内のバージョン番号ディレクトリから最新のものを返す
@@ -230,7 +246,7 @@ if (-not $gitProgramPath) {
 } else {
     $gitBinaryPaths = Find-GitBinaryPaths $gitProgramPath
     if (-not $gitBinaryPaths) {
-        Write-Error "Usable Git for Windows not found in: $gitProgramPath (requires ucrt64\bin or mingw64\bin with git.exe, and usr\bin with bash.exe)"
+        Write-Error "Usable Git for Windows not found in: $gitProgramPath (requires ucrt64\bin or mingw64\bin with git.exe, and bin and usr\bin with bash.exe)"
         exit 1
     }
     Write-Host "Git:                 $gitProgramPath"
@@ -320,38 +336,9 @@ if (-not $windowsSDKVersion) {
     Write-Host "Windows SDK version: $windowsSDKVersion"
 }
 
-# ---- MinGW 環境変数の設定 ----
+# ---- Git 環境変数の設定 ----
 
-$mingwPath = $gitBinaryPaths.Bin
-$usrPath   = $gitBinaryPaths.Usr
-
-if (-not (Test-Path $mingwPath)) {
-    Write-Error "MinGW path not found: $mingwPath"
-    Write-Host "Please ensure Git is properly installed"
-    exit 1
-}
-
-if (-not (Test-Path $usrPath)) {
-    Write-Error "usr/bin path not found: $usrPath"
-    Write-Host "Please ensure Git is properly installed"
-    exit 1
-}
-
-$mingwChanged = $false
-
-foreach ($pathToAdd in @($mingwPath, $usrPath)) {
-    $pathExists = $env:PATH -split ';' | Where-Object { $_ -eq $pathToAdd }
-    if (-not $pathExists) {
-        $env:PATH = "$pathToAdd;$env:PATH"
-        $mingwChanged = $true
-    }
-}
-
-#if ($mingwChanged) {
-#    Write-Host "MinGW PATH addition completed."
-#} else {
-#    Write-Host "MinGW PATH already set."
-#}
+$env:PATH = Add-GitPathEntries -PathValue $env:PATH -GitPaths $gitBinaryPaths
 
 # ---- VSBT 環境変数の設定 ----
 
