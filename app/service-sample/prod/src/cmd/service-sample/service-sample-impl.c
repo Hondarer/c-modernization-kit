@@ -45,7 +45,7 @@ static void on_reload(void *user_data);
 /**
  *  @brief          状態の問い合わせの待ち受けを始めます。
  *  @param[in,out]  status_server 待ち受け。`ipc_server` は NULL であること。
- *  @return         @ref CPLAT_OK 、または失敗に対応する結果コードを返します。
+ *  @return         `CPLAT_OK` 、または失敗に対応する結果コードを返します。
  *                  失敗した場合、`ipc_server` は NULL のままです。
  */
 static int start_status_server(service_sample_status_server *status_server);
@@ -53,7 +53,7 @@ static int start_status_server(service_sample_status_server *status_server);
 /**
  *  @brief          状態の問い合わせの待ち受けを止めます。
  *  @param[in,out]  status_server 待ち受け。待ち受けていない場合は何もしません。
- *  @return         @ref CPLAT_OK 、または失敗に対応する結果コードを返します。
+ *  @return         `CPLAT_OK` 、または失敗に対応する結果コードを返します。
  *                  失敗した場合は、スレッドが参照を続けるため、サーバーを破棄しません。
  */
 static int stop_status_server(service_sample_status_server *status_server);
@@ -68,7 +68,7 @@ static int stop_status_server(service_sample_status_server *status_server);
  *  @param[in]      response_size     @p response_buffer の容量 [byte]。
  *  @param[out]     response_size_out 書き込んだ応答ペイロード長 [byte] の格納先。
  *  @param[in]      user_context      待ち受け (@ref service_sample_status_server)。
- *  @return         @ref CPLAT_OK 、または失敗に対応する結果コードを返します。
+ *  @return         `CPLAT_OK` 、または失敗に対応する結果コードを返します。
  */
 static int on_get_status(uint32_t method_id, const cplat_account_id *peer_user, const void *request_data,
                          size_t request_size, void *response_buffer, size_t response_size, size_t *response_size_out,

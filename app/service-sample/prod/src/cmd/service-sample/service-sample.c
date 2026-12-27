@@ -43,7 +43,7 @@ static int print_service_status(void);
 /**
  *  @brief          動作中のサービスへ状態を問い合わせます。
  *  @param[out]     status_out 状態の格納先。
- *  @return         @ref CPLAT_OK 、または失敗に対応する結果コードを返します。
+ *  @return         `CPLAT_OK` 、または失敗に対応する結果コードを返します。
  */
 static int query_service_status(service_sample_status *status_out);
 
