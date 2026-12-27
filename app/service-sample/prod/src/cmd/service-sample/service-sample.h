@@ -18,16 +18,48 @@
 #ifndef SERVICE_SAMPLE_PRIVATE_H
 #define SERVICE_SAMPLE_PRIVATE_H
 
+#include <stdint.h>
+
+#include <cplat/account/account.h>
+#include <cplat/clock/monotonic_time.h>
+#include <cplat/ipc/ipc.h>
 #include <cplat/service/service.h>
 #include <cplat/trace/tracer.h>
+
+/** 状態の問い合わせのメソッド ID。 */
+#define SERVICE_SAMPLE_METHOD_GET_STATUS 1U
 
 #ifdef __cplusplus
 extern "C"
 {
 #endif /* __cplusplus */
 
+    /**
+     *  @brief          状態の問い合わせの待ち受け。
+     *
+     *  サービスとして動かす場合に、ゼロ初期化した実体のアドレスを `cplat_service_definition` の `user_data` へ設定します。\n
+     *  `user_data` が NULL の場合は、待ち受けません。
+     */
+    typedef struct service_sample_status_server
+    {
+        cplat_ipc_server *ipc_server;    /**< 待ち受け中のサーバー。待ち受けていない場合は NULL。 */
+        cplat_monotonic_time started_at; /**< 起動した時刻。 */
+    } service_sample_status_server;
+
+    /** @brief 状態の問い合わせへの応答。 */
+    typedef struct service_sample_status
+    {
+        int64_t elapsed_seconds; /**< 起動からの時間 [秒]。 */
+        char user_name
+            [CPLAT_ACCOUNT_NAME_SIZE]; /**< 要求したユーザーの名前 (UTF-8)。取得できない場合は識別子の文字列。 */
+        uint32_t _pad_end_align8;      /**< 構造体末尾を 8 [byte] 境界に揃える明示パディングです。値は参照しません。 */
+    } service_sample_status;
+
     /** サンプル サービス定義 (`service-sample-impl.c` が定義)。 */
     extern const cplat_service_definition g_service_def;
+
+    /** 状態の問い合わせの宛先 (`service-sample-impl.c` が定義)。サービスと `status` コマンドが使います。 */
+    extern const cplat_ipc_endpoint g_service_sample_status_endpoint;
 
     /**
      *  @brief          サンプル アプリケーションのトレーサーを取得します。

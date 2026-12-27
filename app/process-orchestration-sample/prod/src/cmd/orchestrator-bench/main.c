@@ -48,6 +48,7 @@ typedef struct pos_bench_worker_arg
 /**
  *  @brief          計測用に、要求のペイロードをそのまま応答へ写します。
  *  @param[in]      method_id         呼び出されたメソッド ID。
+ *  @param[in]      peer_user         要求を送ったユーザーの識別子。
  *  @param[in]      request_data      要求ペイロード。
  *  @param[in]      request_size      要求ペイロード長 [byte]。
  *  @param[out]     response_buffer   応答ペイロードの格納先。
@@ -56,8 +57,9 @@ typedef struct pos_bench_worker_arg
  *  @param[in]      user_context      登録時に渡した状態。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
-static int bench_echo_handler(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
-                              size_t response_size, size_t *response_size_out, void *user_context);
+static int bench_echo_handler(uint32_t method_id, const cplat_account_id *peer_user, const void *request_data,
+                              size_t request_size, void *response_buffer, size_t response_size,
+                              size_t *response_size_out, void *user_context);
 
 /**
  *  @brief          1 つの接続モードで計測を実行し、統計を標準出力へ出力します。
@@ -221,10 +223,12 @@ int main(int argc, char *argv[])
 
 /* Doxygen コメントは、宣言に記載 */
 
-static int bench_echo_handler(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
-                              size_t response_size, size_t *response_size_out, void *user_context)
+static int bench_echo_handler(uint32_t method_id, const cplat_account_id *peer_user, const void *request_data,
+                              size_t request_size, void *response_buffer, size_t response_size,
+                              size_t *response_size_out, void *user_context)
 {
     (void)method_id;
+    (void)peer_user;
     (void)user_context;
 
     if (request_size > response_size)

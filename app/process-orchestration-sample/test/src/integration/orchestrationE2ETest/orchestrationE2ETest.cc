@@ -125,7 +125,7 @@ int run_cli_sync(const std::vector<std::string> &args)
     opts.stderr_spec.mode = CPLAT_PROCESS_STDIO_INHERIT;
 
     cplat_process *proc = nullptr;
-    if (cplat_process_start(&opts, &proc) != CPLAT_OK)
+    if (cplat_process_start(&opts, &proc, nullptr, nullptr) != CPLAT_OK)
     {
         return -1;
     }
@@ -182,7 +182,7 @@ TEST(orchestrationE2ETest, FullLifecycleAndCrashRecovery)
     cplat_process *parent_proc = nullptr;
     // [手順] - 親プロセスを起動する。
     // [状態確認] - cplat_process_start() の戻り値が CPLAT_OK であること。
-    ASSERT_EQ(CPLAT_OK, cplat_process_start(&opts, &parent_proc));
+    ASSERT_EQ(CPLAT_OK, cplat_process_start(&opts, &parent_proc, nullptr, nullptr));
 
     pos_orch_config cfg{};
     cfg.scope = CPLAT_IPC_SCOPE_CUSTOM;
@@ -316,6 +316,85 @@ TEST(orchestrationE2ETest, FullLifecycleAndCrashRecovery)
     std::filesystem::remove_all(temp_dir, ec);
 }
 
+// 子のプログラムがない場合に、親が子の応答を待たずに起動の失敗を返し、終了コードのない CRASHED を記録することを確認する。
+TEST(orchestrationE2ETest, MissingChildProgramIsReportedAsStartFailure)
+{
+    // Arrange
+    const uint32_t self_pid = cplat_process_get_pid();
+    const std::string temp_dir =
+        (std::filesystem::temp_directory_path() / ("pos_e2e_mc_" + std::to_string(self_pid))).string();
+    std::error_code ec;
+    std::filesystem::remove_all(temp_dir, ec);
+    std::filesystem::create_directories(std::filesystem::path(temp_dir) / "bin", ec);
+
+    const std::string parent_exe = resolve_cbin_path("orchestrator-parent");
+    ASSERT_TRUE(std::filesystem::exists(parent_exe)); // [状態確認] - orchestrator-parent 実行ファイルが存在すること。
+    // [状態] - 親は自分と同じディレクトリの子を起動するため、親の実行ファイルだけを別のディレクトリへ複製する。
+    const std::filesystem::path copied_parent =
+        std::filesystem::path(temp_dir) / "bin" / std::filesystem::path(parent_exe).filename();
+    // [状態確認] - 親の実行ファイルを複製できること。
+    ASSERT_TRUE(std::filesystem::copy_file(parent_exe, copied_parent, ec));
+
+    std::vector<std::string> parent_args = {copied_parent.string(), "--scope", "custom", "--instance", "e2emc",
+                                            "--base-dir",           temp_dir};
+    std::vector<char *> parent_argv;
+
+    for (std::string &s : parent_args)
+    {
+        parent_argv.push_back(s.data());
+    }
+
+    parent_argv.push_back(nullptr);
+
+    cplat_process_options opts{};
+    opts.argv = parent_argv.data();
+    opts.stdin_spec.mode = CPLAT_PROCESS_STDIO_NULL_DEVICE;
+    opts.stdout_spec.mode = CPLAT_PROCESS_STDIO_NULL_DEVICE;
+    opts.stderr_spec.mode = CPLAT_PROCESS_STDIO_INHERIT;
+
+    cplat_process *parent_proc = nullptr;
+    // [状態確認] - cplat_process_start() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, cplat_process_start(&opts, &parent_proc, nullptr, nullptr));
+
+    pos_orch_config cfg{};
+    cfg.scope = CPLAT_IPC_SCOPE_CUSTOM;
+    cfg.namespace_name = "pos";
+    cfg.instance_name = "e2emc";
+    cfg.custom_dir = temp_dir.c_str();
+
+    // Act
+    pos_child_status st[POS_ORCH_CHILD_COUNT] = {};
+    bool crashed[POS_ORCH_CHILD_COUNT] = {};
+
+    for (uint32_t id = POS_ORCH_CHILD_ID_MIN; id <= POS_ORCH_CHILD_ID_MAX; ++id)
+    {
+        // [手順] - 子 1-3 が CRASHED になるまで待つ。
+        crashed[id - 1U] = wait_child_state(&cfg, id, POS_CHILD_STATE_CRASHED, &st[id - 1U], 5000);
+    }
+    // [手順] - 子 1 の起動を要求する。
+    const int start_rc = pos_orch_child_start(&cfg, 1U, nullptr, timeout_from_ms(8000), nullptr);
+
+    // Assert
+    for (uint32_t id = POS_ORCH_CHILD_ID_MIN; id <= POS_ORCH_CHILD_ID_MAX; ++id)
+    {
+        EXPECT_TRUE(crashed[id - 1U]);          // [確認_異常系 回数=3] - 子が CRASHED になること。
+        EXPECT_EQ(0U, st[id - 1U].pid);         // [確認_異常系 回数=3] - PID が 0 であること。
+        EXPECT_EQ(1U, st[id - 1U].start_count); // [確認_異常系 回数=3] - 起動回数が 1 であること。
+        // [確認_異常系 回数=3] - 子を起動していないため、終了コードがないこと。
+        EXPECT_EQ(0U, st[id - 1U].has_last_exit_code);
+    }
+    // [確認_異常系] - 起動の要求に、プログラムがないことを示す CPLAT_ERR_NOT_FOUND が返ること。
+    EXPECT_EQ(CPLAT_ERR_NOT_FOUND, start_rc);
+
+    // Cleanup
+    // [状態確認] - pos_orch_parent_stop() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, pos_orch_parent_stop(&cfg, timeout_from_ms(8000), nullptr));
+    // [状態確認] - cplat_process_wait() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, cplat_process_wait(parent_proc, timeout_from_ms(8000)));
+    cplat_process_dispose(parent_proc);
+    std::filesystem::remove_all(temp_dir, ec);
+}
+
 // 親が要求していない終了コード 0 の終了が EXITED と記録され、起動中の子への停止が CPLAT_ERR_BUSY になることを確認する。
 // pos-req: id=POS-ORCHESTRATION-FUNC-004; uuid=6b107b30-64d8-451d-a8fb-8940ab037081
 TEST(orchestrationE2ETest, ExitedStateAndTransitionRules)
@@ -350,7 +429,7 @@ TEST(orchestrationE2ETest, ExitedStateAndTransitionRules)
     cplat_process *parent_proc = nullptr;
     // [手順] - 親プロセスを起動する。
     // [状態確認] - cplat_process_start() の戻り値が CPLAT_OK であること。
-    ASSERT_EQ(CPLAT_OK, cplat_process_start(&opts, &parent_proc));
+    ASSERT_EQ(CPLAT_OK, cplat_process_start(&opts, &parent_proc, nullptr, nullptr));
 
     pos_orch_config cfg{};
     cfg.scope = CPLAT_IPC_SCOPE_CUSTOM;

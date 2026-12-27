@@ -15,4 +15,4 @@ INCDIR += \
 	$(MYAPP_DIR)/prod/src/cmd/service-sample
 
 # ライブラリの指定
-LIBS += mock_cplat mock_libc
+LIBS += mock_cplat_ipc mock_cplat mock_libc

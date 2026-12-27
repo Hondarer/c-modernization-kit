@@ -2,7 +2,7 @@
 
 本書は、Linux (WSL) 環境では直接実行できない Windows/MSVC での `process-orchestration-sample` のビルド、自動テスト、および `orchestrator-bench.exe` を用いた、名前付きパイプの性能の計測手順をまとめます。
 
-汎用 IPC (`libcplat_ipc`) 固有の自動テスト、Windows での性能の計測結果、および将来の共通サービス空間の検証観点は、[プロセス間通信の実機検証手順](../../cplat/docs/ipc-manual-verification.md) を参照してください。
+汎用 IPC (`libcplat_ipc`) 固有の自動テスト、Windows での性能の計測結果、および異なるユーザーの間の通信の実機での確認は、[プロセス間通信の実機検証手順](../../cplat/docs/ipc-manual-verification.md) を参照してください。
 
 ## Windows/MSVC でのビルドと自動テスト
 
@@ -43,7 +43,7 @@ make test
 ```
 
 - `orchestratorClientTest` は、親・子制御クライアントのメモリ確保失敗時のエラー処理と資源解放、および引数・応答解析の振る舞いを確かめます。
-- `orchestrationE2ETest` は、実バイナリ (`orchestrator-parent.exe`、`orchestrator-child.exe`、`orchestrator-ctl.exe`、`orchestrator-bench.exe`) を起動し、親・子ライフサイクル、親が要求していない終了の記録 (`CRASHED` と `EXITED`)、起動中の子への停止の拒否、再起動復帰を検証します。
+- `orchestrationE2ETest` は、実バイナリ (`orchestrator-parent.exe`、`orchestrator-child.exe`、`orchestrator-ctl.exe`、`orchestrator-bench.exe`) を起動し、親・子ライフサイクル、親が要求していない終了の記録 (`CRASHED` と `EXITED`)、子のプログラムがない場合の起動の失敗、起動中の子への停止の拒否、再起動復帰を検証します。
 
 汎用 IPC 層の自動テストと、Windows でだけ確認できる IPC 固有の項目は、[プロセス間通信の実機検証手順の「Windows/MSVC でのビルドと自動テスト」](../../cplat/docs/ipc-manual-verification.md#windowsmsvc-でのビルドと自動テスト) を参照してください。
 
@@ -70,4 +70,4 @@ $bench = "app/process-orchestration-sample/prod/cbin/orchestrator-bench.exe"
 
 ## 関連する IPC 検証記録と観点
 
-- [将来フェーズ向け: 共通サービス空間 (CPLAT_IPC_SCOPE_SYSTEM) の検証観点](../../cplat/docs/ipc-manual-verification.md#将来フェーズ向け-共通サービス空間-cplat_ipc_scope_system-の検証観点)
+- [異なるユーザーの間の通信の実機での確認](../../cplat/docs/ipc-manual-verification.md#異なるユーザーの間の通信の実機での確認)

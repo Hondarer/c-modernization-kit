@@ -1,5 +1,6 @@
 #include <testfw.h>
 #include <mock_cplat.h>
+#include <mock_cplat_ipc.h>
 #include <mock_stdio.h>
 
 #include <cstdint>
@@ -7,6 +8,7 @@
 #include <cstdio>
 #include <cstring>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <cplat/clock/timespan.h>
@@ -377,6 +379,8 @@ TEST(service_sampleTest, main_run_calls_prepare_run_and_cplat_service_run)
             SetArgPointee<2>(0),
             Return(
                 CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
+    // [状態] - 期待と異なる引数の呼び出しで実関数へ委譲しないよう、cplat_service_run() の既定動作に CPLAT_ERR_UNKNOWN を設定する。
+    ON_CALL(mock_cplat, cplat_service_run(_, _)).WillByDefault(Return(CPLAT_ERR_UNKNOWN));
 
     // Pre-Assert
     {
@@ -388,9 +392,11 @@ TEST(service_sampleTest, main_run_calls_prepare_run_and_cplat_service_run)
         // [Pre-Assert手順] - cplat_tracer_create() から tracer_handle を返す。
         EXPECT_CALL(mock_cplat, cplat_tracer_create(CPLAT_TRACER_CONCURRENCY_TRACER_MANAGED))
             .WillOnce(Return(tracer_handle));
-        // [Pre-Assert確認_正常系] - cplat_service_run() が tracer 生成後に 1 回呼び出されること。
+        // [Pre-Assert確認_正常系] - cplat_service_run() が tracer 生成後に、待ち受けを user_data に指定して 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_service_run() から終了コード 0 を設定して CPLAT_OK を返す。
-        EXPECT_CALL(mock_cplat, cplat_service_run(NotNull(), NotNull()))
+        EXPECT_CALL(mock_cplat, cplat_service_run(Truly([](const cplat_service_definition *def)
+                                                        { return def->user_data != nullptr; }),
+                                                  NotNull()))
             .WillOnce(DoAll(SetArgPointee<1>(0), Return(CPLAT_OK)));
     }
 
@@ -490,11 +496,15 @@ TEST(service_sampleTest, main_console_delegates_to_cplat_service_run_console)
             SetArgPointee<2>(0),
             Return(
                 CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
+    // [状態] - 期待と異なる引数の呼び出しで実関数へ委譲しないよう、cplat_service_run_console() の既定動作に CPLAT_ERR_UNKNOWN を設定する。
+    ON_CALL(mock_cplat, cplat_service_run_console(_, _)).WillByDefault(Return(CPLAT_ERR_UNKNOWN));
 
     // Pre-Assert
-    // [Pre-Assert確認_正常系] - cplat_service_run_console() が 1 回呼び出されること。
+    // [Pre-Assert確認_正常系] - cplat_service_run_console() が、user_data を nullptr にして (待ち受けない指定で) 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_service_run_console() から終了コード 5 を設定して CPLAT_OK を返す。
-    EXPECT_CALL(mock_cplat, cplat_service_run_console(NotNull(), NotNull()))
+    EXPECT_CALL(mock_cplat,
+                cplat_service_run_console(
+                    Truly([](const cplat_service_definition *def) { return def->user_data == nullptr; }), NotNull()))
         .WillOnce(DoAll(SetArgPointee<1>(5), Return(CPLAT_OK)));
 
     // Act
@@ -852,4 +862,161 @@ TEST(service_sampleTest, tracer_create_failure_skips_start)
     EXPECT_EQ(EXIT_SUCCESS, run_rc);     // [確認_異常系] - run の run_main() の戻り値が EXIT_SUCCESS であること。
     // [確認_異常系] - service_sample_get_tracer() の戻り値が nullptr であること。
     EXPECT_EQ(nullptr, service_sample_get_tracer());
+}
+
+// status コマンドで、昇格とトレースなしでサービスへ問い合わせ、結果を表示することの確認
+TEST(service_sampleTest, status_prints_service_status)
+{
+    // Arrange
+    NiceMock<Mock_cplat> mock_cplat;
+    NiceMock<Mock_cplat_ipc> mock_cplat_ipc;
+    ON_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
+        .WillByDefault(DoAll(
+            SetArgPointee<2>(0),
+            Return(
+                CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
+
+    // Pre-Assert
+    // [Pre-Assert確認_正常系] - cplat_ipc_call() が、CPLAT_IPC_SCOPE_SYSTEM、"service-sample"、"status" の宛先と 5 秒を
+    //                       指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - cplat_ipc_call() から 120 秒と "alice" を設定して CPLAT_OK を返す。
+    EXPECT_CALL(
+        mock_cplat_ipc,
+        cplat_ipc_call(Truly(
+                           [](const cplat_ipc_endpoint *endpoint)
+                           {
+                               return endpoint->scope == CPLAT_IPC_SCOPE_SYSTEM &&
+                                      std::strcmp(endpoint->namespace_name, "service-sample") == 0 &&
+                                      std::strcmp(endpoint->target_name, "status") == 0;
+                           }),
+                       SERVICE_SAMPLE_METHOD_GET_STATUS, _, 0U, NotNull(), sizeof(service_sample_status), NotNull(),
+                       NotNull(),
+                       Truly([](cplat_timespan timeout) { return timeout.tv_sec == 5 && timeout.tv_nsec == 0; }), _))
+        .WillOnce(Invoke(
+            [](const cplat_ipc_endpoint *, uint32_t, const void *, size_t, void *response_buffer, size_t,
+               size_t *response_size_out, int *status_out, cplat_timespan, cplat_error *)
+            {
+                service_sample_status status = {};
+                status.elapsed_seconds = 120;
+                (void)std::snprintf(status.user_name, sizeof(status.user_name), "%s", "alice");
+                std::memcpy(response_buffer, &status, sizeof(status));
+                *response_size_out = sizeof(status);
+                *status_out = CPLAT_OK;
+                return CPLAT_OK;
+            }));
+    EXPECT_CALL(mock_cplat, cplat_elevated_process_run_piped(_, _, _, _, _))
+        .Times(0); // [Pre-Assert確認_正常系] - cplat_elevated_process_run_piped() が呼び出されないこと。
+    EXPECT_CALL(mock_cplat, cplat_tracer_create(_))
+        .Times(0); // [Pre-Assert確認_正常系] - cplat_tracer_create() が呼び出されないこと。
+
+    // Act
+    testing::internal::CaptureStdout();
+    int actual_rc = run_main({"service-sample", "status"}); // [手順] - "status" を指定して run_main() を呼び出す。
+    std::string output = testing::internal::GetCapturedStdout();
+
+    // Assert
+    EXPECT_EQ(EXIT_SUCCESS, actual_rc); // [確認_正常系] - run_main() の戻り値が EXIT_SUCCESS であること。
+    // [確認_正常系] - 標準出力に、状態、起動からの時間、要求したユーザーの 3 行が順に含まれること。
+    EXPECT_THAT(output, HasSubstr("状態: 実行中\n起動からの時間: 120 秒\n要求したユーザー: alice\n"));
+}
+
+// status コマンドの失敗の原因ごとに、対応する文面を標準エラー出力へ表示して EXIT_FAILURE を返すことの確認
+TEST(service_sampleTest, status_reports_each_failure)
+{
+    // Arrange
+    NiceMock<Mock_cplat> mock_cplat;
+    NiceMock<Mock_cplat_ipc> mock_cplat_ipc;
+    ON_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
+        .WillByDefault(DoAll(
+            SetArgPointee<2>(0),
+            Return(
+                CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
+    struct failure_case
+    {
+        int call_rc;
+        int handler_rc;
+        std::string message;
+    };
+    const std::string other_failure = "サービスへの問い合わせに失敗しました (結果コード: ";
+    const std::vector<failure_case> cases = {
+        {CPLAT_ERR_NOT_FOUND, CPLAT_OK, "サービスは動いていません。\n"},
+        {CPLAT_ERR_PERMISSION_DENIED, CPLAT_OK,
+         "サービスに接続できませんでした。相手がサービスのユーザーではないか、接続が許可されていません。\n"},
+        {CPLAT_ERR_TIMEOUT, CPLAT_OK, "サービスから応答がありません。\n"},
+        {CPLAT_ERR_EOF, CPLAT_OK, other_failure + std::to_string(CPLAT_ERR_EOF) + ")。\n"},
+        {CPLAT_OK, CPLAT_ERR_UNKNOWN, other_failure + std::to_string(CPLAT_ERR_UNKNOWN) + ")。\n"},
+    }; // [状態] - cplat_ipc_call() の戻り値、処理側の結果、期待する文面の 5 組を用意する。
+
+    for (const failure_case &item : cases)
+    {
+        // Pre-Assert
+        // [Pre-Assert確認_異常系 回数=5] - cplat_ipc_call() が 1 回呼び出されること。
+        // [Pre-Assert手順] - cplat_ipc_call() から、組の処理側の結果を設定して、組の戻り値を返す。
+        EXPECT_CALL(mock_cplat_ipc, cplat_ipc_call(_, _, _, _, _, _, _, _, _, _))
+            .WillOnce(DoAll(SetArgPointee<7>(item.handler_rc), Return(item.call_rc)));
+
+        // Act
+        testing::internal::CaptureStdout();
+        testing::internal::CaptureStderr();
+        int actual_rc =
+            run_main({"service-sample", "status"}); // [手順 回数=5] - "status" を指定して run_main() を呼び出す。
+        std::string errors = testing::internal::GetCapturedStderr();
+        std::string output = testing::internal::GetCapturedStdout();
+
+        // Assert
+        // [確認_異常系 回数=5] - run_main() の戻り値が EXIT_FAILURE であること。
+        EXPECT_EQ(EXIT_FAILURE, actual_rc);
+        // [確認_異常系 回数=5] - 標準エラー出力に、組の文面が含まれること。
+        EXPECT_THAT(errors, HasSubstr(item.message));
+        // [確認_異常系 回数=5] - 標準出力に "状態:" が含まれないこと。
+        EXPECT_THAT(output, Not(HasSubstr("状態:")));
+    }
+}
+
+// 応答の長さが異なる場合と、名前が終端されていない場合に、内容を表示せずに失敗することの確認
+TEST(service_sampleTest, status_rejects_malformed_response)
+{
+    // Arrange
+    NiceMock<Mock_cplat> mock_cplat;
+    NiceMock<Mock_cplat_ipc> mock_cplat_ipc;
+    ON_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
+        .WillByDefault(DoAll(
+            SetArgPointee<2>(0),
+            Return(
+                CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
+    const std::string expected =
+        "サービスへの問い合わせに失敗しました (結果コード: " + std::to_string(CPLAT_ERR_CORRUPT_DATA) + ")。\n";
+    const std::vector<std::pair<size_t, char>> cases = {
+        {sizeof(service_sample_status) - 1U, '\0'},
+        {sizeof(service_sample_status), 'a'},
+    }; // [状態] - 応答の長さと、応答を埋める文字の 2 組を用意する。
+
+    for (const auto &item : cases)
+    {
+        // Pre-Assert
+        // [Pre-Assert確認_異常系 回数=2] - cplat_ipc_call() が 1 回呼び出されること。
+        // [Pre-Assert手順] - cplat_ipc_call() から、組の文字で埋めた応答と、組の長さを設定して CPLAT_OK を返す。
+        EXPECT_CALL(mock_cplat_ipc, cplat_ipc_call(_, _, _, _, _, _, _, _, _, _))
+            .WillOnce(Invoke(
+                [&item](const cplat_ipc_endpoint *, uint32_t, const void *, size_t, void *response_buffer,
+                        size_t response_size, size_t *response_size_out, int *status_out, cplat_timespan, cplat_error *)
+                {
+                    std::memset(response_buffer, item.second, response_size);
+                    *response_size_out = item.first;
+                    *status_out = CPLAT_OK;
+                    return CPLAT_OK;
+                }));
+
+        // Act
+        testing::internal::CaptureStderr();
+        int actual_rc =
+            run_main({"service-sample", "status"}); // [手順 回数=2] - "status" を指定して run_main() を呼び出す。
+        std::string errors = testing::internal::GetCapturedStderr();
+
+        // Assert
+        // [確認_異常系 回数=2] - run_main() の戻り値が EXIT_FAILURE であること。
+        EXPECT_EQ(EXIT_FAILURE, actual_rc);
+        // [確認_異常系 回数=2] - 標準エラー出力に、結果コードが CPLAT_ERR_CORRUPT_DATA の文面が含まれること。
+        EXPECT_THAT(errors, HasSubstr(expected));
+    }
 }

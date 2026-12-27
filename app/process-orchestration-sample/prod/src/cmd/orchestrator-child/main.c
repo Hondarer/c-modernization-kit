@@ -46,6 +46,7 @@ static void on_shutdown_request(const cplat_shutdown_event *event, void *context
 /**
  *  @brief          受け取った文字列を、子の ID と PID を付けてそのまま返します。
  *  @param[in]      method_id         呼び出されたメソッド ID。
+ *  @param[in]      peer_user         要求を送ったユーザーの識別子。
  *  @param[in]      request_data      要求ペイロード。
  *  @param[in]      request_size      要求ペイロード長 [byte]。
  *  @param[out]     response_buffer   応答ペイロードの格納先。
@@ -54,12 +55,14 @@ static void on_shutdown_request(const cplat_shutdown_event *event, void *context
  *  @param[in]      user_context      登録時に渡した状態。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
-static int handle_child_echo(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
-                             size_t response_size, size_t *response_size_out, void *user_context);
+static int handle_child_echo(uint32_t method_id, const cplat_account_id *peer_user, const void *request_data,
+                             size_t request_size, void *response_buffer, size_t response_size,
+                             size_t *response_size_out, void *user_context);
 
 /**
  *  @brief          親の起動確認に、子の ID と PID を返します。
  *  @param[in]      method_id         呼び出されたメソッド ID。
+ *  @param[in]      peer_user         要求を送ったユーザーの識別子。
  *  @param[in]      request_data      要求ペイロード。
  *  @param[in]      request_size      要求ペイロード長 [byte]。
  *  @param[out]     response_buffer   応答ペイロードの格納先。
@@ -68,12 +71,14 @@ static int handle_child_echo(uint32_t method_id, const void *request_data, size_
  *  @param[in]      user_context      登録時に渡した状態。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
-static int handle_child_ping(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
-                             size_t response_size, size_t *response_size_out, void *user_context);
+static int handle_child_ping(uint32_t method_id, const cplat_account_id *peer_user, const void *request_data,
+                             size_t request_size, void *response_buffer, size_t response_size,
+                             size_t *response_size_out, void *user_context);
 
 /**
  *  @brief          停止要求を受け取り、子プロセスの終了を開始します。
  *  @param[in]      method_id         呼び出されたメソッド ID。
+ *  @param[in]      peer_user         要求を送ったユーザーの識別子。
  *  @param[in]      request_data      要求ペイロード。
  *  @param[in]      request_size      要求ペイロード長 [byte]。
  *  @param[out]     response_buffer   応答ペイロードの格納先。
@@ -82,9 +87,9 @@ static int handle_child_ping(uint32_t method_id, const void *request_data, size_
  *  @param[in]      user_context      登録時に渡した状態。
  *  @return         `CPLAT_OK` または `CPLAT_ERR_*` を返します。
  */
-static int handle_child_self_stop(uint32_t method_id, const void *request_data, size_t request_size,
-                                  void *response_buffer, size_t response_size, size_t *response_size_out,
-                                  void *user_context);
+static int handle_child_self_stop(uint32_t method_id, const cplat_account_id *peer_user, const void *request_data,
+                                  size_t request_size, void *response_buffer, size_t response_size,
+                                  size_t *response_size_out, void *user_context);
 
 int main(int argc, char *argv[])
 {
@@ -243,14 +248,16 @@ static void on_shutdown_request(const cplat_shutdown_event *event, void *context
 
 /* Doxygen コメントは、宣言に記載 */
 
-static int handle_child_echo(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
-                             size_t response_size, size_t *response_size_out, void *user_context)
+static int handle_child_echo(uint32_t method_id, const cplat_account_id *peer_user, const void *request_data,
+                             size_t request_size, void *response_buffer, size_t response_size,
+                             size_t *response_size_out, void *user_context)
 {
     pos_child_state_ctx *ctx = (pos_child_state_ctx *)user_context;
     uint8_t *out = (uint8_t *)response_buffer;
     size_t total_size = POS_ORCH_IDENTITY_PAYLOAD_SIZE + request_size;
 
     (void)method_id;
+    (void)peer_user;
 
     if (total_size > response_size)
     {
@@ -272,12 +279,14 @@ static int handle_child_echo(uint32_t method_id, const void *request_data, size_
 
 /* Doxygen コメントは、宣言に記載 */
 
-static int handle_child_ping(uint32_t method_id, const void *request_data, size_t request_size, void *response_buffer,
-                             size_t response_size, size_t *response_size_out, void *user_context)
+static int handle_child_ping(uint32_t method_id, const cplat_account_id *peer_user, const void *request_data,
+                             size_t request_size, void *response_buffer, size_t response_size,
+                             size_t *response_size_out, void *user_context)
 {
     pos_child_state_ctx *ctx = (pos_child_state_ctx *)user_context;
 
     (void)method_id;
+    (void)peer_user;
     (void)request_data;
     (void)request_size;
 
@@ -295,13 +304,14 @@ static int handle_child_ping(uint32_t method_id, const void *request_data, size_
 
 /* Doxygen コメントは、宣言に記載 */
 
-static int handle_child_self_stop(uint32_t method_id, const void *request_data, size_t request_size,
-                                  void *response_buffer, size_t response_size, size_t *response_size_out,
-                                  void *user_context)
+static int handle_child_self_stop(uint32_t method_id, const cplat_account_id *peer_user, const void *request_data,
+                                  size_t request_size, void *response_buffer, size_t response_size,
+                                  size_t *response_size_out, void *user_context)
 {
     pos_child_state_ctx *ctx = (pos_child_state_ctx *)user_context;
 
     (void)method_id;
+    (void)peer_user;
     (void)request_data;
     (void)request_size;
     (void)response_buffer;

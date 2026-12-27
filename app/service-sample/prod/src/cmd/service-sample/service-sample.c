@@ -11,24 +11,47 @@
  *******************************************************************************
  */
 
+#include <inttypes.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include <cplat/argparser/argparser.h>
+#include <cplat/clock/timespan.h>
 #include <cplat/console/console.h>
+#include <cplat/ipc/ipc.h>
 #include <cplat/runtime/elevated_process.h>
 #include <cplat/service/service.h>
 #include <cplat/trace/trace_file.h>
 
 #include "service-sample.h"
 
+/** 状態の問い合わせの期限 [秒]。 */
+#define STATUS_TIMEOUT_SECONDS 5
+
 static void tracer_close(void);
 static int tracer_open(const cplat_service_definition *def, const int enable_stderr);
 static int dispatch_elevated_command(const char *command, const cplat_service_definition *def);
 
+/**
+ *  @brief          動作中のサービスへ状態を問い合わせ、結果を表示します。
+ *  @return         成功時は `EXIT_SUCCESS`、失敗時は `EXIT_FAILURE` を返します。
+ */
+static int print_service_status(void);
+
+/**
+ *  @brief          動作中のサービスへ状態を問い合わせます。
+ *  @param[out]     status_out 状態の格納先。
+ *  @return         @ref CPLAT_OK 、または失敗に対応する結果コードを返します。
+ */
+static int query_service_status(service_sample_status *status_out);
+
 /** サンプル共通の tracer ハンドル。main() が open / close します。 */
 static cplat_tracer *s_tracer = NULL;
+
+/** 状態の問い合わせの待ち受け。停止できなかった場合にスレッドが参照を続けるため、静的な領域に置きます。 */
+static service_sample_status_server s_status_server = {0};
 
 /**
  *  @brief          メイン エントリ ポイント。
@@ -64,7 +87,7 @@ int main(int argc, char *argv[])
     }
 
     (void)cplat_argparser_register_flag("-h", "--help", "ヘルプを表示します。", &need_help);
-    (void)cplat_argparser_register_positional_string("command", "install、uninstall、run、console のいずれか。",
+    (void)cplat_argparser_register_positional_string("command", "install、uninstall、run、console、status のいずれか。",
                                                      CPLAT_ARGPARSER_REQUIRED, &command);
 
     if (cplat_argparser_get_register_error_count() > 0)
@@ -94,11 +117,16 @@ int main(int argc, char *argv[])
     }
 
     if (strcmp(command, "install") != 0 && strcmp(command, "uninstall") != 0 && strcmp(command, "run") != 0 &&
-        strcmp(command, "console") != 0)
+        strcmp(command, "console") != 0 && strcmp(command, "status") != 0)
     {
         (void)fprintf(stderr, "不明なコマンド '%s'\n\n", command);
         (void)cplat_argparser_print_usage(stderr);
         return EXIT_FAILURE;
+    }
+
+    if (strcmp(command, "status") == 0)
+    {
+        return print_service_status();
     }
 
     is_service_mode = (strcmp(command, "run") == 0);
@@ -124,6 +152,10 @@ int main(int argc, char *argv[])
     else if (strcmp(command, "run") == 0)
     {
         int exit_code = EXIT_FAILURE;
+
+        /* console は、一般ユーザーが使うことがあり、共通サービス空間の宛先を作れないため、run だけが待ち受ける。 */
+        def.user_data = &s_status_server;
+
         if (cplat_service_run(&def, &exit_code) == CPLAT_OK)
         {
             rc = exit_code;
@@ -231,4 +263,80 @@ static int dispatch_elevated_command(const char *command, const cplat_service_de
     }
 
     return (cplat_service_uninstall(def) == CPLAT_OK) ? EXIT_SUCCESS : EXIT_FAILURE;
+}
+
+/* Doxygen コメントは、宣言に記載 */
+
+static int print_service_status(void)
+{
+    service_sample_status status;
+    int rc = query_service_status(&status);
+
+    switch (rc)
+    {
+    case CPLAT_OK:
+        break;
+    case CPLAT_ERR_NOT_FOUND:
+        (void)fprintf(stderr, "サービスは動いていません。\n");
+        return EXIT_FAILURE;
+    case CPLAT_ERR_PERMISSION_DENIED:
+        (void)fprintf(stderr, "サービスに接続できませんでした。"
+                              "相手がサービスのユーザーではないか、接続が許可されていません。\n");
+        return EXIT_FAILURE;
+    case CPLAT_ERR_TIMEOUT:
+        (void)fprintf(stderr, "サービスから応答がありません。\n");
+        return EXIT_FAILURE;
+    default:
+        (void)fprintf(stderr, "サービスへの問い合わせに失敗しました (結果コード: %d)。\n", rc);
+        return EXIT_FAILURE;
+    }
+
+    (void)printf("状態: 実行中\n");
+    (void)printf("起動からの時間: %" PRId64 " 秒\n", status.elapsed_seconds);
+    (void)printf("要求したユーザー: %s\n", status.user_name);
+
+    if (fflush(stdout) != 0 || ferror(stdout) != 0)
+    {
+        (void)fprintf(stderr, "エラー: 状態を標準出力へ書き込めませんでした。\n");
+        return EXIT_FAILURE;
+    }
+
+    return EXIT_SUCCESS;
+}
+
+/* Doxygen コメントは、宣言に記載 */
+
+static int query_service_status(service_sample_status *status_out)
+{
+    cplat_timespan timeout;
+    size_t response_size = 0U;
+    int handler_rc = CPLAT_OK;
+    int rc;
+
+    rc = cplat_timespan_from_seconds(STATUS_TIMEOUT_SECONDS, &timeout);
+    if (rc != CPLAT_OK)
+    {
+        return rc;
+    }
+
+    rc = cplat_ipc_call(&g_service_sample_status_endpoint, SERVICE_SAMPLE_METHOD_GET_STATUS, NULL, 0U, status_out,
+                        sizeof(*status_out), &response_size, &handler_rc, timeout, NULL);
+    if (rc != CPLAT_OK)
+    {
+        return rc;
+    }
+
+    if (handler_rc != CPLAT_OK)
+    {
+        return handler_rc;
+    }
+
+    /* 版の異なるサービスの応答を、文字列として読まない。 */
+    if ((response_size != sizeof(*status_out)) ||
+        (memchr(status_out->user_name, '\0', sizeof(status_out->user_name)) == NULL))
+    {
+        return CPLAT_ERR_CORRUPT_DATA;
+    }
+
+    return CPLAT_OK;
 }
