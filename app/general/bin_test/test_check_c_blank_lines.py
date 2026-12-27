@@ -7,10 +7,12 @@ import contextlib
 import importlib.util
 import io
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import textwrap
 import unittest
+from unittest import mock
 
 
 SCRIPT_PATH = Path(__file__).resolve().parent.parent / "bin/check_c_blank_lines.py"
@@ -171,6 +173,114 @@ class GapDetectionTest(unittest.TestCase):
             }
             """
         self.assertEqual(kinds(text), [(5, "comment"), (7, "comment"), (12, "before-block")])
+
+    def test_tag_comments_follow_the_same_rule(self) -> None:
+        text = """
+            TEST(sampleTest, runs)
+            {
+                // Arrange
+                // [状態] - 段階のコメントの直後は対象外。
+                int a = 1;
+                // [状態] - 文の後は対象。
+                int b = 2; // [状態] - 行末は対象外。
+                // [手順] - 行末にタグがある文の後も対象。
+                run(a, b);
+                EXPECT_CALL(mock, f(_))
+                    .WillOnce(
+                        [&](int value)
+                        {
+                            keep(value);
+                            // [Pre-Assert確認_正常系] - 引数の括弧の中は対象外。
+                            EXPECT_EQ(1, value);
+                        });
+            }
+            """
+        self.assertEqual(kinds(text), [(6, "comment"), (8, "comment")])
+
+    def test_subprocedure_marks_belong_to_the_code_above(self) -> None:
+        text = """
+            class sampleTest : public Test
+            {
+                // [サブ手順 名前=sampleTest.TearDown]
+                void TearDown() override
+                {
+                    dispose_all();
+                }
+                // [サブ手順終了]
+            };
+
+            TEST_F(sampleTest, runs)
+            {
+                prepare();
+                // [サブ手順参照 名前=sampleTest.Check]
+                check();
+            }
+            // [サブ手順参照 名前=sampleTest.TearDown]
+            // [サブ手順参照 名前=sampleTest.Base]
+            """
+        self.assertEqual(kinds(text), [(14, "comment")])
+
+    def test_ordinary_comment_after_function_is_reported(self) -> None:
+        text = """
+            void f(void)
+            {
+            }
+            // 次の関数の説明。
+            void g(void);
+            """
+        self.assertEqual(kinds(text), [(4, "comment")])
+
+    def test_comment_aligned_with_trailing_comment_is_its_continuation(self) -> None:
+        # 2 つ目の文は全角の文字を含むため、文字数ではなく桁数でそろう。
+        text = """
+            void f(void)
+            {
+                g(); // 後置コメント。
+                     // 後置コメントの続き。
+                h("あ"); // 後置コメント。
+                         // 後置コメントの続き。
+                g(); // 後置コメント。
+                // 前置コメント。
+                g();
+            }
+            """
+        self.assertEqual(kinds(text), [(8, "comment")])
+
+    def test_raw_string_contents_are_not_code(self) -> None:
+        text = """
+            TEST(sampleTest, runs)
+            {
+                const char *a = R"({"key": "}")";
+                const wchar_t *b = LR"x(
+            // 文字列の中のコメント
+            #define 文字列の中の指令
+            }}} ")" )x";
+                g("R\\"(", 'a');
+                // 前置コメント。
+                g();
+            }
+            // [サブ手順参照 名前=sampleTest.TearDown]
+            """
+        self.assertEqual(kinds(text), [(9, "comment")])
+
+    def test_case_label_after_single_statement_case(self) -> None:
+        text = """
+            int f(int a)
+            {
+                switch (a)
+                {
+                case 0:
+                    return 1;
+                case 1:
+                {
+                    return 2;
+                }
+                default:
+                    return 3;
+                }
+            }
+            """
+        self.assertEqual(kinds(text), [])
 
     def test_comment_after_block(self) -> None:
         text = """
@@ -679,6 +789,62 @@ class MainTest(unittest.TestCase):
                 self.assertEqual(CHECKER.main(["--fix", str(path)]), 0)
                 self.assertEqual(CHECKER.main([str(path)]), 0)
             self.assertIn("    g();\n\n    /* 日本語", path.read_text(encoding="utf-8"))
+
+    def test_default_targets_are_first_party_sources(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            names = ["app/a/prod/a.c", "app/a/test/a.cc", "framework/testfw/include/a.h", "framework/testfw/gtest/a.h",
+                     "framework/other/a.c", "app/a/prod/a.txt"]
+            for name in names:
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text("void f(void)\n{\n    g();\n    /* a */\n    g();\n}\n", encoding="utf-8")
+            subprocess.run(["git", "-C", directory, "init", "-q"], check=True)
+            subprocess.run(["git", "-C", directory, "add", "-A"], check=True)
+            (root / "app/a/prod/untracked.c").write_text("", encoding="utf-8")
+
+            output = io.StringIO()
+            with (
+                mock.patch.object(CHECKER, "WORKSPACE_ROOT", root),
+                mock.patch.object(CHECKER.os.path, "relpath", side_effect=lambda path: path),
+                contextlib.redirect_stdout(output),
+            ):
+                self.assertEqual([path.relative_to(root).as_posix() for path in CHECKER.default_files()],
+                                 ["app/a/prod/a.c", "app/a/test/a.cc", "framework/testfw/include/a.h"])
+                self.assertEqual(CHECKER.main([]), 1)
+            self.assertEqual(len(output.getvalue().splitlines()), 3)
+
+    def test_default_targets_outside_repository_return_2(self) -> None:
+        with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stderr(io.StringIO()) as error:
+            # 親のディレクトリの Git リポジトリを探させない。
+            with (
+                mock.patch.object(CHECKER, "WORKSPACE_ROOT", Path(directory)),
+                mock.patch.dict(CHECKER.os.environ, {"GIT_CEILING_DIRECTORIES": str(Path(directory).resolve().parent)}),
+            ):
+                self.assertEqual(CHECKER.main([]), 2)
+            self.assertIn("git ls-files に失敗しました", error.getvalue())
+
+    def test_fix_twice_changes_nothing(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "sampleTest.cc"
+            path.write_text(source(
+                """
+                TEST(sampleTest, runs)
+                {
+                    int a = 1;
+                    // [手順] - f() を呼び出す。
+                    f(a);
+                }
+                // [サブ手順参照 名前=sampleTest.TearDown]
+                """
+            ), encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                CHECKER.main(["--fix", str(path)])
+                fixed = path.read_text(encoding="utf-8")
+                self.assertEqual(CHECKER.main([str(path)]), 0)
+                CHECKER.main(["--fix", str(path)])
+            self.assertIn("int a = 1;\n\n    // [手順]", fixed)
+            self.assertIn("}\n// [サブ手順参照", fixed)
+            self.assertEqual(path.read_text(encoding="utf-8"), fixed)
 
     def test_fix_skips_comment_before_marker(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

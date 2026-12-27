@@ -13,24 +13,49 @@ Doxygen の誘導マーカーの規則の正本は app/general/docs/doxygen-comm
     doxygen-marker-blank   Doxygen の誘導マーカーの次の行が空行でない
     comment-before-marker  Doxygen の誘導マーカーの直前に通常のブロック コメントがある (--fix では直さない)
 
+次のコメントは、下の処理を説明する前置コメントではないため、comment の対象にしない。
+    - サブ手順の範囲の終わり ([サブ手順終了]) と、関数の閉じ波括弧の直後のサブ手順の参照 ([サブ手順参照 ...])
+    - 行末のコメントの下に桁をそろえて続けたコメント
+
+対象を省略すると、Git で追跡されている第一者の .c / .h / .cc の全体を対象にする。
 既定では検出結果を出力し、1 件以上あれば終了コード 1 を返す。--fix を指定すると空行を挿入する。
+対象の一覧を取得できない場合は、終了コード 2 を返す。
 """
 
 from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass, field
+import os
 from pathlib import Path
 import re
+import subprocess
 import sys
+import unicodedata
 
 
+WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
+# 引数を省略したときの対象。app が取得する第三者のソースは Git で追跡されない。サブモジュールの gtest だけを除く。
+THIRD_PARTY_PREFIX = "framework/testfw/gtest/"
+DEFAULT_PATHSPECS = tuple(
+    pattern
+    for suffix in ("c", "h", "cc")
+    for pattern in (f"app/*.{suffix}", f"framework/testfw/*.{suffix}")
+)
 SOURCE_SUFFIXES = (".c", ".h", ".cc")
 DOXYGEN_MARKER = "/* Doxygen コメントは、宣言に記載 */"
 NO_FIX_KINDS = frozenset({"comment-before-else", "comment-before-marker"})
 CONTROL_KEYWORDS = ("if", "else", "for", "while", "switch", "do")
 CONTROL_RE = re.compile(r"^(if|for|while|switch|do)\b")
 LABEL_RE = re.compile(r"^(case\b.*|default\s*|[A-Za-z_]\w*\s*):$")
+SUBPROCEDURE_END_RE = re.compile(r"^//\s*\[サブ手順終了\]")
+SUBPROCEDURE_REFERENCE_RE = re.compile(r"^//\s*\[サブ手順参照\s")
+# 生文字列を、コメント、文字列、文字リテラルの中のものと区別して見つける。
+RAW_STRING_RE = re.compile(
+    r'(?P<other>//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|(?<![0-9A-Za-z_])\'(?:\\.|[^\'\\\n])*\')'
+    r'|(?<![0-9A-Za-z_])(?:u8|[uUL])?R"(?P<delimiter>[^\s()\\]{0,16})\(.*?\)(?P=delimiter)"',
+    re.DOTALL,
+)
 DO_WHILE_END_RE = re.compile(r"^\}\s*while\s*\(.*\)\s*;$")
 
 
@@ -40,6 +65,7 @@ class Line:
 
     text: str
     code: str = ""  # コメントと文字列の中身を除いたコード部分
+    trailing_comment_column: int = -1  # コードの後ろに // のコメントがある場合の、コメントの開始の桁
     indent: int = 0
     starts_in_comment: bool = False  # 行頭がブロック コメントの途中
     ends_regular_block_comment: bool = False  # 通常のブロック コメント (/* で始まり /** ではない) がこの行で終わる
@@ -78,9 +104,21 @@ class Analysis:
     final_returns: list[tuple[int, int]] = field(default_factory=list)  # (return の開始行, 関数の文の数)
 
 
+def display_width(text: str) -> int:
+    """clang-format と同じく、全角の文字を 2 桁として数えた幅を返す。"""
+    return sum(2 if unicodedata.east_asian_width(ch) in "WF" else 1 for ch in text)
+
+
+def mask_raw_strings(text: str) -> str:
+    """生文字列を、行数と位置を保ったまま、引用符と波括弧を含まない文字へ置き換える。"""
+    return RAW_STRING_RE.sub(
+        lambda match: match.group() if match.group("other") is not None else re.sub(r"[^\n]", "x", match.group()), text,
+    )
+
+
 def analyze(text: str) -> Analysis:
     """ソース全体を字句解析し、行ごとの情報と文、ブロック、関数の境界を求める。"""
-    raw_lines = text.split("\n")
+    raw_lines = mask_raw_strings(text).split("\n")
     lines = [Line(text=raw) for raw in raw_lines]
     result = Analysis(lines=lines)
 
@@ -159,6 +197,8 @@ def analyze(text: str) -> Analysis:
                 continue
             if ch == "/" and nxt == "/":
                 ended_regular_block_comment = False
+                if "".join(code_chars).strip():
+                    line.trailing_comment_column = display_width(raw[:i])
                 break
             if ch in ("'", '"'):
                 quote = ch
@@ -324,6 +364,17 @@ def is_comment_line(line: Line) -> bool:
     return line.starts_in_comment or (not line.code and stripped.startswith(("/*", "//", "*")))
 
 
+def is_attached_to_code_above(line: Line, previous: Line) -> bool:
+    """コメント行が、下の処理ではなく、直前の行のコードに付くかを返す。"""
+    stripped = line.text.strip()
+    if SUBPROCEDURE_END_RE.match(stripped):
+        return True
+    if SUBPROCEDURE_REFERENCE_RE.match(stripped) and previous.closes == "function":
+        return True
+    # 行末のコメントの下に桁をそろえて続けたコメントは、行末のコメントの続きである。
+    return stripped.startswith("//") and line.indent == previous.trailing_comment_column
+
+
 def is_doxygen_marker(line: Line) -> bool:
     return (
         not line.starts_in_comment
@@ -397,6 +448,8 @@ def find_gaps(text: str) -> list[tuple[int, str]]:
                 continue
             if is_comment_line(prev) or prev.code.endswith("{") or LABEL_RE.match(prev.code):
                 continue
+            if is_attached_to_code_above(cur, prev):
+                continue
             add(index, "comment")
             continue
 
@@ -406,7 +459,9 @@ def find_gaps(text: str) -> list[tuple[int, str]]:
                 add(index, "after-block")
             continue
 
-        # 通常の文の後のブロック
+        # 通常の文の後のブロック。ラベルは文と字下げが異なる行であり、対象にしない。
+        if LABEL_RE.match(cur.code):
+            continue
         header = analysis.block_headers.get(index)
         if header and header[0] == "control" and prev.code.endswith(";") and not prev.code.startswith("}"):
             start = analysis.statement_start.get(index - 1, index - 1)
@@ -440,6 +495,21 @@ def insert_gaps(text: str, gaps: list[tuple[int, str]]) -> str:
     return "\n".join(lines)
 
 
+def default_files() -> list[Path]:
+    """Git で追跡されている第一者のソースを、サブモジュールを含めて返す。"""
+    result = subprocess.run(
+        ["git", "-C", str(WORKSPACE_ROOT), "ls-files", "-z", "--recurse-submodules", "--", *DEFAULT_PATHSPECS],
+        capture_output=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        raise OSError("git ls-files に失敗しました: " + result.stderr.decode("utf-8", "replace").strip())
+    names = sorted(name for name in result.stdout.decode("utf-8").split("\0") if name and not name.startswith(THIRD_PARTY_PREFIX))
+    # 作業ツリーで削除したファイルと、ほかのソースへのシンボリック リンクは対象にしない。
+    paths = [WORKSPACE_ROOT / name for name in names]
+    return [Path(os.path.relpath(path)) for path in paths if path.is_file() and not path.is_symlink()]
+
+
 def collect_files(paths: list[str]) -> list[Path]:
     files: list[Path] = []
     for name in paths:
@@ -453,12 +523,18 @@ def collect_files(paths: list[str]) -> list[Path]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="処理を区切る空行がない箇所を検出し、必要に応じて挿入します。")
-    parser.add_argument("paths", nargs="+", help="対象のファイルまたはディレクトリ")
+    parser.add_argument("paths", nargs="*", help="対象のファイルまたはディレクトリ (省略時は第一者のソースの全体)")
     parser.add_argument("--fix", action="store_true", help="空行がない箇所に空行を挿入する")
     args = parser.parse_args(argv)
 
+    try:
+        files = collect_files(args.paths) if args.paths else default_files()
+    except OSError as error:
+        print(f"エラー: {error}", file=sys.stderr)
+        return 2
+
     found = 0
-    for path in collect_files(args.paths):
+    for path in files:
         text = path.read_text(encoding="utf-8")
         gaps = find_gaps(text)
         if not gaps:

@@ -11,9 +11,14 @@
     size-minus-one          定数の定義の外で、_SIZE / _WCHAR_COUNT の識別子から 1 を引く、または _LEN の識別子に 1 を足している
     constant-suffix         定数の定義の名前の末尾が、_BUFFER_SIZE、_BUF_SIZE、_BYTES、_LENGTH などである
     param-suffix            関数の引数または構造体のメンバーの名前が length、または末尾が _length、_bytes である
+    function-name           関数の名前が length、または末尾が _length である
+    local-name              ローカル変数の名前が length、または末尾が _length である
     countof-idiom           sizeof(X) / sizeof(X[0]) などの、配列の要素数を割り算で求める式がある
     capacity-constant       cplat_strcpy などの容量の引数に、大文字で始まる定数 1 個を渡している
     exception-without-reason  例外の注記に理由がない
+
+function-name と local-name では、末尾が _bytes の名前を対象にしない。バイト列そのものを表すことが多いためである。
+testfw の mock は OS の宣言を写しているため、param-suffix、function-name、local-name を検査しない。
 
 例外は、該当する行またはその直前の行に、次の形のコメントを書いて認める。
 
@@ -77,6 +82,8 @@ KNOWN_KINDS = frozenset({
     "size-minus-one",
     "constant-suffix",
     "param-suffix",
+    "function-name",
+    "local-name",
     "countof-idiom",
     "capacity-constant",
 })
@@ -109,6 +116,11 @@ CAPACITY_CALL_RE = re.compile(r"(?<![\w.])(" + "|".join(CAPACITY_FUNCTIONS) + r"
 CAST_RE = re.compile(r"^(?:\(\s*[A-Za-z_][\w\s]*?\*?\s*\)\s*)+")
 CAPACITY_CONSTANT_RE = re.compile(r"^[A-Z]\w*$")
 PARAM_NAME_RE = re.compile(r"(?<![\w.>])(length|\w+_length|\w+_bytes)(_out)?\b(?=\s*[,;)\[])")
+FUNCTION_NAME_RE = re.compile(r"(?<![\w.>])(length|\w+_length)(?=\s*\()")
+# 初期化子付きの宣言と、範囲 for の宣言。
+LOCAL_NAME_RE = re.compile(r"(?<![\w.>:])(length|\w+_length)(_out)?(?=\s*(?:=(?!=)|\{|:(?!:)))")
+RAW_STRING_RE = re.compile(r'(?:u8|[uUL])?R"([^\s()\\]{0,16})\(.*?\)\1"', re.DOTALL)
+TYPE_DEFINITION_RE = re.compile(r"\b(?:struct|union|class|enum)\b[^()=]*$")
 PARAM_SEGMENT_RE = re.compile(
     r"^\s*(?P<words>(?:[A-Za-z_]\w*\s+)*[A-Za-z_]\w*)?\s*(?P<star>(?:\*\s*(?:const\s*|volatile\s*)*)*)$"
 )
@@ -169,7 +181,11 @@ def preprocess(text: str) -> Source:
     while i < length:
         ch = text[i]
         nxt = text[i + 1] if i + 1 < length else ""
-        if ch == "/" and nxt == "*":
+        raw_string = RAW_STRING_RE.match(text, i) if ch in "RuUL" and not (i > 0 and is_word(text[i - 1])) else None
+        if raw_string is not None:
+            out.append(blank(raw_string.group()))
+            i = raw_string.end()
+        elif ch == "/" and nxt == "*":
             close = text.find("*/", i + 2)
             end = length if close < 0 else close + 2
             body_end = length if close < 0 else close
@@ -205,6 +221,10 @@ def preprocess(text: str) -> Source:
     code = "".join(out)
     line_starts = [0] + [m.end() for m in re.finditer("\n", text)]
     return Source(code=code, comments=comments, line_starts=line_starts)
+
+
+def is_word(ch: str) -> bool:
+    return ch.isalnum() or ch == "_"
 
 
 def is_digit_separator(text: str, index: int) -> bool:
@@ -438,15 +458,120 @@ def is_declaration_segment(segment: str) -> bool:
     return True
 
 
-def check_param_suffix(source: Source) -> list[tuple[int, str, str]]:
+def find_function_bodies(code: str) -> list[tuple[int, int]]:
+    """関数の本体の範囲を返す。本体の中で定義した型の範囲は、メンバーの宣言であるため除く。"""
+    # 前処理の指令は、波括弧の対応に数えない。
+    code = re.sub(r"^[ \t]*#(?:[^\n]*\\\n)*[^\n]*", lambda match: blank(match.group()), code, flags=re.MULTILINE)
+    bodies: list[tuple[int, int]] = []
+    stack: list[bool] = []  # 開いている波括弧の内側が、関数の本体であるか
+    opened = 0
+    header_start = 0
+    for match in re.finditer(r"[{};]", code):
+        position = match.start()
+        ch = match.group()
+        if ch != ";":
+            if stack and stack[-1]:
+                bodies.append((opened, position))
+            if ch == "{":
+                header = code[header_start:position]
+                if TYPE_DEFINITION_RE.search(header):
+                    stack.append(False)
+                else:
+                    stack.append(bool(stack and stack[-1]) or ("(" in header and "=" not in header.split("(")[0]))
+            elif stack:
+                stack.pop()
+            opened = position + 1
+        header_start = position + 1
+    return bodies
+
+
+def simplify_type(segment: str) -> str:
+    """型の並びから、名前空間やクラスの修飾と、テンプレートの引数を除く。"""
+    previous = None
+    while previous != segment:
+        previous = segment
+        segment = re.sub(r"<[^<>]*>", " ", segment)
+    return re.sub(r"(?:\w+\s*)?::\s*", "", segment)
+
+
+def declares_name(code: str, start: int) -> bool:
+    """start にある名前が、宣言される名前であるかを返す。同じ宣言の 2 個目以降の名前を含む。"""
+    boundary = max(code.rfind(ch, 0, start) for ch in ";{}(,")
+    segment = code[boundary + 1 : start]
+    if is_declaration_segment(simplify_type(segment.replace("&", " "))):
+        return True
+    if boundary < 0 or code[boundary] != "," or segment.strip(" \t\n*"):
+        return False
+    first = max(code.rfind(ch, 0, boundary) for ch in ";{}") + 1
+    statement = code[first:boundary]
+    if statement.count("(") != statement.count(")"):
+        return False
+    name = re.search(r"\w+(?=\s*(?:[=,\[(]|$))", statement)
+    return name is not None and is_declaration_segment(simplify_type(statement[: name.start()]))
+
+
+def is_parameter_list(code: str, start: int) -> bool:
+    """start を囲む最も内側の丸括弧が、関数の引数の並びであるかを返す。制御文の括弧は含まない。"""
+    depth = 0
+    for position in range(start - 1, -1, -1):
+        ch = code[position]
+        if ch in ";{}":
+            return False
+        if ch == ")":
+            depth += 1
+        elif ch == "(":
+            if depth == 0:
+                return re.search(r"\b(?:for|if|while|switch)\s*$", code[:position][-16:]) is None
+            depth -= 1
+    return False
+
+
+def check_function_name(source: Source) -> list[tuple[int, str, str]]:
     findings: list[tuple[int, str, str]] = []
     code = source.code
+    for match in FUNCTION_NAME_RE.finditer(code):
+        line_start = source.line_starts[source.line_of(match.start()) - 1]
+        if code[line_start : match.start()].lstrip().startswith("#"):
+            continue
+        boundary = max(code.rfind(ch, 0, match.start()) for ch in ";{}(,)#")
+        # 前の行の前処理の指令は、宣言の一部ではない。
+        segment = code[boundary + 1 : match.start()] if boundary < 0 or code[boundary] != "#" else code[line_start : match.start()]
+        if not is_declaration_segment(simplify_type(segment)):
+            continue
+        name = match.group(1)
+        findings.append((source.line_of(match.start()), "function-name", f"関数 {name} の末尾の語が規則にありません。_len、_size、_count などで表してください"))
+    return findings
+
+
+def check_param_suffix(source: Source) -> list[tuple[int, str, str]]:
+    """引数、メンバー、ローカル変数の宣言の名前を検査する。"""
+    findings: list[tuple[int, str, str]] = []
+    code = source.code
+    bodies = find_function_bodies(code)
+    starts = [start for start, _ in bodies]
+
+    def is_local(position: int) -> bool:
+        index = bisect_right(starts, position) - 1
+        return index >= 0 and position < bodies[index][1] and not is_parameter_list(code, position)
+
+    def add_local(match: re.Match[str]) -> None:
+        name = match.group(1) + (match.group(2) or "")
+        findings.append((source.line_of(match.start()), "local-name", f"ローカル変数 {name} の末尾の語が規則にありません。_len、_size、_count などで表してください"))
+
+    for match in LOCAL_NAME_RE.finditer(code):
+        if is_local(match.start()) and declares_name(code, match.start()):
+            add_local(match)
     for match in PARAM_NAME_RE.finditer(code):
         line_start = source.line_starts[source.line_of(match.start()) - 1]
         if code[line_start : match.start()].lstrip().startswith("#"):
             continue
         boundary = max(code.rfind(ch, 0, match.start()) for ch in ";{}(,")
         segment = code[boundary + 1 : match.start()]
+        is_length = match.group(1).endswith("length")
+        if is_length and is_local(match.start()):
+            if declares_name(code, match.start()):
+                add_local(match)
+            continue
         if not is_declaration_segment(segment):
             continue
         name = match.group(1) + (match.group(2) or "")
@@ -522,6 +647,7 @@ def check_text(text: str, display: str = "", is_mock: bool = False) -> list[Find
     raw += check_constant_suffix(source, definitions)
     if not is_mock:
         raw += check_param_suffix(source)
+        raw += check_function_name(source)
     raw += check_countof_idiom(source)
     raw += check_capacity_constant(source)
 

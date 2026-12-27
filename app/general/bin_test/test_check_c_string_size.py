@@ -257,6 +257,93 @@ class ParamSuffixTest(unittest.TestCase):
         self.assertEqual(kinds(text, is_mock=True), [(2, "array-size-name")])
         self.assertEqual(kinds(text), [(1, "param-suffix"), (2, "array-size-name")])
 
+    def test_function_names(self) -> None:
+        text = """
+            #define sample_macro_length(x) (x)
+            static size_t sample_key_length(const char *key);
+            std::string sample_text_length(int value)
+            {
+                size_t key_len = sample_key_length(key);
+                (void)sample_key_length(key);
+                sample_key_length(key);
+                return ns::sample_key_length(key) + text.length() + sample_macro_length(1);
+            }
+            size_t sample::length() const
+            {
+                return 0U;
+            }
+            size_t sample_bytes(void);
+            size_t sample_len(void);
+            """
+        self.assertEqual(kinds(text), [(2, "function-name"), (3, "function-name"), (10, "function-name")])
+
+    def test_local_names(self) -> None:
+        text = """
+            int f(const char *key, std::size_t key_len)
+            {
+                size_t length;
+                const size_t key_length = strlen(key);
+                std::vector<int>::size_type item_length{0U};
+                int index = 0, name_length = 1;
+                const uint8_t *payload_bytes = NULL;
+
+                for (size_t part_length = 0U; part_length < 3U; part_length++)
+                {
+                    length = part_length;
+                }
+                for (const auto &row_length : rows)
+                {
+                    g(key, length = 2U, row_length);
+                }
+                if (key_length == 0U)
+                {
+                    const char *text = R"({"a": "; size_t raw_length = 1; })";
+                }
+
+                return length == 0U;
+            }
+            """
+        self.assertEqual(
+            kinds(text),
+            [(3, "local-name"), (4, "local-name"), (5, "local-name"), (6, "local-name"), (9, "local-name"), (13, "local-name")],
+        )
+
+    def test_parameters_and_members_inside_functions_are_not_local_names(self) -> None:
+        text = """
+            void f(void)
+            {
+                struct local
+                {
+                    size_t length;
+                };
+                auto g = [](size_t length) { return length; };
+            }
+            """
+        self.assertEqual(kinds(text), [(5, "param-suffix"), (7, "param-suffix")])
+
+    def test_new_kinds_accept_exception_notes(self) -> None:
+        text = """
+            /* 文字列の大きさの例外: function-name - 外部の仕様で決まる名前である。 */
+            size_t sample_length(void);
+            void f(void)
+            {
+                /* 文字列の大きさの例外: local-name - 物理的な長さ [m] である。 */
+                double length = 1.0;
+            }
+            """
+        self.assertEqual(kinds(text), [])
+
+    def test_mock_is_exempt_from_new_kinds(self) -> None:
+        text = """
+            size_t mock_sample_length(void)
+            {
+                size_t length = 0U;
+                return length;
+            }
+            """
+        self.assertEqual(kinds(text, is_mock=True), [])
+        self.assertEqual(kinds(text), [(1, "function-name"), (3, "local-name")])
+
     def test_is_mock_path(self) -> None:
         self.assertTrue(CHECKER.is_mock_path(Path("/w/framework/testfw/libsrc/mock_libc/a.c")))
         self.assertTrue(CHECKER.is_mock_path(Path("/w/framework/testfw/include/mock_stdio.h")))
