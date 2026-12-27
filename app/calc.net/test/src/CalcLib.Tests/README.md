@@ -8,9 +8,17 @@ CalcLib ライブラリの包括的な単体テスト。
 
 ## 要件
 
-- .NET SDK 9.0 以降
-- xUnit テスト フレームワーク
+- .NET SDK 10.0 以降
+- xUnit v3 テスト フレームワーク (`xunit.v3.mtp-off`)
 - ネイティブ calc ライブラリ (Linux では libcalc.so、Windows では libcalc.dll)
+
+### xunit.v3.mtp-off を使う理由
+
+`xunit.v3` には、Microsoft Testing Platform というテストの実行の仕組みが含まれます。  
+.NET 10 SDK の `dotnet test` は、この仕組みを従来の実行方法 (VSTest) から使うとエラーにします。  
+`make test` は従来の実行方法で結果を集計するため、この仕組みを含まない公式パッケージの `xunit.v3.mtp-off` を使います。
+
+xUnit v3 のテスト プロジェクトは、実行ファイルとしてビルドします。そのため、`CalcLib.Tests.csproj` に `<OutputType>Exe</OutputType>` を指定しています。
 
 ## テストの実行
 

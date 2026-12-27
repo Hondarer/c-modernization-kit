@@ -80,19 +80,25 @@ dotnet test app/example.net/prod/test/ExampleLibTest/ExampleLibTest.csproj
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.*" />
-    <PackageReference Include="xunit" Version="2.*" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="2.*" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.*" />
+    <PackageReference Include="xunit.v3.mtp-off" Version="4.*" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.*" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../libsrc/ExampleLib/ExampleLib.csproj" />
   </ItemGroup>
 </Project>
 ```
+
+xUnit v3 のテスト プロジェクトは、実行ファイル (`<OutputType>Exe</OutputType>`) としてビルドします。
+
+`xunit.v3` ではなく `xunit.v3.mtp-off` を使います。  
+`xunit.v3` に含まれる Microsoft Testing Platform は、.NET 10 SDK の `dotnet test` の従来の実行方法 (VSTest) では使えず、エラーになります。`xunit.v3.mtp-off` は、この仕組みを含まない公式のパッケージです。
 
 ### 関連ドキュメント
 

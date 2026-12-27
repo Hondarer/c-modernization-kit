@@ -1,0 +1,305 @@
+# 取り込んだ外部の部品の一覧。
+#
+# 部品を差し替えたら、この一覧も直す。項目の意味と更新の手順は docs/external-components.md を参照。
+# GitHub Actions の部品は Dependabot が扱うため、ここには書かない。
+
+# 長期サポート版の 3.5 系だけを採用するため、ほかの系列は調べない。
+[[component]]
+name = "OpenSSL"
+version = "3.5.10"
+source = "https://github.com/openssl/openssl/releases"
+modified = ""
+used_by = ["app/cplat", "app/porter"]
+advisories = ["osv", "openssl"]
+
+[component.latest]
+kind = "git-tag"
+repository = "https://github.com/openssl/openssl"
+pattern = '^openssl-(3\.5\.\d+)$'
+
+[[component.files]]
+path = "app/openssl/packages/openssl-3.5.10.tar.gz"
+sha256 = "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03"
+
+[[component.known]]
+ids = ["CVE-2026-95690"]
+version = "3.5.10"
+status = "waiting"
+reason = "DTLS の受信で、大きなメモリを確保させられる。3.5.11 で直る。"
+checked = "2026-12-27"
+
+[[component.known]]
+ids = ["CVE-2026-120664"]
+version = "3.5.10"
+status = "not-affected"
+reason = "証明書の検証の誤りをすべて受け入れる設定で起きる。この設定を使っていない。"
+checked = "2026-12-27"
+
+[[component]]
+name = "zlib"
+version = "1.4"
+source = "https://zlib.net/"
+modified = "app/zlib/patches/README.md"
+used_by = ["app/cplat"]
+advisories = ["osv"]
+
+[component.latest]
+kind = "git-tag"
+repository = "https://github.com/madler/zlib"
+pattern = '^v(\d+(?:\.\d+)+)$'
+
+[[component.files]]
+path = "app/zlib/packages/zlib-1.4.tar.gz"
+sha256 = "02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584"
+
+[[component]]
+name = "cJSON"
+version = "1.7.19"
+source = "https://github.com/DaveGamble/cJSON/releases"
+modified = "app/cjson/patches/README.md"
+used_by = ["app/cplat", "app/porter", "app/struct-meta"]
+advisories = ["osv"]
+
+[component.latest]
+kind = "git-tag"
+repository = "https://github.com/DaveGamble/cJSON"
+pattern = '^v(\d+\.\d+\.\d+)$'
+
+[[component.files]]
+path = "app/cjson/packages/cJSON-1.7.19.zip"
+sha256 = "83fb7750db0601dca735868b8fb1da1318da2d2a1331a9a7da923cb891d26ea9"
+
+[[component.known]]
+ids = [
+    "CVE-2026-29036",
+    "CVE-2026-67215",
+    "CVE-2026-67217",
+    "CVE-2026-87933",
+]
+version = "1.7.19"
+status = "not-affected"
+reason = "cJSON_Utils.c の関数を使う app がない。"
+checked = "2026-12-27"
+
+[[component.known]]
+ids = ["CVE-2026-67216"]
+version = "1.7.19"
+status = "not-affected"
+reason = "cJSON_Compare を使う app がない。"
+checked = "2026-12-27"
+
+[[component.known]]
+ids = ["CVE-2026-16554"]
+version = "1.7.19"
+status = "not-affected"
+reason = "32 ビット環境だけで起きる。対応する環境は 64 ビットだけ。"
+checked = "2026-12-27"
+
+[[component]]
+name = "Lua"
+version = "5.5.1"
+source = "https://www.lua.org/ftp/"
+modified = "app/lua/patches/README.md"
+used_by = []
+advisories = ["osv"]
+
+[component.latest]
+kind = "git-tag"
+repository = "https://github.com/lua/lua"
+pattern = '^v(\d+\.\d+\.\d+)$'
+
+[[component.files]]
+path = "app/lua/packages/lua-5.5.1.tar.gz"
+sha256 = "1c4b4068d67061f2a2231ad2b5422e77acea1487ea9890f6320af614f4373dce"
+
+[[component]]
+name = "SQLite"
+version = "3.55.0"
+source = "https://www.sqlite.org/download.html"
+modified = "app/sqlite/patches/README.md"
+used_by = []
+advisories = ["osv"]
+
+[component.latest]
+kind = "git-tag"
+repository = "https://github.com/sqlite/sqlite"
+pattern = '^version-(\d+\.\d+\.\d+)$'
+
+[[component.files]]
+path = "app/sqlite/packages/sqlite-amalgamation-3550000.zip"
+sha256 = "c3408626159420e3096ff78825648787eb92e3e1250ecbae1ea096cfeb1fd782"
+
+[[component.known]]
+ids = [
+    "CVE-2026-152923",
+    "CVE-2026-154739",
+    "CVE-2026-154740",
+    "CVE-2026-154741",
+    "CVE-2026-154742",
+]
+version = "3.55.0"
+status = "not-affected"
+reason = "全文検索 (FTS5) の問題。この機能を有効にしていない。"
+checked = "2026-12-27"
+
+# C と C++ のすべてのテストが使う。ビルド済みのライブラリを取り込むため、版を書いた行だけを照合する。
+[[component]]
+name = "GoogleTest"
+version = "1.17.0"
+source = "https://github.com/google/googletest/releases"
+modified = ""
+used_by = ["framework/testfw"]
+advisories = ["osv"]
+
+[component.latest]
+kind = "git-tag"
+repository = "https://github.com/google/googletest"
+pattern = '^v(\d+\.\d+\.\d+)$'
+
+[[component.files]]
+path = "framework/testfw/gtest/TARGET_GTEST_VERSION"
+contains = '1.17.0'
+
+[[component]]
+name = "cytoscape"
+version = "3.35.1"
+source = "https://www.npmjs.com/package/cytoscape"
+modified = ""
+used_by = ["framework/doxyfw"]
+advisories = ["osv"]
+
+[component.latest]
+kind = "npm"
+package = "cytoscape"
+
+[[component.files]]
+path = "framework/doxyfw/templates/cytoscape.min.js"
+sha256 = "01f8eb13651e2ab576d59b3757006707a916e460828707de37a34b40b7a0ff06"
+
+[[component]]
+name = "webcola"
+version = "3.4.0"
+source = "https://www.npmjs.com/package/webcola"
+modified = ""
+used_by = ["framework/doxyfw"]
+advisories = ["osv"]
+
+[component.latest]
+kind = "npm"
+package = "webcola"
+
+[[component.files]]
+path = "framework/doxyfw/templates/webcola.min.js"
+sha256 = "b45eba3fb02d22d9ea9a2bcad07ddbec8296f807f05e96f8c9d4abbc497f65c7"
+
+# SHA-256 は、独自の変更を加えた後のファイルの値。
+[[component]]
+name = "cytoscape-cola"
+version = "2.5.1"
+source = "https://www.npmjs.com/package/cytoscape-cola"
+modified = "framework/doxyfw/patches/README.md"
+used_by = ["framework/doxyfw"]
+advisories = ["osv"]
+
+[component.latest]
+kind = "npm"
+package = "cytoscape-cola"
+
+[[component.files]]
+path = "framework/doxyfw/templates/cytoscape-cola.js"
+sha256 = "7b6fc3aa16e47188b8bc18b12186a4e5d4b516e97482f75a1e3636a2c98fbe0a"
+
+# 取り込んだファイルは、1.0.2 の後のコミット 2e7344b99eb8d54606a09651e421f9192e897db0 の内容。
+# これより新しい正式版はない。
+[[component]]
+name = "LibDeflate"
+version = "1.0.2"
+source = "https://github.com/SafeteeWoW/LibDeflate/releases"
+modified = ""
+used_by = ["framework/docsfw"]
+advisories = ["osv"]
+
+[component.latest]
+kind = "git-tag"
+repository = "https://github.com/SafeteeWoW/LibDeflate"
+pattern = '^v?(\d+\.\d+\.\d+)(?:-release)?$'
+
+[[component.files]]
+path = "framework/docsfw/bin_internal/modules/LibDeflate/LibDeflate.lua"
+sha256 = "a96c9ca115fd406f71b09ecd019a9668f73973b24a12c1c6bf92a8cef4f34600"
+
+[[component]]
+name = "Microsoft.NET.Test.Sdk"
+version = "18.13.0"
+source = "https://www.nuget.org/packages/Microsoft.NET.Test.Sdk"
+modified = ""
+used_by = ["app/calc.net", "framework/testfw"]
+advisories = ["osv"]
+
+[component.latest]
+kind = "nuget"
+package = "Microsoft.NET.Test.Sdk"
+
+[[component.files]]
+path = "app/calc.net/test/src/CalcLib.Tests/CalcLib.Tests.csproj"
+contains = '<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />'
+
+[[component.files]]
+path = "framework/testfw/bin_test/test_dotnet_path_spaces.py"
+contains = '<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />'
+
+[[component]]
+name = "xunit.v3.mtp-off"
+version = "4.0.4"
+source = "https://www.nuget.org/packages/xunit.v3.mtp-off"
+modified = ""
+used_by = ["app/calc.net", "framework/testfw"]
+advisories = ["osv"]
+
+[component.latest]
+kind = "nuget"
+package = "xunit.v3.mtp-off"
+
+[[component.files]]
+path = "app/calc.net/test/src/CalcLib.Tests/CalcLib.Tests.csproj"
+contains = '<PackageReference Include="xunit.v3.mtp-off" Version="4.0.4" />'
+
+[[component.files]]
+path = "framework/testfw/bin_test/test_dotnet_path_spaces.py"
+contains = '<PackageReference Include="xunit.v3.mtp-off" Version="4.0.4" />'
+
+[[component]]
+name = "xunit.runner.visualstudio"
+version = "4.0.2"
+source = "https://www.nuget.org/packages/xunit.runner.visualstudio"
+modified = ""
+used_by = ["app/calc.net", "framework/testfw"]
+advisories = ["osv"]
+
+[component.latest]
+kind = "nuget"
+package = "xunit.runner.visualstudio"
+
+[[component.files]]
+path = "app/calc.net/test/src/CalcLib.Tests/CalcLib.Tests.csproj"
+contains = '<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">'
+
+[[component.files]]
+path = "framework/testfw/bin_test/test_dotnet_path_spaces.py"
+contains = '<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />'
+
+[[component]]
+name = "coverlet.collector"
+version = "10.1.1"
+source = "https://www.nuget.org/packages/coverlet.collector"
+modified = ""
+used_by = ["app/calc.net"]
+advisories = ["osv"]
+
+[component.latest]
+kind = "nuget"
+package = "coverlet.collector"
+
+[[component.files]]
+path = "app/calc.net/test/src/CalcLib.Tests/CalcLib.Tests.csproj"
+contains = '<PackageReference Include="coverlet.collector" Version="10.1.1">'

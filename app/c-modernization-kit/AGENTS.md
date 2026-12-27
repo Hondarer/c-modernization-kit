@@ -8,6 +8,7 @@
 
 - 対象の目的を確認する場合は [README.md](README.md)
 - CI を変更する場合は [GitHub Actions](docs/github-actions.md) の該当ジョブ
+- 取り込んだ外部の部品 (`packages/` の書庫、同梱したスクリプト、GoogleTest、NuGet の部品) を更新する場合は [取り込んだ外部の部品の管理](docs/external-components.md)
 - CI の失敗または警告を修正する場合は `fix-ci-warnings` スキル
 
 ## 注意点
