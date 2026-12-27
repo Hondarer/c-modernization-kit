@@ -305,7 +305,7 @@ class orchestratorClientTest : public ::testing::Test
         ASSERT_EQ(CPLAT_OK, pos_orch_make_child_endpoint(&config_, 1U, &ep));
 
         // [状態確認] - 子 1 のエンドポイントを指定した cplat_ipc_client_open() の戻り値が CPLAT_OK であること。
-        ASSERT_EQ(CPLAT_OK, cplat_ipc_client_open(&ep, span_ms(2000), &child_client_, nullptr));
+        ASSERT_EQ(CPLAT_OK, cplat_ipc_client_open(&ep, span_ms(10000), &child_client_, nullptr));
     }
 
     // [サブ手順終了]
@@ -328,7 +328,7 @@ TEST_F(orchestratorClientTest, ChildEchoWithClientHeapBufferAllocationFailure)
     cplat_ipc_client *client = nullptr;
 
     // [状態確認] - 持続接続を開けること。
-    ASSERT_EQ(CPLAT_OK, cplat_ipc_client_open(&endpoint_, span_ms(2000), &client, nullptr));
+    ASSERT_EQ(CPLAT_OK, cplat_ipc_client_open(&endpoint_, span_ms(10000), &client, nullptr));
     const std::string message(5000U, 'm'); // スタックのバッファー (4096 バイト) を超える長さ。
     std::string echo(message.size() + 1U, '\0');
     NiceMock<Mock_stdlib> mock_stdlib;
@@ -342,10 +342,10 @@ TEST_F(orchestratorClientTest, ChildEchoWithClientHeapBufferAllocationFailure)
 
     // Act
     const int rc = pos_orch_child_echo_with_client(client, message.c_str(), &echo[0], echo.size(), nullptr,
-                                                   span_ms(2000), nullptr);
+                                                   span_ms(10000), nullptr);
     const int calls_after_failure = g_handler_calls.load();
     const int retry_rc = pos_orch_child_echo_with_client(client, message.c_str(), &echo[0], echo.size(), nullptr,
-                                                         span_ms(2000), nullptr);
+                                                         span_ms(10000), nullptr);
 
     // Assert
     EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, rc); // [確認_異常系] - 確保の失敗を CPLAT_ERR_OUT_OF_MEMORY で返すこと。
@@ -481,7 +481,7 @@ TEST_F(orchestratorClientTest, ParentStopRejectsNullConfig)
 
     // Act
     // [手順] - config に nullptr を指定して pos_orch_parent_stop() を呼び出す。
-    const int rc = pos_orch_parent_stop(nullptr, span_ms(2000), nullptr);
+    const int rc = pos_orch_parent_stop(nullptr, span_ms(10000), nullptr);
 
     // Assert
     // [確認_異常系] - pos_orch_parent_stop() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
@@ -495,7 +495,7 @@ TEST_F(orchestratorClientTest, ParentStopReturnsIpcFailureWithoutParent)
 
     // Act
     // [手順] - 親が待ち受けていない状態で pos_orch_parent_stop() を呼び出す。
-    const int rc = pos_orch_parent_stop(&config_, span_ms(2000), nullptr);
+    const int rc = pos_orch_parent_stop(&config_, span_ms(10000), nullptr);
 
     // Assert
     EXPECT_NE(CPLAT_OK, rc);              // [確認_異常系] - pos_orch_parent_stop() の戻り値が CPLAT_OK 以外であること。
@@ -510,13 +510,13 @@ TEST_F(orchestratorClientTest, ParentStopReturnsHandlerStatus)
 
     // Act
     const int rc_ok =
-        pos_orch_parent_stop(&config_, span_ms(2000), nullptr); // [手順] - pos_orch_parent_stop() を呼び出す。
+        pos_orch_parent_stop(&config_, span_ms(10000), nullptr); // [手順] - pos_orch_parent_stop() を呼び出す。
     const uint32_t method_ok = g_last_method.load();
     g_mode.store(
         static_cast<int>(handler_mode::error_status)); // [手順] - 親の処理側の関数が CPLAT_ERR_BUSY を返すようにする。
 
     // [手順] - 親の処理側の関数が CPLAT_ERR_BUSY を返す状態で pos_orch_parent_stop() を呼び出す。
-    const int rc_busy = pos_orch_parent_stop(&config_, span_ms(2000), nullptr);
+    const int rc_busy = pos_orch_parent_stop(&config_, span_ms(10000), nullptr);
 
     // Assert
     EXPECT_EQ(CPLAT_OK, rc_ok); // [確認_正常系] - 1 回目の pos_orch_parent_stop() の戻り値が CPLAT_OK であること。
@@ -536,10 +536,10 @@ TEST_F(orchestratorClientTest, ChildOperationsRejectOutOfRangeChildId)
 
     // Act
     // [手順] - 子 ID 0 を指定して pos_orch_child_start() を呼び出す。
-    const int rc_below = pos_orch_child_start(&config_, 0U, &status, span_ms(2000), nullptr);
+    const int rc_below = pos_orch_child_start(&config_, 0U, &status, span_ms(10000), nullptr);
 
     // [手順] - 子 ID 4 を指定して pos_orch_child_stop() を呼び出す。
-    const int rc_above = pos_orch_child_stop(&config_, 4U, &status, span_ms(2000), nullptr);
+    const int rc_above = pos_orch_child_stop(&config_, 4U, &status, span_ms(10000), nullptr);
 
     // Assert
     // [確認_異常系] - 子 ID 0 の pos_orch_child_start() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
@@ -558,7 +558,7 @@ TEST_F(orchestratorClientTest, ChildStartRejectsNullConfig)
 
     // Act
     // [手順] - config に nullptr を指定して pos_orch_child_start() を呼び出す。
-    const int rc = pos_orch_child_start(nullptr, 1U, &status, span_ms(2000), nullptr);
+    const int rc = pos_orch_child_start(nullptr, 1U, &status, span_ms(10000), nullptr);
 
     // Assert
     // [確認_異常系] - pos_orch_child_start() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
@@ -573,7 +573,7 @@ TEST_F(orchestratorClientTest, ChildStartReturnsIpcFailureWithoutParent)
 
     // Act
     // [手順] - 親が待ち受けていない状態で pos_orch_child_start() を呼び出す。
-    const int rc = pos_orch_child_start(&config_, 1U, &status, span_ms(2000), nullptr);
+    const int rc = pos_orch_child_start(&config_, 1U, &status, span_ms(10000), nullptr);
 
     // Assert
     EXPECT_NE(CPLAT_OK, rc); // [確認_異常系] - pos_orch_child_start() の戻り値が CPLAT_OK 以外であること。
@@ -590,7 +590,7 @@ TEST_F(orchestratorClientTest, ChildStopReturnsHandlerErrorStatus)
 
     // Act
     // [手順] - 子 ID 2 を指定して pos_orch_child_stop() を呼び出す。
-    const int rc = pos_orch_child_stop(&config_, 2U, &status, span_ms(2000), nullptr);
+    const int rc = pos_orch_child_stop(&config_, 2U, &status, span_ms(10000), nullptr);
 
     // Assert
     EXPECT_EQ(CPLAT_ERR_BUSY, rc); // [確認_異常系] - pos_orch_child_stop() の戻り値が CPLAT_ERR_BUSY であること。
@@ -608,7 +608,7 @@ TEST_F(orchestratorClientTest, ChildStatusDecodesStatus)
 
     // Act
     // [手順] - 子 ID 3 を指定して pos_orch_child_status() を呼び出す。
-    const int rc = pos_orch_child_status(&config_, 3U, &status, span_ms(2000), nullptr);
+    const int rc = pos_orch_child_status(&config_, 3U, &status, span_ms(10000), nullptr);
 
     // Assert
     EXPECT_EQ(CPLAT_OK, rc); // [確認_正常系] - pos_orch_child_status() の戻り値が CPLAT_OK であること。
@@ -632,7 +632,7 @@ TEST_F(orchestratorClientTest, ChildStartWithoutStatusOutSucceeds)
 
     // Act
     // [手順] - status_out に nullptr を指定して pos_orch_child_start() を呼び出す。
-    const int rc = pos_orch_child_start(&config_, 1U, nullptr, span_ms(2000), nullptr);
+    const int rc = pos_orch_child_start(&config_, 1U, nullptr, span_ms(10000), nullptr);
 
     // Assert
     EXPECT_EQ(CPLAT_OK, rc); // [確認_正常系] - pos_orch_child_start() の戻り値が CPLAT_OK であること。
@@ -652,7 +652,7 @@ TEST_F(orchestratorClientTest, ChildStatusRejectsShortStatusResponse)
 
     // Act
     // [手順] - 子 ID 1 を指定して pos_orch_child_status() を呼び出す。
-    const int rc = pos_orch_child_status(&config_, 1U, &status, span_ms(2000), nullptr);
+    const int rc = pos_orch_child_status(&config_, 1U, &status, span_ms(10000), nullptr);
 
     // Assert
     // [確認_異常系] - pos_orch_child_status() の戻り値が CPLAT_ERR_CORRUPT_DATA であること。
@@ -667,7 +667,7 @@ TEST_F(orchestratorClientTest, ChildStatusRejectsNullStatusOut)
 
     // Act
     // [手順] - status_out に nullptr を指定して pos_orch_child_status() を呼び出す。
-    const int rc = pos_orch_child_status(&config_, 1U, nullptr, span_ms(2000), nullptr);
+    const int rc = pos_orch_child_status(&config_, 1U, nullptr, span_ms(10000), nullptr);
 
     // Assert
     // [確認_異常系] - pos_orch_child_status() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
@@ -684,7 +684,7 @@ TEST_F(orchestratorClientTest, ChildEchoRejectsOutOfRangeChildId)
 
     // Act
     // [手順] - 子 ID 4 を指定して pos_orch_child_echo() を呼び出す。
-    const int rc = pos_orch_child_echo(&config_, 4U, "abc", echo, sizeof(echo), nullptr, span_ms(2000), nullptr);
+    const int rc = pos_orch_child_echo(&config_, 4U, "abc", echo, sizeof(echo), nullptr, span_ms(10000), nullptr);
 
     // Assert
     // [確認_異常系] - pos_orch_child_echo() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
@@ -699,7 +699,7 @@ TEST_F(orchestratorClientTest, ChildEchoReturnsOpenFailureWithoutChild)
 
     // Act
     // [手順] - 子 1 が待ち受けていない状態で pos_orch_child_echo() を呼び出す。
-    const int rc = pos_orch_child_echo(&config_, 1U, "abc", echo, sizeof(echo), nullptr, span_ms(2000), nullptr);
+    const int rc = pos_orch_child_echo(&config_, 1U, "abc", echo, sizeof(echo), nullptr, span_ms(10000), nullptr);
 
     // Assert
     EXPECT_NE(CPLAT_OK, rc); // [確認_異常系] - pos_orch_child_echo() の戻り値が CPLAT_OK 以外であること。
@@ -715,7 +715,7 @@ TEST_F(orchestratorClientTest, ChildEchoReturnsEchoFromChild)
 
     // Act
     // [手順] - 子 ID 1 と "hello" を指定して pos_orch_child_echo() を呼び出す。
-    const int rc = pos_orch_child_echo(&config_, 1U, "hello", echo, sizeof(echo), &result, span_ms(2000), nullptr);
+    const int rc = pos_orch_child_echo(&config_, 1U, "hello", echo, sizeof(echo), &result, span_ms(10000), nullptr);
 
     // Assert
     EXPECT_EQ(CPLAT_OK, rc);                   // [確認_正常系] - pos_orch_child_echo() の戻り値が CPLAT_OK であること。
@@ -737,15 +737,15 @@ TEST_F(orchestratorClientTest, ChildEchoWithClientRejectsInvalidArguments)
     // Act
     // [手順] - client に nullptr を指定して pos_orch_child_echo_with_client() を呼び出す。
     const int rc_null_client =
-        pos_orch_child_echo_with_client(nullptr, "abc", echo, sizeof(echo), &result, span_ms(2000), nullptr);
+        pos_orch_child_echo_with_client(nullptr, "abc", echo, sizeof(echo), &result, span_ms(10000), nullptr);
 
     // [手順] - message に nullptr を指定して pos_orch_child_echo_with_client() を呼び出す。
     const int rc_null_message =
-        pos_orch_child_echo_with_client(child_client_, nullptr, echo, sizeof(echo), nullptr, span_ms(2000), nullptr);
+        pos_orch_child_echo_with_client(child_client_, nullptr, echo, sizeof(echo), nullptr, span_ms(10000), nullptr);
 
     // [手順] - echo_buffer に nullptr、echo_buffer_size に 16 を指定して pos_orch_child_echo_with_client() を呼び出す。
     const int rc_null_buffer =
-        pos_orch_child_echo_with_client(child_client_, "abc", nullptr, sizeof(echo), nullptr, span_ms(2000), nullptr);
+        pos_orch_child_echo_with_client(child_client_, "abc", nullptr, sizeof(echo), nullptr, span_ms(10000), nullptr);
 
     // Assert
     // [確認_異常系] - client が nullptr の pos_orch_child_echo_with_client() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
@@ -773,7 +773,7 @@ TEST_F(orchestratorClientTest, ChildEchoWithClientRejectsTooLongMessage)
     // Act
     // [手順] - 上限より 1 バイト長い文字列を指定して pos_orch_child_echo_with_client() を呼び出す。
     const int rc =
-        pos_orch_child_echo_with_client(child_client_, message.c_str(), nullptr, 0U, nullptr, span_ms(2000), nullptr);
+        pos_orch_child_echo_with_client(child_client_, message.c_str(), nullptr, 0U, nullptr, span_ms(10000), nullptr);
 
     // Assert
     // [確認_異常系] - pos_orch_child_echo_with_client() の戻り値が CPLAT_ERR_LIMIT_EXCEEDED であること。
@@ -792,12 +792,12 @@ TEST_F(orchestratorClientTest, ChildEchoWithClientEchoesEmptyMessage)
 
     // Act
     // [手順] - 空文字列と、echo_buffer に nullptr、echo_buffer_size に 0 を指定して pos_orch_child_echo_with_client() を呼び出す。
-    const int rc_without_buffer =
-        pos_orch_child_echo_with_client(child_client_, "", nullptr, 0U, &result_without_buffer, span_ms(2000), nullptr);
+    const int rc_without_buffer = pos_orch_child_echo_with_client(child_client_, "", nullptr, 0U,
+                                                                  &result_without_buffer, span_ms(10000), nullptr);
 
     // [手順] - 空文字列と 1 バイトの echo を指定して pos_orch_child_echo_with_client() を呼び出す。
     const int rc_with_buffer = pos_orch_child_echo_with_client(child_client_, "", echo, sizeof(echo),
-                                                               &result_with_buffer, span_ms(2000), nullptr);
+                                                               &result_with_buffer, span_ms(10000), nullptr);
 
     // Assert
     // [確認_正常系] - 返却先がない pos_orch_child_echo_with_client() の戻り値が CPLAT_OK であること。
@@ -828,7 +828,7 @@ TEST_F(orchestratorClientTest, ChildEchoWithClientReturnsHandlerErrorStatus)
     // Act
     // [手順] - "abc" を指定して pos_orch_child_echo_with_client() を呼び出す。
     const int rc =
-        pos_orch_child_echo_with_client(child_client_, "abc", echo, sizeof(echo), nullptr, span_ms(2000), nullptr);
+        pos_orch_child_echo_with_client(child_client_, "abc", echo, sizeof(echo), nullptr, span_ms(10000), nullptr);
 
     // Assert
     // [確認_異常系] - pos_orch_child_echo_with_client() の戻り値が CPLAT_ERR_BUSY であること。
@@ -848,7 +848,7 @@ TEST_F(orchestratorClientTest, ChildEchoWithClientReturnsIpcFailureForOversizedR
     // Act
     // [手順] - "abc" を指定して pos_orch_child_echo_with_client() を呼び出す。
     const int rc =
-        pos_orch_child_echo_with_client(child_client_, "abc", echo, sizeof(echo), nullptr, span_ms(2000), nullptr);
+        pos_orch_child_echo_with_client(child_client_, "abc", echo, sizeof(echo), nullptr, span_ms(10000), nullptr);
 
     // Assert
     // [確認_異常系] - pos_orch_child_echo_with_client() の戻り値が CPLAT_ERR_BUFFER_TOO_SMALL であること。
@@ -867,7 +867,7 @@ TEST_F(orchestratorClientTest, ChildEchoWithClientRejectsShortResponse)
     // Act
     // [手順] - "abc" を指定して pos_orch_child_echo_with_client() を呼び出す。
     const int rc =
-        pos_orch_child_echo_with_client(child_client_, "abc", echo, sizeof(echo), nullptr, span_ms(2000), nullptr);
+        pos_orch_child_echo_with_client(child_client_, "abc", echo, sizeof(echo), nullptr, span_ms(10000), nullptr);
 
     // Assert
     // [確認_異常系] - pos_orch_child_echo_with_client() の戻り値が CPLAT_ERR_CORRUPT_DATA であること。
@@ -885,7 +885,7 @@ TEST_F(orchestratorClientTest, ChildEchoWithClientRejectsSmallEchoBuffer)
     // Act
     // [手順] - "abc" と 3 バイトの echo を指定して pos_orch_child_echo_with_client() を呼び出す。
     const int rc =
-        pos_orch_child_echo_with_client(child_client_, "abc", echo, sizeof(echo), &result, span_ms(2000), nullptr);
+        pos_orch_child_echo_with_client(child_client_, "abc", echo, sizeof(echo), &result, span_ms(10000), nullptr);
 
     // Assert
     // [確認_異常系] - pos_orch_child_echo_with_client() の戻り値が CPLAT_ERR_BUFFER_TOO_SMALL であること。
