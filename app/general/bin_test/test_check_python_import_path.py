@@ -88,8 +88,6 @@ class CheckPythonImportPathTest(unittest.TestCase):
         path.write_text("import helper\n", encoding="utf-8")
         broken = subprocess.run(command, cwd=str(self.root.parent), env=environment,
                                 capture_output=True, text=True, encoding="utf-8", check=False)
-        if sys.version_info < (3, 11):
-            self.skipTest("PYTHONSAFEPATH は Python 3.11 以降で有効です。")
         self.assertIn("ModuleNotFoundError", broken.stderr)
 
         path.write_text(f"import os\nimport sys\n{INSERT}\nimport helper\n", encoding="utf-8")

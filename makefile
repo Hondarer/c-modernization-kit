@@ -39,6 +39,9 @@ ifeq ($(OS),Windows_NT)
     endif
 endif
 
+# Python の版の確認。SHELL の既定値を見るため、SHELL への代入より前に置く。
+include $(call _makefw_escape_path,$(MAKEFW_HOME)/makefiles/_python_check.mk)
+
 # "#!/bin/bash" のスクリプトを "$(SHELL)" で起動すると shebang は使われない。
 # make の既定は /bin/sh なので、ここで bash を指定する。
 # Windows 判定は上書き前の既定値を見るため、この代入より前に置く。
