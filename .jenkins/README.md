@@ -325,8 +325,8 @@ Table: ci.yml のジョブ・ステップと .jenkins/ スクリプトの対応�
 
 `build-and-test-windows` および `deploy-pages` (GitHub Pages デプロイ) に対応する Jenkins スクリプトは存在しません。  
 ただし `pages/index.html` の一覧構成は GitHub Actions の Pages 出力とそろえており、warn ZIP がある場合だけ専用セクションを表示します。  
-GitHub Pages は artifact 上限 1 GB のため、未圧縮の `docx` ディレクトリを Pages artifact から外します。  
-Jenkins の HTML Publisher にはこの上限がないため、`pages/{lang}/docx` は残します。
+GitHub Pages は artifact 上限 1 GB のため、英語版の文書 (`en`、`en-details`)、日本語の詳細版の Word 文書 (`ja-details/docx`)、Doxygen の `.map` と `.md5` を配置しません。  
+Jenkins の HTML Publisher にはこの上限がないため、すべて `pages/` に残します。入口のページの表は、存在する文書だけを示します。
 
 ## 関連ドキュメント
 

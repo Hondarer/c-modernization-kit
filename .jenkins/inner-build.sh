@@ -152,18 +152,22 @@ INDEX_TOP
             echo '  </table>'
         fi
 
-        # Markdown ドキュメント
+        # Markdown ドキュメント (存在するものを列挙)
         if find /workspace/pages -maxdepth 2 -name html -type d | grep -q .; then
-            cat <<'LANG_TABLE'
-  <h2>Markdown ドキュメント</h2>
-  <table>
-    <tr><th>言語</th><th>種別</th><th>リンク</th></tr>
-    <tr><td>日本語</td><td>通常版</td><td><a href="ja/html/index.html">日本語ドキュメント</a></td></tr>
-    <tr><td>English</td><td>Standard</td><td><a href="en/html/index.html">English Documentation</a></td></tr>
-    <tr><td>日本語</td><td>詳細版</td><td><a href="ja-details/html/index.html">日本語ドキュメント (詳細)</a></td></tr>
-    <tr><td>English</td><td>Details</td><td><a href="en-details/html/index.html">English Documentation (Details)</a></td></tr>
-  </table>
-LANG_TABLE
+            echo '  <h2>Markdown ドキュメント</h2>'
+            echo '  <table>'
+            echo '    <tr><th>言語</th><th>種別</th><th>リンク</th></tr>'
+            while IFS='|' read -r dir lang kind title; do
+                if [ -d "/workspace/pages/${dir}/html" ]; then
+                    echo "    <tr><td>${lang}</td><td>${kind}</td><td><a href=\"${dir}/html/index.html\">${title}</a></td></tr>"
+                fi
+            done <<'LANG_ROWS'
+ja|日本語|通常版|日本語ドキュメント
+en|English|Standard|English Documentation
+ja-details|日本語|詳細版|日本語ドキュメント (詳細)
+en-details|English|Details|English Documentation (Details)
+LANG_ROWS
+            echo '  </table>'
         fi
 
     fi

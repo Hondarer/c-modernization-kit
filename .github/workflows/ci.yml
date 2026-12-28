@@ -143,13 +143,11 @@ jobs:
 
       - name: Build
         env:
-          # linux-build-and-test.yml の Build ステップより大きい予算にする。
-          # ランナーは 4 論理 CPU、メモリ 16 GB で、予算 8 ではビルドの時間帯の CPU 使用率の平均が 80% 未満、
-          # 空きメモリの最小が 2 GB 以上、C1060 (コンパイラのヒープ不足) が 0 回だった。
-          # このため 12 にしてコンパイルの予算を 4 から 6 に増やす (単独の make では -j5、/MP は 1)。
-          # 予算 12 でもジョブは上限の 360 分に収まり、C1060 は 0 回である。
+          # ランナーは 4 論理 CPU、メモリ 16 GB で、linux-build-and-test.yml の Build ステップと同じく、
+          # 論理 CPU を使い切る値にする (単独の make では -j4、/MP は 1)。
+          # 大きくすると、CPU を取り合うだけでなく、空きメモリの最小値が 1 GB 前後まで減る。
           # see: framework/makefw/docs/build-configurations.md (並列ビルド)
-          MAKEFW_CPU_BUDGET: "12"
+          MAKEFW_CPU_BUDGET: "8"
           # ワークスペース内の app はすべて既定の RelWithDebInfo / shared (md) でリンクするため、
           # testfw も md のみをビルドし、未使用の mdd / mt / mtd のビルドを省く。
           TESTFW_WINDOWS_VARIANTS: "md"
@@ -297,7 +295,7 @@ jobs:
       - name: Build
         env:
           # 予算の根拠は windows-base ジョブの Build ステップと同じ。
-          MAKEFW_CPU_BUDGET: "12"
+          MAKEFW_CPU_BUDGET: "8"
           TESTFW_WINDOWS_VARIANTS: "md"
         run: |
           set -o pipefail
@@ -423,7 +421,7 @@ jobs:
       - name: Build
         env:
           # 予算の根拠は windows-base ジョブの Build ステップと同じ。
-          MAKEFW_CPU_BUDGET: "12"
+          MAKEFW_CPU_BUDGET: "8"
           TESTFW_WINDOWS_VARIANTS: "md"
         run: |
           set -o pipefail
@@ -566,7 +564,7 @@ jobs:
       - name: Build
         env:
           # 予算の根拠は windows-base ジョブの Build ステップと同じ。
-          MAKEFW_CPU_BUDGET: "12"
+          MAKEFW_CPU_BUDGET: "8"
           TESTFW_WINDOWS_VARIANTS: "md"
           PORTER_OTHERS_APPS: ${{ steps.classify.outputs.porter-others-apps }}
         run: |
@@ -1167,12 +1165,28 @@ jobs:
           merge-multiple: true
           path: test-results/windows
 
-      - name: Download documentation
+      # GitHub Pages の artifact には 1 GB の上限があるため、英語版 (documentation-en) は配置しない。
+      # 外した文書は、run artifact からダウンロードできる。
+      # see: https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits
+      - name: Download Japanese documentation
         uses: actions/download-artifact@v8
         with:
-          pattern: documentation-*
-          merge-multiple: true
+          name: documentation-ja
           path: pages
+
+      - name: Download Doxygen documentation
+        uses: actions/download-artifact@v8
+        with:
+          name: documentation-doxygen
+          path: pages
+
+      # 日本語の詳細版の Word 文書と、HTML から使われていない Doxygen の中間ファイルも配置しない。
+      - name: Remove documents not published to Pages
+        run: |
+          rm -rf pages/ja-details/docx
+          if [ -d pages/doxygen ]; then
+            find pages/doxygen -type f \( -name '*.map' -o -name '*.md5' \) -delete
+          fi
 
       - name: Download Linux OL8 logs
         uses: actions/download-artifact@v8
@@ -1356,24 +1370,29 @@ jobs:
               echo '  </table>'
             fi
 
-            # Markdown ドキュメント
+            # Markdown ドキュメント (存在するものを列挙)
             if find ./pages -maxdepth 2 -name html -type d | grep -q .; then
-              cat <<'LANG_TABLE'
-            <h2>Markdown ドキュメント</h2>
-            <table>
-              <tr><th>言語</th><th>種別</th><th>リンク</th></tr>
-              <tr><td>日本語</td><td>通常版</td><td><a href="ja/html/index.html">日本語ドキュメント</a></td></tr>
-              <tr><td>English</td><td>Standard</td><td><a href="en/html/index.html">English Documentation</a></td></tr>
-              <tr><td>日本語</td><td>詳細版</td><td><a href="ja-details/html/index.html">日本語ドキュメント (詳細)</a></td></tr>
-              <tr><td>English</td><td>Details</td><td><a href="en-details/html/index.html">English Documentation (Details)</a></td></tr>
-            </table>
-          LANG_TABLE
+              echo '  <h2>Markdown ドキュメント</h2>'
+              echo '  <table>'
+              echo '    <tr><th>言語</th><th>種別</th><th>リンク</th></tr>'
+              while IFS='|' read -r dir lang kind title; do
+                if [ -d "./pages/${dir}/html" ]; then
+                  echo "    <tr><td>${lang}</td><td>${kind}</td><td><a href=\"${dir}/html/index.html\">${title}</a></td></tr>"
+                fi
+              done <<'LANG_ROWS'
+          ja|日本語|通常版|日本語ドキュメント
+          en|English|Standard|English Documentation
+          ja-details|日本語|詳細版|日本語ドキュメント (詳細)
+          en-details|English|Details|English Documentation (Details)
+          LANG_ROWS
+              echo '  </table>'
             fi
 
             # HTML と DOCX の一式は run artifact として保存しているため、その導線を示す
             cat <<RUN_ARTIFACTS
             <h2>ドキュメントのダウンロード</h2>
             <p>HTML と DOCX の一式は、このページを生成した GitHub Actions の実行に、コミット固有のアーティファクトとして保存しています。</p>
+            <p>英語版の HTML と Word 文書、日本語の詳細版の Word 文書は、Pages に置いていません。次の実行のアーティファクトからダウンロードできます (保存期間は 90 日)。</p>
             <table>
               <tr><th>取得先</th><th>リンク</th></tr>
               <tr><td>この実行のアーティファクト一覧</td><td><a href="https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}">${GITHUB_REPOSITORY} の実行 ${GITHUB_RUN_ID}</a></td></tr>
@@ -1414,8 +1433,7 @@ jobs:
 
       - name: Report Pages payload size
         run: |
-          # GitHub Pages の artifact 上限は 1 GB。
-          # HTML と DOCX の zip を Pages に含めない構成で上限内に収める。
+          # 展開した後の大きさの内訳。上限と比べる値 (圧縮後) は「Check Pages artifact size」で調べる。
           # du は引数が重なると 2 回目以降を集計しないため、階層ごとに分けて実行する。
           echo "=== Pages payload size ==="
           du -sh pages
@@ -1423,9 +1441,42 @@ jobs:
           du -sh pages/artifacts/* || true
 
       - name: Upload Pages artifact
+        id: pages_artifact
         uses: actions/upload-pages-artifact@v5
         with:
           path: ./pages
+
+      # deploy-pages は、保存された artifact の大きさを上限と比べる。同じ値を調べ、80% を超えたら警告する。
+      # 取得に失敗した場合も、配置は続ける。
+      # see: https://github.com/actions/deploy-pages/blob/main/src/internal/deployment.js
+      - name: Check Pages artifact size
+        uses: actions/github-script@v9
+        env:
+          ARTIFACT_ID: ${{ steps.pages_artifact.outputs.artifact_id }}
+        with:
+          script: |
+            const limit = 1024 * 1024 * 1024;
+            const megabytes = (bytes) => `${Math.round(bytes / 1e6).toLocaleString('en-US')} MB`;
+            try {
+              const response = await github.rest.actions.getArtifact({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                artifact_id: Number(process.env.ARTIFACT_ID),
+              });
+              const size = response.data.size_in_bytes;
+              if (!Number.isFinite(size)) {
+                throw new Error('size_in_bytes がありません');
+              }
+              const percent = Math.round((size / limit) * 100);
+              await core.summary
+                .addRaw(`Pages の成果物: ${megabytes(size)} / 上限 ${megabytes(limit)} (${percent}%)`, true)
+                .write();
+              if (size > limit * 0.8) {
+                core.warning(`Pages の成果物が上限の 80% を超えました: ${megabytes(size)} / ${megabytes(limit)} (${percent}%)。置く文書を見直してください。`);
+              }
+            } catch (error) {
+              core.warning(`Pages の成果物の大きさを取得できませんでした: ${error.message}`);
+            }
 
       # アップロード直後は、Actions の API の artifact の一覧に github-pages がまだ現れず、
       # deploy-pages が "No artifacts named github-pages" で失敗することがある。

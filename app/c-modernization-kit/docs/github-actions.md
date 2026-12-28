@@ -440,8 +440,9 @@ Windows の 5 つのジョブ (`windows-base`、`windows-cplat-lib`、`windows-c
 
 4. **GitHub Pages へのデプロイ**
     - 閲覧用の HTML を `pages/` に保持
+    - 英語版の文書、日本語の詳細版の DOCX、Doxygen の中間ファイルを除外
     - `pages/` の総量と内訳を実行ログに記録
-    - 統合した `pages/` を GitHub Pages artifact として公開
+    - 統合した `pages/` を GitHub Pages artifact として保存し、大きさをジョブの概要に記録して公開
 
 Pages に配置する対象と容量の考え方は、[Pages の配置対象](#pages-の配置対象) と [Pages の容量](#pages-の容量) を参照してください。
 
@@ -462,6 +463,31 @@ flowchart LR
 ```
 
 Figure: アーティファクト ストレージの役割
+
+## ビルドの並列度
+
+Linux と Windows の Build とテストのステップは、`MAKEFW_CPU_BUDGET` に 8 を指定します。論理 CPU が 4 個のランナーでは、`make -j4` になり、論理 CPU を使い切る値です。
+
+Windows では、値を大きくすると、CPU を取り合うだけでなく空きメモリが減ります。12 (`make -j5`) のとき、9 回の実行での空きメモリの最小値は 687 MB でした。  
+予算と並列度の関係は [並列ビルド](../../../framework/makefw/docs/build-configurations.md#並列ビルド) を参照してください。
+
+## 失敗したジョブの再実行
+
+ランナーとの通信が切れてジョブが失敗した場合は、失敗したジョブだけをやり直します。
+
+- **見分け方**: 失敗したジョブの注釈に、`The hosted runner lost communication with the server.` があります。`gh run view <実行の番号>` でも表示されます。
+- **再実行**: 次のコマンドで、失敗したジョブと、それを待つ後段のジョブだけをやり直します。
+
+    ```bash
+    gh run rerun <実行の番号> --failed
+    ```
+
+- **期限**: 実行から 1 日以内です。ジョブの間で受け渡すビルドの成果物が 1 日で消えるためです。過ぎた場合は、`--failed` を付けずに全体をやり直します。
+- **再実行しない場合**: 注釈がない失敗は、テストやビルドの失敗として原因を調べます。
+- **`deploy-pages` のジョブの失敗**: Pages の成果物が重複して失敗することがあるため、全体をやり直します。
+
+サブモジュールの取得の警告 (`Connection timed out after 300xxx milliseconds`) は、`actions/checkout` が自動で再試行します。ジョブが成功していれば、対処は不要です。  
+この問題でジョブが失敗した場合か、3 回続けて CI に警告が出た場合に、残課題として起票します。
 
 ## GitHub Pages デプロイ
 
@@ -507,9 +533,8 @@ https://<username>.github.io/<repository>/
 +-- doxygen/                          # Doxygen 生成 HTML
 |   +-- index.html
 +-- ja/html/                          # Markdown ドキュメント ja (閲覧用)
-+-- en/html/                          # Markdown ドキュメント en (閲覧用)
++-- ja/docx/                          # Markdown ドキュメント ja の DOCX
 +-- ja-details/html/                  # Markdown ドキュメント ja-details (閲覧用)
-+-- en-details/html/                  # Markdown ドキュメント en-details (閲覧用)
 +-- artifacts/
 |   +-- linux-ol8-test-results.zip    # Linux OL8 テスト結果 + make test ログ (固定 URL)
 |   +-- linux-ol9-test-results.zip    # Linux OL9 テスト結果 + make test ログ (固定 URL)
@@ -539,13 +564,18 @@ Table: 成果物の区分と GitHub Pages への配置有無および取得先
 
 | 区分 | Pages | 取得先 |
 |------|-------|--------|
-| 閲覧用 HTML (`doxygen`、`<言語><詳細度>/html`) | 配置する | Pages 上で閲覧 |
-| 個別の DOCX (`<言語><詳細度>/docx`) | 配置する | 各 HTML ページの Word アイコン |
+| 日本語の閲覧用 HTML (`ja/html`、`ja-details/html`) | 配置する | Pages 上で閲覧 |
+| 日本語の通常版の個別の DOCX (`ja/docx`) | 配置する | 各 HTML ページの Word アイコン |
+| 日本語の詳細版の個別の DOCX (`ja-details/docx`) | 配置しない | コミット固有の run artifact |
+| 英語版の HTML と DOCX (`en`、`en-details`) | 配置しない | コミット固有の run artifact |
+| Doxygen の HTML (`doxygen`) | 配置する | Pages 上で閲覧 |
+| Doxygen の `.map` と `.md5` (HTML から使われない中間ファイル) | 配置しない | `documentation-doxygen` artifact |
 | HTML と DOCX の一式をまとめた zip | 配置しない | コミット固有の run artifact |
 | テスト結果とビルド ログの zip | 配置する | Pages から固定 URL で取得 |
 | `.warn` アーカイブ | 配置する (内容がある場合) | Pages から固定 URL で取得 |
 
-各 HTML ページのヘッダーには Word アイコンを表示し、同名の DOCX へ `../docx/<名前>.docx` でリンクします。リンク先は Pages 上に必要です。  
+通常版の HTML ページのヘッダーには Word アイコンを表示し、同名の DOCX へ `../docx/<名前>.docx` でリンクします。  
+アイコンは、リンク先のファイルがあることを確かめてから表示するため、DOCX を配置しない詳細版のページには出ません。  
 一式をまとめた zip は閲覧に使用せず、run artifact に同じ内容が存在します。エントリ ページには「ドキュメントのダウンロード」として、生成元 workflow run へのリンクを掲載します。
 
 `Stage language-split documentation` ステップは、各言語の `html` と `docx` を同じ階層で中継します。
@@ -554,19 +584,27 @@ Table: 成果物の区分と GitHub Pages への配置有無および取得先
 
 GitHub Pages の artifact 上限は 1 GB です。`deploy-pages` は `github-pages` という名前の artifact を 1 つだけ公開するため、分割はできません。上限内に収めるのは構成の要件です。
 
-容量に影響する要因は、次の 2 つです。いずれも閲覧に使用しない成果物を配置しない方針に基づきます。
+容量を抑えるため、次の 3 つを守ります。
 
 **閲覧に使用しないアーカイブを配置しない**
 
 zip はすでに圧縮済みであり、Pages artifact の tar.gz ではこれ以上圧縮されません。閲覧用ディレクトリと同じ内容の zip を併置すると、そのまま二重の容量になります。個別の DOCX は各ページから参照するため配置しますが、一式をまとめた zip は配置しません。
 
-**発行先に生成の中間ファイルを残さない**
+**すべての版の文書を配置しない**
 
+配置する文書は、日本語の HTML、日本語の通常版の DOCX、Doxygen の HTML に限ります。英語版の文書と、日本語の詳細版の DOCX は CI で作りますが、run artifact だけに保存します (保存期間は 90 日)。
+
+**生成の中間ファイルを配置しない**
+
+Doxygen が図ごとに作る `.map` と `.md5` は、HTML から使われないため、配置の前に削除します。  
 docsfw は DOCX 用の画像を発行先の外へ集約します。詳細は [図キャッシュ](../../../framework/docsfw/docs/diagram-cache.md) を参照してください。HTML では図をインライン SVG として埋め込むため、画像ファイルは閲覧に不要です。
 
-`Report Pages payload size` ステップが、実行ごとに `pages/` の総量と内訳を記録します。上限に近づいた場合はこのログで内訳を確認します。
+`Check Pages artifact size` ステップが、保存された artifact の圧縮後の大きさを、ジョブの概要 (Step Summary) に記録します。`deploy-pages` が上限と比べる値と同じものです。  
+上限の 80% を超えると警告の注釈を出し、配置は続けます。大きさを取得できない場合も、警告を出して配置を続けます。
 
-Pages の `index.html` は、ドキュメントへのリンク、生成元 workflow run へのリンク、「テスト結果とビルド ログ」の一覧を掲載します。  
+`Report Pages payload size` ステップは、展開した後の `pages/` の総量と内訳をログに記録します。上限に近づいた場合は、このログで内訳を確認します。
+
+Pages の `index.html` は、配置したドキュメントへのリンク、生成元 workflow run へのリンク、「テスト結果とビルド ログ」の一覧を掲載します。  
 これらとは別に、存在する場合のみ「ビルド・ドキュメント警告詳細」として `.warn` アーカイブを表示します。  
 `docs-warns.zip` には `docs.warn` と `app/**/doxy*.warn` がまとめて格納されます。
 
@@ -644,15 +682,15 @@ Linux のジョブの例です。Windows も同じ構成で、名前は `windows
 
 `documentation-en` と `documentation-doxygen` も同じ手順でアップロードします。  
 言語と doxygen で分けているのは、HTML、DOCX、それらの zip を 1 つの `documentation` artifact にまとめると GitHub Pages の 1 GB 上限を超えたためです。  
-HTML と DOCX の zip を Pages の配置対象から除外した現在、合計は 1 GB を下回りますが、生成結果を言語単位で確認できるため分割を維持しています。
+`deploy-pages` は `documentation-ja` と `documentation-doxygen` だけを取得します。`documentation-en` は Pages に配置しません。
 
 含まれるファイル:
 
-- `documentation-ja` - `pages/ja/html`、`pages/ja-details/html`
-- `documentation-en` - `pages/en/html`、`pages/en-details/html`
+- `documentation-ja` - `pages/ja` と `pages/ja-details` の `html` と `docx`
+- `documentation-en` - `pages/en` と `pages/en-details` の `html` と `docx`
 - `documentation-doxygen` - `pages/doxygen`、存在する場合は `pages/artifacts/docs-warns.zip`
 
-Pages で閲覧しない DOCX は中継せず、コミット固有の run artifact だけで配布します。
+日本語の詳細版の DOCX も `documentation-ja` に含まれます。Pages には配置しないため、`deploy-pages` が取得した後に削除します。
 
 #### ビルド警告
 
