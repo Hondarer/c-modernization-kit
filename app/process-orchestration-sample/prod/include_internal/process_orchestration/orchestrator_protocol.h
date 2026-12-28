@@ -31,7 +31,7 @@
 
 /** @brief 各バイナリ ペイロードの固定サイズ [byte]。 */
 #define POS_ORCH_CHILD_ID_PAYLOAD_SIZE 4U
-#define POS_ORCH_STATUS_PAYLOAD_SIZE   24U
+#define POS_ORCH_STATUS_PAYLOAD_SIZE   28U
 #define POS_ORCH_IDENTITY_PAYLOAD_SIZE 8U
 
 #ifdef __cplusplus

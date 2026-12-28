@@ -72,6 +72,23 @@ void setup_tracer_defaults(NiceMock<Mock_cplat> &mock_cplat, cplat_tracer *trace
     ON_CALL(mock_cplat, cplat_tracer_writef_at(_, _, _, _)).WillByDefault(Return(CPLAT_OK));
 }
 
+cplat_process_exit_status make_exit_status(cplat_process_exit_kind kind, int exit_code, uint32_t abnormal_code)
+{
+    cplat_process_exit_status status;
+
+    status.kind = kind;
+    status.exit_code = exit_code;
+    status.abnormal_code = abnormal_code;
+
+    return status;
+}
+
+// 昇格が不要な場合に cplat_elevated_process_run_piped() が返す値を作る。
+cplat_process_exit_status no_exit_status()
+{
+    return make_exit_status(CPLAT_PROCESS_EXIT_KIND_NONE, EXIT_FAILURE, 0U);
+}
+
 } // namespace
 
 // attach_output_pipes が失敗した場合は即座に EXIT_FAILURE を返すことの確認
@@ -261,7 +278,8 @@ TEST(service_sampleTest, main_install_returns_elevated_exit_code_when_handled)
     // [Pre-Assert確認_正常系] - cplat_elevated_process_run_piped() が "install" を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_elevated_process_run_piped() から終了コード 0・handled=1 を設定して CPLAT_OK を返す。
     EXPECT_CALL(mock_cplat, cplat_elevated_process_run_piped(StrEq("install"), nullptr, nullptr, _, _))
-        .WillOnce(DoAll(SetArgPointee<3>(0), SetArgPointee<4>(1), Return(CPLAT_OK)));
+        .WillOnce(DoAll(SetArgPointee<3>(make_exit_status(CPLAT_PROCESS_EXIT_KIND_EXITED, 0, 0U)), SetArgPointee<4>(1),
+                        Return(CPLAT_OK)));
     EXPECT_CALL(mock_cplat, cplat_service_install(_, _))
         .Times(
             0); // [Pre-Assert確認_正常系] - cplat_service_install() が呼び出されないこと。(昇格済みのため再呼び出ししないことの確認)
@@ -271,6 +289,35 @@ TEST(service_sampleTest, main_install_returns_elevated_exit_code_when_handled)
 
     // Assert
     EXPECT_EQ(EXIT_SUCCESS, actual_rc); // [確認_正常系] - run_main() の戻り値が EXIT_SUCCESS であること。
+}
+
+// install コマンドで昇格したプロセスが異常終了した場合に EXIT_FAILURE を返すことの確認
+TEST(service_sampleTest, main_install_returns_failure_when_elevated_process_ends_abnormally)
+{
+    // Arrange
+    NiceMock<Mock_cplat> mock_cplat;
+    cplat_tracer *tracer_handle = reinterpret_cast<cplat_tracer *>(static_cast<uintptr_t>(0x1234));
+    setup_tracer_defaults(mock_cplat, tracer_handle);
+
+    // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
+    ON_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
+        .WillByDefault(DoAll(SetArgPointee<2>(0), Return(CPLAT_OK)));
+
+    // Pre-Assert
+    // [Pre-Assert確認_異常系] - cplat_elevated_process_run_piped() が "install" を指定して 1 回呼び出されること。
+    // [Pre-Assert手順] - cplat_elevated_process_run_piped() から、異常終了の値 0xC0000005 と handled=1 を設定して CPLAT_OK を返す。
+    EXPECT_CALL(mock_cplat, cplat_elevated_process_run_piped(StrEq("install"), nullptr, nullptr, _, _))
+        .WillOnce(DoAll(SetArgPointee<3>(make_exit_status(CPLAT_PROCESS_EXIT_KIND_ABNORMAL, EXIT_FAILURE, 0xC0000005U)),
+                        SetArgPointee<4>(1), Return(CPLAT_OK)));
+
+    // [Pre-Assert確認_異常系] - cplat_service_install() が呼び出されないこと。(昇格済みのため再呼び出ししないことの確認)
+    EXPECT_CALL(mock_cplat, cplat_service_install(_, _)).Times(0);
+
+    // Act
+    int actual_rc = run_main({"service-sample", "install"}); // [手順] - "install" を指定して run_main() を呼び出す。
+
+    // Assert
+    EXPECT_EQ(EXIT_FAILURE, actual_rc); // [確認_異常系] - run_main() の戻り値が EXIT_FAILURE であること。
 }
 
 // install コマンドで現プロセス継続時に cplat_service_install へ委譲することの確認
@@ -290,7 +337,7 @@ TEST(service_sampleTest, main_install_delegates_to_cplat_service_install)
     // [Pre-Assert確認_正常系] - cplat_elevated_process_run_piped() が "install" を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_elevated_process_run_piped() から handled=0 を設定して CPLAT_OK を返す。
     EXPECT_CALL(mock_cplat, cplat_elevated_process_run_piped(StrEq("install"), nullptr, nullptr, _, _))
-        .WillOnce(DoAll(SetArgPointee<3>(0), SetArgPointee<4>(0), Return(CPLAT_OK)));
+        .WillOnce(DoAll(SetArgPointee<3>(no_exit_status()), SetArgPointee<4>(0), Return(CPLAT_OK)));
     // [Pre-Assert確認_正常系] - cplat_service_install() が nullptr 以外、nullptr を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_service_install() から CPLAT_OK を返す。
     EXPECT_CALL(mock_cplat, cplat_service_install(NotNull(), nullptr)).WillOnce(Return(CPLAT_OK));
@@ -314,11 +361,10 @@ TEST(service_sampleTest, tracer_uses_default_file_path_with_shared_mode)
             SetArgPointee<2>(0),
             Return(
                 CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
+
+    // [状態] - cplat_elevated_process_run_piped() から、4 番目の引数が指す先に「値なし」、5 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_run_piped(_, _, _, _, _))
-        .WillByDefault(DoAll(
-            SetArgPointee<3>(0), SetArgPointee<4>(0),
-            Return(
-                CPLAT_OK))); // [状態] - cplat_elevated_process_run_piped() から、4 番目の引数が指す先に 0、5 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
+        .WillByDefault(DoAll(SetArgPointee<3>(no_exit_status()), SetArgPointee<4>(0), Return(CPLAT_OK)));
     ON_CALL(mock_cplat, cplat_service_install(_, _))
         .WillByDefault(
             Return(CPLAT_OK)); // [状態] - cplat_service_install() から CPLAT_OK を返すように既定動作を設定する。
@@ -354,7 +400,7 @@ TEST(service_sampleTest, main_uninstall_delegates_to_cplat_service_uninstall)
     // [Pre-Assert確認_正常系] - cplat_elevated_process_run_piped() が "uninstall" を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_elevated_process_run_piped() から handled=0 を設定して CPLAT_OK を返す。
     EXPECT_CALL(mock_cplat, cplat_elevated_process_run_piped(StrEq("uninstall"), nullptr, nullptr, _, _))
-        .WillOnce(DoAll(SetArgPointee<3>(0), SetArgPointee<4>(0), Return(CPLAT_OK)));
+        .WillOnce(DoAll(SetArgPointee<3>(no_exit_status()), SetArgPointee<4>(0), Return(CPLAT_OK)));
     // [Pre-Assert確認_正常系] - cplat_service_uninstall() が nullptr 以外を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_service_uninstall() から CPLAT_OK を返す。
     EXPECT_CALL(mock_cplat, cplat_service_uninstall(NotNull())).WillOnce(Return(CPLAT_OK));
@@ -450,11 +496,10 @@ TEST(service_sampleTest, prepare_run_is_not_called_for_install_uninstall_console
             SetArgPointee<2>(0),
             Return(
                 CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から、3 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
+
+    // [状態] - cplat_elevated_process_run_piped() から、4 番目の引数が指す先に「値なし」、5 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_run_piped(_, _, _, _, _))
-        .WillByDefault(DoAll(
-            SetArgPointee<3>(0), SetArgPointee<4>(0),
-            Return(
-                CPLAT_OK))); // [状態] - cplat_elevated_process_run_piped() から、4 番目の引数が指す先に 0、5 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
+        .WillByDefault(DoAll(SetArgPointee<3>(no_exit_status()), SetArgPointee<4>(0), Return(CPLAT_OK)));
     ON_CALL(mock_cplat, cplat_service_install(_, _))
         .WillByDefault(
             Return(CPLAT_OK)); // [状態] - cplat_service_install() から CPLAT_OK を返すように既定動作を設定する。
@@ -568,11 +613,10 @@ TEST(service_sampleTest, tracer_start_failure_keeps_started_tracer)
             SetArgPointee<2>(0),
             Return(
                 CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から、3 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
+
+    // [状態] - cplat_elevated_process_run_piped() から、4 番目の引数が指す先に「値なし」、5 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_run_piped(_, _, _, _, _))
-        .WillByDefault(DoAll(
-            SetArgPointee<3>(0), SetArgPointee<4>(0),
-            Return(
-                CPLAT_OK))); // [状態] - cplat_elevated_process_run_piped() から、4 番目の引数が指す先に 0、5 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
+        .WillByDefault(DoAll(SetArgPointee<3>(no_exit_status()), SetArgPointee<4>(0), Return(CPLAT_OK)));
     ON_CALL(mock_cplat, cplat_service_prepare_run())
         .WillByDefault(
             Return(CPLAT_OK)); // [状態] - cplat_service_prepare_run() から CPLAT_OK を返すように既定動作を設定する。
@@ -693,11 +737,10 @@ TEST(service_sampleTest, tracer_start_failure_discards_unstarted_tracer)
             SetArgPointee<2>(0),
             Return(
                 CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から、3 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
+
+    // [状態] - cplat_elevated_process_run_piped() から、4 番目の引数が指す先に「値なし」、5 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_run_piped(_, _, _, _, _))
-        .WillByDefault(DoAll(
-            SetArgPointee<3>(0), SetArgPointee<4>(0),
-            Return(
-                CPLAT_OK))); // [状態] - cplat_elevated_process_run_piped() から、4 番目の引数が指す先に 0、5 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
+        .WillByDefault(DoAll(SetArgPointee<3>(no_exit_status()), SetArgPointee<4>(0), Return(CPLAT_OK)));
     ON_CALL(mock_cplat, cplat_service_prepare_run())
         .WillByDefault(
             Return(CPLAT_OK)); // [状態] - cplat_service_prepare_run() から CPLAT_OK を返すように既定動作を設定する。
@@ -816,11 +859,10 @@ TEST(service_sampleTest, tracer_create_failure_skips_start)
             SetArgPointee<2>(0),
             Return(
                 CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から、3 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
+
+    // [状態] - cplat_elevated_process_run_piped() から、4 番目の引数が指す先に「値なし」、5 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_run_piped(_, _, _, _, _))
-        .WillByDefault(DoAll(
-            SetArgPointee<3>(0), SetArgPointee<4>(0),
-            Return(
-                CPLAT_OK))); // [状態] - cplat_elevated_process_run_piped() から、4 番目の引数が指す先に 0、5 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
+        .WillByDefault(DoAll(SetArgPointee<3>(no_exit_status()), SetArgPointee<4>(0), Return(CPLAT_OK)));
     ON_CALL(mock_cplat, cplat_service_prepare_run())
         .WillByDefault(
             Return(CPLAT_OK)); // [状態] - cplat_service_prepare_run() から CPLAT_OK を返すように既定動作を設定する。

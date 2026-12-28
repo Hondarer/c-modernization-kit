@@ -35,8 +35,23 @@ Table: コマンド ライン機能の機能要件一覧
 
 ## 出力形式と終了コード
 
-制御コマンドは、状態取得・起動・停止時に子 ID、状態名、PID、累計起動回数、終了コード取得有無、直近終了コードを 1 行のキー値形式で出力します。  
+制御コマンドは、状態取得・起動・停止時に子 ID、状態名、PID、累計起動回数、および直近の終了の値を 1 行のキー値形式で出力します。  
 直接エコー バック時は、応答元の子 ID、子 PID、および返却文字列を出力します。
+
+Table: 直近の終了の値の表示
+
+| 項目 | 値 |
+|---|---|
+| `last_exit` | `none` (直近の終了の値がない)、`exited` (通常の終了)、`abnormal` (異常終了) |
+| `last_exit_code` | 終了コード (10 進数)。`none` と `abnormal` では 1 |
+| `last_abnormal_code` | 異常終了の値。Linux では 10 進数のシグナルの番号、Windows では `0x` と 8 桁の 16 進数。`abnormal` 以外では 0 (Windows では `0x00000000`) |
+
+子 2 を外部から強制終了した場合の表示の例です。Windows の例は、cplat の強制終了と同じ値を指定した場合です。
+
+```text
+Linux:   child_id=2 state=CRASHED pid=0 start_count=1 last_exit=abnormal last_exit_code=1 last_abnormal_code=9
+Windows: child_id=2 state=CRASHED pid=0 start_count=1 last_exit=abnormal last_exit_code=1 last_abnormal_code=0xE0435054
+```
 
 ベンチマーク コマンドは、実行条件のサマリー行に続き、モードごとに平均・p50・p95・p99 レイテンシおよびスループットを 1 行で出力します。
 
