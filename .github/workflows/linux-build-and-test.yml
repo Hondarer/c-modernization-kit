@@ -77,8 +77,10 @@ jobs:
         with:
           submodules: recursive
 
+      # makefw が、サブモジュールの app でも git ls-files を使うため、すべてのディレクトリを許可する。
+      # see: https://git-scm.com/docs/git-config#Documentation/git-config.txt-safedirectory
       - name: Configure git safe directory
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+        run: git config --global --add safe.directory '*'
 
       - name: Check NBSP
         run: python3 app/general/bin/check-nbsp.py --force
@@ -253,8 +255,10 @@ jobs:
         with:
           submodules: recursive
 
+      # makefw が、サブモジュールの app でも git ls-files を使うため、すべてのディレクトリを許可する。
+      # see: https://git-scm.com/docs/git-config#Documentation/git-config.txt-safedirectory
       - name: Configure git safe directory
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+        run: git config --global --add safe.directory '*'
 
       - name: Load app environment
         run: bash app/general/bin_internal/load-app-env.sh --env-file .vscode/.env.linux --workspace "$GITHUB_WORKSPACE" --format github
@@ -385,8 +389,10 @@ jobs:
         with:
           submodules: recursive
 
+      # makefw が、サブモジュールの app でも git ls-files を使うため、すべてのディレクトリを許可する。
+      # see: https://git-scm.com/docs/git-config#Documentation/git-config.txt-safedirectory
       - name: Configure git safe directory
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+        run: git config --global --add safe.directory '*'
 
       - name: Load app environment
         run: bash app/general/bin_internal/load-app-env.sh --env-file .vscode/.env.linux --workspace "$GITHUB_WORKSPACE" --format github
@@ -533,8 +539,10 @@ jobs:
         with:
           submodules: recursive
 
+      # makefw が、サブモジュールの app でも git ls-files を使うため、すべてのディレクトリを許可する。
+      # see: https://git-scm.com/docs/git-config#Documentation/git-config.txt-safedirectory
       - name: Configure git safe directory
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+        run: git config --global --add safe.directory '*'
 
       - name: Load app environment
         run: bash app/general/bin_internal/load-app-env.sh --env-file .vscode/.env.linux --workspace "$GITHUB_WORKSPACE" --format github
@@ -688,8 +696,10 @@ jobs:
         with:
           submodules: recursive
 
+      # makefw が、サブモジュールの app でも git ls-files を使うため、すべてのディレクトリを許可する。
+      # see: https://git-scm.com/docs/git-config#Documentation/git-config.txt-safedirectory
       - name: Configure git safe directory
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+        run: git config --global --add safe.directory '*'
 
       - name: Load app environment
         run: bash app/general/bin_internal/load-app-env.sh --env-file .vscode/.env.linux --workspace "$GITHUB_WORKSPACE" --format github
