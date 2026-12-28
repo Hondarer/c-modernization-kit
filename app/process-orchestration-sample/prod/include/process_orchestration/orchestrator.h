@@ -28,6 +28,7 @@
 #include <cplat/base/result.h>
 #include <cplat/clock/timespan.h>
 #include <cplat/ipc/ipc.h>
+#include <cplat/runtime/process.h>
 #include <process_orchestration/export.h>
 #include <assert.h>
 #include <stddef.h>
@@ -68,9 +69,15 @@ extern "C"
         pos_child_state state; /**< 現在のライフサイクル状態。 */
         uint32_t
             pid; /**< 稼働中 (`POS_CHILD_STATE_RUNNING`) と停止処理中 (`POS_CHILD_STATE_STOPPING`) の PID。それ以外の状態 (`POS_CHILD_STATE_STOPPED`、`POS_CHILD_STATE_STARTING`、`POS_CHILD_STATE_CRASHED`、`POS_CHILD_STATE_EXITED`) では 0。 */
-        uint32_t start_count;        /**< 累計起動回数 (初期起動 + 外部「子の起動」指示)。 */
-        int32_t last_exit_code;      /**< 直近の終了コード (`has_last_exit_code == 1` の時有効)。 */
-        uint32_t has_last_exit_code; /**< 終了コード取得済みなら 1、未終了・未取得なら 0。 */
+        uint32_t start_count; /**< 累計起動回数 (初期起動 + 外部「子の起動」指示)。 */
+
+        /**
+         *  直近の終了の値。\n
+         *  一度も終了していない場合、直近の起動に失敗した場合、終了の値を取得できなかった場合は、`kind` が
+         *  `CPLAT_PROCESS_EXIT_KIND_NONE`、`exit_code` が `EXIT_FAILURE`、`abnormal_code` が 0 です。\n
+         *  再起動した子が次に終了するまでは、前回の値を保ちます。
+         */
+        cplat_process_exit_status last_exit;
     } pos_child_status;
 
     /** @brief 子プロセスへの直接エコー バック応答のメタ情報。 */

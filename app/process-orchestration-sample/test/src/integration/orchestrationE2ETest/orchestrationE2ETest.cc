@@ -3,6 +3,7 @@
 #include <cplat/clock/timespan.h>
 #include <cplat/crt/path.h>
 #include <cplat/runtime/process.h>
+#include <cplat/runtime/process_windows.h>
 #include <cplat/ipc/ipc.h>
 #include <process_orchestration/orchestrator.h>
 #include <process_orchestration/orchestrator_protocol.h>
@@ -22,6 +23,7 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <string>
@@ -65,13 +67,24 @@ std::string resolve_cbin_path(const char *exe_name)
     return {};
 }
 
+// 強制終了した子の異常終了の値と、orchestrator-ctl が表示する文字列。
+#if defined(PLATFORM_WINDOWS)
+constexpr uint32_t kKilledAbnormalCode = CPLAT_PROCESS_WINDOWS_TERMINATE_EXIT_CODE;
+const char *const kKilledAbnormalText = "0xE0435054";
+const char *const kZeroAbnormalText = "0x00000000";
+#else
+constexpr uint32_t kKilledAbnormalCode = static_cast<uint32_t>(SIGKILL);
+const char *const kKilledAbnormalText = "9";
+const char *const kZeroAbnormalText = "0";
+#endif
+
 void force_kill_pid(uint32_t pid)
 {
 #if defined(PLATFORM_WINDOWS)
     HANDLE h = OpenProcess(PROCESS_TERMINATE, FALSE, static_cast<DWORD>(pid));
     if (h != nullptr)
     {
-        TerminateProcess(h, 99U);
+        TerminateProcess(h, CPLAT_PROCESS_WINDOWS_TERMINATE_EXIT_CODE);
         CloseHandle(h);
     }
 #else
@@ -138,11 +151,55 @@ int run_cli_sync(const std::vector<std::string> &args)
         return -2;
     }
 
-    int exit_code = -3;
-    (void)cplat_process_get_exit_code(proc, &exit_code);
+    cplat_process_exit_status exit_status{};
+    const int get_rc = cplat_process_get_exit_status(proc, &exit_status);
     cplat_process_dispose(proc);
 
-    return exit_code;
+    if ((get_rc != CPLAT_OK) || (exit_status.kind != CPLAT_PROCESS_EXIT_KIND_EXITED))
+    {
+        return -3;
+    }
+
+    return exit_status.exit_code;
+}
+
+// context が指す std::string へ、子の出力を追加する。
+void append_output(cplat_process_output_stream stream, const char *data, size_t size, void *context)
+{
+    (void)stream;
+    static_cast<std::string *>(context)->append(data, size);
+}
+
+// コマンドを実行し、標準出力を返す。終了コード 0 で終わらなかった場合は、空の文字列を返す。
+std::string run_cli_output(const std::vector<std::string> &args)
+{
+    std::string output;
+    std::vector<char *> argv;
+    argv.reserve(args.size() + 1U);
+
+    for (const std::string &arg : args)
+    {
+        argv.push_back(const_cast<char *>(arg.c_str()));
+    }
+
+    argv.push_back(nullptr);
+
+    cplat_process_options opts{};
+    opts.argv = argv.data();
+    opts.stdin_spec.mode = CPLAT_PROCESS_STDIO_NULL_DEVICE;
+    opts.stdout_spec.mode = CPLAT_PROCESS_STDIO_CALLBACK;
+    opts.stderr_spec.mode = CPLAT_PROCESS_STDIO_INHERIT;
+    opts.output_fn = append_output;
+    opts.output_context = &output;
+    cplat_process_exit_status exit_status{};
+    const int rc = cplat_process_run_sync(&opts, timeout_from_ms(10000), &exit_status, nullptr, nullptr);
+
+    if ((rc != CPLAT_OK) || (exit_status.kind != CPLAT_PROCESS_EXIT_KIND_EXITED) || (exit_status.exit_code != 0))
+    {
+        return {};
+    }
+
+    return output;
 }
 
 // 親起動、子 1-3 稼働、直接エコー バック、子強制終了の非自動再起動と CRASHED 検知、再起動・停止・親終了を一貫検証する。
@@ -257,8 +314,41 @@ TEST(orchestrationE2ETest, FullLifecycleAndCrashRecovery)
     ASSERT_EQ(CPLAT_OK, pos_orch_child_status(&cfg, 2U, &crashed_st, timeout_from_ms(10000), nullptr));
     EXPECT_EQ(POS_CHILD_STATE_CRASHED, crashed_st.state); // [確認_異常系] - 時間が経過しても自動再起動されないこと。
     EXPECT_EQ(0U, crashed_st.pid);                        // [確認_異常系] - CRASHED 時の PID が 0 であること。
-    EXPECT_EQ(1U, crashed_st.has_last_exit_code);         // [確認_異常系] - 終了コードが記録されていること。
+
+    // [確認_異常系] - 直近の終了の種別が CPLAT_PROCESS_EXIT_KIND_ABNORMAL であること。
+    EXPECT_EQ(CPLAT_PROCESS_EXIT_KIND_ABNORMAL, crashed_st.last_exit.kind);
+
+    // [確認_異常系] - 直近の終了コードが EXIT_FAILURE であること。
+    EXPECT_EQ(EXIT_FAILURE, crashed_st.last_exit.exit_code);
+
+    // [確認_異常系] - 異常終了の値が、Linux では SIGKILL の 9、Windows では 0xE0435054 であること。
+    EXPECT_EQ(kKilledAbnormalCode, crashed_st.last_exit.abnormal_code);
     EXPECT_EQ(1U, crashed_st.start_count);                // [確認_異常系] - 起動回数が増えていないこと。
+
+    const std::vector<std::string> ctl_status_args = {ctl_exe, "--scope",    "custom", "--instance",
+                                                      "e2e",   "--base-dir", temp_dir, "child-status"};
+    std::vector<std::string> child2_args = ctl_status_args;
+    child2_args.push_back("2");
+    std::vector<std::string> child1_args = ctl_status_args;
+    child1_args.push_back("1");
+
+    // [手順] - 強制終了した子 2 を指定して orchestrator-ctl child-status を実行する。
+    const std::string child2_text = run_cli_output(child2_args);
+
+    // [手順] - 一度も終了していない子 1 を指定して orchestrator-ctl child-status を実行する。
+    const std::string child1_text = run_cli_output(child1_args);
+
+    // [確認_異常系] - 子 2 の表示に、直近の終了の種別、終了コード、異常終了の値があること。
+    EXPECT_NE(std::string::npos,
+              child2_text.find("child_id=2 state=CRASHED pid=0 start_count=1 last_exit=abnormal last_exit_code=1 "
+                               "last_abnormal_code=" +
+                               std::string(kKilledAbnormalText)))
+        << child2_text;
+
+    // [確認_正常系] - 子 1 の表示で、直近の終了の種別が none、終了コードが 1、異常終了の値が 0 であること。
+    EXPECT_NE(std::string::npos, child1_text.find("start_count=1 last_exit=none last_exit_code=1 last_abnormal_code=" +
+                                                  std::string(kZeroAbnormalText)))
+        << child1_text;
 
     char dummy_buf[32] = {};
     // [確認_異常系] - CRASHED 状態の子 2 への直接エコー バックが失敗すること。
@@ -274,6 +364,9 @@ TEST(orchestrationE2ETest, FullLifecycleAndCrashRecovery)
     EXPECT_GT(restarted_st.pid, 0U);             // [確認_正常系] - restarted_st.pid が 0 より大きいこと。
     EXPECT_NE(old_child2_pid, restarted_st.pid); // [確認_正常系] - 新しい PID が割り当てられていること。
     EXPECT_EQ(2U, restarted_st.start_count);     // [確認_正常系] - start_count が 2 になっていること。
+
+    // [確認_正常系] - 再起動の後も、前回の終了の種別を保つこと。
+    EXPECT_EQ(CPLAT_PROCESS_EXIT_KIND_ABNORMAL, restarted_st.last_exit.kind);
 
     pos_child_echo_result recovered_res{};
     // [確認_正常系] - 復帰後の子 2 への pos_orch_child_echo() の戻り値が CPLAT_OK であること。
@@ -304,10 +397,14 @@ TEST(orchestrationE2ETest, FullLifecycleAndCrashRecovery)
     ASSERT_EQ(CPLAT_OK, pos_orch_parent_stop(&cfg, timeout_from_ms(10000), nullptr));
     // [確認_正常系] - 親プロセスが終了すること。
     ASSERT_EQ(CPLAT_OK, cplat_process_wait(parent_proc, timeout_from_ms(10000)));
-    int parent_exit = -1;
-    // [状態確認] - cplat_process_get_exit_code() の戻り値が CPLAT_OK であること。
-    ASSERT_EQ(CPLAT_OK, cplat_process_get_exit_code(parent_proc, &parent_exit));
-    EXPECT_EQ(0, parent_exit); // [確認_正常系] - 親プロセスが終了コード 0 で正常終了すること。
+    cplat_process_exit_status parent_exit{};
+
+    // [状態確認] - cplat_process_get_exit_status() の戻り値が CPLAT_OK であること。
+    ASSERT_EQ(CPLAT_OK, cplat_process_get_exit_status(parent_proc, &parent_exit));
+
+    // [確認_正常系] - 親プロセスの終了の種別が CPLAT_PROCESS_EXIT_KIND_EXITED であること。
+    EXPECT_EQ(CPLAT_PROCESS_EXIT_KIND_EXITED, parent_exit.kind);
+    EXPECT_EQ(0, parent_exit.exit_code); // [確認_正常系] - 親プロセスの終了コードが 0 であること。
     cplat_process_dispose(parent_proc);
 
     // [確認_正常系] - 親ソケット ファイルがクリーンアップされていること。
@@ -380,8 +477,9 @@ TEST(orchestrationE2ETest, MissingChildProgramIsReportedAsStartFailure)
         EXPECT_TRUE(crashed[id - 1U]);          // [確認_異常系 回数=3] - 子が CRASHED になること。
         EXPECT_EQ(0U, st[id - 1U].pid);         // [確認_異常系 回数=3] - PID が 0 であること。
         EXPECT_EQ(1U, st[id - 1U].start_count); // [確認_異常系 回数=3] - 起動回数が 1 であること。
-        // [確認_異常系 回数=3] - 子を起動していないため、終了コードがないこと。
-        EXPECT_EQ(0U, st[id - 1U].has_last_exit_code);
+
+        // [確認_異常系 回数=3] - 子を起動していないため、直近の終了の値がないこと。
+        EXPECT_EQ(CPLAT_PROCESS_EXIT_KIND_NONE, st[id - 1U].last_exit.kind);
     }
     // [確認_異常系] - 起動の要求に、プログラムがないことを示す CPLAT_ERR_NOT_FOUND が返ること。
     EXPECT_EQ(CPLAT_ERR_NOT_FOUND, start_rc);
@@ -451,8 +549,10 @@ TEST(orchestrationE2ETest, ExitedStateAndTransitionRules)
 
     // Assert 1
     EXPECT_TRUE(exited); // [確認_正常系] - 親が要求していない正常終了が EXITED と記録されること。
-    EXPECT_EQ(1U, exited_st.has_last_exit_code); // [確認_正常系] - 終了コードが記録されていること。
-    EXPECT_EQ(0, exited_st.last_exit_code);      // [確認_正常系] - 終了コードが 0 であること。
+
+    // [確認_正常系] - 直近の終了の種別が CPLAT_PROCESS_EXIT_KIND_EXITED であること。
+    EXPECT_EQ(CPLAT_PROCESS_EXIT_KIND_EXITED, exited_st.last_exit.kind);
+    EXPECT_EQ(0, exited_st.last_exit.exit_code); // [確認_正常系] - 直近の終了コードが 0 であること。
     // [確認_正常系] - 表示名が EXITED であること。
     EXPECT_STREQ("EXITED", pos_orch_child_state_name(POS_CHILD_STATE_EXITED));
 

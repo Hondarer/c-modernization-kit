@@ -35,13 +35,15 @@ void pos_orch_encode_status(const pos_child_status *status, uint8_t out[POS_ORCH
     pos_orch_encode_u32((uint32_t)status->state, out + 4U);
     pos_orch_encode_u32(status->pid, out + 8U);
     pos_orch_encode_u32(status->start_count, out + 12U);
-    pos_orch_encode_u32((uint32_t)status->last_exit_code, out + 16U);
-    pos_orch_encode_u32(status->has_last_exit_code, out + 20U);
+    pos_orch_encode_u32((uint32_t)status->last_exit.kind, out + 16U);
+    pos_orch_encode_u32((uint32_t)status->last_exit.exit_code, out + 20U);
+    pos_orch_encode_u32(status->last_exit.abnormal_code, out + 24U);
 }
 
 int pos_orch_decode_status(const uint8_t *in, size_t in_size, pos_child_status *status_out)
 {
     uint32_t raw_state;
+    uint32_t raw_exit_kind;
 
     if ((in == NULL) || (status_out == NULL) || (in_size != POS_ORCH_STATUS_PAYLOAD_SIZE))
     {
@@ -54,12 +56,19 @@ int pos_orch_decode_status(const uint8_t *in, size_t in_size, pos_child_status *
         return CPLAT_ERR_CORRUPT_DATA;
     }
 
+    raw_exit_kind = pos_orch_decode_u32(in + 16U);
+    if (raw_exit_kind > (uint32_t)CPLAT_PROCESS_EXIT_KIND_ABNORMAL)
+    {
+        return CPLAT_ERR_CORRUPT_DATA;
+    }
+
     status_out->child_id = pos_orch_decode_u32(in + 0U);
     status_out->state = (pos_child_state)raw_state;
     status_out->pid = pos_orch_decode_u32(in + 8U);
     status_out->start_count = pos_orch_decode_u32(in + 12U);
-    status_out->last_exit_code = (int32_t)pos_orch_decode_u32(in + 16U);
-    status_out->has_last_exit_code = pos_orch_decode_u32(in + 20U);
+    status_out->last_exit.kind = (cplat_process_exit_kind)raw_exit_kind;
+    status_out->last_exit.exit_code = (int32_t)pos_orch_decode_u32(in + 20U);
+    status_out->last_exit.abnormal_code = pos_orch_decode_u32(in + 24U);
 
     return CPLAT_OK;
 }

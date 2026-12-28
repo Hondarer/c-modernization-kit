@@ -45,6 +45,7 @@ typedef struct pos_managed_child
 {
     cplat_process *proc;
     pos_child_status status;
+    int pad; /* 明示的アラインメント */
 } pos_managed_child;
 
 typedef struct pos_parent_state
@@ -179,6 +180,19 @@ static void stop_all_children(pos_parent_state *state);
  *  @param[in,out]  state 親プロセスの状態。
  */
 static void reap_exited_children_locked(pos_parent_state *state);
+
+/**
+ *  @brief          終了した子の終了の値を取得します。
+ *  @param[in]      proc       対象のプロセス ハンドル。
+ *  @param[out]     status_out 終了の値の格納先。取得できない場合は、終了の値がない状態にします。
+ */
+static void read_exit_status(cplat_process *proc, cplat_process_exit_status *status_out);
+
+/**
+ *  @brief          終了の値がない状態を設定します。
+ *  @param[out]     status_out 終了の値の格納先。
+ */
+static void set_no_exit_status(cplat_process_exit_status *status_out);
 
 /**
  *  @brief          起動した子が応答するまで待ち、応答した子の ID と PID を起動したプロセスと照合します。
@@ -318,6 +332,7 @@ int main(int argc, char *argv[])
     {
         state.children[i].status.child_id = i + POS_ORCH_CHILD_ID_MIN;
         state.children[i].status.state = POS_CHILD_STATE_STOPPED;
+        set_no_exit_status(&state.children[i].status.last_exit);
     }
 
     rc = resolve_child_executable_path(state.child_exe_path, PLATFORM_LONG_PATH_UTF8_SIZE);
@@ -713,6 +728,9 @@ static int start_child(pos_parent_state *state, uint32_t child_id, pos_child_sta
         slot->status.state = POS_CHILD_STATE_CRASHED;
         slot->status.pid = 0U;
 
+        /* 前回の値を今回の値と誤らせないため、直近の終了の値がない状態に戻す。 */
+        set_no_exit_status(&slot->status.last_exit);
+
         if (status_out != NULL)
         {
             *status_out = slot->status;
@@ -725,8 +743,7 @@ static int start_child(pos_parent_state *state, uint32_t child_id, pos_child_sta
     rc = wait_for_child_ping(&state->config, child_id, proc, &child_pid);
     if (rc != CPLAT_OK)
     {
-        int exit_code = 0;
-        int has_code = 0;
+        cplat_process_exit_status exit_status;
 
         if (wait_process(proc, cplat_timespan_zero()) != CPLAT_OK)
         {
@@ -734,22 +751,13 @@ static int start_child(pos_parent_state *state, uint32_t child_id, pos_child_sta
             (void)wait_process(proc, k_parent_child_terminate_wait);
         }
 
-        if (cplat_process_get_exit_code(proc, &exit_code) == CPLAT_OK)
-        {
-            has_code = 1;
-        }
-
+        read_exit_status(proc, &exit_status);
         cplat_process_dispose(proc);
 
         cplat_local_lock_lock(state->lock, cplat_timespan_infinity());
         slot->status.state = POS_CHILD_STATE_CRASHED;
         slot->status.pid = 0U;
-
-        if (has_code != 0)
-        {
-            slot->status.last_exit_code = (int32_t)exit_code;
-            slot->status.has_last_exit_code = 1U;
-        }
+        slot->status.last_exit = exit_status;
 
         if (status_out != NULL)
         {
@@ -783,8 +791,7 @@ static int stop_child(pos_parent_state *state, uint32_t child_id, pos_child_stat
     cplat_process *proc = NULL;
     cplat_ipc_endpoint child_ep;
     cplat_deadline deadline;
-    int exit_code = 0;
-    int has_code = 0;
+    cplat_process_exit_status exit_status;
     int wait_rc;
 
     if ((child_id < POS_ORCH_CHILD_ID_MIN) || (child_id > POS_ORCH_CHILD_ID_MAX))
@@ -848,22 +855,13 @@ static int stop_child(pos_parent_state *state, uint32_t child_id, pos_child_stat
         (void)wait_process(proc, k_parent_child_terminate_wait);
     }
 
-    if (cplat_process_get_exit_code(proc, &exit_code) == CPLAT_OK)
-    {
-        has_code = 1;
-    }
-
+    read_exit_status(proc, &exit_status);
     cplat_process_dispose(proc);
 
     cplat_local_lock_lock(state->lock, cplat_timespan_infinity());
     slot->status.state = POS_CHILD_STATE_STOPPED;
     slot->status.pid = 0U;
-
-    if (has_code != 0)
-    {
-        slot->status.last_exit_code = (int32_t)exit_code;
-        slot->status.has_last_exit_code = 1U;
-    }
+    slot->status.last_exit = exit_status;
 
     if (status_out != NULL)
     {
@@ -912,29 +910,39 @@ static void reap_exited_children_locked(pos_parent_state *state)
         {
             if (wait_process(slot->proc, cplat_timespan_zero()) == CPLAT_OK)
             {
-                int exit_code = 0;
-                int normal_exit = 0;
-
-                if (cplat_process_get_exit_code(slot->proc, &exit_code) == CPLAT_OK)
-                {
-                    slot->status.last_exit_code = (int32_t)exit_code;
-                    slot->status.has_last_exit_code = 1U;
-                    normal_exit = (exit_code == 0) ? 1 : 0;
-                }
-                else
-                {
-                    slot->status.has_last_exit_code = 0U;
-                }
-
+                read_exit_status(slot->proc, &slot->status.last_exit);
                 cplat_process_dispose(slot->proc);
                 slot->proc = NULL;
                 slot->status.pid = 0U;
 
-                /* 親が要求していない終了では自動再起動しない。終了コード 0 は EXITED、それ以外は CRASHED。 */
-                slot->status.state = (normal_exit != 0) ? POS_CHILD_STATE_EXITED : POS_CHILD_STATE_CRASHED;
+                /*
+                 * 親が要求していない終了では自動再起動しない。終了コード 0 は EXITED、それ以外は CRASHED。
+                 * 異常終了と、終了の値を取得できなかった場合の終了コードは、0 にならない。
+                 */
+                slot->status.state =
+                    (slot->status.last_exit.exit_code == 0) ? POS_CHILD_STATE_EXITED : POS_CHILD_STATE_CRASHED;
             }
         }
     }
+}
+
+/* Doxygen コメントは、宣言に記載 */
+
+static void read_exit_status(cplat_process *proc, cplat_process_exit_status *status_out)
+{
+    set_no_exit_status(status_out);
+
+    /* 取得に失敗した場合は出力が変わらず、終了の値がない状態のまま残るため、戻り値は明示的に破棄する。 */
+    (void)cplat_process_get_exit_status(proc, status_out);
+}
+
+/* Doxygen コメントは、宣言に記載 */
+
+static void set_no_exit_status(cplat_process_exit_status *status_out)
+{
+    status_out->kind = CPLAT_PROCESS_EXIT_KIND_NONE;
+    status_out->exit_code = EXIT_FAILURE;
+    status_out->abnormal_code = 0U;
 }
 
 /* Doxygen コメントは、宣言に記載 */
