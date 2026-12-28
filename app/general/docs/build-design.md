@@ -14,6 +14,34 @@
 
 - GCC コンパイラ
 - GNU Make
+- Python 3.12 以降。`python3` と `python` の両方の名前で起動できる必要があります
+
+`make` は最初に Python の版を確かめ、条件を満たさなければ何も実行せずに止まります。詳細は [ビルド構成の指定方法](../../../framework/makefw/docs/build-configurations.md#python-の版の確認) を参照してください。
+
+#### Oracle Linux への Python の導入
+
+Oracle Linux 9 の `/usr/bin/python3` は、OS が使う Python 3.9 です。このファイルは置き換えず、`/usr/local/bin` に 3.12 を指すリンクを作ります。
+
+```bash
+sudo dnf install python3.12
+sudo ln -s /usr/bin/python3.12 /usr/local/bin/python3
+sudo ln -s /usr/bin/python3.12 /usr/local/bin/python
+```
+
+Oracle Linux 8 では、3.12 を導入し、`alternatives` で `python3` と `python` を 3.12 に設定します。
+
+```bash
+sudo dnf install python3.12
+sudo alternatives --set python3 /usr/bin/python3.12
+sudo alternatives --set python /usr/bin/python3.12
+```
+
+Oracle Linux 10 の `python3` は 3.12 です。`alternatives` で `python` を `python3` に設定します。
+
+```bash
+sudo dnf install python3
+sudo alternatives --install /usr/bin/python python /usr/bin/python3 1
+```
 
 ### Windows 環境
 
@@ -27,7 +55,10 @@
     - GNU Make (`make.exe`)
     - 各種 Unix コマンド
 
-3. 環境設定の実行 (手動設定時のみ)
+3. Python 3.12 以降
+    - `python3` と `python` の両方の名前で起動できる必要があります。devbin-win の Python を導入してください
+
+4. 環境設定の実行 (手動設定時のみ)
 
    ```powershell
    . .\Start-VSCode-With-Env.ps1 -EnvOnly
