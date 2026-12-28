@@ -15,6 +15,7 @@
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <memory>
@@ -42,6 +43,8 @@ enum class handler_mode : int
     error_status = 1,   // 応答を空にして CPLAT_ERR_BUSY を返す。
     short_response = 2, // 正しい長さに満たない応答を返す。
     oversized = 3,      // 要求より 1 バイト長い応答を返す (エコー バックだけ)。
+    old_status = 4,     // 異常終了の値を持たない 24 バイトの子の状態を返す (子の状態だけ)。
+    unknown_kind = 5,   // 終わり方の種別が範囲外の 3 である子の状態を返す (子の状態だけ)。
 };
 
 // 台本どおりに応答する処理側の関数の動作の指定。
@@ -55,6 +58,9 @@ std::atomic<uint32_t> g_last_child_id{0U};
 
 // 台本どおりに応答する処理側の関数が返す子の PID。
 constexpr uint32_t kScriptedPid = 4321U;
+
+// 台本どおりに応答する処理側の関数が返す、子の異常終了の値。
+constexpr uint32_t kScriptedAbnormalCode = 0xE0435054U;
 
 cplat_timespan span_ms(int64_t milliseconds)
 {
@@ -195,10 +201,24 @@ int scripted_parent_handler(uint32_t method_id, const cplat_account_id *peer_use
     status.state = POS_CHILD_STATE_RUNNING;
     status.pid = kScriptedPid;
     status.start_count = 2U;
-    status.last_exit_code = 7;
-    status.has_last_exit_code = 1U;
+    status.last_exit.kind = CPLAT_PROCESS_EXIT_KIND_ABNORMAL;
+    status.last_exit.exit_code = EXIT_FAILURE;
+    status.last_exit.abnormal_code = kScriptedAbnormalCode;
     pos_orch_encode_status(&status, out);
     *response_size_out = POS_ORCH_STATUS_PAYLOAD_SIZE;
+
+    if (current_mode() == handler_mode::old_status)
+    {
+        *response_size_out = 24U;
+    }
+    else if (current_mode() == handler_mode::unknown_kind)
+    {
+        pos_orch_encode_u32(3U, out + 16U);
+    }
+    else
+    {
+        // 組み立てた子の状態をそのまま返す。
+    }
 
     return CPLAT_OK;
 }
@@ -626,8 +646,15 @@ TEST_F(orchestratorClientTest, ChildStatusDecodesStatus)
     EXPECT_EQ(POS_CHILD_STATE_RUNNING, status.state);
     EXPECT_EQ(kScriptedPid, status.pid);      // [確認_正常系] - status.pid が kScriptedPid であること。
     EXPECT_EQ(2U, status.start_count);        // [確認_正常系] - status.start_count が 2 であること。
-    EXPECT_EQ(7, status.last_exit_code);      // [確認_正常系] - status.last_exit_code が 7 であること。
-    EXPECT_EQ(1U, status.has_last_exit_code); // [確認_正常系] - status.has_last_exit_code が 1 であること。
+
+    // [確認_正常系] - status.last_exit.kind が CPLAT_PROCESS_EXIT_KIND_ABNORMAL であること。
+    EXPECT_EQ(CPLAT_PROCESS_EXIT_KIND_ABNORMAL, status.last_exit.kind);
+
+    // [確認_正常系] - status.last_exit.exit_code が EXIT_FAILURE であること。
+    EXPECT_EQ(EXIT_FAILURE, status.last_exit.exit_code);
+
+    // [確認_正常系] - status.last_exit.abnormal_code が kScriptedAbnormalCode であること。
+    EXPECT_EQ(kScriptedAbnormalCode, status.last_exit.abnormal_code);
 }
 
 // 子の起動の指示で、状態の格納先が nullptr の場合に、復号を省いて CPLAT_OK を返すことを確認する。
@@ -645,6 +672,79 @@ TEST_F(orchestratorClientTest, ChildStartWithoutStatusOutSucceeds)
     // [確認_正常系] - g_last_method.load() の戻り値が POS_ORCH_METHOD_CHILD_START であること。
     EXPECT_EQ(POS_ORCH_METHOD_CHILD_START, g_last_method.load());
     EXPECT_EQ(1U, g_last_child_id.load()); // [確認_正常系] - g_last_child_id.load() の戻り値が 1 であること。
+}
+
+// 直近の終了の値の 3 つの種別を、28 バイトの電文へ符号化し、同じ値へ復号することを確認する。
+// pos-req: id=POS-ORCHESTRATION-FUNC-005; uuid=5bf8f456-00c9-48d4-9ddb-a2eab924cf12
+TEST_F(orchestratorClientTest, StatusPayloadRoundTripsLastExit)
+{
+    // Arrange
+    const cplat_process_exit_status last_exits[3] = {
+        {CPLAT_PROCESS_EXIT_KIND_NONE, EXIT_FAILURE, 0U},
+        {CPLAT_PROCESS_EXIT_KIND_EXITED, -2, 0U}, // [状態] - 終了コードに負の値を使い、符号が保たれることを確かめる。
+        {CPLAT_PROCESS_EXIT_KIND_ABNORMAL, EXIT_FAILURE, kScriptedAbnormalCode},
+    };
+
+    for (const cplat_process_exit_status &last_exit : last_exits)
+    {
+        uint8_t payload[POS_ORCH_STATUS_PAYLOAD_SIZE] = {};
+        pos_child_status source{};
+        source.child_id = 2U;
+        source.state = POS_CHILD_STATE_CRASHED;
+        source.start_count = 1U;
+        source.last_exit = last_exit;
+        pos_child_status decoded{};
+
+        // Act
+        pos_orch_encode_status(&source, payload); // [手順] - 子の状態を符号化する。
+
+        // [手順] - 符号化した電文を復号する。
+        const int rc = pos_orch_decode_status(payload, sizeof(payload), &decoded);
+
+        // Assert
+        EXPECT_EQ(28U, sizeof(payload)); // [確認_正常系 回数=3] - 電文の長さが 28 バイトであること。
+        EXPECT_EQ(CPLAT_OK, rc); // [確認_正常系 回数=3] - pos_orch_decode_status() の戻り値が CPLAT_OK であること。
+
+        // [確認_正常系 回数=3] - 位置 16 に、終わり方の種別があること。
+        EXPECT_EQ(static_cast<uint32_t>(last_exit.kind), pos_orch_decode_u32(payload + 16U));
+
+        // [確認_正常系 回数=3] - 位置 20 に、終了コードがあること。
+        EXPECT_EQ(static_cast<uint32_t>(last_exit.exit_code), pos_orch_decode_u32(payload + 20U));
+
+        // [確認_正常系 回数=3] - 位置 24 に、異常終了の値があること。
+        EXPECT_EQ(last_exit.abnormal_code, pos_orch_decode_u32(payload + 24U));
+        EXPECT_EQ(last_exit.kind, decoded.last_exit.kind); // [確認_正常系 回数=3] - 種別が元の値と一致すること。
+
+        // [確認_正常系 回数=3] - 終了コードが元の値と一致すること。
+        EXPECT_EQ(last_exit.exit_code, decoded.last_exit.exit_code);
+
+        // [確認_正常系 回数=3] - 異常終了の値が元の値と一致すること。
+        EXPECT_EQ(last_exit.abnormal_code, decoded.last_exit.abnormal_code);
+    }
+}
+
+// 子の状態取得の指示で、応答が 24 バイトの場合と、終わり方の種別が範囲外の 3 の場合に、CPLAT_ERR_CORRUPT_DATA を
+// 返すことを確認する。
+// pos-req: id=POS-ORCHESTRATION-FUNC-005; uuid=5bf8f456-00c9-48d4-9ddb-a2eab924cf12
+TEST_F(orchestratorClientTest, ChildStatusRejectsMalformedLastExit)
+{
+    // Arrange
+    StartParentServer(); // [サブ手順参照 名前=orchestratorClientTest.StartParentServer]
+    pos_child_status status{};
+
+    // Act
+    g_mode.store(static_cast<int>(handler_mode::old_status));
+
+    // [手順] - 親の処理側の関数が 24 バイトの電文を返す状態で、pos_orch_child_status() を呼び出す。
+    const int old_rc = pos_orch_child_status(&config_, 1U, &status, span_ms(10000), nullptr);
+    g_mode.store(static_cast<int>(handler_mode::unknown_kind));
+
+    // [手順] - 親の処理側の関数が種別 3 の電文を返す状態で、pos_orch_child_status() を呼び出す。
+    const int kind_rc = pos_orch_child_status(&config_, 1U, &status, span_ms(10000), nullptr);
+
+    // Assert
+    EXPECT_EQ(CPLAT_ERR_CORRUPT_DATA, old_rc);  // [確認_異常系] - 24 バイトの電文を拒否すること。
+    EXPECT_EQ(CPLAT_ERR_CORRUPT_DATA, kind_rc); // [確認_異常系] - 種別 3 の電文を拒否すること。
 }
 
 // 子の状態取得の指示で、応答の長さが子の状態に満たない場合に CPLAT_ERR_CORRUPT_DATA を返すことを確認する。

@@ -240,11 +240,11 @@ static int tracer_open(const cplat_service_definition *def, const int enable_std
 
 static int dispatch_elevated_command(const char *command, const cplat_service_definition *def)
 {
-    int elevated_exit_code = EXIT_FAILURE;
+    cplat_process_exit_status status;
     int handled = 0;
     int ret;
 
-    ret = cplat_elevated_process_run_piped(command, NULL, NULL, &elevated_exit_code, &handled);
+    ret = cplat_elevated_process_run_piped(command, NULL, NULL, &status, &handled);
     if (ret != CPLAT_OK)
     {
         (void)cplat_tracer_writef(s_tracer, CPLAT_TRACE_LEVEL_ERROR, NULL, "%s には管理者または root 権限が必要です。",
@@ -254,7 +254,7 @@ static int dispatch_elevated_command(const char *command, const cplat_service_de
 
     if (handled != 0)
     {
-        return elevated_exit_code;
+        return status.exit_code;
     }
 
     if (strcmp(command, "install") == 0)

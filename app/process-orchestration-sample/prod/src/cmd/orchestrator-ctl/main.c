@@ -13,11 +13,13 @@
 #include <process_orchestration/orchestrator.h>
 
 #include <cplat/argparser/argparser.h>
+#include <cplat/base/platform.h>
 #include <cplat/clock/timespan.h>
 #include <cplat/console/console.h>
 #include <cplat/crt/stdio.h>
 #include <cplat/crt/stdlib.h>
 #include <cplat/ipc/ipc.h>
+#include <cplat/runtime/process.h>
 #include <limits.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -27,6 +29,13 @@
 
 #define POS_CTL_DEFAULT_TIMEOUT_MS 5000
 #define POS_CTL_ECHO_SIZE          65536U
+
+/** 異常終了の値の書式。Linux はシグナル番号、Windows はエラー番号のため、資料と照合しやすい基数で表示する。 */
+#if defined(PLATFORM_WINDOWS)
+    #define POS_CTL_ABNORMAL_CODE_FORMAT "0x%08X"
+#else /* !PLATFORM_WINDOWS */
+    #define POS_CTL_ABNORMAL_CODE_FORMAT "%u"
+#endif /* PLATFORM_WINDOWS */
 
 /**
  *  @brief          子 ID の文字列を検証し、1〜3 の整数へ変換します。
@@ -41,6 +50,13 @@ static int parse_child_id_str(const char *value, uint32_t *child_id_out);
  *  @param[in]      status 出力する子の状態。
  */
 static void print_child_status(const pos_child_status *status);
+
+/**
+ *  @brief          終わり方の種別の、表示に使う名前を返します。
+ *  @param[in]      kind 終わり方の種別。
+ *  @return         `"none"`、`"exited"`、`"abnormal"` のいずれかを返します。
+ */
+static const char *exit_kind_name(cplat_process_exit_kind kind);
 
 /**
  *  @brief          子へ直接エコー バックを送り、結果を出力します (単発接続または持続接続)。
@@ -232,9 +248,27 @@ static int parse_child_id_str(const char *value, uint32_t *child_id_out)
 
 static void print_child_status(const pos_child_status *status)
 {
-    printf("child_id=%u state=%s pid=%u start_count=%u has_last_exit_code=%u last_exit_code=%d\n",
+    printf("child_id=%u state=%s pid=%u start_count=%u last_exit=%s last_exit_code=%d "
+           "last_abnormal_code=" POS_CTL_ABNORMAL_CODE_FORMAT "\n",
            (unsigned int)status->child_id, pos_orch_child_state_name(status->state), (unsigned int)status->pid,
-           (unsigned int)status->start_count, (unsigned int)status->has_last_exit_code, (int)status->last_exit_code);
+           (unsigned int)status->start_count, exit_kind_name(status->last_exit.kind), status->last_exit.exit_code,
+           (unsigned int)status->last_exit.abnormal_code);
+}
+
+/* Doxygen コメントは、宣言に記載 */
+
+static const char *exit_kind_name(cplat_process_exit_kind kind)
+{
+    switch (kind)
+    {
+    case CPLAT_PROCESS_EXIT_KIND_EXITED:
+        return "exited";
+    case CPLAT_PROCESS_EXIT_KIND_ABNORMAL:
+        return "abnormal";
+    case CPLAT_PROCESS_EXIT_KIND_NONE:
+    default:
+        return "none";
+    }
 }
 
 /* Doxygen コメントは、宣言に記載 */
