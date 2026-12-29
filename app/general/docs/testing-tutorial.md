@@ -267,10 +267,10 @@ Mock_examplebase::Mock_examplebase()
 {
     // デフォルト動作を設定 (オプション)
     ON_CALL(*this, add(_, _, _))
-        .WillByDefault(Invoke([](int a, int b, int *result) {
+        .WillByDefault([](int a, int b, int *result) {
             *result = a + b;
             return EXAMPLE_SUCCESS;
-        })); // モックの既定の挙動を定義する例
+        }); // モックの既定の挙動を定義する例
 
     ON_CALL(*this, subtract(_, _, _))
         .WillByDefault(Return(EXAMPLE_SUCCESS)); // 一般的にはモックの既定の挙動は NOP にしておき、テスト プログラムで具体的な挙動を決める

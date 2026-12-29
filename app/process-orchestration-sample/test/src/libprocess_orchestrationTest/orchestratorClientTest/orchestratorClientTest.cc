@@ -24,7 +24,6 @@
 
 using testing::_;
 using testing::AtLeast;
-using testing::Invoke;
 using testing::NiceMock;
 using testing::StrEq;
 
@@ -363,8 +362,8 @@ TEST_F(orchestratorClientTest, ChildEchoWithClientHeapBufferAllocationFailure)
     // [Pre-Assert確認_異常系] - pos_orch_child_echo_with_client() の中の malloc() が 2 回呼び出されること。
     // [Pre-Assert手順] - 1 回目の malloc() は NULL を返し、2 回目は実体へ委ねる。
     EXPECT_CALL(mock_stdlib, malloc(_, _, StrEq("pos_orch_child_echo_with_client"), _))
-        .WillOnce(Invoke([](const char *, const int, const char *, size_t) -> void * { return nullptr; }))
-        .WillRepeatedly(Invoke(delegate_real_malloc));
+        .WillOnce([](const char *, const int, const char *, size_t) -> void * { return nullptr; })
+        .WillRepeatedly(delegate_real_malloc);
 
     // Act
     const int rc = pos_orch_child_echo_with_client(client, message.c_str(), &echo[0], echo.size(), nullptr,

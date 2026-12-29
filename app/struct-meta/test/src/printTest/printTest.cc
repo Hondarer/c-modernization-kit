@@ -493,8 +493,8 @@ TEST(printTest, reports_mid_write_failure_during_output)
     // [Pre-Assert確認_異常系] - 先頭フィールド出力後、2 番目のラベル書き込みで失敗すること。
     // [Pre-Assert手順] - 最初の 2 回は実出力し、3 回目の fprintf() で -1 を返す。
     EXPECT_CALL(mock_stdio, fprintf(_, _, _, stream, _))
-        .WillOnce(Invoke(delegate_real_fprintf))
-        .WillOnce(Invoke(delegate_real_fprintf))
+        .WillOnce(delegate_real_fprintf)
+        .WillOnce(delegate_real_fprintf)
         .WillOnce(Return(-1));
 
     // Act

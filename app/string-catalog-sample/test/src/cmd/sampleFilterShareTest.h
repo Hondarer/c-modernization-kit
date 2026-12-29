@@ -25,7 +25,6 @@
 
 using namespace sample_filter_test;
 using testing::DoAll;
-using testing::Invoke;
 using testing::NiceMock;
 using testing::Return;
 

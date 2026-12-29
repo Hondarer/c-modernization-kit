@@ -13,7 +13,6 @@
 using testing::_;
 using testing::DoAll;
 using testing::HasSubstr;
-using testing::Invoke;
 using testing::NiceMock;
 using testing::Not;
 using testing::NotNull;
@@ -99,12 +98,12 @@ TEST(service_sample_implTest, on_event_traces_session_events_with_and_without_us
     with_user.user.size = 4U;
     std::memcpy(with_user.user.value, &uid, sizeof(uid)); // [状態] - uid 1000 のユーザーを設定する。
     ON_CALL(mock_cplat, cplat_account_id_to_string(_, _, _))
-        .WillByDefault(Invoke(
+        .WillByDefault(
             [](char *text_out, size_t text_size, const cplat_account_id *)
             {
                 (void)std::snprintf(text_out, text_size, "%s", "1000");
                 return CPLAT_OK;
-            })); // [状態] - cplat_account_id_to_string() から、"1000" と CPLAT_OK を返すように既定動作を設定する。
+            }); // [状態] - cplat_account_id_to_string() から、"1000" と CPLAT_OK を返すように既定動作を設定する。
 
     // Pre-Assert
     EXPECT_CALL(mock_cplat, cplat_tracer_writef_at(_, CPLAT_TRACE_LEVEL_INFO, _, Not(HasSubstr("ユーザー"))))
@@ -357,12 +356,12 @@ TEST(service_sample_implTest, status_handler_returns_elapsed_seconds_and_peer_us
     // [Pre-Assert確認_正常系] - cplat_account_get_name() が、要求したユーザーを指定して 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_account_get_name() から "alice" を設定して CPLAT_OK を返す。
     EXPECT_CALL(mock_cplat, cplat_account_get_name(_, _, _, &peer_user))
-        .WillOnce(Invoke(
+        .WillOnce(
             [](char *name_out, size_t name_size, cplat_error *, const cplat_account_id *)
             {
                 (void)std::snprintf(name_out, name_size, "%s", "alice");
                 return CPLAT_OK;
-            }));
+            });
 
     // Act
     // [手順] - 登録されたハンドラーを呼び出す。
@@ -402,12 +401,12 @@ TEST(service_sample_implTest, status_handler_falls_back_to_account_id_text)
     // [Pre-Assert確認_正常系] - cplat_account_id_to_string() が、要求したユーザーを指定して 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_account_id_to_string() から "1000" を設定して CPLAT_OK を返す。
     EXPECT_CALL(mock_cplat, cplat_account_id_to_string(_, _, &peer_user))
-        .WillOnce(Invoke(
+        .WillOnce(
             [](char *text_out, size_t text_size, const cplat_account_id *)
             {
                 (void)std::snprintf(text_out, text_size, "%s", "1000");
                 return CPLAT_OK;
-            }));
+            });
 
     // Act
     // [手順] - 登録されたハンドラーを呼び出す。

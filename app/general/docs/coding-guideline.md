@@ -5033,7 +5033,7 @@ Doxygen 本文だけの変更では mock のシグネチャ変更を必要とし
 `delegate_real_*` 宣言、`MOCK_METHOD(...)` 宣言、および `MOCK_WEAK_IMPL(...)` の引数型を、ヘッダー宣言と完全一致させます。
 
 > [!NOTE]
-> `ON_CALL(...).WillByDefault(Invoke(delegate_real_*))` および `EXPECT_CALL(...)` の matcher は型推論で追従するため、通常は無修正で済みます。  
+> `ON_CALL(...).WillByDefault(delegate_real_*)` および `EXPECT_CALL(...)` の matcher は型推論で追従するため、通常は無修正で済みます。  
 > ただし `Matcher<T*>` のように明示的に型を指定している箇所があれば、あわせて修正が必要です。
 
 ## スレッド安全性の Doxygen 記載
