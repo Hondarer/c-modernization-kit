@@ -7,12 +7,12 @@ Mock_calcbase *_mock_calcbase = nullptr;
 Mock_calcbase::Mock_calcbase()
 {
     ON_CALL(*this, calcbase_add(_, _, _))
-        .WillByDefault(Invoke(
+        .WillByDefault(
             [](int a, int b, int *mock_ret)
             {
                 *mock_ret = a + b;
                 return CALC_OK;
-            })); // モックの既定の挙動を定義する例
+            }); // モックの既定の挙動を定義する例
     ON_CALL(*this, calcbase_subtract(_, _, _))
         .WillByDefault(
             Return(CALC_OK)); // 一般的にはモックの既定の挙動は NOP にしておき、テスト プログラムで具体的な挙動を決める
