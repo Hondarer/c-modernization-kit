@@ -61,12 +61,12 @@ class libbaseLifecycleTest : public Test
         // [状態] - cplat_sym_loader_init() から CPLAT_OK を返す。
         ON_CALL(mock_cplat_, cplat_sym_loader_init(_, _, _)).WillByDefault(Return(CPLAT_OK));
         // [状態] - ロード時の診断の出力を有効にする。
-        ON_CALL(mock_cplat_, cplat_getenv(_, _, _, _, _)).WillByDefault(Invoke(getenv_enabled));
+        ON_CALL(mock_cplat_, cplat_getenv(_, _, _, _, _)).WillByDefault(getenv_enabled);
 #if defined(PLATFORM_WINDOWS)
         // [状態] - OutputDebugStringW() へ渡された文面を記録する。
         ON_CALL(mock_windows_, OutputDebugStringW(_, _, _, _))
-            .WillByDefault(Invoke([this](const char *, const int, const char *, LPCWSTR text)
-                                  { debug_messages_.push_back(text); }));
+            .WillByDefault([this](const char *, const int, const char *, LPCWSTR text)
+                           { debug_messages_.push_back(text); });
 #endif
     }
     // [サブ手順終了]
@@ -116,7 +116,7 @@ TEST_F(libbaseLifecycleTest, on_load_clears_config_path_when_temp_dir_unavailabl
 {
     // Arrange
     ON_CALL(mock_cplat_, cplat_module_get_basename(_, _, _))
-        .WillByDefault(Invoke(
+        .WillByDefault(
             [](char *name, size_t size, const void *) -> int
             {
                 if (size < sizeof("libbase"))
@@ -125,18 +125,18 @@ TEST_F(libbaseLifecycleTest, on_load_clears_config_path_when_temp_dir_unavailabl
                 }
                 std::memcpy(name, "libbase", sizeof("libbase"));
                 return CPLAT_OK;
-            })); // [状態] - モジュールのベース名として libbase を返す。
+            }); // [状態] - モジュールのベース名として libbase を返す。
 
     // Pre-Assert
     // [Pre-Assert確認_異常系] - cplat_path_get_temp_dir() が 1 回呼び出されること。
     // [Pre-Assert手順] - 名前が長すぎる以外の原因 (EIO) を記録して CPLAT_ERR_UNKNOWN を返す。
     EXPECT_CALL(mock_cplat_, cplat_path_get_temp_dir(_, _, _))
-        .WillOnce(Invoke(
+        .WillOnce(
             [](char *, size_t, cplat_error *error) -> int
             {
                 cplat_error_capture_errno(error, EIO);
                 return CPLAT_ERR_UNKNOWN;
-            }));
+            });
     // [Pre-Assert確認_異常系] - cplat_sym_loader_init() が空のパスを指定して 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_sym_loader_init() から CPLAT_OK を返す。
     EXPECT_CALL(mock_cplat_, cplat_sym_loader_init(_, _, StrEq(""))).WillOnce(Return(CPLAT_OK));
@@ -163,7 +163,7 @@ TEST_F(libbaseLifecycleTest, info_msg_skips_output_when_conversion_fails)
     // [Pre-Assert確認_異常系] - MultiByteToWideChar() が大きさの取得と変換の合計 2 回呼び出されること。
     // [Pre-Assert手順] - 大きさの取得は実関数へ委譲し、変換では 0 を返す。
     EXPECT_CALL(mock_windows_, MultiByteToWideChar(_, _, _, CP_UTF8, 0U, _, -1, _, _))
-        .WillOnce(Invoke(delegate_real_MultiByteToWideChar))
+        .WillOnce(delegate_real_MultiByteToWideChar)
         .WillOnce(Return(0));
     // [Pre-Assert確認_異常系] - OutputDebugStringW() が呼び出されないこと。
     EXPECT_CALL(mock_windows_, OutputDebugStringW(_, _, _, _)).Times(0);

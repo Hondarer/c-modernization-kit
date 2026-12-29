@@ -95,7 +95,7 @@ TEST(catalogTest, attach_static_keeps_catalog_when_field_index_create_fails)
     // [Pre-Assert手順] - cplat_hashtable_create() から CPLAT_ERR_OUT_OF_MEMORY を返し、出力の表を nullptr にする。
     EXPECT_CALL(mock, cplat_hashtable_create(_, _, _, _, _, _))
         .Times(AtLeast(1))
-        .WillRepeatedly(Invoke(
+        .WillRepeatedly(
             [](const cplat_hashtable_config *, void *, size_t, void *, size_t, cplat_hashtable **ht_out)
             {
                 if (ht_out != nullptr)
@@ -103,7 +103,7 @@ TEST(catalogTest, attach_static_keeps_catalog_when_field_index_create_fails)
                     *ht_out = nullptr;
                 }
                 return CPLAT_ERR_OUT_OF_MEMORY;
-            }));
+            });
 
     // Act
     struct_meta_catalog *catalog = nullptr;

@@ -50,9 +50,9 @@ TEST(string_catalog_library_sampleTest, returns_exit_failure_when_stdout_check_f
         // [Pre-Assert確認_異常系] - fflush(stdout) が途中の 3 回と終了の直前の 1 回、合計 4 回呼び出されること。
         // [Pre-Assert手順] - 途中の 3 回は実関数へ委譲し、終了の直前では EOF を返す。
         EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout))
-            .WillOnce(Invoke(delegate_real_fflush))
-            .WillOnce(Invoke(delegate_real_fflush))
-            .WillOnce(Invoke(delegate_real_fflush))
+            .WillOnce(delegate_real_fflush)
+            .WillOnce(delegate_real_fflush)
+            .WillOnce(delegate_real_fflush)
             .WillOnce(Return(EOF));
 
         // Act

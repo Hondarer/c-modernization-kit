@@ -106,7 +106,7 @@ TEST(indexFailureTest, nested_field_table_failure_is_rolled_back_and_retry_regis
     // [Pre-Assert確認_異常系] - cplat_hashtable_create() の 2 回目だけが CPLAT_ERR_INVALID_ARGUMENT を返すこと。
     // [Pre-Assert手順] - 1 回目は親のフィールド名の表、2 回目はネスト先の表である。
     EXPECT_CALL(mock, cplat_hashtable_create(_, _, _, _, _, _))
-        .WillRepeatedly(Invoke(
+        .WillRepeatedly(
             [&](const cplat_hashtable_config *config, void *buf_mgmt, size_t buf_mgmt_size, void *buf_data,
                 size_t buf_data_size, cplat_hashtable **ht_out)
             {
@@ -117,7 +117,7 @@ TEST(indexFailureTest, nested_field_table_failure_is_rolled_back_and_retry_regis
                 }
                 return delegate_real_cplat_hashtable_create(config, buf_mgmt, buf_mgmt_size, buf_data, buf_data_size,
                                                             ht_out);
-            }));
+            });
 
     // Act
     int failed = struct_meta_index_register(
@@ -155,8 +155,8 @@ TEST(indexFailureTest, previously_registered_nested_descriptor_survives_parent_f
     // [Pre-Assert確認_異常系] - 次の cplat_hashtable_create() が 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_hashtable_create() から、ht_out の指す先に nullptr を設定して CPLAT_ERR_OUT_OF_MEMORY を返す。
     EXPECT_CALL(mock, cplat_hashtable_create(_, _, _, _, _, _))
-        .WillOnce(Invoke([](const cplat_hashtable_config *, void *, size_t, void *, size_t, cplat_hashtable **ht_out)
-                         { return fail_hashtable_create(ht_out, CPLAT_ERR_OUT_OF_MEMORY); }));
+        .WillOnce([](const cplat_hashtable_config *, void *, size_t, void *, size_t, cplat_hashtable **ht_out)
+                  { return fail_hashtable_create(ht_out, CPLAT_ERR_OUT_OF_MEMORY); });
 
     // Act
     int failed = struct_meta_index_register(
@@ -181,7 +181,7 @@ TEST(indexFailureTest, registry_add_failure_rolls_back_records_added_by_the_call
     // [Pre-Assert確認_異常系] - 登録簿への追加のうち、ネスト先の追加だけが CPLAT_ERR_OUT_OF_MEMORY を返すこと。
     // [Pre-Assert手順] - フィールド名の表への追加は実関数へ委譲する。親の登録簿への追加は成功させ、取り消す対象を残す。
     EXPECT_CALL(mock, cplat_hashtable_add(_, _, _, _))
-        .WillRepeatedly(Invoke(
+        .WillRepeatedly(
             [&](cplat_hashtable *ht, const void *key, const void *value, cplat_hashtable_add_deleted_policy policy)
             {
                 cplat_hashtable *registry = test_struct_meta_index_registry();
@@ -194,7 +194,7 @@ TEST(indexFailureTest, registry_add_failure_rolls_back_records_added_by_the_call
                     }
                 }
                 return delegate_real_cplat_hashtable_add(ht, key, value, policy);
-            }));
+            });
 
     // Act
     int failed = struct_meta_index_register(

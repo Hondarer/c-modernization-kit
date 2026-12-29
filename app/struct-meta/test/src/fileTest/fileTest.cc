@@ -62,12 +62,12 @@ TEST(fileTest, save_returns_error_when_close_fails)
     // [Pre-Assert確認_異常系] - cplat_fclose() が 1 回呼び出されること。
     // [Pre-Assert手順] - 実関数で閉じてから EOF を返す。
     EXPECT_CALL(mock_cplat, cplat_fclose(_, _))
-        .WillOnce(Invoke(
+        .WillOnce(
             [](FILE *stream, cplat_error *detail_out) -> int
             {
                 (void)delegate_real_cplat_fclose(stream, detail_out);
                 return EOF;
-            }));
+            });
 
     // Act
     int ret = struct_meta_json_file_save(&kDescriptor, &sample, path.c_str()); // [手順] - JSON を保存する。
@@ -111,7 +111,7 @@ TEST(fileTest, save_returns_fopen_detail_result_when_open_fails)
     // [Pre-Assert確認_異常系] - cplat_fopen() が 1 回呼び出されること。
     // [Pre-Assert手順] - detail_out に CPLAT_ERR_PERMISSION_DENIED を設定して NULL を返す。
     EXPECT_CALL(mock_cplat, cplat_fopen(_, _, _))
-        .WillOnce(Invoke(
+        .WillOnce(
             [](const char *, const char *, cplat_error *detail_out) -> FILE *
             {
                 if (detail_out != nullptr)
@@ -119,7 +119,7 @@ TEST(fileTest, save_returns_fopen_detail_result_when_open_fails)
                     detail_out->result = CPLAT_ERR_PERMISSION_DENIED;
                 }
                 return nullptr;
-            }));
+            });
 
     // Act
     int ret = struct_meta_json_file_save(&kDescriptor, &sample, path.c_str()); // [手順] - JSON を保存する。
@@ -160,7 +160,7 @@ TEST(fileTest, load_returns_fopen_detail_result_when_open_fails)
     // [Pre-Assert確認_異常系] - cplat_fopen() が 1 回呼び出されること。
     // [Pre-Assert手順] - detail_out に CPLAT_ERR_PERMISSION_DENIED を設定して NULL を返す。
     EXPECT_CALL(mock_cplat, cplat_fopen(_, _, _))
-        .WillOnce(Invoke(
+        .WillOnce(
             [](const char *, const char *, cplat_error *detail_out) -> FILE *
             {
                 if (detail_out != nullptr)
@@ -168,7 +168,7 @@ TEST(fileTest, load_returns_fopen_detail_result_when_open_fails)
                     detail_out->result = CPLAT_ERR_PERMISSION_DENIED;
                 }
                 return nullptr;
-            }));
+            });
 
     // Act
     int ret = struct_meta_json_file_load(&kDescriptor, path.c_str(), &sample); // [手順] - JSON を読み込む。

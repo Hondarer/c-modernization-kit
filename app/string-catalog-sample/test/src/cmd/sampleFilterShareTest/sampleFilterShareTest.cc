@@ -559,7 +559,7 @@ TEST_F(sampleFilterShareTest, open_discards_handle_on_unlock_failure)
     // [Pre-Assert確認_異常系] - cplat_interprocess_lock_unlock() が 1 回呼び出されること。
     // [Pre-Assert手順] - 実ロックを解放した後に CPLAT_ERR_UNKNOWN を返す。
     EXPECT_CALL(mock, cplat_interprocess_lock_unlock(_))
-        .WillOnce(DoAll(Invoke(delegate_real_cplat_interprocess_lock_unlock), Return(CPLAT_ERR_UNKNOWN)));
+        .WillOnce(DoAll(delegate_real_cplat_interprocess_lock_unlock, Return(CPLAT_ERR_UNKNOWN)));
 
     // Act
     // [手順] - 解錠が失敗する状態で sample_filter_share_open() を呼び出す。

@@ -58,7 +58,7 @@ TEST(structMetaSampleTest, reports_partial_read_error_after_output)
     EXPECT_CALL(mock, cplat_fopen(_, _, _)).WillOnce(Return(json)).WillOnce(Return(binary));
     // [Pre-Assert確認_異常系] - 各形式で読み取りを 1 回ずつ行うこと。
     // [Pre-Assert手順] - 正の読み取り数とエラー詳細を同時に返す。
-    EXPECT_CALL(mock, cplat_fread(_, _, _, _, _)).Times(2).WillRepeatedly(Invoke(partial_read));
+    EXPECT_CALL(mock, cplat_fread(_, _, _, _, _)).Times(2).WillRepeatedly(partial_read);
 
     // Act
     testing::internal::CaptureStdout();
@@ -322,12 +322,12 @@ TEST(structMetaSampleTest, dumps_json_with_trailing_newline_and_reports_write_fa
         // [Pre-Assert確認_異常系] - cplat_fwrite() で標準出力失敗が発生すること。
         // [Pre-Assert手順] - EIO を記録して書き込み数 0 を返す。
         EXPECT_CALL(mock_cplat, cplat_fwrite(_, _, _, stdout, _))
-            .WillOnce(Invoke(
+            .WillOnce(
                 [](const void *, size_t, size_t, FILE *, cplat_error *error) -> size_t
                 {
                     cplat_error_capture_errno(error, EIO);
                     return 0U;
-                }));
+                });
 
         // Act
         testing::internal::CaptureStderr();
@@ -362,12 +362,12 @@ TEST(structMetaSampleTest, dumpjson_reports_flush_failure)
     // [Pre-Assert確認_異常系] - cplat_fflush() が stdout を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - EIO を記録して EOF を返す。
     EXPECT_CALL(mock_cplat, cplat_fflush(stdout, _))
-        .WillOnce(Invoke(
+        .WillOnce(
             [](FILE *, cplat_error *error) -> int
             {
                 cplat_error_capture_errno(error, EIO);
                 return EOF;
-            }));
+            });
 
     // Act
     testing::internal::CaptureStdout();
@@ -402,7 +402,7 @@ TEST(structMetaSampleTest, dumpjson_reports_stream_error_per_command)
     // Pre-Assert
     // [Pre-Assert確認_異常系] - ferror(stdout) がコマンドごとに 1 回、合計 2 回呼び出されること。
     // [Pre-Assert手順] - 1 回目は 1 を返し、2 回目は実関数へ委譲する。
-    EXPECT_CALL(mock_stdio, ferror(_, _, _, stdout)).WillOnce(Return(1)).WillOnce(Invoke(delegate_real_ferror));
+    EXPECT_CALL(mock_stdio, ferror(_, _, _, stdout)).WillOnce(Return(1)).WillOnce(delegate_real_ferror);
 
     // Act
     testing::internal::CaptureStdout();
@@ -459,13 +459,13 @@ TEST(structMetaSampleTest, select_descriptor_reports_out_of_range_numbers_and_pr
     // [Pre-Assert確認_正常系] - 2 回目と 3 回目の選択で、1 回ずつ読み取ること。
     // [Pre-Assert手順] - 上限の番号 "2"、構造体名 "second" の順で返す。
     EXPECT_CALL(mock_cplat, cplat_prompt_readline_fmt_at(_, _, _, _, _, _))
-        .WillOnce(Invoke(input("0")))
-        .WillOnce(Invoke(input("3")))
-        .WillOnce(Invoke(input("-1")))
-        .WillOnce(Invoke(input("99999999999999999999")))
-        .WillOnce(Invoke(input("1")))
-        .WillOnce(Invoke(input("2")))
-        .WillOnce(Invoke(input("second")));
+        .WillOnce(input("0"))
+        .WillOnce(input("3"))
+        .WillOnce(input("-1"))
+        .WillOnce(input("99999999999999999999"))
+        .WillOnce(input("1"))
+        .WillOnce(input("2"))
+        .WillOnce(input("second"));
 
     // Act
     testing::internal::CaptureStdout();

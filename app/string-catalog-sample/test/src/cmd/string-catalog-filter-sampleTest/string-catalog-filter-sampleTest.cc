@@ -163,12 +163,12 @@ TEST(string_catalog_filter_sampleTest, start_rejects_interval_over_int_max)
     std::vector<captured_print> prints;
     char arg[] = "1 3000000000"; // [状態] - ワーカー 1 個、間隔 3000000000 ミリ秒を指定する。
     ON_CALL(mock_cplat, cplat_pinned_prompt_printf(_, _, _))
-        .WillByDefault(Invoke(
+        .WillByDefault(
             [&prints](cplat_pinned_prompt *, cplat_pinned_prompt_channel channel, const char *text) -> int
             {
                 prints.push_back({text, channel});
                 return 0;
-            })); // [状態] - 表示の関数へ渡された文面を記録する。
+            }); // [状態] - 表示の関数へ渡された文面を記録する。
 
     // Pre-Assert
     // [Pre-Assert確認_異常系] - cplat_thread_create() が呼び出されないこと。
@@ -202,12 +202,12 @@ TEST(string_catalog_filter_sampleTest, print_filter_lines_reports_line_error_fai
     // [状態確認] - 説明の取得に使うスロットを作成できること。
     ASSERT_EQ(CPLAT_OK, sample_worker_trace_create_filter(nullptr, kLineCapacity, kLineSize, &slot));
     ON_CALL(mock_cplat, cplat_pinned_prompt_printf(_, _, _))
-        .WillByDefault(Invoke(
+        .WillByDefault(
             [&prints](cplat_pinned_prompt *, cplat_pinned_prompt_channel channel, const char *text) -> int
             {
                 prints.push_back({text, channel});
                 return 0;
-            })); // [状態] - 表示の関数へ渡された文面を記録する。
+            }); // [状態] - 表示の関数へ渡された文面を記録する。
 
     // Pre-Assert
     // [Pre-Assert確認_異常系] - cplat_string_catalog_filter_slot_get_line_error() が 1 行目を指定して 1 回呼び出されること。
@@ -244,12 +244,12 @@ TEST(string_catalog_filter_sampleTest, line_number_rejects_trailing_characters_n
                                             "edit 12abc",          "edit -1 a == b",   "delete 12abc",
                                             "delete -1",           "delete 4294967296"};
     ON_CALL(mock_cplat, cplat_pinned_prompt_printf(_, _, _))
-        .WillByDefault(Invoke(
+        .WillByDefault(
             [&prints](cplat_pinned_prompt *, cplat_pinned_prompt_channel channel, const char *text) -> int
             {
                 prints.push_back({text, channel});
                 return 0;
-            })); // [状態] - 表示の関数へ渡された文面を記録する。
+            }); // [状態] - 表示の関数へ渡された文面を記録する。
 
     // Pre-Assert
 
@@ -283,12 +283,12 @@ TEST(string_catalog_filter_sampleTest, start_rejects_invalid_worker_count_and_in
     // [状態] - ワーカー数に 0、上限より 1 大きい 9、数値ではない値、負の数、間隔に数値の後に文字が続く値、負の数を指定する。
     const std::vector<std::string> args = {"0", "9", "abc", "-1", "1 12x", "1 -5"};
     ON_CALL(mock_cplat, cplat_pinned_prompt_printf(_, _, _))
-        .WillByDefault(Invoke(
+        .WillByDefault(
             [&prints](cplat_pinned_prompt *, cplat_pinned_prompt_channel channel, const char *text) -> int
             {
                 prints.push_back({text, channel});
                 return 0;
-            })); // [状態] - 表示の関数へ渡された文面を記録する。
+            }); // [状態] - 表示の関数へ渡された文面を記録する。
 
     // Pre-Assert
     // [Pre-Assert確認_異常系] - cplat_thread_create() が呼び出されないこと。
@@ -326,12 +326,12 @@ TEST(string_catalog_filter_sampleTest, process_line_splits_command_at_every_fiel
     char blank_line[] = " \t\v\f\r";        // [状態] - 空白だけの行を用意する。
     char multiple_lines[] = "quit\ndelete"; // [状態] - LF を含む行を用意する。
     ON_CALL(mock_cplat, cplat_pinned_prompt_printf(_, _, _))
-        .WillByDefault(Invoke(
+        .WillByDefault(
             [&prints](cplat_pinned_prompt *, cplat_pinned_prompt_channel channel, const char *text) -> int
             {
                 prints.push_back({text, channel});
                 return 0;
-            })); // [状態] - 表示の関数へ渡された文面を記録する。
+            }); // [状態] - 表示の関数へ渡された文面を記録する。
 
     // Pre-Assert
 

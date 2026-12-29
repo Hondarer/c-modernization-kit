@@ -190,7 +190,7 @@ TEST(structMetaGenEmitTest, returns_one_when_source_write_fails)
         // Pre-Assert
         // [Pre-Assert確認_異常系] - fclose() が生成 C ソースに対して 1 回だけ呼び出されること。(ヘッダーへ進まないことの確認)
         // [Pre-Assert手順] - 実関数で閉じてから EOF を返す。
-        EXPECT_CALL(mock_stdio, fclose(_, _, _, _)).WillOnce(Invoke(close_then_fail));
+        EXPECT_CALL(mock_stdio, fclose(_, _, _, _)).WillOnce(close_then_fail);
 
         // Act
         testing::internal::CaptureStderr();
@@ -224,7 +224,7 @@ TEST(structMetaGenEmitTest, returns_one_when_header_write_fails)
         // Pre-Assert
         // [Pre-Assert確認_異常系] - fflush() が生成 C ソースと生成ヘッダーの順に 1 回ずつ呼び出されること。
         // [Pre-Assert手順] - 生成 C ソースでは実関数へ委譲し、生成ヘッダーでは EOF を返す。
-        EXPECT_CALL(mock_stdio, fflush(_, _, _, _)).WillOnce(Invoke(delegate_real_fflush)).WillOnce(Return(EOF));
+        EXPECT_CALL(mock_stdio, fflush(_, _, _, _)).WillOnce(delegate_real_fflush).WillOnce(Return(EOF));
 
         // Act
         testing::internal::CaptureStderr();
@@ -245,7 +245,7 @@ TEST(structMetaGenEmitTest, returns_one_when_header_write_fails)
         // Pre-Assert
         // [Pre-Assert確認_異常系] - ferror() が生成 C ソースと生成ヘッダーの順に 1 回ずつ呼び出されること。
         // [Pre-Assert手順] - 生成 C ソースでは実関数へ委譲し、生成ヘッダーでは 1 を返す。
-        EXPECT_CALL(mock_stdio, ferror(_, _, _, _)).WillOnce(Invoke(delegate_real_ferror)).WillOnce(Return(1));
+        EXPECT_CALL(mock_stdio, ferror(_, _, _, _)).WillOnce(delegate_real_ferror).WillOnce(Return(1));
 
         // Act
         testing::internal::CaptureStderr();
@@ -266,9 +266,7 @@ TEST(structMetaGenEmitTest, returns_one_when_header_write_fails)
         // Pre-Assert
         // [Pre-Assert確認_異常系] - fclose() が生成 C ソースと生成ヘッダーの順に 1 回ずつ呼び出されること。
         // [Pre-Assert手順] - 生成 C ソースでは実関数へ委譲し、生成ヘッダーでは実関数で閉じてから EOF を返す。
-        EXPECT_CALL(mock_stdio, fclose(_, _, _, _))
-            .WillOnce(Invoke(delegate_real_fclose))
-            .WillOnce(Invoke(close_then_fail));
+        EXPECT_CALL(mock_stdio, fclose(_, _, _, _)).WillOnce(delegate_real_fclose).WillOnce(close_then_fail);
 
         // Act
         testing::internal::CaptureStderr();
