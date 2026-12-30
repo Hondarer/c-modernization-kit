@@ -22,7 +22,7 @@ runs:
 
     # devbin-win の版を書くのは、リポジトリの中でこの 1 行だけ。
     - name: Install tools
-      uses: Hondarer/devbin-win@b7b49c9d144bbcdea8d974a03e09237d005470ed
+      uses: Hondarer/devbin-win@d9e14b0cb4636fc06daae3687f211c6b2c6799ff
       with:
         tools: ${{ steps.select.outputs.tools }}
 
