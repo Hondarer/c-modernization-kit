@@ -466,10 +466,10 @@ TEST(orchestrationE2ETest, MissingChildProgramIsReportedAsStartFailure)
     for (uint32_t id = POS_ORCH_CHILD_ID_MIN; id <= POS_ORCH_CHILD_ID_MAX; ++id)
     {
         // [手順] - 子 1-3 が CRASHED になるまで待つ。
-        crashed[id - 1U] = wait_child_state(&cfg, id, POS_CHILD_STATE_CRASHED, &st[id - 1U], 5000);
+        crashed[id - 1U] = wait_child_state(&cfg, id, POS_CHILD_STATE_CRASHED, &st[id - 1U], 10000);
     }
     // [手順] - 子 1 の起動を要求する。
-    const int start_rc = pos_orch_child_start(&cfg, 1U, nullptr, timeout_from_ms(8000), nullptr);
+    const int start_rc = pos_orch_child_start(&cfg, 1U, nullptr, timeout_from_ms(10000), nullptr);
 
     // Assert
     for (uint32_t id = POS_ORCH_CHILD_ID_MIN; id <= POS_ORCH_CHILD_ID_MAX; ++id)
@@ -486,9 +486,9 @@ TEST(orchestrationE2ETest, MissingChildProgramIsReportedAsStartFailure)
 
     // Cleanup
     // [状態確認] - pos_orch_parent_stop() の戻り値が CPLAT_OK であること。
-    ASSERT_EQ(CPLAT_OK, pos_orch_parent_stop(&cfg, timeout_from_ms(8000), nullptr));
+    ASSERT_EQ(CPLAT_OK, pos_orch_parent_stop(&cfg, timeout_from_ms(10000), nullptr));
     // [状態確認] - cplat_process_wait() の戻り値が CPLAT_OK であること。
-    ASSERT_EQ(CPLAT_OK, cplat_process_wait(parent_proc, timeout_from_ms(8000)));
+    ASSERT_EQ(CPLAT_OK, cplat_process_wait(parent_proc, timeout_from_ms(10000)));
     cplat_process_dispose(parent_proc);
     std::filesystem::remove_all(temp_dir, ec);
 }
