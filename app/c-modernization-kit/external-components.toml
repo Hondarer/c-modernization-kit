@@ -145,7 +145,7 @@ checked = "2026-12-27"
 # C と C++ のすべてのテストが使う。ビルド済みのライブラリを取り込むため、版を書いた行だけを照合する。
 [[component]]
 name = "GoogleTest"
-version = "1.17.0"
+version = "1.18.0"
 source = "https://github.com/google/googletest/releases"
 modified = ""
 used_by = ["framework/testfw"]
@@ -158,7 +158,7 @@ pattern = '^v(\d+\.\d+\.\d+)$'
 
 [[component.files]]
 path = "framework/testfw/gtest/TARGET_GTEST_VERSION"
-contains = '1.17.0'
+contains = '1.18.0'
 
 [[component]]
 name = "cytoscape"
