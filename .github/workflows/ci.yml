@@ -12,18 +12,7 @@ env:
   PYTHONSAFEPATH: "1"
 
 jobs:
-  bad-sha:
-    runs-on: windows-2025-vs2026
-    steps:
-      - name: Install tools (hash mismatch)
-        uses: Hondarer/devbin-win@90738a445ab352d73110ab9d27158eb6043cecb0
-        with:
-          tools: nasm
-      - name: Must not run
-        run: echo reached
-        shell: bash
-
-  missing-doxygen:
+  missing-doxybook2:
     runs-on: windows-2025-vs2026
     env:
       TZ: JST-9
@@ -35,6 +24,14 @@ jobs:
         uses: actions/checkout@v7
         with:
           submodules: recursive
+      - name: Show tools that the runner already has
+        run: |
+          $ErrorActionPreference = "Continue"
+          foreach ($name in "nasm","perl","win_bison","win_flex","OpenCppCoverage","reportgenerator","pandoc","pandoc-crossref","doxygen","doxybook2","innoextract") {
+              $found = @(Get-Command $name -All -ErrorAction SilentlyContinue | ForEach-Object { $_.Source })
+              Write-Host ("RUNNER-TOOL {0}: {1}" -f $name, ($found -join " | "))
+          }
+        shell: pwsh
       - name: Load app environment
         run: bash app/general/bin_internal/load-app-env.sh --env-file .vscode/.env.windows --workspace '${{ github.workspace }}' --format github
         shell: bash
@@ -47,5 +44,5 @@ jobs:
           & "${{ github.workspace }}\.github\scripts\Add-VSBT-Env-x64.ps1"
         shell: pwsh
       - name: Run script tests
-        run: python3 app/general/bin_internal/run-bin-tests.py framework/doxyfw
+        run: python3 app/general/bin_internal/run-bin-tests.py framework/doxyfw .github
         shell: bash
