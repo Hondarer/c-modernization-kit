@@ -22,25 +22,6 @@ concurrency:
 # framework home 系 (MAKEFW_HOME など) と実行時パスは .vscode/.env.* を源泉とし、
 # 各ジョブの Load app environment ステップで読み込む。ここには定義しない。
 env:
-  # Windows CI が導入するツールは、devbin-win の subscripts/config/packages.psd1 と
-  # 同じバージョン、同じ配布元に揃える。
-  # see: https://github.com/Hondarer/devbin-win
-  OPENCPPCOVERAGE_VERSION: "0.9.9.0"
-  INNOEXTRACT_VERSION: "1.9"
-  REPORTGENERATOR_VERSION: "5.6.3"
-  WINFLEXBISON_VERSION: "2.5.26"
-  WINFLEXBISON_SHA256: "D6B348E63EF2A1101298ACE92F70DB4CE917AF9AC85AFD4E822BEA9AA7F9E18A"
-  PANDOC_VERSION: "3.15"
-  PANDOC_CROSSREF_VERSION: "0.3.27"
-  DOXYGEN_VERSION: "1.17.0"
-  DOXYBOOK2_VERSION: "1.6.1"
-  # app/openssl の Windows ビルドが使う NASM と Strawberry Perl。
-  # SHA-256 は devbin-win が取得する配布物と同じものを照合する。
-  NASM_VERSION: "3.02"
-  NASM_SHA256: "161D0BFAFF53C2F9E9F3E69FD0672323EBABAFD1268976A5CEC11BE92A19AEE7"
-  STRAWBERRY_PERL_VERSION: "5.42.3.2"
-  STRAWBERRY_PERL_TAG: "SP_54232_64bit"
-  STRAWBERRY_PERL_SHA256: "102F1C85D0B12E3E03931E07BF755A12D556726FAC2F1A5F18F64F09F74F1CCA"
   # 埋め込み版 Python (._pth) と同じく、スクリプトのディレクトリを sys.path に入れずに
   # ビルド、テスト、文書生成を実行し、同じディレクトリの import 漏れを検出する。
   # see: app/general/docs/python-import-path-guideline.md
@@ -89,7 +70,6 @@ jobs:
       BISON: win_bison
       FLEX: win_flex
       PYTHONIOENCODING: utf-8
-      GH_TOKEN: ${{ github.token }}
 
     steps:
       - name: Checkout repository
@@ -112,6 +92,8 @@ jobs:
 
       - name: Setup Windows tools
         uses: ./.github/actions/setup-windows-tools
+        with:
+          purposes: openssl test
 
       - name: Setup MSVC environment
         run: |
@@ -253,7 +235,6 @@ jobs:
       BISON: win_bison
       FLEX: win_flex
       PYTHONIOENCODING: utf-8
-      GH_TOKEN: ${{ github.token }}
 
     steps:
       - name: Checkout repository
@@ -264,9 +245,6 @@ jobs:
       - name: Load app environment
         run: bash app/general/bin_internal/load-app-env.sh --env-file .vscode/.env.windows --workspace '${{ github.workspace }}' --format github
         shell: bash
-
-      - name: Setup Windows tools
-        uses: ./.github/actions/setup-windows-tools
 
       - name: Setup MSVC environment
         run: |
@@ -374,7 +352,6 @@ jobs:
       BISON: win_bison
       FLEX: win_flex
       PYTHONIOENCODING: utf-8
-      GH_TOKEN: ${{ github.token }}
 
     steps:
       - name: Checkout repository
@@ -388,6 +365,8 @@ jobs:
 
       - name: Setup Windows tools
         uses: ./.github/actions/setup-windows-tools
+        with:
+          purposes: test
 
       - name: Setup MSVC environment
         run: |
@@ -513,7 +492,6 @@ jobs:
       BISON: win_bison
       FLEX: win_flex
       PYTHONIOENCODING: utf-8
-      GH_TOKEN: ${{ github.token }}
 
     steps:
       - name: Checkout repository
@@ -527,6 +505,8 @@ jobs:
 
       - name: Setup Windows tools
         uses: ./.github/actions/setup-windows-tools
+        with:
+          purposes: parser test
 
       - name: Setup MSVC environment
         run: |
@@ -657,7 +637,6 @@ jobs:
       BISON: win_bison
       FLEX: win_flex
       PYTHONIOENCODING: utf-8
-      GH_TOKEN: ${{ github.token }}
 
     steps:
       - name: Checkout repository
@@ -672,7 +651,7 @@ jobs:
       - name: Setup Windows tools
         uses: ./.github/actions/setup-windows-tools
         with:
-          save-livedocs-cache: "true"
+          purposes: docs parser test
 
       - name: Setup MSVC environment
         run: |

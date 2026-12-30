@@ -1,0 +1,10 @@
+# GitHub Actions の Windows のジョブが導入する道具。用途ごとに、devbin-win の短い名前を書く。
+# CI だけが使う。開発者の環境では使わない。
+# 版は書かない。版は devbin-win の packages.psd1 で決まる。
+# innoextract や pandoc のように、ほかの道具が必要とするものは書かなくてよい。
+
+[purposes]
+openssl = ["nasm", "strawberry-perl"]
+parser = ["winflexbison"]
+test = ["opencppcoverage", "reportgenerator"]
+docs = ["pandoc-crossref", "doxygen", "doxybook2"]

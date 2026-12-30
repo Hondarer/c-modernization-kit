@@ -58,20 +58,13 @@ Table: GitHub Actions ワークフローのトリガー条件と対象ブラン�
 
 ### 共通環境変数
 
-`.github/workflows/ci.yml` では、全ジョブ共通の `env` として、CI が動的に導入するツールのバージョンと検証値を定義します。
+`.github/workflows/ci.yml` では、全ジョブ共通の `env` として、次の環境変数を定義します。
 
 Table: ci.yml で定義されている共通環境変数一覧
 
 | 変数名 | 値 | 説明 |
 |--------|-----|------|
-| `OPENCPPCOVERAGE_VERSION` | `0.9.9.0` | Windows CI で使用する OpenCppCoverage のバージョン |
-| `INNOEXTRACT_VERSION` | `1.9` | OpenCppCoverage のインストーラーを展開する innoextract のバージョン |
-| `REPORTGENERATOR_VERSION` | `5.6.3` | Windows CI で使用する ReportGenerator のバージョン |
-| `WINFLEXBISON_VERSION` | `2.5.26` | Windows CI で使用する WinFlexBison のバージョン |
-| `WINFLEXBISON_SHA256` | `D6B348E63EF2A1101298ACE92F70DB4CE917AF9AC85AFD4E822BEA9AA7F9E18A` | WinFlexBison 配布 ZIP の SHA-256 |
-
-これらのバージョンと配布元は、Windows 開発環境を構築する [devbin-win](https://github.com/Hondarer/devbin-win) の `subscripts/config/packages.psd1` に揃えます。  
-開発者のローカル環境と CI で同じバージョンのツールを使用することが目的であり、どちらか一方を更新した場合はもう一方も合わせて更新します。
+| `PYTHONSAFEPATH` | `1` | スクリプトのディレクトリを `sys.path` に入れずに Python を実行し、import 漏れを検出する。[Python の import 経路の規範](../../general/docs/python-import-path-guideline.md) を参照 |
 
 framework home 系 (`MAKEFW_HOME` / `DOCSFW_HOME` / `DOXYFW_HOME` / `TESTFW_HOME`) と実行時パスは、各ジョブの `Load app environment` ステップが `.vscode/.env.*` から読み込みます。  
 `MAKEFW_HOME` は `make` / `make test` / `make doxy` などで必須です。未設定の場合は `MAKEFW_HOME is required. Export MAKEFW_HOME before running make` を出力して停止します。  
@@ -153,18 +146,63 @@ Windows 環境では Windows Server 2025 (VS 2026 イメージ) ランナーを�
 runs-on: windows-2025-vs2026
 ```
 
-Windows 環境では、5 つのジョブのすべてで同じツールを動的にセットアップしています。導入手順は composite action `.github/actions/setup-windows-tools` にまとめています。いずれも devbin-win と同じ公式リリースをダウンロードして展開し、`GITHUB_PATH` へ追加します。パッケージ マネージャー (Chocolatey、.NET グローバル ツール) は使用しません。
+MSVC、Windows SDK、Git、PowerShell、GNU Make、Node.js、.NET SDK、Python は、ランナーに入っているものを使います。MSVC の環境変数は、カスタム スクリプト (`Add-VSBT-Env-x64.ps1`) で設定します。  
+そのほかのツールは、開発者の PC と同じ [devbin-win](https://github.com/Hondarer/devbin-win) の定義と処理で導入します。
 
-- **WinFlexBison** - flex/bison 互換のコード生成ツール (公式リリース ZIP の SHA-256 を検証して展開)
-- **innoextract** - Inno Setup インストーラーの展開ツール (OpenCppCoverage の展開に使用)
-- **OpenCppCoverage** - C++ コード カバレッジ ツール (公式インストーラーを innoextract で展開)
-- **ReportGenerator** - カバレッジ レポート生成ツール (公式リリース ZIP の `net47` を展開)
-- **NASM / Strawberry Perl** - `app/openssl` のビルドで使用 (SHA-256 を検証して展開)
-- **Pandoc / pandoc-crossref / Doxygen / doxybook2** - ドキュメント生成に使用するツールと、docsfw の npm、livedocs の Python のキャッシュ
-- **MSVC 環境** - カスタム スクリプト (`Add-VSBT-Env-x64.ps1`) で環境変数を設定
+#### Windows のツールの導入
 
-OpenCppCoverage の配布物は Inno Setup 形式のインストーラーです。  
-innoextract で展開すると、インストーラーの実行と管理者権限が不要になり、devbin-win がローカルに配置する内容と同じファイル構成になります。
+各ジョブは、composite action `.github/actions/setup-windows-tools` に用途を渡します。
+
+```yaml
+- name: Setup Windows tools
+  uses: ./.github/actions/setup-windows-tools
+  with:
+    purposes: openssl test
+```
+
+用途とツールの対応は、`.github/windows-tools.toml` に書きます。ツールは、devbin-win の短い名前 (`packages.psd1` の `ShortName`) で指定します。
+
+Table: 用途と導入するツール
+
+| 用途 | ツール | 使う処理 |
+|------|--------|----------|
+| `openssl` | NASM、Strawberry Perl | `app/openssl` のビルド |
+| `parser` | WinFlexBison | flex/bison のソースの生成と、そのテスト |
+| `test` | OpenCppCoverage、ReportGenerator | テストのカバレッジの計測とレポート |
+| `docs` | pandoc-crossref、Doxygen、doxybook2 | 文書の生成と発行のスクリプトのテスト |
+
+Table: ジョブが指定する用途
+
+| ジョブ | 用途 |
+|--------|------|
+| `windows-base` | `openssl test` |
+| `windows-cplat-lib` | なし (`setup-windows-tools` を使わない) |
+| `windows-cplat-test` | `test` |
+| `windows-porter-others` | `parser test` |
+| `windows-script` | `docs parser test` |
+
+`setup-windows-tools` は、次の順に処理します。
+
+1. `.github/scripts/select_windows_tools.py` が、用途をツールの名前に変えます。用途の指定がない場合や、一覧にない用途を指定した場合は、導入を始める前に失敗します。
+2. devbin-win の部品 (`Hondarer/devbin-win`) が、ツールを取得し、SHA-256 を照合して展開し、`GITHUB_PATH` へ追加します。OpenCppCoverage に必要な innoextract や、pandoc-crossref に必要な Pandoc のように、ほかのツールが必要とするものは、一覧に書かなくても導入します。導入したツールと版は、ジョブのログに表示します。
+3. `docs` の用途では、Puppeteer が使うブラウザーの設定、docsfw の npm の部品の導入、livedocs の Python のキャッシュの復元も行います。
+
+ツールを増やす場合は、`.github/windows-tools.toml` の用途にツールの名前を加えます。用途を増やした場合は、使うジョブの `purposes` にも加えます。
+
+#### Windows のツールの版の更新
+
+ツールの版、取得元、SHA-256 は、devbin-win の `subscripts/config/packages.psd1` だけに書きます。このリポジトリには書きません。  
+CI が使う devbin-win の版は、`.github/actions/setup-windows-tools/action.yml` の `uses: Hondarer/devbin-win@<版>` の 1 行だけに書きます。
+
+ツールの版は、次の順に更新します。
+
+1. devbin-win の `packages.psd1` を直し、リリースします。
+2. `setup-windows-tools/action.yml` の版を、新しいリリースに変えます。Dependabot が週に 1 回調べ、公開から 7 日を過ぎた版への更新の PR を作ります。急ぐ場合は、この 1 行を手で直します。
+3. CI の成功を確かめてから、`main` へ取り込みます。Dependabot の PR も、自動では取り込みません。
+
+開発者の PC のツールは、この手順では更新されません。devbin-win の新しいリリースへの更新は、開発者がそれぞれの PC で行います。PC の devbin-win が古い場合は、CI とツールの版が異なります。
+
+#### Windows の flex と bison
 
 WinFlexBison の実行ファイル名は `win_bison` / `win_flex` です。  
 各 Windows ジョブの `BISON` / `FLEX` 環境変数を通じて、makefw のコマンド上書き機構へ渡します。
@@ -354,10 +392,7 @@ Windows の 5 つのジョブ (`windows-base`、`windows-cplat-lib`、`windows-c
     - `.vscode/.env.windows` から app 環境変数を読み込み
 
 2. **ツールのセットアップ**
-    - composite action `setup-windows-tools` で、WinFlexBison、NASM、Strawberry Perl、OpenCppCoverage、ReportGenerator などを導入
-    - WinFlexBison は公式リリース ZIP の SHA-256 の一致と `win_bison` / `win_flex` の実行を確認し、makefw の `BISON` / `FLEX` へ実行ファイル名を設定
-    - OpenCppCoverage は innoextract の公式リリース ZIP を展開し、公式インストーラーを innoextract で展開して、`app` ディレクトリを PATH に追加
-    - ReportGenerator は公式リリース ZIP を展開し、`net47` ディレクトリを PATH に追加
+    - composite action `setup-windows-tools` で、ジョブの用途に必要なツールを導入 (`windows-cplat-lib` を除く)。詳細は [Windows のツールの導入](#windows-のツールの導入) を参照
 
 3. **MSVC 環境のセットアップ**
     - カスタム スクリプト (`Add-VSBT-Env-x64.ps1`) で環境変数を設定
