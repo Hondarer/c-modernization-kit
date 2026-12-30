@@ -1835,14 +1835,14 @@ static void command_edit(cplat_pinned_prompt *screen, char *arg)
             return;
         }
 
-        int length = snprintf(NULL, 0, "edit %lu %s", line_number, text);
-        if (length >= 0)
+        int len = snprintf(NULL, 0, "edit %lu %s", line_number, text);
+        if (len >= 0)
         {
-            s_next_input = (char *)malloc((size_t)length + 1U);
+            s_next_input = (char *)malloc((size_t)len + 1U);
         }
 
         if ((s_next_input == NULL) ||
-            (snprintf(s_next_input, (size_t)length + 1U, "edit %lu %s", line_number, text) != length))
+            (snprintf(s_next_input, (size_t)len + 1U, "edit %lu %s", line_number, text) != len))
         {
             free(s_next_input);
             s_next_input = NULL;

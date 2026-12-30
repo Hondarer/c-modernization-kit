@@ -994,7 +994,7 @@ TEST(service_sampleTest, status_reports_each_failure)
         testing::internal::CaptureStdout();
         testing::internal::CaptureStderr();
         int actual_rc =
-            run_main({"service-sample", "status"}); // [手順 回数=5] - "status" を指定して run_main() を呼び出す。
+            run_main({"service-sample", "status"}); // [手順] - "status" を指定して run_main() を合計 5 回呼び出す。
         std::string errors = testing::internal::GetCapturedStderr();
         std::string output = testing::internal::GetCapturedStdout();
 
@@ -1045,7 +1045,7 @@ TEST(service_sampleTest, status_rejects_malformed_response)
         // Act
         testing::internal::CaptureStderr();
         int actual_rc =
-            run_main({"service-sample", "status"}); // [手順 回数=2] - "status" を指定して run_main() を呼び出す。
+            run_main({"service-sample", "status"}); // [手順] - "status" を指定して run_main() を合計 2 回呼び出す。
         std::string errors = testing::internal::GetCapturedStderr();
 
         // Assert

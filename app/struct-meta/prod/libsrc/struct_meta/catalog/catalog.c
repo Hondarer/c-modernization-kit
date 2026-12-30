@@ -264,10 +264,10 @@ static size_t max_name_bytes(const struct_meta_descriptor *const *descriptors, s
 
     for (size_t i = 0; i < count; i++)
     {
-        const size_t length = strlen(descriptors[i]->name);
-        if (length > longest)
+        const size_t len = strlen(descriptors[i]->name);
+        if (len > longest)
         {
-            longest = length;
+            longest = len;
         }
     }
 

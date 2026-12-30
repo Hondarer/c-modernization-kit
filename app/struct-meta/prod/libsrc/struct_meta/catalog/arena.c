@@ -117,14 +117,14 @@ char *struct_meta_internal_arena_copy_string(struct_meta_internal_arena *arena, 
         return NULL;
     }
 
-    const size_t length = strlen(text) + 1U;
-    char *copy = (char *)struct_meta_internal_arena_allocate(arena, length, 1U);
+    const size_t size = strlen(text) + 1U;
+    char *copy = (char *)struct_meta_internal_arena_allocate(arena, size, 1U);
     if (copy == NULL)
     {
         return NULL;
     }
 
-    memcpy(copy, text, length);
+    memcpy(copy, text, size);
 
     return copy;
 }

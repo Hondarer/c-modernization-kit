@@ -31,12 +31,12 @@ void capture_hook(cplat_tracer_hook_entry *prev, cplat_tracer *handle, cplat_tra
     (void)handle;
     (void)timestamp;
     capture->level = level;
-    const std::size_t message_length = std::strlen(message);
-    const std::size_t copy_length =
-        (message_length < (sizeof(capture->message) - 1U)) ? message_length : (sizeof(capture->message) - 1U);
+    const std::size_t message_len = std::strlen(message);
+    const std::size_t copy_len =
+        (message_len < (sizeof(capture->message) - 1U)) ? message_len : (sizeof(capture->message) - 1U);
 
-    std::memcpy(capture->message, message, copy_length);
-    capture->message[copy_length] = '\0';
+    std::memcpy(capture->message, message, copy_len);
+    capture->message[copy_len] = '\0';
     capture->call_count++;
 }
 } // namespace

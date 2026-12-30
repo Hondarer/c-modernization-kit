@@ -117,9 +117,9 @@ TEST(service_sample_implTest, on_event_traces_session_events_with_and_without_us
         without_user.type = type;
         with_user.type = type;
         g_service_def.on_event(
-            &without_user, nullptr); // [手順 回数=6] - ユーザーのないイベントで g_service_def.on_event() を呼び出す。
+            &without_user, nullptr); // [手順] - ユーザーのないイベントで g_service_def.on_event() を合計 6 回呼び出す。
         g_service_def.on_event(
-            &with_user, nullptr); // [手順 回数=6] - ユーザーのあるイベントで g_service_def.on_event() を呼び出す。
+            &with_user, nullptr); // [手順] - ユーザーのあるイベントで g_service_def.on_event() を合計 6 回呼び出す。
     }
 
     // Assert
