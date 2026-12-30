@@ -17,6 +17,7 @@ description: app 配下の C/C++ 単体テストを作成・変更・レビュ�
 呼び出し側へ内部の確認件数を転記せず、参照の実施回数を記載してください。
 
 - 期待値や照合方法を変更する場合は `framework/testfw/docs/how-to-expect.md` の該当するマクロ
+- 待機、期限、休止、経過時間の確認を書く場合は `framework/testfw/docs/how-to-test.md` の「実行の遅れで結果が変わらないように書く」
 - mock を新設する場合は、対象パスの指示にある専用スキル、または通常の app 関数向け `create-mock`
 - mock ライブラリをリンクする場合は `framework/testfw/docs/how-to-test.md` の「GoogleTest / GoogleMock は testfw.h 経由で取り込む」を参照し、対応する mock ヘッダーをテスト翻訳単位がインクルードしていることの確認
 
