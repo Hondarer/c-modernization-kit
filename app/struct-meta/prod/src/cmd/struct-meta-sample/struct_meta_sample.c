@@ -755,12 +755,12 @@ static void cmd_dumpjson(const sample_target *target)
     }
 
     cplat_error error;
-    const size_t text_length = strlen(text);
+    const size_t text_len = strlen(text);
 
     /* 最終行に改行がない場合も、次の対話プロンプトと連結しないよう改行する。 */
-    const int needs_newline = (text_length == 0U) || (text[text_length - 1U] != '\n');
+    const int needs_newline = (text_len == 0U) || (text[text_len - 1U] != '\n');
 
-    if (cplat_fwrite(text, 1U, text_length, stdout, &error) != text_length)
+    if (cplat_fwrite(text, 1U, text_len, stdout, &error) != text_len)
     {
         (void)fprintf(stderr, "struct-meta-sample: dumpjson の標準出力へ書き込めません (結果コード %d)\n",
                       cplat_error_to_result(&error));
@@ -1182,8 +1182,8 @@ static void cmd_init(cplat_prompt *prompt, sample_target *target, const char *ar
         return;
     }
 
-    const size_t catalog_name_length = strlen(args);
-    if (catalog_name_length >= sizeof(target->catalog_name))
+    const size_t catalog_name_len = strlen(args);
+    if (catalog_name_len >= sizeof(target->catalog_name))
     {
         (void)fprintf(stderr, "struct-meta-sample: カタログ名またはヘッダーパスが長すぎます\n");
         return;
@@ -1241,6 +1241,6 @@ static void cmd_init(cplat_prompt *prompt, sample_target *target, const char *ar
     target->parsed_catalog = parsed_catalog;
     target->descriptor = descriptor;
     target->instance = instance;
-    memcpy(target->catalog_name, args, catalog_name_length + 1U);
+    memcpy(target->catalog_name, args, catalog_name_len + 1U);
     memset(target->instance, 0, descriptor->size);
 }

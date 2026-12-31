@@ -260,27 +260,26 @@ int struct_meta_patch_path_interactive(const struct_meta_descriptor *desc, void 
 
 static int append_path(const char *path, const char *separator, const char *suffix, char **path_out)
 {
-    size_t path_length = strlen(path);
-    size_t separator_length = strlen(separator);
-    size_t suffix_length = strlen(suffix);
+    size_t path_len = strlen(path);
+    size_t separator_len = strlen(separator);
+    size_t suffix_len = strlen(suffix);
 
-    if ((path_length > (SIZE_MAX - separator_length)) ||
-        ((path_length + separator_length) > (SIZE_MAX - suffix_length)) ||
-        ((path_length + separator_length + suffix_length) == SIZE_MAX))
+    if ((path_len > (SIZE_MAX - separator_len)) || ((path_len + separator_len) > (SIZE_MAX - suffix_len)) ||
+        ((path_len + separator_len + suffix_len) == SIZE_MAX))
     {
         return CPLAT_ERR_OUT_OF_RANGE;
     }
 
-    size_t dest_size = path_length + separator_length + suffix_length + 1U;
+    size_t dest_size = path_len + separator_len + suffix_len + 1U;
     char *dest = (char *)malloc(dest_size);
     if (dest == NULL)
     {
         return CPLAT_ERR_OUT_OF_MEMORY;
     }
 
-    memcpy(dest, path, path_length);
-    memcpy(dest + path_length, separator, separator_length);
-    memcpy(dest + path_length + separator_length, suffix, suffix_length + 1U);
+    memcpy(dest, path, path_len);
+    memcpy(dest + path_len, separator, separator_len);
+    memcpy(dest + path_len + separator_len, suffix, suffix_len + 1U);
     *path_out = dest;
 
     return CPLAT_OK;
@@ -312,8 +311,8 @@ static int append_field_path(const char *path, const char *field_name, char **pa
 static int append_index_path(const char *path, size_t index, char **path_out)
 {
     char suffix[INDEX_PATH_SUFFIX_SIZE];
-    int length = snprintf(suffix, sizeof(suffix), "[%zu]", index);
-    if ((length < 0) || ((size_t)length >= sizeof(suffix)))
+    int suffix_len = snprintf(suffix, sizeof(suffix), "[%zu]", index);
+    if ((suffix_len < 0) || ((size_t)suffix_len >= sizeof(suffix)))
     {
         return CPLAT_ERR_OUT_OF_RANGE;
     }

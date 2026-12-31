@@ -966,10 +966,10 @@ static size_t max_struct_name_bytes(const struct_meta_catalog *catalog, size_t c
 
         /* 引数は非 NULL で、添字は記述子数である引数 count 未満であり、失敗しないため、戻り値は明示的に破棄する。 */
         (void)struct_meta_catalog_get(catalog, i, &descriptor);
-        const size_t length = strlen(descriptor->name);
-        if (length > longest)
+        const size_t len = strlen(descriptor->name);
+        if (len > longest)
         {
-            longest = length;
+            longest = len;
         }
     }
 

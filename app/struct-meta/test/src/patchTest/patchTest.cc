@@ -92,6 +92,8 @@ class patchTest : public Test
         // [Pre-Assert確認_正常系] - 編集終了時に cplat_prompt_dispose() が prompt を指定して 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_prompt_dispose() から戻る。
         EXPECT_CALL(mock_cplat, cplat_prompt_dispose(prompt)).WillOnce(Return());
+        // [Pre-Assert確認_正常系] - cplat_prompt_readline_fmt_at() が prompt を指定して任意の回数呼び出されること。
+        // [Pre-Assert手順] - cplat_prompt_readline_fmt_at() から、指定した入力列を順番に dest へ設定して CPLAT_OK を返す。
         EXPECT_CALL(mock_cplat, cplat_prompt_readline_fmt_at(prompt, _, _, _, _, _))
             .WillRepeatedly(
                 [this, index, inputs](cplat_prompt *, cplat_line_buffer *dest, const char *, int, const char *fmt,
@@ -100,9 +102,9 @@ class patchTest : public Test
                     char formatted[512];
                     va_list args_copy;
                     va_copy(args_copy, args);
-                    int formatted_length = vsnprintf(formatted, sizeof(formatted), fmt, args_copy);
+                    int formatted_len = vsnprintf(formatted, sizeof(formatted), fmt, args_copy);
                     va_end(args_copy);
-                    if ((formatted_length >= 0) && (static_cast<size_t>(formatted_length) < sizeof(formatted)))
+                    if ((formatted_len >= 0) && (static_cast<size_t>(formatted_len) < sizeof(formatted)))
                     {
                         prompts.emplace_back(formatted);
                     }
@@ -114,8 +116,7 @@ class patchTest : public Test
                     copy_line(dest, (*inputs)[*index]);
                     (*index)++;
                     return CPLAT_OK;
-                }); // [Pre-Assert確認_正常系] - cplat_prompt_readline_fmt_at() が prompt を指定して任意の回数呼び出されること。
-        // [Pre-Assert手順] - cplat_prompt_readline_fmt_at() から、指定した入力列を順番に dest へ設定して CPLAT_OK を返す。
+                });
     }
     // [サブ手順終了]
 };

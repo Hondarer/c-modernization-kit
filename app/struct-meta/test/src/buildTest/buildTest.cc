@@ -25,9 +25,9 @@ char *dup(const char *text)
     {
         return nullptr;
     }
-    const size_t length = strlen(text) + 1U;
-    char *copy = static_cast<char *>(malloc(length));
-    memcpy(copy, text, length);
+    const size_t size = strlen(text) + 1U;
+    char *copy = static_cast<char *>(malloc(size));
+    memcpy(copy, text, size);
     return copy;
 }
 
@@ -111,10 +111,10 @@ int line_containing_nth(const char *text, const char *needle, int nth)
 {
     int line = 1;
     int seen = 0;
-    const size_t needle_length = strlen(needle);
+    const size_t needle_len = strlen(needle);
     for (const char *cursor = text; *cursor != '\0'; ++cursor)
     {
-        if (strncmp(cursor, needle, needle_length) == 0)
+        if (strncmp(cursor, needle, needle_len) == 0)
         {
             seen++;
             if (seen == nth)
