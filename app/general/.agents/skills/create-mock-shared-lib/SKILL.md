@@ -10,6 +10,7 @@ description: 第三者共有ライブラリの公開 API 表から、実関数�
 
 API 表から宣言、`MOCK_METHOD`、real delegate、ラッパー、`ON_CALL` を生成してください。  
 呼び出し口には `TESTFW_MOCK_ACQUIRE` のガードを使用し、詳細は `framework/testfw/docs/how-to-mock.md` の「呼び出し口のガードと破棄の待ち」を参照してください。  
+呼び出しの記録には testfw の `mock_trace.h` を使用し、長さを別の引数で受け取る `const char *` とパスワードには、API 表の mock の呼び出し式の列で `testfw::mockTraceAddress()` の印を付けてください。  
 既定動作は実ライブラリへの委譲とし、解決失敗時は理由を出力して終了してください。  
 利用側は実ライブラリと mock を同時リンクせず、Windows では import 属性を解除してください。  
 mock の `makepart.mk` を作成・変更する場合は、`framework/testfw/docs/how-to-mock.md` の「モック ライブラリのビルド設定」を確認してください。
