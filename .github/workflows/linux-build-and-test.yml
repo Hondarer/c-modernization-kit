@@ -421,8 +421,9 @@ jobs:
 
       - name: Build
         env:
-          # 予算の根拠は base ジョブの Build ステップと同じ。
-          MAKEFW_CPU_BUDGET: "8"
+          # mock_cplat.h を読み込むテストは、1 つのコンパイルで 4.2〜4.8 GB のメモリを使う。
+          # 4 つ重なるとランナーのメモリ (16 GB) を超えるため、base ジョブの 8 より小さくし、3 つまでにする。
+          MAKEFW_CPU_BUDGET: "6"
         run: |
           set -o pipefail
           df -h "$GITHUB_WORKSPACE"
@@ -464,7 +465,7 @@ jobs:
 
       - name: Run tests
         env:
-          # Build ステップと同じ理由で指定する。テストの同時実行数も make の並列度と同じ 4 になる。
+          # base ジョブの Build ステップと同じ理由で指定する。テストの同時実行数も make の並列度と同じ 4 になる。
           MAKEFW_CPU_BUDGET: "8"
         run: |
           set -o pipefail
@@ -575,8 +576,9 @@ jobs:
 
       - name: Build
         env:
-          # 予算の根拠は base ジョブの Build ステップと同じ。
-          MAKEFW_CPU_BUDGET: "8"
+          # mock_cplat.h を読み込むテストは、1 つのコンパイルで 4.2〜4.8 GB のメモリを使う。
+          # 4 つ重なるとランナーのメモリ (16 GB) を超えるため、base ジョブの 8 より小さくし、3 つまでにする。
+          MAKEFW_CPU_BUDGET: "6"
           PORTER_OTHERS_APPS: ${{ steps.classify.outputs.porter-others-apps }}
         run: |
           set -o pipefail
@@ -619,7 +621,7 @@ jobs:
 
       - name: Run tests
         env:
-          # Build ステップと同じ理由で指定する。テストの同時実行数も make の並列度と同じ 4 になる。
+          # base ジョブの Build ステップと同じ理由で指定する。テストの同時実行数も make の並列度と同じ 4 になる。
           MAKEFW_CPU_BUDGET: "8"
           PORTER_OTHERS_APPS: ${{ steps.classify.outputs.porter-others-apps }}
         run: |

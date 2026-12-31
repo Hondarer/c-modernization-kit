@@ -501,7 +501,9 @@ Figure: アーティファクト ストレージの役割
 
 ## ビルドの並列度
 
-Linux と Windows の Build とテストのステップは、`MAKEFW_CPU_BUDGET` に 8 を指定します。論理 CPU が 4 個のランナーでは、`make -j4` になり、論理 CPU を使い切る値です。
+Linux と Windows の Build とテストのステップは、次の 2 つを除いて、`MAKEFW_CPU_BUDGET` に 8 を指定します。論理 CPU が 4 個のランナーでは、`make -j4` になり、論理 CPU を使い切る値です。
+
+Linux の `cplat-test` と `porter-others` の Build だけは、6 (`make -j3`) を指定します。`mock_cplat.h` を読み込むテストは、1 つのコンパイルで 4.2〜4.8 GB のメモリを使います。4 つ重なると、ランナーのメモリ (16 GB) を超えるためです。
 
 Windows では、値を大きくすると、CPU を取り合うだけでなく空きメモリが減ります。12 (`make -j5`) のとき、9 回の実行での空きメモリの最小値は 687 MB でした。  
 予算と並列度の関係は [並列ビルド](../../../framework/makefw/docs/build-configurations.md#並列ビルド) を参照してください。
