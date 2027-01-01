@@ -70,6 +70,7 @@ TEST(printTest, prints_byte_arrays_in_selected_format)
 TEST(printTest, prints_complete_long_string)
 {
     // Arrange
+    // [状態] - 255 文字の文字列と一時出力先を用意する。
     struct LongString
     {
         char text[256];
@@ -79,8 +80,6 @@ TEST(printTest, prints_complete_long_string)
                                          sizeof(char), 1, 256, nullptr, nullptr, nullptr, 0}};
     const struct_meta_descriptor descriptor = {"LongString", sizeof(LongString), fields, 1, nullptr, nullptr, 0};
     char path[PLATFORM_PATH_SIZE] = {};
-
-    // [状態] - 255 文字の文字列と一時出力先を用意する。
     FILE *stream = cplat_fopen_temp("smp", "w+b", path, sizeof(path), nullptr);
     ASSERT_NE(nullptr, stream); // [状態確認] - cplat_fopen_temp() の戻り値が nullptr 以外であること。
 
@@ -256,6 +255,7 @@ TEST(printTest, accepts_matching_floating_widths)
 TEST(printTest, prints_complete_long_field_names_and_multi_index_arrays)
 {
     // Arrange
+    // [状態] - 160 文字のフィールド名を持つ構造体と一時出力先を用意する。
     struct ChildValues
     {
         uint8_t items[2];
@@ -304,8 +304,6 @@ TEST(printTest, prints_complete_long_field_names_and_multi_index_arrays)
     expected += "    " + long_child_name + "[1] = 2\n";
 
     char path[PLATFORM_PATH_SIZE] = {};
-
-    // [状態] - 160 文字のフィールド名を持つ構造体と一時出力先を用意する。
     FILE *stream = cplat_fopen_temp("sml", "w+b", path, sizeof(path), nullptr);
     ASSERT_NE(nullptr, stream); // [状態確認] - cplat_fopen_temp() の戻り値が nullptr 以外であること。
 
@@ -564,6 +562,7 @@ TEST(printTest, reports_stream_error_indicator_after_write)
 TEST(printTest, reports_cplat_snprintf_formatting_failure)
 {
     // Arrange
+    // [状態] - 4 種の数値フィールドと書式化失敗条件を用意する。
     NiceMock<Mock_cplat> mock_cplat;
     struct ScalarValues
     {
@@ -584,8 +583,6 @@ TEST(printTest, reports_cplat_snprintf_formatting_failure)
          nullptr, nullptr, nullptr, 0},
     };
     char path[PLATFORM_PATH_SIZE] = {};
-
-    // [状態] - 4 種の数値フィールドと書式化失敗条件を用意する。
     FILE *stream = cplat_fopen_temp("smn", "w+b", path, sizeof(path), nullptr);
     ASSERT_NE(nullptr, stream); // [状態確認] - cplat_fopen_temp() の戻り値が nullptr 以外であること。
 

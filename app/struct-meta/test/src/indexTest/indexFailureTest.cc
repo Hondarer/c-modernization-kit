@@ -126,9 +126,9 @@ TEST(indexFailureTest, nested_field_table_failure_is_rolled_back_and_retry_regis
     // [手順] - 親の記述子を指定して struct_meta_index_register() を呼び出す。
     int failed = struct_meta_index_register(&kDescriptor);
     size_t count_after_failure = registry_count();
-    fail_second_create = false;
 
     // [手順] - mock を既定へ戻して、同じ記述子を struct_meta_index_register() で再び登録する。
+    fail_second_create = false;
     int retried = struct_meta_index_register(&kDescriptor);
     size_t count_after_retry = registry_count();
 
@@ -206,9 +206,9 @@ TEST(indexFailureTest, registry_add_failure_rolls_back_records_added_by_the_call
     // [手順] - 親の記述子を指定して struct_meta_index_register() を呼び出す。
     int failed = struct_meta_index_register(&kDescriptor);
     size_t count_after_failure = registry_count();
-    fail_nested_registry_add = false;
 
     // [手順] - 追加の失敗をやめ、同じ記述子を struct_meta_index_register() で再び登録する。
+    fail_nested_registry_add = false;
     int retried = struct_meta_index_register(&kDescriptor);
     size_t count_after_retry = registry_count();
 
