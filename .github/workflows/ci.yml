@@ -506,7 +506,7 @@ jobs:
       - name: Setup Windows tools
         uses: ./.github/actions/setup-windows-tools
         with:
-          purposes: parser test
+          purposes: parser test dotnet
 
       - name: Setup MSVC environment
         run: |
@@ -651,7 +651,7 @@ jobs:
       - name: Setup Windows tools
         uses: ./.github/actions/setup-windows-tools
         with:
-          purposes: docs parser test
+          purposes: docs parser test dotnet
 
       - name: Setup MSVC environment
         run: |
