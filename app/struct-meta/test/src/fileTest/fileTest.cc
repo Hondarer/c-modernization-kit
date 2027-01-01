@@ -86,8 +86,9 @@ TEST(fileTest, save_returns_not_found_when_directory_does_not_exist)
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
     SampleValue sample = {42};
-    std::string path =
-        testing::TempDir() + "jsonFileTest_missing_dir/out.json"; // [状態] - 存在しないディレクトリ配下のパスを決める。
+
+    // [状態] - 存在しないディレクトリ配下のパスを決める。
+    std::string path = testing::TempDir() + "jsonFileTest_missing_dir/out.json";
 
     // Pre-Assert
 
@@ -135,8 +136,9 @@ TEST(fileTest, load_returns_not_found_when_file_does_not_exist)
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
     SampleValue sample = {0};
-    std::string path =
-        testing::TempDir() + "jsonFileTest_missing_file.json"; // [状態] - 存在しないファイルのパスを決める。
+
+    // [状態] - 存在しないファイルのパスを決める。
+    std::string path = testing::TempDir() + "jsonFileTest_missing_file.json";
 
     // Pre-Assert
 

@@ -18,6 +18,7 @@ int struct_meta_internal_build_descriptors(const struct_meta_internal_parse_stru
     (void)descriptors_out;
     (void)count_out;
     (void)diagnostic;
+
     return CPLAT_ERR_NOT_FOUND;
 }
 
@@ -27,6 +28,7 @@ int struct_meta_internal_parse_header_file(const char *path, struct_meta_interna
     (void)path;
     (void)structs_out;
     (void)diagnostic_out;
+
     return CPLAT_ERR_NOT_FOUND;
 }
 
@@ -38,5 +40,6 @@ int struct_meta_internal_parse_header_text(const char *text, size_t text_len,
     (void)text_len;
     (void)structs_out;
     (void)diagnostic_out;
+
     return CPLAT_ERR_NOT_FOUND;
 }

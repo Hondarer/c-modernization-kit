@@ -64,6 +64,8 @@ static const char *json_key(const struct_meta_field *field);
  */
 static int struct_to_json(const struct_meta_descriptor *desc, const unsigned char *base, cJSON **json_out);
 
+/* Doxygen コメントは、宣言に記載 */
+
 int struct_meta_json_encode(const struct_meta_descriptor *desc, const void *instance, cJSON **json_out)
 {
     if ((desc == NULL) || (instance == NULL) || (json_out == NULL))

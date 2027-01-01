@@ -51,8 +51,8 @@ TEST_P(paramTest2Test, MultiplyTest)
     const ParamTest2TestParam p = GetParam(); // [状態] - パラメーターから a, b, 期待する戻り値を取り出す。
 
     // Pre-Assert
-    EXPECT_CALL(mockObj, myFunction(p.a, p.b))
-        .Times(1); // [Pre-Assert確認_正常系 回数=PARAM] - myFunction() が p.a、p.b を指定して 1 回呼び出されること。
+    // [Pre-Assert確認_正常系 回数=PARAM] - myFunction() が p.a、p.b を指定して 1 回呼び出されること。
+    EXPECT_CALL(mockObj, myFunction(p.a, p.b)).Times(1);
 
     // Act
     int result = mockObj.myFunction(p.a, p.b); // [手順] - p.a と p.b を指定して mockObj.myFunction() を呼び出す。

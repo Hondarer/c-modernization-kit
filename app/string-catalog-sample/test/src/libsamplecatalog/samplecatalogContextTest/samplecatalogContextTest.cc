@@ -18,14 +18,16 @@ TEST_F(samplecatalogContextTest, advances_by_one_on_each_call)
     // Pre-Assert
 
     // Act
-    const int32_t second =
-        samplecatalog_next_sequence_number(); // [手順] - 続けて 2 回目の samplecatalog_next_sequence_number() を呼び出す。
+    // [手順] - 続けて 2 回目の samplecatalog_next_sequence_number() を呼び出す。
+    const int32_t second = samplecatalog_next_sequence_number();
 
     // Assert
     ASSERT_GE(first, 1); // [確認_正常系] - 1 回目の samplecatalog_next_sequence_number() の戻り値が 1 以上であること。
+
     // [確認_正常系] - 1 回目の samplecatalog_next_sequence_number() の戻り値が SAMPLECATALOG_SEQUENCE_NUMBER_MAX 以下であること。
     ASSERT_LE(first, SAMPLECATALOG_SEQUENCE_NUMBER_MAX);
     const int32_t expected = (first == SAMPLECATALOG_SEQUENCE_NUMBER_MAX) ? 1 : (first + 1);
+
     // [確認_正常系] - 2 回目の samplecatalog_next_sequence_number() の戻り値が expected と一致すること。(1 つ増えた番号になり、上限では 1 へ戻ったことの確認)
     EXPECT_EQ(expected, second);
 }
@@ -42,13 +44,14 @@ TEST_F(samplecatalogContextTest, wraps_around_after_the_maximum)
     // Act
     for (int count = 0; count < SAMPLECATALOG_SEQUENCE_NUMBER_MAX; count++)
     {
-        last =
-            samplecatalog_next_sequence_number(); // [手順] - 上限の回数だけ samplecatalog_next_sequence_number() を呼び出す。
+        // [手順] - 上限の回数だけ samplecatalog_next_sequence_number() を呼び出す。
+        last = samplecatalog_next_sequence_number();
     }
 
     // Assert
     // [確認_正常系] - 起点取得時の samplecatalog_next_sequence_number() の戻り値が 1 以上であること。
     ASSERT_GE(start, 1);
+
     // [確認_正常系] - 1 周後の samplecatalog_next_sequence_number() の戻り値が起点取得時の samplecatalog_next_sequence_number() の戻り値と一致すること。(上限の回数で 1 周し、起点と同じ番号へ戻ったことの確認)
     EXPECT_EQ(start, last);
 }
@@ -62,8 +65,8 @@ TEST_F(samplecatalogContextTest, stays_within_the_range)
     // Act
     for (int count = 0; count < (SAMPLECATALOG_SEQUENCE_NUMBER_MAX * 2); count++)
     {
-        const int32_t value =
-            samplecatalog_next_sequence_number(); // [手順] - 2 周分の回数だけ samplecatalog_next_sequence_number() を呼び出す。
+        // [手順] - 2 周分の回数だけ samplecatalog_next_sequence_number() を呼び出す。
+        const int32_t value = samplecatalog_next_sequence_number();
         if ((value < 1) || (value > SAMPLECATALOG_SEQUENCE_NUMBER_MAX))
         {
             in_range = false;

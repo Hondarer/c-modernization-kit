@@ -17,10 +17,11 @@ TEST(pathTest, path_resolves_without_field_output)
     // Pre-Assert
 
     // Act
-    int mutable_ret = struct_meta_path_resolve(&kFieldsDescriptor, &instance, "first", nullptr,
-                                               &mutable_value); // [手順] - 変更可能版でフィールド出力を省略する。
-    int const_ret = struct_meta_path_resolve_const(&kFieldsDescriptor, &instance, "second", nullptr,
-                                                   &const_value); // [手順] - const 版でフィールド出力を省略する。
+    // [手順] - 変更可能版でフィールド出力を省略する。
+    int mutable_ret = struct_meta_path_resolve(&kFieldsDescriptor, &instance, "first", nullptr, &mutable_value);
+
+    // [手順] - const 版でフィールド出力を省略する。
+    int const_ret = struct_meta_path_resolve_const(&kFieldsDescriptor, &instance, "second", nullptr, &const_value);
 
     // Assert
     EXPECT_EQ(CPLAT_OK, mutable_ret);          // [確認_正常系] - 変更可能版が成功すること。
@@ -66,20 +67,23 @@ TEST(pathTest, rejects_mismatched_floating_widths)
                     // Pre-Assert
 
                     // Act
+                    // [手順] - 不正幅の共通検証と const 版、可変版のパス解決を行う (各 16 回)。
                     int validation_ret = struct_meta_descriptor_validate(descriptor);
                     int ret = struct_meta_path_resolve_const(descriptor, storage, paths[nested], &found, &value);
                     int mutable_ret =
                         struct_meta_path_resolve(descriptor, storage, paths[nested], &found, &mutable_value);
-                    // [手順] - 不正幅の共通検証と const 版、可変版のパス解決を行う (各 16 回)。
 
                     // Assert
                     // [確認_異常系 回数=2*2*2*2] - 共通の検証で幅不一致を拒否すること (16 件)。
                     EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, validation_ret);
+
                     // [確認_異常系 回数=2*2*2*2] - const 版が不正幅を拒否すること (16 件)。
                     EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, ret);
+
                     // [確認_異常系 回数=2*2*2*2] - 可変版が不正幅を拒否すること (16 件)。
                     EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, mutable_ret);
                     EXPECT_EQ(nullptr, value); // [確認_異常系 回数=2*2*2*2] - 値のアドレスを返さないこと (16 件)。
+
                     // [確認_異常系 回数=2*2*2*2] - 可変値のアドレスを返さないこと (16 件)。
                     EXPECT_EQ(nullptr, mutable_value);
                 }
@@ -112,10 +116,12 @@ TEST(pathTest, accepts_matching_floating_widths)
 
     // Act
     int validation_ret = struct_meta_descriptor_validate(&descriptor); // [手順] - 正しい幅を検証する。
-    int single_ret = struct_meta_path_resolve_const(&descriptor, &sample, "single", nullptr, &single);
+
     // [手順] - const 版で float のアドレスを取得する。
-    int wide_ret = struct_meta_path_resolve(&descriptor, &sample, "wide", nullptr, &wide);
+    int single_ret = struct_meta_path_resolve_const(&descriptor, &sample, "single", nullptr, &single);
+
     // [手順] - 可変版で double のアドレスを取得する。
+    int wide_ret = struct_meta_path_resolve(&descriptor, &sample, "wide", nullptr, &wide);
 
     // Assert
     EXPECT_EQ(CPLAT_OK, validation_ret); // [確認_正常系] - 共通検証に成功すること。

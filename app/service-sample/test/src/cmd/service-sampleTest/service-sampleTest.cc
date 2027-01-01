@@ -38,13 +38,16 @@ int run_main(const std::vector<std::string> &args)
     std::vector<char *> argv;
     buffers.reserve(args.size());
     argv.reserve(args.size() + 1);
+
     for (const auto &arg : args)
     {
         buffers.emplace_back(arg.begin(), arg.end());
         buffers.back().push_back('\0');
         argv.push_back(buffers.back().data());
     }
+
     argv.push_back(nullptr);
+
     return __real_main(static_cast<int>(args.size()), argv.data());
 }
 
@@ -100,8 +103,9 @@ TEST(service_sampleTest, main_exits_immediately_when_attach_output_pipes_fails)
     // [Pre-Assert確認_異常系] - cplat_elevated_process_attach_output_pipes() が 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_elevated_process_attach_output_pipes() から CPLAT_ERR_UNKNOWN を返す。
     EXPECT_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _)).WillOnce(Return(CPLAT_ERR_UNKNOWN));
-    EXPECT_CALL(mock_cplat, cplat_console_init())
-        .Times(0); // [Pre-Assert確認_異常系] - cplat_console_init() が呼び出されないこと。
+
+    // [Pre-Assert確認_異常系] - cplat_console_init() が呼び出されないこと。
+    EXPECT_CALL(mock_cplat, cplat_console_init()).Times(0);
 
     // Act
     int actual_rc = run_main({"service-sample", "install"}); // [手順] - "install" を指定して run_main() を呼び出す。
@@ -115,21 +119,23 @@ TEST(service_sampleTest, usage_without_args)
 {
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
+
+    // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
-        .WillByDefault(DoAll(
-            SetArgPointee<2>(0),
-            Return(
-                CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
+        .WillByDefault(DoAll(SetArgPointee<2>(0), Return(CPLAT_OK)));
 
     // Pre-Assert
-    EXPECT_CALL(mock_cplat, cplat_service_install(_, _))
-        .Times(0); // [Pre-Assert確認_異常系] - cplat_service_install() が呼び出されないこと。
-    EXPECT_CALL(mock_cplat, cplat_service_uninstall(_))
-        .Times(0); // [Pre-Assert確認_異常系] - cplat_service_uninstall() が呼び出されないこと。
-    EXPECT_CALL(mock_cplat, cplat_service_run(_, _))
-        .Times(0); // [Pre-Assert確認_異常系] - cplat_service_run() が呼び出されないこと。
-    EXPECT_CALL(mock_cplat, cplat_service_run_console(_, _))
-        .Times(0); // [Pre-Assert確認_異常系] - cplat_service_run_console() が呼び出されないこと。
+    // [Pre-Assert確認_異常系] - cplat_service_install() が呼び出されないこと。
+    EXPECT_CALL(mock_cplat, cplat_service_install(_, _)).Times(0);
+
+    // [Pre-Assert確認_異常系] - cplat_service_uninstall() が呼び出されないこと。
+    EXPECT_CALL(mock_cplat, cplat_service_uninstall(_)).Times(0);
+
+    // [Pre-Assert確認_異常系] - cplat_service_run() が呼び出されないこと。
+    EXPECT_CALL(mock_cplat, cplat_service_run(_, _)).Times(0);
+
+    // [Pre-Assert確認_異常系] - cplat_service_run_console() が呼び出されないこと。
+    EXPECT_CALL(mock_cplat, cplat_service_run_console(_, _)).Times(0);
 
     // Act
     int actual_rc = run_main({"service-sample"}); // [手順] - コマンドを指定せずに run_main() を呼び出す。
@@ -143,11 +149,10 @@ TEST(service_sampleTest, main_help_returns_success)
 {
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
+
+    // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
-        .WillByDefault(DoAll(
-            SetArgPointee<2>(0),
-            Return(
-                CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
+        .WillByDefault(DoAll(SetArgPointee<2>(0), Return(CPLAT_OK)));
 
     // Pre-Assert
 
@@ -163,11 +168,10 @@ TEST(service_sampleTest, help_returns_exit_failure_when_print_or_stream_fails)
 {
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
+
+    // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
-        .WillByDefault(DoAll(
-            SetArgPointee<2>(0),
-            Return(
-                CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
+        .WillByDefault(DoAll(SetArgPointee<2>(0), Return(CPLAT_OK)));
 
     {
         // Arrange
@@ -185,6 +189,7 @@ TEST(service_sampleTest, help_returns_exit_failure_when_print_or_stream_fails)
 
         // Assert
         EXPECT_EQ(EXIT_FAILURE, actual_rc); // [確認_異常系] - run_main() の戻り値が EXIT_FAILURE であること。
+
         // [確認_異常系] - errors に診断メッセージが含まれること。
         EXPECT_NE(std::string::npos, errors.find("使い方を標準出力へ書き込めませんでした"));
     }
@@ -197,6 +202,7 @@ TEST(service_sampleTest, help_returns_exit_failure_when_print_or_stream_fails)
         // [Pre-Assert確認_異常系] - cplat_argparser_print_usage() が stdout を指定して 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_argparser_print_usage() から CPLAT_OK を返す。
         EXPECT_CALL(mock_cplat, cplat_argparser_print_usage(stdout)).WillOnce(Return(CPLAT_OK));
+
         // [Pre-Assert確認_異常系] - fflush() が stdout を指定して 1 回呼び出されること。
         // [Pre-Assert手順] - fflush() から EOF を返す。
         EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).WillOnce(Return(EOF));
@@ -208,6 +214,7 @@ TEST(service_sampleTest, help_returns_exit_failure_when_print_or_stream_fails)
 
         // Assert_2
         EXPECT_EQ(EXIT_FAILURE, actual_rc); // [確認_異常系] - run_main() の戻り値が EXIT_FAILURE であること。
+
         // [確認_異常系] - errors に診断メッセージが含まれること。
         EXPECT_NE(std::string::npos, errors.find("使い方を標準出力へ書き込めませんでした"));
     }
@@ -220,9 +227,11 @@ TEST(service_sampleTest, help_returns_exit_failure_when_print_or_stream_fails)
         // [Pre-Assert確認_異常系] - cplat_argparser_print_usage() が stdout を指定して 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_argparser_print_usage() から CPLAT_OK を返す。
         EXPECT_CALL(mock_cplat, cplat_argparser_print_usage(stdout)).WillOnce(Return(CPLAT_OK));
+
         // [Pre-Assert確認_異常系] - fflush() が stdout を指定して 1 回呼び出されること。
         // [Pre-Assert手順] - fflush() から 0 を返す。
         EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).WillOnce(Return(0));
+
         // [Pre-Assert確認_異常系] - ferror() が stdout を指定して 1 回呼び出されること。
         // [Pre-Assert手順] - ferror() から 1 を返す。
         EXPECT_CALL(mock_stdio, ferror(_, _, _, stdout)).WillOnce(Return(1));
@@ -234,6 +243,7 @@ TEST(service_sampleTest, help_returns_exit_failure_when_print_or_stream_fails)
 
         // Assert_3
         EXPECT_EQ(EXIT_FAILURE, actual_rc); // [確認_異常系] - run_main() の戻り値が EXIT_FAILURE であること。
+
         // [確認_異常系] - errors に診断メッセージが含まれること。
         EXPECT_NE(std::string::npos, errors.find("使い方を標準出力へ書き込めませんでした"));
     }
@@ -244,17 +254,16 @@ TEST(service_sampleTest, main_unknown_command_returns_failure)
 {
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
+
+    // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
-        .WillByDefault(DoAll(
-            SetArgPointee<2>(0),
-            Return(
-                CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
+        .WillByDefault(DoAll(SetArgPointee<2>(0), Return(CPLAT_OK)));
 
     // Pre-Assert
 
     // Act
-    int actual_rc =
-        run_main({"service-sample", "unknown"}); // [手順] - 不明なコマンド "unknown" を指定して run_main() を呼び出す。
+    // [手順] - 不明なコマンド "unknown" を指定して run_main() を呼び出す。
+    int actual_rc = run_main({"service-sample", "unknown"});
 
     // Assert
     EXPECT_EQ(EXIT_FAILURE, actual_rc); // [確認_異常系] - run_main() の戻り値が EXIT_FAILURE であること。
@@ -267,11 +276,10 @@ TEST(service_sampleTest, main_install_returns_elevated_exit_code_when_handled)
     NiceMock<Mock_cplat> mock_cplat;
     cplat_tracer *tracer_handle = reinterpret_cast<cplat_tracer *>(static_cast<uintptr_t>(0x1234));
     setup_tracer_defaults(mock_cplat, tracer_handle);
+
+    // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
-        .WillByDefault(DoAll(
-            SetArgPointee<2>(0),
-            Return(
-                CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
+        .WillByDefault(DoAll(SetArgPointee<2>(0), Return(CPLAT_OK)));
 
     // Pre-Assert
     // [Pre-Assert確認_正常系] - cplat_elevated_process_run_piped() が "install" を指定して 1 回呼び出されること。
@@ -279,9 +287,9 @@ TEST(service_sampleTest, main_install_returns_elevated_exit_code_when_handled)
     EXPECT_CALL(mock_cplat, cplat_elevated_process_run_piped(StrEq("install"), nullptr, nullptr, _, _))
         .WillOnce(DoAll(SetArgPointee<3>(make_exit_status(CPLAT_PROCESS_EXIT_KIND_EXITED, 0, 0U)), SetArgPointee<4>(1),
                         Return(CPLAT_OK)));
-    EXPECT_CALL(mock_cplat, cplat_service_install(_, _))
-        .Times(
-            0); // [Pre-Assert確認_正常系] - cplat_service_install() が呼び出されないこと。(昇格済みのため再呼び出ししないことの確認)
+
+    // [Pre-Assert確認_正常系] - cplat_service_install() が呼び出されないこと。(昇格済みのため再呼び出ししないことの確認)
+    EXPECT_CALL(mock_cplat, cplat_service_install(_, _)).Times(0);
 
     // Act
     int actual_rc = run_main({"service-sample", "install"}); // [手順] - "install" を指定して run_main() を呼び出す。
@@ -326,17 +334,17 @@ TEST(service_sampleTest, main_install_delegates_to_cplat_service_install)
     NiceMock<Mock_cplat> mock_cplat;
     cplat_tracer *tracer_handle = reinterpret_cast<cplat_tracer *>(static_cast<uintptr_t>(0x1234));
     setup_tracer_defaults(mock_cplat, tracer_handle);
+
+    // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
-        .WillByDefault(DoAll(
-            SetArgPointee<2>(0),
-            Return(
-                CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
+        .WillByDefault(DoAll(SetArgPointee<2>(0), Return(CPLAT_OK)));
 
     // Pre-Assert
     // [Pre-Assert確認_正常系] - cplat_elevated_process_run_piped() が "install" を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_elevated_process_run_piped() から handled=0 を設定して CPLAT_OK を返す。
     EXPECT_CALL(mock_cplat, cplat_elevated_process_run_piped(StrEq("install"), nullptr, nullptr, _, _))
         .WillOnce(DoAll(SetArgPointee<3>(no_exit_status()), SetArgPointee<4>(0), Return(CPLAT_OK)));
+
     // [Pre-Assert確認_正常系] - cplat_service_install() が nullptr 以外、nullptr を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_service_install() から CPLAT_OK を返す。
     EXPECT_CALL(mock_cplat, cplat_service_install(NotNull(), nullptr)).WillOnce(Return(CPLAT_OK));
@@ -355,18 +363,17 @@ TEST(service_sampleTest, tracer_uses_default_file_path_with_shared_mode)
     NiceMock<Mock_cplat> mock_cplat;
     cplat_tracer *tracer_handle = reinterpret_cast<cplat_tracer *>(static_cast<uintptr_t>(0x1234));
     setup_tracer_defaults(mock_cplat, tracer_handle);
+
+    // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
-        .WillByDefault(DoAll(
-            SetArgPointee<2>(0),
-            Return(
-                CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
+        .WillByDefault(DoAll(SetArgPointee<2>(0), Return(CPLAT_OK)));
 
     // [状態] - cplat_elevated_process_run_piped() から、4 番目の引数が指す先に「値なし」、5 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_run_piped(_, _, _, _, _))
         .WillByDefault(DoAll(SetArgPointee<3>(no_exit_status()), SetArgPointee<4>(0), Return(CPLAT_OK)));
-    ON_CALL(mock_cplat, cplat_service_install(_, _))
-        .WillByDefault(
-            Return(CPLAT_OK)); // [状態] - cplat_service_install() から CPLAT_OK を返すように既定動作を設定する。
+
+    // [状態] - cplat_service_install() から CPLAT_OK を返すように既定動作を設定する。
+    ON_CALL(mock_cplat, cplat_service_install(_, _)).WillByDefault(Return(CPLAT_OK));
 
     // Pre-Assert
     // [Pre-Assert確認_正常系] - cplat_tracer_set_file_level() が tracer_handle、nullptr、CPLAT_TRACE_LEVEL_VERBOSE、0U、0、CPLAT_TRACE_FILE_SINK_SHARED を指定して 1 回呼び出されること。
@@ -389,24 +396,24 @@ TEST(service_sampleTest, main_uninstall_delegates_to_cplat_service_uninstall)
     NiceMock<Mock_cplat> mock_cplat;
     cplat_tracer *tracer_handle = reinterpret_cast<cplat_tracer *>(static_cast<uintptr_t>(0x1234));
     setup_tracer_defaults(mock_cplat, tracer_handle);
+
+    // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
-        .WillByDefault(DoAll(
-            SetArgPointee<2>(0),
-            Return(
-                CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
+        .WillByDefault(DoAll(SetArgPointee<2>(0), Return(CPLAT_OK)));
 
     // Pre-Assert
     // [Pre-Assert確認_正常系] - cplat_elevated_process_run_piped() が "uninstall" を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_elevated_process_run_piped() から handled=0 を設定して CPLAT_OK を返す。
     EXPECT_CALL(mock_cplat, cplat_elevated_process_run_piped(StrEq("uninstall"), nullptr, nullptr, _, _))
         .WillOnce(DoAll(SetArgPointee<3>(no_exit_status()), SetArgPointee<4>(0), Return(CPLAT_OK)));
+
     // [Pre-Assert確認_正常系] - cplat_service_uninstall() が nullptr 以外を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_service_uninstall() から CPLAT_OK を返す。
     EXPECT_CALL(mock_cplat, cplat_service_uninstall(NotNull())).WillOnce(Return(CPLAT_OK));
 
     // Act
-    int actual_rc =
-        run_main({"service-sample", "uninstall"}); // [手順] - "uninstall" を指定して run_main() を呼び出す。
+    // [手順] - "uninstall" を指定して run_main() を呼び出す。
+    int actual_rc = run_main({"service-sample", "uninstall"});
 
     // Assert
     EXPECT_EQ(EXIT_SUCCESS, actual_rc); // [確認_正常系] - run_main() の戻り値が EXIT_SUCCESS であること。
@@ -419,24 +426,27 @@ TEST(service_sampleTest, main_run_calls_prepare_run_and_cplat_service_run)
     NiceMock<Mock_cplat> mock_cplat;
     cplat_tracer *tracer_handle = reinterpret_cast<cplat_tracer *>(static_cast<uintptr_t>(0x1234));
     setup_tracer_defaults(mock_cplat, tracer_handle);
+
+    // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
-        .WillByDefault(DoAll(
-            SetArgPointee<2>(0),
-            Return(
-                CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
+        .WillByDefault(DoAll(SetArgPointee<2>(0), Return(CPLAT_OK)));
+
     // [状態] - 期待と異なる引数の呼び出しで実関数へ委譲しないよう、cplat_service_run() の既定動作に CPLAT_ERR_UNKNOWN を設定する。
     ON_CALL(mock_cplat, cplat_service_run(_, _)).WillByDefault(Return(CPLAT_ERR_UNKNOWN));
 
     // Pre-Assert
     {
         InSequence sequence;
+
         // [Pre-Assert確認_正常系] - cplat_service_prepare_run() が最初に 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_service_prepare_run() から CPLAT_OK を返す。
         EXPECT_CALL(mock_cplat, cplat_service_prepare_run()).WillOnce(Return(CPLAT_OK));
+
         // [Pre-Assert確認_正常系] - cplat_tracer_create() が prepare_run の後に 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_tracer_create() から tracer_handle を返す。
         EXPECT_CALL(mock_cplat, cplat_tracer_create(CPLAT_TRACER_CONCURRENCY_TRACER_MANAGED))
             .WillOnce(Return(tracer_handle));
+
         // [Pre-Assert確認_正常系] - cplat_service_run() が tracer 生成後に、待ち受けを user_data に指定して 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_service_run() から終了コード 0 を設定して CPLAT_OK を返す。
         EXPECT_CALL(mock_cplat, cplat_service_run(Truly([](const cplat_service_definition *def)
@@ -457,20 +467,21 @@ TEST(service_sampleTest, run_fails_when_prepare_run_fails)
 {
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
+
+    // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
-        .WillByDefault(DoAll(
-            SetArgPointee<2>(0),
-            Return(
-                CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
+        .WillByDefault(DoAll(SetArgPointee<2>(0), Return(CPLAT_OK)));
 
     // Pre-Assert
     // [Pre-Assert確認_異常系] - cplat_service_prepare_run() が 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_service_prepare_run() から CPLAT_ERR_UNKNOWN を返す。
     EXPECT_CALL(mock_cplat, cplat_service_prepare_run()).WillOnce(Return(CPLAT_ERR_UNKNOWN));
-    EXPECT_CALL(mock_cplat, cplat_tracer_create(_))
-        .Times(0); // [Pre-Assert確認_異常系] - cplat_tracer_create() が呼び出されないこと。
-    EXPECT_CALL(mock_cplat, cplat_service_run(_, _))
-        .Times(0); // [Pre-Assert確認_異常系] - cplat_service_run() が呼び出されないこと。
+
+    // [Pre-Assert確認_異常系] - cplat_tracer_create() が呼び出されないこと。
+    EXPECT_CALL(mock_cplat, cplat_tracer_create(_)).Times(0);
+
+    // [Pre-Assert確認_異常系] - cplat_service_run() が呼び出されないこと。
+    EXPECT_CALL(mock_cplat, cplat_service_run(_, _)).Times(0);
 
     // Act
     testing::internal::CaptureStderr();
@@ -479,6 +490,7 @@ TEST(service_sampleTest, run_fails_when_prepare_run_fails)
 
     // Assert
     EXPECT_EQ(EXIT_FAILURE, actual_rc); // [確認_異常系] - run_main() の戻り値が EXIT_FAILURE であること。
+
     // [確認_異常系] - errors に準備失敗の診断メッセージが含まれること。
     EXPECT_NE(std::string::npos, errors.find("エラー: run コマンドの実行の準備に失敗しました。"));
 }
@@ -490,39 +502,38 @@ TEST(service_sampleTest, prepare_run_is_not_called_for_install_uninstall_console
     NiceMock<Mock_cplat> mock_cplat;
     cplat_tracer *tracer_handle = reinterpret_cast<cplat_tracer *>(static_cast<uintptr_t>(0x1234));
     setup_tracer_defaults(mock_cplat, tracer_handle);
+
+    // [状態] - cplat_elevated_process_attach_output_pipes() から、3 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
-        .WillByDefault(DoAll(
-            SetArgPointee<2>(0),
-            Return(
-                CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から、3 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
+        .WillByDefault(DoAll(SetArgPointee<2>(0), Return(CPLAT_OK)));
 
     // [状態] - cplat_elevated_process_run_piped() から、4 番目の引数が指す先に「値なし」、5 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_run_piped(_, _, _, _, _))
         .WillByDefault(DoAll(SetArgPointee<3>(no_exit_status()), SetArgPointee<4>(0), Return(CPLAT_OK)));
-    ON_CALL(mock_cplat, cplat_service_install(_, _))
-        .WillByDefault(
-            Return(CPLAT_OK)); // [状態] - cplat_service_install() から CPLAT_OK を返すように既定動作を設定する。
-    ON_CALL(mock_cplat, cplat_service_uninstall(_))
-        .WillByDefault(
-            Return(CPLAT_OK)); // [状態] - cplat_service_uninstall() から CPLAT_OK を返すように既定動作を設定する。
-    ON_CALL(mock_cplat, cplat_service_run_console(_, _))
-        .WillByDefault(DoAll(
-            SetArgPointee<1>(0),
-            Return(
-                CPLAT_OK))); // [状態] - cplat_service_run_console() から、2 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
+
+    // [状態] - cplat_service_install() から CPLAT_OK を返すように既定動作を設定する。
+    ON_CALL(mock_cplat, cplat_service_install(_, _)).WillByDefault(Return(CPLAT_OK));
+
+    // [状態] - cplat_service_uninstall() から CPLAT_OK を返すように既定動作を設定する。
+    ON_CALL(mock_cplat, cplat_service_uninstall(_)).WillByDefault(Return(CPLAT_OK));
+
+    // [状態] - cplat_service_run_console() から、2 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
+    ON_CALL(mock_cplat, cplat_service_run_console(_, _)).WillByDefault(DoAll(SetArgPointee<1>(0), Return(CPLAT_OK)));
 
     // Pre-Assert
-    EXPECT_CALL(mock_cplat, cplat_service_prepare_run())
-        .Times(0); // [Pre-Assert確認_正常系] - cplat_service_prepare_run() が呼び出されないこと。
+    // [Pre-Assert確認_正常系] - cplat_service_prepare_run() が呼び出されないこと。
+    EXPECT_CALL(mock_cplat, cplat_service_prepare_run()).Times(0);
 
     // Act
     int install_rc = run_main({"service-sample", "install"}); // [手順] - "install" を指定して run_main() を呼び出す。
-    int uninstall_rc =
-        run_main({"service-sample", "uninstall"});            // [手順] - "uninstall" を指定して run_main() を呼び出す。
+
+    // [手順] - "uninstall" を指定して run_main() を呼び出す。
+    int uninstall_rc = run_main({"service-sample", "uninstall"});
     int console_rc = run_main({"service-sample", "console"}); // [手順] - "console" を指定して run_main() を呼び出す。
 
     // Assert
     EXPECT_EQ(EXIT_SUCCESS, install_rc); // [確認_正常系] - install の run_main() の戻り値が EXIT_SUCCESS であること。
+
     // [確認_正常系] - uninstall の run_main() の戻り値が EXIT_SUCCESS であること。
     EXPECT_EQ(EXIT_SUCCESS, uninstall_rc);
     EXPECT_EQ(EXIT_SUCCESS, console_rc); // [確認_正常系] - console の run_main() の戻り値が EXIT_SUCCESS であること。
@@ -535,11 +546,11 @@ TEST(service_sampleTest, main_console_delegates_to_cplat_service_run_console)
     NiceMock<Mock_cplat> mock_cplat;
     cplat_tracer *tracer_handle = reinterpret_cast<cplat_tracer *>(static_cast<uintptr_t>(0x1234));
     setup_tracer_defaults(mock_cplat, tracer_handle);
+
+    // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
-        .WillByDefault(DoAll(
-            SetArgPointee<2>(0),
-            Return(
-                CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
+        .WillByDefault(DoAll(SetArgPointee<2>(0), Return(CPLAT_OK)));
+
     // [状態] - 期待と異なる引数の呼び出しで実関数へ委譲しないよう、cplat_service_run_console() の既定動作に CPLAT_ERR_UNKNOWN を設定する。
     ON_CALL(mock_cplat, cplat_service_run_console(_, _)).WillByDefault(Return(CPLAT_ERR_UNKNOWN));
 
@@ -565,19 +576,20 @@ TEST(service_sampleTest, console_continues_when_file_trace_setting_fails)
     NiceMock<Mock_cplat> mock_cplat;
     cplat_tracer *tracer_handle = reinterpret_cast<cplat_tracer *>(static_cast<uintptr_t>(0x1234));
     setup_tracer_defaults(mock_cplat, tracer_handle);
+
+    // [状態] - cplat_elevated_process_attach_output_pipes() から、3 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
-        .WillByDefault(DoAll(
-            SetArgPointee<2>(0),
-            Return(
-                CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から、3 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
+        .WillByDefault(DoAll(SetArgPointee<2>(0), Return(CPLAT_OK)));
 
     // Pre-Assert
     // [Pre-Assert確認_異常系] - cplat_tracer_set_file_level() が 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_tracer_set_file_level() から CPLAT_ERR_UNKNOWN を返す。
     EXPECT_CALL(mock_cplat, cplat_tracer_set_file_level(_, _, _, _, _, _)).WillOnce(Return(CPLAT_ERR_UNKNOWN));
+
     // [Pre-Assert確認_異常系] - cplat_tracer_start() が 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_tracer_start() から CPLAT_OK を返す。
     EXPECT_CALL(mock_cplat, cplat_tracer_start(tracer_handle)).WillOnce(Return(CPLAT_OK));
+
     // [Pre-Assert確認_異常系] - cplat_service_run_console() が 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_service_run_console() から終了コード 0 を設定して CPLAT_OK を返す。
     EXPECT_CALL(mock_cplat, cplat_service_run_console(NotNull(), NotNull()))
@@ -607,31 +619,34 @@ TEST(service_sampleTest, tracer_start_failure_keeps_started_tracer)
     cplat_tracer *observed_install_tracer = nullptr;
     cplat_tracer *observed_run_tracer = nullptr;
     setup_tracer_defaults(mock_cplat, tracer_handle);
+
+    // [状態] - cplat_elevated_process_attach_output_pipes() から、3 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
-        .WillByDefault(DoAll(
-            SetArgPointee<2>(0),
-            Return(
-                CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から、3 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
+        .WillByDefault(DoAll(SetArgPointee<2>(0), Return(CPLAT_OK)));
 
     // [状態] - cplat_elevated_process_run_piped() から、4 番目の引数が指す先に「値なし」、5 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_run_piped(_, _, _, _, _))
         .WillByDefault(DoAll(SetArgPointee<3>(no_exit_status()), SetArgPointee<4>(0), Return(CPLAT_OK)));
-    ON_CALL(mock_cplat, cplat_service_prepare_run())
-        .WillByDefault(
-            Return(CPLAT_OK)); // [状態] - cplat_service_prepare_run() から CPLAT_OK を返すように既定動作を設定する。
+
+    // [状態] - cplat_service_prepare_run() から CPLAT_OK を返すように既定動作を設定する。
+    ON_CALL(mock_cplat, cplat_service_prepare_run()).WillByDefault(Return(CPLAT_OK));
 
     // Pre-Assert
     {
         InSequence sequence;
+
         // [Pre-Assert確認_異常系] - console で cplat_tracer_start() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_tracer_start() から CPLAT_ERR_UNKNOWN を返す。
         EXPECT_CALL(mock_cplat, cplat_tracer_start(tracer_handle)).WillOnce(Return(CPLAT_ERR_UNKNOWN));
+
         // [Pre-Assert確認_異常系] - console で診断が stderr へ 1 回出力されること。
         // [Pre-Assert手順] - fprintf() は libc の処理へ委譲する。
         EXPECT_CALL(mock_stdio, fprintf(_, _, _, stderr, HasSubstr(start_diagnostic))).WillOnce(delegate_real_fprintf);
+
         // [Pre-Assert確認_異常系] - console で cplat_tracer_get_state() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_tracer_get_state() から CPLAT_TRACER_STATE_STARTED を返す。
         EXPECT_CALL(mock_cplat, cplat_tracer_get_state(tracer_handle)).WillOnce(Return(CPLAT_TRACER_STATE_STARTED));
+
         // [Pre-Assert確認_異常系] - cplat_service_run_console() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_service_run_console() から終了コード 7 を設定して CPLAT_OK を返す。
         EXPECT_CALL(mock_cplat, cplat_service_run_console(NotNull(), NotNull()))
@@ -642,21 +657,26 @@ TEST(service_sampleTest, tracer_start_failure_keeps_started_tracer)
                     *exit_code = 7;
                     return CPLAT_OK;
                 });
+
         // [Pre-Assert確認_異常系] - console 終了時に cplat_tracer_stop() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_tracer_stop() から CPLAT_OK を返す。
         EXPECT_CALL(mock_cplat, cplat_tracer_stop(tracer_handle)).WillOnce(Return(CPLAT_OK));
-        EXPECT_CALL(mock_cplat, cplat_tracer_dispose(_))
-            .Times(1); // [Pre-Assert確認_異常系] - console 終了時に cplat_tracer_dispose() が 1 回呼び出されること。
+
+        // [Pre-Assert確認_異常系] - console 終了時に cplat_tracer_dispose() が 1 回呼び出されること。
+        EXPECT_CALL(mock_cplat, cplat_tracer_dispose(_)).Times(1);
 
         // [Pre-Assert確認_異常系] - install で cplat_tracer_start() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_tracer_start() から CPLAT_ERR_UNKNOWN を返す。
         EXPECT_CALL(mock_cplat, cplat_tracer_start(tracer_handle)).WillOnce(Return(CPLAT_ERR_UNKNOWN));
+
         // [Pre-Assert確認_異常系] - install で診断が stderr へ 1 回出力されること。
         // [Pre-Assert手順] - fprintf() は libc の処理へ委譲する。
         EXPECT_CALL(mock_stdio, fprintf(_, _, _, stderr, HasSubstr(start_diagnostic))).WillOnce(delegate_real_fprintf);
+
         // [Pre-Assert確認_異常系] - install で cplat_tracer_get_state() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_tracer_get_state() から CPLAT_TRACER_STATE_STARTED を返す。
         EXPECT_CALL(mock_cplat, cplat_tracer_get_state(tracer_handle)).WillOnce(Return(CPLAT_TRACER_STATE_STARTED));
+
         // [Pre-Assert確認_異常系] - cplat_service_install() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_service_install() から CPLAT_OK を返す。
         EXPECT_CALL(mock_cplat, cplat_service_install(NotNull(), nullptr))
@@ -666,21 +686,26 @@ TEST(service_sampleTest, tracer_start_failure_keeps_started_tracer)
                     observed_install_tracer = def->tracer;
                     return CPLAT_OK;
                 });
+
         // [Pre-Assert確認_異常系] - install 終了時に cplat_tracer_stop() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_tracer_stop() から CPLAT_OK を返す。
         EXPECT_CALL(mock_cplat, cplat_tracer_stop(tracer_handle)).WillOnce(Return(CPLAT_OK));
-        EXPECT_CALL(mock_cplat, cplat_tracer_dispose(_))
-            .Times(1); // [Pre-Assert確認_異常系] - install 終了時に cplat_tracer_dispose() が 1 回呼び出されること。
+
+        // [Pre-Assert確認_異常系] - install 終了時に cplat_tracer_dispose() が 1 回呼び出されること。
+        EXPECT_CALL(mock_cplat, cplat_tracer_dispose(_)).Times(1);
 
         // [Pre-Assert確認_異常系] - run で cplat_tracer_start() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_tracer_start() から CPLAT_ERR_UNKNOWN を返す。
         EXPECT_CALL(mock_cplat, cplat_tracer_start(tracer_handle)).WillOnce(Return(CPLAT_ERR_UNKNOWN));
+
         // [Pre-Assert確認_異常系] - run で診断が stderr へ 1 回出力されること。
         // [Pre-Assert手順] - fprintf() は libc の処理へ委譲する。
         EXPECT_CALL(mock_stdio, fprintf(_, _, _, stderr, HasSubstr(start_diagnostic))).WillOnce(delegate_real_fprintf);
+
         // [Pre-Assert確認_異常系] - run で cplat_tracer_get_state() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_tracer_get_state() から CPLAT_TRACER_STATE_STARTED を返す。
         EXPECT_CALL(mock_cplat, cplat_tracer_get_state(tracer_handle)).WillOnce(Return(CPLAT_TRACER_STATE_STARTED));
+
         // [Pre-Assert確認_異常系] - cplat_service_run() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_service_run() から終了コード 0 を設定して CPLAT_OK を返す。
         EXPECT_CALL(mock_cplat, cplat_service_run(NotNull(), NotNull()))
@@ -691,11 +716,13 @@ TEST(service_sampleTest, tracer_start_failure_keeps_started_tracer)
                     *exit_code = 0;
                     return CPLAT_OK;
                 });
+
         // [Pre-Assert確認_異常系] - run 終了時に cplat_tracer_stop() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_tracer_stop() から CPLAT_OK を返す。
         EXPECT_CALL(mock_cplat, cplat_tracer_stop(tracer_handle)).WillOnce(Return(CPLAT_OK));
-        EXPECT_CALL(mock_cplat, cplat_tracer_dispose(_))
-            .Times(1); // [Pre-Assert確認_異常系] - run 終了時に cplat_tracer_dispose() が 1 回呼び出されること。
+
+        // [Pre-Assert確認_異常系] - run 終了時に cplat_tracer_dispose() が 1 回呼び出されること。
+        EXPECT_CALL(mock_cplat, cplat_tracer_dispose(_)).Times(1);
     }
 
     // Act
@@ -705,12 +732,15 @@ TEST(service_sampleTest, tracer_start_failure_keeps_started_tracer)
 
     // Assert
     EXPECT_EQ(7, console_rc); // [確認_異常系] - console の run_main() の戻り値が 7 であること。
+
     // [確認_異常系] - observed_console_tracer が tracer_handle と一致すること。
     EXPECT_EQ(tracer_handle, observed_console_tracer);
     EXPECT_EQ(EXIT_SUCCESS, install_rc); // [確認_異常系] - install の run_main() の戻り値が EXIT_SUCCESS であること。
+
     // [確認_異常系] - observed_install_tracer が tracer_handle と一致すること。
     EXPECT_EQ(tracer_handle, observed_install_tracer);
     EXPECT_EQ(EXIT_SUCCESS, run_rc); // [確認_異常系] - run の run_main() の戻り値が EXIT_SUCCESS であること。
+
     // [確認_異常系] - observed_run_tracer が tracer_handle と一致すること。
     EXPECT_EQ(tracer_handle, observed_run_tracer);
 }
@@ -728,36 +758,41 @@ TEST(service_sampleTest, tracer_start_failure_discards_unstarted_tracer)
     cplat_tracer *observed_install_tracer = tracer_handle;
     cplat_tracer *observed_run_tracer = tracer_handle;
     setup_tracer_defaults(mock_cplat, tracer_handle);
+
+    // [状態] - cplat_elevated_process_attach_output_pipes() から、3 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
-        .WillByDefault(DoAll(
-            SetArgPointee<2>(0),
-            Return(
-                CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から、3 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
+        .WillByDefault(DoAll(SetArgPointee<2>(0), Return(CPLAT_OK)));
 
     // [状態] - cplat_elevated_process_run_piped() から、4 番目の引数が指す先に「値なし」、5 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_run_piped(_, _, _, _, _))
         .WillByDefault(DoAll(SetArgPointee<3>(no_exit_status()), SetArgPointee<4>(0), Return(CPLAT_OK)));
-    ON_CALL(mock_cplat, cplat_service_prepare_run())
-        .WillByDefault(
-            Return(CPLAT_OK)); // [状態] - cplat_service_prepare_run() から CPLAT_OK を返すように既定動作を設定する。
+
+    // [状態] - cplat_service_prepare_run() から CPLAT_OK を返すように既定動作を設定する。
+    ON_CALL(mock_cplat, cplat_service_prepare_run()).WillByDefault(Return(CPLAT_OK));
 
     // Pre-Assert
     {
         InSequence sequence;
+
         // [Pre-Assert確認_異常系] - console で cplat_tracer_start() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_tracer_start() から CPLAT_ERR_UNKNOWN を返す。
         EXPECT_CALL(mock_cplat, cplat_tracer_start(tracer_handle)).WillOnce(Return(CPLAT_ERR_UNKNOWN));
+
         // [Pre-Assert確認_異常系] - console で診断が stderr へ 1 回出力されること。
         // [Pre-Assert手順] - fprintf() は libc の処理へ委譲する。
         EXPECT_CALL(mock_stdio, fprintf(_, _, _, stderr, HasSubstr(start_diagnostic))).WillOnce(delegate_real_fprintf);
+
         // [Pre-Assert確認_異常系] - console で cplat_tracer_get_state() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_tracer_get_state() から CPLAT_TRACER_STATE_STOPPED を返す。
         EXPECT_CALL(mock_cplat, cplat_tracer_get_state(tracer_handle)).WillOnce(Return(CPLAT_TRACER_STATE_STOPPED));
+
         // [Pre-Assert確認_異常系] - console で cplat_tracer_stop() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_tracer_stop() から CPLAT_OK を返す。
         EXPECT_CALL(mock_cplat, cplat_tracer_stop(tracer_handle)).WillOnce(Return(CPLAT_OK));
-        EXPECT_CALL(mock_cplat, cplat_tracer_dispose(_))
-            .Times(1); // [Pre-Assert確認_異常系] - console で cplat_tracer_dispose() が 1 回呼び出されること。
+
+        // [Pre-Assert確認_異常系] - console で cplat_tracer_dispose() が 1 回呼び出されること。
+        EXPECT_CALL(mock_cplat, cplat_tracer_dispose(_)).Times(1);
+
         // [Pre-Assert確認_異常系] - 破棄後に cplat_service_run_console() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_service_run_console() から終了コード 7 を設定して CPLAT_OK を返す。
         EXPECT_CALL(mock_cplat, cplat_service_run_console(NotNull(), NotNull()))
@@ -772,17 +807,22 @@ TEST(service_sampleTest, tracer_start_failure_discards_unstarted_tracer)
         // [Pre-Assert確認_異常系] - install で cplat_tracer_start() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_tracer_start() から CPLAT_ERR_UNKNOWN を返す。
         EXPECT_CALL(mock_cplat, cplat_tracer_start(tracer_handle)).WillOnce(Return(CPLAT_ERR_UNKNOWN));
+
         // [Pre-Assert確認_異常系] - install で診断が stderr へ 1 回出力されること。
         // [Pre-Assert手順] - fprintf() は libc の処理へ委譲する。
         EXPECT_CALL(mock_stdio, fprintf(_, _, _, stderr, HasSubstr(start_diagnostic))).WillOnce(delegate_real_fprintf);
+
         // [Pre-Assert確認_異常系] - install で cplat_tracer_get_state() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_tracer_get_state() から CPLAT_TRACER_STATE_STOPPED を返す。
         EXPECT_CALL(mock_cplat, cplat_tracer_get_state(tracer_handle)).WillOnce(Return(CPLAT_TRACER_STATE_STOPPED));
+
         // [Pre-Assert確認_異常系] - install で cplat_tracer_stop() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_tracer_stop() から CPLAT_OK を返す。
         EXPECT_CALL(mock_cplat, cplat_tracer_stop(tracer_handle)).WillOnce(Return(CPLAT_OK));
-        EXPECT_CALL(mock_cplat, cplat_tracer_dispose(_))
-            .Times(1); // [Pre-Assert確認_異常系] - install で cplat_tracer_dispose() が 1 回呼び出されること。
+
+        // [Pre-Assert確認_異常系] - install で cplat_tracer_dispose() が 1 回呼び出されること。
+        EXPECT_CALL(mock_cplat, cplat_tracer_dispose(_)).Times(1);
+
         // [Pre-Assert確認_異常系] - 破棄後に cplat_service_install() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_service_install() から CPLAT_OK を返す。
         EXPECT_CALL(mock_cplat, cplat_service_install(NotNull(), nullptr))
@@ -796,17 +836,22 @@ TEST(service_sampleTest, tracer_start_failure_discards_unstarted_tracer)
         // [Pre-Assert確認_異常系] - run で cplat_tracer_start() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_tracer_start() から CPLAT_ERR_UNKNOWN を返す。
         EXPECT_CALL(mock_cplat, cplat_tracer_start(tracer_handle)).WillOnce(Return(CPLAT_ERR_UNKNOWN));
+
         // [Pre-Assert確認_異常系] - run で診断が stderr へ 1 回出力されること。
         // [Pre-Assert手順] - fprintf() は libc の処理へ委譲する。
         EXPECT_CALL(mock_stdio, fprintf(_, _, _, stderr, HasSubstr(start_diagnostic))).WillOnce(delegate_real_fprintf);
+
         // [Pre-Assert確認_異常系] - run で cplat_tracer_get_state() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_tracer_get_state() から CPLAT_TRACER_STATE_STOPPED を返す。
         EXPECT_CALL(mock_cplat, cplat_tracer_get_state(tracer_handle)).WillOnce(Return(CPLAT_TRACER_STATE_STOPPED));
+
         // [Pre-Assert確認_異常系] - run で cplat_tracer_stop() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_tracer_stop() から CPLAT_OK を返す。
         EXPECT_CALL(mock_cplat, cplat_tracer_stop(tracer_handle)).WillOnce(Return(CPLAT_OK));
-        EXPECT_CALL(mock_cplat, cplat_tracer_dispose(_))
-            .Times(1); // [Pre-Assert確認_異常系] - run で cplat_tracer_dispose() が 1 回呼び出されること。
+
+        // [Pre-Assert確認_異常系] - run で cplat_tracer_dispose() が 1 回呼び出されること。
+        EXPECT_CALL(mock_cplat, cplat_tracer_dispose(_)).Times(1);
+
         // [Pre-Assert確認_異常系] - 破棄後に cplat_service_run() が 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_service_run() から終了コード 0 を設定して CPLAT_OK を返す。
         EXPECT_CALL(mock_cplat, cplat_service_run(NotNull(), NotNull()))
@@ -830,14 +875,17 @@ TEST(service_sampleTest, tracer_start_failure_discards_unstarted_tracer)
     // Assert
     EXPECT_EQ(7, console_rc);                    // [確認_異常系] - console の run_main() の戻り値が 7 であること。
     EXPECT_EQ(nullptr, observed_console_tracer); // [確認_異常系] - observed_console_tracer が nullptr であること。
+
     // [確認_異常系] - console 後の service_sample_get_tracer() の戻り値が nullptr であること。
     EXPECT_EQ(nullptr, after_console);
     EXPECT_EQ(EXIT_SUCCESS, install_rc); // [確認_異常系] - install の run_main() の戻り値が EXIT_SUCCESS であること。
     EXPECT_EQ(nullptr, observed_install_tracer); // [確認_異常系] - observed_install_tracer が nullptr であること。
+
     // [確認_異常系] - install 後の service_sample_get_tracer() の戻り値が nullptr であること。
     EXPECT_EQ(nullptr, after_install);
     EXPECT_EQ(EXIT_SUCCESS, run_rc);         // [確認_異常系] - run の run_main() の戻り値が EXIT_SUCCESS であること。
     EXPECT_EQ(nullptr, observed_run_tracer); // [確認_異常系] - observed_run_tracer が nullptr であること。
+
     // [確認_異常系] - run 後の service_sample_get_tracer() の戻り値が nullptr であること。
     EXPECT_EQ(nullptr, after_run);
 }
@@ -847,44 +895,43 @@ TEST(service_sampleTest, tracer_create_failure_skips_start)
 {
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
+
+    // [状態] - cplat_elevated_process_attach_output_pipes() から、3 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
-        .WillByDefault(DoAll(
-            SetArgPointee<2>(0),
-            Return(
-                CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から、3 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
+        .WillByDefault(DoAll(SetArgPointee<2>(0), Return(CPLAT_OK)));
 
     // [状態] - cplat_elevated_process_run_piped() から、4 番目の引数が指す先に「値なし」、5 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_run_piped(_, _, _, _, _))
         .WillByDefault(DoAll(SetArgPointee<3>(no_exit_status()), SetArgPointee<4>(0), Return(CPLAT_OK)));
-    ON_CALL(mock_cplat, cplat_service_prepare_run())
-        .WillByDefault(
-            Return(CPLAT_OK)); // [状態] - cplat_service_prepare_run() から CPLAT_OK を返すように既定動作を設定する。
-    ON_CALL(mock_cplat, cplat_service_install(_, _))
-        .WillByDefault(
-            Return(CPLAT_OK)); // [状態] - cplat_service_install() から CPLAT_OK を返すように既定動作を設定する。
-    ON_CALL(mock_cplat, cplat_service_run(_, _))
-        .WillByDefault(DoAll(
-            SetArgPointee<1>(0),
-            Return(
-                CPLAT_OK))); // [状態] - cplat_service_run() から、2 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
-    ON_CALL(mock_cplat, cplat_service_run_console(_, _))
-        .WillByDefault(DoAll(
-            SetArgPointee<1>(0),
-            Return(
-                CPLAT_OK))); // [状態] - cplat_service_run_console() から、2 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
+
+    // [状態] - cplat_service_prepare_run() から CPLAT_OK を返すように既定動作を設定する。
+    ON_CALL(mock_cplat, cplat_service_prepare_run()).WillByDefault(Return(CPLAT_OK));
+
+    // [状態] - cplat_service_install() から CPLAT_OK を返すように既定動作を設定する。
+    ON_CALL(mock_cplat, cplat_service_install(_, _)).WillByDefault(Return(CPLAT_OK));
+
+    // [状態] - cplat_service_run() から、2 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
+    ON_CALL(mock_cplat, cplat_service_run(_, _)).WillByDefault(DoAll(SetArgPointee<1>(0), Return(CPLAT_OK)));
+
+    // [状態] - cplat_service_run_console() から、2 番目の引数が指す先に 0 を設定して CPLAT_OK を返すように既定動作を設定する。
+    ON_CALL(mock_cplat, cplat_service_run_console(_, _)).WillByDefault(DoAll(SetArgPointee<1>(0), Return(CPLAT_OK)));
 
     // Pre-Assert
     // [Pre-Assert確認_異常系] - cplat_tracer_create() が 3 回呼び出されること。
     // [Pre-Assert手順] - cplat_tracer_create() から nullptr を返す。
     EXPECT_CALL(mock_cplat, cplat_tracer_create(_)).Times(3).WillRepeatedly(Return(nullptr));
-    EXPECT_CALL(mock_cplat, cplat_tracer_start(_))
-        .Times(0); // [Pre-Assert確認_異常系] - cplat_tracer_start() が呼び出されないこと。
-    EXPECT_CALL(mock_cplat, cplat_tracer_get_state(_))
-        .Times(0); // [Pre-Assert確認_異常系] - cplat_tracer_get_state() が呼び出されないこと。
-    EXPECT_CALL(mock_cplat, cplat_tracer_stop(_))
-        .Times(0); // [Pre-Assert確認_異常系] - cplat_tracer_stop() が呼び出されないこと。
-    EXPECT_CALL(mock_cplat, cplat_tracer_dispose(_))
-        .Times(0); // [Pre-Assert確認_異常系] - cplat_tracer_dispose() が呼び出されないこと。
+
+    // [Pre-Assert確認_異常系] - cplat_tracer_start() が呼び出されないこと。
+    EXPECT_CALL(mock_cplat, cplat_tracer_start(_)).Times(0);
+
+    // [Pre-Assert確認_異常系] - cplat_tracer_get_state() が呼び出されないこと。
+    EXPECT_CALL(mock_cplat, cplat_tracer_get_state(_)).Times(0);
+
+    // [Pre-Assert確認_異常系] - cplat_tracer_stop() が呼び出されないこと。
+    EXPECT_CALL(mock_cplat, cplat_tracer_stop(_)).Times(0);
+
+    // [Pre-Assert確認_異常系] - cplat_tracer_dispose() が呼び出されないこと。
+    EXPECT_CALL(mock_cplat, cplat_tracer_dispose(_)).Times(0);
 
     // Act
     int console_rc = run_main({"service-sample", "console"}); // [手順] - "console" を指定して run_main() を呼び出す。
@@ -895,6 +942,7 @@ TEST(service_sampleTest, tracer_create_failure_skips_start)
     EXPECT_EQ(EXIT_SUCCESS, console_rc); // [確認_異常系] - console の run_main() の戻り値が EXIT_SUCCESS であること。
     EXPECT_EQ(EXIT_SUCCESS, install_rc); // [確認_異常系] - install の run_main() の戻り値が EXIT_SUCCESS であること。
     EXPECT_EQ(EXIT_SUCCESS, run_rc);     // [確認_異常系] - run の run_main() の戻り値が EXIT_SUCCESS であること。
+
     // [確認_異常系] - service_sample_get_tracer() の戻り値が nullptr であること。
     EXPECT_EQ(nullptr, service_sample_get_tracer());
 }
@@ -905,11 +953,10 @@ TEST(service_sampleTest, status_prints_service_status)
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
     NiceMock<Mock_cplat_ipc> mock_cplat_ipc;
+
+    // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
-        .WillByDefault(DoAll(
-            SetArgPointee<2>(0),
-            Return(
-                CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
+        .WillByDefault(DoAll(SetArgPointee<2>(0), Return(CPLAT_OK)));
 
     // Pre-Assert
     // [Pre-Assert確認_正常系] - cplat_ipc_call() が、CPLAT_IPC_SCOPE_SYSTEM、"service-sample"、"status" の宛先と 5 秒を
@@ -939,10 +986,12 @@ TEST(service_sampleTest, status_prints_service_status)
                 *status_out = CPLAT_OK;
                 return CPLAT_OK;
             });
-    EXPECT_CALL(mock_cplat, cplat_elevated_process_run_piped(_, _, _, _, _))
-        .Times(0); // [Pre-Assert確認_正常系] - cplat_elevated_process_run_piped() が呼び出されないこと。
-    EXPECT_CALL(mock_cplat, cplat_tracer_create(_))
-        .Times(0); // [Pre-Assert確認_正常系] - cplat_tracer_create() が呼び出されないこと。
+
+    // [Pre-Assert確認_正常系] - cplat_elevated_process_run_piped() が呼び出されないこと。
+    EXPECT_CALL(mock_cplat, cplat_elevated_process_run_piped(_, _, _, _, _)).Times(0);
+
+    // [Pre-Assert確認_正常系] - cplat_tracer_create() が呼び出されないこと。
+    EXPECT_CALL(mock_cplat, cplat_tracer_create(_)).Times(0);
 
     // Act
     testing::internal::CaptureStdout();
@@ -951,6 +1000,7 @@ TEST(service_sampleTest, status_prints_service_status)
 
     // Assert
     EXPECT_EQ(EXIT_SUCCESS, actual_rc); // [確認_正常系] - run_main() の戻り値が EXIT_SUCCESS であること。
+
     // [確認_正常系] - 標準出力に、状態、起動からの時間、要求したユーザーの 3 行が順に含まれること。
     EXPECT_THAT(output, HasSubstr("状態: 実行中\n起動からの時間: 120 秒\n要求したユーザー: alice\n"));
 }
@@ -961,11 +1011,10 @@ TEST(service_sampleTest, status_reports_each_failure)
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
     NiceMock<Mock_cplat_ipc> mock_cplat_ipc;
+
+    // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
-        .WillByDefault(DoAll(
-            SetArgPointee<2>(0),
-            Return(
-                CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
+        .WillByDefault(DoAll(SetArgPointee<2>(0), Return(CPLAT_OK)));
     struct failure_case
     {
         int call_rc;
@@ -993,16 +1042,19 @@ TEST(service_sampleTest, status_reports_each_failure)
         // Act
         testing::internal::CaptureStdout();
         testing::internal::CaptureStderr();
-        int actual_rc =
-            run_main({"service-sample", "status"}); // [手順] - "status" を指定して run_main() を合計 5 回呼び出す。
+
+        // [手順] - "status" を指定して run_main() を合計 5 回呼び出す。
+        int actual_rc = run_main({"service-sample", "status"});
         std::string errors = testing::internal::GetCapturedStderr();
         std::string output = testing::internal::GetCapturedStdout();
 
         // Assert
         // [確認_異常系 回数=5] - run_main() の戻り値が EXIT_FAILURE であること。
         EXPECT_EQ(EXIT_FAILURE, actual_rc);
+
         // [確認_異常系 回数=5] - 標準エラー出力に、組の文面が含まれること。
         EXPECT_THAT(errors, HasSubstr(item.message));
+
         // [確認_異常系 回数=5] - 標準出力に "状態:" が含まれないこと。
         EXPECT_THAT(output, Not(HasSubstr("状態:")));
     }
@@ -1014,11 +1066,10 @@ TEST(service_sampleTest, status_rejects_malformed_response)
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
     NiceMock<Mock_cplat_ipc> mock_cplat_ipc;
+
+    // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
     ON_CALL(mock_cplat, cplat_elevated_process_attach_output_pipes(_, _, _))
-        .WillByDefault(DoAll(
-            SetArgPointee<2>(0),
-            Return(
-                CPLAT_OK))); // [状態] - cplat_elevated_process_attach_output_pipes() から CPLAT_OK を返すように既定動作を設定する。
+        .WillByDefault(DoAll(SetArgPointee<2>(0), Return(CPLAT_OK)));
     const std::string expected =
         "サービスへの問い合わせに失敗しました (結果コード: " + std::to_string(CPLAT_ERR_CORRUPT_DATA) + ")。\n";
     const std::vector<std::pair<size_t, char>> cases = {
@@ -1044,13 +1095,15 @@ TEST(service_sampleTest, status_rejects_malformed_response)
 
         // Act
         testing::internal::CaptureStderr();
-        int actual_rc =
-            run_main({"service-sample", "status"}); // [手順] - "status" を指定して run_main() を合計 2 回呼び出す。
+
+        // [手順] - "status" を指定して run_main() を合計 2 回呼び出す。
+        int actual_rc = run_main({"service-sample", "status"});
         std::string errors = testing::internal::GetCapturedStderr();
 
         // Assert
         // [確認_異常系 回数=2] - run_main() の戻り値が EXIT_FAILURE であること。
         EXPECT_EQ(EXIT_FAILURE, actual_rc);
+
         // [確認_異常系 回数=2] - 標準エラー出力に、結果コードが CPLAT_ERR_CORRUPT_DATA の文面が含まれること。
         EXPECT_THAT(errors, HasSubstr(expected));
     }

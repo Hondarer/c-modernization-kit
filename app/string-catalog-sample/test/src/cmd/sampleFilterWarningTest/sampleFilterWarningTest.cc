@@ -36,18 +36,18 @@ TEST_F(sampleFilterWarningTest, type_mismatch_is_formatted_with_entry_and_argume
     // Arrange
     int actual_ret;
 
-    warning_.kind =
-        CPLAT_STRING_CATALOG_FILTER_WARNING_TYPE_MISMATCH; // [状態] - job_name (STRING) の型の不一致とする。
+    // [状態] - job_name (STRING) の型の不一致とする。
+    warning_.kind = CPLAT_STRING_CATALOG_FILTER_WARNING_TYPE_MISMATCH;
 
     // Pre-Assert
 
     // Act
-    actual_ret = sample_filter_warning_format(
-        sample_worker_trace_catalog(), &warning_, text_,
-        sizeof(text_)); // [手順] - 警告 warning_ を指定して sample_filter_warning_format() を呼び出す。
+    // [手順] - 警告 warning_ を指定して sample_filter_warning_format() を呼び出す。
+    actual_ret = sample_filter_warning_format(sample_worker_trace_catalog(), &warning_, text_, sizeof(text_));
 
     // Assert
     EXPECT_EQ(CPLAT_OK, actual_ret); // [確認_正常系] - sample_filter_warning_format() の戻り値が CPLAT_OK であること。
+
     // [確認_正常系] - text_ が "2 行目の 1 番目の比較: SAMPLE_WORKER_TRACE_ID_0002 の引数 job_name は STRING のため、この項目では比較が偽になります" であること。(番号は 1 起点で、項目の ID と引数の名前、種別を含むことの確認)
     EXPECT_STREQ("2 行目の 1 番目の比較: SAMPLE_WORKER_TRACE_ID_0002 の引数 job_name は STRING のため、"
                  "この項目では比較が偽になります",
@@ -68,12 +68,12 @@ TEST_F(sampleFilterWarningTest, mixed_argument_types_is_formatted_with_both_entr
     // Pre-Assert
 
     // Act
-    actual_ret = sample_filter_warning_format(
-        sample_worker_trace_catalog(), &warning_, text_,
-        sizeof(text_)); // [手順] - 警告 warning_ を指定して sample_filter_warning_format() を呼び出す。
+    // [手順] - 警告 warning_ を指定して sample_filter_warning_format() を呼び出す。
+    actual_ret = sample_filter_warning_format(sample_worker_trace_catalog(), &warning_, text_, sizeof(text_));
 
     // Assert
     EXPECT_EQ(CPLAT_OK, actual_ret); // [確認_正常系] - sample_filter_warning_format() の戻り値が CPLAT_OK であること。
+
     // [確認_正常系] - text_ が "2 行目: 引数 job_name は、SAMPLE_WORKER_TRACE_ID_0002 では文字列、SAMPLE_WORKER_TRACE_ID_0003 では数値 (DOUBLE) です。型の合わない項目では比較が偽になり、意図した判定結果にならない可能性があります" であること。(両方の項目と、文字列以外の側の種別を含むことの確認)
     EXPECT_STREQ("2 行目: 引数 job_name は、SAMPLE_WORKER_TRACE_ID_0002 では文字列、SAMPLE_WORKER_TRACE_ID_0003 では"
                  "数値 (DOUBLE) です。型の合わない項目では比較が偽になり、意図した判定結果にならない可能性があります",
@@ -99,13 +99,14 @@ TEST_F(sampleFilterWarningTest, unknown_entry_or_kind_is_rejected)
         sizeof(text_)); // [手順] - 引数の位置が不正な警告を指定して sample_filter_warning_format() を呼び出す。
     warning_.argument_index = 2;
     warning_.kind = CPLAT_STRING_CATALOG_FILTER_WARNING_NONE;
-    actual_none_ret = sample_filter_warning_format(
-        sample_worker_trace_catalog(), &warning_, text_,
-        sizeof(text_)); // [手順] - 種別のない警告を指定して sample_filter_warning_format() を呼び出す。
+
+    // [手順] - 種別のない警告を指定して sample_filter_warning_format() を呼び出す。
+    actual_none_ret = sample_filter_warning_format(sample_worker_trace_catalog(), &warning_, text_, sizeof(text_));
 
     // Assert
     // [確認_異常系] - 不正な引数の位置を渡したときの sample_filter_warning_format() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
     EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, actual_unknown_argument_ret);
+
     // [確認_異常系] - 種別のない警告を渡したときの sample_filter_warning_format() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
     EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, actual_none_ret);
     EXPECT_STREQ("", text_); // [確認_異常系] - text_ が "" であること。(拒否したときに空文字列が残ることの確認)
@@ -124,9 +125,8 @@ TEST_F(sampleFilterWarningTest, small_destination_is_reported)
     // Pre-Assert
 
     // Act
-    actual_ret = sample_filter_warning_format(
-        sample_worker_trace_catalog(), &warning_, small,
-        sizeof(small)); // [手順] - 小さな格納先を指定して sample_filter_warning_format() を呼び出す。
+    // [手順] - 小さな格納先を指定して sample_filter_warning_format() を呼び出す。
+    actual_ret = sample_filter_warning_format(sample_worker_trace_catalog(), &warning_, small, sizeof(small));
 
     // Assert
     // [確認_異常系] - sample_filter_warning_format() の戻り値が CPLAT_ERR_BUFFER_TOO_SMALL であること。

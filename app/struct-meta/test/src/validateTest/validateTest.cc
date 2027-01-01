@@ -13,8 +13,8 @@ TEST(validateTest, rejects_duplicate_descriptor_attributes)
     // Pre-Assert
 
     // Act
-    int actual_ret = struct_meta_descriptor_validate(
-        &descriptor); // [手順] - 重複する構造体属性を持つ記述子を指定して struct_meta_descriptor_validate() を呼び出す。
+    // [手順] - 重複する構造体属性を持つ記述子を指定して struct_meta_descriptor_validate() を呼び出す。
+    int actual_ret = struct_meta_descriptor_validate(&descriptor);
 
     // Assert
     // [確認_異常系] - struct_meta_descriptor_validate() の戻り値が CPLAT_ERR_CORRUPT_DESCRIPTOR であること。
@@ -31,6 +31,7 @@ TEST(validateTest, accepts_search_descriptors)
     // Act
     // [手順] - 異なるキーの属性を持つ記述子を検証する。
     int actual_ret_attributes = struct_meta_descriptor_validate(&kDescriptor);
+
     // [手順] - 符号付き整数と符号なし整数のフィールドを持つ記述子を検証する。
     int actual_ret_fields = struct_meta_descriptor_validate(&kFieldsDescriptor);
 
@@ -62,6 +63,7 @@ TEST(validateTest, validates_nested_floating_widths)
         // Act
         // [手順] - float と double の配列を正しい要素幅で検証する。
         int actual_ret_valid = struct_meta_descriptor_validate(&parent);
+
         // [手順] - 要素幅を 1 バイト短くして親の記述子を再検証する。
         field.element_size = widths[type] - 1U;
         int actual_ret_invalid = struct_meta_descriptor_validate(&parent);
@@ -69,6 +71,7 @@ TEST(validateTest, validates_nested_floating_widths)
         // Assert
         // [確認_正常系 回数=2] - 正しい要素幅の配列を受け入れること。
         EXPECT_EQ(CPLAT_OK, actual_ret_valid);
+
         // [確認_異常系 回数=2] - 子の要素幅が不足すると親の記述子を破損と判定すること。
         EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, actual_ret_invalid);
     }

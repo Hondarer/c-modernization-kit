@@ -42,12 +42,13 @@ TEST_F(calcTest, normal)
                 *result = 3;
                 return CALC_OK;
             });
-    EXPECT_CALL(mock_stdio, printf(_, _, _, StrEq("3\n")))
-        .Times(1); // [Pre-Assert確認_正常系] - printf() が "3\n" と等しい文字列を指定して 1 回呼び出されること。
+
+    // [Pre-Assert確認_正常系] - printf() が "3\n" と等しい文字列を指定して 1 回呼び出されること。
+    EXPECT_CALL(mock_stdio, printf(_, _, _, StrEq("3\n"))).Times(1);
 
     // Act
-    int actual_ret =
-        __real_main(argc, (char **)&argv); // [手順] - 引数 "1"、"+"、"2" を指定して __real_main() を呼び出す。
+    // [手順] - 引数 "1"、"+"、"2" を指定して __real_main() を呼び出す。
+    int actual_ret = __real_main(argc, (char **)&argv);
 
     // Assert
     EXPECT_EQ(EXIT_SUCCESS, actual_ret); // [確認_正常系] - __real_main() の戻り値が EXIT_SUCCESS であること。

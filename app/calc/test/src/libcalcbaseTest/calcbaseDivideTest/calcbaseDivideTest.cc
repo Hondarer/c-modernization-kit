@@ -51,8 +51,8 @@ TEST_F(calcbaseDivideTest, test_divide_by_zero)
     // Pre-Assert
 
     // Act
-    actual_ret =
-        calcbase_divide(10, 0, &result); // [手順] - ゼロ除算となる 10 と 0 を指定して calcbase_divide() を呼び出す。
+    // [手順] - ゼロ除算となる 10 と 0 を指定して calcbase_divide() を呼び出す。
+    actual_ret = calcbase_divide(10, 0, &result);
 
     // Assert
     // [確認_異常系] - calcbase_divide() の戻り値が CALC_ERR_INVALID_ARGUMENT であること。
@@ -85,8 +85,8 @@ TEST_F(calcbaseDivideTest, test_null_result)
     // Pre-Assert
 
     // Act
-    actual_ret =
-        calcbase_divide(20, 4, nullptr); // [手順] - 20 と 4、出力先に nullptr を指定して calcbase_divide() を呼び出す。
+    // [手順] - 20 と 4、出力先に nullptr を指定して calcbase_divide() を呼び出す。
+    actual_ret = calcbase_divide(20, 4, nullptr);
 
     // Assert
     // [確認_異常系] - calcbase_divide() の戻り値が CALC_ERR_INVALID_ARGUMENT であること。
@@ -103,8 +103,8 @@ TEST_F(calcbaseDivideTest, min_divide_by_minus_one)
     // Pre-Assert
 
     // Act
-    actual_ret =
-        calcbase_divide(INT_MIN, -1, &result); // [手順] - INT_MIN と -1 を指定して calcbase_divide() を呼び出す。
+    // [手順] - INT_MIN と -1 を指定して calcbase_divide() を呼び出す。
+    actual_ret = calcbase_divide(INT_MIN, -1, &result);
 
     // Assert
     EXPECT_EQ(CALC_ERR_INVALID_ARGUMENT, actual_ret); // [確認_異常系] - 引数エラーを返すこと。
