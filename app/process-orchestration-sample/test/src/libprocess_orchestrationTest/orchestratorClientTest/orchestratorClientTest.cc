@@ -643,8 +643,8 @@ TEST_F(orchestratorClientTest, ChildStatusDecodesStatus)
     EXPECT_EQ(3U, status.child_id);        // [確認_正常系] - status.child_id が 3 であること。
     // [確認_正常系] - status.state が POS_CHILD_STATE_RUNNING であること。
     EXPECT_EQ(POS_CHILD_STATE_RUNNING, status.state);
-    EXPECT_EQ(kScriptedPid, status.pid);      // [確認_正常系] - status.pid が kScriptedPid であること。
-    EXPECT_EQ(2U, status.start_count);        // [確認_正常系] - status.start_count が 2 であること。
+    EXPECT_EQ(kScriptedPid, status.pid); // [確認_正常系] - status.pid が kScriptedPid であること。
+    EXPECT_EQ(2U, status.start_count);   // [確認_正常系] - status.start_count が 2 であること。
 
     // [確認_正常系] - status.last_exit.kind が CPLAT_PROCESS_EXIT_KIND_ABNORMAL であること。
     EXPECT_EQ(CPLAT_PROCESS_EXIT_KIND_ABNORMAL, status.last_exit.kind);

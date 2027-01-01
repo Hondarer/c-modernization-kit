@@ -323,7 +323,7 @@ TEST(orchestrationE2ETest, FullLifecycleAndCrashRecovery)
 
     // [確認_異常系] - 異常終了の値が、Linux では SIGKILL の 9、Windows では 0xE0435054 であること。
     EXPECT_EQ(kKilledAbnormalCode, crashed_st.last_exit.abnormal_code);
-    EXPECT_EQ(1U, crashed_st.start_count);                // [確認_異常系] - 起動回数が増えていないこと。
+    EXPECT_EQ(1U, crashed_st.start_count); // [確認_異常系] - 起動回数が増えていないこと。
 
     const std::vector<std::string> ctl_status_args = {ctl_exe, "--scope",    "custom", "--instance",
                                                       "e2e",   "--base-dir", temp_dir, "child-status"};

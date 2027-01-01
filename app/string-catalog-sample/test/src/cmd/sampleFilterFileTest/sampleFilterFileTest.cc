@@ -124,10 +124,10 @@ TEST_F(sampleFilterFileTest, resumes_after_line_exceeding_read_limit)
     int actual_ret = load(path_); // [手順] - 読み込み上限を超えた行と有効な行を読み込む。
 
     // Assert
-    EXPECT_EQ(CPLAT_OK, actual_ret); // [確認_正常系] - ファイルを読み込めること。
-    EXPECT_EQ(1U, result_.invalid_count); // [確認_異常系] - 無効な行が 1 行であること。
+    EXPECT_EQ(CPLAT_OK, actual_ret);           // [確認_正常系] - ファイルを読み込めること。
+    EXPECT_EQ(1U, result_.invalid_count);      // [確認_異常系] - 無効な行が 1 行であること。
     EXPECT_EQ(0U, diagnostics_[0].line_index); // [確認_異常系] - 先頭行が無効であること。
-    EXPECT_EQ(1U, result_.condition_count); // [確認_正常系] - 最終行を格納したこと。
+    EXPECT_EQ(1U, result_.condition_count);    // [確認_正常系] - 最終行を格納したこと。
 }
 // [サブ手順参照 名前=sampleFilterFileTest.TearDown]
 

@@ -283,7 +283,7 @@ TEST_F(overrideSampleIntegrationTest, too_long_tmpdir_causes_exit_code_1)
     removeConfigFile(); // [状態] - 定義ファイルを削除して他の要因を排除する。
     ProcessOptions opts = makeOpts();
     opts.preload_lib = mock_lib_path; // [状態] - debug_log を取得するため syslog_mock.so を挿入する。
-    opts.env_set["ENABLE_DLLMAIN_CPLAT_INFO_MSG"] = "1";     // [状態] - DLLMain 診断ログ出力を有効化する。
+    opts.env_set["ENABLE_DLLMAIN_CPLAT_INFO_MSG"] = "1";      // [状態] - DLLMain 診断ログ出力を有効化する。
     opts.env_set["TMPDIR"] = string(PLATFORM_PATH_SIZE, 'a'); // [状態] - 一時ディレクトリを上限超過の長さにする。
 
     // Pre-Assert

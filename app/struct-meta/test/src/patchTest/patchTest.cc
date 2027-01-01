@@ -487,8 +487,7 @@ TEST_F(patchTest, PromptInputFailureIsReturnedAfterDisposal)
     EXPECT_CALL(mock_cplat, cplat_prompt_create(nullptr)).WillOnce(Return(prompt));
     // [Pre-Assert確認_異常系] - cplat_prompt_readline_fmt_at() が prompt を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_prompt_readline_fmt_at() から CPLAT_ERR_CANCELED を返す。
-    EXPECT_CALL(mock_cplat, cplat_prompt_readline_fmt_at(prompt, _, _, _, _, _))
-        .WillOnce(Return(CPLAT_ERR_CANCELED));
+    EXPECT_CALL(mock_cplat, cplat_prompt_readline_fmt_at(prompt, _, _, _, _, _)).WillOnce(Return(CPLAT_ERR_CANCELED));
     // [Pre-Assert確認_異常系] - cplat_prompt_dispose() が prompt を指定して 1 回呼び出されること。(失敗時にもプロンプトを破棄することの確認)
     // [Pre-Assert手順] - cplat_prompt_dispose() から戻る。
     EXPECT_CALL(mock_cplat, cplat_prompt_dispose(prompt)).WillOnce(Return());
