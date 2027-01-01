@@ -13,6 +13,7 @@ MOCK_WEAK_IMPL(int, calcbase_multiply, int a, int b, int *result)
     if (getTraceLevel() > TRACE_NONE)
     {
         printf("  > %s %d, %d, 0x%p", __func__, a, b, (void *)result);
+
         if (getTraceLevel() >= TRACE_DETAIL)
         {
             printf(" -> %d, %d\n", *result, mock_ret);

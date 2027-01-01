@@ -313,6 +313,7 @@ class orchestratorClientTest : public ::testing::Test
         // [状態確認] - scripted_echo_handler() を指定した cplat_ipc_server_register_handler() の戻り値が CPLAT_OK であること。
         ASSERT_EQ(CPLAT_OK, cplat_ipc_server_register_handler(server, POS_ORCH_METHOD_CHILD_ECHO, scripted_echo_handler,
                                                               nullptr));
+
         // [状態確認] - cplat_ipc_server_start() の戻り値が CPLAT_OK であること。
         ASSERT_EQ(CPLAT_OK, cplat_ipc_server_start(server, nullptr));
     }
@@ -409,17 +410,20 @@ TEST_F(orchestratorClientTest, MakeParentEndpointCopiesConfigAndParentName)
     cplat_ipc_endpoint ep{};
 
     // Act
-    const int rc =
-        pos_orch_make_parent_endpoint(&config_, &ep); // [手順] - pos_orch_make_parent_endpoint() を呼び出す。
+    // [手順] - pos_orch_make_parent_endpoint() を呼び出す。
+    const int rc = pos_orch_make_parent_endpoint(&config_, &ep);
 
     // Assert
     EXPECT_EQ(CPLAT_OK, rc); // [確認_正常系] - pos_orch_make_parent_endpoint() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(CPLAT_IPC_SCOPE_CUSTOM, ep.scope); // [確認_正常系] - ep.scope が CPLAT_IPC_SCOPE_CUSTOM であること。
+
     // [確認_正常系] - ep.namespace_name が config_.namespace_name と一致すること。
     EXPECT_EQ(config_.namespace_name, ep.namespace_name);
+
     // [確認_正常系] - ep.instance_name が config_.instance_name と一致すること。
     EXPECT_EQ(config_.instance_name, ep.instance_name);
     EXPECT_STREQ("parent", ep.target_name); // [確認_正常系] - ep.target_name が "parent" であること。
+
     // [確認_正常系] - ep.custom_dir が config_.custom_dir と一致すること。
     EXPECT_EQ(config_.custom_dir, ep.custom_dir);
 }
@@ -453,10 +457,11 @@ TEST_F(orchestratorClientTest, MakeChildEndpointRejectsOutOfRangeChildId)
     cplat_ipc_endpoint ep{};
 
     // Act
-    const int rc_below = pos_orch_make_child_endpoint(
-        &config_, 0U, &ep); // [手順] - 子 ID 0 を指定して pos_orch_make_child_endpoint() を呼び出す。
-    const int rc_above = pos_orch_make_child_endpoint(
-        &config_, 4U, &ep); // [手順] - 子 ID 4 を指定して pos_orch_make_child_endpoint() を呼び出す。
+    // [手順] - 子 ID 0 を指定して pos_orch_make_child_endpoint() を呼び出す。
+    const int rc_below = pos_orch_make_child_endpoint(&config_, 0U, &ep);
+
+    // [手順] - 子 ID 4 を指定して pos_orch_make_child_endpoint() を呼び出す。
+    const int rc_above = pos_orch_make_child_endpoint(&config_, 4U, &ep);
 
     // Assert
     // [確認_異常系] - 子 ID 0 の pos_orch_make_child_endpoint() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
@@ -474,10 +479,11 @@ TEST_F(orchestratorClientTest, MakeChildEndpointCopiesConfigAndChildName)
     cplat_ipc_endpoint ep_last{};
 
     // Act
-    const int rc_first = pos_orch_make_child_endpoint(
-        &config_, 1U, &ep_first); // [手順] - 子 ID 1 を指定して pos_orch_make_child_endpoint() を呼び出す。
-    const int rc_last = pos_orch_make_child_endpoint(
-        &config_, 3U, &ep_last); // [手順] - 子 ID 3 を指定して pos_orch_make_child_endpoint() を呼び出す。
+    // [手順] - 子 ID 1 を指定して pos_orch_make_child_endpoint() を呼び出す。
+    const int rc_first = pos_orch_make_child_endpoint(&config_, 1U, &ep_first);
+
+    // [手順] - 子 ID 3 を指定して pos_orch_make_child_endpoint() を呼び出す。
+    const int rc_last = pos_orch_make_child_endpoint(&config_, 3U, &ep_last);
 
     // Assert
     // [確認_正常系] - 子 ID 1 の pos_orch_make_child_endpoint() の戻り値が CPLAT_OK であること。
@@ -487,6 +493,7 @@ TEST_F(orchestratorClientTest, MakeChildEndpointCopiesConfigAndChildName)
     EXPECT_EQ(CPLAT_OK, rc_last);
     EXPECT_STREQ("child-1", ep_first.target_name); // [確認_正常系] - ep_first.target_name が "child-1" であること。
     EXPECT_STREQ("child-3", ep_last.target_name);  // [確認_正常系] - ep_last.target_name が "child-3" であること。
+
     // [確認_正常系] - ep_last.scope が CPLAT_IPC_SCOPE_CUSTOM であること。
     EXPECT_EQ(CPLAT_IPC_SCOPE_CUSTOM, ep_last.scope);
 
@@ -495,6 +502,7 @@ TEST_F(orchestratorClientTest, MakeChildEndpointCopiesConfigAndChildName)
 
     // [確認_正常系] - ep_last.instance_name が config_.instance_name と一致すること。
     EXPECT_EQ(config_.instance_name, ep_last.instance_name);
+
     // [確認_正常系] - ep_last.custom_dir が config_.custom_dir と一致すること。
     EXPECT_EQ(config_.custom_dir, ep_last.custom_dir);
 }
@@ -534,19 +542,22 @@ TEST_F(orchestratorClientTest, ParentStopReturnsHandlerStatus)
     StartParentServer(); // [サブ手順参照 名前=orchestratorClientTest.StartParentServer]
 
     // Act
-    const int rc_ok =
-        pos_orch_parent_stop(&config_, span_ms(10000), nullptr); // [手順] - pos_orch_parent_stop() を呼び出す。
+    // [手順] - pos_orch_parent_stop() を呼び出す。
+    const int rc_ok = pos_orch_parent_stop(&config_, span_ms(10000), nullptr);
     const uint32_t method_ok = g_last_method.load();
-    g_mode.store(
-        static_cast<int>(handler_mode::error_status)); // [手順] - 親の処理側の関数が CPLAT_ERR_BUSY を返すようにする。
+
+    // [手順] - 親の処理側の関数が CPLAT_ERR_BUSY を返すようにする。
+    g_mode.store(static_cast<int>(handler_mode::error_status));
 
     // [手順] - 親の処理側の関数が CPLAT_ERR_BUSY を返す状態で pos_orch_parent_stop() を呼び出す。
     const int rc_busy = pos_orch_parent_stop(&config_, span_ms(10000), nullptr);
 
     // Assert
     EXPECT_EQ(CPLAT_OK, rc_ok); // [確認_正常系] - 1 回目の pos_orch_parent_stop() の戻り値が CPLAT_OK であること。
+
     // [確認_正常系] - method_ok が POS_ORCH_METHOD_PARENT_STOP であること。
     EXPECT_EQ(POS_ORCH_METHOD_PARENT_STOP, method_ok);
+
     // [確認_異常系] - 2 回目の pos_orch_parent_stop() の戻り値が CPLAT_ERR_BUSY であること。
     EXPECT_EQ(CPLAT_ERR_BUSY, rc_busy);
 }
@@ -609,8 +620,9 @@ TEST_F(orchestratorClientTest, ChildStopReturnsHandlerErrorStatus)
 {
     // Arrange
     StartParentServer(); // [サブ手順参照 名前=orchestratorClientTest.StartParentServer]
-    g_mode.store(
-        static_cast<int>(handler_mode::error_status)); // [状態] - 親の処理側の関数が CPLAT_ERR_BUSY を返すようにする。
+
+    // [状態] - 親の処理側の関数が CPLAT_ERR_BUSY を返すようにする。
+    g_mode.store(static_cast<int>(handler_mode::error_status));
     pos_child_status status{};
 
     // Act
@@ -619,6 +631,7 @@ TEST_F(orchestratorClientTest, ChildStopReturnsHandlerErrorStatus)
 
     // Assert
     EXPECT_EQ(CPLAT_ERR_BUSY, rc); // [確認_異常系] - pos_orch_child_stop() の戻り値が CPLAT_ERR_BUSY であること。
+
     // [確認_異常系] - g_last_method.load() の戻り値が POS_ORCH_METHOD_CHILD_STOP であること。
     EXPECT_EQ(POS_ORCH_METHOD_CHILD_STOP, g_last_method.load());
     EXPECT_EQ(2U, g_last_child_id.load()); // [確認_異常系] - g_last_child_id.load() の戻り値が 2 であること。
@@ -637,14 +650,16 @@ TEST_F(orchestratorClientTest, ChildStatusDecodesStatus)
 
     // Assert
     EXPECT_EQ(CPLAT_OK, rc); // [確認_正常系] - pos_orch_child_status() の戻り値が CPLAT_OK であること。
+
     // [確認_正常系] - g_last_method.load() の戻り値が POS_ORCH_METHOD_CHILD_STATUS であること。
     EXPECT_EQ(POS_ORCH_METHOD_CHILD_STATUS, g_last_method.load());
     EXPECT_EQ(3U, g_last_child_id.load()); // [確認_正常系] - g_last_child_id.load() の戻り値が 3 であること。
     EXPECT_EQ(3U, status.child_id);        // [確認_正常系] - status.child_id が 3 であること。
+
     // [確認_正常系] - status.state が POS_CHILD_STATE_RUNNING であること。
     EXPECT_EQ(POS_CHILD_STATE_RUNNING, status.state);
-    EXPECT_EQ(kScriptedPid, status.pid);      // [確認_正常系] - status.pid が kScriptedPid であること。
-    EXPECT_EQ(2U, status.start_count);        // [確認_正常系] - status.start_count が 2 であること。
+    EXPECT_EQ(kScriptedPid, status.pid); // [確認_正常系] - status.pid が kScriptedPid であること。
+    EXPECT_EQ(2U, status.start_count);   // [確認_正常系] - status.start_count が 2 であること。
 
     // [確認_正常系] - status.last_exit.kind が CPLAT_PROCESS_EXIT_KIND_ABNORMAL であること。
     EXPECT_EQ(CPLAT_PROCESS_EXIT_KIND_ABNORMAL, status.last_exit.kind);
@@ -668,6 +683,7 @@ TEST_F(orchestratorClientTest, ChildStartWithoutStatusOutSucceeds)
 
     // Assert
     EXPECT_EQ(CPLAT_OK, rc); // [確認_正常系] - pos_orch_child_start() の戻り値が CPLAT_OK であること。
+
     // [確認_正常系] - g_last_method.load() の戻り値が POS_ORCH_METHOD_CHILD_START であること。
     EXPECT_EQ(POS_ORCH_METHOD_CHILD_START, g_last_method.load());
     EXPECT_EQ(1U, g_last_child_id.load()); // [確認_正常系] - g_last_child_id.load() の戻り値が 1 であること。
@@ -751,8 +767,9 @@ TEST_F(orchestratorClientTest, ChildStatusRejectsShortStatusResponse)
 {
     // Arrange
     StartParentServer(); // [サブ手順参照 名前=orchestratorClientTest.StartParentServer]
-    g_mode.store(
-        static_cast<int>(handler_mode::short_response)); // [状態] - 親の処理側の関数が 4 バイトの応答を返すようにする。
+
+    // [状態] - 親の処理側の関数が 4 バイトの応答を返すようにする。
+    g_mode.store(static_cast<int>(handler_mode::short_response));
     pos_child_status status{};
 
     // Act
@@ -855,6 +872,7 @@ TEST_F(orchestratorClientTest, ChildEchoWithClientRejectsInvalidArguments)
     // Assert
     // [確認_異常系] - client が nullptr の pos_orch_child_echo_with_client() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
     EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, rc_null_client);
+
     // [確認_異常系] - result.child_id が 0 であること。(失敗時も result_out を初期化したことの確認)
     EXPECT_EQ(0U, result.child_id);
 
@@ -911,6 +929,7 @@ TEST_F(orchestratorClientTest, ChildEchoWithClientEchoesEmptyMessage)
 
     // [確認_正常系] - result_without_buffer.child_pid が kScriptedPid であること。
     EXPECT_EQ(kScriptedPid, result_without_buffer.child_pid);
+
     // [確認_正常系] - result_without_buffer.message_len が 0 であること。
     EXPECT_EQ(0U, result_without_buffer.message_len);
 
@@ -926,8 +945,9 @@ TEST_F(orchestratorClientTest, ChildEchoWithClientReturnsHandlerErrorStatus)
 {
     // Arrange
     OpenChildClient(); // [サブ手順参照 名前=orchestratorClientTest.OpenChildClient]
-    g_mode.store(
-        static_cast<int>(handler_mode::error_status)); // [状態] - 子の処理側の関数が CPLAT_ERR_BUSY を返すようにする。
+
+    // [状態] - 子の処理側の関数が CPLAT_ERR_BUSY を返すようにする。
+    g_mode.store(static_cast<int>(handler_mode::error_status));
     char echo[16] = {};
 
     // Act
@@ -946,8 +966,9 @@ TEST_F(orchestratorClientTest, ChildEchoWithClientReturnsIpcFailureForOversizedR
 {
     // Arrange
     OpenChildClient(); // [サブ手順参照 名前=orchestratorClientTest.OpenChildClient]
-    g_mode.store(static_cast<int>(
-        handler_mode::oversized)); // [状態] - 子の処理側の関数が要求より 1 バイト長い応答を返すようにする。
+
+    // [状態] - 子の処理側の関数が要求より 1 バイト長い応答を返すようにする。
+    g_mode.store(static_cast<int>(handler_mode::oversized));
     char echo[16] = {};
 
     // Act
@@ -965,8 +986,9 @@ TEST_F(orchestratorClientTest, ChildEchoWithClientRejectsShortResponse)
 {
     // Arrange
     OpenChildClient(); // [サブ手順参照 名前=orchestratorClientTest.OpenChildClient]
-    g_mode.store(
-        static_cast<int>(handler_mode::short_response)); // [状態] - 子の処理側の関数が 4 バイトの応答を返すようにする。
+
+    // [状態] - 子の処理側の関数が 4 バイトの応答を返すようにする。
+    g_mode.store(static_cast<int>(handler_mode::short_response));
     char echo[16] = {};
 
     // Act
@@ -995,6 +1017,7 @@ TEST_F(orchestratorClientTest, ChildEchoWithClientRejectsSmallEchoBuffer)
     // Assert
     // [確認_異常系] - pos_orch_child_echo_with_client() の戻り値が CPLAT_ERR_BUFFER_TOO_SMALL であること。
     EXPECT_EQ(CPLAT_ERR_BUFFER_TOO_SMALL, rc);
+
     // [確認_異常系] - result.message_len が 3 であること。(必要な長さを返したことの確認)
     EXPECT_EQ(3U, result.message_len);
 }
@@ -1033,24 +1056,30 @@ TEST_F(orchestratorClientTest, ParseScopeAcceptsKnownNames)
     cplat_ipc_scope unused = CPLAT_IPC_SCOPE_USER;
 
     // Act
-    const int rc_user =
-        pos_orch_parse_scope("user", &user_scope); // [手順] - "user" を指定して pos_orch_parse_scope() を呼び出す。
-    const int rc_custom = pos_orch_parse_scope(
-        "custom", &custom_scope); // [手順] - "custom" を指定して pos_orch_parse_scope() を呼び出す。
-    const int rc_unknown =
-        pos_orch_parse_scope("system", &unused); // [手順] - "system" を指定して pos_orch_parse_scope() を呼び出す。
-    const int rc_null_value = pos_orch_parse_scope(
-        nullptr, &unused); // [手順] - value に nullptr を指定して pos_orch_parse_scope() を呼び出す。
-    const int rc_null_out = pos_orch_parse_scope(
-        "user", nullptr); // [手順] - scope_out に nullptr を指定して pos_orch_parse_scope() を呼び出す。
+    // [手順] - "user" を指定して pos_orch_parse_scope() を呼び出す。
+    const int rc_user = pos_orch_parse_scope("user", &user_scope);
+
+    // [手順] - "custom" を指定して pos_orch_parse_scope() を呼び出す。
+    const int rc_custom = pos_orch_parse_scope("custom", &custom_scope);
+
+    // [手順] - "system" を指定して pos_orch_parse_scope() を呼び出す。
+    const int rc_unknown = pos_orch_parse_scope("system", &unused);
+
+    // [手順] - value に nullptr を指定して pos_orch_parse_scope() を呼び出す。
+    const int rc_null_value = pos_orch_parse_scope(nullptr, &unused);
+
+    // [手順] - scope_out に nullptr を指定して pos_orch_parse_scope() を呼び出す。
+    const int rc_null_out = pos_orch_parse_scope("user", nullptr);
 
     // Assert
     EXPECT_EQ(CPLAT_OK, rc_user); // [確認_正常系] - "user" の pos_orch_parse_scope() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(CPLAT_IPC_SCOPE_USER, user_scope); // [確認_正常系] - user_scope が CPLAT_IPC_SCOPE_USER であること。
+
     // [確認_正常系] - "custom" の pos_orch_parse_scope() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(CPLAT_OK, rc_custom);
-    EXPECT_EQ(CPLAT_IPC_SCOPE_CUSTOM,
-              custom_scope); // [確認_正常系] - custom_scope が CPLAT_IPC_SCOPE_CUSTOM であること。
+
+    // [確認_正常系] - custom_scope が CPLAT_IPC_SCOPE_CUSTOM であること。
+    EXPECT_EQ(CPLAT_IPC_SCOPE_CUSTOM, custom_scope);
 
     // [確認_異常系] - "system" の pos_orch_parse_scope() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
     EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, rc_unknown);

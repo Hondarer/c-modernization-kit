@@ -50,8 +50,8 @@ TEST_F(calcbaseAddTest, test_null_result)
     // Pre-Assert
 
     // Act
-    actual_ret =
-        calcbase_add(1, 2, nullptr); // [手順] - 1 と 2、出力先に nullptr を指定して calcbase_add() を呼び出す。
+    // [手順] - 1 と 2、出力先に nullptr を指定して calcbase_add() を呼び出す。
+    actual_ret = calcbase_add(1, 2, nullptr);
 
     // Assert
     // [確認_異常系] - calcbase_add() の戻り値が CALC_ERR_INVALID_ARGUMENT であること。

@@ -27,21 +27,22 @@ TEST(structMetaGenEmitArrayTest, emits_words_with_line_wrapping_and_zero_padded_
                             "    UINT64_C(0x00000000000000aa)\n"
                             "};\n\n";
     char path[PLATFORM_PATH_SIZE] = {};
-    FILE *stream = cplat_fopen_temp("sma", "w+b", path, sizeof(path),
-                                    nullptr); // [状態] - 生成結果を読み戻す一時ストリームを作成する。
-    ASSERT_NE(nullptr, stream);               // [状態確認] - cplat_fopen_temp() の戻り値が nullptr 以外であること。
+
+    // [状態] - 生成結果を読み戻す一時ストリームを作成する。
+    FILE *stream = cplat_fopen_temp("sma", "w+b", path, sizeof(path), nullptr);
+    ASSERT_NE(nullptr, stream); // [状態確認] - cplat_fopen_temp() の戻り値が nullptr 以外であること。
 
     // Pre-Assert
 
     // Act
-    struct_meta_gen_emit_uint64_array(
-        stream, "s_sample", data,
-        33U); // [手順] - 4 ワードと 1 バイトの 33 バイトを指定して struct_meta_gen_emit_uint64_array() を呼び出す。
+    // [手順] - 4 ワードと 1 バイトの 33 バイトを指定して struct_meta_gen_emit_uint64_array() を呼び出す。
+    struct_meta_gen_emit_uint64_array(stream, "s_sample", data, 33U);
     int actual_ret_flush = std::fflush(stream);
     ASSERT_EQ(0, actual_ret_flush); // [状態確認] - std::fflush() の戻り値が 0 であること。
     std::rewind(stream);
     std::string actual;
     char buffer[256];
+
     for (size_t size = std::fread(buffer, 1U, sizeof(buffer), stream); size > 0U;
          size = std::fread(buffer, 1U, sizeof(buffer), stream))
     {

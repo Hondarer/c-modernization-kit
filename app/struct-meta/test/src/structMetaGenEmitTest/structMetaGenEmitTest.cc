@@ -40,6 +40,7 @@ output_paths make_output_paths(const char *name)
     output_paths paths;
     paths.c_path = testing::TempDir() + name + ".c";
     paths.h_path = testing::TempDir() + name + ".h";
+
     return paths;
 }
 
@@ -57,6 +58,7 @@ struct_meta_catalog *create_catalog(const std::string &text)
     {
         return nullptr;
     }
+
     return catalog;
 }
 
@@ -91,12 +93,12 @@ TEST(structMetaGenEmitTest, emits_source_and_header)
     EXPECT_TRUE(errors.empty()); // [確認_正常系] - 標準エラー出力へ診断を出さないこと。
     std::ifstream header_stream(paths.h_path);
     std::string header_text((std::istreambuf_iterator<char>(header_stream)), std::istreambuf_iterator<char>());
-    EXPECT_NE(std::string::npos,
-              header_text.find("#include <assert.h>")); // [確認_正常系] - 生成ヘッダーが assert.h を include すること。
-    EXPECT_NE(
-        std::string::npos,
-        header_text.find(
-            "static_assert(sizeof(emit_sample_meta_id) == sizeof(int)")); // [確認_正常系] - 生成ヘッダーが列挙 ID の大きさを static_assert で確かめること。
+
+    // [確認_正常系] - 生成ヘッダーが assert.h を include すること。
+    EXPECT_NE(std::string::npos, header_text.find("#include <assert.h>"));
+
+    // [確認_正常系] - 生成ヘッダーが列挙 ID の大きさを static_assert で確かめること。
+    EXPECT_NE(std::string::npos, header_text.find("static_assert(sizeof(emit_sample_meta_id) == sizeof(int)"));
 
     // Cleanup
     struct_meta_catalog_destroy(catalog);
@@ -124,6 +126,7 @@ TEST(structMetaGenEmitTest, returns_one_when_name_is_too_long)
 
     // Assert
     EXPECT_EQ(1, ret); // [確認_異常系] - struct_meta_gen_emit() の戻り値が 1 であること。
+
     // [確認_異常系] - 標準エラー出力へ構造体名とフィールド名を添えた診断を出すこと。
     EXPECT_NE(std::string::npos, errors.find("生成コードの名前が長すぎます: long_sample." + long_field));
 
@@ -157,6 +160,7 @@ TEST(structMetaGenEmitTest, returns_one_when_source_write_fails)
 
         // Assert
         EXPECT_EQ(1, ret); // [確認_異常系] - struct_meta_gen_emit() の戻り値が 1 であること。
+
         // [確認_異常系] - 標準エラー出力へ書き込めなかった C ソースのパスを出すこと。
         EXPECT_NE(std::string::npos, errors.find("出力ファイルへ書き込めません: " + paths.c_path));
     }
@@ -178,6 +182,7 @@ TEST(structMetaGenEmitTest, returns_one_when_source_write_fails)
 
         // Assert
         EXPECT_EQ(1, ret); // [確認_異常系] - struct_meta_gen_emit() の戻り値が 1 であること。
+
         // [確認_異常系] - 標準エラー出力へ書き込めなかった C ソースのパスを出すこと。
         EXPECT_NE(std::string::npos, errors.find("出力ファイルへ書き込めません: " + paths.c_path));
     }
@@ -199,6 +204,7 @@ TEST(structMetaGenEmitTest, returns_one_when_source_write_fails)
 
         // Assert
         EXPECT_EQ(1, ret); // [確認_異常系] - struct_meta_gen_emit() の戻り値が 1 であること。
+
         // [確認_異常系] - 標準エラー出力へ書き込めなかった C ソースのパスを出すこと。
         EXPECT_NE(std::string::npos, errors.find("出力ファイルへ書き込めません: " + paths.c_path));
     }
@@ -233,6 +239,7 @@ TEST(structMetaGenEmitTest, returns_one_when_header_write_fails)
 
         // Assert
         EXPECT_EQ(1, ret); // [確認_異常系] - struct_meta_gen_emit() の戻り値が 1 であること。
+
         // [確認_異常系] - 標準エラー出力へ書き込めなかったヘッダーのパスを出すこと。
         EXPECT_NE(std::string::npos, errors.find("出力ファイルへ書き込めません: " + paths.h_path));
     }
@@ -254,6 +261,7 @@ TEST(structMetaGenEmitTest, returns_one_when_header_write_fails)
 
         // Assert
         EXPECT_EQ(1, ret); // [確認_異常系] - struct_meta_gen_emit() の戻り値が 1 であること。
+
         // [確認_異常系] - 標準エラー出力へ書き込めなかったヘッダーのパスを出すこと。
         EXPECT_NE(std::string::npos, errors.find("出力ファイルへ書き込めません: " + paths.h_path));
     }
@@ -275,6 +283,7 @@ TEST(structMetaGenEmitTest, returns_one_when_header_write_fails)
 
         // Assert
         EXPECT_EQ(1, ret); // [確認_異常系] - struct_meta_gen_emit() の戻り値が 1 であること。
+
         // [確認_異常系] - 標準エラー出力へ書き込めなかったヘッダーのパスを出すこと。
         EXPECT_NE(std::string::npos, errors.find("出力ファイルへ書き込めません: " + paths.h_path));
     }
@@ -306,14 +315,17 @@ TEST(structMetaGenEmitTest, duplicate_member_header_fails_before_emit)
     // [確認_異常系] - struct_meta_catalog_create_from_header_text() の戻り値が CPLAT_ERR_CORRUPT_DESCRIPTOR であること。
     EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, ret);
     EXPECT_EQ(nullptr, catalog); // [確認_異常系] - カタログが作られず、生成へ進まないこと。
+
     /*
      * 2 つ目の "int value;" の字面は 4 行目である。フィールド規則は、フィールド名の字句の位置
      * (bison の位置情報) を記録するため、診断の行も 4 行目になる。
      */
     EXPECT_EQ(4, diagnostic.line); // [確認_異常系] - diagnostic.line が 2 つ目のメンバーの source の行 (4) であること。
+
     // [確認_異常系] - 診断の文面に重複の説明があること。
     EXPECT_NE(nullptr, strstr(diagnostic.message, "メンバー名が重複しています"));
     EXPECT_NE(nullptr, strstr(diagnostic.message, "value")); // [確認_異常系] - 診断の文面にメンバー名があること。
+
     // [確認_異常系] - 診断の文面に構造体名があること。
     EXPECT_NE(nullptr, strstr(diagnostic.message, "duplicate_probe"));
 }

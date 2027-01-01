@@ -45,8 +45,9 @@ TEST_F(shared_and_static_calcTest, normal)
     Mock_calcbase mock_calcbase;
     Mock_calc mock_calc;
     int argc = 4;
-    const char *argv[] = {"shared_and_static_calcTest", "1", "+",
-                          "2"}; // [状態] - main() に与える引数を、"1", "+", "2" とする。
+
+    // [状態] - main() に与える引数を、"1", "+", "2" とする。
+    const char *argv[] = {"shared_and_static_calcTest", "1", "+", "2"};
 
     // Pre-Assert
     // [Pre-Assert確認_正常系] - calc_handler() が CALC_KIND_ADD、1、2 を指定して 1 回呼び出されること。
@@ -58,6 +59,7 @@ TEST_F(shared_and_static_calcTest, normal)
                 *result = 3;
                 return CALC_OK;
             });
+
     // [Pre-Assert確認_正常系] - calcbase_add() が 1、2 を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - calcbase_add() から、result に 3 を設定して CALC_OK を返す。
     EXPECT_CALL(mock_calcbase, calcbase_add(1, 2, _))
@@ -67,16 +69,16 @@ TEST_F(shared_and_static_calcTest, normal)
                 *result = 3;
                 return CALC_OK;
             });
-    EXPECT_CALL(mock_stdio, printf(_, _, _, StrEq("result_shared: 3\n")))
-        .Times(
-            1); // [Pre-Assert確認_正常系] - printf() が "result_shared: 3\n" と等しい文字列を指定して 1 回呼び出されること。
-    EXPECT_CALL(mock_stdio, printf(_, _, _, StrEq("result_static: 3\n")))
-        .Times(
-            1); // [Pre-Assert確認_正常系] - printf() が "result_static: 3\n" と等しい文字列を指定して 1 回呼び出されること。
+
+    // [Pre-Assert確認_正常系] - printf() が "result_shared: 3\n" と等しい文字列を指定して 1 回呼び出されること。
+    EXPECT_CALL(mock_stdio, printf(_, _, _, StrEq("result_shared: 3\n"))).Times(1);
+
+    // [Pre-Assert確認_正常系] - printf() が "result_static: 3\n" と等しい文字列を指定して 1 回呼び出されること。
+    EXPECT_CALL(mock_stdio, printf(_, _, _, StrEq("result_static: 3\n"))).Times(1);
 
     // Act
-    int actual_ret =
-        __real_main(argc, (char **)&argv); // [手順] - 引数 "1"、"+"、"2" を指定して __real_main() を呼び出す。
+    // [手順] - 引数 "1"、"+"、"2" を指定して __real_main() を呼び出す。
+    int actual_ret = __real_main(argc, (char **)&argv);
 
     // Assert
     EXPECT_EQ(EXIT_SUCCESS, actual_ret); // [確認_正常系] - __real_main() の戻り値が EXIT_SUCCESS であること。

@@ -45,9 +45,8 @@ TEST(printTest, prints_byte_arrays_in_selected_format)
     // Pre-Assert
 
     // Act
-    int actual = struct_meta_print_write(
-        &kDescriptor, &sample,
-        stream); // [手順] - バイト配列を含む構造体を指定して struct_meta_print_write() を呼び出す。
+    // [手順] - バイト配列を含む構造体を指定して struct_meta_print_write() を呼び出す。
+    int actual = struct_meta_print_write(&kDescriptor, &sample, stream);
     rewind(stream);
     char output[256] = {};
     size_t read_size = fread(output, 1U, sizeof(output) - 1U, stream);
@@ -55,8 +54,10 @@ TEST(printTest, prints_byte_arrays_in_selected_format)
     // Assert
     ASSERT_EQ(CPLAT_OK, actual); // [確認_正常系] - struct_meta_print_write() の戻り値が CPLAT_OK であること。
     ASSERT_GT(read_size, 0U);    // [確認_正常系] - fread() の戻り値が 0U より大きいこと。(出力が存在することの確認)
+
     // [確認_正常系] - "integer_values[0] = -1" を探した strstr() の戻り値が nullptr 以外であること。
     EXPECT_NE(nullptr, strstr(output, "integer_values[0] = -1"));
+
     // [確認_正常系] - "hex_values = 00 a5 ff" を探した strstr() の戻り値が nullptr 以外であること。
     EXPECT_NE(nullptr, strstr(output, "hex_values = 00 a5 ff"));
 
@@ -69,6 +70,7 @@ TEST(printTest, prints_byte_arrays_in_selected_format)
 TEST(printTest, prints_complete_long_string)
 {
     // Arrange
+    // [状態] - 255 文字の文字列と一時出力先を用意する。
     struct LongString
     {
         char text[256];
@@ -78,9 +80,8 @@ TEST(printTest, prints_complete_long_string)
                                          sizeof(char), 1, 256, nullptr, nullptr, nullptr, 0}};
     const struct_meta_descriptor descriptor = {"LongString", sizeof(LongString), fields, 1, nullptr, nullptr, 0};
     char path[PLATFORM_PATH_SIZE] = {};
-    FILE *stream = cplat_fopen_temp("smp", "w+b", path, sizeof(path),
-                                    nullptr); // [状態] - 255 文字の文字列と一時出力先を用意する。
-    ASSERT_NE(nullptr, stream);               // [状態確認] - cplat_fopen_temp() の戻り値が nullptr 以外であること。
+    FILE *stream = cplat_fopen_temp("smp", "w+b", path, sizeof(path), nullptr);
+    ASSERT_NE(nullptr, stream); // [状態確認] - cplat_fopen_temp() の戻り値が nullptr 以外であること。
 
     // Pre-Assert
 
@@ -92,6 +93,7 @@ TEST(printTest, prints_complete_long_string)
 
     // Assert
     EXPECT_EQ(CPLAT_OK, actual); // [確認_正常系] - 出力に成功すること。
+
     // [確認_正常系] - count が 255 より大きいこと。(長い文字列が切り詰められずに出力されたことの確認)
     EXPECT_GT(count, 255U);
     EXPECT_NE(nullptr, strstr(output, sample.text)); // [確認_正常系] - 文字列の全体を含むこと。
@@ -191,12 +193,13 @@ TEST(printTest, rejects_mismatched_floating_widths)
                     // Pre-Assert
 
                     // Act
-                    int ret = struct_meta_print_write(descriptor, reinterpret_cast<const void *>(1), stream);
                     // [手順] - 不正幅の記述子と読み出せないデータ アドレスを渡す (16 回)。
+                    int ret = struct_meta_print_write(descriptor, reinterpret_cast<const void *>(1), stream);
 
                     // Assert
                     // [確認_異常系 回数=2*2*2*2] - データを読み出す前に不正幅を拒否すること (16 件)。
                     EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, ret);
+
                     // [確認_異常系 回数=2*2*2*2] - 見出しを含め何も出力しないこと (16 件)。
                     EXPECT_EQ(0L, ftell(stream));
                 }
@@ -252,6 +255,7 @@ TEST(printTest, accepts_matching_floating_widths)
 TEST(printTest, prints_complete_long_field_names_and_multi_index_arrays)
 {
     // Arrange
+    // [状態] - 160 文字のフィールド名を持つ構造体と一時出力先を用意する。
     struct ChildValues
     {
         uint8_t items[2];
@@ -288,19 +292,20 @@ TEST(printTest, prints_complete_long_field_names_and_multi_index_arrays)
 
     LongNamesAndArrays sample = {42, {10U, 11U, 12U, 13U, 14U, 15U, 16U, 17U, 18U, 19U, 20U, 21U}, {{1U, 2U}}, 0U};
     std::string expected = "LongNamesAndArrays:\n  " + long_scalar_name + " = 42\n";
+
     for (size_t i = 0U; i < 12U; i++)
     {
         expected +=
             "  " + long_array_name + "[" + std::to_string(i) + "] = " + std::to_string(sample.array_values[i]) + "\n";
     }
+
     expected += "  " + long_nested_name + ":\n";
     expected += "    " + long_child_name + "[0] = 1\n";
     expected += "    " + long_child_name + "[1] = 2\n";
 
     char path[PLATFORM_PATH_SIZE] = {};
-    FILE *stream = cplat_fopen_temp("sml", "w+b", path, sizeof(path),
-                                    nullptr); // [状態] - 160 文字のフィールド名を持つ構造体と一時出力先を用意する。
-    ASSERT_NE(nullptr, stream);               // [状態確認] - cplat_fopen_temp() の戻り値が nullptr 以外であること。
+    FILE *stream = cplat_fopen_temp("sml", "w+b", path, sizeof(path), nullptr);
+    ASSERT_NE(nullptr, stream); // [状態確認] - cplat_fopen_temp() の戻り値が nullptr 以外であること。
 
     // Pre-Assert
 
@@ -309,6 +314,7 @@ TEST(printTest, prints_complete_long_field_names_and_multi_index_arrays)
     long output_size = ftell(stream);
     rewind(stream);
     std::string output(static_cast<size_t>(output_size > 0L ? output_size : 0L), '\0');
+
     if (!output.empty())
     {
         (void)fread(&output[0], 1U, output.size(), stream);
@@ -403,9 +409,10 @@ TEST(printTest, prints_signed_and_unsigned_integer_bounds)
                                  "  u64_max = 18446744073709551615\n";
 
     char path[PLATFORM_PATH_SIZE] = {};
-    FILE *stream = cplat_fopen_temp("smi", "w+b", path, sizeof(path),
-                                    nullptr); // [状態] - 1/2/4/8 バイト符号付き・符号なし整数上下限の出力先を用意する。
-    ASSERT_NE(nullptr, stream);               // [状態確認] - cplat_fopen_temp() の戻り値が nullptr 以外であること。
+
+    // [状態] - 1/2/4/8 バイト符号付き・符号なし整数上下限の出力先を用意する。
+    FILE *stream = cplat_fopen_temp("smi", "w+b", path, sizeof(path), nullptr);
+    ASSERT_NE(nullptr, stream); // [状態確認] - cplat_fopen_temp() の戻り値が nullptr 以外であること。
 
     // Pre-Assert
 
@@ -447,9 +454,10 @@ TEST(printTest, prints_floating_point_arrays)
                                  "  d_values[1] = 3.75\n";
 
     char path[PLATFORM_PATH_SIZE] = {};
-    FILE *stream = cplat_fopen_temp("smfa", "w+b", path, sizeof(path),
-                                    nullptr); // [状態] - 負値と 0 を含む float/double 配列の出力先を用意する。
-    ASSERT_NE(nullptr, stream);               // [状態確認] - cplat_fopen_temp() の戻り値が nullptr 以外であること。
+
+    // [状態] - 負値と 0 を含む float/double 配列の出力先を用意する。
+    FILE *stream = cplat_fopen_temp("smfa", "w+b", path, sizeof(path), nullptr);
+    ASSERT_NE(nullptr, stream); // [状態確認] - cplat_fopen_temp() の戻り値が nullptr 以外であること。
 
     // Pre-Assert
 
@@ -539,9 +547,8 @@ TEST(printTest, reports_stream_error_indicator_after_write)
     EXPECT_CALL(mock_stdio, ferror(_, _, _, stream)).WillOnce(Return(1));
 
     // Act
-    int actual = struct_meta_print_write(
-        &descriptor, &sample,
-        stream); // [手順] - ferror() の検出経路を通る条件で struct_meta_print_write() を呼び出す。
+    // [手順] - ferror() の検出経路を通る条件で struct_meta_print_write() を呼び出す。
+    int actual = struct_meta_print_write(&descriptor, &sample, stream);
 
     // Assert
     EXPECT_EQ(CPLAT_ERR_UNKNOWN, actual); // [確認_異常系] - ストリーム エラーを失敗として返すこと。
@@ -555,6 +562,7 @@ TEST(printTest, reports_stream_error_indicator_after_write)
 TEST(printTest, reports_cplat_snprintf_formatting_failure)
 {
     // Arrange
+    // [状態] - 4 種の数値フィールドと書式化失敗条件を用意する。
     NiceMock<Mock_cplat> mock_cplat;
     struct ScalarValues
     {
@@ -575,9 +583,8 @@ TEST(printTest, reports_cplat_snprintf_formatting_failure)
          nullptr, nullptr, nullptr, 0},
     };
     char path[PLATFORM_PATH_SIZE] = {};
-    FILE *stream = cplat_fopen_temp("smn", "w+b", path, sizeof(path),
-                                    nullptr); // [状態] - 4 種の数値フィールドと書式化失敗条件を用意する。
-    ASSERT_NE(nullptr, stream);               // [状態確認] - cplat_fopen_temp() の戻り値が nullptr 以外であること。
+    FILE *stream = cplat_fopen_temp("smn", "w+b", path, sizeof(path), nullptr);
+    ASSERT_NE(nullptr, stream); // [状態確認] - cplat_fopen_temp() の戻り値が nullptr 以外であること。
 
     for (size_t i = 0U; i < 4U; i++)
     {
@@ -598,6 +605,7 @@ TEST(printTest, reports_cplat_snprintf_formatting_failure)
         // Assert
         // [確認_異常系 回数=4] - 書式化失敗の結果コードがそのまま呼び出し元へ返ること (4 件)。
         EXPECT_EQ(CPLAT_ERR_OUT_OF_MEMORY, actual);
+
         // [確認_異常系 回数=4] - 書式化失敗時にフィールド ラベルや不完全な値を出力しないこと (4 件)。
         EXPECT_EQ(static_cast<long>(strlen("SingleScalar:\n")), after_pos - before_pos);
     }

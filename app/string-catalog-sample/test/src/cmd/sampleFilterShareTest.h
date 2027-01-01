@@ -47,8 +47,10 @@ class sampleFilterShareTest : public Test
 
         // [状態確認] - sample_filter_share_lock_create() の戻り値が SAMPLE_FILTER_SHARE_REGION_OK であること。
         ASSERT_EQ(SAMPLE_FILTER_SHARE_REGION_OK, sample_filter_share_lock_create(path_.c_str(), &lock_));
+
         // [状態確認] - cplat_string_catalog_filter_get_catalog_id() の戻り値が CPLAT_OK であること。
         ASSERT_EQ(CPLAT_OK, cplat_string_catalog_filter_get_catalog_id(sample_worker_trace_catalog(), &catalog_id_));
+
         // [サブ手順参照 名前=sampleFilterShareTest.open_handles]
         open_handles();
     }
@@ -70,17 +72,22 @@ class sampleFilterShareTest : public Test
     {
         // [状態確認] - 書き込み側の sample_filter_share_open() の戻り値が CPLAT_OK であること。
         ASSERT_EQ(CPLAT_OK, sample_filter_share_open(path_.c_str(), lock_, kLineCapacity, kLineSize, &writer_));
+
         // [状態確認] - 読み取り側の sample_filter_share_open() の戻り値が CPLAT_OK であること。
         ASSERT_EQ(CPLAT_OK, sample_filter_share_open(path_.c_str(), lock_, kLineCapacity, kLineSize, &reader_));
+
         // [状態確認] - sample_worker_trace_create_filter() の戻り値が CPLAT_OK であること。
         ASSERT_EQ(CPLAT_OK, sample_worker_trace_create_filter(nullptr, kLineCapacity, kLineSize, &slot_));
 
         /* 読み取り側の共有メモリを、書き込み側の排他とともにスロットへ結び付け、別プロセスの読み取り側に見立てる */
         source_ = sample_filter_share_get_source(reader_, &source_size_);
+
         // [状態確認] - sample_filter_share_get_source() の戻り値が nullptr 以外であること。
         ASSERT_NE(nullptr, source_);
+
         // [状態確認] - sample_filter_share_get_source_lock() の戻り値が CPLAT_OK であること。
         ASSERT_EQ(CPLAT_OK, sample_filter_share_get_source_lock(reader_, &source_lock_));
+
         // [状態確認] - cplat_string_catalog_filter_slot_attach_source() の戻り値が CPLAT_OK であること。
         ASSERT_EQ(CPLAT_OK,
                   cplat_string_catalog_filter_slot_attach_source(slot_, source_, source_size_, &source_lock_));
@@ -121,6 +128,7 @@ class sampleFilterShareTest : public Test
         cplat_string_catalog_filter_state state = CPLAT_STRING_CATALOG_FILTER_STATE_NEVER_MATCH;
 
         (void)cplat_string_catalog_filter_slot_test(slot_, string_key, &state);
+
         return state;
     }
 
@@ -142,6 +150,7 @@ class sampleFilterShareTest : public Test
         {
             return UINT64_MAX;
         }
+
         return info.published_revision;
     }
 
@@ -153,6 +162,7 @@ class sampleFilterShareTest : public Test
         {
             return UINT64_MAX;
         }
+
         return status.taken_revision;
     }
 

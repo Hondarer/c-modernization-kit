@@ -81,6 +81,7 @@ TEST(string_catalog_filter_sampleTest, worker_stops_when_wait_fails)
     ASSERT_NE(nullptr, hook_entry);                  // [状態確認] - フックを登録できること。
     ASSERT_EQ(CPLAT_OK, cplat_tracer_start(tracer)); // [状態確認] - トレーサーを開始できること。
     sample_worker_trace_set_tracer(tracer);          // [状態] - ワーカーのトレースの出力先を設定する。
+
     // [状態確認] - ワーカーの同期オブジェクトを用意できること。
     ASSERT_EQ(CPLAT_OK, test_filter_sample_prepare_worker_sync());
 
@@ -130,6 +131,7 @@ TEST(string_catalog_filter_sampleTest, worker_stops_when_wait_fails)
     EXPECT_FALSE(watchdog_fired);
     std::size_t error_count = 0U;
     std::string error_message;
+
     for (const captured_trace &trace : traces)
     {
         if (trace.level == CPLAT_TRACE_LEVEL_ERROR)
@@ -138,12 +140,16 @@ TEST(string_catalog_filter_sampleTest, worker_stops_when_wait_fails)
             error_message = trace.message;
         }
     }
+
     EXPECT_EQ(1U, error_count); // [確認_異常系] - ERROR のトレースが 1 件であること。
+
     // [確認_異常系] - "3" を探した error_message.find() の戻り値が std::string::npos 以外であること。(ERROR のトレースにワーカーの番号が含まれることの確認)
     EXPECT_NE(std::string::npos, error_message.find("3"));
+
     // [確認_異常系] - "=" と CPLAT_ERR_UNKNOWN の数値を連結した文字列を探した error_message.find() の戻り値が std::string::npos 以外であること。(ERROR のトレースに結果コードが含まれることの確認)
     EXPECT_NE(std::string::npos, error_message.find("=" + std::to_string(CPLAT_ERR_UNKNOWN)));
     ASSERT_FALSE(traces.empty()); // [確認_異常系] - traces.empty() の戻り値が false であること。
+
     // [確認_異常系] - traces.back().level が CPLAT_TRACE_LEVEL_INFO であること。(待機の失敗の後もワーカーの停止のトレースを出すことの確認)
     EXPECT_EQ(CPLAT_TRACE_LEVEL_INFO, traces.back().level);
 
@@ -180,6 +186,7 @@ TEST(string_catalog_filter_sampleTest, start_rejects_interval_over_int_max)
     // Assert
     ASSERT_EQ(1U, prints.size());                                     // [確認_異常系] - 表示が 1 件であること。
     EXPECT_EQ(CPLAT_PINNED_PROMPT_CHANNEL_STDERR, prints[0].channel); // [確認_異常系] - STDERR のチャネルへ出すこと。
+
     // [確認_異常系] - 間隔の範囲を示す文面であること。
     EXPECT_NE(std::string::npos, prints[0].text.find("間隔ミリ秒は 1 以上"));
 }
@@ -195,10 +202,12 @@ TEST(string_catalog_filter_sampleTest, print_filter_lines_reports_line_error_fai
     const char expression[] = "key == SAMPLE_WORKER_TRACE_KEY_JOB_FAILED";
     std::size_t invalid_count = 0U;
     std::memcpy(rows[0], expression, sizeof(expression));
+
     // [状態確認] - 条件式 1 行のフィルター オブジェクトをコンパイルできること。
     ASSERT_EQ(CPLAT_OK, cplat_string_catalog_filter_compile(&rows[0][0], 1U, kLineSize, kLineCapacity, image,
                                                             kImageSize, nullptr, 0U, &invalid_count));
     cplat_string_catalog_filter_slot *slot = nullptr;
+
     // [状態確認] - 説明の取得に使うスロットを作成できること。
     ASSERT_EQ(CPLAT_OK, sample_worker_trace_create_filter(nullptr, kLineCapacity, kLineSize, &slot));
     ON_CALL(mock_cplat, cplat_pinned_prompt_printf(_, _, _))
@@ -214,6 +223,7 @@ TEST(string_catalog_filter_sampleTest, print_filter_lines_reports_line_error_fai
     // [Pre-Assert手順] - cplat_string_catalog_filter_slot_get_line_error() から CPLAT_ERR_INVALID_ARGUMENT を返す。
     EXPECT_CALL(mock_cplat, cplat_string_catalog_filter_slot_get_line_error(slot, 0U, _))
         .WillOnce(Return(CPLAT_ERR_INVALID_ARGUMENT));
+
     // [Pre-Assert確認_異常系] - 説明の取得を呼び出さないこと。
     EXPECT_CALL(mock_cplat, cplat_string_catalog_filter_slot_describe_line(_, _, _, _)).Times(0);
 
@@ -223,9 +233,11 @@ TEST(string_catalog_filter_sampleTest, print_filter_lines_reports_line_error_fai
     // Assert
     ASSERT_EQ(1U, prints.size());                                     // [確認_異常系] - 表示が 1 件であること。
     EXPECT_EQ(CPLAT_PINNED_PROMPT_CHANNEL_STDOUT, prints[0].channel); // [確認_異常系] - STDOUT のチャネルへ出すこと。
+
     // [確認_異常系] - "<状態を取得できません (結果コード=" と CPLAT_ERR_INVALID_ARGUMENT の数値と ")>" を連結した文字列を探した prints[0].text.find() の戻り値が std::string::npos 以外であること。(代替の表示に結果コードが含まれることの確認)
     EXPECT_NE(std::string::npos, prints[0].text.find("<状態を取得できません (結果コード=" +
                                                      std::to_string(CPLAT_ERR_INVALID_ARGUMENT) + ")>"));
+
     // [確認_異常系] - expression を探した prints[0].text.find() の戻り値が std::string::npos 以外であること。(代替の表示に条件式が含まれることの確認)
     EXPECT_NE(std::string::npos, prints[0].text.find(expression));
 
@@ -239,6 +251,7 @@ TEST(string_catalog_filter_sampleTest, line_number_rejects_trailing_characters_n
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
     std::vector<captured_print> prints;
+
     // [状態] - 行番号に 12abc、-1、0、uint32_t の範囲を超える値を指定したコマンドを用意する。
     const std::vector<std::string> lines = {"insert 12abc a == b", "insert -1 a == b", "insert 0 a == b",
                                             "edit 12abc",          "edit -1 a == b",   "delete 12abc",
@@ -258,17 +271,21 @@ TEST(string_catalog_filter_sampleTest, line_number_rejects_trailing_characters_n
     {
         std::vector<char> buffer(line.begin(), line.end());
         buffer.push_back('\0');
+
         // [手順] - 各コマンドの行を指定して process_line() を呼び出す。
         (void)test_filter_sample_process_line(nullptr, buffer.data());
     }
 
     // Assert
     ASSERT_EQ(lines.size(), prints.size()); // [確認_異常系] - 表示がコマンドごとに 1 件であること。
+
     for (std::size_t index = 0U; index < prints.size(); index++)
     {
         SCOPED_TRACE(lines[index]);
+
         // [確認_異常系 回数=8] - STDERR のチャネルへ出すこと。
         EXPECT_EQ(CPLAT_PINNED_PROMPT_CHANNEL_STDERR, prints[index].channel);
+
         // [確認_異常系 回数=8] - 文面が "行番号は 1 以上を指定してください。\n" であること。
         EXPECT_EQ("行番号は 1 以上を指定してください。\n", prints[index].text);
     }
@@ -280,6 +297,7 @@ TEST(string_catalog_filter_sampleTest, start_rejects_invalid_worker_count_and_in
     // Arrange
     NiceMock<Mock_cplat> mock_cplat;
     std::vector<captured_print> prints;
+
     // [状態] - ワーカー数に 0、上限より 1 大きい 9、数値ではない値、負の数、間隔に数値の後に文字が続く値、負の数を指定する。
     const std::vector<std::string> args = {"0", "9", "abc", "-1", "1 12x", "1 -5"};
     ON_CALL(mock_cplat, cplat_pinned_prompt_printf(_, _, _))
@@ -299,17 +317,21 @@ TEST(string_catalog_filter_sampleTest, start_rejects_invalid_worker_count_and_in
     {
         std::vector<char> buffer(arg.begin(), arg.end());
         buffer.push_back('\0');
+
         // [手順] - 各引数を指定して start コマンドの処理を呼び出す。
         test_filter_sample_command_start(nullptr, buffer.data());
     }
 
     // Assert
     ASSERT_EQ(args.size(), prints.size()); // [確認_異常系] - 表示が引数ごとに 1 件であること。
+
     for (std::size_t index = 0U; index < prints.size(); index++)
     {
         SCOPED_TRACE(args[index]);
+
         // [確認_異常系 回数=6] - STDERR のチャネルへ出すこと。
         EXPECT_EQ(CPLAT_PINNED_PROMPT_CHANNEL_STDERR, prints[index].channel);
+
         // [確認_異常系 回数=6] - 文面が "使用方法: start [ワーカー数 (1-8)] [間隔ミリ秒]\n" であること。
         EXPECT_EQ("使用方法: start [ワーカー数 (1-8)] [間隔ミリ秒]\n", prints[index].text);
     }
@@ -339,12 +361,15 @@ TEST(string_catalog_filter_sampleTest, process_line_splits_command_at_every_fiel
     // [手順] - "\v\fquit\r" を指定して process_line() を呼び出す。
     int quit_exit = test_filter_sample_process_line(nullptr, quit_line);
     std::size_t quit_prints = prints.size();
+
     // [手順] - 空白だけの行を指定して process_line() を呼び出す。
     int blank_exit = test_filter_sample_process_line(nullptr, blank_line);
     std::size_t blank_prints = prints.size();
+
     // [手順] - "delete\v-1" を指定して process_line() を呼び出す。
     int delete_exit = test_filter_sample_process_line(nullptr, delete_line);
     std::size_t delete_prints = prints.size();
+
     // [手順] - "quit\ndelete" を指定して process_line() を呼び出す。
     int multiple_lines_exit = test_filter_sample_process_line(nullptr, multiple_lines);
 
@@ -355,13 +380,15 @@ TEST(string_catalog_filter_sampleTest, process_line_splits_command_at_every_fiel
     EXPECT_EQ(0U, blank_prints);  // [確認_正常系] - 空白だけの行では表示がないこと。
     EXPECT_EQ(0, delete_exit);    // [確認_異常系] - "delete\v-1" で終了の要求が 0 のままであること。
     ASSERT_EQ(1U, delete_prints); // [確認_異常系] - "delete\v-1" の表示が 1 件であること。
+
     // [確認_異常系] - "delete\v-1" の文面が行番号のエラーであること。(\v でコマンド名と引数を区切ることの確認)
     EXPECT_EQ("行番号は 1 以上を指定してください。\n", prints[0].text);
-    EXPECT_EQ(
-        0,
-        multiple_lines_exit); // [確認_異常系] - LF を含む行で終了の要求が 0 のままであること。(quit を実行しないことの確認)
+
+    // [確認_異常系] - LF を含む行で終了の要求が 0 のままであること。(quit を実行しないことの確認)
+    EXPECT_EQ(0, multiple_lines_exit);
     ASSERT_EQ(2U, prints.size()); // [確認_異常系] - LF を含む行の表示が 1 件であること。
     EXPECT_EQ(CPLAT_PINNED_PROMPT_CHANNEL_STDERR, prints[1].channel); // [確認_異常系] - STDERR のチャネルへ出すこと。
+
     // [確認_異常系] - 文面が "入力行に改行を含めることはできません。\n" であること。
     EXPECT_EQ("入力行に改行を含めることはできません。\n", prints[1].text);
 }

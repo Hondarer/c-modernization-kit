@@ -70,11 +70,13 @@ TEST(indexTest, registered_descriptor_returns_same_fields)
     // Act
     // [手順] - 記述子を指定して struct_meta_index_register() を呼び出す。
     int register_ret = struct_meta_index_register(&kDescriptor);
+
     // [手順] - 登録後の同じ記述子と "nested" を指定して struct_meta_descriptor_find_field() を呼び出す。
     int after_ret = struct_meta_descriptor_find_field(&kDescriptor, "nested", &after);
 
     // Assert
     EXPECT_EQ(CPLAT_OK, register_ret); // [確認_正常系] - struct_meta_index_register() の戻り値が CPLAT_OK であること。
+
     // [確認_正常系] - 登録後の struct_meta_descriptor_find_field() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(CPLAT_OK, after_ret);
     EXPECT_EQ(before, after); // [確認_正常系] - after が before と一致すること。
@@ -122,6 +124,7 @@ TEST(indexTest, nested_descriptor_is_registered_together)
     // Act
     // [手順] - ネスト先のフィールド "inner" を指定して struct_meta_descriptor_find_field() を呼び出す。
     int actual = struct_meta_descriptor_find_field(&kNestedDescriptor, "inner", &field);
+
     // [手順] - ネスト先が登録済みかを確かめるため、ネスト先の記述子を指定して struct_meta_index_unregister() を呼び出す。
     int unregister_nested = struct_meta_index_unregister(&kNestedDescriptor);
 
@@ -129,6 +132,7 @@ TEST(indexTest, nested_descriptor_is_registered_together)
     // [確認_正常系] - ネスト先に対する struct_meta_descriptor_find_field() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, actual);
     EXPECT_STREQ("inner", field->name); // [確認_正常系] - field->name が "inner" であること。
+
     // [確認_正常系] - ネスト先に対する struct_meta_index_unregister() の戻り値が CPLAT_OK であること。(ネスト先も再帰的に登録されたことの確認)
     EXPECT_EQ(CPLAT_OK, unregister_nested);
 
@@ -150,16 +154,20 @@ TEST(indexTest, unregister_restores_linear_search)
     // Act
     // [手順] - 記述子を指定して struct_meta_index_unregister() を呼び出す。
     int unregister_ret = struct_meta_index_unregister(&kDescriptor);
+
     // [手順] - 登録解除済みの記述子を指定して struct_meta_index_unregister() を呼び出す。
     int again_ret = struct_meta_index_unregister(&kDescriptor);
+
     // [手順] - 登録解除後の記述子と "id" を指定して struct_meta_descriptor_find_field() を呼び出す。
     int find_ret = struct_meta_descriptor_find_field(&kDescriptor, "id", &field);
 
     // Assert
     // [確認_正常系] - 1 回目の struct_meta_index_unregister() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(CPLAT_OK, unregister_ret);
+
     // [確認_異常系] - 登録解除後の struct_meta_index_unregister() の戻り値が CPLAT_ERR_NOT_FOUND であること。
     EXPECT_EQ(CPLAT_ERR_NOT_FOUND, again_ret);
+
     // [確認_正常系] - 登録解除後の struct_meta_descriptor_find_field() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, find_ret);
     EXPECT_STREQ("id", field->name); // [確認_正常系] - field->name が "id" であること。
@@ -181,12 +189,14 @@ TEST(indexTest, corrupt_descriptor_keeps_same_validation_result)
     // Act
     // [手順] - 壊れた記述子を指定して struct_meta_index_register() を呼び出す。
     int register_ret = struct_meta_index_register(&corrupt);
+
     // [手順] - 登録後の壊れた記述子を指定して struct_meta_descriptor_validate() を呼び出す。
     int after = struct_meta_descriptor_validate(&corrupt);
 
     // Assert
     // [確認_正常系] - 壊れた記述子に対する struct_meta_index_register() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(CPLAT_OK, register_ret);
+
     // [確認_異常系] - 登録後の struct_meta_descriptor_validate() の戻り値が CPLAT_ERR_CORRUPT_DESCRIPTOR であること。
     EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, after);
 
@@ -214,6 +224,7 @@ TEST(indexTest, duplicate_field_names_are_corrupt_before_and_after_register)
     int before = struct_meta_descriptor_validate(&duplicate);
 
     ASSERT_EQ(CPLAT_OK, distinct); // [状態確認] - 同名がない記述子の検査結果が CPLAT_OK であること。
+
     // [状態確認] - 登録前の struct_meta_descriptor_validate() の戻り値が CPLAT_ERR_CORRUPT_DESCRIPTOR であること。
     ASSERT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, before);
 
@@ -222,12 +233,14 @@ TEST(indexTest, duplicate_field_names_are_corrupt_before_and_after_register)
     // Act
     // [手順] - 同名フィールドを持つ記述子を指定して struct_meta_index_register() を呼び出す。
     int register_ret = struct_meta_index_register(&duplicate);
+
     // [手順] - 登録後の同じ記述子を指定して struct_meta_descriptor_validate() を呼び出す。
     int after = struct_meta_descriptor_validate(&duplicate);
 
     // Assert
     // [確認_正常系] - 同名フィールドを持つ記述子の struct_meta_index_register() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(CPLAT_OK, register_ret);
+
     // [確認_異常系] - 登録後の struct_meta_descriptor_validate() の戻り値が CPLAT_ERR_CORRUPT_DESCRIPTOR であること。
     EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, after);
 
@@ -245,12 +258,14 @@ TEST(indexTest, rejects_invalid_arguments)
     // Act
     // [手順] - nullptr の記述子を指定して struct_meta_index_register() を呼び出す。
     int register_ret = struct_meta_index_register(nullptr);
+
     // [手順] - nullptr の記述子を指定して struct_meta_index_unregister() を呼び出す。
     int unregister_ret = struct_meta_index_unregister(nullptr);
 
     // Assert
     // [確認_異常系] - nullptr の記述子に対する struct_meta_index_register() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
     EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, register_ret);
+
     // [確認_異常系] - nullptr の記述子に対する struct_meta_index_unregister() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
     EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, unregister_ret);
 }
@@ -272,6 +287,7 @@ TEST(indexTest, repeated_register_and_unregister_does_not_grow_registry)
     {
         descriptors[i] = kNestedDescriptor; // [状態] - ネスト先のない記述子を、すべて異なるアドレスに 100 個用意する。
     }
+
     if (registry != nullptr)
     {
         // [状態確認] - ループ前の登録簿の使用中の件数を取得できること。
@@ -288,14 +304,17 @@ TEST(indexTest, repeated_register_and_unregister_does_not_grow_registry)
         {
             register_failures++;
         }
+
         if (struct_meta_index_unregister(&descriptors[i]) !=
             CPLAT_OK) // [手順] - 登録した記述子を struct_meta_index_unregister() で解除する。
         {
             unregister_failures++;
         }
     }
+
     registry = test_struct_meta_index_registry();
     ASSERT_NE(nullptr, registry); // [状態確認] - 登録簿が構築されていること。
+
     // [手順] - cplat_hashtable_count_status() で登録簿の件数を取得する。
     int count_ret = cplat_hashtable_count_status(registry, &in_use, &deleted, &empty);
 
@@ -305,6 +324,7 @@ TEST(indexTest, repeated_register_and_unregister_does_not_grow_registry)
     EXPECT_EQ(CPLAT_OK, count_ret);   // [確認_正常系] - cplat_hashtable_count_status() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(0U, deleted);           // [確認_正常系] - 削除済みの件数が 0 であること。
     EXPECT_EQ(in_use_before, in_use); // [確認_正常系] - 使用中の件数がループ前と同じであること。
+
     // [確認_正常系] - 3 値の合計 (容量) が 16 であること。(登録簿が拡張されていないことの確認)
     EXPECT_EQ(16U, in_use + deleted + empty);
 }
