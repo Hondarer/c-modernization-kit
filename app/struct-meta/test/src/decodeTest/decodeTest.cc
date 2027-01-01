@@ -372,8 +372,8 @@ TEST(decodeTest, rejects_mismatched_floating_widths)
                     // Pre-Assert
 
                     // Act
-                    int ret = struct_meta_json_decode(descriptor, json, storage);
                     // [手順] - 不正幅の記述子で JSON の書き戻しを要求する (16 回)。
+                    int ret = struct_meta_json_decode(descriptor, json, storage);
 
                     // Assert
                     // [確認_異常系 回数=2*2*2*2] - JSON の値を読む前に不正幅を拒否すること (16 件)。

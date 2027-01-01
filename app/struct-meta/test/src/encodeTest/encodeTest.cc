@@ -290,8 +290,8 @@ TEST(encodeTest, rejects_mismatched_floating_widths)
                     // Pre-Assert
 
                     // Act
-                    int ret = struct_meta_json_encode(descriptor, reinterpret_cast<const void *>(1), &json);
                     // [手順] - 不正幅の記述子と読み出せないデータ アドレスを渡す (16 回)。
+                    int ret = struct_meta_json_encode(descriptor, reinterpret_cast<const void *>(1), &json);
 
                     // Assert
                     // [確認_異常系 回数=2*2*2*2] - データを読み出す前に不正幅を拒否すること (16 件)。

@@ -107,16 +107,20 @@ TEST(catalogTest, attach_static_keeps_catalog_when_field_index_create_fails)
 
     // Act
     struct_meta_catalog *catalog = nullptr;
-    int attach_ret = struct_meta_catalog_attach_static(kDescriptors, 1U, mgmt, mgmt_size, data, data_size, &catalog);
+
     // [手順] - 手書きの記述子と静的索引イメージを指定して struct_meta_catalog_attach_static() を呼び出す。
-    int validate_ret = struct_meta_descriptor_validate(&kDescriptor);
+    int attach_ret = struct_meta_catalog_attach_static(kDescriptors, 1U, mgmt, mgmt_size, data, data_size, &catalog);
+
     // [手順] - 同じ記述子を指定して struct_meta_descriptor_validate() を呼び出す。
+    int validate_ret = struct_meta_descriptor_validate(&kDescriptor);
     const struct_meta_field *field = nullptr;
-    int find_ret = struct_meta_descriptor_find_field(&kDescriptor, "value", &field);
+
     // [手順] - 同じ記述子と "value" を指定して struct_meta_descriptor_find_field() を呼び出す。
+    int find_ret = struct_meta_descriptor_find_field(&kDescriptor, "value", &field);
+
     // 登録簿は index.c の static であり、ADD_SRCS には inject が入らない。公開の解除結果で未登録を確かめる。
-    int unregister_ret = struct_meta_index_unregister(&kDescriptor);
     // [手順] - 同じ記述子を指定して struct_meta_index_unregister() を呼び出す。
+    int unregister_ret = struct_meta_index_unregister(&kDescriptor);
 
     // Assert
     // [確認_正常系] - struct_meta_catalog_attach_static() の戻り値が CPLAT_OK であること。

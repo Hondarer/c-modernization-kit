@@ -117,6 +117,7 @@ TEST_F(calcbaseSubtractTest, minimum_minus_minimum)
     int result = 123;
 
     // Pre-Assert
+    // [Pre-Assert確認_正常系] - 第 1 段階の引数と呼び出し順が一致すること。
     EXPECT_CALL(mock_calcbase, calcbase_add(INT_MIN, INT_MAX, _))
         .WillOnce(
             [](int left, int right, int *dest)
@@ -124,7 +125,9 @@ TEST_F(calcbaseSubtractTest, minimum_minus_minimum)
                 *dest = left + right; // [Pre-Assert手順] - 第 1 段階の引数を加算する。
                 EXPECT_EQ(-1, *dest); // [確認_正常系] - 第 1 段階の中間値が一致すること。
                 return CALC_OK;
-            }); // [Pre-Assert確認_正常系] - 第 1 段階の引数と呼び出し順が一致すること。
+            });
+
+    // [Pre-Assert確認_正常系] - 中間値と 1 を指定して第 2 段階を呼び出すこと。
     EXPECT_CALL(mock_calcbase, calcbase_add(-1, 1, _))
         .WillOnce(
             [](int left, int right, int *dest)
@@ -132,7 +135,7 @@ TEST_F(calcbaseSubtractTest, minimum_minus_minimum)
                 *dest = left + right; // [Pre-Assert手順] - 第 2 段階の引数を加算する。
                 EXPECT_EQ(0, *dest);  // [確認_正常系] - 第 2 段階の結果が一致すること。
                 return CALC_OK;
-            }); // [Pre-Assert確認_正常系] - 中間値と 1 を指定して第 2 段階を呼び出すこと。
+            });
 
     // Act
     int ret = calcbase_subtract(INT_MIN, INT_MIN, &result); // [手順] - INT_MIN を減算する。
@@ -151,6 +154,7 @@ TEST_F(calcbaseSubtractTest, minus_one_minus_minimum)
     int result = 123;
 
     // Pre-Assert
+    // [Pre-Assert確認_正常系] - 第 1 段階の引数と呼び出し順が一致すること。
     EXPECT_CALL(mock_calcbase, calcbase_add(-1, INT_MAX, _))
         .WillOnce(
             [](int left, int right, int *dest)
@@ -158,7 +162,9 @@ TEST_F(calcbaseSubtractTest, minus_one_minus_minimum)
                 *dest = left + right;          // [Pre-Assert手順] - 第 1 段階の引数を加算する。
                 EXPECT_EQ(INT_MAX - 1, *dest); // [確認_正常系] - 第 1 段階の中間値が一致すること。
                 return CALC_OK;
-            }); // [Pre-Assert確認_正常系] - 第 1 段階の引数と呼び出し順が一致すること。
+            });
+
+    // [Pre-Assert確認_正常系] - 中間値と 1 を指定して第 2 段階を呼び出すこと。
     EXPECT_CALL(mock_calcbase, calcbase_add(INT_MAX - 1, 1, _))
         .WillOnce(
             [](int left, int right, int *dest)
@@ -166,7 +172,7 @@ TEST_F(calcbaseSubtractTest, minus_one_minus_minimum)
                 *dest = left + right;      // [Pre-Assert手順] - 第 2 段階の引数を加算する。
                 EXPECT_EQ(INT_MAX, *dest); // [確認_正常系] - 第 2 段階の結果が一致すること。
                 return CALC_OK;
-            }); // [Pre-Assert確認_正常系] - 中間値と 1 を指定して第 2 段階を呼び出すこと。
+            });
 
     // Act
     int ret = calcbase_subtract(-1, INT_MIN, &result); // [手順] - INT_MIN を減算する。
@@ -242,13 +248,14 @@ TEST_F(calcbaseSubtractTest, ordinary_add_failure)
     int result = 123;
 
     // Pre-Assert
+    // [Pre-Assert確認_異常系] - 指定した段階の加算が 1 回だけ呼ばれること。
     EXPECT_CALL(mock_calcbase, calcbase_add(10, -3, _))
         .WillOnce(
             [](int, int, int *dest)
             {
                 *dest = 456; // [Pre-Assert手順] - 一時出力先を書き換えて加算を失敗させる。
                 return CALC_ERR_INVALID_ARGUMENT;
-            }); // [Pre-Assert確認_異常系] - 指定した段階の加算が 1 回だけ呼ばれること。
+            });
 
     // Act
     int ret = calcbase_subtract(10, 3, &result); // [手順] - 加算が失敗する減算を実行する。
@@ -267,13 +274,14 @@ TEST_F(calcbaseSubtractTest, first_add_failure)
     int result = 123;
 
     // Pre-Assert
+    // [Pre-Assert確認_異常系] - 指定した段階の加算が 1 回だけ呼ばれること。
     EXPECT_CALL(mock_calcbase, calcbase_add(INT_MIN, INT_MAX, _))
         .WillOnce(
             [](int, int, int *dest)
             {
                 *dest = 456; // [Pre-Assert手順] - 一時出力先を書き換えて加算を失敗させる。
                 return CALC_ERR_INVALID_ARGUMENT;
-            }); // [Pre-Assert確認_異常系] - 指定した段階の加算が 1 回だけ呼ばれること。
+            });
     // [Pre-Assert確認_異常系] - 第 1 段階の失敗後に第 2 段階へ進まないこと。
     EXPECT_CALL(mock_calcbase, calcbase_add(456, 1, _)).Times(0);
 
@@ -294,6 +302,7 @@ TEST_F(calcbaseSubtractTest, second_add_failure)
     int result = 123;
 
     // Pre-Assert
+    // [Pre-Assert確認_正常系] - 第 1 段階の引数と順序が一致すること。
     EXPECT_CALL(mock_calcbase, calcbase_add(INT_MIN, INT_MAX, _))
         .WillOnce(
             [](int left, int right, int *dest)
@@ -301,14 +310,16 @@ TEST_F(calcbaseSubtractTest, second_add_failure)
                 *dest = left + right; // [Pre-Assert手順] - 第 1 段階の引数を加算する。
                 EXPECT_EQ(-1, *dest); // [確認_正常系] - 中間値が -1 であること。
                 return CALC_OK;
-            }); // [Pre-Assert確認_正常系] - 第 1 段階の引数と順序が一致すること。
+            });
+
+    // [Pre-Assert確認_異常系] - 指定した段階の加算が 1 回だけ呼ばれること。
     EXPECT_CALL(mock_calcbase, calcbase_add(-1, 1, _))
         .WillOnce(
             [](int, int, int *dest)
             {
                 *dest = 456; // [Pre-Assert手順] - 一時出力先を書き換えて加算を失敗させる。
                 return CALC_ERR_INVALID_ARGUMENT;
-            }); // [Pre-Assert確認_異常系] - 指定した段階の加算が 1 回だけ呼ばれること。
+            });
 
     // Act
     int ret = calcbase_subtract(INT_MIN, INT_MIN, &result); // [手順] - 加算が失敗する減算を実行する。

@@ -66,11 +66,11 @@ TEST(pathTest, rejects_mismatched_floating_widths)
                     // Pre-Assert
 
                     // Act
+                    // [手順] - 不正幅の共通検証と const 版、可変版のパス解決を行う (各 16 回)。
                     int validation_ret = struct_meta_descriptor_validate(descriptor);
                     int ret = struct_meta_path_resolve_const(descriptor, storage, paths[nested], &found, &value);
                     int mutable_ret =
                         struct_meta_path_resolve(descriptor, storage, paths[nested], &found, &mutable_value);
-                    // [手順] - 不正幅の共通検証と const 版、可変版のパス解決を行う (各 16 回)。
 
                     // Assert
                     // [確認_異常系 回数=2*2*2*2] - 共通の検証で幅不一致を拒否すること (16 件)。
@@ -112,10 +112,12 @@ TEST(pathTest, accepts_matching_floating_widths)
 
     // Act
     int validation_ret = struct_meta_descriptor_validate(&descriptor); // [手順] - 正しい幅を検証する。
-    int single_ret = struct_meta_path_resolve_const(&descriptor, &sample, "single", nullptr, &single);
+
     // [手順] - const 版で float のアドレスを取得する。
-    int wide_ret = struct_meta_path_resolve(&descriptor, &sample, "wide", nullptr, &wide);
+    int single_ret = struct_meta_path_resolve_const(&descriptor, &sample, "single", nullptr, &single);
+
     // [手順] - 可変版で double のアドレスを取得する。
+    int wide_ret = struct_meta_path_resolve(&descriptor, &sample, "wide", nullptr, &wide);
 
     // Assert
     EXPECT_EQ(CPLAT_OK, validation_ret); // [確認_正常系] - 共通検証に成功すること。

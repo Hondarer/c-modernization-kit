@@ -62,6 +62,8 @@ static int field_from_json(const struct_meta_field *field, const cJSON *json, un
  */
 static int struct_from_json(const struct_meta_descriptor *desc, const cJSON *json, unsigned char *base);
 
+/* Doxygen コメントは、宣言に記載 */
+
 int struct_meta_json_decode(const struct_meta_descriptor *desc, const cJSON *json, void *instance)
 {
     if ((desc == NULL) || (json == NULL) || (instance == NULL))

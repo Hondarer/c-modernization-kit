@@ -133,8 +133,8 @@ TEST_F(patchTest, PathSelectsNestedString)
     // プロンプトの作成、破棄、入力の 3 つの呼び出し期待を満たすこと。
 
     // Act
-    int actual_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "addresses[0].city");
     // [手順] - ネストした文字列のパス "addresses[0].city" を指定して struct_meta_patch_path_interactive() を呼び出す。
+    int actual_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "addresses[0].city");
 
     // Assert
     // [確認_正常系] - struct_meta_patch_path_interactive() の戻り値が CPLAT_OK であること。
@@ -156,8 +156,8 @@ TEST_F(patchTest, PathSelectsArrayElement)
     // プロンプトの作成、破棄、入力の 3 つの呼び出し期待を満たすこと。
 
     // Act
-    int actual_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "scores[1]");
     // [手順] - 整数配列の要素のパス "scores[1]" を指定して struct_meta_patch_path_interactive() を呼び出す。
+    int actual_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "scores[1]");
 
     // Assert
     // [確認_正常系] - struct_meta_patch_path_interactive() の戻り値が CPLAT_OK であること。
@@ -177,8 +177,8 @@ TEST_F(patchTest, path_edits_hex_array_as_a_whole)
     // プロンプトの作成、破棄、入力の 3 つの呼び出し期待を満たすこと。
 
     // Act
-    int actual_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "hex_byte_array");
     // [手順] - 不正な入力に続けて正しい 16 進文字列を入力する状態で、hex 配列のパス "hex_byte_array" を指定して struct_meta_patch_path_interactive() を呼び出す。
+    int actual_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "hex_byte_array");
 
     // Assert
     // [確認_正常系] - 再入力後の struct_meta_patch_path_interactive() の戻り値が CPLAT_OK であること。
@@ -201,8 +201,8 @@ TEST_F(patchTest, path_edits_hex_array_element_as_decimal)
     // プロンプトの作成、破棄、入力の 3 つの呼び出し期待を満たすこと。
 
     // Act
-    int actual_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "hex_byte_array[1]");
     // [手順] - 10 進整数を入力する状態で、hex 配列の 1 要素のパス "hex_byte_array[1]" を指定して struct_meta_patch_path_interactive() を呼び出す。
+    int actual_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "hex_byte_array[1]");
 
     // Assert
     // [確認_正常系] - struct_meta_patch_path_interactive() の戻り値が CPLAT_OK であること。
@@ -230,8 +230,8 @@ TEST_F(patchTest, PathEndingAtStructOpensFieldMenu)
             1)); // [Pre-Assert確認_正常系] - printf() が "2) addresses[0].zip = 0" を含む文字列を指定して 1 回以上呼び出されること。
 
     // Act
-    int actual_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "addresses[0]");
     // [手順] - zip を編集して戻る入力の状態で、構造体要素のパス "addresses[0]" を指定して struct_meta_patch_path_interactive() を呼び出す。
+    int actual_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "addresses[0]");
 
     // Assert
     // [確認_正常系] - struct_meta_patch_path_interactive() の戻り値が CPLAT_OK であること。
@@ -259,8 +259,8 @@ TEST_F(patchTest, PathEndingAtArrayOpensElementMenu)
             1)); // [Pre-Assert確認_正常系] - printf() が "1) scores[1]" を含む文字列を指定して 1 回以上呼び出されること。
 
     // Act
-    int actual_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "scores");
     // [手順] - 要素を選択して編集する入力の状態で、配列全体のパス "scores" を指定して struct_meta_patch_path_interactive() を呼び出す。
+    int actual_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "scores");
 
     // Assert
     // [確認_正常系] - struct_meta_patch_path_interactive() の戻り値が CPLAT_OK であること。
@@ -280,8 +280,8 @@ TEST_F(patchTest, PathEndingAtStructArrayOpensElementAndFieldMenus)
     // プロンプトの作成、破棄、入力の 3 つの呼び出し期待を満たすこと。
 
     // Act
-    int actual_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "addresses");
     // [手順] - 要素とフィールドを選択して編集する入力の状態で、構造体配列全体のパス "addresses" を指定して struct_meta_patch_path_interactive() を呼び出す。
+    int actual_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "addresses");
 
     // Assert
     // [確認_正常系] - struct_meta_patch_path_interactive() の戻り値が CPLAT_OK であること。
@@ -302,8 +302,8 @@ TEST_F(patchTest, EmptyValueKeepsCurrentValue)
     // プロンプトの作成、破棄、入力の 3 つの呼び出し期待を満たすこと。
 
     // Act
-    int actual_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "id");
     // [手順] - 値の入力が空行の状態で、パス "id" を指定して struct_meta_patch_path_interactive() を呼び出す。
+    int actual_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "id");
 
     // Assert
     // [確認_正常系] - 空行入力後の struct_meta_patch_path_interactive() の戻り値が CPLAT_OK であること。
@@ -324,8 +324,8 @@ TEST_F(patchTest, MenuSelectsFieldByMemberName)
     // プロンプトの作成、破棄、入力の 3 つの呼び出し期待を満たすこと。
 
     // Act
-    int actual_ret = struct_meta_patch_interactive(&kSampleDescriptor, &sample);
     // [手順] - メンバー名 id を選択して編集する入力の状態で struct_meta_patch_interactive() を呼び出す。
+    int actual_ret = struct_meta_patch_interactive(&kSampleDescriptor, &sample);
 
     // Assert
     // [確認_正常系] - メンバー名選択後の struct_meta_patch_interactive() の戻り値が CPLAT_OK であること。
@@ -361,8 +361,8 @@ TEST_F(patchTest, DrillDownRemainsAvailable)
             1)); // [Pre-Assert確認_正常系] - printf() が "1) addresses[0].city = \"\"" を含む文字列を指定して 1 回以上呼び出されること。
 
     // Act
-    int actual_ret = struct_meta_patch_interactive(&kSampleDescriptor, &sample);
     // [手順] - 従来のドリルダウン式で addresses[0].city を編集する入力の状態で struct_meta_patch_interactive() を呼び出す。
+    int actual_ret = struct_meta_patch_interactive(&kSampleDescriptor, &sample);
 
     // Assert
     // [確認_正常系] - ドリルダウン後の struct_meta_patch_interactive() の戻り値が CPLAT_OK であること。
@@ -383,8 +383,8 @@ TEST_F(patchTest, InvalidPathIsRejectedBeforePromptCreation)
     EXPECT_CALL(mock_cplat, cplat_prompt_create(_)).Times(0);
 
     // Act
-    int actual_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "addresses[2].city");
     // [手順] - 範囲外の配列インデックスを含むパス "addresses[2].city" を指定して struct_meta_patch_path_interactive() を呼び出す。
+    int actual_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "addresses[2].city");
 
     // Assert
     // [確認_異常系] - struct_meta_patch_path_interactive() の戻り値が CPLAT_ERR_OUT_OF_RANGE であること。
@@ -402,8 +402,8 @@ TEST_F(patchTest, UnknownFieldIsRejectedBeforePromptCreation)
     EXPECT_CALL(mock_cplat, cplat_prompt_create(_)).Times(0);
 
     // Act
-    int actual_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "unknown");
     // [手順] - 存在しないフィールドのパス "unknown" を指定して struct_meta_patch_path_interactive() を呼び出す。
+    int actual_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "unknown");
 
     // Assert
     // [確認_異常系] - struct_meta_patch_path_interactive() の戻り値が CPLAT_ERR_NOT_FOUND であること。
@@ -447,8 +447,8 @@ TEST_F(patchTest, CorruptDescriptorIsRejectedBeforePromptCreation)
     EXPECT_CALL(mock_cplat, cplat_prompt_create(_)).Times(0);
 
     // Act
-    int actual_ret = struct_meta_patch_path_interactive(&corrupt_descriptor, &sample, "id");
     // [手順] - 名前のない壊れた記述子を指定して struct_meta_patch_path_interactive() を呼び出す。
+    int actual_ret = struct_meta_patch_path_interactive(&corrupt_descriptor, &sample, "id");
 
     // Assert
     // [確認_異常系] - struct_meta_patch_path_interactive() の戻り値が CPLAT_ERR_CORRUPT_DESCRIPTOR であること。
@@ -467,8 +467,8 @@ TEST_F(patchTest, PromptCreationFailureIsReturned)
     EXPECT_CALL(mock_cplat, cplat_prompt_create(nullptr)).WillOnce(Return(nullptr));
 
     // Act
-    int actual_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "id");
     // [手順] - パス "id" を指定して struct_meta_patch_path_interactive() を呼び出す。
+    int actual_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "id");
 
     // Assert
     // [確認_異常系] - struct_meta_patch_path_interactive() の戻り値が CPLAT_ERR_OUT_OF_MEMORY であること。
@@ -494,8 +494,8 @@ TEST_F(patchTest, PromptInputFailureIsReturnedAfterDisposal)
     EXPECT_CALL(mock_cplat, cplat_prompt_dispose(prompt)).WillOnce(Return());
 
     // Act
-    int actual_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "id");
     // [手順] - 対話入力がキャンセルされる状態で、パス "id" を指定して struct_meta_patch_path_interactive() を呼び出す。
+    int actual_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "id");
 
     // Assert
     // [確認_異常系] - struct_meta_patch_path_interactive() の戻り値が CPLAT_ERR_CANCELED であること。
@@ -539,10 +539,10 @@ TEST_F(patchTest, rejects_mismatched_floating_widths)
                     // Pre-Assert
 
                     // Act
+                    // [手順] - 不正幅で構造体全体とパス指定の編集を要求する (各 16 回)。
                     int ret = struct_meta_patch_interactive(descriptor, storage);
                     const char *paths[] = {"value[0]", "nested.value[0]"};
                     int path_ret = struct_meta_patch_path_interactive(descriptor, storage, paths[nested]);
-                    // [手順] - 不正幅で構造体全体とパス指定の編集を要求する (各 16 回)。
 
                     // Assert
                     // [確認_異常系 回数=2*2*2*2] - 全体編集が値の表示と入力前に不正幅を拒否すること (16 件)。
