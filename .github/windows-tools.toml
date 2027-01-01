@@ -7,4 +7,4 @@
 openssl = ["nasm", "strawberry-perl"]
 parser = ["winflexbison"]
 test = ["opencppcoverage", "reportgenerator"]
-docs = ["pandoc-crossref", "doxygen", "doxybook2"]
+docs = ["pandoc-crossref", "doxygen", "doxybook2", "nodejs"]
