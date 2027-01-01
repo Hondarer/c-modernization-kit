@@ -31,6 +31,7 @@ TEST_F(sampleMessagesTest, entries)
     // Act
     // [手順] - カタログの先頭を取得するため、sample_messages_entries() を呼び出す。
     actual_entries = sample_messages_entries();
+
     // [手順] - カタログの件数を取得するため、sample_messages_entry_count() を呼び出す。
     actual_count = sample_messages_entry_count();
 
@@ -73,6 +74,7 @@ TEST_F(sampleMessagesTest, every_entry_has_neutral_resource)
     // Act
     // [手順] - カタログの先頭エントリを取得するため、sample_messages_entries() を呼び出す。
     entries = sample_messages_entries();
+
     // [手順] - カタログのエントリ件数を取得するため、sample_messages_entry_count() を呼び出す。
     count = sample_messages_entry_count();
 
@@ -81,20 +83,28 @@ TEST_F(sampleMessagesTest, every_entry_has_neutral_resource)
     {
         // [確認_正常系 回数=6] - entries[index].id が nullptr 以外であること。(サンプルの定義はすべて ID を持つことの確認)
         EXPECT_NE(nullptr, entries[index].id);
+
         // [確認_正常系 回数=6] - entries[index].brief が nullptr 以外であること。
         EXPECT_NE(nullptr, entries[index].brief);
+
         // [確認_正常系 回数=6] - entries[index].details が nullptr 以外であること。
         EXPECT_NE(nullptr, entries[index].details);
+
         // [確認_正常系 回数=6] - entries[index].texts[CPLAT_STRING_CATALOG_LANGUAGE_NEUTRAL] が nullptr 以外であること。
         EXPECT_NE(nullptr, entries[index].texts[CPLAT_STRING_CATALOG_LANGUAGE_NEUTRAL]);
+
         // [確認_正常系 回数=6] - entries[index].notes[CPLAT_STRING_CATALOG_LANGUAGE_NEUTRAL] が nullptr 以外であること。
         EXPECT_NE(nullptr, entries[index].notes[CPLAT_STRING_CATALOG_LANGUAGE_NEUTRAL]);
+
         // [確認_正常系 回数=6] - entries[index].category が CPLAT_TRACE_LEVEL_NONE 以下であること。(分類値がトレース レベルの範囲内であることの確認)
         EXPECT_LE(entries[index].category, CPLAT_TRACE_LEVEL_NONE);
+
         // [確認_正常系 回数=6] - entries[index].argument_count が 0 以上であること。
         EXPECT_GE(entries[index].argument_count, 0);
+
         // [確認_正常系 回数=6] - entries[index].argument_count が CPLAT_STRING_CATALOG_ARGUMENT_MAX 以下であること。
         EXPECT_LE(entries[index].argument_count, (int)CPLAT_STRING_CATALOG_ARGUMENT_MAX);
+
         if (entries[index].argument_count > 0)
         {
             // [確認_正常系 回数=5] - entries[index].arguments が nullptr 以外であること。(引数個数が 1 以上の項目が引数定義を持つことの確認)
@@ -121,11 +131,14 @@ TEST_F(sampleMessagesTest, file_open_failed_entry)
     // Act
     // [手順] - 文字列キー SAMPLE_MESSAGES_KEY_FILE_OPEN_FAILED を指定して sample_messages_entry() を呼び出す。
     actual_entry = sample_messages_entry(SAMPLE_MESSAGES_KEY_FILE_OPEN_FAILED);
+
     // [手順] - 文字列キー SAMPLE_MESSAGES_KEY_FILE_OPEN_FAILED を指定して cplat_string_catalog_get_id() を呼び出す。
     actual_id = cplat_string_catalog_get_id(sample_messages_catalog(), SAMPLE_MESSAGES_KEY_FILE_OPEN_FAILED);
+
     // [手順] - 文字列キー SAMPLE_MESSAGES_KEY_FILE_OPEN_FAILED を指定して cplat_string_catalog_get_category() を呼び出す。
     actual_category =
         cplat_string_catalog_get_category(sample_messages_catalog(), SAMPLE_MESSAGES_KEY_FILE_OPEN_FAILED);
+
     // [手順] - ニュートラル言語で、"config.json" と 2 を指定して cplat_string_catalog_format() を呼び出す。
     actual_ret = cplat_string_catalog_format(sample_messages_catalog(), dest, sizeof(dest),
                                              SAMPLE_MESSAGES_KEY_FILE_OPEN_FAILED, "config.json", 2);
@@ -133,30 +146,41 @@ TEST_F(sampleMessagesTest, file_open_failed_entry)
     // Assert
     ASSERT_NE(nullptr, actual_entry); // [確認_正常系] - sample_messages_entry() の戻り値が nullptr 以外であること。
     ASSERT_NE(nullptr, actual_entry->arguments); // [確認_正常系] - actual_entry->arguments が nullptr 以外であること。
+
     // [確認_正常系] - actual_entry->brief が "ファイル オープンの失敗。" であること。
     EXPECT_STREQ("ファイル オープンの失敗。", actual_entry->brief);
+
     // [確認_正常系] - actual_entry->details が "ファイルを開けなかったことを通知する文字列を組み立てます。" であること。
     EXPECT_STREQ("ファイルを開けなかったことを通知する文字列を組み立てます。", actual_entry->details);
+
     // [確認_正常系] - actual_entry->arguments[0].kind が CPLAT_STRING_CATALOG_ARGUMENT_KIND_STRING であること。
     EXPECT_EQ(CPLAT_STRING_CATALOG_ARGUMENT_KIND_STRING, actual_entry->arguments[0].kind);
+
     // [確認_正常系] - actual_entry->arguments[0].name が "file_path" であること。
     EXPECT_STREQ("file_path", actual_entry->arguments[0].name);
+
     // [確認_正常系] - actual_entry->arguments[0].description が "開けなかったファイルのパス。呼び出し側の指定をそのまま出力します。" であること。
     EXPECT_STREQ("開けなかったファイルのパス。呼び出し側の指定をそのまま出力します。",
                  actual_entry->arguments[0].description);
+
     // [確認_正常系] - actual_entry->arguments[1].kind が CPLAT_STRING_CATALOG_ARGUMENT_KIND_ERROR_CODE であること。
     EXPECT_EQ(CPLAT_STRING_CATALOG_ARGUMENT_KIND_ERROR_CODE, actual_entry->arguments[1].kind);
+
     // [確認_正常系] - actual_entry->arguments[1].name が "error_code" であること。
     EXPECT_STREQ("error_code", actual_entry->arguments[1].name);
+
     // [確認_正常系] - actual_entry->arguments[1].description が "errno または Win32 のエラー コード。10 進数と 16 進数を併記します。" であること。
     EXPECT_STREQ("errno または Win32 のエラー コード。10 進数と 16 進数を併記します。",
                  actual_entry->arguments[1].description);
     ASSERT_NE(nullptr, actual_id); // [確認_正常系] - cplat_string_catalog_get_id() の戻り値が nullptr 以外であること。
+
     // [確認_正常系] - cplat_string_catalog_get_id() の戻り値が "SAMPLE_MESSAGES_ID_0002" であること。
     EXPECT_STREQ("SAMPLE_MESSAGES_ID_0002", actual_id);
+
     // [確認_正常系] - cplat_string_catalog_get_category() の戻り値が CPLAT_TRACE_LEVEL_ERROR であること。
     EXPECT_EQ(CPLAT_TRACE_LEVEL_ERROR, actual_category);
     EXPECT_EQ(CPLAT_OK, actual_ret); // [確認_正常系] - cplat_string_catalog_format() の戻り値が CPLAT_OK であること。
+
     // [確認_正常系] - dest が "Failed to open file config.json. Error code=2 (0x00000002)" であること。(ニュートラル言語の書式で組み立てられたことの確認)
     EXPECT_STREQ("Failed to open file config.json. Error code=2 (0x00000002)", dest);
 }
@@ -176,6 +200,7 @@ TEST_F(sampleMessagesTest, entry_remarks)
 
     // Assert
     ASSERT_NE(nullptr, actual_entry); // [確認_正常系] - sample_messages_entry() の戻り値が nullptr 以外であること。
+
     // [確認_正常系] - actual_entry->remarks が "障害解析で領域の同一性を確認する目的で使用します。" であること。
     EXPECT_STREQ("障害解析で領域の同一性を確認する目的で使用します。", actual_entry->remarks);
 }
@@ -203,12 +228,14 @@ TEST_F(sampleMessagesTest, typed_wrappers_match_generic_call)
     // Assert_1
     // [確認_正常系] - sample_messages_key_startup_completed() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(CPLAT_OK, actual_ret_no_argument);
+
     // [確認_正常系] - actual_dest が "Startup completed. The default setting is { default }." であること。(引数なしの書式で組み立てられたことの確認)
     EXPECT_STREQ("Startup completed. The default setting is { default }.", actual_dest);
 
     // Act_2
     // [手順] - "config.json" と 2 を指定して sample_messages_key_file_open_failed() を呼び出す。
     actual_ret_two_arguments = sample_messages_key_file_open_failed(actual_dest, sizeof(actual_dest), "config.json", 2);
+
     // [手順] - カタログと同じ引数を指定して cplat_string_catalog_format() を呼び出す。
     expected_ret_two_arguments =
         cplat_string_catalog_format(sample_messages_catalog(), expected_dest, sizeof(expected_dest),
@@ -218,6 +245,7 @@ TEST_F(sampleMessagesTest, typed_wrappers_match_generic_call)
     // [確認_正常系] - sample_messages_key_file_open_failed() の戻り値が cplat_string_catalog_format() の戻り値と一致すること。
     EXPECT_EQ(expected_ret_two_arguments, actual_ret_two_arguments);
     EXPECT_STREQ(expected_dest, actual_dest); // [確認_正常系] - actual_dest が expected_dest と一致すること。
+
     // [確認_正常系] - actual_dest が "Failed to open file config.json. Error code=2 (0x00000002)" であること。(ニュートラル言語の書式で組み立てられたことの確認)
     EXPECT_STREQ("Failed to open file config.json. Error code=2 (0x00000002)", actual_dest);
 }
@@ -242,16 +270,20 @@ TEST_F(sampleMessagesTest, typed_wrapper_argument_order_is_language_independent)
     actual_ret_neutral = sample_messages_key_record_mismatch(neutral_dest, sizeof(neutral_dest), 12U, 0x1234ABCDU);
 
     cplat_string_catalog_set_language(CPLAT_STRING_CATALOG_LANGUAGE_JAPANESE);
+
     // [手順] - 日本語で、同じ順序の引数を指定して sample_messages_key_record_mismatch() を呼び出す。
     actual_ret_japanese = sample_messages_key_record_mismatch(japanese_dest, sizeof(japanese_dest), 12U, 0x1234ABCDU);
 
     // Assert
     // [確認_正常系] - ニュートラル言語での sample_messages_key_record_mismatch() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(CPLAT_OK, actual_ret_neutral);
+
     // [確認_正常系] - 日本語での sample_messages_key_record_mismatch() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(CPLAT_OK, actual_ret_japanese);
+
     // [確認_正常系] - neutral_dest が "Record 12 has an unexpected signature 0x1234abcd." であること。(ニュートラル言語の語順で組み立てられたことの確認)
     EXPECT_STREQ("Record 12 has an unexpected signature 0x1234abcd.", neutral_dest);
+
     // [確認_正常系] - japanese_dest が "シグネチャー 0x1234abcd は、レコード 12 の想定と一致しません。" であること。(引数順序を変えずに日本語の語順で組み立てられたことの確認)
     EXPECT_STREQ("シグネチャー 0x1234abcd は、レコード 12 の想定と一致しません。", japanese_dest);
 }

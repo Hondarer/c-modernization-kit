@@ -51,6 +51,7 @@ class sampleFilterFileTest : public Test
         FILE *stream = cplat_fopen(path_.c_str(), "wb", nullptr);
 
         ASSERT_NE(nullptr, stream); // [状態確認] - cplat_fopen() の戻り値が nullptr 以外であること。
+
         // [状態確認] - std::fwrite() の戻り値が content.size() の戻り値と一致すること。
         ASSERT_EQ(content.size(), std::fwrite(content.data(), 1U, content.size(), stream));
         ASSERT_EQ(0, std::fclose(stream)); // [状態確認] - std::fclose() の戻り値が 0 であること。
@@ -76,6 +77,7 @@ TEST_F(sampleFilterFileTest, load_reports_invalid_lines_by_file_line_number)
 {
     // Arrange
     char actual_first[kLineSize];
+
     // [サブ手順参照 名前=sampleFilterFileTest.write_file]
     write_file("\xEF\xBB\xBF# comment\r\n"
                "key == SAMPLE_WORKER_TRACE_KEY_JOB_FAILED\r\n"
@@ -88,25 +90,31 @@ TEST_F(sampleFilterFileTest, load_reports_invalid_lines_by_file_line_number)
 
     // Act
     int actual_ret = load(path_); // [手順] - path_ を指定して load() を呼び出す。
-    int actual_ret_decompile = cplat_string_catalog_filter_decompile_line(
-        image_, sizeof(image_), 0U, actual_first,
-        sizeof(
-            actual_first)); // [手順] - 1 行目の復元先を指定して cplat_string_catalog_filter_decompile_line() を呼び出す。
+
+    // [手順] - 1 行目の復元先を指定して cplat_string_catalog_filter_decompile_line() を呼び出す。
+    int actual_ret_decompile =
+        cplat_string_catalog_filter_decompile_line(image_, sizeof(image_), 0U, actual_first, sizeof(actual_first));
+
     // [状態確認] - cplat_string_catalog_filter_decompile_line() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, actual_ret_decompile);
 
     // Assert
     // [確認_正常系] - load() の戻り値が CPLAT_OK であること。(無効な行があっても読み込みに成功したことの確認)
     EXPECT_EQ(CPLAT_OK, actual_ret);
+
     // [確認_正常系] - result_.line_count が 6 であること。(ファイルの行数を数えたことの確認)
     EXPECT_EQ(6U, result_.line_count);
+
     // [確認_正常系] - result_.condition_count が 2 であること。(有効な条件式 2 行を格納したことの確認)
     EXPECT_EQ(2U, result_.condition_count);
     EXPECT_EQ(1U, result_.invalid_count); // [確認_正常系] - result_.invalid_count が 1 であること。
+
     // [確認_正常系] - diagnostics_[0].line_index が 4 であること。(ファイルの 5 行目を 0 起点で通知したことの確認)
     EXPECT_EQ(4U, diagnostics_[0].line_index);
+
     // [確認_正常系] - diagnostics_[0].error が CPLAT_STRING_CATALOG_FILTER_LINE_ERROR_SYNTAX であること。
     EXPECT_EQ(CPLAT_STRING_CATALOG_FILTER_LINE_ERROR_SYNTAX, diagnostics_[0].error);
+
     // [確認_正常系] - actual_first が "key == SAMPLE_WORKER_TRACE_KEY_JOB_FAILED" であること。(BOM と CRLF を取り除いた条件式を格納したことの確認)
     EXPECT_STREQ("key == SAMPLE_WORKER_TRACE_KEY_JOB_FAILED", actual_first);
 }
@@ -137,9 +145,10 @@ TEST_F(sampleFilterFileTest, line_longer_than_width_is_invalid)
 {
     // Arrange
     const std::string long_line = "arg.job_name == \"" + std::string(kLineSize, 'x') + "\"";
+
     // [サブ手順参照 名前=sampleFilterFileTest.write_file]
-    write_file("category <= 2\n" + long_line +
-               "\nkey == SAMPLE_WORKER_TRACE_KEY_JOB_FAILED\n"); // [状態] - 行幅を超える行を含むファイルを書き込む。
+    // [状態] - 行幅を超える行を含むファイルを書き込む。
+    write_file("category <= 2\n" + long_line + "\nkey == SAMPLE_WORKER_TRACE_KEY_JOB_FAILED\n");
 
     // Pre-Assert
 
@@ -148,12 +157,16 @@ TEST_F(sampleFilterFileTest, line_longer_than_width_is_invalid)
 
     // Assert
     EXPECT_EQ(CPLAT_OK, actual_ret); // [確認_正常系] - load() の戻り値が CPLAT_OK であること。
+
     // [確認_正常系] - result_.condition_count が 2 であること。(ほかの 2 行を格納したことの確認)
     EXPECT_EQ(2U, result_.condition_count);
+
     // [確認_異常系] - result_.invalid_count が 1 であること。(行幅を超える行を無効にしたことの確認)
     EXPECT_EQ(1U, result_.invalid_count);
+
     // [確認_異常系] - diagnostics_[0].line_index が 1 であること。(ファイルの 2 行目を 0 起点で通知したことの確認)
     EXPECT_EQ(1U, diagnostics_[0].line_index);
+
     // [確認_異常系] - diagnostics_[0].error が CPLAT_STRING_CATALOG_FILTER_LINE_ERROR_LIMIT_EXCEEDED であること。
     EXPECT_EQ(CPLAT_STRING_CATALOG_FILTER_LINE_ERROR_LIMIT_EXCEEDED, diagnostics_[0].error);
 }
@@ -165,10 +178,12 @@ TEST_F(sampleFilterFileTest, conditions_beyond_capacity_are_invalid)
 {
     // Arrange
     std::string content;
+
     for (std::size_t index = 0; index < kLineCapacity + 1U; index++)
     {
         content += "arg.worker_index == " + std::to_string(index) + "\n";
     }
+
     // [サブ手順参照 名前=sampleFilterFileTest.write_file]
     write_file(content); // [状態] - 行数の上限より 1 行多い条件式を書き込む。
 
@@ -179,10 +194,13 @@ TEST_F(sampleFilterFileTest, conditions_beyond_capacity_are_invalid)
 
     // Assert
     EXPECT_EQ(CPLAT_OK, actual_ret); // [確認_正常系] - load() の戻り値が CPLAT_OK であること。
+
     // [確認_正常系] - result_.condition_count が kLineCapacity であること。(上限まで格納したことの確認)
     EXPECT_EQ(kLineCapacity, result_.condition_count);
+
     // [確認_異常系] - result_.invalid_count が 1 であること。(超えた 1 行を無効にしたことの確認)
     EXPECT_EQ(1U, result_.invalid_count);
+
     // [確認_異常系] - diagnostics_[0].error が CPLAT_STRING_CATALOG_FILTER_LINE_ERROR_LINE_CAPACITY であること。
     EXPECT_EQ(CPLAT_STRING_CATALOG_FILTER_LINE_ERROR_LINE_CAPACITY, diagnostics_[0].error);
 }
@@ -196,6 +214,7 @@ TEST_F(sampleFilterFileTest, failed_load_keeps_image)
     unsigned char expected[kImageSize];
     std::string too_many;
     std::memcpy(expected, image_, sizeof(image_));
+
     for (std::size_t index = 0; index < SAMPLE_FILTER_FILE_LINE_MAX + 1U; index++)
     {
         too_many += "#\n";
@@ -204,18 +223,22 @@ TEST_F(sampleFilterFileTest, failed_load_keeps_image)
     // Pre-Assert
 
     // Act
-    int actual_missing_ret =
-        load(path_ + ".missing"); // [手順] - 存在しないファイルのパスを指定して load() を呼び出す。
+    // [手順] - 存在しないファイルのパスを指定して load() を呼び出す。
+    int actual_missing_ret = load(path_ + ".missing");
+
     // [サブ手順参照 名前=sampleFilterFileTest.write_file]
     write_file(too_many); // [手順] - 行数の上限を超える内容を指定して write_file() を呼び出す。
-    int actual_too_many_ret =
-        load(path_); // [手順] - path_ を指定して load() を呼び出す。(行数の上限を超えるファイルを読み込む)
+
+    // [手順] - path_ を指定して load() を呼び出す。(行数の上限を超えるファイルを読み込む)
+    int actual_too_many_ret = load(path_);
 
     // Assert
     // [確認_異常系] - 存在しないファイルを読み込んだときの load() の戻り値が CPLAT_ERR_UNKNOWN であること。
     EXPECT_EQ(CPLAT_ERR_UNKNOWN, actual_missing_ret);
+
     // [確認_異常系] - 行数の上限を超えるファイルを読み込んだときの load() の戻り値が CPLAT_ERR_LIMIT_EXCEEDED であること。
     EXPECT_EQ(CPLAT_ERR_LIMIT_EXCEEDED, actual_too_many_ret);
+
     // [確認_異常系] - std::memcmp() の戻り値が 0 であること。(読み込みに失敗しても格納先を変更しなかったことの確認)
     EXPECT_EQ(0, std::memcmp(expected, image_, sizeof(image_)));
 }
@@ -229,6 +252,7 @@ TEST_F(sampleFilterFileTest, saved_file_loads_to_same_image)
     static unsigned char original[kImageSize];
     const char *lines[] = {"key == SAMPLE_WORKER_TRACE_KEY_JOB_FAILED", "!(arg.job_name contains \"a\\\"b\")",
                            "id matches \"000[45]$\""};
+
     // [状態] - 3 行をコンパイルする。
     // [状態確認] - compile_lines() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, compile_lines(lines, 3U, original));
@@ -236,16 +260,17 @@ TEST_F(sampleFilterFileTest, saved_file_loads_to_same_image)
     // Pre-Assert
 
     // Act
-    int actual_save_ret = sample_filter_file_save(
-        saved_path_.c_str(), original,
-        sizeof(original)); // [手順] - 保存先のパスと元のイメージを指定して sample_filter_file_save() を呼び出す。
+    // [手順] - 保存先のパスと元のイメージを指定して sample_filter_file_save() を呼び出す。
+    int actual_save_ret = sample_filter_file_save(saved_path_.c_str(), original, sizeof(original));
     int actual_load_ret = load(saved_path_); // [手順] - 書き出したファイルのパスを指定して load() を呼び出す。
 
     // Assert
     EXPECT_EQ(CPLAT_OK, actual_save_ret); // [確認_正常系] - sample_filter_file_save() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(CPLAT_OK, actual_load_ret); // [確認_正常系] - load() の戻り値が CPLAT_OK であること。
+
     // [確認_正常系] - result_.invalid_count が 0 であること。(無効な行がないことの確認)
     EXPECT_EQ(0U, result_.invalid_count);
+
     // [確認_正常系] - std::memcmp() の戻り値が 0 であること。(読み込んだ内容が元と同じになったことの確認)
     EXPECT_EQ(0, std::memcmp(original, image_, sizeof(original)));
 }

@@ -44,6 +44,7 @@ void *allocate_aligned(size_t size, void **raw_out)
     *raw_out = raw;
     const auto address = reinterpret_cast<uintptr_t>(raw);
     const auto aligned = (address + (alignment - 1U)) & ~(static_cast<uintptr_t>(alignment) - 1U);
+
     return reinterpret_cast<void *>(aligned);
 }
 } // namespace
@@ -73,6 +74,7 @@ TEST(catalogTest, attach_static_keeps_catalog_when_field_index_create_fails)
     size_t index = 0U;
     int create_ret = CPLAT_ERR_INVALID_ARGUMENT;
     int add_ret = CPLAT_ERR_INVALID_ARGUMENT;
+
     if ((mgmt != nullptr) && (data != nullptr))
     {
         create_ret = cplat_hashtable_create(&config, mgmt, mgmt_size, data, data_size, &table);
@@ -86,6 +88,7 @@ TEST(catalogTest, attach_static_keeps_catalog_when_field_index_create_fails)
     ASSERT_EQ(CPLAT_OK, size_ret); // [状態確認] - cplat_hashtable_required_size() の戻り値が CPLAT_OK であること。
     ASSERT_NE(nullptr, mgmt);      // [状態確認] - 管理領域を確保できること。
     ASSERT_NE(nullptr, data);      // [状態確認] - データ領域を確保できること。
+
     // [状態確認] - 静的索引イメージの cplat_hashtable_create() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, create_ret);
     ASSERT_EQ(CPLAT_OK, add_ret); // [状態確認] - 型名の cplat_hashtable_add() の戻り値が CPLAT_OK であること。
@@ -126,10 +129,13 @@ TEST(catalogTest, attach_static_keeps_catalog_when_field_index_create_fails)
     // [確認_正常系] - struct_meta_catalog_attach_static() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(CPLAT_OK, attach_ret);
     EXPECT_NE(nullptr, catalog); // [確認_正常系] - catalog が nullptr 以外であること。
+
     // [確認_異常系] - struct_meta_index_unregister() の戻り値が CPLAT_ERR_NOT_FOUND であること。
     EXPECT_EQ(CPLAT_ERR_NOT_FOUND, unregister_ret);
+
     // [確認_正常系] - struct_meta_descriptor_validate() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(CPLAT_OK, validate_ret);
+
     // [確認_正常系] - struct_meta_descriptor_find_field() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, find_ret);
     EXPECT_STREQ("value", field->name); // [確認_正常系] - field->name が "value" であること。

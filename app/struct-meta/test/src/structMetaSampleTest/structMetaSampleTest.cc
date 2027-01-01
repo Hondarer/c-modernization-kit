@@ -44,6 +44,7 @@ TEST(structMetaSampleTest, reports_partial_read_error_after_output)
         (void)fclose(json);
         (void)cplat_remove(json_path, nullptr);
     }
+
     ASSERT_NE(nullptr, binary); // [状態確認] - cplat_fopen_temp() がバイナリ用の入力先を返すこと。
     auto partial_read = [](void *buffer, size_t, size_t, FILE *, cplat_error *error) -> size_t
     {
@@ -56,6 +57,7 @@ TEST(structMetaSampleTest, reports_partial_read_error_after_output)
     // [Pre-Assert確認_正常系] - 各形式の入力を合計 2 回開くこと。
     // [Pre-Assert手順] - JSON とバイナリの入力先を順番に返す。
     EXPECT_CALL(mock, cplat_fopen(_, _, _)).WillOnce(Return(json)).WillOnce(Return(binary));
+
     // [Pre-Assert確認_異常系] - 各形式で読み取りを 1 回ずつ行うこと。
     // [Pre-Assert手順] - 正の読み取り数とエラー詳細を同時に返す。
     EXPECT_CALL(mock, cplat_fread(_, _, _, _, _)).Times(2).WillRepeatedly(partial_read);
@@ -70,8 +72,10 @@ TEST(structMetaSampleTest, reports_partial_read_error_after_output)
 
     // Assert
     EXPECT_NE(std::string::npos, output.find("abc")); // [確認_異常系] - 読み取ったデータを出力すること。
+
     // [確認_異常系] - "catjson の入力ファイルを読み取れません" を探した errors.find() の戻り値が std::string::npos 以外であること。(catjson のエラーを通知することの確認)
     EXPECT_NE(std::string::npos, errors.find("catjson の入力ファイルを読み取れません"));
+
     // [確認_異常系] - "catbin の入力ファイルを読み取れません" を探した errors.find() の戻り値が std::string::npos 以外であること。(catbin のエラーを通知することの確認)
     EXPECT_NE(std::string::npos, errors.find("catbin の入力ファイルを読み取れません"));
 
@@ -124,6 +128,7 @@ TEST(structMetaSampleTest, returns_exit_failure_when_help_output_fails_on_dev_fu
         (void)close(saved_stdout);
         clearerr(stdout);
     }
+
     ASSERT_NE(nullptr, full_stream); // [状態確認] - /dev/full を標準出力として開けること。
 
     // Pre-Assert
@@ -169,6 +174,7 @@ TEST(structMetaSampleTest, returns_exit_failure_when_help_print_or_stream_fails)
 
         // Assert
         EXPECT_EQ(EXIT_FAILURE, exit_code); // [確認_異常系] - API 失敗で EXIT_FAILURE を返すこと。
+
         // [確認_異常系] - 標準エラー出力へ使い方を出力できなかった診断を出すこと。
         EXPECT_NE(std::string::npos, errors.find("使い方を標準出力へ書き込めません"));
     }
@@ -182,6 +188,7 @@ TEST(structMetaSampleTest, returns_exit_failure_when_help_print_or_stream_fails)
         // [Pre-Assert確認_異常系] - print_usage() が CPLAT_OK を返してもフラッシュ検査へ進むこと。
         // [Pre-Assert手順] - CPLAT_OK を返す。
         EXPECT_CALL(mock_cplat, cplat_argparser_print_usage(stdout)).WillOnce(Return(CPLAT_OK));
+
         // [Pre-Assert確認_異常系] - fflush(stdout) が呼ばれること。
         // [Pre-Assert手順] - EOF を返す。
         EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).WillOnce(Return(EOF));
@@ -193,6 +200,7 @@ TEST(structMetaSampleTest, returns_exit_failure_when_help_print_or_stream_fails)
 
         // Assert
         EXPECT_EQ(EXIT_FAILURE, exit_code); // [確認_異常系] - fflush(stdout) 失敗で EXIT_FAILURE を返すこと。
+
         // [確認_異常系] - 標準エラー出力へ使い方を出力できなかった診断を出すこと。
         EXPECT_NE(std::string::npos, errors.find("使い方を標準出力へ書き込めません"));
     }
@@ -206,9 +214,11 @@ TEST(structMetaSampleTest, returns_exit_failure_when_help_print_or_stream_fails)
         // [Pre-Assert確認_異常系] - print_usage() の成功後にストリーム検査へ進むこと。
         // [Pre-Assert手順] - CPLAT_OK を返す。
         EXPECT_CALL(mock_cplat, cplat_argparser_print_usage(stdout)).WillOnce(Return(CPLAT_OK));
+
         // [Pre-Assert確認_異常系] - fflush(stdout) が 0 を返しても ferror(stdout) 検査へ進むこと。
         // [Pre-Assert手順] - 0 を返す。
         EXPECT_CALL(mock_stdio, fflush(_, _, _, stdout)).WillOnce(Return(0));
+
         // [Pre-Assert確認_異常系] - ferror(stdout) が呼ばれること。
         // [Pre-Assert手順] - ストリーム エラーを示す 1 を返す。
         EXPECT_CALL(mock_stdio, ferror(_, _, _, stdout)).WillOnce(Return(1));
@@ -220,6 +230,7 @@ TEST(structMetaSampleTest, returns_exit_failure_when_help_print_or_stream_fails)
 
         // Assert
         EXPECT_EQ(EXIT_FAILURE, exit_code); // [確認_異常系] - ferror(stdout) 検出で EXIT_FAILURE を返すこと。
+
         // [確認_異常系] - 標準エラー出力へ使い方を出力できなかった診断を出すこと。
         EXPECT_NE(std::string::npos, errors.find("使い方を標準出力へ書き込めません"));
     }
@@ -262,6 +273,7 @@ TEST(structMetaSampleTest, returns_exit_failure_on_argparser_register_and_parse_
         // [Pre-Assert確認_異常系] - 登録エラー件数を確認すること。
         // [Pre-Assert手順] - 登録エラー件数 1 を返す。
         EXPECT_CALL(mock_cplat, cplat_argparser_get_register_error_count()).WillOnce(Return(1U));
+
         // [Pre-Assert確認_異常系] - 登録エラー出力が失敗しても終了コードを維持すること。
         // [Pre-Assert手順] - CPLAT_ERR_UNKNOWN を返す。
         EXPECT_CALL(mock_cplat, cplat_argparser_print_register_error_messages(stderr))
@@ -378,11 +390,13 @@ TEST(structMetaSampleTest, dumpjson_reports_flush_failure)
 
     // Assert
     EXPECT_NE(std::string::npos, output.find("\"count\"")); // [確認_正常系] - 反映の前に JSON を出力していること。
+
     // [確認_異常系] - 反映の失敗を診断出力すること。
     EXPECT_NE(std::string::npos, errors.find("dumpjson の標準出力を反映できません"));
 
     // Cleanup
 }
+
 // 表示コマンドの後に標準出力のエラーが残っていた場合に診断を出し、エラーのない次のコマンドでは診断しないことの確認
 TEST(structMetaSampleTest, dumpjson_reports_stream_error_per_command)
 {
@@ -422,6 +436,7 @@ TEST(structMetaSampleTest, dumpjson_reports_stream_error_per_command)
 
     // Cleanup
 }
+
 // 構造体の選択で、範囲の外の番号を範囲のエラーとして表示して入力を待ち直し、範囲の中の番号と構造体名を受け付けることの確認
 TEST(structMetaSampleTest, select_descriptor_reports_out_of_range_numbers_and_prompts_again)
 {
@@ -430,6 +445,7 @@ TEST(structMetaSampleTest, select_descriptor_reports_out_of_range_numbers_and_pr
     const char header[] = "typedef struct first { int value; } first;\n"
                           "typedef struct second { int value; } second;\n";
     struct_meta_catalog *catalog = nullptr;
+
     // [状態] - 記述子が 2 個のカタログを用意する。
     // [状態確認] - struct_meta_catalog_create_from_header_text() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, struct_meta_catalog_create_from_header_text(header, strlen(header), &catalog, nullptr));
@@ -470,12 +486,15 @@ TEST(structMetaSampleTest, select_descriptor_reports_out_of_range_numbers_and_pr
     // Act
     testing::internal::CaptureStdout();
     testing::internal::CaptureStderr();
+
     // [手順] - select_descriptor() を呼び出す。(範囲の外の番号 4 個の後に、下限の番号 1 を入力する)
     int number_ret = test_sample_select_descriptor(catalog, &by_number);
     std::string number_errors = testing::internal::GetCapturedStderr();
     testing::internal::CaptureStderr();
+
     // [手順] - select_descriptor() を呼び出す。(上限の番号 2 を入力する)
     int upper_bound_ret = test_sample_select_descriptor(catalog, &by_upper_bound);
+
     // [手順] - select_descriptor() を呼び出す。(構造体名 second を入力する)
     int name_ret = test_sample_select_descriptor(catalog, &by_name);
     std::string other_errors = testing::internal::GetCapturedStderr();
@@ -487,22 +506,27 @@ TEST(structMetaSampleTest, select_descriptor_reports_out_of_range_numbers_and_pr
     EXPECT_STREQ("first", by_number->name); // [確認_正常系] - 番号 1 で 1 個目の構造体 first を選択すること。
     size_t range_error_count = 0U;
     const std::string range_error = "struct-meta-sample: 1 から 2 の範囲で入力してください\n";
+
     for (size_t pos = number_errors.find(range_error); pos != std::string::npos;
          pos = number_errors.find(range_error, pos + range_error.size()))
     {
         range_error_count++;
     }
+
     // [確認_異常系] - 範囲の外の番号 4 個のそれぞれに、範囲のエラーを表示すること。(構造体名として検索しないことの確認)
     EXPECT_EQ(4U, range_error_count);
+
     // [確認_異常系] - 範囲のエラーのほかに、標準エラー出力への表示がないこと。
     EXPECT_EQ(range_error.size() * 4U, number_errors.size());
-    EXPECT_EQ(CPLAT_OK,
-              upper_bound_ret);         // [確認_正常系] - 2 回目の select_descriptor() の戻り値が CPLAT_OK であること。
+
+    // [確認_正常系] - 2 回目の select_descriptor() の戻り値が CPLAT_OK であること。
+    EXPECT_EQ(CPLAT_OK, upper_bound_ret);
     ASSERT_NE(nullptr, by_upper_bound); // [確認_正常系] - 2 回目の記述子が nullptr 以外であること。
-    EXPECT_STREQ("second",
-                 by_upper_bound->name); // [確認_正常系] - 上限の番号 2 で 2 個目の構造体 second を選択すること。
-    EXPECT_EQ(CPLAT_OK, name_ret);      // [確認_正常系] - 3 回目の select_descriptor() の戻り値が CPLAT_OK であること。
-    ASSERT_NE(nullptr, by_name);        // [確認_正常系] - 3 回目の記述子が nullptr 以外であること。
+
+    // [確認_正常系] - 上限の番号 2 で 2 個目の構造体 second を選択すること。
+    EXPECT_STREQ("second", by_upper_bound->name);
+    EXPECT_EQ(CPLAT_OK, name_ret); // [確認_正常系] - 3 回目の select_descriptor() の戻り値が CPLAT_OK であること。
+    ASSERT_NE(nullptr, by_name);   // [確認_正常系] - 3 回目の記述子が nullptr 以外であること。
     EXPECT_STREQ("second", by_name->name); // [確認_正常系] - 構造体名 second で 2 個目の構造体を選択すること。
     EXPECT_TRUE(other_errors.empty());     // [確認_正常系] - 2 回目と 3 回目では、標準エラー出力への表示がないこと。
 

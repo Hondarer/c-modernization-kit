@@ -25,9 +25,11 @@ char *dup(const char *text)
     {
         return nullptr;
     }
+
     const size_t size = strlen(text) + 1U;
     char *copy = static_cast<char *>(malloc(size));
     memcpy(copy, text, size);
+
     return copy;
 }
 
@@ -39,6 +41,7 @@ struct_meta_internal_parse_attribute *make_attribute(const char *key, const char
     attribute->key = dup(key);
     attribute->value = dup(value);
     attribute->next = next;
+
     return attribute;
 }
 
@@ -57,10 +60,12 @@ void append_struct(struct_meta_internal_parse_struct_list **list, const char *na
                    struct_meta_internal_parse_attribute *attributes)
 {
     struct_meta_internal_parse_field_list *field_list = struct_meta_internal_parse_field_list_create(fields[0]);
+
     for (size_t i = 1; i < field_count; i++)
     {
         (void)struct_meta_internal_parse_field_list_append(field_list, fields[i]);
     }
+
     struct_meta_internal_parse_struct_list_append(
         list, struct_meta_internal_parse_struct_create(dup(name), field_list, nullptr, 1, attributes));
 }
@@ -112,21 +117,25 @@ int line_containing_nth(const char *text, const char *needle, int nth)
     int line = 1;
     int seen = 0;
     const size_t needle_len = strlen(needle);
+
     for (const char *cursor = text; *cursor != '\0'; ++cursor)
     {
         if (strncmp(cursor, needle, needle_len) == 0)
         {
             seen++;
+
             if (seen == nth)
             {
                 return line;
             }
         }
+
         if (*cursor == '\n')
         {
             line++;
         }
     }
+
     return 0;
 }
 
@@ -139,6 +148,7 @@ int build(struct_meta_internal_parse_struct_list *structs, struct_meta_internal_
     *arena_out = struct_meta_internal_arena_create();
     const int ret = struct_meta_internal_build_descriptors(structs, *arena_out, descriptors_out, count_out, diagnostic);
     struct_meta_internal_parse_struct_list_destroy(structs);
+
     return ret;
 }
 
@@ -162,22 +172,31 @@ TEST(buildTest, computes_the_same_layout_as_the_compiler)
     // Assert
     ASSERT_EQ(CPLAT_OK, ret); // [確認_正常系] - build() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(2U, count);     // [確認_正常系] - count が 2U であること。
+
     // [確認_正常系] - descriptors[0]->name が "inner_probe" であること。
     EXPECT_STREQ("inner_probe", descriptors[0]->name);
+
     // [確認_正常系] - descriptors[1]->name が "outer_probe" であること。
     EXPECT_STREQ("outer_probe", descriptors[1]->name);
+
     // [確認_正常系] - descriptors[0]->size が sizeof(inner_probe) と一致すること。
     EXPECT_EQ(sizeof(inner_probe), descriptors[0]->size);
+
     // [確認_正常系] - descriptors[1]->size が sizeof(outer_probe) と一致すること。
     EXPECT_EQ(sizeof(outer_probe), descriptors[1]->size);
+
     // [確認_正常系] - descriptors[0]->fields[0].offset が offsetof(inner_probe, label) と一致すること。
     EXPECT_EQ(offsetof(inner_probe, label), descriptors[0]->fields[0].offset);
+
     // [確認_正常系] - descriptors[0]->fields[1].offset が offsetof(inner_probe, value) と一致すること。
     EXPECT_EQ(offsetof(inner_probe, value), descriptors[0]->fields[1].offset);
+
     // [確認_正常系] - descriptors[1]->fields[0].offset が offsetof(outer_probe, flag) と一致すること。
     EXPECT_EQ(offsetof(outer_probe, flag), descriptors[1]->fields[0].offset);
+
     // [確認_正常系] - descriptors[1]->fields[1].offset が offsetof(outer_probe, inner) と一致すること。
     EXPECT_EQ(offsetof(outer_probe, inner), descriptors[1]->fields[1].offset);
+
     // [確認_正常系] - descriptors[1]->fields[2].offset が offsetof(outer_probe, ratio) と一致すること。
     EXPECT_EQ(offsetof(outer_probe, ratio), descriptors[1]->fields[2].offset);
 
@@ -193,6 +212,7 @@ TEST(buildTest, classifies_fields_and_copies_attributes)
     const struct_meta_descriptor *const *descriptors = nullptr;
     size_t count = 0;
     struct_meta_diagnostic diagnostic = {};
+
     // [状態確認] - build() の戻り値が CPLAT_OK であること。
     ASSERT_EQ(CPLAT_OK, build(make_nested_ast(), &arena, &descriptors, &count, &diagnostic));
 
@@ -210,25 +230,34 @@ TEST(buildTest, classifies_fields_and_copies_attributes)
     EXPECT_EQ(1U, label->element_count);    // [確認_正常系] - label->element_count が 1U であること。
     EXPECT_EQ(8U, label->char_buffer_size); // [確認_正常系] - label->char_buffer_size が 8U であること。
     EXPECT_EQ(1U, label->element_size);     // [確認_正常系] - label->element_size が 1U であること。
+
     // [確認_正常系] - flag->kind が STRUCT_META_FIELD_UNSIGNED_INTEGER であること。
     EXPECT_EQ(STRUCT_META_FIELD_UNSIGNED_INTEGER, flag->kind);
+
     // [確認_正常系] - inner->kind が STRUCT_META_FIELD_STRUCT であること。
     EXPECT_EQ(STRUCT_META_FIELD_STRUCT, inner->kind);
     EXPECT_EQ(descriptors[0], inner->nested); // [確認_正常系] - inner->nested が descriptors[0] と一致すること。
+
     // [確認_正常系] - inner->element_size が sizeof(inner_probe) と一致すること。
     EXPECT_EQ(sizeof(inner_probe), inner->element_size);
     EXPECT_EQ(2U, inner->element_count); // [確認_正常系] - inner->element_count が 2U であること。
+
     // [確認_正常系] - ratio->kind が STRUCT_META_FIELD_DOUBLE であること。
     EXPECT_EQ(STRUCT_META_FIELD_DOUBLE, ratio->kind);
     ASSERT_EQ(1U, label->attribute_count); // [確認_正常系] - label->attribute_count が 1U であること。
+
     // [確認_正常系] - label->attributes[0].key が "json.name" であること。
     EXPECT_STREQ("json.name", label->attributes[0].key);
+
     // [確認_正常系] - label->attributes[0].value が "text" であること。
     EXPECT_STREQ("text", label->attributes[0].value);
+
     // [確認_正常系] - descriptors[0]->attribute_count が 1U であること。
     ASSERT_EQ(1U, descriptors[0]->attribute_count);
+
     // [確認_正常系] - descriptors[0]->attributes[0].key が "sample.category" であること。
     EXPECT_STREQ("sample.category", descriptors[0]->attributes[0].key);
+
     // [確認_正常系] - descriptors[1]->attribute_count が 0U であること。
     EXPECT_EQ(0U, descriptors[1]->attribute_count);
 
@@ -259,12 +288,16 @@ TEST(buildTest, treats_char_array_as_bytes_when_requested)
 
     // Assert
     ASSERT_EQ(CPLAT_OK, ret); // [確認_正常系] - build() の戻り値が CPLAT_OK であること。
+
     // [確認_正常系] - descriptors[0]->fields[0].kind が STRUCT_META_FIELD_SIGNED_INTEGER であること。
     EXPECT_EQ(STRUCT_META_FIELD_SIGNED_INTEGER, descriptors[0]->fields[0].kind);
+
     // [確認_正常系] - descriptors[0]->fields[0].element_count が 3U であること。
     EXPECT_EQ(3U, descriptors[0]->fields[0].element_count);
+
     // [確認_正常系] - descriptors[0]->fields[0].char_buffer_size が 0U であること。
     EXPECT_EQ(0U, descriptors[0]->fields[0].char_buffer_size);
+
     // [確認_正常系] - descriptors[0]->fields[1].kind が STRUCT_META_FIELD_CHAR_ARRAY であること。
     EXPECT_EQ(STRUCT_META_FIELD_CHAR_ARRAY, descriptors[0]->fields[1].kind);
 
@@ -308,15 +341,19 @@ TEST(buildTest, rejects_invalid_input)
     // [手順] - 未知の型名を持つ AST を指定して build() を呼び出す。
     int unknown_ret = build(unknown_list, &arena, &descriptors, &count, &unknown_type);
     struct_meta_internal_arena_destroy(arena);
+
     // [手順] - スカラーに meta.kind を指定した AST を指定して build() を呼び出す。
     int kind_ret = build(kind_list, &arena, &descriptors, &count, &bad_kind);
     struct_meta_internal_arena_destroy(arena);
+
     // [手順] - スカラーに meta.format を指定した AST を指定して build() を呼び出す。
     int format_ret = build(format_list, &arena, &descriptors, &count, &bad_format);
     struct_meta_internal_arena_destroy(arena);
+
     // [手順] - 循環参照を持つ AST を指定して build() を呼び出す。
     int cyclic_ret = build(cyclic_list, &arena, &descriptors, &count, &cyclic);
     struct_meta_internal_arena_destroy(arena);
+
     // [手順] - 引数に nullptr を指定して struct_meta_internal_build_descriptors() を呼び出す。
     int null_structs = struct_meta_internal_build_descriptors(nullptr, nullptr, &descriptors, &count, nullptr);
 
@@ -324,15 +361,19 @@ TEST(buildTest, rejects_invalid_input)
     // [確認_異常系] - 未知の型に対する build() の戻り値が CPLAT_ERR_NOT_FOUND であること。
     EXPECT_EQ(CPLAT_ERR_NOT_FOUND, unknown_ret);
     EXPECT_STRNE("", unknown_type.message); // [確認_異常系] - unknown_type.message が "" 以外であること。
+
     // [確認_異常系] - スカラーへの meta.kind 指定に対する build() の戻り値が CPLAT_ERR_CORRUPT_DESCRIPTOR であること。
     EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, kind_ret);
     EXPECT_STRNE("", bad_kind.message); // [確認_異常系] - bad_kind.message が "" 以外であること。
+
     // [確認_異常系] - スカラーへの meta.format 指定に対する build() の戻り値が CPLAT_ERR_CORRUPT_DESCRIPTOR であること。
     EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, format_ret);
     EXPECT_STRNE("", bad_format.message); // [確認_異常系] - bad_format.message が "" 以外であること。
+
     // [確認_異常系] - 循環参照に対する build() の戻り値が CPLAT_ERR_CORRUPT_DESCRIPTOR であること。
     EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, cyclic_ret);
     EXPECT_STRNE("", cyclic.message); // [確認_異常系] - cyclic.message が "" 以外であること。
+
     // [確認_異常系] - nullptr 引数に対する struct_meta_internal_build_descriptors() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
     EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, null_structs);
 }
@@ -355,6 +396,7 @@ TEST(buildTest, rejects_duplicate_member_names)
     int parse_ret = struct_meta_internal_parse_header_text(header, strlen(header), &structs, &diagnostic);
     const struct_meta_internal_parse_field *first_field = nullptr;
     const struct_meta_internal_parse_field *second_field = nullptr;
+
     if ((structs != nullptr) && (structs->head != nullptr))
     {
         first_field = structs->head->fields;
@@ -369,6 +411,7 @@ TEST(buildTest, rejects_duplicate_member_names)
     ASSERT_EQ('\0', diagnostic.message[0]);    // [状態確認] - 構文解析が診断を残していないこと。
     ASSERT_NE(nullptr, second_field);          // [状態確認] - 2 つ目のフィールドがあること。
     ASSERT_STREQ("value", second_field->name); // [状態確認] - 2 つ目のフィールド名が "value" であること。
+
     /*
      * フィールド規則は、フィールド名の字句の位置 (bison の位置情報) を記録する。
      * 先読みの字句の位置に左右されないため、記録される行は字面の 4 行目である。
@@ -386,11 +429,14 @@ TEST(buildTest, rejects_duplicate_member_names)
     // Assert
     // [確認_異常系] - build() の戻り値が CPLAT_ERR_CORRUPT_DESCRIPTOR であること。
     EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, ret);
+
     // [確認_異常系] - diagnostic.line が 2 つ目のメンバーの source の行であること。
     EXPECT_EQ(parser_second_line, diagnostic.line);
+
     // [確認_異常系] - 診断の文面に重複の説明があること。
     EXPECT_NE(nullptr, strstr(diagnostic.message, "メンバー名が重複しています"));
     EXPECT_NE(nullptr, strstr(diagnostic.message, "value")); // [確認_異常系] - 診断の文面にメンバー名があること。
+
     // [確認_異常系] - 診断の文面に構造体名があること。
     EXPECT_NE(nullptr, strstr(diagnostic.message, "duplicate_probe"));
 

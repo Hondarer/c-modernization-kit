@@ -99,16 +99,21 @@ TEST(docTest, parses_generic_attributes_and_removes_them_from_brief)
 
     // Assert
     EXPECT_EQ(0, actual.invalid); // [確認_正常系] - actual.invalid が 0 であること。
+
     // [確認_正常系] - actual.brief が "識別子です。" であること。(汎用属性の記述が brief から除外されたことの確認)
     EXPECT_STREQ("識別子です。", actual.brief);
     ASSERT_NE(nullptr, actual.attributes); // [確認_正常系] - actual.attributes が nullptr 以外であること。
+
     // [確認_正常系] - actual.attributes->key が "json.name" であること。
     EXPECT_STREQ("json.name", actual.attributes->key);
+
     // [確認_正常系] - actual.attributes->value が "person_id" であること。
     EXPECT_STREQ("person_id", actual.attributes->value);
     ASSERT_NE(nullptr, actual.attributes->next); // [確認_正常系] - actual.attributes->next が nullptr 以外であること。
+
     // [確認_正常系] - actual.attributes->next->key が "sample.flag" であること。
     EXPECT_STREQ("sample.flag", actual.attributes->next->key);
+
     // [確認_正常系] - actual.attributes->next->value が nullptr であること。
     EXPECT_EQ(nullptr, actual.attributes->next->value);
 }
@@ -130,8 +135,10 @@ TEST(docTest, rejects_duplicate_attributes)
     // Assert
     // [確認_異常系] - actual.invalid が 0 以外であること。(重複する属性が拒否されたことの確認)
     EXPECT_NE(0, actual.invalid);
+
     // [確認_異常系] - diagnostic.line が 20 であること。(診断へ行番号が記録されたことの確認)
     EXPECT_EQ(20, diagnostic.line);
+
     // [確認_異常系] - diagnostic.message が "" 以外であること。(診断へ原因が記録されたことの確認)
     EXPECT_STRNE("", diagnostic.message);
 }
@@ -175,6 +182,7 @@ TEST(docTest, does_not_convert_legacy_json_commands)
     // Assert
     // [確認_正常系] - actual.invalid が 0 であること。(未知の Doxygen コマンドが汎用属性の構文エラーにならないことの確認)
     EXPECT_EQ(0, actual.invalid);
+
     // [確認_正常系] - actual.attributes が nullptr であること。(廃止した JSON 固有コマンドが属性へ変換されないことの確認)
     EXPECT_EQ(nullptr, actual.attributes);
 }
@@ -196,15 +204,19 @@ TEST(docTest, rejects_invalid_attribute_forms)
     // [手順] - 空の属性名を指定して struct_meta_internal_parse_doc_attrs_from_raw() を呼び出す。
     struct_meta_internal_parse_doc_attrs empty_key_result =
         struct_meta_internal_parse_doc_attrs_from_raw(empty_key, 1, 30, &diagnostic);
+
     // [手順] - 空の属性値を指定して struct_meta_internal_parse_doc_attrs_from_raw() を呼び出す。
     struct_meta_internal_parse_doc_attrs empty_value_result =
         struct_meta_internal_parse_doc_attrs_from_raw(empty_value, 1, 31, &diagnostic);
+
     // [手順] - 空白を含む属性名を指定して struct_meta_internal_parse_doc_attrs_from_raw() を呼び出す。
     struct_meta_internal_parse_doc_attrs invalid_key_result =
         struct_meta_internal_parse_doc_attrs_from_raw(invalid_key, 1, 32, &diagnostic);
+
     // [手順] - 閉じ波括弧が無い属性を指定して struct_meta_internal_parse_doc_attrs_from_raw() を呼び出す。
     struct_meta_internal_parse_doc_attrs missing_close_result =
         struct_meta_internal_parse_doc_attrs_from_raw(missing_close, 1, 33, &diagnostic);
+
     // [手順] - 改行を含む属性値を指定して struct_meta_internal_parse_doc_attrs_from_raw() を呼び出す。
     struct_meta_internal_parse_doc_attrs multiline_result =
         struct_meta_internal_parse_doc_attrs_from_raw(multiline, 1, 34, &diagnostic);
@@ -212,12 +224,16 @@ TEST(docTest, rejects_invalid_attribute_forms)
     // Assert
     // [確認_異常系] - empty_key_result.invalid が 0 以外であること。(空の属性名が拒否されたことの確認)
     EXPECT_NE(0, empty_key_result.invalid);
+
     // [確認_異常系] - empty_value_result.invalid が 0 以外であること。(空の属性値が拒否されたことの確認)
     EXPECT_NE(0, empty_value_result.invalid);
+
     // [確認_異常系] - invalid_key_result.invalid が 0 以外であること。(空白を含む属性名が拒否されたことの確認)
     EXPECT_NE(0, invalid_key_result.invalid);
+
     // [確認_異常系] - missing_close_result.invalid が 0 以外であること。(閉じ波括弧が無い属性が拒否されたことの確認)
     EXPECT_NE(0, missing_close_result.invalid);
+
     // [確認_異常系] - multiline_result.invalid が 0 以外であること。(改行を含む属性値が拒否されたことの確認)
     EXPECT_NE(0, multiline_result.invalid);
 }
@@ -314,6 +330,7 @@ TEST(docTest, reports_line_of_long_keyword_when_type_and_name_are_on_different_l
 
     // Act
     int ret = parse_text(header, &structs, &diagnostic); // [手順] - 型と名前が別の行にある long のメンバーを解析する。
+
     // [手順] - 3 行にわたる unsigned long のメンバーを解析する。
     int unsigned_ret = parse_text(unsigned_header, &unsigned_structs, &unsigned_diagnostic);
 

@@ -88,10 +88,12 @@ class patchTest : public Test
         // [Pre-Assert確認_正常系] - 編集開始時に cplat_prompt_create() が nullptr を指定して 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_prompt_create() から入力用のプロンプト ハンドルを返す。
         EXPECT_CALL(mock_cplat, cplat_prompt_create(nullptr)).WillOnce(Return(prompt));
+
         // 編集終了時にプロンプトを破棄する。
         // [Pre-Assert確認_正常系] - 編集終了時に cplat_prompt_dispose() が prompt を指定して 1 回呼び出されること。
         // [Pre-Assert手順] - cplat_prompt_dispose() から戻る。
         EXPECT_CALL(mock_cplat, cplat_prompt_dispose(prompt)).WillOnce(Return());
+
         // [Pre-Assert確認_正常系] - cplat_prompt_readline_fmt_at() が prompt を指定して任意の回数呼び出されること。
         // [Pre-Assert手順] - cplat_prompt_readline_fmt_at() から、指定した入力列を順番に dest へ設定して CPLAT_OK を返す。
         EXPECT_CALL(mock_cplat, cplat_prompt_readline_fmt_at(prompt, _, _, _, _, _))
@@ -130,6 +132,7 @@ TEST_F(patchTest, PathSelectsNestedString)
     // Pre-Assert
     // [サブ手順参照 名前=patchTest.expect_inputs]
     expect_inputs({"Tokyo"});
+
     // プロンプトの作成、破棄、入力の 3 つの呼び出し期待を満たすこと。
 
     // Act
@@ -140,6 +143,7 @@ TEST_F(patchTest, PathSelectsNestedString)
     // [確認_正常系] - struct_meta_patch_path_interactive() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(CPLAT_OK, actual_ret);
     EXPECT_STREQ("Tokyo", sample.addresses[0].city); // [確認_正常系] - sample.addresses[0].city が "Tokyo" であること。
+
     // [確認_正常系] - prompts が "addresses[0].city (現在値" を含む文字列を要素に持つこと。
     EXPECT_THAT(prompts, Contains(HasSubstr("addresses[0].city (現在値")));
 }
@@ -153,6 +157,7 @@ TEST_F(patchTest, PathSelectsArrayElement)
     // Pre-Assert
     // [サブ手順参照 名前=patchTest.expect_inputs]
     expect_inputs({"42"});
+
     // プロンプトの作成、破棄、入力の 3 つの呼び出し期待を満たすこと。
 
     // Act
@@ -174,6 +179,7 @@ TEST_F(patchTest, path_edits_hex_array_as_a_whole)
     // Pre-Assert
     // [サブ手順参照 名前=patchTest.expect_inputs]
     expect_inputs({"aa bb gg dd", "AA bb cc DD"});
+
     // プロンプトの作成、破棄、入力の 3 つの呼び出し期待を満たすこと。
 
     // Act
@@ -198,6 +204,7 @@ TEST_F(patchTest, path_edits_hex_array_element_as_decimal)
     // Pre-Assert
     // [サブ手順参照 名前=patchTest.expect_inputs]
     expect_inputs({"127"});
+
     // プロンプトの作成、破棄、入力の 3 つの呼び出し期待を満たすこと。
 
     // Act
@@ -219,15 +226,16 @@ TEST_F(patchTest, PathEndingAtStructOpensFieldMenu)
     // Pre-Assert
     // [サブ手順参照 名前=patchTest.expect_inputs]
     expect_inputs({"2", "123", ""});
+
     // プロンプトの作成、破棄、入力の 3 つの呼び出し期待を満たすこと。
     // [Pre-Assert確認_正常系] - printf() が任意の回数呼び出されること。
     EXPECT_CALL(mock_stdio, printf(_, _, _, _)).Times(AnyNumber());
-    EXPECT_CALL(mock_stdio, printf(_, _, _, HasSubstr("-- Address (現在位置: addresses[0]) --")))
-        .Times(AtLeast(
-            1)); // [Pre-Assert確認_正常系] - printf() が "-- Address (現在位置: addresses[0]) --" を含む文字列を指定して 1 回以上呼び出されること。
-    EXPECT_CALL(mock_stdio, printf(_, _, _, HasSubstr("2) addresses[0].zip = 0")))
-        .Times(AtLeast(
-            1)); // [Pre-Assert確認_正常系] - printf() が "2) addresses[0].zip = 0" を含む文字列を指定して 1 回以上呼び出されること。
+
+    // [Pre-Assert確認_正常系] - printf() が "-- Address (現在位置: addresses[0]) --" を含む文字列を指定して 1 回以上呼び出されること。
+    EXPECT_CALL(mock_stdio, printf(_, _, _, HasSubstr("-- Address (現在位置: addresses[0]) --"))).Times(AtLeast(1));
+
+    // [Pre-Assert確認_正常系] - printf() が "2) addresses[0].zip = 0" を含む文字列を指定して 1 回以上呼び出されること。
+    EXPECT_CALL(mock_stdio, printf(_, _, _, HasSubstr("2) addresses[0].zip = 0"))).Times(AtLeast(1));
 
     // Act
     // [手順] - zip を編集して戻る入力の状態で、構造体要素のパス "addresses[0]" を指定して struct_meta_patch_path_interactive() を呼び出す。
@@ -248,15 +256,17 @@ TEST_F(patchTest, PathEndingAtArrayOpensElementMenu)
     // Pre-Assert
     // [サブ手順参照 名前=patchTest.expect_inputs]
     expect_inputs({"1", "77", ""});
+
     // プロンプトの作成、破棄、入力の 3 つの呼び出し期待を満たすこと。
     // [Pre-Assert確認_正常系] - printf() が任意の回数呼び出されること。
     EXPECT_CALL(mock_stdio, printf(_, _, _, _)).Times(AnyNumber());
+
+    // [Pre-Assert確認_正常系] - printf() が "-- scores (現在位置: scores、配列、要素数 3) --" を含む文字列を指定して 1 回以上呼び出されること。
     EXPECT_CALL(mock_stdio, printf(_, _, _, HasSubstr("-- scores (現在位置: scores、配列、要素数 3) --")))
-        .Times(AtLeast(
-            1)); // [Pre-Assert確認_正常系] - printf() が "-- scores (現在位置: scores、配列、要素数 3) --" を含む文字列を指定して 1 回以上呼び出されること。
-    EXPECT_CALL(mock_stdio, printf(_, _, _, HasSubstr("1) scores[1]")))
-        .Times(AtLeast(
-            1)); // [Pre-Assert確認_正常系] - printf() が "1) scores[1]" を含む文字列を指定して 1 回以上呼び出されること。
+        .Times(AtLeast(1));
+
+    // [Pre-Assert確認_正常系] - printf() が "1) scores[1]" を含む文字列を指定して 1 回以上呼び出されること。
+    EXPECT_CALL(mock_stdio, printf(_, _, _, HasSubstr("1) scores[1]"))).Times(AtLeast(1));
 
     // Act
     // [手順] - 要素を選択して編集する入力の状態で、配列全体のパス "scores" を指定して struct_meta_patch_path_interactive() を呼び出す。
@@ -277,6 +287,7 @@ TEST_F(patchTest, PathEndingAtStructArrayOpensElementAndFieldMenus)
     // Pre-Assert
     // [サブ手順参照 名前=patchTest.expect_inputs]
     expect_inputs({"1", "1", "Osaka", "", ""});
+
     // プロンプトの作成、破棄、入力の 3 つの呼び出し期待を満たすこと。
 
     // Act
@@ -299,6 +310,7 @@ TEST_F(patchTest, EmptyValueKeepsCurrentValue)
     // Pre-Assert
     // [サブ手順参照 名前=patchTest.expect_inputs]
     expect_inputs({""});
+
     // プロンプトの作成、破棄、入力の 3 つの呼び出し期待を満たすこと。
 
     // Act
@@ -308,6 +320,7 @@ TEST_F(patchTest, EmptyValueKeepsCurrentValue)
     // Assert
     // [確認_正常系] - 空行入力後の struct_meta_patch_path_interactive() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(CPLAT_OK, actual_ret);
+
     // [確認_正常系] - sample.id が 12 であること。(空行を入力しても元の値を維持することの確認)
     EXPECT_EQ(12, sample.id);
 }
@@ -321,6 +334,7 @@ TEST_F(patchTest, MenuSelectsFieldByMemberName)
     // Pre-Assert
     // [サブ手順参照 名前=patchTest.expect_inputs]
     expect_inputs({"id", "42", ""});
+
     // プロンプトの作成、破棄、入力の 3 つの呼び出し期待を満たすこと。
 
     // Act
@@ -331,6 +345,7 @@ TEST_F(patchTest, MenuSelectsFieldByMemberName)
     // [確認_正常系] - メンバー名選択後の struct_meta_patch_interactive() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(CPLAT_OK, actual_ret);
     EXPECT_EQ(42, sample.id); // [確認_正常系] - sample.id が 42 であること。
+
     // [確認_正常系] - prompts が "フィールド番号またはメンバー名を選択" を含む文字列を要素に持つこと。
     EXPECT_THAT(prompts, Contains(HasSubstr("フィールド番号またはメンバー名を選択")));
 }
@@ -344,21 +359,22 @@ TEST_F(patchTest, DrillDownRemainsAvailable)
     // Pre-Assert
     // [サブ手順参照 名前=patchTest.expect_inputs]
     expect_inputs({"1", "0", "1", "Tokyo", "", "", ""});
+
     // プロンプトの作成、破棄、入力の 3 つの呼び出し期待を満たすこと。
     // [Pre-Assert確認_正常系] - printf() が任意の回数呼び出されること。
     EXPECT_CALL(mock_stdio, printf(_, _, _, _)).Times(AnyNumber());
-    EXPECT_CALL(mock_stdio, printf(_, _, _, HasSubstr("-- Sample (現在位置: <root>) --")))
-        .Times(AtLeast(
-            1)); // [Pre-Assert確認_正常系] - printf() が "-- Sample (現在位置: <root>) --" を含む文字列を指定して 1 回以上呼び出されること。
-    EXPECT_CALL(mock_stdio, printf(_, _, _, HasSubstr("1) addresses [配列 2 件]")))
-        .Times(AtLeast(
-            1)); // [Pre-Assert確認_正常系] - printf() が "1) addresses [配列 2 件]" を含む文字列を指定して 1 回以上呼び出されること。
-    EXPECT_CALL(mock_stdio, printf(_, _, _, HasSubstr("0) addresses[0]")))
-        .Times(AtLeast(
-            1)); // [Pre-Assert確認_正常系] - printf() が "0) addresses[0]" を含む文字列を指定して 1 回以上呼び出されること。
-    EXPECT_CALL(mock_stdio, printf(_, _, _, HasSubstr("1) addresses[0].city = \"\"")))
-        .Times(AtLeast(
-            1)); // [Pre-Assert確認_正常系] - printf() が "1) addresses[0].city = \"\"" を含む文字列を指定して 1 回以上呼び出されること。
+
+    // [Pre-Assert確認_正常系] - printf() が "-- Sample (現在位置: <root>) --" を含む文字列を指定して 1 回以上呼び出されること。
+    EXPECT_CALL(mock_stdio, printf(_, _, _, HasSubstr("-- Sample (現在位置: <root>) --"))).Times(AtLeast(1));
+
+    // [Pre-Assert確認_正常系] - printf() が "1) addresses [配列 2 件]" を含む文字列を指定して 1 回以上呼び出されること。
+    EXPECT_CALL(mock_stdio, printf(_, _, _, HasSubstr("1) addresses [配列 2 件]"))).Times(AtLeast(1));
+
+    // [Pre-Assert確認_正常系] - printf() が "0) addresses[0]" を含む文字列を指定して 1 回以上呼び出されること。
+    EXPECT_CALL(mock_stdio, printf(_, _, _, HasSubstr("0) addresses[0]"))).Times(AtLeast(1));
+
+    // [Pre-Assert確認_正常系] - printf() が "1) addresses[0].city = \"\"" を含む文字列を指定して 1 回以上呼び出されること。
+    EXPECT_CALL(mock_stdio, printf(_, _, _, HasSubstr("1) addresses[0].city = \"\""))).Times(AtLeast(1));
 
     // Act
     // [手順] - 従来のドリルダウン式で addresses[0].city を編集する入力の状態で struct_meta_patch_interactive() を呼び出す。
@@ -368,6 +384,7 @@ TEST_F(patchTest, DrillDownRemainsAvailable)
     // [確認_正常系] - ドリルダウン後の struct_meta_patch_interactive() の戻り値が CPLAT_OK であること。
     EXPECT_EQ(CPLAT_OK, actual_ret);
     EXPECT_STREQ("Tokyo", sample.addresses[0].city); // [確認_正常系] - sample.addresses[0].city が "Tokyo" であること。
+
     // [確認_正常系] - prompts が "addresses[0].city (現在値" を含む文字列を要素に持つこと。
     EXPECT_THAT(prompts, Contains(HasSubstr("addresses[0].city (現在値")));
 }
@@ -421,16 +438,16 @@ TEST_F(patchTest, InvalidArgumentsAreRejectedBeforePromptCreation)
     EXPECT_CALL(mock_cplat, cplat_prompt_create(_)).Times(0);
 
     // Act
-    int null_path_ret = struct_meta_patch_path_interactive(
-        &kSampleDescriptor, &sample,
-        nullptr); // [手順] - nullptr のパスを指定して struct_meta_patch_path_interactive() を呼び出す。
-    int empty_path_ret = struct_meta_patch_path_interactive(
-        &kSampleDescriptor, &sample,
-        ""); // [手順] - 空文字列のパスを指定して struct_meta_patch_path_interactive() を呼び出す。
+    // [手順] - nullptr のパスを指定して struct_meta_patch_path_interactive() を呼び出す。
+    int null_path_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, nullptr);
+
+    // [手順] - 空文字列のパスを指定して struct_meta_patch_path_interactive() を呼び出す。
+    int empty_path_ret = struct_meta_patch_path_interactive(&kSampleDescriptor, &sample, "");
 
     // Assert
     // [確認_異常系] - nullptr パスに対する struct_meta_patch_path_interactive() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
     EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, null_path_ret);
+
     // [確認_異常系] - 空文字列パスに対する struct_meta_patch_path_interactive() の戻り値が CPLAT_ERR_INVALID_ARGUMENT であること。
     EXPECT_EQ(CPLAT_ERR_INVALID_ARGUMENT, empty_path_ret);
 }
@@ -485,9 +502,11 @@ TEST_F(patchTest, PromptInputFailureIsReturnedAfterDisposal)
     // [Pre-Assert確認_異常系] - cplat_prompt_create() が nullptr を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_prompt_create() から入力用のプロンプト ハンドルを返す。
     EXPECT_CALL(mock_cplat, cplat_prompt_create(nullptr)).WillOnce(Return(prompt));
+
     // [Pre-Assert確認_異常系] - cplat_prompt_readline_fmt_at() が prompt を指定して 1 回呼び出されること。
     // [Pre-Assert手順] - cplat_prompt_readline_fmt_at() から CPLAT_ERR_CANCELED を返す。
     EXPECT_CALL(mock_cplat, cplat_prompt_readline_fmt_at(prompt, _, _, _, _, _)).WillOnce(Return(CPLAT_ERR_CANCELED));
+
     // [Pre-Assert確認_異常系] - cplat_prompt_dispose() が prompt を指定して 1 回呼び出されること。(失敗時にもプロンプトを破棄することの確認)
     // [Pre-Assert手順] - cplat_prompt_dispose() から戻る。
     EXPECT_CALL(mock_cplat, cplat_prompt_dispose(prompt)).WillOnce(Return());
@@ -546,8 +565,10 @@ TEST_F(patchTest, rejects_mismatched_floating_widths)
                     // Assert
                     // [確認_異常系 回数=2*2*2*2] - 全体編集が値の表示と入力前に不正幅を拒否すること (16 件)。
                     EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, ret);
+
                     // [確認_異常系 回数=2*2*2*2] - パス指定編集が値の表示と入力前に不正幅を拒否すること (16 件)。
                     EXPECT_EQ(CPLAT_ERR_CORRUPT_DESCRIPTOR, path_ret);
+
                     // [確認_異常系 回数=2*2*2*2] - 編集対象のデータが変わらないこと (16 件)。
                     EXPECT_EQ(0, memcmp(before, storage, sizeof(storage)));
                 }

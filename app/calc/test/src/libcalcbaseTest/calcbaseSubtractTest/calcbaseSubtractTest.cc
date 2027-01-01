@@ -100,8 +100,8 @@ TEST_F(calcbaseSubtractTest, test_null_result)
     EXPECT_CALL(mock_calcbase, calcbase_add(_, _, _)).Times(0);
 
     // Act
-    actual_ret = calcbase_subtract(
-        10, 3, nullptr); // [手順] - 10 と 3、出力先に nullptr を指定して calcbase_subtract() を呼び出す。
+    // [手順] - 10 と 3、出力先に nullptr を指定して calcbase_subtract() を呼び出す。
+    actual_ret = calcbase_subtract(10, 3, nullptr);
 
     // Assert
     // [確認_異常系] - calcbase_subtract() の戻り値が CALC_ERR_INVALID_ARGUMENT であること。
@@ -282,6 +282,7 @@ TEST_F(calcbaseSubtractTest, first_add_failure)
                 *dest = 456; // [Pre-Assert手順] - 一時出力先を書き換えて加算を失敗させる。
                 return CALC_ERR_INVALID_ARGUMENT;
             });
+
     // [Pre-Assert確認_異常系] - 第 1 段階の失敗後に第 2 段階へ進まないこと。
     EXPECT_CALL(mock_calcbase, calcbase_add(456, 1, _)).Times(0);
 

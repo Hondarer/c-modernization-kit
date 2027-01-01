@@ -24,6 +24,7 @@ class overrideSampleIntegrationTest : public Test
     void SetUp() override
     {
         string workspace_root = findWorkspaceRoot();
+
         // [状態確認] - workspace_root.empty() の戻り値が false であること。
         ASSERT_FALSE(workspace_root.empty()) << "ワークスペース ルートが見つかりません";
 #if defined(PLATFORM_LINUX)
@@ -38,6 +39,7 @@ class overrideSampleIntegrationTest : public Test
         lib_path = workspace_root + "\\app\\override-sample\\prod\\lib" + ";" + workspace_root +
                    "\\app\\cplat\\prod\\lib" + ";" + workspace_root + "\\app\\cjson\\prod\\lib" + ";" + workspace_root +
                    "\\app\\zlib\\prod\\lib" + ";" + workspace_root + "\\app\\openssl\\prod\\lib";
+
         {
             wchar_t tmpw[PLATFORM_PATH_WCHAR_COUNT] = L"";
             constexpr size_t kTmpU8Size = PLATFORM_PATH_SIZE * 4U;
@@ -47,6 +49,7 @@ class overrideSampleIntegrationTest : public Test
             {
                 WideCharToMultiByte(CP_UTF8, 0, tmpw, -1, tmpu8, (int)sizeof(tmpu8), nullptr, nullptr);
             }
+
             config_path = string(tmpu8) + "libbase_extdef.jsonc";
         }
 #endif /* PLATFORM_ */
@@ -117,11 +120,12 @@ TEST_F(overrideSampleIntegrationTest, help)
     // Pre-Assert
 
     // Act
-    ProcessResult res =
-        startProcess(binary_path, {"--help"}, opts); // [手順] - help オプションを指定して startProcess() を呼び出す。
+    // [手順] - help オプションを指定して startProcess() を呼び出す。
+    ProcessResult res = startProcess(binary_path, {"--help"}, opts);
 
     // Assert
     EXPECT_EQ(EXIT_SUCCESS, res.exit_code); // [確認_正常系] - res.exit_code が EXIT_SUCCESS であること。
+
     // [確認_正常系] - "--help" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
     EXPECT_NE(string::npos, res.stdout_out.find("--help"));
 }
@@ -138,18 +142,21 @@ TEST_F(overrideSampleIntegrationTest, check_stdout_default)
     // Pre-Assert
 
     // Act
-    ProcessResult res = startProcess(
-        binary_path, {},
-        opts); // [手順] - override-sample の stdout を捕捉するため、引数を指定せずに startProcess() を呼び出す。
+    // [手順] - override-sample の stdout を捕捉するため、引数を指定せずに startProcess() を呼び出す。
+    ProcessResult res = startProcess(binary_path, {}, opts);
 
     // Assert
     EXPECT_EQ(EXIT_SUCCESS, res.exit_code); // [確認_正常系] - res.exit_code が EXIT_SUCCESS であること。
+
     // [確認_正常系] - "base_calc: a=1, b=2 の処理 (*result = a + b;) を行います" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
     EXPECT_NE(string::npos, res.stdout_out.find("base_calc: a=1, b=2 の処理 (*result = a + b;) を行います"));
+
     // [確認_正常系] - "ret: 0" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
     EXPECT_NE(string::npos, res.stdout_out.find("ret: 0"));
+
     // [確認_正常系] - "result: 3" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
     EXPECT_NE(string::npos, res.stdout_out.find("result: 3"));
+
     // [確認_正常系] - "base_calc: 差し替え実装が見つかりました。差し替え実装に移譲します" を探した res.stdout_out.find() の戻り値が string::npos であること。
     EXPECT_EQ(string::npos, res.stdout_out.find("base_calc: 差し替え実装が見つかりました。差し替え実装に移譲します"));
 }
@@ -161,25 +168,28 @@ TEST_F(overrideSampleIntegrationTest, check_stdout_with_config)
 {
     // Arrange
     // [サブ手順参照 名前=overrideSampleIntegrationTest.createConfigFile]
-    createConfigFile(
-        "// 差し替え設定\n{\"base_calc\":{\"lib\":\"liboverride\",\"func\":\"override_calc\",},}\n"); // [状態] - コメントと末尾カンマを含む定義ファイルを作成する。
+    // [状態] - コメントと末尾カンマを含む定義ファイルを作成する。
+    createConfigFile("// 差し替え設定\n{\"base_calc\":{\"lib\":\"liboverride\",\"func\":\"override_calc\",},}\n");
     ProcessOptions opts = makeOpts(); // [状態] - ライブラリ探索パスを設定する。
 
     // Pre-Assert
 
     // Act
-    ProcessResult res = startProcess(
-        binary_path, {},
-        opts); // [手順] - override-sample の stdout を捕捉するため、引数を指定せずに startProcess() を呼び出す。
+    // [手順] - override-sample の stdout を捕捉するため、引数を指定せずに startProcess() を呼び出す。
+    ProcessResult res = startProcess(binary_path, {}, opts);
 
     // Assert
     EXPECT_EQ(EXIT_SUCCESS, res.exit_code); // [確認_正常系] - res.exit_code が EXIT_SUCCESS であること。
+
     // [確認_正常系] - "base_calc: 差し替え実装が見つかりました。差し替え実装に移譲します" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
     EXPECT_NE(string::npos, res.stdout_out.find("base_calc: 差し替え実装が見つかりました。差し替え実装に移譲します"));
+
     // [確認_正常系] - "override_calc: a=1, b=2 の処理 (*result = a * b;) を行います" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
     EXPECT_NE(string::npos, res.stdout_out.find("override_calc: a=1, b=2 の処理 (*result = a * b;) を行います"));
+
     // [確認_正常系] - "ret: 0" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
     EXPECT_NE(string::npos, res.stdout_out.find("ret: 0"));
+
     // [確認_正常系] - "result: 2" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
     EXPECT_NE(string::npos, res.stdout_out.find("result: 2"));
 }
@@ -202,23 +212,27 @@ TEST_F(overrideSampleIntegrationTest, check_stdout_with_two_targets)
     // Pre-Assert
 
     // Act
-    ProcessResult res = startProcess(
-        binary_path, {},
-        opts); // [手順] - override-sample の stdout を捕捉するため、引数を指定せずに startProcess() を呼び出す。
+    // [手順] - override-sample の stdout を捕捉するため、引数を指定せずに startProcess() を呼び出す。
+    ProcessResult res = startProcess(binary_path, {}, opts);
 
     // Assert
     EXPECT_EQ(EXIT_SUCCESS, res.exit_code); // [確認_正常系] - res.exit_code が EXIT_SUCCESS であること。
+
     // [確認_正常系] - "base_calc: 差し替え実装が見つかりました。差し替え実装に移譲します" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
     EXPECT_NE(string::npos, res.stdout_out.find("base_calc: 差し替え実装が見つかりました。差し替え実装に移譲します"));
+
     while ((position = res.stdout_out.find(override_message, position)) != string::npos)
     {
         message_count += 1u;
         position += override_message.size();
     }
+
     // [確認_正常系] - message_count が 1u であること。(同じ移譲先が 2 件あっても添字 0 だけを呼ぶことの確認)
     EXPECT_EQ(1u, message_count);
+
     // [確認_正常系] - "result: 2" を探した res.stdout_out.find() の戻り値が string::npos 以外であること。
     EXPECT_NE(string::npos, res.stdout_out.find("result: 2"));
+
     // [確認_正常系] - "base_calc: a=1, b=2 の処理 (*result = a + b;) を行います" を探した res.stdout_out.find() の戻り値が string::npos であること。
     EXPECT_EQ(string::npos, res.stdout_out.find("base_calc: a=1, b=2 の処理 (*result = a + b;) を行います"));
 }
@@ -239,12 +253,12 @@ TEST_F(overrideSampleIntegrationTest, onUnload_syslog)
     // Pre-Assert
 
     // Act
-    ProcessResult res = startProcess(
-        binary_path, {},
-        opts); // [手順] - override-sample の syslog と OutputDebugString を捕捉するため、引数を指定せずに startProcess() を呼び出す。
+    // [手順] - override-sample の syslog と OutputDebugString を捕捉するため、引数を指定せずに startProcess() を呼び出す。
+    ProcessResult res = startProcess(binary_path, {}, opts);
 
     // Assert
     ASSERT_EQ(EXIT_SUCCESS, res.exit_code); // [確認_正常系] - res.exit_code が EXIT_SUCCESS であること。
+
     // [確認_正常系] - "base: onUnload called" を探した res.debug_log.find() の戻り値が string::npos 以外であること。
     EXPECT_NE(string::npos, res.debug_log.find("base: onUnload called"));
 }
@@ -264,11 +278,12 @@ TEST_F(overrideSampleIntegrationTest, onUnload_syslog_disabled_by_default)
     // Pre-Assert
 
     // Act
-    ProcessResult res = startProcess(
-        binary_path, {}, opts); // [手順] - 診断ログを確認するため、引数を指定せずに startProcess() を呼び出す。
+    // [手順] - 診断ログを確認するため、引数を指定せずに startProcess() を呼び出す。
+    ProcessResult res = startProcess(binary_path, {}, opts);
 
     // Assert
     ASSERT_EQ(EXIT_SUCCESS, res.exit_code); // [確認_正常系] - res.exit_code が EXIT_SUCCESS であること。
+
     // [確認_正常系] - "base: onUnload called" を探した res.debug_log.find() の戻り値が string::npos であること。
     EXPECT_EQ(string::npos, res.debug_log.find("base: onUnload called"));
 }
@@ -289,14 +304,15 @@ TEST_F(overrideSampleIntegrationTest, too_long_tmpdir_causes_exit_code_1)
     // Pre-Assert
 
     // Act
-    ProcessResult res =
-        startProcess(binary_path, {},
-                     opts); // [手順] - 上限超過の TMPDIR を設定した環境で、引数を指定せずに startProcess() を呼び出す。
+    // [手順] - 上限超過の TMPDIR を設定した環境で、引数を指定せずに startProcess() を呼び出す。
+    ProcessResult res = startProcess(binary_path, {}, opts);
 
     // Assert
     EXPECT_EQ(EXIT_FAILURE, res.exit_code); // [確認_異常系] - res.exit_code が EXIT_FAILURE であること。
+
     // [確認_異常系] - "failed to build config path" を探した res.stderr_out.find() の戻り値が string::npos 以外であること。
     EXPECT_NE(string::npos, res.stderr_out.find("failed to build config path")) << res.stderr_out;
+
     // [確認_異常系] - "base: config path too long; override disabled" を探した res.debug_log.find() の戻り値が string::npos 以外であること。
     EXPECT_NE(string::npos, res.debug_log.find("base: config path too long; override disabled")) << res.debug_log;
 #else
