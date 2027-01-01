@@ -146,7 +146,7 @@ Windows 環境では Windows Server 2025 (VS 2026 イメージ) ランナーを�
 runs-on: windows-2025-vs2026
 ```
 
-MSVC、Windows SDK、Git、PowerShell、GNU Make、.NET SDK、Python は、ランナーに入っているものを使います。MSVC の環境変数は、カスタム スクリプト (`Add-VSBT-Env-x64.ps1`) で設定します。  
+MSVC、Windows SDK、Git、PowerShell、GNU Make、Python は、ランナーに入っているものを使います。MSVC の環境変数は、カスタム スクリプト (`Add-VSBT-Env-x64.ps1`) で設定します。  
 そのほかのツールは、開発者の PC と同じ [devbin-win](https://github.com/Hondarer/devbin-win) の定義と処理で導入します。
 
 #### Windows のツールの導入
@@ -170,6 +170,7 @@ Table: 用途と導入するツール
 | `parser` | WinFlexBison | flex/bison のソースの生成と、そのテスト |
 | `test` | OpenCppCoverage、ReportGenerator | テストのカバレッジの計測とレポート |
 | `docs` | pandoc-crossref、Doxygen、doxybook2、Node.js | 文書の生成と発行のスクリプトのテスト |
+| `dotnet` | .NET SDK | .NET のビルドとテスト |
 
 Table: ジョブが指定する用途
 
@@ -178,8 +179,8 @@ Table: ジョブが指定する用途
 | `windows-base` | `openssl test` |
 | `windows-cplat-lib` | なし (`setup-windows-tools` を使わない) |
 | `windows-cplat-test` | `test` |
-| `windows-porter-others` | `parser test` |
-| `windows-script` | `docs parser test` |
+| `windows-porter-others` | `parser test dotnet` |
+| `windows-script` | `docs parser test dotnet` |
 
 `setup-windows-tools` は、次の順に処理します。
 
