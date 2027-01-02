@@ -7,5 +7,6 @@
 openssl = ["nasm", "strawberry-perl"]
 parser = ["winflexbison"]
 test = ["opencppcoverage", "reportgenerator"]
-docs = ["pandoc-crossref", "doxygen", "doxybook2", "nodejs"]
+docs = ["pandoc-crossref", "doxygen", "doxybook2", "nodejs", "mkdocs", "mkdocs-material", "markdown-callouts", "mkdocs-awesome-nav"]
 dotnet = ["dotnet10sdk"]
+python = ["python"]

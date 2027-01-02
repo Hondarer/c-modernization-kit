@@ -2,7 +2,7 @@ name: Setup Windows tools
 description: >-
   Windows のジョブが使う道具を、devbin-win の部品で導入する。
   用途と道具の対応は .github/windows-tools.toml、道具の版と取得元は devbin-win の packages.psd1 で決まる。
-  docs の用途では、Puppeteer のブラウザーの設定、docsfw の npm、livedocs の Python のキャッシュも用意する。
+  docs の用途では、Puppeteer のブラウザーを設定し、docsfw の npm の部品も導入する。
   チェックアウトの後に使う (.github/scripts を参照するため)。
 
 inputs:
@@ -76,18 +76,3 @@ runs:
             throw "docsfw npm components are missing: $($resolved.missing -join ', ')"
         }
       shell: pwsh
-
-    - name: Identify livedocs Python cache
-      if: ${{ contains(format(' {0} ', inputs.purposes), ' docs ') }}
-      id: livedocs-cache
-      run: python3 framework/docsfw/livedocs/bin/resolve_python_components.py --cache-info >> "$GITHUB_OUTPUT"
-      shell: bash
-
-    - name: Restore livedocs Python cache
-      if: ${{ contains(format(' {0} ', inputs.purposes), ' docs ') }}
-      uses: actions/cache@v6
-      with:
-        path: |
-          framework/docsfw/livedocs/.venv
-          ${{ steps.livedocs-cache.outputs.pip-cache }}
-        key: livedocs-windows-${{ runner.arch }}-${{ steps.livedocs-cache.outputs.key }}

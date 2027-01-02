@@ -146,7 +146,7 @@ Windows 環境では Windows Server 2025 (VS 2026 イメージ) ランナーを�
 runs-on: windows-2025-vs2026
 ```
 
-MSVC、Windows SDK、Git、PowerShell、GNU Make、Python は、ランナーに入っているものを使います。MSVC の環境変数は、カスタム スクリプト (`Add-VSBT-Env-x64.ps1`) で設定します。  
+MSVC、Windows SDK、Git、PowerShell、GNU Make は、ランナーに入っているものを使います。MSVC の環境変数は、カスタム スクリプト (`Add-VSBT-Env-x64.ps1`) で設定します。  
 そのほかのツールは、開発者の PC と同じ [devbin-win](https://github.com/Hondarer/devbin-win) の定義と処理で導入します。
 
 #### Windows のツールの導入
@@ -157,7 +157,7 @@ MSVC、Windows SDK、Git、PowerShell、GNU Make、Python は、ランナーに�
 - name: Setup Windows tools
   uses: ./.github/actions/setup-windows-tools
   with:
-    purposes: openssl test
+    purposes: openssl test python
 ```
 
 用途とツールの対応は、`.github/windows-tools.toml` に書きます。ツールは、devbin-win の短い名前 (`packages.psd1` の `ShortName`) で指定します。
@@ -169,24 +169,25 @@ Table: 用途と導入するツール
 | `openssl` | NASM、Strawberry Perl | `app/openssl` のビルド |
 | `parser` | WinFlexBison | flex/bison のソースの生成と、そのテスト |
 | `test` | OpenCppCoverage、ReportGenerator | テストのカバレッジの計測とレポート |
-| `docs` | pandoc-crossref、Doxygen、doxybook2、Node.js | 文書の生成と発行のスクリプトのテスト |
+| `docs` | pandoc-crossref、Doxygen、doxybook2、Node.js、MkDocs、MkDocs Material、markdown-callouts、mkdocs-awesome-nav | 文書の生成と発行のスクリプトのテスト |
 | `dotnet` | .NET SDK | .NET のビルドとテスト |
+| `python` | Python (埋め込み版) | 検査、ビルド、テスト用のスクリプトの実行 |
 
 Table: ジョブが指定する用途
 
 | ジョブ | 用途 |
 |--------|------|
-| `windows-base` | `openssl test` |
-| `windows-cplat-lib` | なし (`setup-windows-tools` を使わない) |
-| `windows-cplat-test` | `test` |
-| `windows-porter-others` | `parser test dotnet` |
-| `windows-script` | `docs parser test dotnet` |
+| `windows-base` | `openssl test python` |
+| `windows-cplat-lib` | `python` |
+| `windows-cplat-test` | `test python` |
+| `windows-porter-others` | `parser test dotnet python` |
+| `windows-script` | `docs parser test dotnet python` |
 
 `setup-windows-tools` は、次の順に処理します。
 
-1. `.github/scripts/select_windows_tools.py` が、用途をツールの名前に変えます。用途の指定がない場合や、一覧にない用途を指定した場合は、導入を始める前に失敗します。
+1. ツールの導入前に、ランナーの Python で `.github/scripts/select_windows_tools.py` を実行し、用途をツールの名前に変えます。用途の指定がない場合や、一覧にない用途を指定した場合は、導入を始める前に失敗します。
 2. devbin-win の部品 (`Hondarer/devbin-win`) が、ツールを取得し、SHA-256 を照合して展開し、`GITHUB_PATH` へ追加します。OpenCppCoverage に必要な innoextract や、pandoc-crossref に必要な Pandoc のように、ほかのツールが必要とするものは、一覧に書かなくても導入します。導入したツールと版は、ジョブのログに表示します。
-3. `docs` の用途では、Puppeteer が使うブラウザーの設定、docsfw の npm の部品の導入、livedocs の Python のキャッシュの復元も行います。
+3. `docs` の用途では、Puppeteer が使うブラウザーを設定し、docsfw の npm の部品を導入します。npm のキャッシュのキーには Node.js の版を含めます。
 
 ツールを増やす場合は、`.github/windows-tools.toml` の用途にツールの名前を加えます。用途を増やした場合は、使うジョブの `purposes` にも加えます。
 
@@ -386,14 +387,15 @@ Windows 専用の生成物は対象外です。`app/cplat/prod/src/cmd/eventlog-
 
 ### Windows のジョブ
 
-Windows の 5 つのジョブ (`windows-base`、`windows-cplat-lib`、`windows-cplat-test`、`windows-porter-others`、`windows-script`) は、Linux と同じ役割分担です。待ち合わせと受け渡しも Linux と同じで、`windows-script` だけは前段を待ちません。共通して次の順に処理します。
+Windows の 5 つのジョブ (`windows-base`、`windows-cplat-lib`、`windows-cplat-test`、`windows-porter-others`、`windows-script`) は、Linux と同じ役割分担です。待ち合わせと受け渡しも Linux と同じで、`windows-script` だけは前段を待ちません。基本的な処理の順序は次のとおりです。
 
 1. **リポジトリのチェックアウトと環境変数の読み込み**
     - サブモジュールを含めて再帰的にチェックアウト
     - `.vscode/.env.windows` から app 環境変数を読み込み
 
 2. **ツールのセットアップ**
-    - composite action `setup-windows-tools` で、ジョブの用途に必要なツールを導入 (`windows-cplat-lib` を除く)。詳細は [Windows のツールの導入](#windows-のツールの導入) を参照
+    - composite action `setup-windows-tools` で、ジョブの用途に必要なツールを導入。詳細は [Windows のツールの導入](#windows-のツールの導入) を参照
+    - `windows-base` だけは、チェックアウトの直後にツールを導入し、導入した Python で NBSP、app の `.gitignore`、Python の import 経路を検査してから app 環境変数を読み込み
 
 3. **MSVC 環境のセットアップ**
     - カスタム スクリプト (`Add-VSBT-Env-x64.ps1`) で環境変数を設定
